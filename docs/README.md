@@ -1,6 +1,8 @@
 # Dokumentationsindex
 
-- [Gemeinsame Suchsteuerung: AP 1 umgesetzt, Modellfortsetzung und Adapter offen (2026-11-21)](next_arbeitspakete_2026-11-21_gemeinsame_suchsteuerung.md)
+- [SEARCH-ROUTES-02: weitere Modelle nach schlechten Entwürfen und Erhalt des besten gültigen Standes (2026-11-28)](model_continuation_2026-11-28.md)
+
+- [Gemeinsame Suchsteuerung: AP 1/2 umgesetzt, Adapter offen (2026-11-21)](next_arbeitspakete_2026-11-21_gemeinsame_suchsteuerung.md)
 - [Untersuchung der Suchpfade: Inventar, ausgeführte Korrekturen und verbleibende Umstellung (2026-11-21)](../artifacts/evaluation/search_routes_2026-11-21/README.md)
 
 - [Adaptive Formmodelle: früher Vergleich umgesetzt, feste Baseline und nächstes Budgetpaket (2026-11-21)](next_arbeitspakete_2026-11-21_adaptive_formmodelle.md)

@@ -2,7 +2,7 @@
 
 Stand: 21. November 2026. Die drei folgenden Umbauten erweitern die Korrektur der
 wiederholten roten Rechtecke auf die übrigen produktiven Suchfamilien. Der
-gemeinsame Kontext ist mit AP 1 umgesetzt; AP 2 und AP 3 sind offen.
+gemeinsame Kontext ist mit AP 1 umgesetzt; AP 2 ist mit begrenzter Dispatcherabnahme vom 28.11.2026 umgesetzt. AP 3 ist offen.
 Bereits korrigierte Seed-Verbindungen und die erweiterte
 Vorlagenausrichtung sind im
 [Untersuchungsbericht](../artifacts/evaluation/search_routes_2026-11-21/README.md)
@@ -51,7 +51,9 @@ kann einen Konvertierungserfolg bestätigen.
 
 ## AP 2 · Weitere Modelle nach schlechten Entwürfen prüfen
 
-**Kennung:** SEARCH-ROUTES-02. **Status:** Offen. **Abhängigkeit:** AP 1.
+**Kennung:** SEARCH-ROUTES-02. **Status:** Umgesetzt am 28.11.2026; Dispatcherumfang, CI-Abnahme und Legacy-Grenzen siehe Nachweis. **Abhängigkeit:** AP 1.
+
+[Umsetzung, Verhalten, Legacy-Grenzen und CI-Nachweise](model_continuation_2026-11-28.md).
 
 Die Modellaufrufe liefern eindeutige Ergebniszustände: `passed`, `draft`,
 `exhausted` oder `unsupported`. Der Dispatcher beendet die Suche nicht allein,
@@ -77,6 +79,8 @@ verbindlich.
 ## AP 3 · Modellspezifische Adapter
 
 **Kennung:** SEARCH-ROUTES-03. **Status:** Offen. **Abhängigkeit:** AP 1 und AP 2.
+
+Die Adapter unterscheiden auch nicht unterstützte Beschreibungen von frühen analytischen Fit-Ablehnungen ausdrücklich. Die Legacy-`None`-Grenze des AP-2-Dispatchers ist im [Nachweis](model_continuation_2026-11-28.md) offengelegt.
 
 Jede Suchfamilie beschreibt ihre erlaubten Parameter, Grenzen, gekoppelten
 Grössen, Farbzuordnungen und Modellprüfungen. Koordinaten, Winkel und Farben
@@ -109,7 +113,7 @@ Beschreibung bestimmt weiterhin die vollständige erlaubte Elementliste.
 
 ## Nachführung
 
-Die Kennungen und der nächste Schritt SEARCH-ROUTES-02 stehen auch in der [Aufgabenliste](open_tasks.md).
+Die Kennungen und der nächste Schritt SEARCH-ROUTES-03 stehen auch in der [Aufgabenliste](open_tasks.md).
 Bei Umsetzung werden dort und hier Status und Prüfbelege aktualisiert.
 Der Untersuchungsbericht bleibt der Nachweis des Ausgangsbefunds; neue Abnahmen
 werden als neue Prüfstände ergänzt.

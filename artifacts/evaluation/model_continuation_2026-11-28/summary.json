@@ -1,0 +1,401 @@
+{
+  "schema": "model_continuation_ci_v1",
+  "snapshot_utc": "2026-11-28 20:23:10 UTC",
+  "implementation_commit": "5b34039cb22ab6f86e09b13315ae44df25b4afe4",
+  "base_commit": "706cea19147c642c9ef9914fd19759264b2aedc6",
+  "pull_request": "https://github.com/MobyDickDick/ImageConverter/pull/2093",
+  "primary_run": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46185152646",
+  "jobs": [
+    {
+      "name": "regressions (windows-latest)",
+      "id": 141103327857,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "continuation (ubuntu-24.04)",
+      "id": 141103328113,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "regressions (ubuntu-24.04)",
+      "id": 141103328124,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "continuation (windows-latest)",
+      "id": 141103328131,
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "contracts": {
+    "ubuntu": {
+      "passed": 32,
+      "failed": 0,
+      "skipped": 0
+    },
+    "windows": {
+      "passed": 32,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "regression_comparisons": {
+    "ubuntu": {
+      "proposed": {
+        "passed": 111,
+        "skipped_or_xfailed": 2,
+        "failed": 1
+      },
+      "baseline": {
+        "passed": 111,
+        "skipped_or_xfailed": 2,
+        "failed": 1
+      },
+      "inherited_failures": [
+        "tests.test_symmetric_circle_lines_description::test_catalog_correction_and_neutral_filename_declare_the_same_full_inventory"
+      ],
+      "skipped_or_xfailed": [
+        "tests.test_partitioned_rhombus::test_real_gui_worker_converts_anonymous_upload_without_template",
+        "tests.test_symmetric_circle_lines_description::test_real_worker_with_neutral_filename_creates_an_honestly_rated_svg"
+      ],
+      "added_failures": []
+    },
+    "windows": {
+      "proposed": {
+        "passed": 112,
+        "failed": 2
+      },
+      "baseline": {
+        "passed": 112,
+        "failed": 2
+      },
+      "inherited_failures": [
+        "tests.test_partitioned_rhombus::test_real_gui_worker_converts_anonymous_upload_without_template",
+        "tests.test_symmetric_circle_lines_description::test_catalog_correction_and_neutral_filename_declare_the_same_full_inventory"
+      ],
+      "skipped_or_xfailed": [],
+      "added_failures": []
+    }
+  },
+  "artifacts": [
+    {
+      "id": 15279710494,
+      "name": "model-continuation-windows-latest",
+      "digest": "sha256:2e7efd78f888440e72247d8d41a9990a120e347b0303c8869ea5bf7752ecdfc6",
+      "expires_at": "2026-12-12T20:13:40Z"
+    },
+    {
+      "id": 15279671919,
+      "name": "model-regressions-windows-latest",
+      "digest": "sha256:37a9e20d2e355a276816569c23b5f85457905bcef775d8fb56be35492bc74185",
+      "expires_at": "2026-12-12T20:21:44Z"
+    },
+    {
+      "id": 15279575837,
+      "name": "model-continuation-ubuntu-24.04",
+      "digest": "sha256:2bd05172dcd53b23a3ba0b4024e5a465e5009140cd4042e11674d7ff6662f544",
+      "expires_at": "2026-12-12T20:12:57Z"
+    },
+    {
+      "id": 15279147952,
+      "name": "model-regressions-ubuntu-24.04",
+      "digest": "sha256:62402a7c17c9b7bb97b3442e6039056a3e8674aed4d45aaec1695d0fbfbe057d",
+      "expires_at": "2026-12-12T20:17:56Z"
+    }
+  ],
+  "additional_workflows": [
+    {
+      "run_id": 46185152614,
+      "name": "Description guided conversion",
+      "jobs": [
+        {
+          "name": "gui-conversion (ubuntu-24.04)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "gui-regression-comparison",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "gui-conversion (windows-latest)",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "run_id": 46185152606,
+      "name": "Plan B raster preparation and axial panel quality",
+      "jobs": [
+        {
+          "name": "distinct-raster-preparation",
+          "status": "completed",
+          "conclusion": "failure"
+        }
+      ]
+    },
+    {
+      "run_id": 46185152556,
+      "name": "Local completion checks",
+      "jobs": [
+        {
+          "name": "disconnected-overlap-groups",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "pytest-profile-matrix (core-green, 15)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "pytest-profile-matrix (extended, 60)",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "shared-search-context",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "fallback-structure",
+          "status": "completed",
+          "conclusion": "failure"
+        },
+        {
+          "name": "island-group-search",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "conversion-persistence (ubuntu-latest)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "same-paint-overlap",
+          "status": "completed",
+          "conclusion": "failure"
+        },
+        {
+          "name": "dot-panel-registration",
+          "status": "completed",
+          "conclusion": "failure"
+        },
+        {
+          "name": "svg-text-baseline",
+          "status": "completed",
+          "conclusion": "failure"
+        },
+        {
+          "name": "conversion-persistence (windows-latest)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "neural-real-regions-experiment",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "batch-artifact-drift-gate",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "visible-primitive-scenes",
+          "status": "completed",
+          "conclusion": "failure"
+        },
+        {
+          "name": "rounded-composition",
+          "status": "completed",
+          "conclusion": "failure"
+        },
+        {
+          "name": "clipped-rectangular-gradient-parent",
+          "status": "completed",
+          "conclusion": "failure"
+        },
+        {
+          "name": "conversion-power (ubuntu-latest)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "clipped-gradient-parent",
+          "status": "completed",
+          "conclusion": "failure"
+        },
+        {
+          "name": "neural-elements-experiment",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "image-id-hardcoding-ratchet",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "named-scene-references",
+          "status": "completed",
+          "conclusion": "failure"
+        },
+        {
+          "name": "full-catalog-conversion (1)",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "component-value",
+          "status": "completed",
+          "conclusion": "failure"
+        },
+        {
+          "name": "rectangular-gradient-parent",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "rounded-gradient-parent",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "mixed-overlap-composition",
+          "status": "completed",
+          "conclusion": "failure"
+        },
+        {
+          "name": "overlap-composition",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "conversion-power (windows-latest)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "rounded-outlines",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "satisfactory-regression-battery",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "mixed-gradient-scenes",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "repeated-fill-overlap",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "full-heavy-conversion-suite",
+          "status": "completed",
+          "conclusion": "failure"
+        },
+        {
+          "name": "completion-profile",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "fused-primitive-scenes",
+          "status": "completed",
+          "conclusion": "failure"
+        },
+        {
+          "name": "full-catalog-conversion (4)",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "full-catalog-conversion (5)",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "regression-checks",
+          "status": "completed",
+          "conclusion": "failure"
+        },
+        {
+          "name": "layered-primitive-scenes",
+          "status": "completed",
+          "conclusion": "failure"
+        },
+        {
+          "name": "full-catalog-conversion (2)",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "component-splits",
+          "status": "completed",
+          "conclusion": "failure"
+        },
+        {
+          "name": "safe-baseline",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "full-catalog-conversion (3)",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "semantic-wording-robustness",
+          "status": "completed",
+          "conclusion": "failure"
+        },
+        {
+          "name": "full-catalog-conversion (0)",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "full-catalog-conversion (7)",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "rounded-svg-renderer",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "full-catalog-conversion (6)",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "rounded-gradient-scenes",
+          "status": "completed",
+          "conclusion": "failure"
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "The primary four CI jobs pass; inherited failed tests and xfails are not passed tests.",
+    "The broad CI is not green and pending jobs are not accepted.",
+    "Legacy None without render work does not distinguish unsupported descriptions from early analytic rejection; model adapters remain SEARCH-ROUTES-03.",
+    "No local tests, conversions or benchmarks were run."
+  ]
+}

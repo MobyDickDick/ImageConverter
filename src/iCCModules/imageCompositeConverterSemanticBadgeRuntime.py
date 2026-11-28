@@ -152,36 +152,31 @@ def runSemanticBadgeIterationImpl(
     print_fn,
 ):
     original_description = params.get('effective_description') or ' '.join(str(f.get('text', '')) for f in params.get('description_fragments', []) if isinstance(f, dict)) or description
+    from src.iCCModules.imageCompositeConverterModelSelection import ModelSelection
+    fitters = []
     if params.get('similarity_references'):
-        plain_disk = fit_plain_disk(width, height, description=description, image=perc_img,
-            render_fn=render_svg_to_numpy_fn, error_fn=calculate_error_fn)
-        if plain_disk is not None:
-            validated_result(plain_disk, perc_img)
-            write_attempt_artifacts_fn(plain_disk['svg'], plain_disk['rendered'])
-            write_validation_log_fn(['status=semantic_raster_plain_disk'])
-            return base, description, params, 1, plain_disk['error']
-    stem_disk = fit_stem_disk(width, height, description=original_description, image=perc_img,
-        render_fn=render_svg_to_numpy_fn, error_fn=calculate_error_fn)
-    if stem_disk is not None:
-        validated_result(stem_disk, perc_img)
-        params['stem_disk_registration'] = {k: v for k, v in stem_disk.items() if k not in {'svg', 'rendered'}}
-        write_attempt_artifacts_fn(stem_disk['svg'], stem_disk['rendered'])
-        write_validation_log_fn(['status=semantic_raster_stem_disk'])
-        return base, description, params, 1, stem_disk['error']
-    fitted_disk = fit_motor_valve(width, height, description=original_description, image=perc_img,
-        render_fn=render_svg_to_numpy_fn, error_fn=calculate_error_fn)
-    if fitted_disk is None:
-        fitted_disk = fit_labeled_disk(width, height, description=original_description, image=perc_img,
-            render_fn=render_svg_to_numpy_fn, error_fn=calculate_error_fn)
-    if fitted_disk is None:
-        fitted_disk = fit_short_label_disk(width, height, description=original_description, image=perc_img,
-            render_fn=render_svg_to_numpy_fn, error_fn=calculate_error_fn)
-    if fitted_disk is not None:
-        validated_result(fitted_disk,perc_img)
-        params['labeled_disk_registration'] = {k: v for k, v in fitted_disk.items() if k not in {'svg', 'rendered'}}
-        write_attempt_artifacts_fn(fitted_disk['svg'], fitted_disk['rendered'])
-        write_validation_log_fn(['status=semantic_raster_labeled_disk'])
-        return base, description, params, 1, fitted_disk['error']
+        fitters.append((fit_plain_disk, 'semantic_raster_plain_disk', 'plain_disk_registration'))
+    fitters.extend((
+        (fit_stem_disk, 'semantic_raster_stem_disk', 'stem_disk_registration'),
+        (fit_motor_valve, 'semantic_raster_motor_valve', 'labeled_disk_registration'),
+        (fit_labeled_disk, 'semantic_raster_labeled_disk', 'labeled_disk_registration'),
+        (fit_short_label_disk, 'semantic_raster_short_label_disk', 'labeled_disk_registration'),
+    ))
+    selection = ModelSelection(perc_img, original_description, render_svg_to_numpy_fn,
+        error_fn=calculate_error_fn,
+        on_improvement=lambda fitted, name: write_attempt_artifacts_fn(fitted['svg'], fitted['rendered']))
+    selected = selection.run((name,
+        lambda fit=fit: fit(width, height, description=original_description, image=perc_img,
+            render_fn=render_svg_to_numpy_fn, error_fn=calculate_error_fn), None)
+        for fit, name, key in fitters)
+    params['model_selection'] = selection.report()
+    if selected.candidate is not None:
+        fitted = selected.candidate
+        key = next(key for fit, name, key in fitters if name == selected.model)
+        params[key] = {k: v for k, v in fitted.items() if k not in {'svg', 'rendered'}}
+        write_attempt_artifacts_fn(fitted['svg'], fitted['rendered'])
+        write_validation_log_fn(['status='+selected.model, 'model_state='+selected.state])
+        return base, description, params, 1, fitted['error']
     badge_params = make_badge_params_fn(width, height, perc_base_name, perc_img)
     variant_name = str(params.get("variant_name", perc_base_name) or perc_base_name)
     if badge_params is None and "_" in variant_name:
