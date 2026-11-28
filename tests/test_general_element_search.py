@@ -60,11 +60,13 @@ def test_reported_image_passes_through_the_general_search(tmp_path):
 @pytest.mark.parametrize('shape,label,size', [('circle','R',64), ('rect','K',80)])
 @pytest.mark.per_test_timeout(40, fail_on_timeout=True)
 def test_independent_shapes_and_unseen_labels(shape, label, size, tmp_path):
+    fill, rim, ink = (('#e8e8e8','#999999','#555555') if shape == 'circle'
+                      else ('#e0e8d9','#57735a','#46356b'))
     primitive = (f'<circle cx="{size*.49}" cy="{size*.51}" r="{size*.39}"' if shape == 'circle'
                  else f'<rect x="{size*.12}" y="{size*.13}" width="{size*.76}" height="{size*.73}"')
     source = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}">'
-              f'<rect width="{size}" height="{size}" fill="white"/>{primitive} fill="#e8e8e8" stroke="#999" stroke-width="{size*.025}"/>'
-              f'<text x="{size*.5}" y="{size*.65}" font-family="Arial" font-weight="400" font-size="{size*.4}" text-anchor="middle" fill="#555">{label}</text></svg>')
+              f'<rect width="{size}" height="{size}" fill="white"/>{primitive} fill="{fill}" stroke="{rim}" stroke-width="{size*.025}"/>'
+              f'<text x="{size*.5}" y="{size*.65}" font-family="Arial" font-weight="400" font-size="{size*.4}" text-anchor="middle" fill="{ink}">{label}</text></svg>')
     image = render_librsvg(source,size,size)
     description = ('Ein Kreis.' if shape == 'circle' else 'Ein Rechteck.') + f' Beschriftung "{label}".'
     _, quality, independent = run_search(image, description, 25, tmp_path)

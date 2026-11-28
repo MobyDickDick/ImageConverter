@@ -345,6 +345,10 @@ def search(image, description, *, deadline, seed, consider, progress):
               'circle': (0,1,2,5,6,9,12,15,16), 'square': (0,1,2,4,5,6,9,12,15,16)}
     object_fields = [fields.get(obj['kind'],(0,1,2,3,4,5,6,9,12,15,16))
                      for obj in pool[0][0]['objects']]
+    if not grayscale:
+        object_fields = [tuple(active)+tuple(channel for start in (6,9,12) if start in active
+                                             for channel in (start+1,start+2))
+                         for active in object_fields]
     schedule = [(i, active[field], step, sign) for step in (.04,.015,.006,.002)
                 for field in range(max(map(len,object_fields)))
                 for i,active in enumerate(object_fields) if field < len(active)
