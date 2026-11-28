@@ -13,7 +13,7 @@ def draft(source: Path, output: Path, *, deadline: float, description='', seed=0
     from src.imageConverterSample import prepare_sample, render_svg
     from src.imageConverterPreview import atomic_preview, publish_preview
     from src.iCCModules.imageCompositeConverterSearchPortfolio import standalone_image_search
-    from src.iCCModules.imageCompositeConverterAdaptiveSearch import vector_candidate_quality, vector_quality_score
+    from src.iCCModules.imageCompositeConverterAdaptiveSearch import vector_candidate_quality
     from src.iCCModules.imageCompositeConverterNonCompositeRuntime import scene_reconstruction_fitters
     from src.iCCModules.imageCompositeConverterTwoWayValve import fit_two_way_valve
 
@@ -26,7 +26,7 @@ def draft(source: Path, output: Path, *, deadline: float, description='', seed=0
     best = None
     output.parent.mkdir(parents=True, exist_ok=True)
     started = time.time()
-    from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions, validate_svg_assertions
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions
     try:
         assertions = description_assertions(description)
     except ValueError:

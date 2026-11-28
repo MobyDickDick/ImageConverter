@@ -80,6 +80,24 @@ def test_declared_shapes_are_not_replaced_by_inferred_inventories(name):
     assert all([(obj['id'],obj['kind']) for obj in program['objects']]==expected for program,_ in pool)
 
 
+def test_free_starts_vary_full_layouts_without_changing_shapes(monkeypatch,tmp_path):
+    from src import imageConverterDraftSearch as module
+    image = render_svg(SVG,64,64)[:,:,::-1]
+    generated = []
+    original = module.program_svg
+    def observe(program,values,*a,**k):
+        assert sorted(obj['kind'] for obj in program['objects']) == ['circle','triangle']
+        generated.append(np.asarray(values).copy())
+        return original(program,values,*a,**k)
+    monkeypatch.setattr(module,'program_svg',observe)
+    report = search(image,'Ein Kreis und ein Dreieck.',deadline=time.time()+4,seed=18,
+                    consider=lambda *a:None,progress=lambda _:None)
+    (tmp_path/'report.json').write_text(json.dumps(report,indent=2))
+    assert report['operators']['random_layout'] >= 5, report
+    positions = np.concatenate(generated)[:,:5]
+    assert np.ptp(positions,axis=0).min() > .4
+
+
 @pytest.mark.per_test_timeout(25, fail_on_timeout=True)
 def test_two_hundred_poor_free_proposals_keep_returning_to_the_good_incumbent(tmp_path,monkeypatch):
     from src import imageConverterDraftSearch as module

@@ -349,7 +349,7 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
     seen = set(); geometries = set(); trace = hashlib.sha256()
     evaluations = improvements = 0
     best_rank = best_svg = free_best = None
-    operators = dict(initial=0,coordinate=0,restart=0,font=0,text_match=0,random_layout=0,crossover=0)
+    operators = dict(initial=0,coordinate=0,restart=0,font=0,text_match=0,random_layout=0)
     strategies = {name:dict(proposals=0,evaluations=0,improvements=0) for name in ('free','local')}
     transitions = []
     element_evaluations = {}
@@ -410,6 +410,7 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
         return rank
 
     cycle = SearchCycle()
+    started = time.monotonic()
     def snapshot(reason):
         return dict(stop_reason=reason,evaluations=evaluations,distinct_geometries=len(geometries),
                     improvements=improvements,trace_sha256=trace.hexdigest(),
@@ -472,9 +473,8 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
 
     free = free_candidates()
     local_turn = broad_turn = 0
-    started = time.monotonic()
     previous_strategy = None
-    while time.time() < deadline and not (session and session.time_reason()):
+    while time.time() < deadline and not (session and session.reason()):
         strategy = cycle.next(has_incumbent=best_svg is not None)
         if strategy != previous_strategy:
             # Bounded telemetry records the actual interleaving, including the
@@ -504,7 +504,7 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
             program,values,index,operator = next(free)
         except StopIteration:
             continue
-        if time.time() >= deadline or (session and session.time_reason()):
+        if time.time() >= deadline or (session and session.reason()):
             break
         operators[operator] += 1
         p = np.clip(values,0.,1.).copy()
@@ -525,4 +525,4 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
         rank = measure(svg,strategy,changed)
         if rank is not None and (free_best is None or rank < free_best[0]):
             free_best = rank,program,p.copy()
-    return snapshot('time_limit')
+    return snapshot((session.reason() if session else None) or 'time_limit')
