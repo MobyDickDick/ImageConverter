@@ -56,8 +56,56 @@ maskierte Pässe, falsches Inventar, beschädigte SVGs, abgelehnte Modellgates u
 eingebettete Raster. Ein zusätzlicher Vergleich verwendet den unveränderten
 analytischen Kreisfitter als zweites Modell mit zwei Seeds.
 
-CI-Nachweise und abschliessender Status werden nach dem GitHub-Lauf ergänzt.
-Der erste Implementierungsstand und seine fehlgeschlagenen Versuche bleiben
-im [Pull Request #2093](https://github.com/MobyDickDick/ImageConverter/pull/2093)
-nachvollziehbar. Keine allgemeine Steigerung der Katalogquote oder Laufzeit wird
-aus diesen gezielten Vertragsprüfungen abgeleitet.
+Die [abschliessende GitHub-Actions-Abnahme](https://github.com/MobyDickDick/ImageConverter/actions/runs/46185152646)
+für Implementierungscommit `5b34039cb22ab6f86e09b13315ae44df25b4afe4` ist
+vollständig abgeschlossen: **vier erfolgreiche Jobs, keine ausstehenden oder
+abgebrochenen Jobs dieses Workflows**.
+
+| Plattform | Neue Verträge und gemeinsamer Kontext | Bestehende Regressionen | Unveränderte Basis |
+| --- | --- | --- | --- |
+| Ubuntu 24.04 | 32 bestanden, keine Fehler/Überspringungen | 111 bestanden, 1 fehlgeschlagen, 2 xfail | dieselben Ergebnisse |
+| Windows | 32 bestanden, keine Fehler/Überspringungen | 112 bestanden, 2 fehlgeschlagen | dieselben Ergebnisse |
+
+Die Vergleichsjobs bestätigen **keine zusätzlichen Fehler oder neuen
+Überspringungen**. Die einzelnen vorbestehenden Fehler bleiben fehlgeschlagene
+Tests:
+
+- Beide Plattformen: `test_catalog_correction_and_neutral_filename_declare_the_same_full_inventory`
+  erwartet einen anderen Wortlaut als der versionierte Katalog.
+- Windows zusätzlich: `test_real_gui_worker_converts_anonymous_upload_without_template`
+  beendet seinen bisherigen Warte-/Qualitätsvertrag nicht erfolgreich.
+- Ubuntu: dieser GUI-Test und
+  `test_real_worker_with_neutral_filename_creates_an_honestly_rated_svg`
+  bleiben durch die bestehende 30-Sekunden-Regel `xfail`; das sind keine
+  bestandenen GUI-Abnahmen.
+
+Die zusätzlichen regulären GUI-/Browserjobs sind auf beiden Plattformen
+erfolgreich. Ihre breitere `gui-regression-comparison` läuft im folgenden
+Snapshot noch. [Maschinenlesbarer CI-Snapshot, Vergleichsentscheidungen und
+Artefakthashes](../artifacts/evaluation/model_continuation_2026-11-28/summary.json)
+halten die genaue Zuordnung fest; JUnit und `comparison.json` stehen in den
+vier Workflow-Artefakten für 14 Tage bereit.
+
+**Die breite CI ist nicht grün.** Snapshot 2026-11-28 20:23:10 UTC: ausserhalb
+des gezielten Vier-Job-Workflows 21 erfolgreiche,
+19 fehlgeschlagene und 13 ausstehende/laufende Jobs.
+Diese Fehler wurden nicht in diesem Paket als behoben oder pauschal als geerbt
+eingestuft.
+
+Fehlgeschlagen: `distinct-raster-preparation`, `fallback-structure`, `same-paint-overlap`, `dot-panel-registration`, `svg-text-baseline`, `visible-primitive-scenes`, `rounded-composition`, `clipped-rectangular-gradient-parent`, `clipped-gradient-parent`, `named-scene-references`, `component-value`, `mixed-overlap-composition`, `full-heavy-conversion-suite`, `fused-primitive-scenes`, `regression-checks`, `layered-primitive-scenes`, `component-splits`, `semantic-wording-robustness`, `rounded-gradient-scenes`.
+
+Noch ausstehend/laufend: `gui-regression-comparison`, `pytest-profile-matrix (extended, 60)`, `batch-artifact-drift-gate`, `full-catalog-conversion (1)`, `completion-profile`, `full-catalog-conversion (4)`, `full-catalog-conversion (5)`, `full-catalog-conversion (2)`, `safe-baseline`, `full-catalog-conversion (3)`, `full-catalog-conversion (0)`, `full-catalog-conversion (7)`, `full-catalog-conversion (6)`.
+
+Die vorausgehenden fehlgeschlagenen CI-Läufe bleiben im
+[Pull Request #2093](https://github.com/MobyDickDick/ImageConverter/pull/2093)
+erhalten. Vier erste Vertragsfehler betrafen das irrtümlich mitgezählte
+Erzeugen des Testreferenzbilds; die Budgetgrenzen wurden nicht geändert.
+Der dabei aufgedeckte produktive Rückschritt der Timeout-Meldung wurde
+korrigiert und mit den unveränderten Beschreibungstests nachgeprüft.
+
+Aufgabenliste und Paketplan führen **SEARCH-ROUTES-03** als nächsten Schritt.
+Der abschliessende Dokumentations-/Evidenzcommit verwendet `[skip ci]`;
+Runtime, Tests und Workflow entsprechen dem oben geprüften Commit.
+Für den Dokumentations-HEAD wird kein zusätzlicher Testlauf behauptet.
+Keine allgemeine Steigerung der Katalogquote oder Laufzeit wird aus diesen
+gezielten Vertragsprüfungen abgeleitet.
