@@ -26,8 +26,9 @@ from src.iCCModules.imageCompositeConverterAdaptiveSearch import (
     candidate_identity, current_search, pixel_quality, preferred_quality,
 )
 from src.iCCModules.imageCompositeConverterSearchPortfolio import progress, settings
+from src.iCCModules.imageCompositeConverterSearchCycle import SearchCycle
 
-SCHEMA='primitive_evolution_v4'
+SCHEMA='primitive_evolution_v5'
 
 
 def search_binding(image,description,program,color_order='BGR'):
@@ -170,6 +171,9 @@ def evolve_primitives(image, description, render_fn, *, seconds=None, max_evalua
     local_fields=list(active); rng.shuffle(local_fields)
     local_index=0; local_scale=.08; local_direction=1.
     local_progress=False
+    cycle=SearchCycle()
+    strategy='initial'
+    strategies={key:0 for key in ('free','local')}
 
     def repair(p):
         p=np.clip(np.asarray(p,dtype=float),0.,1.).reshape(count,STRIDE).copy()
@@ -334,6 +338,7 @@ def evolve_primitives(image, description, render_fn, *, seconds=None, max_evalua
                    total_evaluations=total,elapsed_seconds=previous_elapsed+time.monotonic()-started,
                    seen=sorted(seen),geometry_seen=sorted(geometry_seen),trace_hash=trace_hash,
                    operators=dict(operators),restarts=restarts,archive=archive,stop_reason=reason,
+                   strategy_switches=cycle.switches,strategies=strategies,
                    local_refinement=dict(fields=local_fields,index=local_index,scale=local_scale,
                                          direction=local_direction,progress=local_progress))
         atomic_json(folder/'checkpoint.json',state)
@@ -405,7 +410,7 @@ def evolve_primitives(image, description, render_fn, *, seconds=None, max_evalua
         if session:
             session.evaluations+=int(fresh)
         if journal:
-            journal.write(json.dumps(dict(evaluation=total,operator=operator,candidate=identity,geometry=geometry_id,
+            journal.write(json.dumps(dict(evaluation=total,operator=operator,strategy=strategy,candidate=identity,geometry=geometry_id,
                            score=score,mse=mse,overlap=overlap,chamfer=chamfer,relations=relations,
                            parameters=np.round(p,8).tolist(),improved=improved),allow_nan=False)+'\n')
         return item
@@ -422,7 +427,10 @@ def evolve_primitives(image, description, render_fn, *, seconds=None, max_evalua
         while evaluations<budget and time.monotonic()-started<seconds and not (session and session.reason()):
             if best and best.get('valid') and search_goal(best.get('quality')):
                 reason='satisfactory'; break
-            if len(population)<32:
+            strategy=cycle.next(has_incumbent=best is not None)
+            strategies[strategy]+=1
+            valid_indices=[i for i,item in enumerate(population) if item.get('valid')]
+            if operators['random_layout']<32 and strategy=='free':
                 child=random_layout(); operator='random_layout'; parent=None
             else:
                 # Retain diverse basins. Selection of a branch need not improve
@@ -437,7 +445,7 @@ def evolve_primitives(image, description, render_fn, *, seconds=None, max_evalua
                     parent=min(range(len(population)),key=lambda i:population[i]['score'])
                 child=population[parent]['parameters'].copy()
                 choice=rng.random(); obj=int(rng.integers(count))
-                if structured and rng.random()<.45:
+                if strategy=='local':
                     # Complete signed coordinate sweeps refine the incumbent,
                     # while the remaining operators continue exploring basins.
                     child=best['parameters'].copy()
@@ -554,6 +562,7 @@ def evolve_primitives(image, description, render_fn, *, seconds=None, max_evalua
     quality,valid=check(svg,raster)
     report=dict(schema=SCHEMA,program=program,parameters=best['parameters'].tolist(),evaluations=evaluations,
                 total_evaluations=total,distinct_geometries=len(geometry_seen),restarts=restarts,operators=dict(operators),
+                strategy_switches=cycle.switches,strategies=strategies,
                 stop_reason=reason,resumed=resumed,trace_hash=trace_hash,checkpoint=str(folder) if folder else None,
                 elapsed_seconds=round(time.monotonic()-started,3),quality=quality,valid=valid)
     if folder:

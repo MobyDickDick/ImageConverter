@@ -98,6 +98,21 @@ def test_free_starts_vary_full_layouts_without_changing_shapes(monkeypatch,tmp_p
     assert np.ptp(positions,axis=0).min() > .4
 
 
+def test_population_search_refines_unstructured_motifs_too(tmp_path):
+    from src.iCCModules.imageCompositeConverterPrimitiveEvolution import evolve_primitives
+    pattern = (np.indices((24,32)).sum(axis=0)%4<2).astype('uint8')*180+40
+    image = np.repeat(pattern[:,:,None],3,axis=2)
+    result = evolve_primitives(image,'Ein Kreis.',
+        lambda svg,w,h:render_svg(svg,w,h)[:,:,::-1],seed=17,directory=tmp_path,
+        seconds=8,max_evaluations=160)
+    report = result['search_report']
+    assert report['strategy_switches'] >= 2,report
+    assert all(report['strategies'][s]>0 for s in ('free','local')),report
+    assert report['operators']['coordinate_refinement']>0,report
+    rows = [json.loads(line) for line in (Path(report['checkpoint'])/'candidates.jsonl').read_text().splitlines()]
+    assert {'free','local'} <= {row['strategy'] for row in rows}
+
+
 @pytest.mark.per_test_timeout(25, fail_on_timeout=True)
 def test_two_hundred_poor_free_proposals_keep_returning_to_the_good_incumbent(tmp_path,monkeypatch):
     from src import imageConverterDraftSearch as module
@@ -160,6 +175,33 @@ def test_new_phase_cannot_bypass_the_preview_incumbent(tmp_path, monkeypatch):
     draft(tmp_path/'source.png',tmp_path/'geometric-draft.svg',
           deadline=time.time()+3,description='Ein Kreis.')
     assert preview.read_text() == SVG
+
+
+@pytest.mark.per_test_timeout(25, fail_on_timeout=True)
+def test_real_gui_worker_uses_both_strategies_and_keeps_a_good_sample(tmp_path,monkeypatch):
+    from src import imageConverterGui as gui
+    monkeypatch.setattr(gui,'catalog_descriptions',lambda:{})
+    # A short functional worker check; original profile budgets are exercised
+    # separately by the unchanged general-element-search workflow.
+    monkeypatch.setitem(gui.PROFILES,'quick',(2,8))
+    jobs = gui.Jobs(tmp_path/'jobs'); jobs.project_directory = tmp_path/'project'
+    try:
+        image = render_svg(SVG,64,64)[:,:,::-1]
+        upload = jobs.upload('anonymous.png',cv2.imencode('.png',image)[1].tobytes())
+        jobs.attach_sample(upload['id'],'native.svg',SVG.encode())
+        started = jobs.start(upload['id'],'Ein Kreis.','quick',seed=17,use_current_svg=True)
+        jobs.threads[-1].join(18)
+        result = jobs.snapshot(started['id'])
+        (tmp_path/'job.json').write_text(json.dumps(result,indent=2))
+        assert result['status']=='done' and result['result'],result
+        folder = jobs.folder(started['id'])
+        report = json.loads((folder/'geometric-draft.json').read_text())
+        assert report['strategy_switches'] >= 2,report
+        assert all(report['strategies'][s]['evaluations']>0 for s in ('free','local')),report
+        final = (folder/'result.svg').read_text(encoding='utf-8')
+        assert np.array_equal(render_svg(final,64,64),render_svg(SVG,64,64))
+    finally:
+        jobs.close()
 
 
 @pytest.mark.parametrize('name',NAMES)

@@ -18,6 +18,7 @@ import cv2
 import numpy as np
 
 from src.iCCModules.imageCompositeConverterSceneProgram import STRIDE, VERSION, program_svg
+from src.iCCModules.imageCompositeConverterSearchCycle import SearchCycle
 
 KINDS = ('circle', 'ellipse', 'rect', 'square', 'rhombus', 'triangle', 'line')
 FONTS = tuple((family, weight) for family in ('Arial', 'Times New Roman', 'Courier New')
@@ -234,26 +235,6 @@ def text_matches(image, pool, render, deadline):
                         scores[max(0,y-dy):y+dy+1,max(0,x-dx):x+dx+1] = -1
 
 
-class SearchCycle:
-    """Bound both time and proposals before returning to the other strategy."""
-    def __init__(self, *, clock=time.monotonic, seconds=.75, proposals=12):
-        self.clock, self.seconds, self.limit = clock, seconds, proposals
-        self.phase = 'free'
-        self.started = clock()
-        self.proposals = 0
-        self.switches = 0
-
-    def next(self, *, has_incumbent):
-        now = self.clock()
-        if has_incumbent and (self.proposals >= self.limit or now-self.started >= self.seconds):
-            self.phase = 'local' if self.phase == 'free' else 'free'
-            self.started = now
-            self.proposals = 0
-            self.switches += 1
-        self.proposals += 1
-        return self.phase
-
-
 def candidate_rank(svg, quality, assertions):
     """Use the same inventory and image ordering across both strategies."""
     from src.iCCModules.imageCompositeConverterDescriptionLanguage import validate_svg_assertions
@@ -348,15 +329,15 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
     grayscale = bool(np.percentile(np.ptp(image.astype(float),axis=2),99)<10)
     seen = set(); geometries = set(); trace = hashlib.sha256()
     evaluations = improvements = 0
-    best_rank = best_svg = free_best = None
+    best_rank = best_svg = free_best = best_model = None
     operators = dict(initial=0,coordinate=0,restart=0,font=0,text_match=0,random_layout=0)
     strategies = {name:dict(proposals=0,evaluations=0,improvements=0) for name in ('free','local')}
     transitions = []
     element_evaluations = {}
     last_notice = time.time()
 
-    def measure(svg, strategy, changed=None, *, existing=False):
-        nonlocal evaluations,improvements,best_rank,best_svg,last_notice
+    def measure(svg, strategy, changed=None, *, existing=False, model=None):
+        nonlocal evaluations,improvements,best_rank,best_svg,best_model,last_notice
         svg = contain_svg(svg,w,h)
         identity = hashlib.sha256(svg.encode()).digest()
         if identity in seen:
@@ -400,6 +381,8 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
             rank = candidate_rank(svg,quality,assertions)
         if best_rank is None or rank < best_rank:
             best_rank,best_svg = rank,svg
+            if model is not None:
+                best_model = model
             improvements += 1
             strategies[strategy]['improvements'] += 1
             consider(svg,quality)
@@ -472,7 +455,25 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
             yield program,values,index,operator
 
     free = free_candidates()
-    local_turn = broad_turn = 0
+    local_turn = broad_turn = parameter_turn = 0
+    def measure_program(program,values,strategy,index):
+        p = np.clip(values,0.,1.).copy()
+        p[:,2:4] = np.clip(p[:,2:4],.025,.95)
+        p[:,5] = np.clip(p[:,5],.01,.8); p[:,4] %= 1
+        if grayscale:
+            for offset in (6,9,12):
+                p[:,offset:offset+3] = p[:,offset:offset+3].mean(axis=1)[:,None]
+        for obj,row in zip(program['objects'],p):
+            if obj['kind'] in {'circle','square'}:
+                diameter = min(row[2]*w,row[3]*h)
+                row[2:4] = [diameter/w,diameter/h]
+            if obj.get('role') == 'symbol':
+                row[2] = min(row[2],max(w,h)*.24/w)
+                row[4] = round(row[4]*4)/4
+        svg = program_svg(program,p,w,h,background)
+        changed = program['objects'][index]['id'] if index is not None else None
+        return measure(svg,strategy,changed,model=(program,p.copy())),p
+
     previous_strategy = None
     while time.time() < deadline and not (session and session.reason()):
         strategy = cycle.next(has_incumbent=best_svg is not None)
@@ -486,6 +487,29 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
         strategies[strategy]['proposals'] += 1
         if strategy == 'local':
             operators['coordinate'] += 1
+            if best_model is not None and local_turn%6 != 5:
+                program,base = best_model
+                fields = {'text':(0,1,2,3,6),'line':(0,1,2,4,5,9),
+                          'circle':(0,1,2,5,6,9,12,15,16),
+                          'square':(0,1,2,4,5,6,9,12,15,16)}
+                active = [fields.get(obj['kind'],(0,1,2,3,4,5,6,9,12,15,16))
+                          for obj in program['objects']]
+                if not grayscale:
+                    active = [tuple(row)+tuple(c for start in (6,9,12) if start in row for c in (start+1,start+2))
+                              for row in active]
+                schedule = [(i,row[j],step,sign) for step in (.04,.015,.006,.002)
+                            for j in range(max(map(len,active)))
+                            for i,row in enumerate(active) if j<len(row) for sign in (-1,1)]
+                obj,field,step,sign = schedule[parameter_turn%len(schedule)]
+                parameter_turn += 1
+                values = base.copy(); values[obj,field] += step*sign
+                if field==2 and program['objects'][obj]['kind'] in {'circle','square'}:
+                    values[obj,3] = values[obj,2]*w/h
+                if field in (6,9,12) and grayscale:
+                    values[obj,field+1:field+3] = values[obj,field]
+                measure_program(program,values,strategy,obj)
+                local_turn += 1
+                continue
             candidate = native_neighbor(best_svg,local_turn,grayscale=grayscale)
             local_turn += 1
             if candidate:
@@ -507,22 +531,7 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
         if time.time() >= deadline or (session and session.reason()):
             break
         operators[operator] += 1
-        p = np.clip(values,0.,1.).copy()
-        p[:,2:4] = np.clip(p[:,2:4],.025,.95)
-        p[:,5] = np.clip(p[:,5],.01,.8); p[:,4] %= 1
-        if grayscale:
-            for offset in (6,9,12):
-                p[:,offset:offset+3] = p[:,offset:offset+3].mean(axis=1)[:,None]
-        for obj,row in zip(program['objects'],p):
-            if obj['kind'] in {'circle','square'}:
-                diameter = min(row[2]*w,row[3]*h)
-                row[2:4] = [diameter/w,diameter/h]
-            if obj.get('role') == 'symbol':
-                row[2] = min(row[2],max(w,h)*.24/w)
-                row[4] = round(row[4]*4)/4
-        svg = program_svg(program,p,w,h,background)
-        changed = program['objects'][index]['id'] if index is not None else None
-        rank = measure(svg,strategy,changed)
+        rank,p = measure_program(program,values,strategy,index)
         if rank is not None and (free_best is None or rank < free_best[0]):
             free_best = rank,program,p.copy()
     return snapshot((session.reason() if session else None) or 'time_limit')
