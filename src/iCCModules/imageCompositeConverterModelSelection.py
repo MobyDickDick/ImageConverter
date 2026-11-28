@@ -70,6 +70,7 @@ class ModelSelection:
             from src.iCCModules.imageCompositeConverterCanvas import contain_svg
             h, w = self.image.shape[:2]
             svg = contain_svg(svg, w, h)
+            validate_svg_assertions(svg, self.assertions)
             # Compare actual saved bytes against the source, never a model's
             # claimed error or its potentially masked/stale returned raster.
             with candidate_scope(self.scope, model):

@@ -1,6 +1,4 @@
 """SEARCH-ROUTES-02: real saved SVGs, continuation and incumbent retention."""
-from pathlib import Path
-
 import numpy as np
 import pytest
 
@@ -29,8 +27,11 @@ def candidate(text):
     return dict(svg=text, rendered=np.zeros((48, 48, 3), np.uint8), error=0., source='test')
 
 
+TARGET = render_svg(svg(), 48, 48)
+
+
 def selection(session, **kwargs):
-    target = render_svg(svg(), 48, 48)
+    target = TARGET.copy()
     session.bind_reference(target)
     return ModelSelection(target, DESCRIPTION, render, **kwargs)
 
@@ -182,3 +183,26 @@ def test_semantic_dispatcher_does_not_stop_at_a_poor_stem_model(monkeypatch):
         result = runtime.runSemanticBadgeIterationImpl(**args)
     assert result[2]['model_selection']['selected_model'] == 'semantic_raster_motor_valve'
     assert result[2]['model_selection']['state'] == 'passed'
+
+
+@pytest.mark.parametrize('seed', [17, 18446744073709551615])
+def test_a_real_analytic_fitter_can_win_after_a_bad_first_model(seed):
+    from src.iCCModules.imageCompositeConverterPlainDisk import fit_plain_disk
+    original = ('<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48">'
+                '<rect width="48" height="48" fill="white"/>'
+                '<circle cx="22.5" cy="25.25" r="15" fill="#eeeeee" '
+                'stroke="#777777" stroke-width="1.3"/></svg>')
+    target = render_svg(original, 48, 48)
+    session = ImageSearch(SearchPolicy(seconds=10, max_seconds=10), seed=seed, render_budget=384)
+    with image_search(session):
+        session.bind_reference(target)
+        search = ModelSelection(target, 'Ein grauer Kreis mit grauem Rand.', render)
+        result = search.run([
+            ('bad', lambda: candidate(svg(8, 5)), True),
+            ('analytic', lambda: fit_plain_disk(48, 48,
+                description='Ein grauer Kreis mit grauem Rand.', image=target, render_fn=render,
+                error_fn=lambda a, b: float(np.square(a.astype(float)-b.astype(float)).mean()/255**2)), True),
+        ])
+    assert result.state == 'passed' and result.model == 'analytic'
+    assert search.attempts[0]['state'] == 'draft'
+    assert session.validated and 2 <= session.renderings <= 384
