@@ -1265,6 +1265,11 @@ def collect_geometric_draft(folder: Path, job: dict) -> None:
     previous = saved_svg_quality(folder/'source.png', folder/'result.svg') if job.get('result') else None
     candidate_error = result_description_error(candidate, job.get('description', ''))
     previous_error = result_description_error(folder/'result.svg', job.get('description', '')) if previous else ''
+    if (previous and previous['passed'] and not previous_error
+            and (job.get('quality')=='passed' or job.get('general_search_reference_passed'))):
+        # The continuing search remains observable, but an unconfirmed draft
+        # cannot revoke an existing model/independent-renderer acceptance.
+        return
     old_rank = (bool(previous_error), not previous['passed'], vector_comparison_score(previous)) if previous else None
     rank = (bool(candidate_error), not quality['passed'], vector_comparison_score(quality))
     if previous and old_rank <= rank:
