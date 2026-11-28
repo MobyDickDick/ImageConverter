@@ -1,0 +1,42 @@
+{
+  "schema": "gui_full_search_time_v1",
+  "implementation_commit": "12f159abb8f72e28ccf1393f5761607c16b1678b",
+  "run_id": 46168297561,
+  "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46168297561",
+  "before": {
+    "filename": "AC0204_M.jpg",
+    "profile": "thorough",
+    "elapsed_seconds": 2.8,
+    "result": false,
+    "renderings": 0,
+    "candidate_evaluations": 0,
+    "source": "existing_user_job_and_worker_logs"
+  },
+  "checks": "26 tests per platform; no failures, errors or skips",
+  "quality": "Drafts remain insufficient. No quality gate relaxation or semantic acceptance.",
+  "local_execution": "No local tests, conversions or benchmarks. Existing ZIP/JSON/PNG evidence only.",
+  "results": [
+    {
+      "platform": "ubuntu",
+      "elapsed_seconds": 240.2,
+      "first_visible_seconds": 1.5,
+      "evaluations": 29910,
+      "distinct_geometries": 25321,
+      "quality": "warning",
+      "foreground_iou": 0.732484076433121,
+      "stop_reason": "time_limit",
+      "zip_sha256": "0df134b5f51f47cf01ec9853a111627fc1225b5b1df66f555c048d7cf7420249"
+    },
+    {
+      "platform": "windows",
+      "elapsed_seconds": 240.3,
+      "first_visible_seconds": 3.0,
+      "evaluations": 17231,
+      "distinct_geometries": 13921,
+      "quality": "warning",
+      "foreground_iou": 0.7293868921775899,
+      "stop_reason": "time_limit",
+      "zip_sha256": "8a78fe6ee4f5f642a5c3e60cc1123b031baa390ccf393d61de6c66c6e1d0576a"
+    }
+  ]
+}
