@@ -5,6 +5,8 @@ on:
     paths:
       - 'src/imageConverterGui.py'
       - 'src/imageConverterDraft.py'
+      - 'src/imageConverterDraftSearch.py'
+      - 'src/iCCModules/imageCompositeConverterSearchCycle.py'
       - 'src/imageConverterSample.py'
       - 'src/iCCModules/imageCompositeConverterTwoWayValve.py'
       - 'src/iCCModules/imageCompositeConverterVectorPolicy.py'
