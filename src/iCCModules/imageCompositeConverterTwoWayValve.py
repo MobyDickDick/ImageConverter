@@ -18,6 +18,11 @@ from src.iCCModules.imageCompositeConverterAdaptiveSearch import pixel_quality
 def two_way_valve_spec(description):
     from src.iCCModules.imageCompositeConverterDescriptionLanguage import normalize_description
     normalized = ' '.join(normalize_description(description).split())
+    lateral = (r'links:? zwei gleichseitige dreiecke, welche sich im spitzen winkel berühren[.;] '
+               r'rechts: kelle mit einem quadrat, bei welchem die diagonalen dunkelgrau '
+               r'ge(?:zeichnet|zeicnet) werden[.;] der griff der kelle geht nach links[.]?')
+    if re.fullmatch(lateral, normalized.casefold()):
+        return dict(motor='square', orientation='right')
     label_pattern = r'(?:im (?:kreis(?: der kelle)?|quadrat) steht|in der kelle ist ein) ["„]([^"“]+)["“](?: geschrieben)?'
     labels = re.findall(label_pattern, normalized, re.I)
     if len(set(labels)) > 1:
@@ -108,7 +113,10 @@ def validate_two_way_valve(svg, spec=None):
                     triangles.append((mapped(points),fill,matrix))
         for child in node:
             visit(child,matrix,fill)
-    visit(root)
+    # Validate a lateral construction in the same motor-above coordinate
+    # system. Compose this with actual SVG transforms, never with object IDs.
+    visit(root, (0., -1., 1., 0., 0., 0.) if spec and spec.get('orientation') == 'right'
+          else (1., 0., 0., 1., 0., 0.))
     if isinstance(spec, dict) and spec.get('label'):
         texts = [node for node in root.iter() if node.tag.rsplit('}', 1)[-1] == 'text']
         if len(texts) != 1 or ''.join(texts[0].itertext()) != spec['label']:
@@ -160,6 +168,34 @@ def fit_two_way_valve(width, height, *, description, image, render_fn, error_fn,
     spec = two_way_valve_spec(description)
     if spec is None:
         return None
+    if spec.get('orientation') == 'right':
+        canonical_description = (
+            'Ein motorgetriebenes Zweiwegventil. Die beiden Ventile sind horizontal angeordnet. '
+            'Der Motor ist als Quadrat mit Griff nach unten realisiert. '
+            'Die beiden Diagonalen des Quadrats sind dunkelgrau, genau gleich wie der Rand des Quadrats. '
+            'Bei den Ventilen werden die beiden Formen zusammengehängt und ein Farbübergang gezeichnet.')
+        result = fit_two_way_valve(height, width, description=canonical_description,
+            image=np.ascontiguousarray(np.rot90(image)), render_fn=render_fn,
+            error_fn=error_fn, require_quality=require_quality)
+        if result is None:
+            return None
+        def restore(svg):
+            root = ET.fromstring(svg)
+            group = ET.Element('g', transform=f'matrix(0 1 -1 0 {width} 0)')
+            group.extend(list(root))
+            root[:] = [group]
+            root.set('width', str(width)); root.set('height', str(height))
+            root.set('viewBox', f'0 0 {width} {height}')
+            return ET.tostring(root, encoding='unicode')
+        result['svg'] = restore(result['svg'])
+        result['initial_svg'] = restore(result['initial_svg'])
+        result['rendered'] = render_fn(result['svg'], width, height)
+        if result['rendered'] is None:
+            return None
+        result['error'] = float(error_fn(image, result['rendered']))
+        result['quality'] = pixel_quality(image, result['rendered'])
+        validate_two_way_valve(result['svg'], spec)
+        return result if not require_quality or result['quality']['passed'] else None
     square = spec['motor'] == 'square'
     pixels = _image(width, height, image)
     if pixels is None:

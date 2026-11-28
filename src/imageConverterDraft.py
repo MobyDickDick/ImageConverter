@@ -16,6 +16,7 @@ def draft(source: Path, output: Path, *, deadline: float, description='', seed=0
     from src.iCCModules.imageCompositeConverterAdaptiveSearch import vector_candidate_quality, vector_quality_score
     from src.iCCModules.imageCompositeConverterNonCompositeRuntime import scene_reconstruction_fitters
     from src.iCCModules.imageCompositeConverterTwoWayValve import fit_two_way_valve
+    from src.iCCModules.imageCompositeConverterPartitionedRhombus import fit_partitioned_rhombus
 
     with Image.open(source) as opened:
         rgb = np.asarray(opened.convert('RGB'))
@@ -56,7 +57,9 @@ def draft(source: Path, output: Path, *, deadline: float, description='', seed=0
         if best is None or rank < best:
             best = rank
             atomic_preview(output, svg)
-            atomic_preview(output.with_name('live-preview.svg'), svg)
+            # The publisher owns the cross-process preview incumbent. Writing
+            # here bypassed its description check and replaced good geometry
+            # with the first candidate of a new search phase.
             pixels = render_svg(svg, width, height)
             if pixels is not None:
                 publish_preview(svg, pixels, bgr=False)
@@ -67,7 +70,8 @@ def draft(source: Path, output: Path, *, deadline: float, description='', seed=0
     def render(svg, w, h):
         pixels = render_svg(svg, w, h)
         return None if pixels is None else pixels[:, :, ::-1].copy()
-    fitters = ((fit_two_way_valve, 'two_way_valve'), *scene_reconstruction_fitters())
+    fitters = ((fit_partitioned_rhombus, 'partitioned_rhombus'),
+               (fit_two_way_valve, 'two_way_valve'), *scene_reconstruction_fitters())
     with standalone_image_search(str(source.resolve()), seconds=max(.001, deadline-time.time()),
                                  seed=seed, render_budget=1000000, primitive_exploration=True) as session:
         session.bind_reference(image)

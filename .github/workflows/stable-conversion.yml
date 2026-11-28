@@ -1,0 +1,54 @@
+name: Stable conversion
+on:
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'tests/test_stable_conversion.py'
+      - '.github/workflows/stable-conversion.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: stable-conversion-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  originals:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      IMAGE_CONVERTER_ISOLATE_SVG_RENDER: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - run: sudo apt-get update && sudo apt-get install -y librsvg2-bin fonts-liberation
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m pytest -q -rA tests/test_stable_conversion.py --basetemp=ci-evidence/originals --junitxml=ci-evidence/originals.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stable-conversion-originals
+          path: ci-evidence/
+          retention-days: 14
+  regressions:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      IMAGE_CONVERTER_ISOLATE_SVG_RENDER: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - run: sudo apt-get update && sudo apt-get install -y librsvg2-bin fonts-liberation
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m pytest -q -rA tests/test_gui_preview.py tests/test_description_guided_conversion.py tests/test_partitioned_rhombus.py tests/test_two_way_valve_description.py tests/test_crossed_gradient_panel_runtime.py --basetemp=ci-evidence/regressions --junitxml=ci-evidence/regressions.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stable-conversion-regressions
+          path: ci-evidence/
+          retention-days: 14

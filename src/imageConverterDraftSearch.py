@@ -118,6 +118,11 @@ def hypotheses(image, description, rng):
     text = normalize_description(description)
     declared = declared_program(description)
     counts = description_object_limits(text)
+    # A composite inventory is still an inventory. Unsupported owned parts
+    # (diagonals, subdivisions, symbols) cannot authorize unrelated primitives.
+    # Its native model remains responsible for proposing the construction.
+    if counts and declared is None:
+        return []
     kinds = [kind for kind in ('circle','ellipse','rect','square','triangle','line')
              for _ in range(min(6,counts.get(kind,0)))]
     if re.search(r'\bkelle\b', text, re.I):
