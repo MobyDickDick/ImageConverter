@@ -79,6 +79,7 @@ def test_every_object_in_a_mixed_inventory_gets_searched(tmp_path):
 
 
 @pytest.mark.parametrize('seed', [17, 17422043362057672654])
+@pytest.mark.per_test_timeout(155, fail_on_timeout=True)
 def test_real_gui_worker_preserves_and_searches_both_elements(tmp_path, monkeypatch, seed):
     monkeypatch.setattr(gui, 'catalog_descriptions', lambda: {})
     jobs = gui.Jobs(tmp_path/'jobs'); jobs.project_directory = tmp_path/'project'

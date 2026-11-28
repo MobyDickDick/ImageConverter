@@ -41,12 +41,30 @@ jobs:
       - run: python -m pip install -r requirements-dev.txt
       - name: General search, original worker and mixed element coverage
         run: python -m pytest -q -rA tests/test_general_element_search.py --basetemp=ci-evidence/elements --junitxml=ci-evidence/elements.xml
-      - name: Existing description, primitive and search contracts
-        if: ${{ !cancelled() }}
-        run: python -m pytest -q tests/test_description_language.py tests/test_primitive_evolution.py tests/test_joined_triangle_badge.py tests/test_description_guided_conversion.py --basetemp=ci-evidence/regressions --junitxml=ci-evidence/regressions.xml
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: general-elements-${{ matrix.os }}
+          path: ci-evidence/
+          retention-days: 14
+
+  regressions:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      IMAGE_CONVERTER_ISOLATE_SVG_RENDER: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - run: python -m pip install -r requirements-dev.txt
+      - name: Existing description, primitive and search contracts
+        run: python -m pytest -q tests/test_description_language.py tests/test_primitive_evolution.py tests/test_joined_triangle_badge.py tests/test_description_guided_conversion.py --basetemp=ci-evidence/regressions --junitxml=ci-evidence/regressions.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: general-elements-regressions
           path: ci-evidence/
           retention-days: 14

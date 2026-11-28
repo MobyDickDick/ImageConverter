@@ -52,7 +52,6 @@ def hypotheses(image, description, rng):
     def row(cx, cy, sx, sy, angle=0., fill=None):
         p = np.full(STRIDE, .5)
         p[:6] = [cx/w, cy/h, sx/w, sy/h, angle/(2*math.pi) % 1, 1/(min(w,h)*.1)]
-        ix, iy = int(np.clip(cx, 0, w-1)), int(np.clip(cy, 0, h-1))
         left, right = max(0,int(cx-sx*.35)), min(w,int(cx+sx*.35)+1)
         top, bottom = max(0,int(cy-sy*.35)), min(h,int(cy+sy*.35)+1)
         region = image[top:bottom,left:right]
@@ -189,7 +188,7 @@ def search(image, description, *, deadline, seed, consider, progress):
     element_evaluations = {obj['id']: 0 for obj in pool[0][0]['objects']}
     operators = dict(initial=0, coordinate=0, restart=0, font=0)
 
-    def measure(program,values):
+    def measure(program,values, changed_element=None):
         nonlocal evaluations,improvements,best_rank,best
         p=np.clip(values,0.,1.).copy()
         p[:,2:4]=np.clip(p[:,2:4],.025,.95)
@@ -216,6 +215,9 @@ def search(image, description, *, deadline, seed, consider, progress):
             return None
         quality=vector_candidate_quality(image,raster,svg)
         evaluations+=1; trace.update(identity)
+        if changed_element is not None:
+            key = program['objects'][changed_element]['id']
+            element_evaluations[key] = element_evaluations.get(key,0)+1
         geometries.add(hashlib.sha256(np.round(p[:,:6],5).tobytes()).digest())
         try:
             validate_svg_assertions(svg, assertions)
@@ -250,7 +252,8 @@ def search(image, description, *, deadline, seed, consider, progress):
     # Repeated coordinate passes visit every element and each relevant field,
     # while restarts and font changes compare different basins. The best whole
     # composition survives every rejected local proposal.
-    fields = {'text': (0,1,2,3,6), 'line': (0,1,2,4,5,9)}
+    fields = {'text': (0,1,2,3,6), 'line': (0,1,2,4,5,9),
+              'circle': (0,1,2,5,6,9,12,15,16), 'square': (0,1,2,4,5,6,9,12,15,16)}
     schedule = [(i, field, step, sign) for step in (.04,.015,.006,.002)
                 for i,obj in enumerate(pool[0][0]['objects'])
                 for field in fields.get(obj['kind'],(0,1,2,3,4,5,6,9,12,15,16))
@@ -266,16 +269,17 @@ def search(image, description, *, deadline, seed, consider, progress):
             if obj >= len(values):
                 continue
             values[obj,field] += step*sign
+            if field == 2 and program['objects'][obj]['kind'] in {'circle','square'}:
+                values[obj,3] = values[obj,2]*w/h
             if field in (6,9,12) and grayscale:
                 values[obj,field+1:field+3] = values[obj,field]
-            element_evaluations[program['objects'][obj]['id']] = element_evaluations.get(program['objects'][obj]['id'],0)+1
             operators['coordinate'] += 1
         else:
             obj=int(rng.integers(len(values)))
             values[obj,:6]+=rng.normal(0,.12,6)
             values[obj,6:]+=rng.normal(0,.08,STRIDE-6)
             operators['restart'] += 1
-        measure(program,values)
+        measure(program,values,changed_element=obj)
         if turn%len(schedule) == 0 and best:
             for i,obj in enumerate(best[0]['objects']):
                 if obj['kind'] != 'text':
