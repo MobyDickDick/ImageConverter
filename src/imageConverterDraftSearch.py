@@ -180,7 +180,7 @@ def hypotheses(image, description, rng):
     return result
 
 
-def text_matches(image, pool, render, deadline):
+def text_matches(image, pool, render, deadline, *, yield_probes=False):
     """Compare native glyph hypotheses across the entire source, per instance.
 
     Measured ink bounds, rather than nominal font boxes, determine placement.
@@ -208,6 +208,11 @@ def text_matches(image, pool, render, deadline):
                     p = values[index].copy()
                     p[:2] = .5; p[2:4] = np.minimum(size*scale,.7); p[6:9] = 0
                     template = render(program_svg(program,[p],w,h),w,h)
+                    if yield_probes:
+                        # One font probe must hand control back too. A long
+                        # sequence of unmatched probes cannot monopolize a
+                        # free block before its first complete-scene proposal.
+                        yield None,None,index
                     if template is None:
                         continue
                     ink = np.maximum(0,255-np.mean(template,axis=2)).astype('float32')
@@ -331,7 +336,7 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
     seen = set(); geometries = set(); trace = hashlib.sha256()
     evaluations = improvements = 0
     best_rank = best_svg = free_best = best_model = None
-    operators = dict(initial=0,coordinate=0,restart=0,font=0,text_match=0,random_layout=0)
+    operators = dict(initial=0,coordinate=0,restart=0,font=0,text_match=0,text_probe=0,random_layout=0)
     strategies = {name:dict(proposals=0,evaluations=0,improvements=0) for name in ('free','local')}
     transitions = []
     element_evaluations = {}
@@ -410,6 +415,16 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
         return snapshot('blank_source')
     if pool:
         element_evaluations.update({obj['id']:0 for obj in pool[0][0]['objects']})
+    @tracked_renderer
+    def glyph_render(svg,width,height):
+        # Font subproblems are measured work, not complete-scene attempts for
+        # the GUI journal. Only full inventories enter that attempt stream.
+        import fitz
+        from src.iCCModules.imageCompositeConverterRendering import render_svg_to_numpy_inprocess
+        pixels = render_svg_to_numpy_inprocess(svg,width,height,
+            fitz_module=fitz,np_module=np,cv2_module=cv2,constrain_canvas=True)
+        return None if pixels is None else pixels[:,:,::-1].copy()
+
     def free_candidates():
         def random_layout(program,base):
             values = base.copy()
@@ -428,8 +443,8 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
                 yield variant,placed,None,'random_layout'
         text_deadline = min(deadline,time.time()+max(.1,(deadline-time.time())*.35))
         if pool:
-            for program,values,index in text_matches(image,pool,render_svg,text_deadline):
-                yield program,values,index,'text_match'
+            for program,values,index in text_matches(image,pool,glyph_render,text_deadline,yield_probes=True):
+                yield program,values,index,'text_probe' if program is None else 'text_match'
         while pool:
             if free_best is not None and rng.random() < .5:
                 program,base = free_best[1:]
@@ -531,6 +546,8 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
         if time.time() >= deadline or (session and session.reason()):
             break
         operators[operator] += 1
+        if program is None:
+            continue
         rank,p = measure_program(program,values,strategy,index)
         if rank is not None and (free_best is None or rank < free_best[0]):
             free_best = rank,program,p.copy()
