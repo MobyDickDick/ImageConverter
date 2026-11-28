@@ -1,0 +1,142 @@
+{
+  "zip_sha256": "6e85b78886f189a06e841ec53bc5e933384d36f6390c25b8d5a81194be367bab",
+  "integrity": [
+    {
+      "path": ".tmp/r2-family/runtime-integrity.json",
+      "sha256": "6a08911b339491cd6dd51dfa3c260b1518766c715b3eba85e783064ea676a589",
+      "unchanged": false,
+      "before_files": 302,
+      "after_files": 310,
+      "changes": {
+        "added": {
+          "src/trace_2476.log": {
+            "before": null,
+            "after": "446939718bfa7762e90db16652334fd4fc9021641458b9da54cd3d480f45ecac"
+          },
+          "src/trace_2484.log": {
+            "before": null,
+            "after": "e9c4dc8ccf80e5db925982adaea16685d37bdbefd24812625a292b03e9e3f7f7"
+          },
+          "src/trace_2493.log": {
+            "before": null,
+            "after": "f8324f0f2e8255c822a9815213b0ecc60885c569d997fc94681ffce72411f74f"
+          },
+          "src/trace_2502.log": {
+            "before": null,
+            "after": "18b88819cd625524a4c41d5004b0ecf5e24101a4216d887a29cb531373fd3cc5"
+          },
+          "src/trace_2510.log": {
+            "before": null,
+            "after": "fb8ebd4f868a688f15d73c96a1cd81e35004f53adceb64a047caedd7972ab88f"
+          },
+          "src/trace_2524.log": {
+            "before": null,
+            "after": "717024bec5488dfdda9c3235286d94d6dd1d9600ceee97380968bf6e2a2898cc"
+          },
+          "src/trace_2533.log": {
+            "before": null,
+            "after": "ed5face04961b2601be98199d38bdd78363b2306aeb08b4dc726ee32a2de1577"
+          },
+          "src/trace_2537.log": {
+            "before": null,
+            "after": "ec6bb9eceb7db47d4d5ca7e089bb843870e8dad38f30ce96ba4dbd9729c89082"
+          }
+        },
+        "removed": {},
+        "changed": {}
+      }
+    }
+  ],
+  "reports": [
+    {
+      "path": ".tmp/r2-family/report.json",
+      "sha256": "e19af4703e97adb639939b9b0c704fa26b57bfcc9e7efecbfe0fe5ec1916c202",
+      "schema": "semantic_robustness_run_v2",
+      "summary": {
+        "attempts": 8,
+        "positive_passes": 0,
+        "positives": 5,
+        "safe_rejections": 3,
+        "negatives": 3,
+        "accepted_families": 0,
+        "families": [
+          {
+            "family": "labeled_disk",
+            "positive_passes": 0,
+            "positives": 5,
+            "safe_rejections": 3,
+            "negatives": 3,
+            "silent_negative_successes": 0,
+            "passed": false
+          }
+        ]
+      },
+      "budget_seconds": 10.0,
+      "runtime_integrity_sha256": null,
+      "records": [
+        {
+          "case_id": "item00p0",
+          "family": "labeled_disk",
+          "kind": "positive",
+          "passed": false,
+          "claimed_success": false
+        },
+        {
+          "case_id": "item00p1",
+          "family": "labeled_disk",
+          "kind": "positive",
+          "passed": false,
+          "claimed_success": false
+        },
+        {
+          "case_id": "item00p2",
+          "family": "labeled_disk",
+          "kind": "positive",
+          "passed": false,
+          "claimed_success": false
+        },
+        {
+          "case_id": "item00p3",
+          "family": "labeled_disk",
+          "kind": "positive",
+          "passed": false,
+          "claimed_success": false
+        },
+        {
+          "case_id": "item00p4",
+          "family": "labeled_disk",
+          "kind": "positive",
+          "passed": false,
+          "claimed_success": false
+        },
+        {
+          "case_id": "item00n0",
+          "family": "labeled_disk",
+          "kind": "object_count",
+          "passed": true,
+          "claimed_success": false
+        },
+        {
+          "case_id": "item00n1",
+          "family": "labeled_disk",
+          "kind": "text_conflict",
+          "passed": true,
+          "claimed_success": false
+        },
+        {
+          "case_id": "item00n2",
+          "family": "labeled_disk",
+          "kind": "unresolved_relation",
+          "passed": true,
+          "claimed_success": false
+        }
+      ]
+    }
+  ],
+  "commit": "cf1aafe8aecb96a6eacc36ffcc7d950aba9a165a",
+  "run_id": 46147275938,
+  "job_id": 140985994281,
+  "artifact_id": 15263683197,
+  "conclusion": "failure",
+  "contract_tests_passed": 9
+}

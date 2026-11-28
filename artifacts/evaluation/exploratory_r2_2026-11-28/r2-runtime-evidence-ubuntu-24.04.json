@@ -1,0 +1,103 @@
+{
+  "zip_sha256": "ca705c6cd5ee106e1dd39ef57c058ebedba9a3b3e9ba5643be5a5b687873322e",
+  "integrity": [
+    {
+      "path": ".tmp/r2-family/runtime-integrity.json",
+      "sha256": "68b05aa8dce3925f95f8c3894131975672bec627659d788a0040e6df36ae7b91",
+      "unchanged": true,
+      "before_files": 302,
+      "after_files": 302,
+      "changes": {
+        "added": {},
+        "removed": {},
+        "changed": {}
+      }
+    }
+  ],
+  "reports": [
+    {
+      "path": ".tmp/r2-family/report.json",
+      "sha256": "90515cbc928c232a28574cef417173ef7280ad34eb4cda76cc5d0d6ac8673b87",
+      "schema": "semantic_robustness_run_v2",
+      "summary": {
+        "attempts": 8,
+        "positive_passes": 0,
+        "positives": 5,
+        "safe_rejections": 3,
+        "negatives": 3,
+        "accepted_families": 0,
+        "families": [
+          {
+            "family": "labeled_disk",
+            "positive_passes": 0,
+            "positives": 5,
+            "safe_rejections": 3,
+            "negatives": 3,
+            "silent_negative_successes": 0,
+            "passed": false
+          }
+        ]
+      },
+      "budget_seconds": 10.0,
+      "runtime_integrity_sha256": "68b05aa8dce3925f95f8c3894131975672bec627659d788a0040e6df36ae7b91",
+      "records": [
+        {
+          "case_id": "item00p0",
+          "family": "labeled_disk",
+          "kind": "positive",
+          "passed": false,
+          "claimed_success": false
+        },
+        {
+          "case_id": "item00p1",
+          "family": "labeled_disk",
+          "kind": "positive",
+          "passed": false,
+          "claimed_success": false
+        },
+        {
+          "case_id": "item00p2",
+          "family": "labeled_disk",
+          "kind": "positive",
+          "passed": false,
+          "claimed_success": false
+        },
+        {
+          "case_id": "item00p3",
+          "family": "labeled_disk",
+          "kind": "positive",
+          "passed": false,
+          "claimed_success": false
+        },
+        {
+          "case_id": "item00p4",
+          "family": "labeled_disk",
+          "kind": "positive",
+          "passed": false,
+          "claimed_success": false
+        },
+        {
+          "case_id": "item00n0",
+          "family": "labeled_disk",
+          "kind": "object_count",
+          "passed": true,
+          "claimed_success": false
+        },
+        {
+          "case_id": "item00n1",
+          "family": "labeled_disk",
+          "kind": "text_conflict",
+          "passed": true,
+          "claimed_success": false
+        },
+        {
+          "case_id": "item00n2",
+          "family": "labeled_disk",
+          "kind": "unresolved_relation",
+          "passed": true,
+          "claimed_success": false
+        }
+      ]
+    }
+  ]
+}
