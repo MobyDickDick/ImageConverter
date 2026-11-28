@@ -9,7 +9,10 @@ import hashlib
 import copy
 import math
 import re
+import shutil
+import subprocess
 import time
+from pathlib import Path
 
 import cv2
 import numpy as np
@@ -215,7 +218,7 @@ def text_matches(image, pool, render, deadline):
                         region = image[y:y+bottom-top,x:x+right-left]
                         observed = region[patch > 45]
                         if len(observed):
-                            candidate[index,6:9] = np.median(observed,axis=0)[::-1]/255
+                            candidate[index,6:9] = np.percentile(observed,15,axis=0)[::-1]/255
                         proposed = copy.deepcopy(base)
                         proposed['objects'][index] = glyph
                         yield proposed,candidate,index
@@ -236,12 +239,27 @@ def search(image, description, *, deadline, seed, consider, progress):
     session=current_search()
     from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions, validate_svg_assertions
     assertions = description_assertions(description)
+    from src.iCCModules.imageCompositeConverterAdaptiveSearch import tracked_renderer, pixel_quality
+    executable = shutil.which('rsvg-convert')
+    if not executable and Path('C:/msys64/ucrt64/bin/rsvg-convert.exe').is_file():
+        executable = 'C:/msys64/ucrt64/bin/rsvg-convert.exe'
+
+    @tracked_renderer
+    def independent(svg,width,height):
+        try:
+            result = subprocess.run([executable,'--format','png','--background-color','white',
+                '--width',str(width),'--height',str(height),'-'],input=svg.encode(),
+                capture_output=True,check=True,timeout=max(.01,min(2.,deadline-time.time())))
+            return cv2.imdecode(np.frombuffer(result.stdout,dtype='uint8'),cv2.IMREAD_COLOR)
+        except (OSError,subprocess.SubprocessError):
+            return None
     background=np.median(np.concatenate((image[0],image[-1],image[:,0],image[:,-1])),axis=0)[::-1]
     grayscale=bool(np.percentile(np.ptp(image.astype(float),axis=2),99)<10)
     seen=set(); geometries=set(); evaluations=0; improvements=0
     best_rank=None; best=None; trace=hashlib.sha256()
     element_evaluations = {obj['id']: 0 for obj in pool[0][0]['objects']}
     operators = dict(initial=0, coordinate=0, restart=0, font=0, text_match=0)
+    contrast = np.max(abs(image.astype(float)-background[::-1]),axis=2)/255
 
     def measure(program,values, changed_element=None):
         nonlocal evaluations,improvements,best_rank,best
@@ -280,10 +298,20 @@ def search(image, description, *, deadline, seed, consider, progress):
         except ValueError:
             description_error = True
         # Contrast weighting gives a small glyph a voice next to a large body.
-        contrast = np.max(abs(image.astype(float)-background[::-1]),axis=2)/255
         residual = np.mean((image.astype(float)-raster.astype(float))**2,axis=2)/255**2
         loss = float(np.mean(residual*(1+8*contrast)))
         rank=(description_error, not quality['passed'], vector_quality_score(quality)+loss)
+        if executable and (best_rank is None or rank < best_rank):
+            reference = independent(svg,w,h)
+            if reference is None:
+                return None
+            checked = pixel_quality(image,reference)
+            ref_residual = np.mean((image.astype(float)-reference.astype(float))**2,axis=2)/255**2
+            ref_loss = float(np.mean(ref_residual*(1+8*contrast)))
+            quality['independent_quality'] = checked
+            quality['passed'] = bool(quality['passed'] and checked['passed'])
+            rank = (description_error, not quality['passed'],
+                    max(rank[2],vector_quality_score(checked)+ref_loss))
         if best_rank is None or rank<best_rank:
             best_rank=rank; best=(program,p.copy()); improvements+=1
             consider(svg,quality)
@@ -303,7 +331,8 @@ def search(image, description, *, deadline, seed, consider, progress):
         operators['initial'] += 1
         if measured:
             values[:]=measured[1]
-    for program,values,index in text_matches(image,pool,render_svg,deadline):
+    text_deadline = min(deadline, time.time()+max(.1,(deadline-time.time())*.35))
+    for program,values,index in text_matches(image,pool,render_svg,text_deadline):
         if time.time() >= deadline or (session and session.time_reason()):
             break
         operators['text_match'] += 1
@@ -314,9 +343,11 @@ def search(image, description, *, deadline, seed, consider, progress):
     # composition survives every rejected local proposal.
     fields = {'text': (0,1,2,3,6), 'line': (0,1,2,4,5,9),
               'circle': (0,1,2,5,6,9,12,15,16), 'square': (0,1,2,4,5,6,9,12,15,16)}
-    schedule = [(i, field, step, sign) for step in (.04,.015,.006,.002)
-                for i,obj in enumerate(pool[0][0]['objects'])
-                for field in fields.get(obj['kind'],(0,1,2,3,4,5,6,9,12,15,16))
+    object_fields = [fields.get(obj['kind'],(0,1,2,3,4,5,6,9,12,15,16))
+                     for obj in pool[0][0]['objects']]
+    schedule = [(i, active[field], step, sign) for step in (.04,.015,.006,.002)
+                for field in range(max(map(len,object_fields)))
+                for i,active in enumerate(object_fields) if field < len(active)
                 for sign in (-1,1)]
     while time.time()<deadline and not (session and session.time_reason()):
         turn+=1
