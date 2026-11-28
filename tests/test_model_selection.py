@@ -84,6 +84,7 @@ def test_worse_branch_ties_and_mutated_model_buffers_do_not_replace_best():
         search = selection(session)
         supplied = candidate(svg(20, 12))
         first = search.attempt('first', lambda: supplied)
+        assert first.candidate['error'] > 0.  # The model's claimed zero error is ignored.
         supplied['svg'] = svg(4, 2)
         supplied['rendered'][:] = 255
         search.attempt('worse', lambda: supplied)

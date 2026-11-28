@@ -1478,6 +1478,7 @@ def runNonCompositeIterationImpl(
                            if fit_fn is fit_piecewise_scene and piecewise_contract(fit_description) else {}))
                 yield status, fit, True if (fit_fn, status) in preferred_fitters else None
         selection = ModelSelection(perc_img, original_description, render_svg_to_numpy_fn,
+            error_fn=calculate_error_fn,
             on_improvement=lambda fitted, name: write_attempt_artifacts_fn(fitted['svg'], fitted['rendered']))
         selected = selection.run(proposals())
         params['model_selection'] = selection.report()

@@ -32,8 +32,9 @@ class ModelSelection:
     """
 
     def __init__(self, image, description, render_fn, *, scope='full_scene',
-                 on_improvement=None, stop_fn=None):
+                 on_improvement=None, stop_fn=None, error_fn=None):
         self.image, self.render_fn, self.scope = image, render_fn, scope
+        self.error_fn = error_fn
         self.session = current_search()
         self.on_improvement, self.stop_fn = on_improvement, stop_fn
         self.best = None
@@ -93,6 +94,8 @@ class ModelSelection:
         result.update(svg=svg, rendered=raster.copy(), selection_quality=quality,
                       model_state='passed' if passed else 'draft')
         result['selection_error'] = float(quality['normalized_mse'])
+        result['error'] = (float(self.error_fn(self.image, raster)) if self.error_fn is not None
+                           else result['selection_error'])
         if passed and self.session is not None:
             from src.iCCModules.imageCompositeConverterSearchPortfolio import validated_result
             with candidate_scope('full_scene', model):

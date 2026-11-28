@@ -163,6 +163,7 @@ def runSemanticBadgeIterationImpl(
         (fit_short_label_disk, 'semantic_raster_short_label_disk', 'labeled_disk_registration'),
     ))
     selection = ModelSelection(perc_img, original_description, render_svg_to_numpy_fn,
+        error_fn=calculate_error_fn,
         on_improvement=lambda fitted, name: write_attempt_artifacts_fn(fitted['svg'], fitted['rendered']))
     selected = selection.run((name,
         lambda fit=fit: fit(width, height, description=original_description, image=perc_img,
