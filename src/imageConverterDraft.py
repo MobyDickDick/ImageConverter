@@ -81,27 +81,21 @@ def draft(source: Path, output: Path, *, deadline: float, description='', seed=0
                         consider(svg,vector_candidate_quality(image,raster,svg),model='previous_draft')
                 except (OSError,ValueError,SyntaxError):
                     pass
-        for fitter, name in fitters:
-            if time.time() >= deadline or session.time_reason():
-                report['stop_reason'] = 'time_limit'
-                break
-            try:
-                result = fitter(width, height, description=description, image=image, render_fn=render,
-                    error_fn=lambda a, b: float(np.mean((a.astype(float)-b.astype(float))**2)/255**2),
-                    **({'require_quality': False} if fitter is fit_two_way_valve else {}))
-                if result is None:
-                    continue
-                svg = prepare_sample(result['svg'].encode('utf-8'), width, height)
-                rendered = render(svg, width, height)
-                if rendered is None:
-                    break
-                quality = vector_candidate_quality(image, rendered, svg)
-            except (ValueError, SyntaxError) as exc:
-                report.setdefault('model_errors', []).append(f'{name}: {exc}')
-                continue
-            consider(svg, quality, model=name)
-            if quality['passed']:
-                break
+        from src.iCCModules.imageCompositeConverterModelSelection import ModelSelection
+        try:
+            selection = ModelSelection(image, description, render,
+                stop_fn=lambda: time.time() >= deadline,
+                on_improvement=lambda result, name: consider(result['svg'],
+                    vector_candidate_quality(image, result['rendered'], result['svg']), model=name))
+        except ValueError as exc:
+            report['model_selection'] = dict(state='unsupported', reason=str(exc), attempts=[])
+        else:
+            selection.run((name, lambda fitter=fitter: fitter(width, height,
+                description=description, image=image, render_fn=render,
+                error_fn=lambda a, b: float(np.mean((a.astype(float)-b.astype(float))**2)/255**2),
+                **({'require_quality': False} if fitter is fit_two_way_valve else {})), None)
+                for fitter, name in fitters)
+            report['model_selection'] = selection.report()
         # A declined model or a mediocre saved SVG is a starting point, never
         # a reason to abandon the user's remaining search time.
         if time.time()<deadline and not session.time_reason():

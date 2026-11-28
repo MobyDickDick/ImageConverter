@@ -1436,110 +1436,62 @@ def runNonCompositeIterationImpl(
         return base_name, description, params, 1, fitted['error']
     from src.iCCModules.imageCompositeConverterSymmetricCircleLines import symmetric_circle_lines_spec, fit_symmetric_circle_lines
     from src.iCCModules.imageCompositeConverterPartitionedRhombus import partitioned_rhombus_spec, fit_partitioned_rhombus
-    if partitioned_rhombus_spec(description):
-        fitted = fit_partitioned_rhombus(width, height, description=description, image=perc_img,
-            render_fn=render_svg_to_numpy_fn, error_fn=calculate_error_fn)
-        if fitted is None:
-            write_validation_log_fn(['status=description_partitioned_rhombus_fit_failed'])
-            return None
-        validated_result(fitted, perc_img)
-        params['partitioned_rhombus_registration'] = {k:v for k,v in fitted.items() if k not in {'svg','rendered'}}
-        write_validation_log_fn(['status=description_partitioned_rhombus'])
-        write_attempt_artifacts_fn(fitted['svg'], fitted['rendered'])
-        return base_name, description, params, 1, fitted['error']
-    if symmetric_circle_lines_spec(description):
-        fitted = fit_symmetric_circle_lines(width, height, description=description, image=perc_img,
-            render_fn=render_svg_to_numpy_fn, error_fn=calculate_error_fn)
-        if fitted is None:
-            write_validation_log_fn(['status=description_symmetric_circle_lines_fit_failed'])
-            return None
-        validated_result(fitted, perc_img)
-        params['symmetric_circle_lines_registration'] = {k:v for k,v in fitted.items() if k not in {'svg','rendered'}}
-        write_validation_log_fn(['status=description_symmetric_circle_lines'])
-        write_attempt_artifacts_fn(fitted['svg'], fitted['rendered'])
-        return base_name, description, params, 1, fitted['error']
-    if three_wing_valve_spec(description):
-        fitted = fit_three_wing_valve(width, height, description=description, image=perc_img,
-            render_fn=render_svg_to_numpy_fn, error_fn=calculate_error_fn)
-        if fitted is None:
-            write_validation_log_fn(['status=description_three_wing_valve_fit_failed'])
-            return None
-        validated_result(fitted, perc_img)
-        params['three_wing_valve_registration'] = {k:v for k,v in fitted.items() if k not in {'svg','rendered'}}
-        write_validation_log_fn(['status=description_three_wing_valve'])
-        write_attempt_artifacts_fn(fitted['svg'], fitted['rendered'])
-        return base_name, description, params, 1, fitted['error']
-    if two_way_valve_contract(description):
-        # This first description fit has a closed, declared inventory. Keep it
-        # separate from the removed post-fit raster reconstruction path.
-        fitted = fit_two_way_valve(width, height, description=description, image=perc_img,
-            render_fn=render_svg_to_numpy_fn, error_fn=calculate_error_fn)
-        if fitted is None:
-            write_validation_log_fn(['status=description_two_way_valve_fit_failed'])
-            return None
-        validated_result(fitted, perc_img)
-        params['two_way_valve_registration'] = {k:v for k,v in fitted.items() if k not in {'svg','rendered'}}
-        write_validation_log_fn(['status=description_two_way_valve'])
-        write_attempt_artifacts_fn(fitted['svg'], fitted['rendered'])
-        return base_name, description, params, 1, fitted['error']
-    if mode in {"non_composite", "auto"} or (
+    preferred_fitters = []
+    for supported, fitter, name in (
+        (partitioned_rhombus_spec(description), fit_partitioned_rhombus, 'description_partitioned_rhombus'),
+        (symmetric_circle_lines_spec(description), fit_symmetric_circle_lines, 'description_symmetric_circle_lines'),
+        (three_wing_valve_spec(description), fit_three_wing_valve, 'description_three_wing_valve'),
+        (two_way_valve_contract(description), fit_two_way_valve, 'description_two_way_valve'),
+    ):
+        if supported:
+            preferred_fitters.append((fitter, name))
+    if preferred_fitters or mode in {"non_composite", "auto"} or (
         mode == "insufficient_description" and (panel_contract(description) is not None or tube_contract(description) or inset_panel_contract(description) or piecewise_contract(description) or hollow_cross_contract(description) or anchor_relations(description))
     ):
-        # A complete raster-backed gradient contract can describe its frame
-        # implicitly. A missing rectangle noun must not bypass its fitter.
-        square_ir = geometry_ir_helpers.buildGeometryIrFromDescriptionImpl(description)
-        # Preserve quoted text case and register explicit right-handle symbols
-        # before the pale framed-panel fallback can discard their foreground.
-        if len(square_ir) == 1 and square_ir[0].get('kind') == 'RightStemSquareKelleGlyph' and square_ir[0].get('label'):
-            fragments = params.get('description_fragments') or []
-            original_description = params.get('effective_description') or ' '.join(str(part.get('text', '')) for part in fragments if isinstance(part, dict)) or description
-            labeled_ir = geometry_ir_helpers.buildGeometryIrFromDescriptionImpl(original_description)
-            fitted = fit_labeled_square(labeled_ir, image=perc_img,
+        square_ir = geometry_ir_helpers.buildGeometryIrFromDescriptionImpl(original_description)
+        square_fitters = []
+        def fit_square(fitter):
+            fitted = fitter(square_ir, image=perc_img,
                 render_fn=lambda candidate_ir: render_svg_to_numpy_fn(
                     geometry_ir_helpers.renderGeometryIrToSvgImpl(width, height, candidate_ir), width, height),
-                error_fn=lambda rendered: calculate_error_fn(perc_img, rendered))
-            if fitted is not None:
+                error_fn=lambda rendered: calculate_error_fn(perc_img, rendered),
+                **({'description': description} if fitter is fit_square_stem else {}))
+            if fitted is None:
+                return None
+            return dict(fitted, svg=geometry_ir_helpers.renderGeometryIrToSvgImpl(
+                width, height, fitted['geometry_ir']), error=fitted['final_error'])
+        if len(square_ir) == 1 and square_ir[0].get('kind') == 'RightStemSquareKelleGlyph' and square_ir[0].get('label'):
+            square_fitters.append((lambda: fit_square(fit_labeled_square), 'non_composite_raster_labeled_square'))
+        square_fitters.append((lambda: fit_square(fit_square_stem), 'non_composite_raster_square_stem'))
+        from src.iCCModules.imageCompositeConverterModelSelection import ModelSelection
+        from src.iCCModules.imageCompositeConverterDescriptionLanguage import normalize_description
+        fit_description = normalize_description(original_description)
+        fitters = [*preferred_fitters, *square_fitters, *scene_reconstruction_fitters()]
+        def proposals():
+            for fit_fn, status in fitters:
+                def fit(fit_fn=fit_fn):
+                    if any(fn is fit_fn for fn, _ in square_fitters):
+                        return fit_fn()
+                    return fit_fn(width, height, description=fit_description, image=perc_img,
+                        render_fn=render_svg_to_numpy_fn, error_fn=calculate_error_fn,
+                        **({'companion_images': load_piecewise_companions(img_path)}
+                           if fit_fn is fit_piecewise_scene and piecewise_contract(fit_description) else {}))
+                yield status, fit, True if (fit_fn, status) in preferred_fitters else None
+        selection = ModelSelection(perc_img, original_description, render_svg_to_numpy_fn,
+            on_improvement=lambda fitted, name: write_attempt_artifacts_fn(fitted['svg'], fitted['rendered']))
+        selected = selection.run(proposals())
+        params['model_selection'] = selection.report()
+        if selected.candidate is not None:
+            fitted, status = selected.candidate, selected.model
+            fit_fn = next(fn for fn, name in fitters if name == status)
+            if status in {'non_composite_raster_labeled_square', 'non_composite_raster_square_stem'}:
                 params['optimized_geometry_ir'] = fitted['geometry_ir']
-                params['labeled_square_registration'] = {
-                    key: value for key, value in fitted.items() if key not in {'geometry_ir', 'rendered'}
-                }
-                svg = geometry_ir_helpers.renderGeometryIrToSvgImpl(width, height, fitted['geometry_ir'])
-                write_validation_log_fn(['status=non_composite_raster_labeled_square'])
-                write_attempt_artifacts_fn(svg, fitted['rendered'])
-                return base_name, description, params, 1, fitted['final_error']
-        square_stem = fit_square_stem(
-            square_ir, image=perc_img, description=description,
-            render_fn=lambda candidate_ir: render_svg_to_numpy_fn(
-                geometry_ir_helpers.renderGeometryIrToSvgImpl(width, height, candidate_ir), width, height),
-            error_fn=lambda rendered: calculate_error_fn(perc_img, rendered),
-        )
-        if square_stem is not None:
-            params['optimized_geometry_ir'] = square_stem['geometry_ir']
-            params['square_stem_registration'] = {
-                key: value for key, value in square_stem.items() if key not in {'geometry_ir', 'rendered'}
-            }
-            svg = geometry_ir_helpers.renderGeometryIrToSvgImpl(width, height, square_stem['geometry_ir'])
-            if square_stem.get('exact_square'):
-                checked = dict(svg=svg, rendered=square_stem['rendered'],
-                               error=square_stem['final_error'], source=square_stem['source'])
-                validated_result(checked, perc_img)
-                svg, square_stem['rendered'] = checked['svg'], checked['rendered']
-            write_validation_log_fn(['status=non_composite_raster_square_stem'])
-            write_attempt_artifacts_fn(svg, square_stem['rendered'])
-            return base_name, description, params, 1, square_stem['final_error']
-        for fit_fn, status in scene_reconstruction_fitters():
-            from src.iCCModules.imageCompositeConverterDescriptionLanguage import normalize_description
-            # Fitters normalize their dispatch vocabulary themselves. Keep the
-            # original quoted glyph case for every model, including motors.
-            fit_description = normalize_description(original_description)
-            fitted = fit_fn(
-                width, height, description=fit_description, image=perc_img,
-                render_fn=render_svg_to_numpy_fn, error_fn=calculate_error_fn,
-                **({'companion_images': load_piecewise_companions(img_path)}
-                   if fit_fn is fit_piecewise_scene and piecewise_contract(fit_description) else {}),
-            )
+                params[status.removeprefix('non_composite_raster_')+'_registration'] = {
+                    k: v for k, v in fitted.items() if k not in {'svg', 'rendered', 'geometry_ir'}}
+            if status.startswith('description_'):
+                params[status.removeprefix('description_')+'_registration'] = {
+                    k: v for k, v in fitted.items() if k not in {'svg', 'rendered'}}
             if fitted is not None:
-                validated_result(fitted,perc_img)
                 if fitted.get('model_comparison'):
                     params['form_model_comparison'] = fitted['model_comparison']
                 if fit_fn is fit_stem_disk:
@@ -1598,7 +1550,7 @@ def runNonCompositeIterationImpl(
                         params[fitted['source']].update({
                             key: fitted[key] for key in ('direction','hypotheses') if key in fitted
                         })
-                write_validation_log_fn([f"status={status}"])
+                write_validation_log_fn([f"status={status}", "model_state="+selected.state])
                 write_attempt_artifacts_fn(fitted['svg'], fitted['rendered'])
                 return base_name, description, params, 1, fitted['error']
     # An unresolved description must remain unresolved. No template lookup,

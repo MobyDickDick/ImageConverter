@@ -1,0 +1,184 @@
+"""SEARCH-ROUTES-02: real saved SVGs, continuation and incumbent retention."""
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+from src.imageConverterSample import render_svg
+from src.iCCModules.imageCompositeConverterAdaptiveSearch import (
+    ImageSearch, SearchPolicy, image_search, tracked_renderer,
+)
+from src.iCCModules.imageCompositeConverterModelSelection import ModelSelection
+
+
+DESCRIPTION = 'Das Motiv enthält genau einen Kreis.'
+
+
+def svg(x=24, radius=14):
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48">'
+            f'<circle cx="{x}" cy="24" r="{radius}" fill="#555555"/></svg>')
+
+
+@tracked_renderer
+def render(text, w, h):
+    return render_svg(text, w, h)
+
+
+def candidate(text):
+    # The claimed error and raster are intentionally untrustworthy.
+    return dict(svg=text, rendered=np.zeros((48, 48, 3), np.uint8), error=0., source='test')
+
+
+def selection(session, **kwargs):
+    target = render_svg(svg(), 48, 48)
+    session.bind_reference(target)
+    return ModelSelection(target, DESCRIPTION, render, **kwargs)
+
+
+@pytest.mark.parametrize('seed', [17, 2**64-1])
+def test_bad_first_model_cannot_block_a_passing_second_model(seed):
+    session = ImageSearch(SearchPolicy(), seed=seed, render_budget=32)
+    with image_search(session):
+        search = selection(session)
+        result = search.run([
+            ('first', lambda: candidate(svg(8, 5)), True),
+            ('second', lambda: candidate(svg()), True),
+            ('unvisited', lambda: pytest.fail('full pass may stop model dispatch'), True),
+        ])
+    assert result.state == 'passed' and result.model == 'second'
+    assert [a['state'] for a in search.attempts] == ['draft', 'passed']
+    assert session.validated and session.renderings == 2
+    assert result.candidate['selection_error'] == 0.
+
+
+@pytest.mark.parametrize('stop', ['timeout', 'cancel', 'deadline', 'render_limit'])
+def test_best_draft_is_published_before_later_failure_and_survives_stop(stop, tmp_path):
+    now = [0.]
+    session = ImageSearch(SearchPolicy(seconds=10, max_seconds=10), clock=lambda: now[0],
+                          render_budget=1 if stop == 'render_limit' else 32)
+    output = tmp_path/'best.svg'
+    cancelled = [False]
+    with image_search(session):
+        search = selection(session, stop_fn=lambda: cancelled[0],
+            on_improvement=lambda result, name: output.write_text(result['svg'], encoding='utf-8'))
+        def later():
+            assert output.is_file()
+            if stop == 'timeout':
+                raise TimeoutError('worker deadline')
+            if stop == 'cancel':
+                cancelled[0] = True
+            if stop == 'deadline':
+                now[0] = 11.
+            return candidate(svg(4, 2))
+        result = search.run([('best', lambda: candidate(svg(20, 12)), True), ('later', later, True)])
+    assert result.state == 'draft' and result.model == 'best'
+    assert output.read_text(encoding='utf-8') == result.candidate['svg']
+    assert search.stop_reason in {'time_limit', 'cancelled', 'render_limit'}
+    assert not session.validated and session.renderings <= session.render_budget
+
+
+def test_worse_branch_ties_and_mutated_model_buffers_do_not_replace_best():
+    session = ImageSearch(SearchPolicy())
+    with image_search(session):
+        search = selection(session)
+        supplied = candidate(svg(20, 12))
+        first = search.attempt('first', lambda: supplied)
+        supplied['svg'] = svg(4, 2)
+        supplied['rendered'][:] = 255
+        search.attempt('worse', lambda: supplied)
+        search.attempt('tie', lambda: candidate(svg(20, 12)))
+    assert search.best is first and search.best.model == 'first'
+    assert search.best.candidate['svg'] != supplied['svg']
+
+
+def test_a_good_full_pass_survives_explicitly_explored_worse_branches():
+    session = ImageSearch(SearchPolicy())
+    with image_search(session):
+        search = selection(session)
+        search.attempt('good', lambda: candidate(svg()))
+        search.attempt('worse', lambda: candidate(svg(4, 2)))
+    assert search.best.state == 'passed' and search.best.model == 'good'
+
+
+def test_masked_pass_does_not_publish_or_certify_a_full_image():
+    session = ImageSearch(SearchPolicy())
+    with image_search(session):
+        search = selection(session, scope='intermediate',
+            on_improvement=lambda *args: pytest.fail('intermediate result published'))
+        outcome = search.attempt('masked', lambda: candidate(svg()), supported=True)
+    assert outcome.state == 'draft' and outcome.candidate['selection_quality']['passed']
+    assert search.best is None and not session.validated
+
+
+@pytest.mark.parametrize('damage', ['inventory', 'invalid_svg', 'model_gate', 'embedded_image'])
+def test_pixels_or_forged_result_flags_cannot_bypass_model_and_description_gates(damage):
+    session = ImageSearch(SearchPolicy())
+    with image_search(session):
+        search = selection(session)
+        proposal = candidate(svg())
+        if damage == 'inventory':
+            proposal['svg'] = svg().replace('<circle', '<ellipse').replace('r="14"', 'rx="14" ry="14"')
+        elif damage == 'invalid_svg':
+            proposal['svg'] = '<svg><circle'
+        elif damage == 'model_gate':
+            proposal['valid'] = False
+        else:
+            proposal['svg'] = svg().replace('</svg>', '<image href="data:image/png;base64,AA=="/></svg>')
+        result = search.run([('damaged', lambda: proposal, True)])
+    assert result.state == 'exhausted' and result.candidate is None
+    assert not session.validated
+
+
+def test_unsupported_and_exhausted_are_distinct_and_no_replacement_is_invented():
+    session = ImageSearch(SearchPolicy())
+    with image_search(session):
+        search = selection(session)
+        unsupported = search.run([('unknown', lambda: None, False)])
+        exhausted = selection(session).run([('supported', lambda: None, True)])
+    assert unsupported.state == 'unsupported' and unsupported.candidate is None
+    assert exhausted.state == 'exhausted' and exhausted.candidate is None
+    assert session.renderings == 0
+
+
+def test_non_composite_dispatcher_selects_second_model_and_preserves_evidence(monkeypatch):
+    from src.iCCModules import imageCompositeConverterNonCompositeRuntime as runtime
+    monkeypatch.setattr(runtime, 'scene_reconstruction_fitters', lambda: (
+        (lambda *args, **kwargs: candidate(svg(8, 5)), 'first'),
+        (lambda *args, **kwargs: candidate(svg()), 'second')))
+    target = render_svg(svg(), 48, 48)
+    params, outputs = {}, []
+    session = ImageSearch(SearchPolicy(), seed=17, render_budget=32)
+    with image_search(session):
+        result = runtime.runNonCompositeIterationImpl(mode='non_composite', params=params,
+            stripe_strategy=None, semantic_mode_visual_override=False, width=48, height=48,
+            base_name='neutral', description=DESCRIPTION, perc_img=target, img_path='neutral.png',
+            print_fn=lambda *a: None, render_embedded_raster_svg_fn=lambda *a: None,
+            build_gradient_stripe_svg_fn=lambda *a: None,
+            build_gradient_stripe_validation_log_lines_fn=lambda **kw: [],
+            write_validation_log_fn=lambda *a: None, render_svg_to_numpy_fn=render,
+            record_render_failure_fn=lambda *a, **kw: None,
+            write_attempt_artifacts_fn=lambda text, pixels: outputs.append(text),
+            calculate_error_fn=lambda a, b: float(np.square(a.astype(float)-b.astype(float)).mean()/255**2))
+    assert result is not None and params['model_selection']['state'] == 'passed'
+    assert params['model_selection']['selected_model'] == 'second'
+    assert outputs[-1] == outputs[-2] and outputs[0] != outputs[-1]
+
+
+def test_semantic_dispatcher_does_not_stop_at_a_poor_stem_model(monkeypatch):
+    from src.iCCModules import imageCompositeConverterSemanticBadgeRuntime as runtime
+    monkeypatch.setattr(runtime, 'fit_stem_disk', lambda *a, **kw: candidate(svg(8, 5)))
+    monkeypatch.setattr(runtime, 'fit_motor_valve', lambda *a, **kw: candidate(svg()))
+    import inspect
+    args = {key: (lambda *a, **kw: pytest.fail('unexpected legacy fallback'))
+            for key in inspect.signature(runtime.runSemanticBadgeIterationImpl).parameters}
+    args.update(width=48, height=48, perc_img=render_svg(svg(), 48, 48),
+                perc_base_name='neutral', filename='neutral.png', base='neutral',
+                description=DESCRIPTION, params={}, render_svg_to_numpy_fn=render,
+                calculate_error_fn=lambda a, b: 0., write_attempt_artifacts_fn=lambda *a: None,
+                write_validation_log_fn=lambda *a: None)
+    session = ImageSearch(SearchPolicy())
+    with image_search(session):
+        session.bind_reference(args['perc_img'])
+        result = runtime.runSemanticBadgeIterationImpl(**args)
+    assert result[2]['model_selection']['selected_model'] == 'semantic_raster_motor_valve'
+    assert result[2]['model_selection']['state'] == 'passed'
