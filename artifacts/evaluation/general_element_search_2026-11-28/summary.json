@@ -1,0 +1,573 @@
+{
+  "schema": "general_element_search_evidence_v1",
+  "code_commit": "7a7b9dd77022ab1b87878396058d1dfda485eeb4",
+  "workflow_url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132498",
+  "pull_request": "https://github.com/MobyDickDick/ImageConverter/pull/2092",
+  "description": "Grauer Kreis mit hellgrauem Hintergrund. Im Kreis ist \"P\" geschrieben.",
+  "artifacts": [
+    {
+      "id": 15275600359,
+      "name": "general-elements-regressions",
+      "digest": "sha256:2fc720aa242310f4d38b2b6d6709db91e34d6d5bab0b19d148a145baa22f358b",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132498/artifacts/15275600359"
+    },
+    {
+      "id": 15275378004,
+      "name": "general-elements-windows-latest",
+      "digest": "sha256:ca8c13ae99fdf031c6ab67c35ae4bf2d5c97fbd7fe2c231114c8c6e5ef9f4dde",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132498/artifacts/15275378004"
+    },
+    {
+      "id": 15275079072,
+      "name": "general-elements-direct-windows-latest",
+      "digest": "sha256:5bd36c462274f1cf507c02cd9aebeebf4420b4c29d6f21388cc7abb0a4e7f5ad",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132498/artifacts/15275079072"
+    },
+    {
+      "id": 15274749136,
+      "name": "general-elements-direct-ubuntu-24.04",
+      "digest": "sha256:e5d6a67609ced3525ff6fda7a16883c7cfaedfa785ad8fbde9d8f8f5e0831475",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132498/artifacts/15274749136"
+    },
+    {
+      "id": 15274679836,
+      "name": "general-elements-ubuntu-24.04",
+      "digest": "sha256:3c0d0a3c7b6518f33788d06180866e63930cc85f6337820c9230a3ef8bf107bb",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132498/artifacts/15274679836"
+    }
+  ],
+  "broad_ci_snapshot": {
+    "observed_at_utc": "2026-11-28 18:28:58 UTC",
+    "checks": [
+      {
+        "id": 141072085515,
+        "name": "distinct-raster-preparation",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132492/job/141072085515"
+      },
+      {
+        "id": 141072083624,
+        "name": "downward-chevron-panels",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132544/job/141072083624"
+      },
+      {
+        "id": 141072083613,
+        "name": "native-arrow-pair",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132544/job/141072083613"
+      },
+      {
+        "id": 141072083581,
+        "name": "repeated-panel-ci-replay",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132544/job/141072083581"
+      },
+      {
+        "id": 141072083307,
+        "name": "cropped-gradient-frames",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132544/job/141072083307"
+      },
+      {
+        "id": 141072081408,
+        "name": "rounded-svg-renderer",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132522/job/141072081408"
+      },
+      {
+        "id": 141072080987,
+        "name": "pytest-profile-matrix (extended, 60)",
+        "status": "in_progress",
+        "conclusion": null,
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132522/job/141072080987"
+      },
+      {
+        "id": 141072080941,
+        "name": "full-catalog-conversion (4)",
+        "status": "in_progress",
+        "conclusion": null,
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132522/job/141072080941"
+      },
+      {
+        "id": 141072080930,
+        "name": "completion-profile",
+        "status": "in_progress",
+        "conclusion": null,
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132522/job/141072080930"
+      },
+      {
+        "id": 141072080908,
+        "name": "safe-baseline",
+        "status": "in_progress",
+        "conclusion": null,
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132522/job/141072080908"
+      },
+      {
+        "id": 141072080902,
+        "name": "full-catalog-conversion (2)",
+        "status": "in_progress",
+        "conclusion": null,
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132522/job/141072080902"
+      },
+      {
+        "id": 141072080879,
+        "name": "pytest-profile-matrix (core-green, 15)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132522/job/141072080879"
+      },
+      {
+        "id": 141072080870,
+        "name": "full-catalog-conversion (0)",
+        "status": "in_progress",
+        "conclusion": null,
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132522/job/141072080870"
+      },
+      {
+        "id": 141072080869,
+        "name": "conversion-power (ubuntu-latest)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132522/job/141072080869"
+      },
+      {
+        "id": 141072080855,
+        "name": "regression-checks",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132522/job/141072080855"
+      },
+      {
+        "id": 141072080853,
+        "name": "dot-panel-registration",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132522/job/141072080853"
+      },
+      {
+        "id": 141072080850,
+        "name": "image-id-hardcoding-ratchet",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132522/job/141072080850"
+      },
+      {
+        "id": 141072080824,
+        "name": "layered-primitive-scenes",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132522/job/141072080824"
+      },
+      {
+        "id": 141072080820,
+        "name": "conversion-power (windows-latest)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132522/job/141072080820"
+      },
+      {
+        "id": 141072080814,
+        "name": "overlap-composition",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132522/job/141072080814"
+      },
+      {
+        "id": 141072080793,
+        "name": "full-catalog-conversion (1)",
+        "status": "in_progress",
+        "conclusion": null,
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132522/job/141072080793"
+      },
+      {
+        "id": 141072080788,
+        "name": "full-catalog-conversion (5)",
+        "status": "in_progress",
+        "conclusion": null,
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132522/job/141072080788"
+      },
+      {
+        "id": 141072080776,
+        "name": "full-catalog-conversion (6)",
+        "status": "in_progress",
+        "conclusion": null,
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132522/job/141072080776"
+      },
+      {
+        "id": 141072080775,
+        "name": "full-heavy-conversion-suite",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132522/job/141072080775"
+      },
+      {
+        "id": 141072080770,
+        "name": "rounded-outlines",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132522/job/141072080770"
+      },
+      {
+        "id": 141072080763,
+        "name": "rectangular-gradient-parent",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132522/job/141072080763"
+      },
+      {
+        "id": 141072080761,
+        "name": "full-catalog-conversion (3)",
+        "status": "in_progress",
+        "conclusion": null,
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132522/job/141072080761"
+      },
+      {
+        "id": 141072080758,
+        "name": "named-scene-references",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132522/job/141072080758"
+      },
+      {
+        "id": 141072080738,
+        "name": "rounded-gradient-scenes",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132522/job/141072080738"
+      },
+      {
+        "id": 141072080729,
+        "name": "conversion-persistence (windows-latest)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132522/job/141072080729"
+      },
+      {
+        "id": 141072080711,
+        "name": "clipped-rectangular-gradient-parent",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132522/job/141072080711"
+      },
+      {
+        "id": 141072080706,
+        "name": "mixed-gradient-scenes",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132522/job/141072080706"
+      },
+      {
+        "id": 141072080694,
+        "name": "neural-real-regions-experiment",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132522/job/141072080694"
+      },
+      {
+        "id": 141072080667,
+        "name": "mixed-overlap-composition",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132522/job/141072080667"
+      },
+      {
+        "id": 141072080665,
+        "name": "fused-primitive-scenes",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132522/job/141072080665"
+      },
+      {
+        "id": 141072080662,
+        "name": "visible-primitive-scenes",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132522/job/141072080662"
+      },
+      {
+        "id": 141072080661,
+        "name": "island-group-search",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132522/job/141072080661"
+      },
+      {
+        "id": 141072080653,
+        "name": "clipped-gradient-parent",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132522/job/141072080653"
+      },
+      {
+        "id": 141072080652,
+        "name": "rounded-gradient-parent",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132522/job/141072080652"
+      },
+      {
+        "id": 141072080627,
+        "name": "component-splits",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132522/job/141072080627"
+      },
+      {
+        "id": 141072080610,
+        "name": "fallback-structure",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132522/job/141072080610"
+      },
+      {
+        "id": 141072080608,
+        "name": "repeated-fill-overlap",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132522/job/141072080608"
+      },
+      {
+        "id": 141072080601,
+        "name": "rounded-composition",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132522/job/141072080601"
+      },
+      {
+        "id": 141072080584,
+        "name": "semantic-wording-robustness",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132522/job/141072080584"
+      },
+      {
+        "id": 141072080575,
+        "name": "same-paint-overlap",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132522/job/141072080575"
+      },
+      {
+        "id": 141072080555,
+        "name": "shared-search-context",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132522/job/141072080555"
+      },
+      {
+        "id": 141072080546,
+        "name": "neural-elements-experiment",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132522/job/141072080546"
+      },
+      {
+        "id": 141072080541,
+        "name": "disconnected-overlap-groups",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132522/job/141072080541"
+      },
+      {
+        "id": 141072080529,
+        "name": "satisfactory-regression-battery",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132522/job/141072080529"
+      },
+      {
+        "id": 141072080526,
+        "name": "batch-artifact-drift-gate",
+        "status": "in_progress",
+        "conclusion": null,
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132522/job/141072080526"
+      },
+      {
+        "id": 141072080516,
+        "name": "full-catalog-conversion (7)",
+        "status": "in_progress",
+        "conclusion": null,
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132522/job/141072080516"
+      },
+      {
+        "id": 141072080506,
+        "name": "conversion-persistence (ubuntu-latest)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132522/job/141072080506"
+      },
+      {
+        "id": 141072080500,
+        "name": "component-value",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132522/job/141072080500"
+      },
+      {
+        "id": 141072080315,
+        "name": "svg-text-baseline",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132522/job/141072080315"
+      },
+      {
+        "id": 141072079232,
+        "name": "gui-conversion (ubuntu-24.04)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132495/job/141072079232"
+      },
+      {
+        "id": 141072079131,
+        "name": "gui-regression-comparison",
+        "status": "in_progress",
+        "conclusion": null,
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132495/job/141072079131"
+      },
+      {
+        "id": 141072078895,
+        "name": "gui-conversion (windows-latest)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132495/job/141072078895"
+      },
+      {
+        "id": 141072077022,
+        "name": "regressions",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132498/job/141072077022"
+      },
+      {
+        "id": 141072076985,
+        "name": "complete-elements (ubuntu-24.04)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132498/job/141072076985"
+      },
+      {
+        "id": 141072076720,
+        "name": "complete-elements (windows-latest)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46175132498/job/141072076720"
+      }
+    ]
+  },
+  "local_activation": "Automatic user retry still active in the existing server; server restart remains required.",
+  "acceptance_scope": "Pixels and native inventory passed; free constructions remain warning drafts in the GUI.",
+  "platforms": {
+    "windows": {
+      "worker_tests": 2,
+      "direct_failures": 0,
+      "direct_tests": 6,
+      "worker_failures": 0,
+      "skipped": 0,
+      "workers": [
+        {
+          "gui_quality": "warning",
+          "element_evaluations": {
+            "circle_0": 1379,
+            "text_0": 1576
+          },
+          "independent_quality": {
+            "normalized_mse": 0.0017918524099513888,
+            "foreground_mse": 0.0036546492483466864,
+            "foreground_iou": 0.9554455445544554,
+            "foreground_iou_binary": 0.9554455445544554,
+            "edge_alignment": 0.9543331861495972,
+            "passed": true
+          },
+          "seed": "17",
+          "elapsed_seconds": 120.2,
+          "svg_sha256": "4195a2f9b10c75e4d70c0282ba43c35cbe772e018051bfc689eb51cc78ded88f"
+        },
+        {
+          "gui_quality": "warning",
+          "element_evaluations": {
+            "circle_0": 1413,
+            "text_0": 1539
+          },
+          "independent_quality": {
+            "normalized_mse": 0.0017918524099513888,
+            "foreground_mse": 0.0036546492483466864,
+            "foreground_iou": 0.9554455445544554,
+            "foreground_iou_binary": 0.9554455445544554,
+            "edge_alignment": 0.9543331861495972,
+            "passed": true
+          },
+          "seed": "17422043362057672654",
+          "elapsed_seconds": 120.2,
+          "svg_sha256": "4195a2f9b10c75e4d70c0282ba43c35cbe772e018051bfc689eb51cc78ded88f"
+        }
+      ],
+      "archive_sha256": "ca8c13ae99fdf031c6ab67c35ae4bf2d5c97fbd7fe2c231114c8c6e5ef9f4dde"
+    },
+    "linux": {
+      "worker_tests": 2,
+      "direct_failures": 0,
+      "direct_tests": 6,
+      "worker_failures": 0,
+      "skipped": 0,
+      "workers": [
+        {
+          "gui_quality": "warning",
+          "element_evaluations": {
+            "circle_0": 2110,
+            "text_0": 2351
+          },
+          "independent_quality": {
+            "normalized_mse": 0.002155453898012638,
+            "foreground_mse": 0.004810673650354147,
+            "foreground_iou": 0.9547738693467337,
+            "foreground_iou_binary": 0.9547738693467337,
+            "edge_alignment": 0.9539803862571716,
+            "passed": true
+          },
+          "seed": "17",
+          "elapsed_seconds": 120.1,
+          "svg_sha256": "fbf837a3780ff8b14e9507413802865b5455460288d823479799dc468f85c7f1"
+        },
+        {
+          "gui_quality": "warning",
+          "element_evaluations": {
+            "circle_0": 2142,
+            "text_0": 2272
+          },
+          "independent_quality": {
+            "normalized_mse": 0.002155453898012638,
+            "foreground_mse": 0.004810673650354147,
+            "foreground_iou": 0.9547738693467337,
+            "foreground_iou_binary": 0.9547738693467337,
+            "edge_alignment": 0.9539803862571716,
+            "passed": true
+          },
+          "seed": "17422043362057672654",
+          "elapsed_seconds": 120.1,
+          "svg_sha256": "fbf837a3780ff8b14e9507413802865b5455460288d823479799dc468f85c7f1"
+        }
+      ],
+      "archive_sha256": "3c0d0a3c7b6518f33788d06180866e63930cc85f6337820c9230a3ef8bf107bb"
+    }
+  },
+  "regressions": {
+    "failures": 0,
+    "skipped": 0,
+    "errors": 0,
+    "tests": 112
+  },
+  "runtime_sha256": {
+    "src/imageConverterDraftSearch.py": "1aa4a0ed688dec97c6f63ad3fa2d9013699586928241bc0efb8878fe426ecfc3",
+    "src/iCCModules/imageCompositeConverterDescriptionLanguage.py": "f4c0caddfdf0d5bcfdf95b199a6e1cb781432b7e30e01fcd00fa26cb75c832b7",
+    "src/imageConverterDraft.py": "9e44892b2e8b7296f021413817adf3356ff54ed0871aed962aa8289c8eb30aa6",
+    "src/imageConverterGui.py": "89342d8e53d909a85bc214ba6ec8db288f38b25e2032b72d8e1cf6aa16a5e115",
+    "src/iCCModules/imageCompositeConverterSceneProgram.py": "1eebcf07f882f229ff9a3cad92635e66b6f0cc64151b5ef677a7c67b9c47f4c0"
+  }
+}
