@@ -1,0 +1,50 @@
+name: Free search inventory
+on:
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'web/app.js'
+      - 'tests/test_free_search_inventory.py'
+      - 'tests/test_gui_preview.py'
+      - 'tests/test_image_converter_gui.py'
+      - '.github/workflows/free-search-inventory.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: free-search-inventory-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  inventory:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      IMAGE_CONVERTER_ISOLATE_SVG_RENDER: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install -r requirements-dev.txt
+      - name: Original image, both free profiles, publication and recovery boundaries
+        run: python -m pytest -q -rA tests/test_free_search_inventory.py tests/test_gui_preview.py tests/test_description_language.py tests/test_primitive_evolution.py --basetemp=ci-evidence/inventory --junitxml=ci-evidence/inventory.xml
+      - name: Existing free profile and manual export contracts
+        if: ${{ !cancelled() }}
+        run: python -m pytest -q -rA tests/test_image_converter_gui.py -k "manual or free_search or missing_described_object" --basetemp=ci-evidence/gui --junitxml=ci-evidence/gui.xml
+      - name: Browser feedback and existing interface contracts
+        if: ${{ !cancelled() }}
+        run: node --test tests/gui_app.test.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: free-search-inventory-${{ matrix.os }}
+          path: ci-evidence/
+          retention-days: 14

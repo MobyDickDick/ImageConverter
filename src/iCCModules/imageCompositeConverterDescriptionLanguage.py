@@ -366,6 +366,15 @@ def draft_assertions(assertions):
     return result
 
 
+def validate_search_inventory(svg: str, assertions: dict | None) -> None:
+    """Drafts may lack details, but cannot introduce undeclared objects."""
+    from src.iCCModules.imageCompositeConverterRepresentation import object_limit_excess
+    if assertions and assertions.get('objects') and object_limit_excess(
+            svg, assertions['objects'], complete=assertions.get('objects_complete', False),
+            symbol_strokes=assertions.get('symbol_strokes', 0)):
+        raise DescriptionRejected('unexpected_described_objects')
+
+
 def validate_svg_assertions(svg: str, assertions: dict | None) -> None:
     if assertions and assertions.get('partitioned_rhombus'):
         from src.iCCModules.imageCompositeConverterPartitionedRhombus import validate_partitioned_rhombus

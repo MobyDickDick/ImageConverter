@@ -269,6 +269,7 @@ function renderJob(job, select = false) {
     if (job.seed_retry.best_seed) $("status").textContent += ` Bestes Ergebnis: Seed ${job.seed_retry.best_seed}.`;
   }
   if (manualDraft && !job.result) $("status").textContent += " Ein Vektorentwurf ist zur manuellen Beurteilung und zum Speichern verfügbar.";
+  if (job.inventory_feedback) $("status").textContent += ` ${job.inventory_feedback}`;
   $("status-dot").className = `status-dot ${job.status === "running" ? "running" : job.quality === "warning" ? "warning" : ["error", "timeout", "interrupted"].includes(job.status) ? "error" : ""}`;
   $("elapsed").textContent = job.elapsed ? `${Math.round(job.elapsed)} s` : "";
   $("log").textContent = job.log || "Das Protokoll erscheint nach dem Start der Konvertierung.";

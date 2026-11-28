@@ -406,7 +406,7 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
         if identity in seen:
             return None
         seen.add(identity)
-        if not existing and assertions.get('objects'):
+        if assertions.get('objects'):
             from src.iCCModules.imageCompositeConverterRepresentation import object_limit_excess
             if object_limit_excess(svg,assertions['objects'],
                     complete=assertions.get('objects_complete',False),

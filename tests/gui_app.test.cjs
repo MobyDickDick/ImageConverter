@@ -10,6 +10,18 @@ const ready = {id:'original', name:'image.png', description:'Ein Kreis.', profil
   width:32, height:24, status:'ready', search_seed:'9007199254740993'};
 const running = {...ready, id:'retry', status:'running'};
 
+test('free search explains the fixed inventory while running and after failure', () => {
+  const feedback = 'Vorgegebene Formen: 1 Kreis, 1 Dreieck. Zusätzliche Formen werden nicht ergänzt.';
+  for (const state of [{status:'running', result:false},
+                       {status:'done', result:true, quality:'warning', geometric_draft:true, pixel_quality:{passed:false}},
+                       {status:'error', result:false, quality:'warning'}]) {
+    const h = harness(); h.load();
+    h.context.job = {...ready, ...state, profile:'explore5', message:'Suche', inventory_feedback:feedback};
+    h.run('renderJob(job, true)');
+    assert.ok(h.element('status').textContent.includes(feedback));
+  }
+});
+
 function harness(respond = () => []) {
   const elements = new Map(), timers = new Map(), requests = [];
   let created = 0, timer = 0;

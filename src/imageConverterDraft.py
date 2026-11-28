@@ -26,7 +26,7 @@ def draft(source: Path, output: Path, *, deadline: float, description='', seed=0
     best = None
     output.parent.mkdir(parents=True, exist_ok=True)
     started = time.time()
-    from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions, validate_search_inventory
     try:
         assertions = description_assertions(description)
     except ValueError:
@@ -45,6 +45,10 @@ def draft(source: Path, output: Path, *, deadline: float, description='', seed=0
     def consider(svg, quality, *, model='free_primitive_search'):
         nonlocal best
         svg = prepare_sample(svg.encode('utf-8'), width, height)
+        try:
+            validate_search_inventory(svg, assertions)
+        except ValueError:
+            return
         from src.imageConverterDraftSearch import candidate_rank
         rank = candidate_rank(svg,quality,assertions)
         if best is None or rank < best:
@@ -61,6 +65,10 @@ def draft(source: Path, output: Path, *, deadline: float, description='', seed=0
 
     save_progress()
     def render(svg, w, h):
+        try:
+            validate_search_inventory(svg, assertions)
+        except ValueError:
+            return None
         pixels = render_svg(svg, w, h)
         return None if pixels is None else pixels[:, :, ::-1].copy()
     fitters = ((fit_two_way_valve, 'two_way_valve'), *scene_reconstruction_fitters())

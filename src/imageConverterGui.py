@@ -304,6 +304,7 @@ class Jobs:
                 job['search_progress'] = json.loads((folder/'geometric-draft.json').read_text(encoding='utf-8'))
             except (OSError, ValueError):
                 pass
+            job['inventory_feedback'] = search_inventory_feedback(job)
             return job
 
     def preview_file(self, job_id: str) -> Path:
@@ -313,6 +314,8 @@ class Jobs:
         for candidate in (preview, folder/'recovery.svg'):
             try:
                 prepare_sample(candidate.read_bytes(), self.jobs[job_id]['width'], self.jobs[job_id]['height'])
+                if result_inventory_error(candidate, self.jobs[job_id].get('description', '')):
+                    continue
                 return candidate
             except (OSError, ValueError, SyntaxError):
                 continue
@@ -329,7 +332,8 @@ class Jobs:
             if best.is_file():
                 try:
                     prepare_sample(best.read_bytes(), job['width'], job['height'])
-                    return best
+                    if not result_inventory_error(best, job.get('description', '')):
+                        return best
                 except (OSError, ValueError, SyntaxError):
                     pass
         candidates = []
@@ -344,9 +348,9 @@ class Jobs:
                 folder/'output/converted_svgs/Failed_UPLOAD.svg'))
         for candidate in dict.fromkeys(candidates):
             try:
-                # Validate the file format only. Pixel and description checks
-                # remain advisory for an explicit user export.
                 prepare_sample(candidate.read_bytes(), job['width'], job['height'])
+                if result_inventory_error(candidate, job.get('description', '')):
+                    continue
             except (OSError, ValueError, SyntaxError):
                 continue
             return candidate
@@ -363,6 +367,13 @@ class Jobs:
                         return False
                     try:
                         prepare_sample(svg.encode('utf-8'), job['width'], job['height'])
+                        from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions, validate_search_inventory
+                        try:
+                            assertions = description_assertions(resolve_similarity_description(
+                                job.get('description', ''), catalog_descriptions()).text)
+                        except ValueError:
+                            assertions = {}
+                        validate_search_inventory(svg, assertions)
                         return True
                     except (ValueError, SyntaxError):
                         return False
@@ -1021,7 +1032,7 @@ def retain_best_preview(folder: Path, job: dict) -> None:
     result = folder/'result.svg'
     candidates = [folder/'live-preview.svg']
     relaxed = job.get('conversion_policy') == 'description_guided_v1'
-    from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions, validate_svg_assertions
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions, validate_svg_assertions, validate_search_inventory
     try:
         assertions = description_assertions(resolve_similarity_description(
             job.get('description', ''), catalog_descriptions()).text)
@@ -1030,11 +1041,11 @@ def retain_best_preview(folder: Path, job: dict) -> None:
             return
         assertions = {}
     def valid_inventory(svg):
-        if relaxed:
-            return True
         try:
             svg = contain_svg(svg, job['width'], job['height'])
-            validate_svg_assertions(svg, assertions)
+            validate_search_inventory(svg, assertions)
+            if not relaxed:
+                validate_svg_assertions(svg, assertions)
             return True
         except (ValueError, SyntaxError):
             return False
@@ -1055,6 +1066,8 @@ def retain_best_preview(folder: Path, job: dict) -> None:
         return
     for candidate in candidates:
         if not candidate.is_file():
+            continue
+        if result_inventory_error(candidate, job.get('description', '')):
             continue
         contain_result(candidate, job)
         try:
@@ -1201,6 +1214,43 @@ def collect_sample_result(folder: Path, job: dict, returncode: int) -> None:
                description_validation_version=DESCRIPTION_VALIDATION_VERSION)
 
 
+def search_inventory_feedback(job: dict) -> str:
+    if job.get('profile') not in {'explore5', 'explore10'} or job.get('status') == 'ready' or job.get('quality') == 'passed':
+        return ''
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions
+    try:
+        counts = description_assertions(resolve_similarity_description(
+            job.get('description', ''), catalog_descriptions()).text).get('objects', {})
+    except ValueError:
+        return ''
+    names = dict(circle=('Kreis', 'Kreise'), triangle=('Dreieck', 'Dreiecke'),
+                 rect=('Rechteck', 'Rechtecke'), square=('Quadrat', 'Quadrate'),
+                 ellipse=('Ellipse', 'Ellipsen'), line=('Linie', 'Linien'),
+                 rhombus=('Raute', 'Rauten'), text=('Beschriftung', 'Beschriftungen'))
+    if not counts or set(counts)-set(names):
+        return ''
+    inventory = ', '.join(f'{count} {names[kind][count != 1]}' for kind, count in counts.items())
+    message = f'Vorgegebene Formen: {inventory}. Zusätzliche Formen werden nicht ergänzt.'
+    if job.get('status') != 'running' and not (job.get('pixel_quality') or {}).get('passed'):
+        message += (' Mit diesen Vorgaben wurde noch keine ausreichend passende Rekonstruktion gefunden. '
+                    'Bitte vergleiche die Beschreibung mit dem Original und ergänze sie, falls dort weitere Formen vorkommen. '
+                    'Ein erfolgloser Suchlauf allein beweist nicht, dass die Beschreibung unvollständig ist.')
+    return message
+
+
+def result_inventory_error(svg: Path, description: str) -> str:
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions, validate_search_inventory
+    try:
+        assertions = description_assertions(resolve_similarity_description(description, catalog_descriptions()).text)
+    except ValueError:
+        return ''  # Unknown language supplies no reliable object limits.
+    try:
+        validate_search_inventory(svg.read_text(encoding='utf-8'), assertions)
+    except (OSError, ValueError, SyntaxError) as exc:
+        return str(exc)
+    return ''
+
+
 def result_description_error(svg: Path, description: str) -> str:
     from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions, validate_svg_assertions
     try:
@@ -1234,7 +1284,7 @@ def reject_description_result(result: Path, job: dict) -> bool:
     error = result_description_error(result, job.get('description', ''))
     if not error:
         return False
-    if job.get('conversion_policy') == 'description_guided_v1':
+    if job.get('conversion_policy') == 'description_guided_v1' and not result_inventory_error(result, job.get('description', '')):
         job.update(description_error=error, description_validation_version=DESCRIPTION_VALIDATION_VERSION)
         return False
     job.update(status='error', result=False, quality='warning',
@@ -1253,6 +1303,11 @@ def collect_geometric_draft(folder: Path, job: dict) -> None:
             job.update(status='error', result=False, quality='warning',
                        message='Noch kein geometrisches SVG-Modell gefunden. Die Beschreibung blockiert den Start nicht; '
                                'eine Pixelkopie wird nicht als Ersatz erzeugt.')
+        return
+    if result_inventory_error(candidate, job.get('description', '')):
+        if not job.get('result'):
+            job.update(status='error', result=False, quality='warning',
+                       message='Entwurf mit zusätzlichen, nicht beschriebenen Formen verworfen. Bitte die Beschreibung mit dem Original vergleichen.')
         return
     from src.imageConverterSample import prepare_sample
     try:

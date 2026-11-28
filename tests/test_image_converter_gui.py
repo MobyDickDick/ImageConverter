@@ -673,11 +673,11 @@ def test_manual_save_keeps_live_draft_stable_without_accepting_it(jobs, job, mon
 
 
 @pytest.mark.parametrize('relative', ['output/converted_svgs/UPLOAD.svg', 'output/refined.svg'])
-def test_description_rejection_allows_manual_export(jobs, job, monkeypatch, relative):
+def test_missing_described_object_allows_manual_export(jobs, job, monkeypatch, relative):
     folder = jobs.folder(job['id'])
     candidate = folder/relative
     candidate.parent.mkdir(parents=True, exist_ok=True)
-    content = '<svg xmlns="http://www.w3.org/2000/svg"><rect width="10" height="10"/></svg>'
+    content = '<svg xmlns="http://www.w3.org/2000/svg"><circle cx="10" cy="10" r="7"/></svg>'
     candidate.write_text(content, encoding='utf-8')
     job['description'] = 'Zwei Kreise.'
     assert gui.reject_description_result(candidate, job)
@@ -705,7 +705,7 @@ def test_manual_export_recovers_best_rejected_journal_draft_once(jobs, job, monk
     from src.imageConverterPreview import AttemptJournal
     folder = jobs.folder(job['id'])
     job.update(status='error', result=False, quality='unknown', description='Zwei Kreise.')
-    svg = '<svg xmlns="http://www.w3.org/2000/svg"><rect width="10" height="10"/></svg>'
+    svg = '<svg xmlns="http://www.w3.org/2000/svg"><circle cx="10" cy="10" r="7"/></svg>'
     journal = AttemptJournal(folder)
     journal.append(svg.replace('10', '5'), 200)
     journal.append(svg, 100)

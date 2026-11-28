@@ -149,7 +149,7 @@ class PreviewPublisher:
         self.attempts = AttemptJournal(output.parent,persistent=True)
         self.best_error = float('inf')
         self.best_rank = (True, float('inf'))
-        from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions
+        from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions, validate_search_inventory
         try:
             self.assertions = description_assertions(description)
             self.assertion_error = False
@@ -165,6 +165,7 @@ class PreviewPublisher:
                 from src.iCCModules.imageCompositeConverterCanvas import contain_svg
                 h, w = self.target.shape[:2]
                 previous = output.read_text(encoding='utf-8')
+                validate_search_inventory(previous, self.assertions)
                 bounded = contain_svg(previous, w, h)
                 if bounded != previous:
                     temporary = output.with_suffix('.svg.tmp')
@@ -184,6 +185,7 @@ class PreviewPublisher:
                 from src.iCCModules.imageCompositeConverterRendering import render_svg_to_numpy_inprocess
                 h, w = self.target.shape[:2]
                 previous = self.manual_output.read_text(encoding='utf-8')
+                validate_search_inventory(previous, self.assertions)
                 raster = render_svg_to_numpy_inprocess(previous, w, h,
                     fitz_module=fitz, np_module=np, cv2_module=cv2)
                 if raster is not None and raster.shape == self.target.shape:
@@ -220,6 +222,11 @@ class PreviewPublisher:
                 node.tag.rsplit('}', 1)[-1] in {'image', 'foreignObject', 'script'}
                 for node in root.iter()):
             return
+        from src.iCCModules.imageCompositeConverterDescriptionLanguage import validate_search_inventory
+        try:
+            validate_search_inventory(svg, self.assertions)
+        except ValueError:
+            return
         from src.iCCModules.imageCompositeConverterCanvas import contain_svg, within_canvas
         original = svg
         svg = contain_svg(svg, self.target.shape[1], self.target.shape[0])
@@ -237,8 +244,8 @@ class PreviewPublisher:
         # search seeds. Best-result selection below remains independent.
         rank = self.rank(svg, pixels)
         self.attempts.append(svg, error, selection_rank=rank)
-        # Manual drafts are observations the user may choose to save, even
-        # when their inventory fails. Keep automatic acceptance separate.
+        # Missing details may remain manual drafts. Additional objects never
+        # enter the attempt stream or the manual preview.
         if rank < self.manual_rank and not (self.target.min() < 220 and pixels.min() >= 245):
             self.manual_output.parent.mkdir(parents=True, exist_ok=True)
             atomic_preview(self.manual_output, svg)

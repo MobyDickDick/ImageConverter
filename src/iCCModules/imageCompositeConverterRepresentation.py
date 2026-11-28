@@ -464,8 +464,8 @@ def validate_object_limits(svg, limits, *, partial=False, complete=False, symbol
 
 def object_limit_excess(svg, limits, complete=False, symbol_strokes=0):
     actual = logical_inventory(svg, limits, symbol_strokes)
-    excess = sum(max(0, actual.get(kind, 0)-count) for kind, count in limits.items())
-    return max(excess, max(0, sum(actual.values())-sum(limits.values()))) if complete else excess
+    kinds = set(actual) | set(limits) if complete else limits
+    return sum(max(0, actual.get(kind, 0)-limits.get(kind, 0)) for kind in kinds)
 
 
 def simplification_proposals(svg):
