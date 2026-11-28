@@ -295,6 +295,15 @@ class Jobs:
                     job["log"] = stream.read().decode("utf-8", errors="replace")
             else:
                 job["log"] = ""
+            draft_log = folder/'draft-console.log'
+            if draft_log.is_file():
+                with draft_log.open('rb') as stream:
+                    stream.seek(max(0, draft_log.stat().st_size-12000))
+                    job['log'] += '\n'+stream.read().decode('utf-8',errors='replace')
+            try:
+                job['search_progress'] = json.loads((folder/'geometric-draft.json').read_text(encoding='utf-8'))
+            except (OSError, ValueError):
+                pass
             return job
 
     def preview_file(self, job_id: str) -> Path:
@@ -672,6 +681,14 @@ class Jobs:
             program = scene_program(job['description'])
             image_draft_only = (relaxed and not component_mode
                                 and ((exploring and program is None) or job.get('description_resolution_error')))
+            if relaxed and not exploring and not component_mode:
+                # A bounded model slice leaves the selected profile's remainder
+                # for new native constructions after a declined or poor fit.
+                model_deadline = min(model_deadline,time.monotonic()+min(25.,maximum/4))
+                model_seconds = max(.01,model_deadline-time.monotonic())
+                command += ['--search-seconds',str(model_seconds),'--search-max-seconds',str(model_seconds)]
+            else:
+                model_seconds = max(.01,model_deadline-time.monotonic())
             complete_scene = program is not None and any(o['kind']=='text' for o in program['objects'])
             if exploring or complete_scene:
                 memory = self.directory / 'primitive-search-memory'
@@ -691,7 +708,7 @@ class Jobs:
                            '--output', str(output / 'refined.svg'),
                            '--description', str(description_file),
                            '--seed', str(job['search_seed']),
-                           '--seconds', str(max(0.01, deadline-time.monotonic()-1))]
+                           '--seconds', str(model_seconds)]
             elif not image_draft_only and not exploring and job.get("sample") and job.get('use_current_svg',True):
                 description_file = folder / "description.txt"
                 from src.iCCModules.imageCompositeConverterNaming import getBaseNameFromFileImpl
@@ -700,15 +717,14 @@ class Jobs:
                 command = [sys.executable, "-u", "-m", "src.imageConverterSample",
                            "--source", str(folder / "source.png"), "--sample", str(folder / "sample.svg"),
                            "--output", str(output / "refined.svg"), "--description", str(description_file),
-                           "--seconds", str(maximum), '--seed', str(job['search_seed']),
-                           '--deadline', str(time.time()+max(0., deadline-time.monotonic()))]
+                           "--seconds", str(model_seconds), '--seed', str(job['search_seed']),
+                           '--deadline', str(time.time()+max(0., model_deadline-time.monotonic()))]
             if image_draft_only:
-                deadline = min(deadline, time.monotonic()+15.)
-                job['message'] = 'Beschreibung nur teilweise auswertbar; geometrische Modelle prüfen …'
+                job['message'] = 'Geometrische Entwürfe erzeugen und bis zum gewählten Zeitlimit weiter variieren …'
                 command = [sys.executable, '-u', '-m', 'src.imageConverterDraft',
                            '--source', str(folder/'source.png'), '--output', str(folder/'geometric-draft.svg'),
                            '--description', str(folder/'preview-description.txt'), '--seed', str(job['search_seed']),
-                           '--deadline', str(time.time()+min(15., deadline-time.monotonic()))]
+                           '--deadline', str(time.time()+max(0.,deadline-time.monotonic()))]
             environment = os.environ.copy()
             environment.update(PYTHONUNBUFFERED="1", PYTHONIOENCODING="utf-8",
                                ICC_MAX_QUALITY_PASSES="0", ICC_CONVERSION_TIMEOUT_SEC=str(maximum))
@@ -759,12 +775,13 @@ class Jobs:
                     collect = collect_sample_result if component_mode or (not exploring and job.get('sample') and job.get('use_current_svg',True)) else collect_result
                     collect(folder, collected, process.returncode)
                     retain_best_preview(folder, collected)
-            if (relaxed and not image_draft_only
-                    and (not collected.get('result') or collected.get('description_error'))):
+            if (relaxed and not image_draft_only and not component_mode
+                    and collected.get('quality') != 'passed' and time.monotonic()<deadline):
                 with self.lock:
                     if job['status'] != 'running':
                         return
-                    job['message'] = 'Weitere geometrische Modelle prüfen …'
+                    job['message'] = 'Entwurf noch ungenügend; weitere Geometrien bis zum gewählten Zeitlimit prüfen …'
+                    self.save(job)
                     command = [sys.executable, '-u', '-m', 'src.imageConverterDraft',
                                '--source', str(folder/'source.png'), '--output', str(folder/'geometric-draft.svg'),
                                '--description', str(folder/'preview-description.txt'), '--seed', str(job['search_seed']),
@@ -841,6 +858,9 @@ class Jobs:
                 process = self.processes.get(job_id)
                 if process:
                     stop_process_tree(process)
+                if job.get('conversion_policy') == 'description_guided_v1':
+                    collect_geometric_draft(self.folder(job_id),job)
+                    retain_best_preview(self.folder(job_id),job)
                 job.update(status="cancelled", message="Konvertierung abgebrochen.")
                 self.save(job)
             return self.snapshot(job_id)

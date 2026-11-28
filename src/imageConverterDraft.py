@@ -11,7 +11,7 @@ def draft(source: Path, output: Path, *, deadline: float, description='', seed=0
     import numpy as np
     from PIL import Image
     from src.imageConverterSample import prepare_sample, render_svg
-    from src.imageConverterPreview import atomic_preview
+    from src.imageConverterPreview import atomic_preview, publish_preview
     from src.iCCModules.imageCompositeConverterSearchPortfolio import standalone_image_search
     from src.iCCModules.imageCompositeConverterAdaptiveSearch import vector_candidate_quality, vector_quality_score
     from src.iCCModules.imageCompositeConverterNonCompositeRuntime import scene_reconstruction_fitters
@@ -24,12 +24,50 @@ def draft(source: Path, output: Path, *, deadline: float, description='', seed=0
     report = dict(passed=False, model_confirmed=False, result=False, evaluations=0,
                   stop_reason='no_geometric_model', source='analytic_geometry')
     best = None
+    output.parent.mkdir(parents=True, exist_ok=True)
+    started = time.time()
+
+    def save_progress(values=None):
+        if values:
+            report.update(values)
+        report['elapsed_seconds'] = round(time.time()-started, 3)
+        temporary = output.with_suffix('.json.tmp')
+        temporary.write_text(json.dumps(report), encoding='utf-8')
+        temporary.replace(output.with_suffix('.json'))
+        print('Geometrische Suche: '+json.dumps({key: report[key] for key in
+            ('evaluations','distinct_geometries','improvements','elapsed_seconds','stop_reason') if key in report}), flush=True)
+
+    def consider(svg, quality, *, model='free_primitive_search'):
+        nonlocal best
+        svg = prepare_sample(svg.encode('utf-8'), width, height)
+        rank = (not quality['passed'], vector_quality_score(quality))
+        if best is None or rank < best:
+            best = rank
+            atomic_preview(output, svg)
+            atomic_preview(output.with_name('live-preview.svg'), svg)
+            pixels = render_svg(svg, width, height)
+            if pixels is not None:
+                publish_preview(svg, pixels, bgr=False)
+            report.update(result=True, model=model, pixel_quality=quality)
+            save_progress()
+
+    save_progress()
     def render(svg, w, h):
         return render_svg(svg, w, h)[:, :, ::-1].copy()
     fitters = ((fit_two_way_valve, 'two_way_valve'), *scene_reconstruction_fitters())
     with standalone_image_search(str(source.resolve()), seconds=max(.001, deadline-time.time()),
-                                 seed=seed, render_budget=4096) as session:
+                                 seed=seed, render_budget=1000000) as session:
         session.bind_reference(image)
+        # Keep a previous phase's vector before exploring poorer branches.
+        for path in (output, output.with_name('result.svg'), output.with_name('live-preview.svg')):
+            if path.is_file() and time.time()<deadline:
+                try:
+                    svg=prepare_sample(path.read_bytes(),width,height)
+                    raster=render(svg,width,height)
+                    if raster is not None:
+                        consider(svg,vector_candidate_quality(image,raster,svg),model='previous_draft')
+                except (OSError,ValueError,SyntaxError):
+                    pass
         for fitter, name in fitters:
             if time.time() >= deadline or session.time_reason():
                 report['stop_reason'] = 'time_limit'
@@ -45,16 +83,19 @@ def draft(source: Path, output: Path, *, deadline: float, description='', seed=0
             except (ValueError, SyntaxError) as exc:
                 report.setdefault('model_errors', []).append(f'{name}: {exc}')
                 continue
-            rank = (not quality['passed'], vector_quality_score(quality))
-            if best is None or rank < best:
-                best = rank
-                atomic_preview(output, svg)
-                atomic_preview(output.with_name('live-preview.svg'), svg)
-                report.update(result=True, model=name, pixel_quality=quality, stop_reason='models_exhausted')
+            consider(svg, quality, model=name)
             if quality['passed']:
                 break
+        # A declined model or a mediocre saved SVG is a starting point, never
+        # a reason to abandon the user's remaining search time.
+        if time.time()<deadline and not session.time_reason():
+            from src.imageConverterDraftSearch import search
+            def progress(values):
+                save_progress(dict(values, stop_reason='searching'))
+            report.update(search(image, description, deadline=deadline, seed=seed,
+                                 consider=consider, progress=progress))
         report['evaluations'] = session.renderings
-    output.with_suffix('.json').write_text(json.dumps(report), encoding='utf-8')
+    save_progress()
     return report
 
 
