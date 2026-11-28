@@ -96,6 +96,8 @@ def draft(source: Path, output: Path, *, deadline: float, description='', seed=0
                 **({'require_quality': False} if fitter is fit_two_way_valve else {})), None)
                 for fitter, name in fitters)
             report['model_selection'] = selection.report()
+        if time.time() >= deadline or session.time_reason():
+            report['stop_reason'] = 'time_limit'
         # A declined model or a mediocre saved SVG is a starting point, never
         # a reason to abandon the user's remaining search time.
         if time.time()<deadline and not session.time_reason():

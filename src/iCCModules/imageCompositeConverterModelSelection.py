@@ -10,7 +10,7 @@ from src.iCCModules.imageCompositeConverterAdaptiveSearch import (
     candidate_scope, current_search, pixel_quality, vector_quality_score,
 )
 from src.iCCModules.imageCompositeConverterDescriptionLanguage import (
-    description_assertions, validate_svg_assertions,
+    DescriptionRejected, description_assertions, validate_svg_assertions,
 )
 
 
@@ -93,14 +93,14 @@ class ModelSelection:
         result.update(svg=svg, rendered=raster.copy(), selection_quality=quality,
                       model_state='passed' if passed else 'draft')
         result['selection_error'] = float(quality['normalized_mse'])
-        if self.session is not None:
-            self.session.measured(svg, float(quality['normalized_mse']), source=model,
-                scope=self.scope, valid=True, passed=passed)
         if passed and self.session is not None:
             from src.iCCModules.imageCompositeConverterSearchPortfolio import validated_result
             with candidate_scope('full_scene', model):
                 passed = validated_result(result, self.image)
             result['model_state'] = 'passed' if passed else 'draft'
+        if self.session is not None:
+            self.session.measured(result['svg'], float(quality['normalized_mse']), source=model,
+                scope=self.scope, valid=True, passed=passed)
         outcome = ModelOutcome(result['model_state'], model, result)
         rank = (not passed, score)
         # Strict comparison preserves the earlier bytes on equal quality.
@@ -130,6 +130,8 @@ class ModelSelection:
             return self.record(ModelOutcome(state, model, reason=reason or 'no_candidate'))
         try:
             return self.record(self.consider(model, candidate))
+        except DescriptionRejected as exc:
+            return self.record(ModelOutcome('exhausted', model, reason='candidate_rejected:'+str(exc)))
         except TimeoutError:
             self.stop_reason = 'time_limit'
             return self.record(ModelOutcome('exhausted', model, reason='time_limit'))

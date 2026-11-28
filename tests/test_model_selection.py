@@ -141,6 +141,19 @@ def test_unsupported_and_exhausted_are_distinct_and_no_replacement_is_invented()
     assert session.renderings == 0
 
 
+def test_a_stricter_image_contract_rejects_a_model_without_blocking_the_next():
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions
+    session = ImageSearch(SearchPolicy())
+    with image_search(session):
+        search = selection(session)
+        session.description_assertions = description_assertions('Das Motiv enthält genau zwei Kreise.')
+        result = search.run([('incomplete', lambda: candidate(svg()), True),
+                             ('next', lambda: None, True)])
+    assert result.state == 'exhausted' and result.candidate is None
+    assert len(search.attempts) == 2 and not session.validated
+    assert not any(row['passed'] for row in session.candidates.values())
+
+
 def test_non_composite_dispatcher_selects_second_model_and_preserves_evidence(monkeypatch):
     from src.iCCModules import imageCompositeConverterNonCompositeRuntime as runtime
     monkeypatch.setattr(runtime, 'scene_reconstruction_fitters', lambda: (

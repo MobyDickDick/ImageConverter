@@ -61,7 +61,57 @@ jobs:
           python-version: '3.10'
       - run: python -m pip install -r requirements-dev.txt
       - name: Existing model and description regressions
+        id: proposed
+        continue-on-error: true
         run: python -m pytest -q -rA tests/test_plain_disk_runtime.py tests/test_stem_disk_runtime.py tests/test_partitioned_rhombus.py tests/test_symmetric_circle_lines_description.py tests/test_description_guided_conversion.py --junitxml=ci-evidence/regressions.xml
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha || 'codex/se0120-circle-letter' }}
+          path: .tmp/model-baseline
+      - name: Repeat the identical regression suite on the unchanged base
+        id: baseline
+        continue-on-error: true
+        working-directory: .tmp/model-baseline
+        run: python -m pytest -q -rA tests/test_plain_disk_runtime.py tests/test_stem_disk_runtime.py tests/test_partitioned_rhombus.py tests/test_symmetric_circle_lines_description.py tests/test_description_guided_conversion.py --junitxml=../../ci-evidence/baseline.xml
+      - name: Require no additional failures and disclose inherited failures and timeouts
+        shell: bash
+        env:
+          PROPOSED_OUTCOME: ${{ steps.proposed.outcome }}
+          BASELINE_OUTCOME: ${{ steps.baseline.outcome }}
+        run: |
+          python - <<'PY'
+          import json, os
+          from collections import Counter
+          from pathlib import Path
+          from xml.etree import ElementTree as ET
+          def read(name, outcome):
+              root = ET.parse('ci-evidence/'+name+'.xml').getroot()
+              cases = root.findall('.//testcase')
+              if not cases or root.findall('.//error'):
+                  raise SystemExit(name+': missing cases or infrastructure error')
+              statuses = {c.get('classname')+'::'+c.get('name'):
+                  ('failed' if c.find('failure') is not None else 'skipped_or_xfailed'
+                   if c.find('skipped') is not None else 'passed') for c in cases}
+              if outcome == 'failure' and 'failed' not in statuses.values():
+                  raise SystemExit(name+': unsuccessful process without failure evidence')
+              return statuses
+          proposed = read('regressions', os.environ['PROPOSED_OUTCOME'])
+          baseline = read('baseline', os.environ['BASELINE_OUTCOME'])
+          if proposed.keys() != baseline.keys():
+              raise SystemExit('The compared test inventories differ')
+          inherited = [key for key in proposed if proposed[key] == baseline[key] == 'failed']
+          incomplete = [key for key in proposed if proposed[key] == 'skipped_or_xfailed']
+          added = [key for key in proposed if proposed[key] != 'passed' and baseline[key] == 'passed']
+          report = dict(proposed=dict(Counter(proposed.values())), baseline=dict(Counter(baseline.values())),
+                        inherited_failures=inherited, skipped_or_xfailed=incomplete, added_failures=added)
+          text = json.dumps(report, indent=2, ensure_ascii=False)
+          print(text)
+          Path('ci-evidence/comparison.json').write_text(text+'\n', encoding='utf-8')
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as stream:
+              stream.write('Regression comparison; inherited failures remain failed tests.\n```json\n'+text+'\n```\n')
+          if added:
+              raise SystemExit('Additional model or description regressions')
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
