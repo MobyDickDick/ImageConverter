@@ -381,8 +381,7 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
             rank = candidate_rank(svg,quality,assertions)
         if best_rank is None or rank < best_rank:
             best_rank,best_svg = rank,svg
-            if model is not None:
-                best_model = model
+            best_model = model
             improvements += 1
             strategies[strategy]['improvements'] += 1
             consider(svg,quality)
@@ -487,7 +486,7 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
         strategies[strategy]['proposals'] += 1
         if strategy == 'local':
             operators['coordinate'] += 1
-            if best_model is not None and local_turn%6 != 5:
+            if best_model is not None:
                 program,base = best_model
                 fields = {'text':(0,1,2,3,6),'line':(0,1,2,4,5,9),
                           'circle':(0,1,2,5,6,9,12,15,16),
@@ -517,7 +516,7 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
             continue
         # Alternate native broad moves with independent raster hypotheses.
         # This also explores composites the primitive compiler cannot encode.
-        if best_svg is not None and (not pool or broad_turn % 4 == 3):
+        if best_svg is not None and (not pool or (best_model is None and broad_turn % 4 == 3)):
             candidate = native_neighbor(best_svg,broad_turn,grayscale=grayscale,rng=rng,broad=True)
             broad_turn += 1; operators['restart'] += 1
             if candidate:
