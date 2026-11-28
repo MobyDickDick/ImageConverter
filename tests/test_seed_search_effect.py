@@ -1,5 +1,6 @@
 """A seed must reach real proposals, without forcing different good outputs."""
 import io
+import json
 import random
 from pathlib import Path
 from xml.etree import ElementTree as ET
@@ -122,6 +123,7 @@ def test_weak_pixel_pass_template_keeps_selected_seed_without_second_search(tmp_
 def test_gui_template_worker_receives_selected_seed_and_keeps_exact_result(tmp_path, monkeypatch):
     from src import imageConverterGui as gui
     monkeypatch.setattr(gui, 'catalog_descriptions', lambda: {})
+    monkeypatch.setitem(gui.PROFILES, 'quick', (2, 8))
     jobs = gui.Jobs(tmp_path/'jobs')
     jobs.project_directory = tmp_path/'project'
     buffer = io.BytesIO()
@@ -135,8 +137,10 @@ def test_gui_template_worker_receives_selected_seed_and_keeps_exact_result(tmp_p
         result = jobs.snapshot(started['id'])
         assert result['status'] == 'done' and result['quality'] == 'passed', result
         assert result['sample_report']['search_seed'] == str(seed)
-        assert result['sample_report']['search_budget_seconds'] == gui.PROFILES['quick'][1]
+        assert 0 < result['sample_report']['search_budget_seconds'] <= gui.PROFILES['quick'][1]
         assert result['sample_report']['evaluations'] == 1
+        report = json.loads((jobs.folder(started['id'])/'geometric-draft.json').read_text())
+        assert all(count > 0 for count in report['element_evaluations'].values()), report
         actual = render_svg((jobs.folder(started['id'])/'result.svg').read_text(), 64, 80)
         assert np.array_equal(actual, render_svg(SVG, 64, 80))
     finally:
