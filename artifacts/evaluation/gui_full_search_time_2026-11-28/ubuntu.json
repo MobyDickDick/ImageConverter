@@ -1,0 +1,97 @@
+{
+  "zip_sha256": "0df134b5f51f47cf01ec9853a111627fc1225b5b1df66f555c048d7cf7420249",
+  "tests": {
+    "regressions.xml": {
+      "tests": 23,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "tests.xml": {
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "search": {
+    "passed": false,
+    "model_confirmed": false,
+    "result": true,
+    "evaluations": 29910,
+    "stop_reason": "searching",
+    "source": "analytic_geometry",
+    "elapsed_seconds": 238.689,
+    "model": "free_primitive_search",
+    "pixel_quality": {
+      "normalized_mse": 0.010619454085826874,
+      "foreground_mse": 0.026025671511888504,
+      "foreground_iou": 0.732484076433121,
+      "foreground_iou_binary": 0.732484076433121,
+      "edge_alignment": 0.7863398790359497,
+      "passed": false,
+      "representation_penalty": 0.000292,
+      "representation_complexity": {
+        "elements": 5,
+        "coordinates": 21,
+        "penalty": 0.000292
+      }
+    },
+    "distinct_geometries": 25321,
+    "improvements": 314,
+    "trace_sha256": "c366aa41b3931ce237697bdd6d48ea8f99489940f1f3532e192f57674af709e8"
+  },
+  "job": {
+    "name": "neutral-user-image.jpg",
+    "description": "Link Kelle mit Griff gegen Rechts. Die Kelle selbst ist ein Kreis. \n\nRechts: Zwei gleichseitige Dreicke, welche sich in einem Punkt berühren. Die Spitze des Griffs der Kelle berührt die zwei Dreiecke ebenfals",
+    "search_seed": "12506858054143445995",
+    "profile": "thorough",
+    "elapsed": 240.2,
+    "status": "done",
+    "result": true,
+    "quality": "warning",
+    "geometric_draft": true,
+    "pixel_quality": {
+      "normalized_mse": 0.010619454085826874,
+      "foreground_mse": 0.026025671511888504,
+      "foreground_iou": 0.732484076433121,
+      "foreground_iou_binary": 0.732484076433121,
+      "edge_alignment": 0.7863398790359497,
+      "passed": false,
+      "representation_penalty": 0.000292,
+      "representation_complexity": {
+        "elements": 5,
+        "coordinates": 21,
+        "penalty": 0.000292
+      },
+      "within_canvas": true,
+      "observed_foreground_pixels": 420,
+      "output_foreground_pixels": 396
+    },
+    "description_error": "",
+    "message": "Geometrischen SVG-Entwurf erstellt. Die vollständige Beschreibungsprüfung ist noch offen; bitte das Ergebnis prüfen. Das gewählte Zeitbudget wurde ausgeschöpft.",
+    "search_stop_reason": "time_limit"
+  },
+  "progress": {
+    "first_visible_seconds": 1.5,
+    "samples": 476,
+    "first": {
+      "elapsed": 1.5,
+      "evaluations": 1,
+      "distinct_geometries": 1
+    },
+    "last": {
+      "elapsed": 239.8,
+      "evaluations": 29667,
+      "distinct_geometries": 25087
+    }
+  },
+  "files": {
+    "preview.png": "71bd80ff91f258b981ca2ef07a36fd97b73964d35c5ce05c35cffe9ab9c530a2",
+    "result.svg": "2e40b134ce978265e4b987483e901be526e8b698a50939025376101576e6100f",
+    "source.png": "32ed477d03f0affc89dc8ee45d646ec4e0f0e39448ea0b3e6d103174a24ea2db"
+  },
+  "platform": "ubuntu",
+  "commit": "12f159abb8f72e28ccf1393f5761607c16b1678b",
+  "run_id": 46168297561
+}
