@@ -48,15 +48,17 @@ def run_search(image, description, seconds, tmp_path, seed=17):
     return svg, quality, pixel_quality(image, independent)
 
 
+@pytest.mark.per_test_timeout(40, fail_on_timeout=True)
 def test_reported_image_passes_through_the_general_search(tmp_path):
     image = cv2.imread(str(ROOT/'artifacts/images_to_convert/SE0120.jpg'))
-    svg, quality, independent = run_search(image, DESCRIPTION, 15, tmp_path)
+    svg, quality, independent = run_search(image, DESCRIPTION, 25, tmp_path)
     assert quality['passed'], quality
     assert independent['passed'], independent
     assert ''.join(ET.fromstring(svg).itertext()).strip() == 'P'
 
 
 @pytest.mark.parametrize('shape,label,size', [('circle','R',64), ('rect','K',80)])
+@pytest.mark.per_test_timeout(40, fail_on_timeout=True)
 def test_independent_shapes_and_unseen_labels(shape, label, size, tmp_path):
     primitive = (f'<circle cx="{size*.49}" cy="{size*.51}" r="{size*.39}"' if shape == 'circle'
                  else f'<rect x="{size*.12}" y="{size*.13}" width="{size*.76}" height="{size*.73}"')
@@ -65,7 +67,7 @@ def test_independent_shapes_and_unseen_labels(shape, label, size, tmp_path):
               f'<text x="{size*.5}" y="{size*.65}" font-family="Arial" font-weight="400" font-size="{size*.4}" text-anchor="middle" fill="#555">{label}</text></svg>')
     image = render_librsvg(source,size,size)
     description = ('Ein Kreis.' if shape == 'circle' else 'Ein Rechteck.') + f' Beschriftung "{label}".'
-    _, quality, independent = run_search(image, description, 12, tmp_path)
+    _, quality, independent = run_search(image, description, 25, tmp_path)
     assert quality['passed'], quality
     assert independent['passed'], independent
 

@@ -98,8 +98,7 @@ def hypotheses(image, description, rng):
         count, regions, stats, centers = cv2.connectedComponentsWithStats((gray < level).astype('uint8'))
         for index in range(1, count):
             x,y,bw,bh,area = stats[index]
-            if (area < 3 or min(bw,bh) < 2 or bw > w*.85 or bh > h*.85
-                    or x <= x0 or y <= y0 or x+bw >= x1 or y+bh >= y1):
+            if area < 3 or min(bw,bh) < 2 or bw > w*.85 or bh > h*.85:
                 continue
             color = np.median(image[regions == index],axis=0)[::-1]/255
             proposals['text'].append(row(x+bw/2,y+bh/2,bw,bh/.72,fill=color))
@@ -168,6 +167,62 @@ def hypotheses(image, description, rng):
     return result
 
 
+def text_matches(image, pool, render, deadline):
+    """Compare native glyph hypotheses across the entire source, per instance.
+
+    Measured ink bounds, rather than nominal font boxes, determine placement.
+    Matching proposes poses only; the complete composition decides acceptance.
+    """
+    h,w = image.shape[:2]
+    background = np.median(np.concatenate((image[0],image[-1],image[:,0],image[:,-1])),axis=0)
+    target = np.maximum(0,np.mean(background-image.astype(float),axis=2)).astype('float32')
+    base, values = pool[0]
+    for index, obj in enumerate(base['objects']):
+        if obj['kind'] != 'text':
+            continue
+        sizes = []
+        for _, candidate in pool:
+            size = candidate[index,2:4]
+            if not any(np.allclose(size, old) for old in sizes):
+                sizes.append(size.copy())
+        for family, weight in FONTS:
+            for size in sizes[:4]:
+                for scale in (.8,1.,1.25):
+                    if time.time() >= deadline:
+                        return
+                    glyph = dict(obj, font_family=family, font_weight=weight)
+                    program = dict(base, objects=[glyph])
+                    p = values[index].copy()
+                    p[:2] = .5; p[2:4] = np.minimum(size*scale,.7); p[6:9] = 0
+                    template = render(program_svg(program,[p],w,h),w,h)
+                    if template is None:
+                        continue
+                    ink = np.maximum(0,255-np.mean(template,axis=2)).astype('float32')
+                    ys,xs = np.where(ink > 25)
+                    if not len(xs):
+                        continue
+                    left,top,right,bottom = xs.min(),ys.min(),xs.max()+1,ys.max()+1
+                    patch = ink[top:bottom,left:right].copy()
+                    scores = cv2.matchTemplate(target,patch,cv2.TM_CCOEFF_NORMED)
+                    for _ in range(3):
+                        _,score,_,position = cv2.minMaxLoc(scores)
+                        if not np.isfinite(score) or score < .25:
+                            break
+                        x,y = position
+                        candidate = values.copy()
+                        candidate[index] = p
+                        candidate[index,:2] += [(x-left)/w,(y-top)/h]
+                        region = image[y:y+bottom-top,x:x+right-left]
+                        observed = region[patch > 45]
+                        if len(observed):
+                            candidate[index,6:9] = np.median(observed,axis=0)[::-1]/255
+                        proposed = copy.deepcopy(base)
+                        proposed['objects'][index] = glyph
+                        yield proposed,candidate,index
+                        dx,dy = max(1,(right-left)//2),max(1,(bottom-top)//2)
+                        scores[max(0,y-dy):y+dy+1,max(0,x-dx):x+dx+1] = -1
+
+
 def search(image, description, *, deadline, seed, consider, progress):
     """Keep exploring genuinely different geometries until the shared deadline."""
     h,w=image.shape[:2]
@@ -186,7 +241,7 @@ def search(image, description, *, deadline, seed, consider, progress):
     seen=set(); geometries=set(); evaluations=0; improvements=0
     best_rank=None; best=None; trace=hashlib.sha256()
     element_evaluations = {obj['id']: 0 for obj in pool[0][0]['objects']}
-    operators = dict(initial=0, coordinate=0, restart=0, font=0)
+    operators = dict(initial=0, coordinate=0, restart=0, font=0, text_match=0)
 
     def measure(program,values, changed_element=None):
         nonlocal evaluations,improvements,best_rank,best
@@ -248,6 +303,11 @@ def search(image, description, *, deadline, seed, consider, progress):
         operators['initial'] += 1
         if measured:
             values[:]=measured[1]
+    for program,values,index in text_matches(image,pool,render_svg,deadline):
+        if time.time() >= deadline or (session and session.time_reason()):
+            break
+        operators['text_match'] += 1
+        measure(program,values,changed_element=index)
     turn=0
     # Repeated coordinate passes visit every element and each relevant field,
     # while restarts and font changes compare different basins. The best whole
