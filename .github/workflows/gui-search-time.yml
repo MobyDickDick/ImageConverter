@@ -28,6 +28,9 @@ jobs:
       - run: python -m pip install -r requirements-dev.txt
       - name: Require new geometry, progress and the real four-minute GUI worker
         run: python -m pytest -q -rA tests/test_gui_search_time.py --junitxml=.tmp/gui-search-time-evidence/tests.xml
+      - name: Preserve geometric motor output, unknown wording and strict background conversion
+        if: ${{ !cancelled() }}
+        run: python -m pytest -q -rA tests/test_description_guided_conversion.py tests/test_gui_vector_recovery.py --junitxml=.tmp/gui-search-time-evidence/regressions.xml
       - uses: actions/upload-artifact@v4
         if: always()
         with:

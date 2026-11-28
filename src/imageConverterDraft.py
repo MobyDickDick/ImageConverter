@@ -26,6 +26,11 @@ def draft(source: Path, output: Path, *, deadline: float, description='', seed=0
     best = None
     output.parent.mkdir(parents=True, exist_ok=True)
     started = time.time()
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions, validate_svg_assertions
+    try:
+        assertions = description_assertions(description)
+    except ValueError:
+        assertions = None
 
     def save_progress(values=None):
         if values:
@@ -40,7 +45,14 @@ def draft(source: Path, output: Path, *, deadline: float, description='', seed=0
     def consider(svg, quality, *, model='free_primitive_search'):
         nonlocal best
         svg = prepare_sample(svg.encode('utf-8'), width, height)
-        rank = (not quality['passed'], vector_quality_score(quality))
+        try:
+            if assertions is None:
+                raise ValueError('unresolved_description')
+            validate_svg_assertions(svg, assertions)
+            description_error = False
+        except ValueError:
+            description_error = True
+        rank = (description_error, not quality['passed'], vector_quality_score(quality))
         if best is None or rank < best:
             best = rank
             atomic_preview(output, svg)
@@ -56,7 +68,7 @@ def draft(source: Path, output: Path, *, deadline: float, description='', seed=0
         return render_svg(svg, w, h)[:, :, ::-1].copy()
     fitters = ((fit_two_way_valve, 'two_way_valve'), *scene_reconstruction_fitters())
     with standalone_image_search(str(source.resolve()), seconds=max(.001, deadline-time.time()),
-                                 seed=seed, render_budget=1000000) as session:
+                                 seed=seed, render_budget=1000000, primitive_exploration=True) as session:
         session.bind_reference(image)
         # Keep a previous phase's vector before exploring poorer branches.
         for path in (output, output.with_name('result.svg'), output.with_name('live-preview.svg')):
