@@ -273,9 +273,13 @@ def description_assertions(description: str) -> dict:
         # Plus/minus are composite symbols, not additional full scene lines.
         # Their short native bars need not be encoded as opaque generic paths.
         symbol_strokes = 0
+        quoted_signs = ({match[1] for match in re.finditer(r'["„]([+−-])["“]',normalized)
+                         if not re.search(r'\b(?:kein[enrms]?|ohne)\s*$',normalized[:match.start()],re.I)}
+                        if not label_claim else set())
         for symbol, bars in (('plus', 2), ('minus', 1)):
             mentions = list(re.finditer(r'\b'+symbol+r'(?:zeichen)?\b', words))
-            if any(not re.search(r'\b(?:kein[enrms]?|ohne)\s*$', words[:m.start()]) for m in mentions):
+            literal = bool(quoted_signs & ({'+'} if symbol=='plus' else {'-','−'}))
+            if literal or any(not re.search(r'\b(?:kein[enrms]?|ohne)\s*$', words[:m.start()]) for m in mentions):
                 symbol_strokes += bars
         if symbol_strokes:
             assertions['symbol_strokes'] = symbol_strokes

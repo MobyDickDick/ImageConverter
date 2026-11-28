@@ -80,6 +80,27 @@ def test_declared_shapes_are_not_replaced_by_inferred_inventories(name):
     assert all([(obj['id'],obj['kind']) for obj in program['objects']]==expected for program,_ in pool)
 
 
+@pytest.mark.parametrize('description,expected,signs',[
+    ('Ein Quadrat, bei welchem die Diagonalen gezeichnet werden.',dict(square=1,diagonal=2),0),
+    ('Ein Rechteck. Die Diagonalen sind grau. Oben stehen ein "+"- und ein "-"-Zeichen.',
+     dict(rect=1,diagonal=2),3),
+    ('Eine Raute. Die beiden Diagonalen sind grau.',dict(rhombus=1,diagonal=2),0),
+])
+def test_owned_diagonals_and_quoted_signs_are_part_of_the_general_inventory(description,expected,signs):
+    assertions = description_assertions(description)
+    assert assertions['objects']==expected
+    assert assertions.get('symbol_strokes',0)==signs
+    program = declared_program(description)
+    assert sum(obj.get('role')=='diagonal' for obj in program['objects'])==2
+    assert sum(obj.get('role')=='symbol' for obj in program['objects'])==signs
+
+
+@pytest.mark.parametrize('text',['Ein Rechteck ohne "+"-Zeichen.',
+                                'Ein Kreis. Beschriftung "+".'])
+def test_absent_signs_and_text_labels_do_not_authorize_additional_bars(text):
+    assert not description_assertions(text).get('symbol_strokes')
+
+
 def test_free_starts_vary_full_layouts_without_changing_shapes(monkeypatch,tmp_path):
     from src import imageConverterDraftSearch as module
     image = render_svg(SVG,64,64)[:,:,::-1]
@@ -234,4 +255,3 @@ def test_reported_originals_mix_strategies_and_preserve_their_start(name,tmp_pat
     # This is a nonregression/strategy acceptance, not a claim that an
     # imperfect original has suddenly become a fully solved reconstruction.
     assert candidate_rank(final,quality,assertions) <= candidate_rank(initial,original_quality,assertions)
-

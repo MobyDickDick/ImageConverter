@@ -6,6 +6,8 @@ on:
       - 'src/imageConverterDraftSearch.py'
       - 'src/iCCModules/imageCompositeConverterDescriptionLanguage.py'
       - 'src/iCCModules/imageCompositeConverterSceneProgram.py'
+      - 'src/iCCModules/imageCompositeConverterPrimitiveEvolution.py'
+      - 'src/iCCModules/imageCompositeConverterSearchCycle.py'
       - 'tests/test_general_element_search.py'
       - '.github/workflows/general-element-search.yml'
   workflow_dispatch:

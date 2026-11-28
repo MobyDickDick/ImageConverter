@@ -32,7 +32,8 @@ def declared_program(description):
     counts = assertions.get('objects', {})
     labels = assertions.get('labels', [])
     if (not counts or assertions.get('inventory_error') or set(counts)-set((*KINDS, 'diagonal', 'text'))
-            or counts.get('text', 0) != len(labels) or sum(counts.values()) > 20):
+            or counts.get('text', 0) != len(labels)
+            or sum(counts.values())+assertions.get('symbol_strokes',0) > 20):
         return None
     objects = [dict(id=f'{kind}_{i}', kind=kind) for kind in KINDS
                for i in range(counts.get(kind, 0))]

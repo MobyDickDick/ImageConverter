@@ -44,5 +44,6 @@ prüfen Erhaltung des jeweiligen Starts und tatsächliche Suchmischung. Sie sind
 keine pauschale Behauptung, dass alle vier Bilder vollständig rekonstruiert sind.
 Die Beschreibungsauswertung und der unterstützte Formenraum bleiben begrenzt.
 
-Zum Aktivieren muss der Webserver nach Abschluss laufender Aufträge neu gestartet
-werden. Bereits laufende Worker laden diesen Quellstand nicht nach.
+Neue Worker laden den aktuellen Quellstand. Bereits laufende Worker laden ihn
+nicht nach. Bei einem dauerhaft wiederverwendeten Prozess den Webserver nach
+Abschluss laufender Aufträge neu starten.

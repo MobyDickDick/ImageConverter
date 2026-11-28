@@ -386,13 +386,13 @@ def evolve_primitives(image, description, render_fn, *, seconds=None, max_evalua
         relations=relation_error(program,shapes,w,h)
         score=float(mse+.035*(1-overlap)+.04*chamfer+.12*relations)
         item=dict(parameters=p,score=score,candidate=identity)
-        improved=best is None or score<best['score']
-        if structured or improved or score<.025 or operator=='join_declared_anchors':
-            quality,valid=check(svg,raster)
+        # Both strategies protect the same valid incumbent, including simple
+        # scenes. A smaller search loss cannot replace it with a contradiction.
+        quality,valid=check(svg,raster)
+        improved=(best is None or (not valid,not quality['passed'],score)<
+                  (not best.get('valid'),not best.get('quality',{}).get('passed'),best['score']))
+        if improved or valid:
             item.update(quality=quality,valid=valid)
-            if structured:
-                improved=(best is None or (not valid,not quality['passed'],score)<
-                          (not best.get('valid'),not best.get('quality',{}).get('passed'),best['score']))
             if valid and (best_valid is None or score<best_valid['score']):
                 best_valid=item; valid_raster=raster.copy()
             if valid and quality['passed'] and (best_passed is None or score<best_passed['score']):
@@ -412,6 +412,7 @@ def evolve_primitives(image, description, render_fn, *, seconds=None, max_evalua
         if journal:
             journal.write(json.dumps(dict(evaluation=total,operator=operator,strategy=strategy,candidate=identity,geometry=geometry_id,
                            score=score,mse=mse,overlap=overlap,chamfer=chamfer,relations=relations,
+                           valid=valid,passed=bool(valid and quality['passed']),
                            parameters=np.round(p,8).tolist(),improved=improved),allow_nan=False)+'\n')
         return item
 
