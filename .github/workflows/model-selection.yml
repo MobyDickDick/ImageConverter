@@ -101,7 +101,8 @@ jobs:
               raise SystemExit('The compared test inventories differ')
           inherited = [key for key in proposed if proposed[key] == baseline[key] == 'failed']
           incomplete = [key for key in proposed if proposed[key] == 'skipped_or_xfailed']
-          added = [key for key in proposed if proposed[key] != 'passed' and baseline[key] == 'passed']
+          order = dict(passed=0, skipped_or_xfailed=1, failed=2)
+          added = [key for key in proposed if order[proposed[key]] > order[baseline[key]]]
           report = dict(proposed=dict(Counter(proposed.values())), baseline=dict(Counter(baseline.values())),
                         inherited_failures=inherited, skipped_or_xfailed=incomplete, added_failures=added)
           text = json.dumps(report, indent=2, ensure_ascii=False)
