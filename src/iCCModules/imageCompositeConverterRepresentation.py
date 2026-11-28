@@ -158,7 +158,7 @@ def description_object_limits(text):
     # Rectangles and their special cases have two diagonals. "mit Diagonalen"
     # is a complete component claim even without spelling out "zwei".
     if any(limits.get(kind) for kind in ('rect', 'square', 'rhombus')) and 'diagonal' not in limits:
-        if re.search(r'\bmit\s+(?:beiden\s+|den\s+)?diagonalen\b|\b(?:die|beiden)\s+diagonalen\b', words):
+        if re.search(r'\bmit\s+(?:beiden\s+|den\s+)?diagonalen\b', words):
             limits['diagonal'] = 2
     # Composite vocabulary expands once; references to the same handle are not
     # additional scene objects. A Kelle is a circular head and a straight stem.

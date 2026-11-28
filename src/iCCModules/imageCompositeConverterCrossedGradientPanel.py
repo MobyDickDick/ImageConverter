@@ -18,7 +18,7 @@ def _description_parts(description):
     text = ' '.join(normalize_description(description).casefold().split())
     plus = bool(re.search(r'\bplus(?:zeichen)?\b|\+',text))
     minus = bool(re.search(r'\bminus(?:zeichen)?\b|["„]\s*[-−]\s*["“]|(?<!\w)[-−]\s*zeichen\b',text))
-    stacked = plus and minus and bool(re.search(r'\bdarunter\b|\buntereinander\b|\boberhalb\b',text))
+    stacked = plus and minus and bool(re.search(r'\bdarunter\b|\buntereinander\b',text))
     crossed = ('kreuz' in text or bool(re.search(r'\b(?:zwei|beide[nr]?|2)\s+(?:\w+\s+){0,3}diagonalen\b',text))
                or (stacked and 'diagonalen' in text))
     return text,plus,minus,stacked,crossed
@@ -27,8 +27,7 @@ def _description_parts(description):
 def crossed_panel_contract(description,*,stacked_marks=False):
     text,plus,minus,stacked,crossed = _description_parts(description)
     return bool(crossed and minus and (not stacked_marks or stacked)
-            and all(t in text for t in ('grau','rechteck','diagonal','verlauf'))
-            and ('horizontal' in text or re.search(r'\b(?:linken? rand|rändern).*?hellst', text))
+            and all(t in text for t in ('grau','rechteck','diagonal','horizontal','verlauf'))
             and any(t in text for t in ('rand','umrandung','rahmen'))
             and any(t in text for t in ('abgeschnitten','beschnitten','begrenzt'))
             and not any(t in text for t in ('kreis','ohne minus','kein minus','ohne kreuz','vertikaler farbverlauf')))

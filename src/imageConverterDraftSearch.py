@@ -19,7 +19,7 @@ import numpy as np
 
 from src.iCCModules.imageCompositeConverterSceneProgram import STRIDE, VERSION, program_svg
 
-KINDS = ('circle', 'ellipse', 'rect', 'square', 'triangle', 'line')
+KINDS = ('circle', 'ellipse', 'rect', 'square', 'rhombus', 'triangle', 'line')
 FONTS = tuple((family, weight) for family in ('Arial', 'Times New Roman', 'Courier New')
               for weight in (400, 700))
 
@@ -30,11 +30,15 @@ def declared_program(description):
     assertions = description_assertions(description)
     counts = assertions.get('objects', {})
     labels = assertions.get('labels', [])
-    if (not counts or assertions.get('inventory_error') or set(counts)-set((*KINDS, 'text'))
+    if (not counts or assertions.get('inventory_error') or set(counts)-set((*KINDS, 'diagonal', 'text'))
             or counts.get('text', 0) != len(labels) or sum(counts.values()) > 20):
         return None
     objects = [dict(id=f'{kind}_{i}', kind=kind) for kind in KINDS
                for i in range(counts.get(kind, 0))]
+    objects.extend(dict(id=f'diagonal_{i}',kind='line',role='diagonal')
+                   for i in range(counts.get('diagonal',0)))
+    objects.extend(dict(id=f'symbol_{i}',kind='line',role='symbol')
+                   for i in range(assertions.get('symbol_strokes',0)))
     objects.extend(dict(id=f'text_{i}', kind='text', label=label) for i, label in enumerate(labels))
     return dict(schema=VERSION, objects=objects, relations=[], paint_claims=[],
                 outline=False, no_gradient=False)
@@ -118,10 +122,9 @@ def hypotheses(image, description, rng):
     text = normalize_description(description)
     declared = declared_program(description)
     counts = description_object_limits(text)
-    # A composite inventory is still an inventory. Unsupported owned parts
-    # (diagonals, subdivisions, symbols) cannot authorize unrelated primitives.
-    # Its native model remains responsible for proposing the construction.
     if counts and declared is None:
+        # Unimplemented inventories are not permission to replace specified
+        # shapes. Existing native SVGs can still be explored and refined.
         return []
     kinds = [kind for kind in ('circle','ellipse','rect','square','triangle','line')
              for _ in range(min(6,counts.get(kind,0)))]
@@ -231,20 +234,102 @@ def text_matches(image, pool, render, deadline):
                         scores[max(0,y-dy):y+dy+1,max(0,x-dx):x+dx+1] = -1
 
 
-def search(image, description, *, deadline, seed, consider, progress):
-    """Keep exploring genuinely different geometries until the shared deadline."""
-    h,w=image.shape[:2]
-    rng=np.random.default_rng(seed)
-    pool=hypotheses(image,description,rng)
-    if not pool:
-        return dict(stop_reason='blank_source',evaluations=0,distinct_geometries=0)
+class SearchCycle:
+    """Bound both time and proposals before returning to the other strategy."""
+    def __init__(self, *, clock=time.monotonic, seconds=.75, proposals=12):
+        self.clock, self.seconds, self.limit = clock, seconds, proposals
+        self.phase = 'free'
+        self.started = clock()
+        self.proposals = 0
+        self.switches = 0
+
+    def next(self, *, has_incumbent):
+        now = self.clock()
+        if has_incumbent and (self.proposals >= self.limit or now-self.started >= self.seconds):
+            self.phase = 'local' if self.phase == 'free' else 'free'
+            self.started = now
+            self.proposals = 0
+            self.switches += 1
+        self.proposals += 1
+        return self.phase
+
+
+def candidate_rank(svg, quality, assertions):
+    """Use the same inventory and image ordering across both strategies."""
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import validate_svg_assertions
+    from src.iCCModules.imageCompositeConverterRepresentation import object_limit_excess
+    from src.iCCModules.imageCompositeConverterAdaptiveSearch import vector_quality_score
+    try:
+        if assertions is None:
+            raise ValueError('unresolved_description')
+        validate_svg_assertions(svg,assertions)
+        error = False
+    except ValueError:
+        error = True
+    assertions = assertions or {}
+    excess = object_limit_excess(svg,assertions.get('objects',{}),
+        complete=assertions.get('objects_complete',False),
+        symbol_strokes=assertions.get('symbol_strokes',0)) if assertions.get('objects') else 0
+    return (bool(excess),error,not quality['passed'],
+            quality.get('selection_score',vector_quality_score(quality)))
+
+
+def native_neighbor(svg, turn, *, grayscale=False, rng=None, broad=False):
+    """Vary native SVG parameters while retaining every existing element.
+
+    Local coordinate passes always start at the shared incumbent. Broad
+    proposals change several parameters together and need not be competitive
+    immediately; they never become the displayed incumbent merely by existing.
+    """
+    from xml.etree import ElementTree as ET
+    from src.imageConverterSample import parameters, adjusted
+    root = ET.fromstring(svg)
+    fields = parameters(root)
+    groups = []
+    colors = {}
+    for node, attr, kind, index in fields:
+        if kind == 'color' and grayscale:
+            if index == 0:
+                colors.setdefault(node.get(attr), []).append((node,attr,'gray',0))
+        else:
+            groups.append([(node,attr,kind,index)])
+    groups.extend(colors.values())
+    if not groups:
+        return None
+    if broad:
+        selected = rng.choice(len(groups),size=min(len(groups),max(1,len(groups)//5)),replace=False)
+    else:
+        selected = [(turn//2) % len(groups)]
+    for i in selected:
+        group = groups[i]
+        cycle = turn//(2*len(groups))
+        for node,attr,kind,index in group:
+            paint = kind in {'gray','color'}
+            step = ((1.,2.,4.,8.) if paint else (.5,.25,.125,.0625,1.,2.))[cycle % (4 if paint else 6)]
+            delta = step*(-1 if turn%2 == 0 else 1)
+            if broad:
+                delta = float(rng.normal(0,20 if paint else 5))
+            value = node.get(attr)
+            if kind == 'gray':
+                rgb = [int(value[j:j+2],16) for j in (1,3,5)]
+                node.set(attr,'#'+''.join(f'{int(np.clip(round(c+delta),0,255)):02x}' for c in rgb))
+            else:
+                node.set(attr,adjusted(value,kind,index,delta,attr))
+    return ET.tostring(root,encoding='unicode')
+
+
+def search(image, description, *, deadline, seed, consider, progress, initial_svg=None):
+    """Alternate independent exploration and refinement of one shared best."""
+    h,w = image.shape[:2]
+    rng = np.random.default_rng(seed)
     from src.imageConverterSample import render_svg
-    from src.iCCModules.imageCompositeConverterAdaptiveSearch import vector_candidate_quality,vector_quality_score
+    from src.iCCModules.imageCompositeConverterAdaptiveSearch import (
+        vector_candidate_quality,vector_quality_score,tracked_renderer,pixel_quality)
     from src.iCCModules.imageCompositeConverterSearchPortfolio import current_search
-    session=current_search()
-    from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions, validate_svg_assertions
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions
+    from src.iCCModules.imageCompositeConverterCanvas import contain_svg
+    session = current_search()
     assertions = description_assertions(description)
-    from src.iCCModules.imageCompositeConverterAdaptiveSearch import tracked_renderer, pixel_quality
     executable = shutil.which('rsvg-convert')
     if not executable and Path('C:/msys64/ucrt64/bin/rsvg-convert.exe').is_file():
         executable = 'C:/msys64/ucrt64/bin/rsvg-convert.exe'
@@ -258,139 +343,186 @@ def search(image, description, *, deadline, seed, consider, progress):
             return cv2.imdecode(np.frombuffer(result.stdout,dtype='uint8'),cv2.IMREAD_COLOR)
         except (OSError,subprocess.SubprocessError):
             return None
-    background=np.median(np.concatenate((image[0],image[-1],image[:,0],image[:,-1])),axis=0)[::-1]
-    grayscale=bool(np.percentile(np.ptp(image.astype(float),axis=2),99)<10)
-    seen=set(); geometries=set(); evaluations=0; improvements=0
-    best_rank=None; best=None; trace=hashlib.sha256()
-    element_evaluations = {obj['id']: 0 for obj in pool[0][0]['objects']}
-    operators = dict(initial=0, coordinate=0, restart=0, font=0, text_match=0)
-    contrast = np.max(abs(image.astype(float)-background[::-1]),axis=2)/255
 
-    def measure(program,values, changed_element=None):
-        nonlocal evaluations,improvements,best_rank,best
-        p=np.clip(values,0.,1.).copy()
-        p[:,2:4]=np.clip(p[:,2:4],.025,.95)
-        p[:,5]=np.clip(p[:,5],.01,.8)
-        p[:,4]%=1
-        if grayscale:
-            for offset in (6,9,12):
-                p[:,offset:offset+3]=p[:,offset:offset+3].mean(axis=1)[:,None]
-        for obj,row in zip(program['objects'],p):
-            if obj['kind'] in {'circle','square'}:
-                diameter=min(row[2]*w,row[3]*h)
-                row[2:4]=[diameter/w,diameter/h]
-        from src.iCCModules.imageCompositeConverterCanvas import contain_svg
-        svg=contain_svg(program_svg(program,p,w,h,background),w,h)
-        identity=hashlib.sha256(svg.encode()).digest()
+    background = np.median(np.concatenate((image[0],image[-1],image[:,0],image[:,-1])),axis=0)[::-1]
+    grayscale = bool(np.percentile(np.ptp(image.astype(float),axis=2),99)<10)
+    seen = set(); geometries = set(); trace = hashlib.sha256()
+    evaluations = improvements = 0
+    best_rank = best_svg = free_best = None
+    operators = dict(initial=0,coordinate=0,restart=0,font=0,text_match=0,random_layout=0,crossover=0)
+    strategies = {name:dict(proposals=0,evaluations=0,improvements=0) for name in ('free','local')}
+    transitions = []
+    element_evaluations = {}
+    last_notice = time.time()
+
+    def measure(svg, strategy, changed=None, *, existing=False):
+        nonlocal evaluations,improvements,best_rank,best_svg,last_notice
+        svg = contain_svg(svg,w,h)
+        identity = hashlib.sha256(svg.encode()).digest()
         if identity in seen:
             return None
         seen.add(identity)
-        rendered=render_svg(svg,w,h)
+        if not existing and assertions.get('objects'):
+            from src.iCCModules.imageCompositeConverterRepresentation import object_limit_excess
+            if object_limit_excess(svg,assertions['objects'],
+                    complete=assertions.get('objects_complete',False),
+                    symbol_strokes=assertions.get('symbol_strokes',0)):
+                # Bad topology is not a rendered search strategy. Incomplete
+                # drafts remain possible, but foreign forms never enter the
+                # attempt stream or displace the declared inventory.
+                return None
+        rendered = render_svg(svg,w,h)
         if rendered is None:
             return None
-        raster=rendered[:,:,::-1].copy()
-        if session and session.time_reason():
-            return None
-        quality=vector_candidate_quality(image,raster,svg)
-        evaluations+=1; trace.update(identity)
-        if changed_element is not None:
-            key = program['objects'][changed_element]['id']
-            element_evaluations[key] = element_evaluations.get(key,0)+1
-        geometries.add(hashlib.sha256(np.round(p[:,:6],5).tobytes()).digest())
-        try:
-            validate_svg_assertions(svg, assertions)
-            description_error = False
-        except ValueError:
-            description_error = True
-        # Contrast weighting gives a small glyph a voice next to a large body.
-        residual = np.mean((image.astype(float)-raster.astype(float))**2,axis=2)/255**2
-        loss = float(np.mean(residual*(1+8*contrast)))
-        rank=(description_error, not quality['passed'], vector_quality_score(quality)+loss)
+        raster = rendered[:,:,::-1].copy()
+        quality = vector_candidate_quality(image,raster,svg)
+        evaluations += 1; trace.update(identity)
+        strategies[strategy]['evaluations'] += 1
+        if changed:
+            element_evaluations[changed] = element_evaluations.get(changed,0)+1
+        from xml.etree import ElementTree as ET
+        geometry_fields = {'x','y','cx','cy','r','rx','ry','x1','y1','x2','y2','width','height',
+                           'points','d','transform','stroke-width','font-size'}
+        geometry = [(node.tag,sorted((k,v) for k,v in node.attrib.items() if k in geometry_fields))
+                    for node in ET.fromstring(svg).iter()]
+        geometries.add(hashlib.sha256(repr(geometry).encode()).digest())
+        # A missing detail may remain an honest draft. Extra objects cannot
+        # outrank a construction that stays within the declared inventory.
+        rank = candidate_rank(svg,quality,assertions)
         if executable and (best_rank is None or rank < best_rank):
             reference = independent(svg,w,h)
             if reference is None:
-                return None
+                return rank
             checked = pixel_quality(image,reference)
-            ref_residual = np.mean((image.astype(float)-reference.astype(float))**2,axis=2)/255**2
-            ref_loss = float(np.mean(ref_residual*(1+8*contrast)))
             quality['independent_quality'] = checked
             quality['passed'] = bool(quality['passed'] and checked['passed'])
-            rank = (description_error, not quality['passed'],
-                    max(rank[2],vector_quality_score(checked)+ref_loss))
-        if best_rank is None or rank<best_rank:
-            best_rank=rank; best=(program,p.copy()); improvements+=1
+            quality['selection_score'] = max(rank[-1],vector_quality_score(checked))
+            rank = candidate_rank(svg,quality,assertions)
+        if best_rank is None or rank < best_rank:
+            best_rank,best_svg = rank,svg
+            improvements += 1
+            strategies[strategy]['improvements'] += 1
             consider(svg,quality)
-        now=time.time()
-        if now-last_notice_state[0]>=2:
-            last_notice_state[0]=now
-            progress(dict(evaluations=evaluations,distinct_geometries=len(geometries),
-                          improvements=improvements,trace_sha256=trace.hexdigest(),
-                          element_evaluations=element_evaluations, operators=operators))
-        return rank,p
+        now = time.time()
+        if now-last_notice >= 2:
+            last_notice = now
+            progress(snapshot('searching'))
+        return rank
 
-    last_notice_state=[0.]
-    for program,values in pool:
-        if time.time()>=deadline:
-            break
-        measured=measure(program,values)
-        operators['initial'] += 1
-        if measured:
-            values[:]=measured[1]
-    text_deadline = min(deadline, time.time()+max(.1,(deadline-time.time())*.35))
-    for program,values,index in text_matches(image,pool,render_svg,text_deadline):
+    cycle = SearchCycle()
+    def snapshot(reason):
+        return dict(stop_reason=reason,evaluations=evaluations,distinct_geometries=len(geometries),
+                    improvements=improvements,trace_sha256=trace.hexdigest(),
+                    element_evaluations=element_evaluations,operators=operators,
+                    strategy=cycle.phase,strategy_switches=cycle.switches,
+                    strategies=strategies,strategy_transitions=transitions)
+
+    # Recheck the previous phase before generating any new start. Its rank and
+    # SVG survive the entire run; rejected free branches never reset this state.
+    if initial_svg and time.time() < deadline:
+        measure(initial_svg,'local',existing=True)
+    pool = hypotheses(image,description,rng) if time.time() < deadline else []
+    if not pool and best_svg is None:
+        return snapshot('blank_source')
+    if pool:
+        element_evaluations.update({obj['id']:0 for obj in pool[0][0]['objects']})
+    def free_candidates():
+        def random_layout(program,base):
+            values = base.copy()
+            values[:,:2] = rng.uniform(.08,.92,(len(values),2))
+            values[:,2:4] = rng.uniform(.06,.7,(len(values),2))
+            values[:,4] = rng.uniform(0,1,len(values))
+            # Independent placement, rotation and layer order retain the
+            # prescribed shape identities and their associated paint/labels.
+            permutation = rng.permutation(len(values))
+            variant = dict(program,objects=[program['objects'][i] for i in permutation])
+            return variant,values[permutation]
+        for turn,(program,values) in enumerate(pool):
+            yield program,values,None,'initial'
+            if turn%3 == 0:
+                variant,placed = random_layout(program,values)
+                yield variant,placed,None,'random_layout'
+        text_deadline = min(deadline,time.time()+max(.1,(deadline-time.time())*.35))
+        if pool:
+            for program,values,index in text_matches(image,pool,render_svg,text_deadline):
+                yield program,values,index,'text_match'
+        while pool:
+            if free_best is not None and rng.random() < .5:
+                program,base = free_best[1:]
+            else:
+                program,base = pool[int(rng.integers(len(pool)))]
+            if rng.random() < .35:
+                program,values = random_layout(program,base)
+                yield program,values,None,'random_layout'
+                continue
+            values = base.copy()
+            index = int(rng.integers(len(values)))
+            # Free blocks retain their own promising branches as well as fresh
+            # starts; local blocks independently refine the global incumbent.
+            values[index,:6] += rng.normal(0,.12,6)
+            values[index,6:] += rng.normal(0,.08,STRIDE-6)
+            if program['objects'][index]['kind']=='text' and rng.random()<.2:
+                program = copy.deepcopy(program)
+                family,weight = FONTS[int(rng.integers(len(FONTS)))]
+                program['objects'][index].update(font_family=family,font_weight=weight)
+                operator = 'font'
+            else:
+                operator = 'restart'
+            yield program,values,index,operator
+
+    free = free_candidates()
+    local_turn = broad_turn = 0
+    started = time.monotonic()
+    previous_strategy = None
+    while time.time() < deadline and not (session and session.time_reason()):
+        strategy = cycle.next(has_incumbent=best_svg is not None)
+        if strategy != previous_strategy:
+            # Bounded telemetry records the actual interleaving, including the
+            # evaluation count at each handoff, rather than just configured intent.
+            if len(transitions) < 256:
+                transitions.append(dict(strategy=strategy,evaluations=evaluations,
+                                        elapsed_seconds=round(time.monotonic()-started,4)))
+            previous_strategy = strategy
+        strategies[strategy]['proposals'] += 1
+        if strategy == 'local':
+            operators['coordinate'] += 1
+            candidate = native_neighbor(best_svg,local_turn,grayscale=grayscale)
+            local_turn += 1
+            if candidate:
+                measure(candidate,strategy)
+            continue
+        # Alternate native broad moves with independent raster hypotheses.
+        # This also explores composites the primitive compiler cannot encode.
+        if best_svg is not None and (not pool or broad_turn % 4 == 3):
+            candidate = native_neighbor(best_svg,broad_turn,grayscale=grayscale,rng=rng,broad=True)
+            broad_turn += 1; operators['restart'] += 1
+            if candidate:
+                measure(candidate,strategy)
+            continue
+        broad_turn += 1
+        try:
+            program,values,index,operator = next(free)
+        except StopIteration:
+            continue
         if time.time() >= deadline or (session and session.time_reason()):
             break
-        operators['text_match'] += 1
-        measure(program,values,changed_element=index)
-    turn=0
-    # Repeated coordinate passes visit every element and each relevant field,
-    # while restarts and font changes compare different basins. The best whole
-    # composition survives every rejected local proposal.
-    fields = {'text': (0,1,2,3,6), 'line': (0,1,2,4,5,9),
-              'circle': (0,1,2,5,6,9,12,15,16), 'square': (0,1,2,4,5,6,9,12,15,16)}
-    object_fields = [fields.get(obj['kind'],(0,1,2,3,4,5,6,9,12,15,16))
-                     for obj in pool[0][0]['objects']]
-    if not grayscale:
-        object_fields = [tuple(active)+tuple(channel for start in (6,9,12) if start in active
-                                             for channel in (start+1,start+2))
-                         for active in object_fields]
-    schedule = [(i, active[field], step, sign) for step in (.04,.015,.006,.002)
-                for field in range(max(map(len,object_fields)))
-                for i,active in enumerate(object_fields) if field < len(active)
-                for sign in (-1,1)]
-    while time.time()<deadline and not (session and session.time_reason()):
-        turn+=1
-        if best is not None and turn%13:
-            program,values=best[0],best[1].copy()
-        else:
-            program,base=pool[int(rng.integers(len(pool)))]; values=base.copy()
-        if turn%13:
-            obj,field,step,sign = schedule[(turn-1)%len(schedule)]
-            if obj >= len(values):
-                continue
-            values[obj,field] += step*sign
-            if field == 2 and program['objects'][obj]['kind'] in {'circle','square'}:
-                values[obj,3] = values[obj,2]*w/h
-            if field in (6,9,12) and grayscale:
-                values[obj,field+1:field+3] = values[obj,field]
-            operators['coordinate'] += 1
-        else:
-            obj=int(rng.integers(len(values)))
-            values[obj,:6]+=rng.normal(0,.12,6)
-            values[obj,6:]+=rng.normal(0,.08,STRIDE-6)
-            operators['restart'] += 1
-        measure(program,values,changed_element=obj)
-        if turn%len(schedule) == 0 and best:
-            for i,obj in enumerate(best[0]['objects']):
-                if obj['kind'] != 'text':
-                    continue
-                for family, weight in FONTS:
-                    if time.time() >= deadline or (session and session.time_reason()):
-                        break
-                    variant = copy.deepcopy(best[0])
-                    variant['objects'][i].update(font_family=family,font_weight=weight)
-                    operators['font'] += 1
-                    measure(variant,best[1])
-    return dict(stop_reason='time_limit',evaluations=evaluations,
-                distinct_geometries=len(geometries),improvements=improvements,trace_sha256=trace.hexdigest(),
-                element_evaluations=element_evaluations,operators=operators)
+        operators[operator] += 1
+        p = np.clip(values,0.,1.).copy()
+        p[:,2:4] = np.clip(p[:,2:4],.025,.95)
+        p[:,5] = np.clip(p[:,5],.01,.8); p[:,4] %= 1
+        if grayscale:
+            for offset in (6,9,12):
+                p[:,offset:offset+3] = p[:,offset:offset+3].mean(axis=1)[:,None]
+        for obj,row in zip(program['objects'],p):
+            if obj['kind'] in {'circle','square'}:
+                diameter = min(row[2]*w,row[3]*h)
+                row[2:4] = [diameter/w,diameter/h]
+            if obj.get('role') == 'symbol':
+                row[2] = min(row[2],max(w,h)*.24/w)
+                row[4] = round(row[4]*4)/4
+        svg = program_svg(program,p,w,h,background)
+        changed = program['objects'][index]['id'] if index is not None else None
+        rank = measure(svg,strategy,changed)
+        if rank is not None and (free_best is None or rank < free_best[0]):
+            free_best = rank,program,p.copy()
+    return snapshot('time_limit')

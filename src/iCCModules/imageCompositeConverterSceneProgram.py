@@ -216,6 +216,9 @@ def geometry(program, parameters, width, height):
             # Apex, then the two base ends: always exactly isosceles.
             points=np.array([center+direction*sx/2,center-direction*sx/2+normal*sy/2,
                              center-direction*sx/2-normal*sy/2])
+        elif kind=='rhombus':
+            points=np.array([center+direction*sx/2,center+normal*sy/2,
+                             center-direction*sx/2,center-normal*sy/2])
         elif kind=='line':
             points=np.array([center-direction*sx/2,center+direction*sx/2])
         else:

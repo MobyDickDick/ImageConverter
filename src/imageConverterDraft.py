@@ -16,7 +16,6 @@ def draft(source: Path, output: Path, *, deadline: float, description='', seed=0
     from src.iCCModules.imageCompositeConverterAdaptiveSearch import vector_candidate_quality, vector_quality_score
     from src.iCCModules.imageCompositeConverterNonCompositeRuntime import scene_reconstruction_fitters
     from src.iCCModules.imageCompositeConverterTwoWayValve import fit_two_way_valve
-    from src.iCCModules.imageCompositeConverterPartitionedRhombus import fit_partitioned_rhombus
 
     with Image.open(source) as opened:
         rgb = np.asarray(opened.convert('RGB'))
@@ -46,14 +45,8 @@ def draft(source: Path, output: Path, *, deadline: float, description='', seed=0
     def consider(svg, quality, *, model='free_primitive_search'):
         nonlocal best
         svg = prepare_sample(svg.encode('utf-8'), width, height)
-        try:
-            if assertions is None:
-                raise ValueError('unresolved_description')
-            validate_svg_assertions(svg, assertions)
-            description_error = False
-        except ValueError:
-            description_error = True
-        rank = (description_error, not quality['passed'], vector_quality_score(quality))
+        from src.imageConverterDraftSearch import candidate_rank
+        rank = candidate_rank(svg,quality,assertions)
         if best is None or rank < best:
             best = rank
             atomic_preview(output, svg)
@@ -70,8 +63,7 @@ def draft(source: Path, output: Path, *, deadline: float, description='', seed=0
     def render(svg, w, h):
         pixels = render_svg(svg, w, h)
         return None if pixels is None else pixels[:, :, ::-1].copy()
-    fitters = ((fit_partitioned_rhombus, 'partitioned_rhombus'),
-               (fit_two_way_valve, 'two_way_valve'), *scene_reconstruction_fitters())
+    fitters = ((fit_two_way_valve, 'two_way_valve'), *scene_reconstruction_fitters())
     with standalone_image_search(str(source.resolve()), seconds=max(.001, deadline-time.time()),
                                  seed=seed, render_budget=1000000, primitive_exploration=True) as session:
         session.bind_reference(image)
@@ -113,7 +105,8 @@ def draft(source: Path, output: Path, *, deadline: float, description='', seed=0
             def progress(values):
                 save_progress(dict(values, stop_reason='searching'))
             report.update(search(image, description, deadline=deadline, seed=seed,
-                                 consider=consider, progress=progress))
+                                 consider=consider, progress=progress,
+                                 initial_svg=output.read_text(encoding='utf-8') if output.is_file() else None))
         report['evaluations'] = session.renderings
     save_progress()
     return report

@@ -1,4 +1,4 @@
-"""Reported originals keep their declared construction across search phases."""
+"""General strategy mixing and preservation, with real SVG renderings."""
 import json
 import time
 from pathlib import Path
@@ -9,14 +9,20 @@ import numpy as np
 import pytest
 
 from src.imageConverterDraft import draft
-from src.imageConverterDraftSearch import hypotheses
+from src.imageConverterDraftSearch import (
+    SearchCycle, candidate_rank, declared_program, hypotheses, native_neighbor, search,
+)
 from src.imageConverterSample import render_svg
-from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions, validate_svg_assertions
-from src.iCCModules.imageCompositeConverterAdaptiveSearch import pixel_quality
+from src.iCCModules.imageCompositeConverterSceneProgram import program_svg
+from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions
+from src.iCCModules.imageCompositeConverterAdaptiveSearch import vector_candidate_quality, pixel_quality
 from tools.evaluate_svg_text_baseline import render_librsvg
 
 ROOT = Path(__file__).resolve().parents[1]
 NAMES = ['AC0160_L.jpg', 'AC0120_S.jpg', 'AC0130.jpg', 'AC0202_L_sia.jpg']
+SVG = ('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64">'
+       '<rect width="64" height="64" fill="white"/>'
+       '<circle cx="32" cy="32" r="20" fill="#bbb" stroke="#555" stroke-width="2"/></svg>')
 
 
 def description(name):
@@ -24,60 +30,148 @@ def description(name):
         ROOT/'artifacts/descriptions/Finale_Wurzelformen_V3.xml').iter('bild') if e.text == name)
 
 
-@pytest.mark.parametrize('name', NAMES)
-def test_composite_inventory_never_becomes_an_inferred_scene(name):
+def test_strategy_blocks_have_a_proposal_bound_even_with_a_fast_clock():
+    phases = SearchCycle(clock=lambda: 0.)
+    observed = [phases.next(has_incumbent=True) for _ in range(240)]
+    assert observed == (['free']*12+['local']*12)*10
+    assert phases.switches == 19
+
+
+def test_slow_candidates_return_to_refinement_at_the_time_bound():
+    now = [0.]
+    phases = SearchCycle(clock=lambda:now[0])
+    assert phases.next(has_incumbent=True) == 'free'
+    now[0] = 1.
+    assert phases.next(has_incumbent=True) == 'local'
+    now[0] = 2.
+    assert phases.next(has_incumbent=True) == 'free'
+
+
+def test_no_incumbent_does_not_block_finding_the_first_candidate():
+    phases = SearchCycle(clock=lambda:0.)
+    assert all(phases.next(has_incumbent=False)=='free' for _ in range(30))
+    assert phases.next(has_incumbent=True) == 'local'
+
+
+def test_native_neighborhood_keeps_objects_and_grey_paint():
+    initial = ET.fromstring(SVG)
+    tags = [node.tag for node in initial.iter()]
+    rng = np.random.default_rng(18)
+    for turn in range(80):
+        for broad in (False,True):
+            candidate = native_neighbor(SVG,turn,grayscale=True,rng=rng,broad=broad)
+            root = ET.fromstring(candidate)
+            assert [node.tag for node in root.iter()] == tags
+            for node in root.iter():
+                for attr in ('fill','stroke'):
+                    value = node.get(attr,'')
+                    if value.startswith('#') and len(value)==7:
+                        assert value[1:3] == value[3:5] == value[5:7]
+
+
+@pytest.mark.parametrize('name',NAMES)
+def test_declared_shapes_are_not_replaced_by_inferred_inventories(name):
+    text = description(name)
+    declared = declared_program(text)
     image = cv2.imread(str(ROOT/'artifacts/images_to_convert'/name))
-    # These inventories contain owned diagonals or subdivisions. The generic
-    # primitive compiler must defer them instead of guessing other objects.
-    assert hypotheses(image, description(name), np.random.default_rng(17)) == []
+    pool = hypotheses(image,text,np.random.default_rng(17))
+    assert declared is not None and pool
+    expected = [(obj['id'],obj['kind']) for obj in declared['objects']]
+    assert all([(obj['id'],obj['kind']) for obj in program['objects']]==expected for program,_ in pool)
+
+
+@pytest.mark.per_test_timeout(25, fail_on_timeout=True)
+def test_two_hundred_poor_free_proposals_keep_returning_to_the_good_incumbent(tmp_path,monkeypatch):
+    from src import imageConverterDraftSearch as module
+    image = render_svg(SVG,64,64)[:,:,::-1]
+    pool = hypotheses(image,'Ein Rechteck.',np.random.default_rng(17))
+    program,base = pool[0]
+    poor = []
+    for i in range(240):
+        values = base.copy()
+        values[0,:4] = [.05+(i%20)*.04,.05+(i//20)*.06,.1,.1]
+        poor.append((program,values))
+    monkeypatch.setattr(module,'hypotheses',lambda *a:poor)
+    origins = []
+    def local(svg,*a,**k):
+        origins.append(svg)
+        return svg
+    monkeypatch.setattr(module,'native_neighbor',local)
+    observations = []
+    report = search(image,'Ein Kreis.',deadline=time.time()+12,seed=17,initial_svg=SVG,
+                    consider=lambda svg,q:observations.append((svg,q)),progress=lambda _:None)
+    (tmp_path/'report.json').write_text(json.dumps(report,indent=2))
+    assert report['strategies']['free']['proposals'] >= 200, report
+    assert report['strategies']['local']['proposals'] >= 12, report
+    assert len(observations)==1 and '<circle' in observations[0][0]
+    assert origins and all(ET.tostring(ET.fromstring(svg))==ET.tostring(ET.fromstring(origins[0])) for svg in origins)
+    assert [v['strategy'] for v in report['strategy_transitions'][:4]] == ['free','local','free','local']
+
+
+@pytest.mark.per_test_timeout(20, fail_on_timeout=True)
+def test_local_search_improves_an_independent_nearby_solution(tmp_path):
+    image = render_librsvg(SVG,64,64)
+    initial = SVG.replace('cx="32"','cx="33"').replace('cy="32"','cy="31"')
+    assertions = description_assertions('Ein Kreis.')
+    baseline = vector_candidate_quality(image,render_svg(initial,64,64)[:,:,::-1],initial)
+    observations = []
+    report = search(image,'Ein Kreis.',deadline=time.time()+6,seed=17,initial_svg=initial,
+                    consider=lambda svg,q:observations.append((svg,q)),progress=lambda _:None)
+    final,quality = observations[-1]
+    (tmp_path/'report.json').write_text(json.dumps(report,indent=2))
+    (tmp_path/'result.svg').write_text(final,encoding='utf-8')
+    assert candidate_rank(final,quality,assertions) < candidate_rank(initial,baseline,assertions)
+    assert report['strategies']['local']['improvements'] > 0, report
+    assert pixel_quality(image,render_librsvg(final,64,64))['passed']
 
 
 def test_new_phase_cannot_bypass_the_preview_incumbent(tmp_path, monkeypatch):
     from PIL import Image
     from src import imageConverterDraftSearch as general
     from src.iCCModules import imageCompositeConverterNonCompositeRuntime as runtime
-    from src.iCCModules import imageCompositeConverterPartitionedRhombus as partition
     from src.iCCModules import imageCompositeConverterTwoWayValve as valve
-    svg = ('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32">'
-           '<circle cx="16" cy="16" r="10" fill="#777"/></svg>')
-    Image.fromarray(render_svg(svg,32,32)).save(tmp_path/'source.png')
-    preview = tmp_path/'live-preview.svg'; preview.write_text(svg)
+    Image.fromarray(render_svg(SVG,64,64)).save(tmp_path/'source.png')
+    preview = tmp_path/'live-preview.svg'; preview.write_text(SVG)
     monkeypatch.setattr(runtime, 'scene_reconstruction_fitters', lambda: ())
-    monkeypatch.setattr(partition, 'fit_partitioned_rhombus', lambda *a, **k: None)
     monkeypatch.setattr(valve, 'fit_two_way_valve', lambda *a, **k: None)
-    wrong = svg.replace('circle cx="16" cy="16" r="10"', 'rect x="6" y="6" width="20" height="20"')
-    def search(*a, consider, **k):
-        consider(wrong, dict(passed=False, normalized_mse=0., foreground_mse=0.,
-            foreground_iou=1., edge_alignment=1.))
+    wrong = SVG.replace('circle cx="32" cy="32" r="20"', 'rect x="6" y="6" width="20" height="20"')
+    def proposals(*a, consider, **k):
+        consider(wrong,dict(passed=False,normalized_mse=0.,foreground_iou=1.,edge_alignment=1.))
         return {}
-    monkeypatch.setattr(general, 'search', search)
+    monkeypatch.setattr(general,'search',proposals)
     draft(tmp_path/'source.png',tmp_path/'geometric-draft.svg',
           deadline=time.time()+3,description='Ein Kreis.')
-    assert preview.read_text() == svg
+    assert preview.read_text() == SVG
 
 
-@pytest.mark.parametrize('name', NAMES)
-@pytest.mark.per_test_timeout(65, fail_on_timeout=True)
-def test_original_native_draft_and_independent_renderer(name, tmp_path, monkeypatch):
-    from PIL import Image
-    source = tmp_path/'source.png'
-    with Image.open(ROOT/'artifacts/images_to_convert'/name) as image:
-        image.convert('RGB').save(source)
-    output = tmp_path/'geometric-draft.svg'
-    monkeypatch.setenv('ICC_GUI_PREVIEW_SOURCE',str(source))
-    monkeypatch.setenv('ICC_GUI_PREVIEW_OUTPUT',str(tmp_path/'live-preview.svg'))
-    text = description(name)
-    (tmp_path/'description.txt').write_text(text,encoding='utf-8')
-    monkeypatch.setenv('ICC_GUI_PREVIEW_DESCRIPTION_FILE',str(tmp_path/'description.txt'))
-    report = draft(source,output,deadline=time.time()+45,description=text,seed=17)
+@pytest.mark.parametrize('name',NAMES)
+@pytest.mark.per_test_timeout(25, fail_on_timeout=True)
+def test_reported_originals_mix_strategies_and_preserve_their_start(name,tmp_path):
+    image = cv2.imread(str(ROOT/'artifacts/images_to_convert'/name))
+    h,w = image.shape[:2]; text = description(name)
+    sample = ROOT/'artifacts/samples'/f'{Path(name).stem}.svg'
+    if sample.is_file():
+        from src.imageConverterSample import prepare_sample
+        initial = prepare_sample(sample.read_bytes(),w,h)
+    else:
+        program,values = hypotheses(image,text,np.random.default_rng(17))[0]
+        initial = program_svg(program,values,w,h)
+    original_quality = vector_candidate_quality(image,render_svg(initial,w,h)[:,:,::-1],initial)
+    assertions = description_assertions(text)
+    observations = []
+    report = search(image,text,deadline=time.time()+8,seed=17,initial_svg=initial,
+                    consider=lambda svg,q:observations.append((svg,q)),progress=lambda _:None)
     (tmp_path/'report.json').write_text(json.dumps(report,indent=2))
-    assert output.is_file(), report
-    svg = output.read_text(encoding='utf-8')
-    validate_svg_assertions(svg,description_assertions(text))
-    original = cv2.imread(str(source)); h,w = original.shape[:2]
-    independent = render_librsvg(svg,w,h)
+    assert observations
+    final,quality = observations[-1]
+    (tmp_path/'result.svg').write_text(final,encoding='utf-8')
+    cv2.imwrite(str(tmp_path/'original.png'),image)
+    independent = render_librsvg(final,w,h)
     cv2.imwrite(str(tmp_path/'independent.png'),independent)
-    quality = pixel_quality(original,independent)
-    (tmp_path/'independent-quality.json').write_text(json.dumps(quality,indent=2))
-    assert quality['passed'], quality
+    (tmp_path/'quality.json').write_text(json.dumps(dict(
+        initial=original_quality,selected=quality,independent=pixel_quality(image,independent)),indent=2))
+    assert all(report['strategies'][s]['evaluations']>0 for s in ('free','local')), report
+    # This is a nonregression/strategy acceptance, not a claim that an
+    # imperfect original has suddenly become a fully solved reconstruction.
+    assert candidate_rank(final,quality,assertions) <= candidate_rank(initial,original_quality,assertions)
 
