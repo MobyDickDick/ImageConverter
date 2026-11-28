@@ -141,7 +141,8 @@ def conversion_search_context(function):
 
 
 @contextmanager
-def standalone_image_search(identity, *, seconds, seed=None, directory=None, render_budget=384):
+def standalone_image_search(identity, *, seconds, seed=None, directory=None, render_budget=384,
+                            primitive_exploration=False):
     """Public template/component workers share an existing context when nested."""
     active = current_search()
     if active is not None:
@@ -154,7 +155,7 @@ def standalone_image_search(identity, *, seconds, seed=None, directory=None, ren
         return
     with search_configuration(mode='portfolio', adaptive=True, seed=0 if seed is None else seed,
             budget=render_budget, seconds=max(.001, seconds), max_seconds=max(.001, seconds),
-            directory=directory):
+            directory=directory, primitive_exploration=primitive_exploration):
         with configured_image_search(identity) as session:
             yield session
 

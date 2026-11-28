@@ -1594,7 +1594,7 @@
       <wurzelform />
       <beschreibung>Wie AC0847 (rechtsorientierte Variante) mit horizontal lesbarer Zeichenkette "rH". Geometrische Beschreibung: Kreisring links mit gerader horizontaler Leitung nach rechts.</beschreibung>
       <bilder>
-        <bild>AC0849_M.jpg</bild>
+        <bild beschreibung='Kelle, mit Text "rH": Kreis links, Griff rechts. Der Griff liegt auf einer Symmetrieachse des Kreises.' beschreibung_modus="ersetzen">AC0849_M.jpg</bild>
       </bilder>
     </entry>
     <entry kind="unzugeordnet" key="AC0849_S">
@@ -1874,7 +1874,7 @@
       <wurzelform />
       <beschreibung>Unzugeordnete Wurzelform aus der Serie AC0930. Dokumentiert ist die große Variante (L) als Einzelbild ohne finale Familienzuordnung. Geometrie-Hinweis: Grundform und Anbauteile sollten analog zu den bereits detaillierten Kreis-/Kellen-Familien beschrieben werden (zuerst Grundkörper wie Kreis/Ellipse/Rechteck/Polygon, danach Leitungen/Griffe/Dreiecke, anschließend vorhandene Zeichenkette im Symbol). Konverter-Hinweis: Bis zur fachlichen Zuordnung als "manuell prüfen" behandeln; automatische Nachzeichnung ist nur nach expliziter Geometrie- und Textklassifizierung belastbar. Der Griff liegt auf einer Symmetrieachse des Kreises.</beschreibung>
       <bilder>
-        <bild>AC0930_L.jpg</bild>
+        <bild beschreibung='Kreis mit grauem Rand und hellgrauem Hintergrund. Im Kris ist "v" geschrieben.' beschreibung_modus="ersetzen">AC0930_L.jpg</bild>
       </bilder>
     </entry>
     <entry kind="unzugeordnet" key="AC0930_M">
@@ -2484,7 +2484,7 @@
       <beschreibung>Wie AC0010: Heizelement, graues Rechteck, Plus-Minus-Zeichen oben links, horizontaler Farbverlauf dunkel–hell–dunkel sowie graue Diagonale von oben rechts nach unten links.</beschreibung>
       <bilder>
         <bild>AC0100_L.jpg</bild>
-        <bild>AC0100_M.jpg</bild>
+        <bild beschreibung="Graues Rechteck, Plus-Minus-Zeichen oben links, horizontaler Farbverlauf dunkel–hell–dunkel. Die grüsste Helligkeit ist ca. 40% vom linken Rand entfernt. Graue Diagonale von oben rechts nach unten links." beschreibung_modus="ersetzen">AC0100_M.jpg</bild>
         <bild>AC0100_S.jpg</bild>
       </bilder>
     </entry>
@@ -2650,10 +2650,10 @@
         <bild>AC0204_2.jpg</bild>
         <bild beschreibung="Links: Kelle aus Kreis und Griff nach rechts. Rechts: Zwei Dreiecke mit Farbverlauf.&#10;&#10;Die Form ist symmetrisch bezüglich einer horizontalen Symmetrieachse. &#10;Die Dreiecke sind zusdem symmetrisch einer vertikalen Symmetrieachse." beschreibung_modus="ersetzen">AC0204_L.jpg</bild>
         <bild>AC0204_L_sia.jpg</bild>
-        <bild beschreibung="Links: Kelle aus Kreis und Griff nach rechts. Rechts: Zwei Dreiecke mit Farbverlauf.&#10;&#10;Die beiden Dreiecke rechts sind symmetrisch bezüglich einer vertikalen Symmetriachse" beschreibung_modus="ersetzen">AC0204_M.jpg</bild>
-        <bild beschreibung="Links: quadratische Kelle mit Griff gegen rechts&#10;&#10;Rechts: Drei gleichschenklige Dreieck, welche sich im der der Spitze berühren. Das Ende der Kelle berührt ebenfalls die spitzen Ecken der drei Dreiecke." beschreibung_modus="ersetzen">AC0204_M_sia.jpg</bild>
+        <bild beschreibung="Link Kelle mit Griff gegen Rechts. Die Kelle selbst ist ein Kreis. &#10;&#10;Rechts: Zwei gleichseitige Dreicke, welche sich in einem Punkt berühren. Die Spitze des Griffs der Kelle berührt die zwei Dreiecke ebenfals.&#10;&#10;Die Form ist symmetrisch bezüglich einer horizonalen Symmetrieachse." beschreibung_modus="ersetzen">AC0204_M.jpg</bild>
+        <bild beschreibung="Links: quadratische Kelle mit Griff gegen rechts&#10;&#10;Rechts: Zwei gleichschenklige Dreieck, welche sich im der der Spitze berühren. Das Ende der Kelle berührt ebenfalls die spitzen Ecken der drei Dreiecke." beschreibung_modus="ersetzen">AC0204_M_sia.jpg</bild>
         <bild>AC0204_S.jpg</bild>
-        <bild>AC0204_S_sia.jpg</bild>
+        <bild beschreibung="Kelle bestehend aus Quadrat und grau gezeichneten Diagonalen. Griff nach rechts.&#10;&#10;Rechts: zwei gleichseitige Dreiecke mit  Farbübergang.&#10;&#10;Das eine Ende und die beiden spitzen Dreiecke treffen sich rechts in einem Punkt.&#10;&#10;Die Form (ohne Farbübergang) ist symmetrisch bezüglich einer horizontaler Symmetrieebene." beschreibung_modus="ersetzen">AC0204_S_sia.jpg</bild>
       </bilder>
     </entry>
     <entry kind="wurzelform" key="AC0211">
@@ -2662,7 +2662,7 @@
       <beschreibung>Kopressor grau nach oben</beschreibung>
       <bilder>
         <bild beschreibung="Ein gefüllter Kreis mit Kontur enthält zwei schräge Linien, die bis an den Kreisrand reichen und sich nach oben annähern. Die Form ist symmetrisch bezüglich einer vertikalen Symmetrieachse. Weißer Hintergrund. Lage, Abmessungen, Strichbreiten und Farben ergeben sich aus dem Bild." beschreibung_modus="ersetzen">AC0211.jpg</bild>
-        <bild beschreibung='Die Form ist wie AC0201_M.jpg .&#10;Es ist ein motorgetriebenes Zweiwegventil. Die beiden Ventile sind horizontal angeordnet. Der Motor ist als Kelle mit Griff nach unten realisiert. Im Kreis der Kelle steht "M". Bei den Ventilen werden die beiden Formen zusammengehängt und ein Farbübergang gezeichnet.' beschreibung_modus="ersetzen">AC0211_L.jpg</bild>
+        <bild beschreibung='Die Form ist wie AC0201_M.jpg .&#10;Es ist ein motorgetriebenes Zweiwegventil. Die beiden Dreiecke sind horizontal angeordnet. Der Motor ist als Kelle mit Griff nach unten realisiert. Im Kreis der Kelle steht "M". Bei den Ventilen werden die beiden Formen zusammengehängt und ein Farbübergang gezeichnet.' beschreibung_modus="ersetzen">AC0211_L.jpg</bild>
         <bild>AC0211_M.jpg</bild>
         <bild>AC0211_S.jpg</bild>
       </bilder>
