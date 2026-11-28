@@ -75,7 +75,8 @@ def test_old_pixel_copy_cannot_be_uploaded_as_a_sample(jobs):
 
 
 @pytest.mark.parametrize('description', ['Ein unbekanntes Bauteil.', 'Die Form ist wie AC9999.jpg.'])
-def test_unknown_description_finishes_without_manufacturing_pixel_geometry(jobs, description):
+def test_unknown_description_finishes_without_manufacturing_pixel_geometry(jobs, monkeypatch, description):
+    monkeypatch.setitem(gui.PROFILES, 'explore5', (2, 4))
     job, folder = upload(jobs)
     started = jobs.start(job['id'], description, 'explore5', use_current_svg=False)
     jobs.threads[-1].join(timeout=25)
@@ -118,6 +119,7 @@ def test_expired_search_does_not_overwrite_an_existing_vector(jobs):
 
 @pytest.mark.parametrize('profile,reuse', [('quick', False), ('explore5', False), ('quick', True)])
 def test_reported_valve_has_circle_triangles_gradient_and_native_text(jobs, monkeypatch, profile, reuse):
+    monkeypatch.setitem(gui.PROFILES, profile, (12, 18))
     from src.iCCModules.imageCompositeConverterDescriptions import loadCatalogDescriptionMappingImpl
     catalog = loadCatalogDescriptionMappingImpl(gui.ROOT)
     monkeypatch.setattr(gui, 'catalog_descriptions', lambda: catalog)
