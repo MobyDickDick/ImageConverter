@@ -797,6 +797,10 @@ class Jobs:
             if relaxed:
                 collect_geometric_draft(folder, collected)
             retain_best_preview(folder, collected)
+            if time.monotonic() >= deadline-.05:
+                collected['search_stop_reason'] = 'time_limit'
+                if collected.get('result') and collected.get('quality') != 'passed':
+                    collected['message'] += ' Das gewählte Zeitbudget wurde ausgeschöpft.'
             with self.lock:
                 if job["status"] == "running":
                     job.update(collected)
@@ -861,7 +865,7 @@ class Jobs:
                 if job.get('conversion_policy') == 'description_guided_v1':
                     collect_geometric_draft(self.folder(job_id),job)
                     retain_best_preview(self.folder(job_id),job)
-                job.update(status="cancelled", message="Konvertierung abgebrochen.")
+                job.update(status="cancelled", search_stop_reason='cancelled', message="Konvertierung abgebrochen.")
                 self.save(job)
             return self.snapshot(job_id)
 

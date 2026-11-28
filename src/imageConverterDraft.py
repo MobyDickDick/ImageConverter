@@ -65,7 +65,8 @@ def draft(source: Path, output: Path, *, deadline: float, description='', seed=0
 
     save_progress()
     def render(svg, w, h):
-        return render_svg(svg, w, h)[:, :, ::-1].copy()
+        pixels = render_svg(svg, w, h)
+        return None if pixels is None else pixels[:, :, ::-1].copy()
     fitters = ((fit_two_way_valve, 'two_way_valve'), *scene_reconstruction_fitters())
     with standalone_image_search(str(source.resolve()), seconds=max(.001, deadline-time.time()),
                                  seed=seed, render_budget=1000000, primitive_exploration=True) as session:
@@ -91,7 +92,10 @@ def draft(source: Path, output: Path, *, deadline: float, description='', seed=0
                 if result is None:
                     continue
                 svg = prepare_sample(result['svg'].encode('utf-8'), width, height)
-                quality = vector_candidate_quality(image, render(svg, width, height), svg)
+                rendered = render(svg, width, height)
+                if rendered is None:
+                    break
+                quality = vector_candidate_quality(image, rendered, svg)
             except (ValueError, SyntaxError) as exc:
                 report.setdefault('model_errors', []).append(f'{name}: {exc}')
                 continue

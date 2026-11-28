@@ -130,6 +130,7 @@ def search(image, description, *, deadline, seed, consider, progress):
     from src.iCCModules.imageCompositeConverterSearchPortfolio import current_search
     session=current_search()
     background=np.median(np.concatenate((image[0],image[-1],image[:,0],image[:,-1])),axis=0)[::-1]
+    grayscale=bool(np.percentile(np.ptp(image.astype(float),axis=2),99)<10)
     seen=set(); geometries=set(); evaluations=0; improvements=0
     best_rank=None; best=None; trace=hashlib.sha256()
 
@@ -139,6 +140,9 @@ def search(image, description, *, deadline, seed, consider, progress):
         p[:,2:4]=np.clip(p[:,2:4],.025,.95)
         p[:,5]=np.clip(p[:,5],.01,.8)
         p[:,4]%=1
+        if grayscale:
+            for offset in (6,9,12):
+                p[:,offset:offset+3]=p[:,offset:offset+3].mean(axis=1)[:,None]
         for obj,row in zip(program['objects'],p):
             if obj['kind'] in {'circle','square'}:
                 diameter=min(row[2]*w,row[3]*h)
@@ -175,7 +179,7 @@ def search(image, description, *, deadline, seed, consider, progress):
             break
         measured=measure(program,values)
         if measured:
-            program['_rank']=measured[0]; values[:]=measured[1]
+            values[:]=measured[1]
     turn=0
     while time.time()<deadline and not (session and session.time_reason()):
         turn+=1

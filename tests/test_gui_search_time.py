@@ -67,6 +67,8 @@ def test_free_draft_keeps_rendering_new_geometries_and_preserves_best(tmp_path):
     assert report['result'] and report['distinct_geometries']>10 and report['evaluations']>10
     assert report['stop_reason']=='time_limit' and not report['model_confirmed']
     prepare_sample(output.read_bytes(),40,30)
+    pixels=render_svg(output.read_text(),40,30)
+    assert (pixels.max(axis=2)-pixels.min(axis=2)).max()<=1  # No invented colours in a gray source.
     previous=output.read_bytes()
     expired=draft(source,output,description=DESCRIPTION,deadline=time.time()-1,seed=18)
     assert not expired['result'] and output.read_bytes()==previous
@@ -98,6 +100,7 @@ def test_reported_ac0204_uses_four_minutes_and_has_early_visible_output(jobs):
     assert early is not None and early<15,(early,result)
     assert 235<=result['elapsed']<=265,result
     assert result['quality']=='warning' and result['geometric_draft']
+    assert result['search_stop_reason']=='time_limit'
     report=json.loads((folder/'geometric-draft.json').read_text())
     assert report['evaluations']>100 and report['distinct_geometries']>100,report
     assert len(observed)>20 and observed[-1]['evaluations']>observed[0]['evaluations']
