@@ -80,6 +80,33 @@ def test_every_object_in_a_mixed_inventory_gets_searched(tmp_path):
     run_search(image, description, 6, tmp_path)
 
 
+def test_an_already_passing_model_still_competes_with_the_general_search(tmp_path, monkeypatch):
+    source = ('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32">'
+              '<rect width="32" height="32" fill="white"/>'
+              '<circle cx="16" cy="16" r="11" fill="#e8e8e8" stroke="#999" stroke-width="1.3"/></svg>')
+    image = render_librsvg(source,32,32)
+    monkeypatch.setattr(gui, 'catalog_descriptions', lambda: {})
+    monkeypatch.setitem(gui.PROFILES, 'quick', (2,8))
+    collected = []
+    def passing_first_phase(folder, job, code):
+        (folder/'result.svg').write_text(source,encoding='utf-8')
+        job.update(status='done',result=True,quality='passed')
+        collected.append(True)
+    monkeypatch.setattr(gui, 'collect_result', passing_first_phase)
+    jobs = gui.Jobs(tmp_path/'jobs'); jobs.project_directory = tmp_path/'project'
+    try:
+        upload = jobs.upload('anonymous.png',cv2.imencode('.png',image)[1].tobytes())
+        jobs.start(upload['id'],'Ein Kreis.','quick',seed=17,use_current_svg=False)
+        jobs.threads[-1].join(15)
+        assert collected
+        folder = jobs.folder(upload['id'])
+        report = json.loads((folder/'geometric-draft.json').read_text())
+        assert report['element_evaluations']['circle_0'] > 0, report
+        assert jobs.snapshot(upload['id'])['status'] == 'done'
+    finally:
+        jobs.close()
+
+
 @pytest.mark.parametrize('seed', [17, 17422043362057672654])
 @pytest.mark.per_test_timeout(155, fail_on_timeout=True)
 def test_real_gui_worker_preserves_and_searches_both_elements(tmp_path, monkeypatch, seed):
@@ -95,6 +122,8 @@ def test_real_gui_worker_preserves_and_searches_both_elements(tmp_path, monkeypa
         svg = (jobs.folder(upload['id'])/'result.svg').read_text(encoding='utf-8')
         (tmp_path/'result.svg').write_text(svg, encoding='utf-8')
         validate_svg_assertions(svg, description_assertions(DESCRIPTION))
+        report = json.loads((jobs.folder(upload['id'])/'geometric-draft.json').read_text())
+        assert all(count > 0 for count in report['element_evaluations'].values()), report
         original = cv2.imread(str(ROOT/'artifacts/images_to_convert/SE0120.jpg'))
         quality = pixel_quality(original, render_librsvg(svg,25,25))
         (tmp_path/'independent-quality.json').write_text(json.dumps(quality,indent=2))

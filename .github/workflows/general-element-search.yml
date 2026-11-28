@@ -37,11 +37,16 @@ jobs:
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y librsvg2-bin fonts-liberation
       - uses: msys2/setup-msys2@v2
+        id: msys
         if: runner.os == 'Windows'
         with:
           msystem: UCRT64
           update: false
           install: mingw-w64-ucrt-x86_64-librsvg mingw-w64-ucrt-x86_64-fontconfig
+      - name: Expose the installed independent renderer to Python
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: Add-Content -LiteralPath $env:GITHUB_PATH -Value '${{ steps.msys.outputs.msys2-location }}\ucrt64\bin'
       - run: python -m pip install -r requirements-dev.txt
       - run: python -c "from pathlib import Path; Path('ci-evidence').mkdir(exist_ok=True)"
       - name: General search and independent motifs

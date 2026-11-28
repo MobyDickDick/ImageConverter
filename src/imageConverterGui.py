@@ -776,11 +776,11 @@ class Jobs:
                     collect(folder, collected, process.returncode)
                     retain_best_preview(folder, collected)
             if (relaxed and not image_draft_only and not component_mode
-                    and collected.get('quality') != 'passed' and time.monotonic()<deadline):
+                    and time.monotonic()<deadline):
                 with self.lock:
                     if job['status'] != 'running':
                         return
-                    job['message'] = 'Entwurf noch ungenügend; weitere Geometrien bis zum gewählten Zeitlimit prüfen …'
+                    job['message'] = 'Alle Elemente weiter variieren und die beste Kombination bis zum gewählten Zeitlimit suchen …'
                     self.save(job)
                     command = [sys.executable, '-u', '-m', 'src.imageConverterDraft',
                                '--source', str(folder/'source.png'), '--output', str(folder/'geometric-draft.svg'),
@@ -1051,7 +1051,7 @@ def retain_best_preview(folder: Path, job: dict) -> None:
         contain_result(result, job)
     previous = saved_svg_quality(folder/'source.png', result) if job.get('result') else None
     previous_error = result_description_error(result, job.get('description', '')) if previous else ''
-    if job.get('quality') == 'passed' and previous and previous['passed'] and not previous_error:
+    if (job.get('quality') == 'passed' or job.get('general_search_reference_passed')) and previous and previous['passed'] and not previous_error:
         return
     for candidate in candidates:
         if not candidate.is_file():
@@ -1254,8 +1254,6 @@ def collect_geometric_draft(folder: Path, job: dict) -> None:
                        message='Noch kein geometrisches SVG-Modell gefunden. Die Beschreibung blockiert den Start nicht; '
                                'eine Pixelkopie wird nicht als Ersatz erzeugt.')
         return
-    if job.get('quality') == 'passed':
-        return
     from src.imageConverterSample import prepare_sample
     try:
         prepare_sample(candidate.read_bytes(), job['width'], job['height'])
@@ -1265,13 +1263,23 @@ def collect_geometric_draft(folder: Path, job: dict) -> None:
     if quality is None or (quality['observed_foreground_pixels'] and not quality['output_foreground_pixels']):
         return
     previous = saved_svg_quality(folder/'source.png', folder/'result.svg') if job.get('result') else None
-    if previous and (not previous['passed'], vector_comparison_score(previous)) <= (not quality['passed'], vector_comparison_score(quality)):
+    candidate_error = result_description_error(candidate, job.get('description', ''))
+    previous_error = result_description_error(folder/'result.svg', job.get('description', '')) if previous else ''
+    old_rank = (bool(previous_error), not previous['passed'], vector_comparison_score(previous)) if previous else None
+    rank = (bool(candidate_error), not quality['passed'], vector_comparison_score(quality))
+    if previous and old_rank <= rank:
         return
     shutil.copyfile(candidate, folder/'result.svg')
     job.pop('result_rejection', None)
+    try:
+        search_report = json.loads(candidate.with_suffix('.json').read_text(encoding='utf-8'))
+        reference_passed = bool(search_report.get('pixel_quality', {}).get('independent_quality', {}).get('passed'))
+    except (OSError, ValueError, TypeError):
+        reference_passed = False
     job.update(status='done', result=True, quality='warning', pixel_quality=quality,
                geometric_draft=True,
-               description_error=result_description_error(candidate, job.get('description', '')),
+               general_search_reference_passed=reference_passed,
+               description_error=candidate_error,
                description_validation_version=DESCRIPTION_VALIDATION_VERSION,
                message='Geometrischen SVG-Entwurf erstellt. Die vollständige Beschreibungsprüfung '
                        'ist noch offen; bitte das Ergebnis prüfen.')
