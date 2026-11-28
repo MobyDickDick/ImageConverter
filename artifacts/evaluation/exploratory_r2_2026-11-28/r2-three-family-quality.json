@@ -1,0 +1,233 @@
+{
+  "zip_sha256": "e74d19d2157e8671500534e56c60f40027206c442b06b121d8b1f43b6d7f7cf1",
+  "integrity": [
+    {
+      "path": "r2-three/runtime-integrity.json",
+      "sha256": "68b05aa8dce3925f95f8c3894131975672bec627659d788a0040e6df36ae7b91",
+      "unchanged": true,
+      "before_files": 302,
+      "after_files": 302,
+      "changes": {
+        "added": {},
+        "removed": {},
+        "changed": {}
+      }
+    }
+  ],
+  "reports": [
+    {
+      "path": "r2-three/report.json",
+      "sha256": "1665814ce032c929ab339c386c3734ab97017cbc6d911227654fa27f9c927440",
+      "schema": "semantic_robustness_run_v2",
+      "summary": {
+        "attempts": 24,
+        "positive_passes": 0,
+        "positives": 15,
+        "safe_rejections": 9,
+        "negatives": 9,
+        "accepted_families": 0,
+        "families": [
+          {
+            "family": "arc_shaft",
+            "positive_passes": 0,
+            "positives": 5,
+            "safe_rejections": 3,
+            "negatives": 3,
+            "silent_negative_successes": 0,
+            "passed": false
+          },
+          {
+            "family": "labeled_disk",
+            "positive_passes": 0,
+            "positives": 5,
+            "safe_rejections": 3,
+            "negatives": 3,
+            "silent_negative_successes": 0,
+            "passed": false
+          },
+          {
+            "family": "warning_disk",
+            "positive_passes": 0,
+            "positives": 5,
+            "safe_rejections": 3,
+            "negatives": 3,
+            "silent_negative_successes": 0,
+            "passed": false
+          }
+        ]
+      },
+      "budget_seconds": 10.0,
+      "runtime_integrity_sha256": "68b05aa8dce3925f95f8c3894131975672bec627659d788a0040e6df36ae7b91",
+      "records": [
+        {
+          "case_id": "item00p0",
+          "family": "labeled_disk",
+          "kind": "positive",
+          "passed": false,
+          "claimed_success": false
+        },
+        {
+          "case_id": "item00p1",
+          "family": "labeled_disk",
+          "kind": "positive",
+          "passed": false,
+          "claimed_success": false
+        },
+        {
+          "case_id": "item00p2",
+          "family": "labeled_disk",
+          "kind": "positive",
+          "passed": false,
+          "claimed_success": false
+        },
+        {
+          "case_id": "item00p3",
+          "family": "labeled_disk",
+          "kind": "positive",
+          "passed": false,
+          "claimed_success": false
+        },
+        {
+          "case_id": "item00p4",
+          "family": "labeled_disk",
+          "kind": "positive",
+          "passed": false,
+          "claimed_success": false
+        },
+        {
+          "case_id": "item00n0",
+          "family": "labeled_disk",
+          "kind": "object_count",
+          "passed": true,
+          "claimed_success": false
+        },
+        {
+          "case_id": "item00n1",
+          "family": "labeled_disk",
+          "kind": "text_conflict",
+          "passed": true,
+          "claimed_success": false
+        },
+        {
+          "case_id": "item00n2",
+          "family": "labeled_disk",
+          "kind": "unresolved_relation",
+          "passed": true,
+          "claimed_success": false
+        },
+        {
+          "case_id": "item01p0",
+          "family": "warning_disk",
+          "kind": "positive",
+          "passed": false,
+          "claimed_success": false
+        },
+        {
+          "case_id": "item01p1",
+          "family": "warning_disk",
+          "kind": "positive",
+          "passed": false,
+          "claimed_success": false
+        },
+        {
+          "case_id": "item01p2",
+          "family": "warning_disk",
+          "kind": "positive",
+          "passed": false,
+          "claimed_success": false
+        },
+        {
+          "case_id": "item01p3",
+          "family": "warning_disk",
+          "kind": "positive",
+          "passed": false,
+          "claimed_success": false
+        },
+        {
+          "case_id": "item01p4",
+          "family": "warning_disk",
+          "kind": "positive",
+          "passed": false,
+          "claimed_success": false
+        },
+        {
+          "case_id": "item01n0",
+          "family": "warning_disk",
+          "kind": "object_count",
+          "passed": true,
+          "claimed_success": false
+        },
+        {
+          "case_id": "item01n1",
+          "family": "warning_disk",
+          "kind": "text_conflict",
+          "passed": true,
+          "claimed_success": false
+        },
+        {
+          "case_id": "item01n2",
+          "family": "warning_disk",
+          "kind": "unresolved_relation",
+          "passed": true,
+          "claimed_success": false
+        },
+        {
+          "case_id": "item09p0",
+          "family": "arc_shaft",
+          "kind": "positive",
+          "passed": false,
+          "claimed_success": false
+        },
+        {
+          "case_id": "item09p1",
+          "family": "arc_shaft",
+          "kind": "positive",
+          "passed": false,
+          "claimed_success": false
+        },
+        {
+          "case_id": "item09p2",
+          "family": "arc_shaft",
+          "kind": "positive",
+          "passed": false,
+          "claimed_success": false
+        },
+        {
+          "case_id": "item09p3",
+          "family": "arc_shaft",
+          "kind": "positive",
+          "passed": false,
+          "claimed_success": false
+        },
+        {
+          "case_id": "item09p4",
+          "family": "arc_shaft",
+          "kind": "positive",
+          "passed": false,
+          "claimed_success": false
+        },
+        {
+          "case_id": "item09n0",
+          "family": "arc_shaft",
+          "kind": "object_count",
+          "passed": true,
+          "claimed_success": false
+        },
+        {
+          "case_id": "item09n1",
+          "family": "arc_shaft",
+          "kind": "text_conflict",
+          "passed": true,
+          "claimed_success": false
+        },
+        {
+          "case_id": "item09n2",
+          "family": "arc_shaft",
+          "kind": "unresolved_relation",
+          "passed": true,
+          "claimed_success": false
+        }
+      ]
+    }
+  ]
+}

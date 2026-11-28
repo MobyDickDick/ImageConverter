@@ -194,6 +194,13 @@ umgesetzt und gezielt geprüft. Die ursprüngliche Diagnosetabelle oben bleibt
 als Ausgangsbefund erhalten. Nächstes Paket ist R2; die vier R1-Qualitätsproben
 bleiben negativ und die übergeordnete CI bleibt ohne Gesamtfreigabe.
 
+**Fortschreibung R2:** [Dateidiff, Korrektur und Actions-Abnahme](Etappe3_R2_Runtime_Fingerprint.md)
+sind abgeschlossen. Erzeugte Worker-Traces verlassen den Runtime-Baum;
+Code-/Konfigurationsänderungen werden weiterhin abgelehnt. Je 127 Tests auf
+Windows und Ubuntu bestehen; die drei Familien bleiben mit 0/15 positiven
+Pässen und 9/9 sicheren Negativablehnungen ein roter Qualitätsjob.
+Nächstes Paket ist jetzt R3; die ursprünglichen Befunde bleiben erhalten.
+
 Nicht im ersten Reparaturpaket: geometrische Einzelfälle aus D5, Sidecar-
 Vertrag und Incumbent-Callback aus D4, komplette Legacy-Bereinigung sowie
 AP 3/4. Sie bleiben ausdrücklich offen und werden nach R1–R3 neu gewichtet.

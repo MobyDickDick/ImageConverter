@@ -1,0 +1,83 @@
+{
+  "schema": "exploratory_r2_evidence_v1",
+  "date": "2026-11-28",
+  "implementation_commit": "09e7690101ce1ee205836aee0a52c91cb9835692",
+  "base_commit": "78c613bba179a77f232f1d63bda1833181235679",
+  "run_id": 46147507454,
+  "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46147507454",
+  "conclusion": "failure",
+  "pending_jobs": 0,
+  "cancelled_jobs": 0,
+  "jobs": [
+    {
+      "id": 140986677976,
+      "platform": "ubuntu-24.04",
+      "conclusion": "success",
+      "contract_tests": {
+        "passed": 86,
+        "seconds": 0.64
+      },
+      "exploratory_tests": {
+        "passed": 41,
+        "seconds": 0.42
+      },
+      "runtime_files_before": 302,
+      "runtime_files_after": 302
+    },
+    {
+      "id": 140986678188,
+      "platform": "windows-latest",
+      "conclusion": "success",
+      "contract_tests": {
+        "passed": 86,
+        "seconds": 0.82
+      },
+      "exploratory_tests": {
+        "passed": 41,
+        "seconds": 0.51
+      },
+      "runtime_files_before": 302,
+      "runtime_files_after": 302
+    },
+    {
+      "id": 140987476290,
+      "name": "three-family-quality",
+      "conclusion": "failure",
+      "runtime_unchanged": true,
+      "attempts": 24,
+      "positive_passes": 0,
+      "positives": 15,
+      "safe_rejections": 9,
+      "negatives": 9,
+      "accepted_families": 0,
+      "families": 3,
+      "quality_gates_relaxed": false
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 15264776025,
+      "name": "r2-runtime-evidence-windows-latest",
+      "bytes": 1013827,
+      "digest": "sha256:459839ff41958a1101dce608941d76a32edffffa3be4339799c2268160aa8c4d",
+      "evidence_file": "r2-runtime-evidence-windows-latest.json"
+    },
+    {
+      "id": 15264721162,
+      "name": "r2-runtime-evidence-ubuntu-24.04",
+      "bytes": 1149943,
+      "digest": "sha256:ca705c6cd5ee106e1dd39ef57c058ebedba9a3b3e9ba5643be5a5b687873322e",
+      "evidence_file": "r2-runtime-evidence-ubuntu-24.04.json"
+    },
+    {
+      "id": 15264592349,
+      "name": "r2-three-family-quality",
+      "bytes": 2103386,
+      "digest": "sha256:e74d19d2157e8671500534e56c60f40027206c442b06b121d8b1f43b6d7f7cf1",
+      "evidence_file": "r2-three-family-quality.json"
+    }
+  ],
+  "local_execution": "Only static reads/diff checks and ZIP/JSON artifact inspection. No local tests, conversions or benchmarks.",
+  "next_package": "R3: controlled AC08 contract and AC0800 status comparison",
+  "scope_limit": "Technical integrity repair only; no full legacy acceptance and no quality improvement claimed."
+}
