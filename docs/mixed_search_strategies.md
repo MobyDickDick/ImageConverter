@@ -20,6 +20,10 @@ begrenzt; ein vorhandener nativer Entwurf kann weiterhin bearbeitet werden.
 
 Die lokale Strategie beginnt bei jedem Vorschlag mit dem besten gefundenen SVG.
 Sie verändert dessen native Geometrie- und Farbparameter in mehreren Schrittweiten.
+Eine umschliessende Form und ihre nachfolgenden Inhalte können gemeinsam
+verschoben und skaliert werden. Damit bleiben gemeinsame Punkte und Innenzeichen
+bei solchen Nachbarschaftsvorschlägen verbunden. Diese Gruppierung ist eine
+allgemeine SVG-Heuristik; die tatsächlichen Beschreibungsprüfungen bleiben nötig.
 Die SVG-Struktur bleibt dabei erhalten. Kreisradien bleiben Kreisradien; eine
 veränderte Konstruktion mit fremden Formarten wird vor dem Rendering verworfen.
 Graue Vorlagen behalten graue Farben. Beziehungen und vollständige Semantik

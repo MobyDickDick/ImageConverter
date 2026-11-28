@@ -55,18 +55,34 @@ def test_no_incumbent_does_not_block_finding_the_first_candidate():
 
 def test_native_neighborhood_keeps_objects_and_grey_paint():
     initial = ET.fromstring(SVG)
-    tags = [node.tag for node in initial.iter()]
+    tags = [node.tag for node in initial.iter() if node.tag.rsplit('}',1)[-1]!='g']
     rng = np.random.default_rng(18)
     for turn in range(80):
         for broad in (False,True):
             candidate = native_neighbor(SVG,turn,grayscale=True,rng=rng,broad=broad)
             root = ET.fromstring(candidate)
-            assert [node.tag for node in root.iter()] == tags
+            assert [node.tag for node in root.iter() if node.tag.rsplit('}',1)[-1]!='g'] == tags
             for node in root.iter():
                 for attr in ('fill','stroke'):
                     value = node.get(attr,'')
                     if value.startswith('#') and len(value)==7:
                         assert value[1:3] == value[3:5] == value[5:7]
+
+
+def test_native_neighborhood_moves_connected_contents_with_the_enclosure():
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import validate_svg_assertions
+    svg = ('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64">'
+           '<rect width="64" height="64" fill="white"/>'
+           '<rect x="10" y="10" width="40" height="40" fill="#ddd" stroke="#777"/>'
+           '<line x1="10" y1="10" x2="50" y2="50" stroke="#777"/>'
+           '<line x1="50" y1="10" x2="10" y2="50" stroke="#777"/></svg>')
+    assertions = description_assertions('Ein Quadrat mit beiden Diagonalen.')
+    for turn in (0,1,8,9,16,17):
+        candidate = native_neighbor(svg,turn,grayscale=True)
+        validate_svg_assertions(candidate,assertions)
+        root = ET.fromstring(candidate)
+        group = next(node for node in root if node.get('data-native-refinement')=='1')
+        assert len(group)==3 and group.get('transform')
 
 
 @pytest.mark.parametrize('name',NAMES)

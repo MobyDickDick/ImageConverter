@@ -271,6 +271,59 @@ def native_neighbor(svg, turn, *, grayscale=False, rng=None, broad=False):
     from xml.etree import ElementTree as ET
     from src.imageConverterSample import parameters, adjusted
     root = ET.fromstring(svg)
+    if not broad and turn%8 in (0,1):
+        # Move a containing form and its following contents together. Shared
+        # vertices, inner marks and parallel rails then survive the proposal;
+        # changing their unrelated coordinates one by one cannot do that.
+        from src.iCCModules.imageCompositeConverterRepresentation import drawing_nodes, path_points
+        from src.iCCModules.imageCompositeConverterArrowAssertions import _compose, _transform
+        enclosures = []
+        for location,node in drawing_nodes(root):
+            kind = node.tag.rsplit('}',1)[-1]
+            if kind == 'rect':
+                x,y,w,h = (float(node.get(k,'0')) for k in ('x','y','width','height'))
+                if (node.get('stroke','none')=='none' and node.get('width')==root.get('width')
+                        and node.get('height')==root.get('height')):
+                    continue
+                bounds = np.array([[x,y],[x+w,y+h]])
+            elif kind in {'circle','ellipse'}:
+                center = np.array([float(node.get('cx','0')),float(node.get('cy','0'))])
+                radius = np.array([float(node.get('r',node.get('rx','0'))),
+                                   float(node.get('r',node.get('ry','0')))])
+                bounds = np.array([center-radius,center+radius])
+            else:
+                paths = path_points(node)
+                if len(paths)!=1 or not paths[0][1]:
+                    continue
+                points = paths[0][0]
+                bounds = np.array([points.min(axis=0),points.max(axis=0)])
+            area = float(np.prod(bounds[1]-bounds[0]))
+            enclosures.append((area,location,bounds.mean(axis=0)))
+        if enclosures:
+            _,location,(cx,cy) = max(enclosures,key=lambda item:item[0])
+            parent = root
+            for index in location[:-1]:
+                parent = parent[index]
+            if parent.get('data-native-refinement')=='1':
+                group = parent
+            else:
+                group = ET.Element('{http://www.w3.org/2000/svg}g',{'data-native-refinement':'1'})
+                children = list(parent)[location[-1]:]
+                for node in children:
+                    parent.remove(node); group.append(node)
+                parent.append(group)
+            sign = -1 if turn%2==0 else 1
+            action = (turn//8)%5
+            scale = (.005,.0025,.001,.0005)[(turn//40)%4]*sign
+            if action<2:
+                delta = f'translate({sign*.5 if action==0 else 0} {sign*.5 if action==1 else 0})'
+            else:
+                sx = 1+scale if action in (2,3) else 1
+                sy = 1+scale if action in (2,4) else 1
+                delta = f'translate({cx} {cy}) scale({sx} {sy}) translate({-cx} {-cy})'
+            matrix = _compose(_transform(group.get('transform','')),_transform(delta))
+            group.set('transform','matrix('+' '.join(f'{v:.12g}' for v in matrix)+')')
+            return ET.tostring(root,encoding='unicode')
     fields = parameters(root)
     groups = []
     colors = {}
