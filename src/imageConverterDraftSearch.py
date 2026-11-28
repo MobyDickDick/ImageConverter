@@ -339,7 +339,11 @@ def native_neighbor(svg, turn, *, grayscale=False, rng=None, broad=False):
     if broad:
         selected = rng.choice(len(groups),size=min(len(groups),max(1,len(groups)//5)),replace=False)
     else:
-        selected = [(turn//2) % len(groups)]
+        # Group transforms consume two turns in each block of eight; scalar
+        # visits still advance consecutively rather than skipping every fourth
+        # parameter on SVGs whose field count is a multiple of four.
+        field_turn = turn-2*(turn//8+1) if turn%8>=2 else turn
+        selected = [(field_turn//2) % len(groups)]
     for i in selected:
         group = groups[i]
         cycle = turn//(2*len(groups))
