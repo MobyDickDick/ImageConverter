@@ -27,7 +27,7 @@ def upload(jobs,name='picture.png'):
     return jobs.jobs[result['id']]
 
 
-def test_current_project_svg_is_used_before_a_better_but_older_history_record(manager):
+def test_better_history_is_used_even_when_a_current_project_svg_exists(manager):
     old = upload(manager)
     (manager.folder(old['id'])/'result.svg').write_text(SVG,encoding='utf-8')
     old.update(result=True,status='done',quality='passed')
@@ -37,8 +37,9 @@ def test_current_project_svg_is_used_before_a_better_but_older_history_record(ma
     current = SVG.replace('#225599','#255599')
     target.write_text(current,encoding='utf-8')
     manager.use_best_svg(job)
-    assert (manager.folder(job['id'])/'sample.svg').read_text(encoding='utf-8') == current
-    assert job['sample_origin']=='Gespeichertes Projekt-SVG'
+    assert (manager.folder(job['id'])/'sample.svg').read_text(encoding='utf-8') == SVG
+    assert job['sample_origin']=='Bisheriges Ergebnis'
+    assert job['starting_svg_count'] == 2
 
 
 def test_previous_result_is_reused_by_image_content_after_renaming(manager):

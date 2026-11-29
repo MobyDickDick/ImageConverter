@@ -23,12 +23,12 @@ from src.iCCModules.imageCompositeConverterSceneProgram import (
     STRIDE, geometry, program_svg, relation_error, scene_program, validate_program_svg,
 )
 from src.iCCModules.imageCompositeConverterAdaptiveSearch import (
-    candidate_identity, current_search, pixel_quality, preferred_quality,
+    candidate_identity, current_search, pixel_quality, preferred_quality, raster_identity,
 )
 from src.iCCModules.imageCompositeConverterSearchPortfolio import progress, settings
 from src.iCCModules.imageCompositeConverterSearchCycle import SearchCycle
 
-SCHEMA='primitive_evolution_v6'
+SCHEMA='primitive_evolution_v7'
 
 
 def search_binding(image,description,program,color_order='BGR'):
@@ -165,6 +165,10 @@ def evolve_primitives(image, description, render_fn, *, seconds=None, max_evalua
                 fields.extend([7,8,13,14])
         active.extend(i*STRIDE+field for field in fields)
     population=[]; seen=set(); best=None; best_raster=None; best_valid=None; valid_raster=None
+    from src.imageConverterSearchHistory import SearchHistory
+    history = SearchHistory()
+    raster_seen = set()
+    duplicate_candidates = duplicate_rasters = 0
     best_passed=None; passed_raster=None
     evaluations=0; total=0; resumed=False; restarts=0
     operators=Counter(); geometry_seen=set(); trace_hash='00'*32
@@ -173,7 +177,7 @@ def evolve_primitives(image, description, render_fn, *, seconds=None, max_evalua
     local_fields=list(active); rng.shuffle(local_fields)
     local_index=0; local_scale=.08; local_direction=1.
     local_progress=False
-    cycle=SearchCycle()
+    cycle=SearchCycle(rng=rng)
     strategy='initial'
     strategies={key:0 for key in ('free','local')}
 
@@ -299,6 +303,37 @@ def evolve_primitives(image, description, render_fn, *, seconds=None, max_evalua
     journal=(folder/'candidates.jsonl').open('a',encoding='utf-8',buffering=1) if folder else None
     from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions,validate_svg_assertions
     assertions=description_assertions(description)
+    if resumed:
+        # Reload every attempted vector, including rejected population members.
+        # The checkpoint binding includes source pixels, description and schema.
+        try:
+            with (folder/'candidates.jsonl').open(encoding='utf-8') as stream:
+                for line in stream:
+                    row = json.loads(line)
+                    values = np.asarray(row['parameters'], dtype=float)
+                    if values.shape == (dimension,) and np.isfinite(values).all():
+                        history.add(values, row['score'] + int(not row['valid']))
+                        if row.get('raster_sha256'):
+                            raster_seen.add(row['raster_sha256'])
+        except (OSError, ValueError, KeyError, TypeError):
+            history = SearchHistory()
+    preview_output = os.environ.get('ICC_GUI_PREVIEW_OUTPUT')
+    if preview_output and os.environ.get('ICC_GUI_USE_STARTS','1') != '0':
+        from src.iCCModules.imageCompositeConverterSceneProgram import sample_parameters
+        prior = Path(preview_output).parent/'search-starts/history.jsonl'
+        if prior.is_file():
+            with prior.open(encoding='utf-8') as stream:
+                for line in stream:
+                    try:
+                        row = json.loads(line)
+                        imported = sample_parameters(program,row['svg'],w,h)
+                        if imported is not None:
+                            history.add(imported,float(row['mse']))
+                        seen.add(candidate_identity(row['svg']))
+                        if row.get('raster_sha256'):
+                            raster_seen.add(row['raster_sha256'])
+                    except (ValueError, KeyError, TypeError, SyntaxError):
+                        continue
 
     def check(svg,raster):
         quality=pixel_quality(image,raster)
@@ -352,6 +387,7 @@ def evolve_primitives(image, description, render_fn, *, seconds=None, max_evalua
 
     def measure(p,operator):
         nonlocal evaluations,total,best,best_raster,best_valid,valid_raster,trace_hash,best_passed,passed_raster
+        nonlocal duplicate_candidates,duplicate_rasters
         p=repair(p)
         if structured and program['relations']:
             # Keep declared connections on the search manifold. Otherwise a
@@ -359,13 +395,21 @@ def evolve_primitives(image, description, render_fn, *, seconds=None, max_evalua
             p=repair(join(p))
         svg=program_svg(program,p,w,h,background_rgb)
         identity=candidate_identity(svg)
-        if identity in seen:
+        if identity in seen and operator != 'template_initialization':
+            duplicate_candidates += 1
             return None
         seen.add(identity)
         raster,fresh=session.render_candidate(image,svg,render_fn,w,h) if session else (render_fn(svg,w,h),True)
         if raster is None:
             return None
         evaluations+=int(fresh); total+=int(fresh); operators[operator]+=1
+        raster_id = raster_identity(raster[:,:,::-1] if color_order=='BGR' else raster)
+        if raster_id in raster_seen and operator != 'template_initialization':
+            duplicate_rasters += 1
+            if session:
+                session.evaluations+=int(fresh)
+            return None
+        raster_seen.add(raster_id)
         # Track geometry independently of changes in paint and metadata.
         shapes=geometry(program,p,w,h)
         pose=[]
@@ -392,6 +436,7 @@ def evolve_primitives(image, description, render_fn, *, seconds=None, max_evalua
         # Both strategies protect the same valid incumbent, including simple
         # scenes. A smaller search loss cannot replace it with a contradiction.
         quality,valid=check(svg,raster)
+        history.add(p, score + int(not valid))
         improved=(best is None or (not valid,not quality['passed'],score)<
                   (not best.get('valid'),not best.get('quality',{}).get('passed'),best['score']))
         if improved or valid:
@@ -414,6 +459,7 @@ def evolve_primitives(image, description, render_fn, *, seconds=None, max_evalua
             session.evaluations+=int(fresh)
         if journal:
             journal.write(json.dumps(dict(evaluation=total,operator=operator,strategy=strategy,candidate=identity,geometry=geometry_id,
+                           raster_sha256=raster_id,
                            score=score,mse=mse,overlap=overlap,chamfer=chamfer,relations=relations,
                            valid=valid,passed=bool(valid and quality['passed']),
                            parameters=np.round(p,8).tolist(),improved=improved),allow_nan=False)+'\n')
@@ -427,14 +473,14 @@ def evolve_primitives(image, description, render_fn, *, seconds=None, max_evalua
             initial=measure(initial_parameters,'template_initialization')
             if initial:
                 population.append(initial)
-        # At least 32 independent layouts, none derived from measured contours.
+        # Independent starts enter the population only on exploration turns.
         while evaluations<budget and time.monotonic()-started<seconds and not (session and session.reason()):
             if best and best.get('valid') and search_goal(best.get('quality')):
                 reason='satisfactory'; break
             strategy=cycle.next(has_incumbent=best is not None)
             strategies[strategy]+=1
             valid_indices=[i for i,item in enumerate(population) if item.get('valid')]
-            if operators['random_layout']<32 and strategy=='free':
+            if operators['random_layout']<8 and strategy=='free':
                 child=random_layout(); operator='random_layout'; parent=None
             else:
                 # Retain diverse basins. Selection of a branch need not improve
@@ -447,12 +493,12 @@ def evolve_primitives(image, description, render_fn, *, seconds=None, max_evalua
                     parent=int(rng.integers(len(population)))
                 else:
                     parent=min(range(len(population)),key=lambda i:population[i]['score'])
-                child=population[parent]['parameters'].copy()
+                child=history.proposal(rng) if history else population[parent]['parameters'].copy()
                 choice=rng.random(); obj=int(rng.integers(count))
                 if strategy=='local':
                     # Complete signed coordinate sweeps refine the incumbent,
                     # while the remaining operators continue exploring basins.
-                    child=best['parameters'].copy()
+                    child=history.proposal(rng) if history else best['parameters'].copy()
                     field=local_fields[local_index]
                     child[field]+=local_direction*local_scale
                     if gray and field%STRIDE in {6,9,12}:
@@ -489,12 +535,11 @@ def evolve_primitives(image, description, render_fn, *, seconds=None, max_evalua
                     child[[obj,other],:6]=child[[other,obj],:6]
                     child=child.ravel(); operator='swap_object_poses'
                 elif choice<.3:
-                    donor=population[int(rng.integers(len(population)))]['parameters']
+                    donor=history.draw(rng)
                     mask=np.repeat(rng.random(count)<.5,STRIDE)
                     child[mask]=donor[mask]; operator='object_crossover'
                 elif choice<.43:
-                    a,b=rng.choice(len(population),2,replace=False)
-                    difference=population[a]['parameters']-population[b]['parameters']
+                    difference=history.draw(rng)-history.draw(rng)
                     mask=rng.random(dimension)<rng.uniform(.15,.8)
                     child[mask]+=rng.uniform(.3,.9)*difference[mask]
                     operator='differential_mutation'
@@ -567,6 +612,8 @@ def evolve_primitives(image, description, render_fn, *, seconds=None, max_evalua
     report=dict(schema=SCHEMA,program=program,parameters=best['parameters'].tolist(),evaluations=evaluations,
                 total_evaluations=total,distinct_geometries=len(geometry_seen),restarts=restarts,operators=dict(operators),
                 strategy_switches=cycle.switches,strategies=strategies,
+                history_observations=len(history),
+                duplicate_candidates=duplicate_candidates,duplicate_rasters=duplicate_rasters,
                 stop_reason=reason,resumed=resumed,trace_hash=trace_hash,checkpoint=str(folder) if folder else None,
                 elapsed_seconds=round(time.monotonic()-started,3),quality=quality,valid=valid)
     if folder:

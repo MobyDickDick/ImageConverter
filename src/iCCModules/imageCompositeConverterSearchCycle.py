@@ -1,21 +1,18 @@
-"""Bounded interleaving of exploration and incumbent refinement."""
-import time
+"""Seeded exploration: one independent proposal in five on average."""
+import random
 
 
 class SearchCycle:
-    def __init__(self, *, clock=time.monotonic, seconds=.75, proposals=12):
-        self.clock, self.seconds, self.limit = clock, seconds, proposals
+    def __init__(self, *, rng=None):
+        self.rng = rng if rng is not None else random.Random(0)
         self.phase = 'free'
-        self.started = clock()
         self.proposals = 0
         self.switches = 0
 
     def next(self, *, has_incumbent):
-        now = self.clock()
-        if has_incumbent and (self.proposals >= self.limit or now-self.started >= self.seconds):
-            self.phase = 'local' if self.phase == 'free' else 'free'
-            self.started = now
-            self.proposals = 0
+        phase = 'free' if not has_incumbent or self.rng.random() < .2 else 'local'
+        if phase != self.phase:
             self.switches += 1
+        self.phase = phase
         self.proposals += 1
         return self.phase

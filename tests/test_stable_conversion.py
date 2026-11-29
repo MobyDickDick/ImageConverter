@@ -30,25 +30,25 @@ def description(name):
         ROOT/'artifacts/descriptions/Finale_Wurzelformen_V3.xml').iter('bild') if e.text == name)
 
 
-def test_strategy_blocks_have_a_proposal_bound_even_with_a_fast_clock():
-    phases = SearchCycle(clock=lambda: 0.)
-    observed = [phases.next(has_incumbent=True) for _ in range(240)]
-    assert observed == (['free']*12+['local']*12)*10
-    assert phases.switches == 19
+def test_seeded_exploration_occurs_once_in_five_on_average():
+    phases = SearchCycle(rng=np.random.default_rng(17))
+    observed = [phases.next(has_incumbent=True) for _ in range(10000)]
+    assert .18 < observed.count('free')/len(observed) < .22
+    assert observed[:100] == replay(17,100)
 
 
-def test_slow_candidates_return_to_refinement_at_the_time_bound():
-    now = [0.]
-    phases = SearchCycle(clock=lambda:now[0])
-    assert phases.next(has_incumbent=True) == 'free'
-    now[0] = 1.
-    assert phases.next(has_incumbent=True) == 'local'
-    now[0] = 2.
-    assert phases.next(has_incumbent=True) == 'free'
+def replay(seed, count):
+    phases = SearchCycle(rng=np.random.default_rng(seed))
+    return [phases.next(has_incumbent=True) for _ in range(count)]
+
+
+def test_exploration_is_random_and_seed_controlled():
+    assert replay(17,100) != replay(43,100)
+    assert replay(17,100) != (['local']*4+['free'])*20
 
 
 def test_no_incumbent_does_not_block_finding_the_first_candidate():
-    phases = SearchCycle(clock=lambda:0.)
+    phases = SearchCycle(rng=np.random.default_rng(17))
     assert all(phases.next(has_incumbent=False)=='free' for _ in range(30))
     assert phases.next(has_incumbent=True) == 'local'
 
@@ -176,7 +176,7 @@ def test_two_hundred_poor_free_proposals_keep_returning_to_the_good_incumbent(tm
     assert report['strategies']['local']['proposals'] >= 12, report
     assert len(observations)==1 and '<circle' in observations[0][0]
     assert origins and all(ET.tostring(ET.fromstring(svg))==ET.tostring(ET.fromstring(origins[0])) for svg in origins)
-    assert [v['strategy'] for v in report['strategy_transitions'][:4]] == ['free','local','free','local']
+    assert {v['strategy'] for v in report['strategy_transitions'][:4]} == {'free','local'}
 
 
 @pytest.mark.per_test_timeout(20, fail_on_timeout=True)

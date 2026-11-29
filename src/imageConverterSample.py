@@ -354,6 +354,24 @@ def _refine(source: Path, sample: Path, output: Path, description: str, seconds:
     prepared = contain_svg(ET.tostring(root, encoding="unicode"), width, height)
     root = ET.fromstring(prepared)
     assertions = description_assertions(description)
+    # A compiled program is a proposal too: importing/repairing parameters may
+    # change gradients, geometry or paint. Keep the actual SVG as the baseline.
+    baseline_pixels = render_svg(prepared, width, height)
+    baseline_error = ''
+    try:
+        validate_svg_assertions(prepared, assertions)
+    except ValueError as exc:
+        baseline_error = str(exc)
+    def sample_rank(svg, pixels, error):
+        quality = vector_candidate_quality(target, pixels, svg)
+        return (bool(error), not quality['passed'], vector_quality_score(quality))
+    if baseline_pixels is not None and not baseline_error:
+        from src.imageConverterRecovery import atomic_svg
+        from src.imageConverterCatalog import atomic_json
+        atomic_svg(output, prepared)
+        atomic_json(output.with_suffix('.json'), dict(result=True,
+            passed=pixel_quality(target, baseline_pixels)['passed'],
+            stop_reason='searching', description_error='', search_seed=str(effective_seed)))
     from src.iCCModules.imageCompositeConverterSceneProgram import scene_program, sample_parameters
     program=scene_program(description)
     if program and program.get('paint_claims'):
@@ -367,7 +385,9 @@ def _refine(source: Path, sample: Path, output: Path, description: str, seconds:
             fitted=evolve_primitives(target,description,render_svg,
                 seed=effective_seed,seconds=max(.001,hard_deadline-time.monotonic()),
                 initial_parameters=initial,color_order='RGB')
-            if fitted and fitted['valid']:
+            if (fitted and fitted['valid'] and (baseline_pixels is None or
+                    sample_rank(fitted['svg'], fitted['rendered'], '') <
+                    sample_rank(prepared, baseline_pixels, baseline_error))):
                 if fitted['quality']['passed']:
                     from src.iCCModules.imageCompositeConverterAdaptiveSearch import candidate_scope
                     with candidate_scope('full_scene','scoped_sample'):
@@ -399,7 +419,7 @@ def _refine(source: Path, sample: Path, output: Path, description: str, seconds:
             return refit_description(source, output, description, seed=effective_seed,
                 hard_deadline=hard_deadline, initial_mse=initial_mse, initial_quality=initial_quality,
                 template_error=str(exc), started=started)
-    rendered = render_svg(prepared, width, height)
+    rendered = baseline_pixels
     if rendered is None:
         return dict(passed=False, result=False, stop_reason=current_search().reason() or 'render_failure',
                     description_error='', search_seed=str(effective_seed), elapsed=time.monotonic()-started)
@@ -464,6 +484,11 @@ def _refine(source: Path, sample: Path, output: Path, description: str, seconds:
         return (bool(error), not measured['passed'], vector_quality_score(measured)), measured
     initial_order, measured = ordering(final_svg, rendered, description_error)
     deliverable = dict(svg=final_svg, rendered=rendered, error=description_error, quality=measured, rank=initial_order)
+    if baseline_pixels is not None:
+        baseline_rank, baseline_quality = ordering(prepared, baseline_pixels, baseline_error)
+        if baseline_rank < deliverable['rank']:
+            deliverable = dict(svg=prepared, rendered=baseline_pixels, error=baseline_error,
+                               quality=baseline_quality, rank=baseline_rank)
     def save_checkpoint(candidate=None):
         nonlocal deliverable
         if candidate is not None:

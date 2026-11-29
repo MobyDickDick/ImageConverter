@@ -10,6 +10,16 @@ const ready = {id:'original', name:'image.png', description:'Ein Kreis.', profil
   width:32, height:24, status:'ready', search_seed:'9007199254740993'};
 const running = {...ready, id:'retry', status:'running'};
 
+test('replacing a sample in the same job refreshes its image by content revision', () => {
+  const h = harness(); h.load();
+  h.context.job = {...ready, sample:true, sample_name:'same.svg', sample_revision:'first'};
+  h.run('renderJob(job, true)');
+  assert.equal(h.element('sample-image').src, '/api/jobs/original/sample?v=first');
+  h.context.job.sample_revision = 'second';
+  h.run('renderJob(job, true)');
+  assert.equal(h.element('sample-image').src, '/api/jobs/original/sample?v=second');
+});
+
 test('free search explains the fixed inventory while running and after failure', () => {
   const feedback = 'Vorgegebene Formen: 1 Kreis, 1 Dreieck. Zusätzliche Formen werden nicht ergänzt.';
   for (const state of [{status:'running', result:false},

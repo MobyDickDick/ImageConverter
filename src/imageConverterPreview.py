@@ -54,11 +54,13 @@ class AttemptJournal:
     def count(self):
         return self.index.stat().st_size // 8 if self.index.exists() else 0
 
-    def append(self, svg, error, *, selection_rank=None):
+    def append(self, svg, error, *, selection_rank=None, identity=None):
         record = dict(svg=svg, mse=error / 255**2,
                       phase=os.environ.get('ICC_GUI_PREVIEW_PHASE', 'Suche'))
         if selection_rank is not None:
             record['selection_rank'] = selection_rank
+        if identity:
+            record.update(identity)
         def commit(stream,index):
             offset = stream.tell()
             stream.write((json.dumps(record, ensure_ascii=False) + '\n').encode('utf-8'))
@@ -147,6 +149,25 @@ class PreviewPublisher:
         self.manual_output = output.parent/'manual-preview.svg'
         self.manual_rank = (True, float('inf'))
         self.attempts = AttemptJournal(output.parent,persistent=True)
+        self.known_vectors = {}
+        self.known_rasters = {}
+        from src.iCCModules.imageCompositeConverterAdaptiveSearch import candidate_identity
+        histories = [self.attempts.records]
+        if os.environ.get('ICC_GUI_USE_STARTS', '1') != '0':
+            histories.append(output.parent/'search-starts/history.jsonl')
+        for history in histories:
+            if not history.is_file():
+                continue
+            with history.open(encoding='utf-8') as stream:
+                for number,line in enumerate(stream,1):
+                    try:
+                        row = json.loads(line)
+                        reference = dict(job_id=row.get('job_id',output.parent.name if history==self.attempts.records else 'history'),number=number)
+                        self.known_vectors.setdefault(candidate_identity(row['svg']),reference)
+                        if row.get('raster_sha256'):
+                            self.known_rasters.setdefault(row['raster_sha256'],reference)
+                    except (ValueError, KeyError, TypeError):
+                        continue
         self.best_error = float('inf')
         self.best_rank = (True, float('inf'))
         from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions, validate_search_inventory
@@ -243,7 +264,17 @@ class PreviewPublisher:
         # Keep every rendered native attempt, including worse/duplicate/blank
         # search seeds. Best-result selection below remains independent.
         rank = self.rank(svg, pixels)
-        self.attempts.append(svg, error, selection_rank=rank)
+        from src.iCCModules.imageCompositeConverterAdaptiveSearch import candidate_identity,raster_identity
+        vector_id, raster_id = candidate_identity(svg),raster_identity(pixels)
+        previous = self.known_rasters.get(raster_id) or self.known_vectors.get(vector_id)
+        identity = dict(candidate_sha256=vector_id,raster_sha256=raster_id,
+                        duplicate=previous is not None)
+        if previous is not None:
+            identity['duplicate_of'] = previous
+        reference = dict(job_id=self.output.parent.name,number=self.attempts.count+1)
+        self.known_vectors.setdefault(vector_id,reference)
+        self.known_rasters.setdefault(raster_id,reference)
+        self.attempts.append(svg, error, selection_rank=rank, identity=identity)
         # Missing details may remain manual drafts. Additional objects never
         # enter the attempt stream or the manual preview.
         if rank < self.manual_rank and not (self.target.min() < 220 and pixels.min() >= 245):

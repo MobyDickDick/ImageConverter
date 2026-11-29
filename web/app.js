@@ -247,7 +247,7 @@ function renderJob(job, select = false) {
   $("sample-info").textContent = job.sample ? `${job.sample_origin ? job.sample_origin + ': ' : ''}${job.sample_name}${job.use_current_svg === false ? ' · für diesen Versuch deaktiviert' : ' · Drehung und Spiegelung werden automatisch geprüft'}` : "Ein vorhandenes SVG wird beim Start automatisch geladen. Eigene Vorlagen dürfen auch gedreht oder gespiegelt sein.";
   $("remove-sample").hidden = !job.sample;
   document.querySelector(".comparison").classList.toggle("with-sample", Boolean(usingSample));
-  const sampleUrl = `/api/jobs/${job.id}/sample`;
+  const sampleUrl = `/api/jobs/${job.id}/sample?v=${job.sample_revision || ''}`;
   if (job.sample && $("sample-image").getAttribute("src") !== sampleUrl) $("sample-image").src = sampleUrl;
   const running = job.status === "running" || repeating;
   const canSave = job.export_available ?? Boolean(job.result && !running);

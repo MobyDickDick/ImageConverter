@@ -1,0 +1,154 @@
+"""User-controlled starts, complete history, duplicates and original evidence."""
+import io
+import json
+import time
+from pathlib import Path
+from xml.etree import ElementTree as ET
+
+import numpy as np
+import pytest
+from PIL import Image
+
+from src import imageConverterGui as gui
+from src.imageConverterSample import prepare_sample, render_svg, refine
+from src.imageConverterSearchHistory import SearchHistory
+from src.imageConverterPreview import AttemptJournal, PreviewPublisher
+
+ROOT = Path(__file__).resolve().parents[1]
+SVG = ('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64">'
+       '<circle cx="32" cy="32" r="20" fill="#bbb" stroke="#555" stroke-width="2"/></svg>')
+
+
+@pytest.fixture
+def manager(tmp_path,monkeypatch):
+    monkeypatch.setattr(gui,'catalog_descriptions',lambda:{})
+    jobs = gui.Jobs(tmp_path/'jobs')
+    jobs.project_directory = tmp_path/'project'
+    yield jobs
+    jobs.close()
+
+
+def upload(jobs,name='anonymous.png'):
+    stream = io.BytesIO()
+    Image.fromarray(render_svg(SVG,64,64)).save(stream,format='PNG')
+    return jobs.jobs[jobs.upload(name,stream.getvalue())['id']]
+
+
+def test_all_trials_including_poor_ones_influence_new_parameters():
+    history = SearchHistory()
+    for number in range(100):
+        history.add(np.array([number/100, .5]), number/100)
+    assert len(history) == 100
+    before = history.proposal(np.random.default_rng(17))
+    history.add(np.array([1.,1.]), 20.)
+    after = history.proposal(np.random.default_rng(17))
+    assert not np.array_equal(before,after)
+    assert len(history.rows) == 101 and np.all(np.diff([0]+history.weights)>0)
+
+
+def test_newer_sample_file_is_reloaded_and_all_older_results_are_compared(manager,monkeypatch,tmp_path):
+    monkeypatch.setattr(gui,'ROOT',tmp_path)
+    samples = tmp_path/'artifacts/samples'
+    samples.mkdir(parents=True)
+    supplied = samples/'anonymous.svg'
+    supplied.write_text(SVG.replace('cx="32"','cx="35"'))
+    job = upload(manager)
+    project = manager.project_svg(job)
+    project.parent.mkdir(parents=True)
+    project.write_text(SVG.replace('r="20"','r="12"'))
+    manager.use_best_svg(job)
+    supplied.write_text(SVG)
+    manager.use_best_svg(job)
+    assert (manager.folder(job['id'])/'sample.svg').read_text() == SVG
+    assert job['sample_origin'] == 'Vorhandenes SVG'
+    assert job['starting_svg_count'] >= 2
+
+
+def test_explicit_replacement_refreshes_revision_and_removal_stays_removed(manager):
+    job = upload(manager)
+    first = manager.attach_sample(job['id'],'same.svg',SVG.encode())
+    second = manager.attach_sample(job['id'],'same.svg',SVG.replace('#bbb','#ccc').encode())
+    assert first['sample_revision'] != second['sample_revision']
+    manager.use_best_svg(job)
+    assert '#ccc' in (manager.folder(job['id'])/'sample.svg').read_text()
+    manager.attach_sample(job['id'],'',None)
+    manager.use_best_svg(job)
+    assert not job['sample'] and job['sample_disabled']
+
+
+def test_all_attempts_are_transferred_even_from_an_unsuccessful_renamed_job(manager):
+    old = upload(manager,'old.png')
+    journal = AttemptJournal(manager.folder(old['id']))
+    for offset in range(30):
+        journal.append(SVG.replace('cx="32"',f'cx="{offset+15}"'),float(offset+1))
+    old['status'] = 'error'
+    other = upload(manager,'renamed.png')
+    manager.use_best_svg(other)
+    rows = [json.loads(line) for line in (manager.folder(other['id'])/'search-starts/history.jsonl').read_text().splitlines() if line.strip()]
+    assert len(rows) == 30
+    assert rows[0]['svg'] == journal.read(1)['svg']
+    assert rows[-1]['svg'] == journal.read(30)['svg']
+
+
+def test_duplicate_observations_are_identified_across_restarts_and_svg_encodings(tmp_path):
+    target = render_svg(SVG,64,64)
+    Image.fromarray(target).save(tmp_path/'source.png')
+    for svg in (SVG,SVG.replace('<circle ','<circle id="different-encoding" ')):
+        publisher = PreviewPublisher(tmp_path/'source.png',tmp_path/'live-preview.svg',description='Ein Kreis.')
+        publisher.consider(svg,target,bgr=False)
+        publisher.close()
+    journal = AttemptJournal(tmp_path)
+    assert not journal.read(1)['duplicate']
+    assert journal.read(2)['duplicate']
+    assert journal.read(2)['duplicate_of']['number'] == 1
+    assert journal.read(1)['raster_sha256'] == journal.read(2)['raster_sha256']
+
+
+def test_simplified_model_cannot_replace_the_better_actual_template(tmp_path,monkeypatch):
+    from src.iCCModules import imageCompositeConverterSceneProgram as compiler
+    from src.iCCModules import imageCompositeConverterPrimitiveEvolution as evolution
+    wrong = SVG.replace('cx="32"','cx="18"')
+    target = render_svg(SVG,64,64)
+    Image.fromarray(target).save(tmp_path/'source.png')
+    (tmp_path/'sample.svg').write_text(SVG)
+    monkeypatch.setattr(compiler,'scene_program',lambda _:dict(paint_claims=[True]))
+    monkeypatch.setattr(compiler,'sample_parameters',lambda *a:np.ones(17)*.5)
+    monkeypatch.setattr(evolution,'evolve_primitives',lambda *a,**k:dict(
+        svg=wrong,rendered=render_svg(wrong,64,64),valid=True,quality=dict(passed=False)))
+    refine(tmp_path/'source.png',tmp_path/'sample.svg',tmp_path/'result.svg','Ein Kreis.',.5,seed=17)
+    assert np.array_equal(render_svg((tmp_path/'result.svg').read_text(),64,64),target)
+
+
+@pytest.mark.parametrize('profile',['quick','explore5'])
+@pytest.mark.per_test_timeout(45,fail_on_timeout=True)
+def test_reported_original_preserves_the_supplied_solution_in_real_gui_worker(manager,monkeypatch,tmp_path,profile):
+    from tools.evaluate_svg_text_baseline import render_librsvg
+    from src.iCCModules.imageCompositeConverterAdaptiveSearch import pixel_quality
+    name = 'AC0204_S.jpg'
+    sample = ROOT/'artifacts/samples/AC0204_S.svg'
+    original = sample.read_bytes()
+    source = ROOT/'artifacts/images_to_convert'/name
+    description = next(node.get('beschreibung') for node in ET.parse(
+        ROOT/'artifacts/descriptions/Finale_Wurzelformen_V3.xml').iter('bild') if node.text==name)
+    monkeypatch.setitem(gui.PROFILES,profile,(3,10))
+    uploaded = manager.upload(name,source.read_bytes())
+    manager.attach_sample(uploaded['id'],sample.name,original)
+    started = manager.start(uploaded['id'],description,profile,seed=17)
+    manager.threads[-1].join(35)
+    result = manager.snapshot(started['id'])
+    (tmp_path/'result-report.json').write_text(json.dumps(result,indent=2))
+    assert result['status']=='done' and result['result'],result
+    folder = manager.folder(started['id'])
+    baseline = gui.saved_svg_quality(folder/'source.png',folder/'sample.svg')
+    final = gui.saved_svg_quality(folder/'source.png',folder/'result.svg')
+    assert (not final['passed'],gui.vector_comparison_score(final)) <= (not baseline['passed'],gui.vector_comparison_score(baseline)+1e-10)
+    assert sample.read_bytes()==original
+    with Image.open(folder/'source.png') as opened:
+        pixels = np.asarray(opened.convert('RGB'))[:,:,::-1].copy()
+    h,w = pixels.shape[:2]
+    svg = (folder/'result.svg').read_text(encoding='utf-8')
+    independent = render_librsvg(svg,w,h)
+    independent_quality = pixel_quality(pixels,independent)
+    baseline_independent = pixel_quality(pixels,render_librsvg(prepare_sample(original,w,h),w,h))
+    (tmp_path/'independent.json').write_text(json.dumps(dict(result=independent_quality,template=baseline_independent),indent=2))
+    assert independent_quality['normalized_mse'] <= baseline_independent['normalized_mse'] + .0001

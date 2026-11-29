@@ -266,6 +266,7 @@ class Jobs:
                 from src.imageConverterSample import prepare_sample
                 try:
                     prepare_sample((folder/'sample.svg').read_bytes(), job['width'], job['height'])
+                    job['sample_revision'] = hashlib.sha256((folder/'sample.svg').read_bytes()).hexdigest()
                 except (OSError, ValueError, SyntaxError):
                     job.update(sample=False, sample_rejection='Nicht geometrische oder ungültige Vorlage verworfen.')
             retry = self.seed_retry.session(job_id)
@@ -558,7 +559,7 @@ class Jobs:
                 session = self.jobs[_retry_root]['seed_retry']
                 session.update(current_job_id=job_id, attempts=session['attempts']+1)
                 self.save(self.jobs[_retry_root])
-            if use_current_svg and not components and profile not in {'explore5', 'explore10'}:
+            if use_current_svg and not components:
                 self.use_best_svg(job)
             if profile in {'explore5', 'explore10'}:
                 job['message'] = 'Freie Grundformensuche: Population erzeugen oder gespeicherten Suchstand fortsetzen …'
@@ -578,7 +579,7 @@ class Jobs:
         return self.project_directory/'converted_svgs'/(name+'.svg')
 
     def use_best_svg(self, job: dict) -> None:
-        """Seed from this image's current native vector, never a stale name alone."""
+        """Recheck every source-matched start; preserve explicit user selection."""
         from src.imageConverterSample import prepare_sample
         folder = self.folder(job['id'])
         if job.get('sample') and (folder/'sample.svg').is_file():
@@ -587,33 +588,34 @@ class Jobs:
             except (ValueError, SyntaxError):
                 job.update(sample=False, sample_pending=False, sample_origin='',
                            sample_rejection='Nicht geometrische oder ungültige Vorlage verworfen.')
-        if job.get('sample_pending') and job.get('sample') and (folder/'sample.svg').is_file():
-            job.update(sample_pending=False,sample_origin='Geladene Vorlage',
-                       message='Geladene Vorlage wird am Original weiter verbessert …')
+        if job.get('sample_disabled'):
             return
-        project = self.project_svg(job)
-        if project.is_file():
-            try:
-                prepare_sample(project.read_bytes(),job['width'],job['height'])
-                quality = saved_svg_quality(folder/'source.png',project)
-                if (quality and not result_description_error(project, job['description'])
-                        and (not quality['observed_foreground_pixels'] or quality['output_foreground_pixels'])):
-                    shutil.copyfile(project,folder/'sample.svg')
-                    job.update(sample=True,sample_name=project.name,sample_origin='Gespeichertes Projekt-SVG',
-                               starting_svg_quality=quality,message='Aktuelles Projekt-SVG wird am Original weiter verbessert …')
-                    return
-            except (OSError,ValueError,SyntaxError):
-                pass
+        explicit = bool(job.get('sample_pending') and job.get('sample'))
         candidates = []
         if job.get('sample') and (folder/'sample.svg').is_file():
             candidates.append((folder/'sample.svg','Geladene Vorlage'))
         candidates.extend([(self.project_svg(job),'Gespeichertes Projekt-SVG'),
                            (ROOT/'artifacts/samples'/(Path(job['name']).stem+'.svg'),'Vorhandenes SVG')])
+        histories = []
         for previous in self.jobs.values():
-            if (job.get('source_sha256') and previous.get('result') and previous.get('source_sha256') == job.get('source_sha256')
+            if (job.get('source_sha256') and previous.get('source_sha256') == job.get('source_sha256')
                     and previous['id'] != job['id']):
-                candidates.append((self.folder(previous['id'])/'result.svg','Bisheriges Ergebnis'))
-        best, seen = None, set()
+                previous_folder = self.folder(previous['id'])
+                candidates.extend((previous_folder/name,'Bisheriges Ergebnis')
+                                  for name in ('result.svg','sample.svg','live-preview.svg','geometric-draft.svg'))
+                journal = previous_folder/'attempts.jsonl'
+                if journal.is_file():
+                    histories.append(journal)
+        best, seen, starts = None, set(), []
+        starts_folder = folder/'search-starts'
+        starts_folder.mkdir(exist_ok=True)
+        # Preserve all prior observations, not just each run's winner. Their
+        # scores are remeasured by the worker against the current source/text.
+        with (starts_folder/'history.jsonl').open('wb') as stream:
+            for journal in histories:
+                with journal.open('rb') as source:
+                    shutil.copyfileobj(source, stream)
+                stream.write(b'\n')
         for path,origin in candidates:
             key = path.resolve()
             if key in seen or not path.is_file():
@@ -628,8 +630,20 @@ class Jobs:
                 continue
             error = result_description_error(path,job['description'])
             rank = (bool(error),not quality['passed'],vector_comparison_score(quality))
+            data = path.read_bytes()
+            identity = hashlib.sha256(data).hexdigest()
+            snapshot = starts_folder/(identity+'.svg')
+            snapshot.write_bytes(data)
+            starts.append(dict(file=snapshot.name, origin=origin, name=path.name,
+                               sha256=identity, rank=rank, description_error=error))
             if best is None or rank < best[0]:
                 best = rank,path,origin,quality
+        atomic_json(starts_folder/'manifest.json', dict(candidates=starts))
+        job['starting_svg_count'] = len({item['sha256'] for item in starts})
+        if explicit:
+            job.update(sample_pending=False,sample_origin='Geladene Vorlage',
+                       message='Geladene Vorlage wird am Original weiter verbessert …')
+            return
         if best is not None:
             _,path,origin,quality = best
             if path.resolve() != (folder/'sample.svg').resolve():
@@ -654,6 +668,7 @@ class Jobs:
                 job.update(sample=True, sample_name=previous["sample_name"],
                            sample_pending=previous.get('sample_pending',False),
                            sample_origin=previous.get('sample_origin','Geladene Vorlage'))
+            job['sample_disabled'] = previous.get('sample_disabled', False)
             job['previous_job_id'] = previous['id']
             for key in ('collection_case_id','collection_image_sha256','collection_label','collection_next_case_id'):
                 if key in previous:
@@ -690,7 +705,8 @@ class Jobs:
             exploring = job['profile'] in {'explore5', 'explore10'}
             from src.iCCModules.imageCompositeConverterSceneProgram import scene_program
             program = scene_program(job['description'])
-            image_draft_only = (relaxed and not component_mode
+            sample_mode = bool(not component_mode and job.get('sample') and job.get('use_current_svg',True))
+            image_draft_only = (relaxed and not component_mode and not sample_mode
                                 and ((exploring and program is None) or job.get('description_resolution_error')))
             if relaxed and not exploring and not component_mode:
                 # A bounded model slice leaves the selected profile's remainder
@@ -720,7 +736,7 @@ class Jobs:
                            '--description', str(description_file),
                            '--seed', str(job['search_seed']),
                            '--seconds', str(model_seconds)]
-            elif not image_draft_only and not exploring and job.get("sample") and job.get('use_current_svg',True):
+            elif sample_mode:
                 description_file = folder / "description.txt"
                 from src.iCCModules.imageCompositeConverterNaming import getBaseNameFromFileImpl
                 resolved = resolve_similarity_description(job["description"], catalog, base_name=getBaseNameFromFileImpl)
@@ -738,7 +754,8 @@ class Jobs:
                            '--deadline', str(time.time()+max(0.,deadline-time.monotonic()))]
             environment = os.environ.copy()
             environment.update(PYTHONUNBUFFERED="1", PYTHONIOENCODING="utf-8",
-                               ICC_MAX_QUALITY_PASSES="0", ICC_CONVERSION_TIMEOUT_SEC=str(maximum))
+                               ICC_MAX_QUALITY_PASSES="0", ICC_CONVERSION_TIMEOUT_SEC=str(maximum),
+                               ICC_GUI_USE_STARTS=str(int(job.get('use_current_svg',True) and not job.get('sample_disabled'))))
             # This whole CLI already runs in a killable, deadline-supervised
             # process tree. Per-candidate renderer IPC consumes the model's
             # budget before multi-part scenes finish. Keep explicit overrides.
@@ -783,7 +800,7 @@ class Jobs:
                 # must not appear terminal while Plan B still has search time.
                 collected = dict(job)
                 if not image_draft_only:
-                    collect = collect_sample_result if component_mode or (not exploring and job.get('sample') and job.get('use_current_svg',True)) else collect_result
+                    collect = collect_sample_result if component_mode or sample_mode else collect_result
                     collect(folder, collected, process.returncode)
                     retain_best_preview(folder, collected)
             if (relaxed and not image_draft_only and not component_mode
@@ -897,7 +914,9 @@ class Jobs:
             job_id = job["id"]
             folder = self.folder(job_id)
             job.update(sample=prepared is not None, sample_name=name.replace("\\", "/").rsplit("/", 1)[-1][:180] if prepared else "",
-                       sample_pending=prepared is not None,sample_origin='Geladene Vorlage' if prepared else '')
+                       sample_pending=prepared is not None, sample_disabled=prepared is None,
+                       use_current_svg=prepared is not None,
+                       sample_origin='Geladene Vorlage' if prepared else '')
             if prepared:
                 (folder / "sample.svg").write_text(prepared, encoding="utf-8")
                 job["message"] = "Original und Sample geladen. Vorhandene SVG-Formen werden am Original optimiert."
@@ -1031,6 +1050,10 @@ def retain_best_preview(folder: Path, job: dict) -> None:
     from src.iCCModules.imageCompositeConverterCanvas import contain_svg
     result = folder/'result.svg'
     candidates = [folder/'live-preview.svg']
+    if job.get('use_current_svg', True) and not job.get('sample_disabled'):
+        candidates.extend(sorted((folder/'search-starts').glob('*.svg')))
+        if job.get('sample'):
+            candidates.append(folder/'sample.svg')
     relaxed = job.get('conversion_policy') == 'description_guided_v1'
     from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions, validate_svg_assertions, validate_search_inventory
     try:
@@ -1062,8 +1085,6 @@ def retain_best_preview(folder: Path, job: dict) -> None:
         contain_result(result, job)
     previous = saved_svg_quality(folder/'source.png', result) if job.get('result') else None
     previous_error = result_description_error(result, job.get('description', '')) if previous else ''
-    if (job.get('quality') == 'passed' or job.get('general_search_reference_passed')) and previous and previous['passed'] and not previous_error:
-        return
     for candidate in candidates:
         if not candidate.is_file():
             continue

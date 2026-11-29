@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
 import time
 
@@ -76,15 +77,31 @@ def draft(source: Path, output: Path, *, deadline: float, description='', seed=0
                                  seed=seed, render_budget=1000000, primitive_exploration=True) as session:
         session.bind_reference(image)
         # Keep a previous phase's vector before exploring poorer branches.
-        for path in (output, output.with_name('result.svg'), output.with_name('live-preview.svg')):
+        starts = []
+        saved_starts = output.parent/'search-starts'
+        reuse = os.environ.get('ICC_GUI_USE_STARTS', '1') != '0'
+        for path in (output, output.with_name('result.svg'), output.with_name('live-preview.svg'),
+                     *(sorted(saved_starts.glob('*.svg')) if reuse else [])):
             if path.is_file() and time.time()<deadline:
                 try:
                     svg=prepare_sample(path.read_bytes(),width,height)
+                    starts.append(svg)
                     raster=render(svg,width,height)
                     if raster is not None:
                         consider(svg,vector_candidate_quality(image,raster,svg),model='previous_draft')
                 except (OSError,ValueError,SyntaxError):
                     pass
+        def observations():
+            journal = saved_starts/'history.jsonl'
+            if reuse and journal.is_file():
+                with journal.open(encoding='utf-8') as stream:
+                    for line in stream:
+                        try:
+                            record = json.loads(line)
+                            record['svg'] = prepare_sample(record['svg'].encode(),width,height)
+                            yield record
+                        except (ValueError, KeyError, TypeError, SyntaxError):
+                            continue
         from src.iCCModules.imageCompositeConverterModelSelection import ModelSelection
         try:
             selection = ModelSelection(image, description, render,
@@ -110,7 +127,8 @@ def draft(source: Path, output: Path, *, deadline: float, description='', seed=0
                 save_progress(dict(values, stop_reason='searching'))
             report.update(search(image, description, deadline=deadline, seed=seed,
                                  consider=consider, progress=progress,
-                                 initial_svg=output.read_text(encoding='utf-8') if output.is_file() else None))
+                                 initial_svg=output.read_text(encoding='utf-8') if output.is_file() else None,
+                                 initial_svgs=starts, historical_observations=observations()))
         report['evaluations'] = session.renderings
     save_progress()
     return report

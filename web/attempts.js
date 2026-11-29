@@ -49,7 +49,7 @@ function play() {
       cursor = record.number;
       image.hidden = false;
       $('empty').hidden = true;
-      $('phase').textContent = record.phase;
+      $('phase').textContent = record.phase + (record.duplicate ? ' · Bereits früher geprüft (identisch)' : '');
       $('error').textContent = `Mittlerer Pixelfehler: ${record.mse.toFixed(6)}`;
       status();
       showing = false;
