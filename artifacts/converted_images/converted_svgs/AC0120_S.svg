@@ -1,1 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="20" height="40" viewBox="0 0 20 40" data-primitive-scene="1" overflow="hidden"><defs /><rect width="20" height="40" fill="#b1b1b2" data-role="background" /><rect x="1.00000" y="1.00000" width="18.00000" height="38.00000" transform="rotate(0.00000 10.00000 20.00000)" id="rect_0" fill="#d8d8d8" stroke="#929292" stroke-width="1.00000" stroke-linejoin="round" /><line x1="10.46379" y1="22.50045" x2="17.93621" y2="36.29955" id="diagonal_0" fill="#d0d0d0" stroke="#929292" stroke-width="1.08000" stroke-linejoin="round" /><line x1="7.06788" y1="26.20186" x2="15.13212" y2="8.99814" id="diagonal_1" fill="#cfcfcf" stroke="#929292" stroke-width="1.00000" stroke-linejoin="round" /><line x1="14.20000" y1="25.00000" x2="14.20000" y2="33.80000" id="symbol_0" fill="#d0d0d0" stroke="#929292" stroke-width="1.00000" stroke-linejoin="round" /><line x1="7.50000" y1="29.90789" x2="7.50000" y2="23.09211" id="symbol_1" fill="#e7e7e7" stroke="#929292" stroke-width="1.00000" stroke-linejoin="round" /></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="40" viewBox="0 0 20 40" overflow="hidden">
+  <defs>
+    <linearGradient id="panelGradient" gradientUnits="userSpaceOnUse" x1="0.500" y1="0.500" x2="19.500" y2="0.500">
+      <stop offset="2.625000%" stop-color="#cdcdcd" />
+      <stop offset="40.125000%" stop-color="#fcfcfc" />
+      <stop offset="95.467136%" stop-color="#cdcdcd" />
+    </linearGradient>
+  <clipPath id="innerRect"><rect x="0.5" y="0.5" width="19.0" height="39.0" /></clipPath>
+  </defs>
+  <g transform="matrix(0.9937498522 -0.0005420065 0.0005454154 0.9999998513 0.0515931708 0.0054230400)"><g transform="matrix(0.952380761905 0 0 0.952380761905 -0.714283571429 -1.42856514286)"><g transform="matrix(1.1018228807 0.0000000000 0.0000000000 1.0518228807 0.7541921134 1.4866082549)"><g transform="matrix(0.952380857143 0 0 0.952380857143 2e-06 0.952382857143)"><g transform="translate(0.100000 0.200000) scale(0.990000)"><g transform="translate(0.000000 -1.052632) scale(1.000000 1.052632)"><rect x="0" y="0" width="20" height="40" fill="#ffffff" stroke="none" />
+  <rect x="0.500" y="0.500" width="19.000" height="39.000" fill="url(#panelGradient)" stroke="none" />
+  <line x1="19.5" y1="0.5" x2="0.5" y2="39.5" stroke="#828282" stroke-width="1.825000" clip-path="url(#innerRect)" />
+  <line x1="0.5" y1="0.5" x2="19.5" y2="39.5" stroke="#828282" stroke-width="1.825000" clip-path="url(#innerRect)" />
+  <line x1="6.80" y1="6.40" x2="13.20" y2="6.40" stroke="#888b8e" stroke-width="1.600000" stroke-linecap="round" />
+  <line x1="10.00" y1="3.20" x2="10.00" y2="9.60" stroke="#888b8e" stroke-width="1.600000" stroke-linecap="round" />
+  <rect x="0.5" y="0.5" width="19.0" height="39.0" fill="none" stroke="#b1b1b1" stroke-width="1.150000" />
+</g></g></g></g></g></g></svg>
