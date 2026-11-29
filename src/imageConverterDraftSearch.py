@@ -490,7 +490,10 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
         # outrank a construction that stays within the declared inventory.
         rank = candidate_rank(svg,quality,assertions)
         loss = float(np.mean(np.square(raster.astype(float)-image).mean(axis=2)*optimization_weights)/255**2)
-        history_loss = loss + sum(bool(value) for value in rank[:-1])
+        # Pixel acceptance is a final gate, not a unit penalty on continuous
+        # draft fitness: adding one to every unfinished draft erased almost
+        # all selection pressure between good and poor historical layouts.
+        history_loss = loss + sum(bool(value) for value in rank[:2])
         record_history(svg,model,history_loss)
         if model is not None and not any(rank[:2]) and loss<optimization_loss:
             optimization_loss,optimization_model = loss,model
