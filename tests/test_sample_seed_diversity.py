@@ -6,6 +6,7 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 
 import numpy as np
+import pytest
 from PIL import Image
 
 from src.imageConverterSample import prepare_sample, render_svg
@@ -17,6 +18,7 @@ from src.iCCModules.imageCompositeConverterSearchPortfolio import standalone_ima
 
 
 ROOT = Path(__file__).resolve().parents[1]
+pytestmark = pytest.mark.per_test_timeout(60, fail_on_timeout=True)
 SVG = ('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">'
        '<circle id="motif" cx="32" cy="32" r="20" fill="#bbbbbb" stroke="#555555" stroke-width="2"/></svg>')
 
@@ -42,12 +44,12 @@ def alignment(svg, target, seed, budget, *, plateau=False):
 
 def test_short_sample_budget_replays_and_changes_actual_geometry_and_pixels():
     target = render_svg(SVG.replace('r="20"', 'r="12"'), 64, 64)
-    a, requests_a, pixels_a = alignment(SVG, target, 17, 12)
+    a, requests_a, pixels_a = alignment(SVG, target, 17, 32)
     random.seed(999)
     np.random.seed(999)
-    replay, requests_replay, pixels_replay = alignment(SVG, target, 17, 12)
-    b, requests_b, pixels_b = alignment(SVG, target, 18, 12)
-    assert len(requests_a) == len(requests_b) == 12
+    replay, requests_replay, pixels_replay = alignment(SVG, target, 17, 32)
+    b, requests_b, pixels_b = alignment(SVG, target, 18, 32)
+    assert len(requests_a) == len(requests_b) == 32
     assert requests_replay == requests_a and pixels_replay == pixels_a
     assert replay['svg'] == a['svg']
     # The first measured geometry already changes; comparing sets also rules
@@ -86,8 +88,8 @@ def test_reported_ac0100_sample_has_seed_specific_rendered_variants(tmp_path):
     svg = prepare_sample(original, w, h)
     results = []
     for seed in (17, 18):
-        result, requests, rasters = alignment(svg, target, seed, 24)
-        assert len(requests) == 24
+        result, requests, rasters = alignment(svg, target, seed, 32)
+        assert len(requests) == 32
         assert result['search_control']['seeded_proposals'] > 0
         (tmp_path/f'seed-{seed}.svg').write_text(result['svg'], encoding='utf-8')
         results.append((result, requests, rasters))

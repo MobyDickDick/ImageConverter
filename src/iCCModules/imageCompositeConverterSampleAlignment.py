@@ -317,7 +317,7 @@ def _align_sample(root, target, render_fn, *, deadline, initial, assertions=None
         if mse <= 1e-12 or time.monotonic() >= deadline or audit.reason():
             return False
         probe = parameters.copy()
-        probe[:2] += rng.uniform(-step, step, 2)
+        probe[:2] += [rng.uniform(-step, step), rng.uniform(-step, step)]
         # A common scale keeps circles, right angles and connected marks intact.
         probe[2:4] *= 1 + rng.uniform(-step, step)/max(width, height)
         seeded_proposals += 1
