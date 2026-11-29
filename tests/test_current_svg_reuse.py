@@ -78,13 +78,16 @@ def test_disabled_checkbox_runs_regular_converter_and_still_saves_improvement(ma
         def __init__(self,command,**kwargs):
             calls.append(command)
             path = manager.folder(job['id'])/'output/converted_svgs/UPLOAD.svg'
-            path.parent.mkdir(parents=True)
+            path.parent.mkdir(parents=True,exist_ok=True)
             path.write_text(SVG,encoding='utf-8')
         def wait(self,timeout):
             pass
+        def poll(self):
+            return 0
     monkeypatch.setattr(gui.subprocess,'Popen',Process)
     manager.run(job['id'])
-    assert len(calls)==1 and 'src.imageCompositeConverter' in calls[0]
+    assert len(calls)==2 and 'src.imageCompositeConverter' in calls[0]
+    assert 'src.imageConverterDraft' in calls[1]
     assert 'src.imageConverterSample' not in calls[0]
     assert job['project_save']['status']=='saved'
     assert manager.project_svg(job).read_text(encoding='utf-8')==SVG

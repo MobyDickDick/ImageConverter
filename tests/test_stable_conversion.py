@@ -152,7 +152,7 @@ def test_population_search_refines_unstructured_motifs_too(tmp_path):
 
 
 @pytest.mark.per_test_timeout(25, fail_on_timeout=True)
-def test_two_hundred_poor_free_proposals_keep_returning_to_the_good_incumbent(tmp_path,monkeypatch):
+def test_poor_free_proposals_cannot_displace_better_historical_candidates(tmp_path,monkeypatch):
     from src import imageConverterDraftSearch as module
     image = render_svg(SVG,64,64)[:,:,::-1]
     pool = hypotheses(image,'Ein Rechteck.',np.random.default_rng(17))
@@ -163,19 +163,17 @@ def test_two_hundred_poor_free_proposals_keep_returning_to_the_good_incumbent(tm
         values[0,:4] = [.05+(i%20)*.04,.05+(i//20)*.06,.1,.1]
         poor.append((program,values))
     monkeypatch.setattr(module,'hypotheses',lambda *a:poor)
-    origins = []
-    def local(svg,*a,**k):
-        origins.append(svg)
-        return svg
-    monkeypatch.setattr(module,'native_neighbor',local)
     observations = []
     report = search(image,'Ein Kreis.',deadline=time.time()+12,seed=17,initial_svg=SVG,
                     consider=lambda svg,q:observations.append((svg,q)),progress=lambda _:None)
     (tmp_path/'report.json').write_text(json.dumps(report,indent=2))
     assert report['strategies']['free']['proposals'] >= 200, report
     assert report['strategies']['local']['proposals'] >= 12, report
-    assert len(observations)==1 and '<circle' in observations[0][0]
-    assert origins and all(ET.tostring(ET.fromstring(svg))==ET.tostring(ET.fromstring(origins[0])) for svg in origins)
+    assert observations and all('<circle' in svg for svg,quality in observations)
+    assertions = description_assertions('Ein Kreis.')
+    ranks = [candidate_rank(svg,quality,assertions) for svg,quality in observations]
+    assert all(new < old for old,new in zip(ranks,ranks[1:]))
+    assert ranks[-1] <= ranks[0]
     assert {v['strategy'] for v in report['strategy_transitions'][:4]} == {'free','local'}
 
 

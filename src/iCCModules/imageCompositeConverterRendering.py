@@ -148,7 +148,7 @@ def _resolve_local_gradient_references(svg: str) -> str:
     SVG2 href wins over xlink:href. Only local, same-kind, acyclic references
     are resolved; external resources and invalid chains are left untouched.
     """
-    if 'Gradient' not in svg or 'href' not in svg:
+    if 'Gradient' not in svg:
         return svg
     try:
         root = ET.fromstring(svg)
@@ -364,13 +364,19 @@ def _axis_svg_transform(value):
     """Positive axis scales/translations for a paint server's coordinate system."""
     sx, sy, tx, ty = 1., 1., 0., 0.
     cursor = 0
-    for match in re.finditer(r'(translate|scale)\s*\(([^)]*)\)', value):
+    for match in re.finditer(r'(translate|scale|matrix)\s*\(([^)]*)\)', value):
         if value[cursor:match.start()].strip(' \t\r\n,'):
             raise ValueError('unsupported paint transform')
         numbers = [float(v) for v in re.split(r'[\s,]+', match[2].strip())]
-        if not 1 <= len(numbers) <= 2 or not all(math.isfinite(v) for v in numbers):
+        if len(numbers) not in ((6,) if match[1]=='matrix' else (1,2)) or not all(math.isfinite(v) for v in numbers):
             raise ValueError('invalid paint transform')
-        if match[1] == 'translate':
+        if match[1] == 'matrix':
+            a,b,c,d,x,y = numbers
+            if a <= 0 or d <= 0 or b != 0 or c != 0:
+                raise ValueError('rotated or reflected paint transform')
+            tx += sx*x; ty += sy*y
+            sx *= a; sy *= d
+        elif match[1] == 'translate':
             tx += sx*numbers[0]
             ty += sy*(numbers[1] if len(numbers) == 2 else 0.)
         else:
@@ -912,6 +918,19 @@ def render_svg_to_numpy_inprocess(
     renderer_svg = _expand_centered_radial_gradients_for_fitz(renderer_svg)
     renderer_svg = _normalize_rounded_rectangles_for_fitz(renderer_svg)
     renderer_svg = _close_polygons_for_fitz(renderer_svg)
+    # The adapters deliberately support only proven subsets. MuPDF paints
+    # remaining native gradient references black; that is not a measurement
+    # of the candidate. Use the existing standards renderer for the full SVG.
+    # In particular editor metadata and affine paint/object transforms must
+    # never turn a good supplied template into a falsely poor search start.
+    if 'Gradient' in renderer_svg:
+        private_root = ET.fromstring(renderer_svg)
+        gradient_ids = {node.get('id') for node in private_root.iter()
+                        if node.tag.rsplit('}',1)[-1] in {'linearGradient','radialGradient'}}
+        if any(reference in gradient_ids for node in private_root.iter()
+               for value in node.attrib.values() for reference in re.findall(r'url\([\s\"\']*#([^\s\)\"\']+)',value)):
+            from src.iCCModules.imageCompositeConverterSvgComponents import render_components
+            return cv2_module.cvtColor(render_components(svg_string,size_w,size_h),cv2_module.COLOR_RGB2BGR)
     attempts = [renderer_svg]
     normalized_svg = re.sub(r">\s+<", "><", renderer_svg.strip())
     if normalized_svg and normalized_svg != renderer_svg:

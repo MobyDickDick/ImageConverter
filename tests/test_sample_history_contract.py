@@ -125,6 +125,14 @@ def test_duplicate_observations_are_identified_across_restarts_and_svg_encodings
     assert journal.read(1)['raster_sha256'] == journal.read(2)['raster_sha256']
 
 
+def test_editor_gradient_measurement_matches_the_standards_renderer():
+    from tools.evaluate_svg_text_baseline import render_librsvg
+    svg = prepare_sample((ROOT/'artifacts/samples/AC0204_S.svg').read_bytes(),25,20)
+    primary = render_svg(svg,25,20)[:,:,::-1].copy()
+    reference = render_librsvg(svg,25,20)
+    assert np.mean(np.square(primary.astype(float)-reference))/255**2 < .0001
+
+
 def test_simplified_model_cannot_replace_the_better_actual_template(tmp_path,monkeypatch):
     from src.iCCModules import imageCompositeConverterSceneProgram as compiler
     from src.iCCModules import imageCompositeConverterPrimitiveEvolution as evolution
@@ -132,7 +140,8 @@ def test_simplified_model_cannot_replace_the_better_actual_template(tmp_path,mon
     target = render_svg(SVG,64,64)
     Image.fromarray(target).save(tmp_path/'source.png')
     (tmp_path/'sample.svg').write_text(SVG)
-    monkeypatch.setattr(compiler,'scene_program',lambda _:dict(paint_claims=[True]))
+    program = compiler.scene_program('Ein Kreis.')
+    monkeypatch.setattr(compiler,'scene_program',lambda _:dict(program,paint_claims=[True]))
     monkeypatch.setattr(compiler,'sample_parameters',lambda *a:np.ones(17)*.5)
     monkeypatch.setattr(evolution,'evolve_primitives',lambda *a,**k:dict(
         svg=wrong,rendered=render_svg(wrong,64,64),valid=True,quality=dict(passed=False)))

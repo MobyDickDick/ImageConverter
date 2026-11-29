@@ -5,6 +5,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: sample-history-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   contract:
     strategy:
@@ -40,6 +43,14 @@ jobs:
       - run: python -c "from pathlib import Path; Path('ci-evidence').mkdir(exist_ok=True)"
       - name: Sample selection, all observations, duplicates and actual original
         run: python -m pytest -q -rA tests/test_sample_history_contract.py --basetemp=ci-evidence/contract --junitxml=ci-evidence/contract.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sample-contract-${{ matrix.os }}
+          path: |
+            ci-evidence/contract/
+            ci-evidence/contract.xml
+          retention-days: 30
       - name: Existing selection, evolution and UI contracts
         if: ${{ !cancelled() }}
         run: python -m pytest -q -rA tests/test_current_svg_reuse.py tests/test_primitive_evolution.py tests/test_stable_conversion.py tests/test_image_converter_sample.py tests/test_gui_preview.py --basetemp=ci-evidence/regressions --junitxml=ci-evidence/regressions.xml
@@ -49,5 +60,29 @@ jobs:
         if: always()
         with:
           name: sample-history-${{ matrix.os }}
+          path: ci-evidence/
+          retention-days: 30
+  baseline-comparison:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      IMAGE_CONVERTER_ISOLATE_SVG_RENDER: '0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 79a3821f286a2252bc5d6cd354b7a2c6a8a17834
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - run: sudo apt-get update && sudo apt-get install -y librsvg2-bin fonts-liberation
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -c "from pathlib import Path; Path('ci-evidence').mkdir(exist_ok=True)"
+      - name: Compare the existing compound-cross sample failures on the unchanged PR base
+        run: python -m pytest -q -rA tests/test_current_svg_reuse.py -k real_sample_run_follows --basetemp=ci-evidence/baseline --junitxml=ci-evidence/baseline.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sample-history-unchanged-base
           path: ci-evidence/
           retention-days: 30
