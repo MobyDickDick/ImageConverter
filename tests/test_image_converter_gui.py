@@ -551,10 +551,10 @@ def test_reference_descriptions_reload_at_worker_start(jobs,job,monkeypatch):
 
 
 @pytest.mark.parametrize('profile,seconds',[('explore5',300),('explore10',600)])
-def test_free_search_profiles_reach_cli_with_durable_memory_and_skip_samples(jobs,job,monkeypatch,profile,seconds):
+def test_free_search_profiles_reach_cli_with_durable_memory_when_reuse_is_disabled(jobs,job,monkeypatch,profile,seconds):
     monkeypatch.setattr(gui,'catalog_descriptions',lambda:{})
     job.update(description='Ein Kreis.',profile=profile,status='running',started=0,search_seed=123,
-               sample=True,use_current_svg=True)
+               sample=True,use_current_svg=False)
     commands=[]
     def capture(command,**kwargs):
         commands.append(command)

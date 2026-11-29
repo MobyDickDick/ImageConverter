@@ -1,0 +1,25 @@
+name: Install native SVG renderer
+description: Make the existing clip and gradient renderer available without replacing the selected Python.
+runs:
+  using: composite
+  steps:
+    - if: runner.os == 'Linux'
+      shell: bash
+      run: |
+        sudo apt-get update -qq
+        sudo apt-get install -y librsvg2-bin fonts-liberation
+    - uses: msys2/setup-msys2@v2
+      id: msys
+      if: runner.os == 'Windows'
+      with:
+        msystem: UCRT64
+        update: false
+        install: mingw-w64-ucrt-x86_64-librsvg
+    - if: runner.os == 'Windows'
+      shell: pwsh
+      run: |
+        Add-Content -LiteralPath $env:GITHUB_PATH -Value '${{ steps.msys.outputs.msys2-location }}\ucrt64\bin'
+        if ($env:pythonLocation) {
+          Add-Content -LiteralPath $env:GITHUB_PATH -Value $env:pythonLocation
+          Add-Content -LiteralPath $env:GITHUB_PATH -Value (Join-Path $env:pythonLocation 'Scripts')
+        }

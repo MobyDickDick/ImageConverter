@@ -582,10 +582,10 @@ class Jobs:
         """Recheck every source-matched start; preserve explicit user selection."""
         from src.imageConverterSample import prepare_sample
         folder = self.folder(job['id'])
-        if job.get('sample') and (folder/'sample.svg').is_file():
+        if job.get('sample'):
             try:
                 prepare_sample((folder/'sample.svg').read_bytes(), job['width'], job['height'])
-            except (ValueError, SyntaxError):
+            except (OSError, ValueError, SyntaxError):
                 job.update(sample=False, sample_pending=False, sample_origin='',
                            sample_rejection='Nicht geometrische oder ungültige Vorlage verworfen.')
         if job.get('sample_disabled'):
@@ -681,7 +681,7 @@ class Jobs:
             self._check_description(job)
             if previous.get('recognition'):
                 job['recognition'] = previous['recognition']
-            if previous.get("sample"):
+            if previous.get("sample") and (folder/'sample.svg').is_file():
                 shutil.copyfile(folder / "sample.svg", self.folder(job["id"]) / "sample.svg")
                 job.update(sample=True, sample_name=previous["sample_name"],
                            sample_pending=previous.get('sample_pending',False),

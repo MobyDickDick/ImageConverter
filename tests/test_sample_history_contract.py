@@ -85,6 +85,7 @@ def test_newer_sample_file_is_reloaded_and_all_older_results_are_compared(manage
     supplied = samples/'anonymous.svg'
     supplied.write_text(SVG.replace('cx="32"','cx="35"'))
     job = upload(manager)
+    job['description'] = 'Ein Kreis.'
     project = manager.project_svg(job)
     project.parent.mkdir(parents=True)
     project.write_text(SVG.replace('r="20"','r="12"'))
@@ -114,6 +115,14 @@ def test_explicit_replacement_refreshes_revision_and_removal_stays_removed(manag
     manager.attach_sample(job['id'],'',None)
     manager.use_best_svg(job)
     assert not job['sample'] and job['sample_disabled']
+
+
+def test_a_deleted_attached_file_is_not_used_from_stored_flags(manager):
+    job = upload(manager)
+    manager.attach_sample(job['id'],'removed.svg',SVG.encode())
+    (manager.folder(job['id'])/'sample.svg').unlink()
+    manager.use_best_svg(job)
+    assert not job['sample'] and not job['sample_pending']
 
 
 def test_all_attempts_are_transferred_even_from_an_unsuccessful_renamed_job(manager):
