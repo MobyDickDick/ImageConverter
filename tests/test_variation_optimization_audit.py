@@ -129,6 +129,40 @@ def test_population_logs_real_geometry_variation_and_selection(tmp_path):
     assert result['quality']['passed']==result['search_report']['quality']['passed']
 
 
+@pytest.mark.parametrize('axis,size,near,far', [('horizontalen',64,'rechts','links'),
+                                              ('vertikalen',96,'oben','unten')])
+@pytest.mark.per_test_timeout(50,fail_on_timeout=True)
+def test_optimization_transfers_to_independent_geometry(tmp_path,axis,size,near,far):
+    # Hand-built geometry, rendered by librsvg. Neither a catalog image nor
+    # program_svg supplies the target or any fitted parameter to the search.
+    center=np.array([size*.47,size*.52]); radius=size*.36; rim=size*.021
+    direction=np.array([1.,-.31]); direction/=np.linalg.norm(direction)
+    normal=np.array([direction[1],-direction[0]])
+    closest=normal*(radius-rim/2)*.42
+    distance=np.sqrt((radius-rim/2)**2-closest@closest)
+    points=np.array([closest-distance*direction,closest+distance*direction])
+    if near=='rechts':
+        points[:,0]*=-1
+    if axis=='vertikalen':
+        points=points[:,::-1]
+    second=points.copy(); second[:,1 if axis=='horizontalen' else 0]*=-1
+    lines=''.join(f'<line x1="{a[0]}" y1="{a[1]}" x2="{b[0]}" y2="{b[1]}" stroke="#747474" '
+                  f'stroke-width="{size*.018}"/>' for a,b in (points+center,second+center))
+    svg=(f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}">'
+         f'<rect width="{size}" height="{size}" fill="#fafafa"/>'
+         f'<circle cx="{center[0]}" cy="{center[1]}" r="{radius}" fill="#dedede" '
+         f'stroke="#969696" stroke-width="{rim}"/>{lines}</svg>')
+    description=DESCRIPTION.replace('horizontalen',axis).replace('links kleiner als rechts',f'{near} kleiner als {far}')
+    validate_svg_assertions(svg,description_assertions(description))
+    image=render_librsvg(svg,size,size); observed=[]
+    report=search(image,description,seed=83,deadline=time.time()+25,
+                  consider=lambda candidate,q: observed.append((candidate,q)),progress=lambda _: None)
+    assert observed
+    quality=write_result(tmp_path,image,observed[-1][0],report)
+    validate_svg_assertions(observed[-1][0],description_assertions(description))
+    assert observed[-1][1]['passed'] and quality['passed'],quality
+
+
 @pytest.mark.per_test_timeout(75,fail_on_timeout=True)
 def test_anonymous_original_through_real_gui_worker(tmp_path,monkeypatch):
     monkeypatch.setattr(gui,'catalog_descriptions',lambda: {})
