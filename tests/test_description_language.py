@@ -422,3 +422,47 @@ def test_zigzag_panel_inventory_preserves_both_rectangles_and_the_continuous_cur
 def test_genitive_circle_reference_declares_the_head_without_adding_another_head():
     assert description_assertions('Ein Griff liegt auf einer Symmetrieachse des Kreises.')['objects'] == {'line': 1, 'circle': 1}
     assert description_assertions('Ein Kreis. Der Griff liegt auf einer Symmetrieachse des Kreises.')['objects'] == {'circle': 1, 'line': 1}
+    assert description_assertions('Kelle mit Quadrat anstelle von Kreis oben. '
+        'Der Griff liegt auf einer Symmetrieachse des Kreises.')['objects'] == {'square': 1, 'line': 1}
+    assert description_assertions('Ein Rechteck ohne Zickzacklinie.')['objects'] == {'rect': 1}
+
+
+def test_reference_inheritance_keeps_the_head_when_adding_a_scripted_label():
+    from src.iCCModules.imageCompositeConverterPerceptionReflection import Reflection
+    reflection = Reflection({'ZZ1234': 'Ein grauer Kreis mit grauem Rand.',
+                             'neutral': 'Wie ZZ1234, Text "CO^2" (die 2 ist hochgestellt).'})
+    _, params = reflection.parse_description('neutral', 'neutral.png')
+    assertions = params['language_assertions']
+    assert assertions['objects'] == {'circle': 1, 'text': 1}
+    assert assertions['labels'] == ['CO^2']
+    validate_svg_assertions('<svg width="48" height="48"><circle cx="24" cy="24" r="18"/>'
+        '<text x="12" y="28" font-size="12">CO</text>'
+        '<text x="28" y="22" font-size="7">2</text></svg>', assertions)
+
+
+def test_native_path_subsegments_count_as_the_described_plus_symbol_only():
+    assertions = description_assertions('Ein Rechteck mit einer Diagonale und einem Pluszeichen.')
+    svg = ('<svg width="80" height="80"><rect x="2" y="2" width="76" height="76"/>'
+           '<line x1="2" y1="78" x2="78" y2="2"/>'
+           '<path d="M 8 12 H 18 M 13 7 V 17" fill="none" stroke="black"/></svg>')
+    validate_svg_assertions(svg, assertions)
+    with pytest.raises(DescriptionRejected):
+        validate_svg_assertions(svg.replace('</svg>', '<path d="M 8 25 H 18"/></svg>'), assertions)
+
+
+def test_composite_shape_words_declare_the_native_objects_and_reject_extras():
+    arrow = description_assertions('Eine dreieckige Spitze über einem rechteckigen vertikalen Schaft.')
+    assert arrow['objects'] == {'triangle': 1, 'rect': 1}
+    validate_svg_assertions('<svg width="60" height="80"><polygon points="30,4 8,26 52,26"/>'
+        '<rect x="22" y="30" width="16" height="44"/></svg>', arrow)
+    hook = description_assertions('Ein Haken vor einer Checkbox.')
+    assert hook['objects'] == {'rect': 1, 'checkmark': 1}
+    svg = ('<svg width="60" height="60"><rect x="14" y="22" width="28" height="29"/>'
+           '<polygon points="10,20 26,31 49,3 55,7 27,44 7,25"/></svg>')
+    validate_svg_assertions(svg, hook)
+    with pytest.raises(DescriptionRejected):
+        validate_svg_assertions(svg.replace('26,31', '26,4'), hook)
+    assert description_assertions('Ein Quadrat mit einem schrägen Strich und einem quadratischen Punkt.')['objects'] == {'square': 2, 'line': 1}
+    assert description_assertions('Ein Kreis ohne quadratischen Punkt.')['objects'] == {'circle': 1}
+    assert description_assertions('Ein Kreis mit zwei schrägen Linien, einem waagerechten Querstrich '
+        'und einem senkrechten Strich.')['objects'] == {'circle': 1, 'line': 4}

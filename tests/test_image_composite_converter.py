@@ -2819,7 +2819,7 @@ def test_convert_range_does_not_skip_variants_in_quality_passes(
 
     def fake_pipeline(img_path: str, _csv: str, _iterations: int, svg_out: str, *_args, **_kwargs):
         stem = Path(img_path).stem
-        params = {"mode": "semantic_badge", "cx": 5.0, "cy": 5.0, "r": 3.0}
+        params = {"mode": "semantic_badge", "cx": 5.0, "cy": 5.0, "r": 3.0, "draw_text": False}
         Path(svg_out).mkdir(parents=True, exist_ok=True)
         (Path(svg_out)/f'{stem}.svg').write_text(
             image_composite_converter.Action.generate_badge_svg(10, 10, params), encoding='utf-8')

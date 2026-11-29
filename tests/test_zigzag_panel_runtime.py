@@ -140,7 +140,8 @@ def test_exact_ci_crop_and_nearby_frame_edges_preserve_observed_structure(seed,i
     image = render(case['svg'],case['width'],case['height'])
     result = fit(image,case['description'])
     assert result is not None and result['source']=='raster_repeated_line_panel_v1'
-    assert measure_quality(image,result['svg'])['satisfactory']
+    quality = measure_quality(image,result['svg'])
+    assert quality['satisfactory'], quality
     root = ET.fromstring(result['svg'])
     shapes = [e.tag.rsplit('}',1)[-1] for e in root.iter()]
     assert shapes.count('rect') == 3 and 'polyline' not in shapes

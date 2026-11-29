@@ -123,7 +123,7 @@ def test_runtime_and_reflection_use_raster_and_description_with_neutral_names(mo
             build_gradient_stripe_validation_log_lines_fn=lambda **k:[],write_validation_log_fn=logs.append,
             render_svg_to_numpy_fn=render,record_render_failure_fn=lambda *a,**k:None,
             write_attempt_artifacts_fn=lambda s,r:outputs.append((s,r)),calculate_error_fn=error)
-        assert result is not None and logs[-1]==['status=non_composite_raster_alarm_bell']
+        assert result is not None and logs[-1]==['status=non_composite_raster_alarm_bell', 'model_state=passed']
         assert params['raster_alarm_bell_v1']['evaluations']<=1746
     assert outputs[0][0]==outputs[1][0]
     np.testing.assert_array_equal(outputs[0][1],outputs[1][1])

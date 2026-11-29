@@ -94,7 +94,7 @@ def convert(image,name,monkeypatch):
         render_svg_to_numpy_fn=render,record_render_failure_fn=lambda *a,**k:None,
         write_attempt_artifacts_fn=lambda svg,raster:artifacts.append((svg,raster)),
         calculate_error_fn=lambda a,b:calculateErrorImpl(a,b,cv2_module=cv2,np_module=np))
-    assert result is not None and logs[-1] == ['status=non_composite_raster_checkbox_checkmark']
+    assert result is not None and logs[-1] == ['status=non_composite_raster_checkbox_checkmark', 'model_state=passed']
     assert params['raster_checkbox_checkmark_v1']['evaluations'] <= 417
     return artifacts[-1]
 

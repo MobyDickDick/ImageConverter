@@ -83,7 +83,7 @@ def test_runtime_bypasses_samples_and_embedding_and_is_rename_invariant(monkeypa
             record_render_failure_fn=forbidden, write_attempt_artifacts_fn=lambda svg, raster: outputs.append(svg),
             calculate_error_fn=lambda a, b: normalized_mse(a, b)[0])
         assert result is not None
-        assert logs == [['status=non_composite_raster_radial_disk']]
+        assert logs == [['status=non_composite_raster_radial_disk', 'model_state=passed']]
     assert outputs[0] == outputs[1]
     assert '<image' not in outputs[0]
     assert '<text' not in outputs[0]

@@ -459,6 +459,8 @@ class ImageDeadline:
                     shutil.copyfile(log, root/log.name)
             if checked is not None:
                 self._recover(checked, spec)
+                if self.best_row is not None:
+                    self.best_row['reference_access'] = dict(blocked_svg_reads=list(blocked_reads))
             return self._expired(spec, failure)
 
     @staticmethod

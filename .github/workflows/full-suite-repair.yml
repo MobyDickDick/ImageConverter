@@ -6,7 +6,8 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: full-suite-repair-${{ github.ref }}
+  # Keep baseline shards available while the next repair revision is checked.
+  group: full-suite-repair-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: true
 
 permissions:
@@ -90,6 +91,10 @@ jobs:
           tests/test_image_composite_converter.py tests/test_description_language.py
           tests/test_zigzag_panel_runtime.py tests/test_search_minimum_effort.py
           tests/test_conversion_regression_smoke.py
+          tests/test_checkbox_checkmark_runtime.py tests/test_gradient_arrow_runtime.py
+          tests/test_marked_square_runtime.py tests/test_circle_linework_runtime.py
+          tests/detailtests/test_gradient_stripe_strategy_helpers.py
+          tests/test_down_gradient_junction_family.py tests/test_real_scene_transfer_evidence.py
           --junitxml=ci-suite/merged-runtime.xml
       - uses: actions/upload-artifact@v4
         if: always()

@@ -92,6 +92,6 @@ def test_real_auto_dispatch_is_filename_invariant_and_catalog_free(monkeypatch):
             record_render_failure_fn=lambda *args,**kw:None,write_attempt_artifacts_fn=lambda svg,raster:outputs.append((svg,raster)),
             calculate_error_fn=lambda a,b:normalized_mse(a,b)[0])
         assert result is not None and 'raster_three_way_valve_v1' in params
-        assert logs[-1] == ['status=non_composite_raster_three_way_valve']
+        assert logs[-1] == ['status=non_composite_raster_three_way_valve', 'model_state=passed']
     assert outputs[0][0] == outputs[1][0]
     np.testing.assert_array_equal(outputs[0][1],outputs[1][1])

@@ -41,7 +41,7 @@ def test_all_real_variants_have_both_marks_and_pass_plan_b_pixels(variant, monke
     image = cv2.imread(str(ROOT/'artifacts/images_to_convert'/(variant+'.jpg')))
     (svg,raster), logs = helper._convert(image,'anonymous_bottom_square',monkeypatch)
     assert symbol_semantics(svg,'bottom') == 1.
-    assert logs == ['status=non_composite_raster_square_stem']
+    assert logs == ['status=non_composite_raster_square_stem', 'model_state=passed']
     assert measure_quality(image,svg)['satisfactory']
 
 

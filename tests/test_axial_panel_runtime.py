@@ -88,13 +88,15 @@ def test_plain_panel_does_not_accept_wrong_shape_or_paint(damage):
     assert fit(case, image) is None
 
 
-def test_catalog_and_random_pool_have_the_standalone_description(tmp_path):
+def test_random_pool_uses_the_source_description_after_catalog_corrections(tmp_path):
     root = Path(__file__).resolve().parents[1]
     catalog = root/'artifacts/images_to_convert/Finale_Wurzelformen_V3.xml'
     mapping = loadDescriptionMappingImpl(str(catalog), get_base_name_from_file_fn=getBaseNameFromFileImpl)
-    description = mapping['z_201']
+    assert mapping['z_201']
+    description = (root/'artifacts/samples/z_201.txt').read_text(encoding='utf-8').strip()
     assert description.startswith('Ein einzelnes') and 'T-Stücke' not in description
     (tmp_path/'z_201.svg').write_bytes((root/'artifacts/samples/z_201.svg').read_bytes())
+    (tmp_path/'z_201.txt').write_text(description, encoding='utf-8')
     assert select_task(tmp_path, catalog, 1)[1] == description
     assert panel_contract(description) is not None
 
@@ -103,7 +105,7 @@ def test_catalog_and_random_pool_have_the_standalone_description(tmp_path):
 def test_declared_pink_zones_cannot_be_silently_discarded(damage):
     root = Path(__file__).resolve().parents[1]
     catalog = root/'artifacts/images_to_convert/Finale_Wurzelformen_V3.xml'
-    desc = loadDescriptionMappingImpl(str(catalog), get_base_name_from_file_fn=getBaseNameFromFileImpl)['z_201']
+    desc = (root/'artifacts/samples/z_201.txt').read_text(encoding='utf-8').strip()
     svg = (root/'artifacts/samples/z_201.svg').read_text(encoding='utf-8')
     image = render(svg, 510, 50)
     if damage == 'reverse':

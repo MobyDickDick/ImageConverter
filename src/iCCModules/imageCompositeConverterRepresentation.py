@@ -85,6 +85,8 @@ def description_object_limits(text):
     words = re.sub(r'\brechteckig[enrms]*\s+feld\b', 'rechteck', words)
     words = re.sub(r'\brechteckfl(?:ä|ae)che\b', 'ein rechteck', words)
     words = re.sub(r'\brechteckig[enrms]*\s+innenfl(?:ä|ae)che\b', 'ein rechteck', words)
+    words = re.sub(r'\bdreieckig[enrms]*\s+spitze\b', 'dreieck', words)
+    words = re.sub(r'\brechteckig[enrms]*\s+(?:(?:horizontal|vertikal|waagerecht|senkrecht)[enrms]*\s+)?schaft\b', 'rechteck', words)
     square_head = bool(re.search(r'\bquadrat\s+(?:anstelle von|statt(?:\s+eines)?)\s+(?:dem\s+|einem\s+)?kreis(?:es)?\b', words))
     if square_head:
         words = re.sub(r'\b(?:anstelle von|statt(?:\s+eines)?)\s+(?:dem\s+|einem\s+)?kreis(?:es)?\b', '', words)
@@ -96,7 +98,7 @@ def description_object_limits(text):
                  r'durchgehend|gestrichelt|dünn|schmal|breit|klein|gross|groß|ungefüllt|gefüllt|'
                  r'ganz|sehr|hochkantig|hoh|lang)[enrms]*[,\s]+|'
                  r'[a-zäöüß-]+(?:en|er|es|em|e)[,\s]+){0,6}')
-    noun = r'(kreis(?:scheiben?|e[n]?)?|rechteck(?:e[n]?)?|quadrat(?:e[n]?)?|rauten?|ellipsen?|dreieck(?:e[n]?)?|geraden?|linien?|diagonalen?|striche?|griff(?:e[n]?)?)'
+    noun = r'(kreis(?:scheiben?|e[n]?)?|rechteck(?:e[n]?)?|quadrat(?:e[n]?)?|rauten?|ellipsen?|dreieck(?:e[n]?)?|geraden?|linien?|diagonalen?|querstriche?|striche?|griff(?:e[n]?)?)'
     limits, covered = {}, []
     for match in re.finditer(r'\b'+count+r'\s+'+adjective+noun+r'\b', words):
         number, form = match.groups()
@@ -144,7 +146,7 @@ def description_object_limits(text):
     # the same singular shape do not create additional objects.
     for form, kind in (('kreis', 'circle'), ('kreisscheibe', 'circle'), ('rechteck', 'rect'), ('quadrat', 'square'),
                        ('raute', 'rhombus'), ('ellipse', 'ellipse'), ('dreieck', 'triangle'),
-                       ('gerade', 'line'), ('linie', 'line'), ('griff', 'line')):
+                       ('gerade', 'line'), ('linie', 'line'), ('querstrich', 'line'), ('griff', 'line')):
         for match in re.finditer(r'\b'+form+r'\b', words):
             if any(start <= match.start() < end for start, end in covered):
                 continue
@@ -155,10 +157,19 @@ def description_object_limits(text):
             limits.setdefault(kind, 1)
     if not limits and words.strip(' .\n') in {'gerade', 'linie', 'kreis', 'rechteck', 'ellipse', 'dreieck'}:
         limits[dict(gerade='line', linie='line', kreis='circle', rechteck='rect', ellipse='ellipse', dreieck='triangle')[words.strip(' .\n')]] = 1
-    if re.search(r'\b(?:rand|symmetrieachse|mitte|mittelpunkt)\s+des\s+kreises\b', words):
+    if not square_head and re.search(r'\b(?:rand|symmetrieachse|mitte|mittelpunkt)\s+des\s+kreises\b', words):
         limits.setdefault('circle', 1)
-    if re.search(r'\b(?:eine?\s+)?(?:dünne\s+)?(?:regelmäßige\s+)?zickzacklinie\b', words):
-        limits['zigzag'] = 1
+    for match in re.finditer(r'\bzickzacklinie\b', words):
+        if not re.search(r'\b(?:ohne|kein[enrms]?)\s+'+adjective+r'$', words[:match.start()]):
+            limits['zigzag'] = 1
+    for pattern, kind in ((r'\b(?:checkbox|kästchen|kaestchen)\b', 'rect'),
+                          (r'\bhaken\b', 'checkmark')):
+        for match in re.finditer(pattern, words):
+            if not re.search(r'\b(?:ohne|kein[enrms]?)\s+'+adjective+r'$', words[:match.start()]):
+                limits.setdefault(kind, 1)
+    point = re.search(r'\bquadratisch[enrms]*\s+punkt\b', words)
+    if point and not re.search(r'\b(?:ohne|kein[enrms]?)\s+'+adjective+r'$', words[:point.start()]):
+        limits['square'] = limits.get('square', 0)+1
     # Rectangles and their special cases have two diagonals. "mit Diagonalen"
     # is a complete component claim even without spelling out "zwei".
     if any(limits.get(kind) for kind in ('rect', 'square', 'rhombus')) and 'diagonal' not in limits:
@@ -504,6 +515,12 @@ def logical_inventory(svg, limits, symbol_strokes=0, diagonal_rails=False):
                         if (np.all(vertical > 0) or np.all(vertical < 0)) and np.all(horizontal[:-1]*horizontal[1:] < 0):
                             inventory['zigzag'] = inventory.get('zigzag', 0)+1
                             continue
+                    if symbol_strokes and len(vertices) == 2:
+                        direction = vertices[1]-vertices[0]
+                        if (0 < np.linalg.norm(direction) <= max(vw, vh)*.25
+                                and min(abs(direction)) <= 1e-6):
+                            symbol_strokes -= 1
+                            continue
                     # A bent polyline cannot certify one straight object.
                     for a, b in zip(vertices, vertices[1:]):
                         kind = stroke_kind(b-a)
@@ -511,6 +528,19 @@ def logical_inventory(svg, limits, symbol_strokes=0, diagonal_rails=False):
                 elif len(vertices) == 3:
                     inventory['triangle'] = inventory.get('triangle', 0)+1
                 else:
+                    if 'checkmark' in limits and len(vertices) == 6:
+                        edges = np.roll(vertices, -1, axis=0)-vertices
+                        following = np.roll(edges, -1, axis=0)
+                        turns = edges[:, 0]*following[:, 1]-edges[:, 1]*following[:, 0]
+                        if sorted((int(sum(turns > 0)), int(sum(turns < 0)))) == [1, 5]:
+                            concave = int(np.argmin(turns) if sum(turns > 0) == 5 else np.argmax(turns))
+                            joint = (concave+1) % 6
+                            left, right = sorted((vertices[(joint-1) % 6], vertices[(joint+1) % 6]), key=lambda p: p[0])
+                            middle = vertices[joint]
+                            if (left[0] < middle[0] < right[0] and middle[1] > max(left[1], right[1])
+                                    and np.linalg.norm(right-middle) > np.linalg.norm(left-middle)*1.2):
+                                inventory['checkmark'] = inventory.get('checkmark', 0)+1
+                                continue
                     crossed = crossed_strips(vertices) if node.get('fill', 'black') != 'none' and 'diagonal' in limits else None
                     if crossed is not None:
                         for direction in crossed:
