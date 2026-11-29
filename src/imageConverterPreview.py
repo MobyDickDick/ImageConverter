@@ -164,6 +164,8 @@ class PreviewPublisher:
         self.unique_attempts = self.attempts.read(count).get('attempt_number', count) if count else 0
         self.best_error = float('inf')
         self.best_rank = (True, float('inf'))
+        self.reference_quality = None
+        best_quality = manual_quality = None
         from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions, validate_search_inventory
         try:
             self.assertions = description_assertions(description)
@@ -191,6 +193,8 @@ class PreviewPublisher:
                 if raster is not None and raster.shape == self.target.shape:
                     self.best_error = float(np.square(self.target-raster[:, :, ::-1].astype(np.float32)).mean())
                     self.best_rank = self.rank(bounded, raster[:, :, ::-1])
+                    from src.iCCModules.imageCompositeConverterAdaptiveSearch import vector_candidate_quality
+                    best_quality = vector_candidate_quality(self.target, raster[:, :, ::-1], bounded)
             except (OSError, ValueError, TypeError):
                 pass
         if self.manual_output.is_file():
@@ -205,6 +209,41 @@ class PreviewPublisher:
                     fitz_module=fitz, np_module=np, cv2_module=cv2)
                 if raster is not None and raster.shape == self.target.shape:
                     self.manual_rank = self.rank(previous, raster[:, :, ::-1])
+                    from src.iCCModules.imageCompositeConverterAdaptiveSearch import vector_candidate_quality
+                    manual_quality = vector_candidate_quality(self.target, raster[:, :, ::-1], previous)
+            except (OSError, ValueError, TypeError):
+                pass
+        # Seed the displayed and exportable incumbent before the first trial.
+        # Each worker rechecks the actual uploaded SVG, including after a phase
+        # restart. A weighted edge score cannot discard better reference pixels.
+        reference = output.parent/'sample.svg'
+        if os.environ.get('ICC_GUI_USE_STARTS', '1') != '0' and reference.is_file() and not self.assertion_error:
+            try:
+                import cv2
+                import fitz
+                from src.imageConverterSample import prepare_sample
+                from src.iCCModules.imageCompositeConverterCanvas import contain_svg
+                from src.iCCModules.imageCompositeConverterRendering import render_svg_to_numpy_inprocess
+                from src.iCCModules.imageCompositeConverterDescriptionLanguage import validate_svg_assertions
+                from src.iCCModules.imageCompositeConverterAdaptiveSearch import vector_candidate_quality, vector_quality_improves
+                h, w = self.target.shape[:2]
+                svg = contain_svg(prepare_sample(reference.read_bytes(), w, h), w, h)
+                validate_search_inventory(svg, self.assertions)
+                validate_svg_assertions(svg, self.assertions)
+                raster = render_svg_to_numpy_inprocess(svg, w, h,
+                    fitz_module=fitz, np_module=np, cv2_module=cv2)
+                if raster is not None and raster.shape == self.target.shape:
+                    pixels = raster[:, :, ::-1]
+                    quality = vector_candidate_quality(self.target, pixels, svg)
+                    self.reference_quality = quality
+                    rank = self.rank(svg, pixels, quality=quality)
+                    if best_quality is None or not vector_quality_improves(best_quality, quality):
+                        atomic_preview(self.output, svg)
+                        self.best_rank = rank
+                        self.best_error = float(np.square(self.target-pixels.astype(np.float32)).mean())
+                    if manual_quality is None or not vector_quality_improves(manual_quality, quality):
+                        atomic_preview(self.manual_output, svg)
+                        self.manual_rank = rank
             except (OSError, ValueError, TypeError):
                 pass
 
@@ -212,10 +251,11 @@ class PreviewPublisher:
         self.attempts.close()
         self.history.close()
 
-    def rank(self, svg, pixels):
+    def rank(self, svg, pixels, *, quality=None):
         from src.iCCModules.imageCompositeConverterAdaptiveSearch import vector_candidate_quality, vector_quality_score
         from src.iCCModules.imageCompositeConverterDescriptionLanguage import validate_svg_assertions
-        quality = vector_candidate_quality(self.target, pixels, svg)
+        if quality is None:
+            quality = vector_candidate_quality(self.target, pixels, svg)
         qualified = quality['passed'] and not self.assertion_error
         if qualified:
             try:
@@ -258,7 +298,9 @@ class PreviewPublisher:
             error = float(np.square(self.target-pixels.astype(np.float32)).mean())
         # Keep every rendered native attempt, including worse/duplicate/blank
         # search seeds. Best-result selection below remains independent.
-        rank = self.rank(svg, pixels)
+        from src.iCCModules.imageCompositeConverterAdaptiveSearch import vector_candidate_quality, vector_quality_improves
+        quality = vector_candidate_quality(self.target, pixels, svg)
+        rank = self.rank(svg, pixels, quality=quality)
         from src.iCCModules.imageCompositeConverterAdaptiveSearch import candidate_identity,raster_identity
         vector_id, raster_id = candidate_identity(svg),raster_identity(pixels)
         previous = self.history.find(self.history_source, vector_id, raster_id)
@@ -271,6 +313,10 @@ class PreviewPublisher:
         record = self.attempts.append(svg, error, selection_rank=rank, identity=identity)
         self.history.add(self.history_source, self.output.parent.name, self.attempts.count,
                          record, journal=self.attempts.records)
+        # All trials still inform history, even when they cannot replace the
+        # supplied solution in the preview or the manual export.
+        if self.reference_quality is not None and not vector_quality_improves(quality, self.reference_quality):
+            return
         # Missing details may remain manual drafts. Additional objects never
         # enter the attempt stream or the manual preview.
         if rank < self.manual_rank and not (self.target.min() < 220 and pixels.min() >= 245):

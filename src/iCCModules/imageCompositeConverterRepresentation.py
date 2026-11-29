@@ -182,7 +182,7 @@ def complete_object_list(text):
 
 
 def path_points(node):
-    """Read linear SVG subpaths; curves stay curves and are never guessed straight."""
+    """Read linear subpaths, including cubic segments proven collinear."""
     tag = node.tag.rsplit('}', 1)[-1]
     if tag in {'polygon', 'polyline'}:
         values = list(map(float, re.findall(NUMBER, node.get('points', ''))))
@@ -192,10 +192,10 @@ def path_points(node):
     if tag != 'path':
         return []
     data = node.get('d', '')
-    if re.search(r'[^MLHVZmlhvz\s,]', re.sub(NUMBER, '', data)):
+    if re.search(r'[^MLHVCZmlhvcz\s,]', re.sub(NUMBER, '', data)):
         return []
-    tokens = re.findall(r'[MLHVZmlhvz]|'+NUMBER, data)
-    if re.sub(r'[MLHVZmlhvz\s,]|'+NUMBER, '', data):
+    tokens = re.findall(r'[MLHVCZmlhvcz]|'+NUMBER, data)
+    if re.sub(r'[MLHVCZmlhvcz\s,]|'+NUMBER, '', data):
         return []
     paths, points, current = [], [], np.zeros(2)
     index, command = 0, None
@@ -228,6 +228,24 @@ def path_points(node):
                 axis = 0 if kind == 'H' else 1
                 xy[axis] = float(tokens[index])+(current[axis] if command.islower() else 0)
                 index += 1
+            elif kind == 'C':
+                controls = np.array([float(value) for value in tokens[index:index+6]]).reshape(3, 2)
+                index += 6
+                if command.islower():
+                    controls += current
+                xy = controls[-1]
+                direction = xy-current
+                length = np.linalg.norm(direction)
+                if not np.isfinite(controls).all() or length <= 0:
+                    return []
+                offsets = controls[:2]-current
+                projections = offsets @ direction/length**2
+                distances = abs(offsets[:, 0]*direction[1]-offsets[:, 1]*direction[0])/length
+                # Exporters may serialize straight edges as cubic Beziers.
+                # Curved, reversing or overshooting controls remain unknown.
+                if (np.max(distances) > length*FORM_TOLERANCE or
+                        not 0 <= projections[0] <= projections[1] <= 1):
+                    return []
             else:
                 return []
             current = xy
@@ -237,6 +255,72 @@ def path_points(node):
     except (ValueError, IndexError):
         return []
     return paths
+
+
+def crossed_strips(vertices):
+    """Prove a filled outline is exactly the union of two straight bands."""
+    if len(vertices) < 12 or cv2.isContourConvex(vertices.astype(np.float32)):
+        return None
+    edges = np.roll(vertices, -1, axis=0)-vertices
+    lengths = np.linalg.norm(edges, axis=1)
+    if min(lengths) <= 0:
+        return None
+    directions = edges/lengths[:, None]
+    cross = lambda a, b: a[..., 0]*b[..., 1]-a[..., 1]*b[..., 0]
+    axes, groups = [], []
+    for index in np.argsort(lengths)[::-1]:
+        direction = directions[index]
+        if any(abs(cross(direction, axis)) <= FORM_TOLERANCE*10 for axis in axes):
+            continue
+        group = np.flatnonzero(abs(cross(directions, direction)) <= FORM_TOLERANCE*10)
+        if len(group) == 4:
+            axes.append(direction)
+            groups.append(group)
+        if len(axes) == 2:
+            break
+    if len(axes) != 2 or abs(cross(*axes)) < .1:
+        return None
+    hull = cv2.convexHull(vertices.astype(np.float32))[:, 0].astype(float)
+    scale = float(np.ptp(vertices, axis=0).max())
+    tolerance = scale*FORM_TOLERANCE*10
+
+    def clip(points, normal, bound):
+        result = []
+        for start, end in zip(points, np.roll(points, -1, axis=0)):
+            a, b = start @ normal-bound, end @ normal-bound
+            if a <= 0:
+                result.append(start)
+            if (a <= 0) != (b <= 0):
+                result.append(start+(end-start)*a/(a-b))
+        return np.array(result).reshape(-1, 2)
+
+    bands = []
+    for axis, group in zip(axes, groups):
+        normal = np.array([-axis[1], axis[0]])
+        offsets = vertices[group] @ normal
+        lo, hi = float(min(offsets)), float(max(offsets))
+        # Four lateral edges must occupy just two straight, parallel sides.
+        if (hi-lo <= tolerance or np.any(np.minimum(abs(offsets-lo), abs(offsets-hi)) > tolerance)
+                or np.ptp(vertices @ axis) <= 3*(hi-lo)):
+            return None
+        band = clip(clip(hull, normal, hi), -normal, -lo).astype(np.float32)
+        if len(band) < 3:
+            return None
+        bands.append(band)
+    overlap, _ = cv2.intersectConvexConvex(*bands)
+    area = sum(cv2.contourArea(band) for band in bands)-overlap
+    original = cv2.contourArea(vertices.astype(np.float32))
+    if original <= 0 or abs(area-original) > original*FORM_TOLERANCE*20:
+        return None
+    # Area alone cannot prove coverage for an arbitrary concave outline.
+    for point in np.concatenate([vertices, (vertices+np.roll(vertices, -1, axis=0))/2]):
+        if all(cv2.pointPolygonTest(band, tuple(map(float, point)), True) < -tolerance for band in bands):
+            return None
+    for band in bands:
+        for point in np.concatenate([band, (band+np.roll(band, -1, axis=0))/2]):
+            if cv2.pointPolygonTest(vertices.astype(np.float32), tuple(map(float, point)), True) < -tolerance:
+                return None
+    return axes
 
 
 def _vertices(points, closed, epsilon=.01):
@@ -410,6 +494,12 @@ def logical_inventory(svg, limits, symbol_strokes=0, diagonal_rails=False):
                 elif len(vertices) == 3:
                     inventory['triangle'] = inventory.get('triangle', 0)+1
                 else:
+                    crossed = crossed_strips(vertices) if node.get('fill', 'black') != 'none' and 'diagonal' in limits else None
+                    if crossed is not None:
+                        for direction in crossed:
+                            kind = stroke_kind(direction)
+                            inventory[kind] = inventory.get(kind, 0)+1
+                        continue
                     if len(vertices) >= 4 and ('line' in limits or 'diagonal' in limits):
                         _, spans, _ = cv2.minAreaRect(vertices.astype(np.float32))
                         # A native clipped stroke is still a line when its

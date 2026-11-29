@@ -1,5 +1,4 @@
 """Keep the supplied solution visible throughout real GUI worker phases."""
-import io
 import json
 from pathlib import Path
 from xml.etree import ElementTree as ET
@@ -48,18 +47,35 @@ def test_preview_does_not_trade_away_the_supplied_pixel_baseline(tmp_path, monke
                    foreground_iou=.7297, edge_alignment=.7700)
     from src.iCCModules import imageCompositeConverterAdaptiveSearch as adaptive
     monkeypatch.setattr(adaptive, 'vector_candidate_quality',
-                        lambda reference, pixels, candidate: baseline if candidate == svg else tradeoff)
+                        lambda reference, pixels, candidate: baseline if '#999' in candidate else tradeoff)
     monkeypatch.setenv('ICC_GUI_USE_STARTS', '1')
     publisher = PreviewPublisher(source, output, description='Ein Kreis.')
     try:
         publisher.consider(svg, target, bgr=False)
         worse = svg.replace('#999', '#777')
         publisher.consider(worse, render_svg(worse, 32, 32), bgr=False)
-        assert output.read_text() == svg
-        assert (tmp_path/'manual-preview.svg').read_text() == svg
+        assert '#999' in output.read_text()
+        assert '#999' in (tmp_path/'manual-preview.svg').read_text()
         assert AttemptJournal(tmp_path).count == 2
     finally:
         publisher.close()
+
+
+def test_native_cross_outline_counts_two_diagonals_without_authorizing_other_paths():
+    from src.iCCModules.imageCompositeConverterRepresentation import logical_inventory, path_points
+    outline = '0,0 2,0 5,3 8,0 10,0 10,2 7,5 10,8 10,10 8,10 5,7 2,10 0,10 0,8 3,5 0,2'
+    svg = f'<svg width="10" height="10"><polygon points="{outline}"/></svg>'
+    assert logical_inventory(svg, {'diagonal': 2}) == {'diagonal': 2}
+    bent = svg.replace('5,3', '5,4')
+    assert logical_inventory(bent, {'diagonal': 2}) != {'diagonal': 2}
+    missing = svg.replace('8,0 10,0 10,2', '6,2')
+    assert logical_inventory(missing, {'diagonal': 2}) != {'diagonal': 2}
+    extra = svg.replace('</svg>', '<circle cx="5" cy="5" r="1"/></svg>')
+    assert logical_inventory(extra, {'diagonal': 2}) == {'diagonal': 2, 'circle': 1}
+    for data in ('M0 0 C3 0 7 0 10 0', 'M0 0 c3 0 7 0 10 0'):
+        assert path_points(ET.fromstring(f'<path d="{data}"/>'))
+    for data in ('M0 0 C3 1 7 0 10 0', 'M0 0 C-3 0 7 0 10 0', 'M0 0 C7 0 3 0 10 0'):
+        assert not path_points(ET.fromstring(f'<path d="{data}"/>'))
 
 
 @pytest.mark.parametrize('profile', ['quick', 'explore5'])
