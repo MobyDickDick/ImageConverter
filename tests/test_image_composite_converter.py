@@ -2369,11 +2369,11 @@ def test_run_iteration_pipeline_writes_failed_best_attempt_artifacts_for_semanti
 
 
 @pytest.mark.blocking_conversion
-def test_run_iteration_pipeline_converts_non_composite_to_usable_svg(
+def test_run_iteration_pipeline_does_not_invent_svg_for_an_unresolved_reference(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Non-composite descriptions should emit a usable SVG via any valid strategy."""
+    """An unresolved reference supplies no geometry for a vector deliverable."""
     if image_composite_converter.np is None or image_composite_converter.cv2 is None:
         pytest.skip("numpy/cv2 not available in this environment")
 
@@ -2406,24 +2406,11 @@ def test_run_iteration_pipeline_converts_non_composite_to_usable_svg(
         str(reports_dir),
     )
 
-    assert res is not None
-    assert (svg_dir / "SE0082.svg").exists()
-    log_text = (reports_dir / "SE0082_element_validation.log").read_text(encoding="utf-8")
-    statuses = {
-        line.removeprefix("status=")
-        for line in log_text.splitlines()
-        if line.startswith("status=")
-    }
-    assert statuses & {
-        "non_composite_embedded_svg",
-        "non_composite_pure_svg_placeholder_vector",
-        "non_composite_elementwise_symbol_fit",
-        "non_composite_description_geometry_ir",
-        "non_composite_perception_seeded_geometry_ir",
-    }
+    assert res is None
+    assert not list(svg_dir.glob('*.svg'))
 
 
-def test_run_iteration_pipeline_uses_non_stripe_fallback_for_gradient_panel(
+def test_run_iteration_pipeline_rejects_badge_parse_without_described_geometry(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -2469,10 +2456,8 @@ def test_run_iteration_pipeline_uses_non_stripe_fallback_for_gradient_panel(
         str(reports_dir),
     )
 
-    assert res is not None
-    log_text = (reports_dir / "Z_203_element_validation.log").read_text(encoding="utf-8")
-    assert "gradient_stripe" not in log_text
-    assert "status=non_composite_perception_seeded_geometry_ir" in log_text
+    assert res is None
+    assert not list(svg_dir.glob('*.svg'))
 
 
 def test_write_semantic_audit_report_persists_csv_and_json(tmp_path: Path) -> None:
@@ -2832,9 +2817,12 @@ def test_convert_range_does_not_skip_variants_in_quality_passes(
     monkeypatch.setattr(image_composite_converter, "_writePixelDelta2Ranking", lambda *_args, **_kwargs: None)
     monkeypatch.setattr(image_composite_converter, "_defaultConvertedSymbolsRoot", lambda: str(tmp_path / "out"))
 
-    def fake_pipeline(img_path: str, *_args, **_kwargs):
+    def fake_pipeline(img_path: str, _csv: str, _iterations: int, svg_out: str, *_args, **_kwargs):
         stem = Path(img_path).stem
         params = {"mode": "semantic_badge", "cx": 5.0, "cy": 5.0, "r": 3.0}
+        Path(svg_out).mkdir(parents=True, exist_ok=True)
+        (Path(svg_out)/f'{stem}.svg').write_text(
+            image_composite_converter.Action.generate_badge_svg(10, 10, params), encoding='utf-8')
         return stem, "semantic", params, 1, 100.0
 
     monkeypatch.setattr(image_composite_converter, "runIterationPipeline", fake_pipeline)
@@ -7574,7 +7562,11 @@ def test_convert_range_uses_existing_conversion_rows_as_template_donors(
 
     calls: list[list[str]] = []
 
-    def fake_run_iteration_pipeline(image_path: str, *_args, **_kwargs):
+    def fake_run_iteration_pipeline(image_path: str, _csv: str, _iterations: int, svg_out: str, *_args, **_kwargs):
+        Path(svg_out).mkdir(parents=True, exist_ok=True)
+        (Path(svg_out)/f'{Path(image_path).stem}.svg').write_text(
+            '<svg xmlns="http://www.w3.org/2000/svg" width="30" height="30">'
+            '<circle cx="15" cy="15" r="10" fill="#ddd"/></svg>', encoding='utf-8')
         return (
             Path(image_path).stem,
             "semantic",
@@ -8371,10 +8363,10 @@ def test_update_successful_conversions_manifest_keeps_single_failed_entry(tmp_pa
 @pytest.mark.parametrize(
     ("variant", "expected_status"),
     [
-        ("AC0800_L", "semantic_ok"),
-        ("AC0800_M", "semantic_ok"),
+        ("AC0800_L", "semantic_raster_plain_disk"),
+        ("AC0800_M", "semantic_raster_plain_disk"),
         ("AC0820_L", "semantic_ok"),
-        ("AC0835_S", "semantic_raster_labeled_disk"),
+        ("AC0835_S", "semantic_raster_short_label_disk"),
         ("AC0837_L", "semantic_ok"),
     ],
 )
@@ -8418,7 +8410,7 @@ def test_ac08_regression_suite_preserves_previously_good_variants(
     assert not (svg_dir / f"{variant}_failed.svg").exists()
     log_text = (reports_dir / f"{variant}_element_validation.log").read_text(encoding="utf-8")
     assert f"status={expected_status}" in log_text
-    if expected_status == "semantic_raster_labeled_disk":
+    if expected_status == "semantic_raster_short_label_disk":
         # The short-label search replaces the preset badge for this motif.
         # Verify the saved result as well as the specialized success status.
         from xml.etree import ElementTree as ET
@@ -8618,7 +8610,7 @@ def test_ac08_semantic_anchor_variants_ac0811_only(tmp_path: Path) -> None:
     assert (output_ac0811 / "converted_svgs" / "AC0811_L.svg").exists()
     assert not (output_ac0811 / "converted_svgs" / "AC0811_L_failed.svg").exists()
     log_ac0811_l = (output_ac0811 / "reports" / "AC0811_L_element_validation.log").read_text(encoding="utf-8")
-    assert "status=semantic_ok" in log_ac0811_l
+    assert "status=semantic_raster_stem_disk" in log_ac0811_l
 
 
 
