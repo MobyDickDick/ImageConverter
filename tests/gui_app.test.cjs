@@ -12,9 +12,10 @@ const running = {...ready, id:'retry', status:'running'};
 
 test('replacing a sample in the same job refreshes its image by content revision', () => {
   const h = harness(); h.load();
-  h.context.job = {...ready, sample:true, sample_name:'same.svg', sample_revision:'first'};
+  h.context.job = {...ready, sample:true, sample_pending:true, sample_name:'same.svg', sample_revision:'first'};
   h.run('renderJob(job, true)');
   assert.equal(h.element('sample-image').src, '/api/jobs/original/sample?v=first');
+  assert.equal(h.element('use-current-svg').checked, true);
   h.context.job.sample_revision = 'second';
   h.run('renderJob(job, true)');
   assert.equal(h.element('sample-image').src, '/api/jobs/original/sample?v=second');

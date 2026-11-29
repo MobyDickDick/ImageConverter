@@ -248,7 +248,11 @@ function renderJob(job, select = false) {
   $("remove-sample").hidden = !job.sample;
   document.querySelector(".comparison").classList.toggle("with-sample", Boolean(usingSample));
   const sampleUrl = `/api/jobs/${job.id}/sample?v=${job.sample_revision || ''}`;
-  if (job.sample && $("sample-image").getAttribute("src") !== sampleUrl) $("sample-image").src = sampleUrl;
+  if (job.sample && $("sample-image").getAttribute("src") !== sampleUrl) {
+    $("sample-image").src = sampleUrl;
+    if (job.sample_pending) $("use-current-svg").checked = true;
+  }
+  if (job.sample_disabled) $("use-current-svg").checked = false;
   const running = job.status === "running" || repeating;
   const canSave = job.export_available ?? Boolean(job.result && !running);
   const exportUrl = job.export_available ? `/api/jobs/${job.id}/export?v=${job.export_revision}` : `/api/jobs/${job.id}/result`;

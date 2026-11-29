@@ -780,6 +780,26 @@ Nur messbare Verbesserungen werden übernommen; ohne Gewinn bleibt der Sample-St
 erhalten. **Entfernen** wechselt zurück zur normalen `semantic-only`-Konvertierung.
 Ergebnisse mit offenen Qualitätsprüfungen erscheinen als **Entwurf**.
 
+Vorlagen unter `artifacts/samples/<Bildname>.svg` werden bei jedem Suchstart neu
+eingelesen und mit Projekt-SVG und früheren Ergebnissen desselben Bildinhalts
+verglichen. Eine ausdrücklich ausgewählte Vorlage bleibt der gewählte Start;
+auch beim Übertragen in ein Formenmodell darf sie nur durch einen besser
+bewerteten Kandidaten ersetzt werden. Gleichnamige Änderungen aktualisieren
+die Vorschau über einen Inhalts-Hash. Entfernte Vorlagen bleiben deaktiviert.
+
+Die weitere Generierung berücksichtigt alle bisherigen passenden Versuche,
+einschliesslich schlechterer Varianten: gewichtete Auswahl und Kombination der
+gesamten Parameterhistorie erzeugen neue Vorschläge. Mit 20 Prozent
+Zufallswahrscheinlichkeit werden neue Bereiche erkundet. Der beste geprüfte
+Kandidat bleibt unabhängig davon gesichert. Frühere GUI-Beobachtungen werden
+über den Bildinhalt zugeordnet, auch nach Umbenennen und erfolglosen Versuchen.
+Die Quelldateien bleiben erhalten; auftragsbezogene Startkopien und der
+übernommene Verlauf liegen unter `artifacts/gui/<Auftrag>/search-starts/`.
+Historische Bewertungen steuern Vorschläge; sie ersetzen keine aktuelle
+Ergebnisprüfung. Kanonisch gleiche SVGs und identische Raster werden als
+Duplikate erkannt. Das Versuchsfenster kennzeichnet wiederholte Beobachtungen
+ausdrücklich als „Bereits früher geprüft (identisch)“.
+
 Unter Windows merken sich Rasterbild, Sample-SVG, Plan-B-Referenz und
 **Speichern unter …** ihren letzten Ordner getrennt, auch nach einem Neustart.
 Die lokalen Systemdialoge verwenden dafür `artifacts/gui/dialog_locations.json`.

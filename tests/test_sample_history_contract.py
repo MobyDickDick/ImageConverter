@@ -46,6 +46,27 @@ def test_all_trials_including_poor_ones_influence_new_parameters():
     assert len(history.rows) == 101 and np.all(np.diff([0]+history.weights)>0)
 
 
+def test_search_uses_complete_history_and_detects_old_vector_and_raster_duplicates(monkeypatch):
+    from src import imageConverterDraftSearch as search_module
+    monkeypatch.setattr(search_module,'hypotheses',lambda *a:[])
+    from src.iCCModules import imageCompositeConverterSceneProgram as compiler
+    monkeypatch.setattr(compiler,'scene_program',lambda *a:None)
+    turns = [0]
+    def repeat(svg,*a,**k):
+        turns[0] += 1
+        return SVG if turns[0]%2 else SVG.replace('<svg ',f'<svg data-attempt="{turns[0]}" ')
+    monkeypatch.setattr(search_module,'native_neighbor',repeat)
+    historical = [dict(svg=SVG.replace('cx="32"',f'cx="{index+15}"'),mse=.1+index/100)
+                  for index in range(30)]
+    image = render_svg(SVG,64,64)[:,:,::-1].copy()
+    report = search_module.search(image,'Ein Kreis.',seed=17,deadline=time.time()+1.5,
+        initial_svg=SVG,historical_observations=historical,consider=lambda *a:None,progress=lambda _:None)
+    assert report['historical_observations'] == 30
+    assert report['history_observations'] >= 31
+    assert report['duplicate_candidates'] > 0
+    assert report['duplicate_rasters'] > 0
+
+
 def test_newer_sample_file_is_reloaded_and_all_older_results_are_compared(manager,monkeypatch,tmp_path):
     monkeypatch.setattr(gui,'ROOT',tmp_path)
     samples = tmp_path/'artifacts/samples'
