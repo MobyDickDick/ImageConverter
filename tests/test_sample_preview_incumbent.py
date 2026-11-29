@@ -49,7 +49,8 @@ def test_genitive_symbol_names_keep_all_three_owned_bars(symbols):
 
 
 @pytest.mark.parametrize('reuse', [True, False])
-def test_preview_does_not_trade_away_the_supplied_pixel_baseline(tmp_path, monkeypatch, reuse):
+@pytest.mark.parametrize('backend', ['primary', 'standards'])
+def test_preview_does_not_trade_away_the_supplied_pixel_baseline(tmp_path, monkeypatch, reuse, backend):
     svg = ('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32">'
            '<circle cx="16" cy="16" r="10" fill="#999"/></svg>')
     target = render_svg(svg, 32, 32)
@@ -60,9 +61,15 @@ def test_preview_does_not_trade_away_the_supplied_pixel_baseline(tmp_path, monke
                     foreground_iou=.7678, edge_alignment=.7086)
     tradeoff = dict(baseline, normalized_mse=.01305, foreground_mse=.0292,
                    foreground_iou=.7297, edge_alignment=.7700)
+    improved = dict(baseline, normalized_mse=.006, foreground_mse=.014,
+                    foreground_iou=.80, edge_alignment=.75)
     from src.iCCModules import imageCompositeConverterAdaptiveSearch as adaptive
     monkeypatch.setattr(adaptive, 'vector_candidate_quality',
-                        lambda reference, pixels, candidate: baseline if '#999' in candidate else tradeoff)
+                        lambda reference, pixels, candidate: baseline if '#999' in candidate else
+                        tradeoff if backend == 'primary' else improved)
+    from src import imageConverterPreview as preview_module
+    monkeypatch.setattr(preview_module, 'standards_quality',
+                        lambda reference, candidate: baseline if '#999' in candidate else tradeoff)
     monkeypatch.setenv('ICC_GUI_USE_STARTS', str(int(reuse)))
     publisher = PreviewPublisher(source, output, description='Ein Kreis.')
     try:

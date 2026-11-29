@@ -17,6 +17,26 @@ _publisher = None
 _configuration = None
 
 
+def standards_quality(target, svg):
+    """Measure a publication with the existing standards SVG renderer."""
+    import numpy as np
+    from PIL import Image
+    from src.iCCModules.imageCompositeConverterSvgComponents import _render_rgba_pixels
+    from src.iCCModules.imageCompositeConverterAdaptiveSearch import vector_candidate_quality
+    try:
+        h, w = target.shape[:2]
+        pixels = _render_rgba_pixels(svg, w, h)
+        if pixels is None:
+            return None
+        rgba = Image.fromarray(pixels, 'RGBA')
+        background = Image.new('RGBA', rgba.size, 'white')
+        background.alpha_composite(rgba)
+        pixels = np.asarray(background.convert('RGB'))
+        return vector_candidate_quality(target, pixels, svg)
+    except (OSError, ValueError, TypeError):
+        return None
+
+
 def atomic_preview(path: Path, svg: str) -> None:
     temporary = path.with_suffix('.svg.tmp')
     temporary.write_text(svg, encoding='utf-8')
@@ -165,6 +185,7 @@ class PreviewPublisher:
         self.best_error = float('inf')
         self.best_rank = (True, float('inf'))
         self.reference_quality = None
+        self.reference_independent = None
         best_quality = manual_quality = None
         from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions, validate_search_inventory
         try:
@@ -236,12 +257,24 @@ class PreviewPublisher:
                     pixels = raster[:, :, ::-1]
                     quality = vector_candidate_quality(self.target, pixels, svg)
                     self.reference_quality = quality
+                    self.reference_independent = standards_quality(self.target, svg)
                     rank = self.rank(svg, pixels, quality=quality)
-                    if best_quality is None or not vector_quality_improves(best_quality, quality):
+                    def better_existing(path, measured):
+                        if measured is None or not vector_quality_improves(measured, quality):
+                            return False
+                        previous = path.read_text(encoding='utf-8')
+                        try:
+                            validate_svg_assertions(previous, self.assertions)
+                        except ValueError:
+                            return False
+                        independent = standards_quality(self.target, previous)
+                        return bool(independent and self.reference_independent and
+                                    vector_quality_improves(independent, self.reference_independent))
+                    if not better_existing(self.output, best_quality):
                         atomic_preview(self.output, svg)
                         self.best_rank = rank
                         self.best_error = float(np.square(self.target-pixels.astype(np.float32)).mean())
-                    if manual_quality is None or not vector_quality_improves(manual_quality, quality):
+                    if not better_existing(self.manual_output, manual_quality):
                         atomic_preview(self.manual_output, svg)
                         self.manual_rank = rank
             except (OSError, ValueError, TypeError):
@@ -317,6 +350,11 @@ class PreviewPublisher:
         # supplied solution in the preview or the manual export.
         if self.reference_quality is not None and not vector_quality_improves(quality, self.reference_quality):
             return
+        if self.reference_quality is not None and (rank < self.manual_rank or rank < self.best_rank):
+            independent = standards_quality(self.target, svg)
+            if not (independent and self.reference_independent and
+                    vector_quality_improves(independent, self.reference_independent)):
+                return
         # Missing details may remain manual drafts. Additional objects never
         # enter the attempt stream or the manual preview.
         if rank < self.manual_rank and not (self.target.min() < 220 and pixels.min() >= 245):

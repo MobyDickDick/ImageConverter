@@ -1130,11 +1130,32 @@ def retain_best_preview(folder: Path, job: dict) -> None:
         reference_quality = saved_svg_quality(folder/'source.png',reference)
         reference_error = result_description_error(reference,job.get('description',''))
     from src.iCCModules.imageCompositeConverterAdaptiveSearch import vector_quality_improves
+    reference_independent, reference_target = None, None
+    if reference_quality and not reference_error:
+        import numpy as np
+        from PIL import Image
+        from src.imageConverterPreview import standards_quality
+        with Image.open(folder/'source.png') as image:
+            reference_target = np.asarray(image.convert('RGB'))
+        reference_independent = standards_quality(reference_target,
+            prepare_sample(reference.read_bytes(), job['width'], job['height']))
+    def appearance_safe(candidate, *, allow_equal=False):
+        if reference_independent is None:
+            return False
+        try:
+            measured = standards_quality(reference_target,
+                prepare_sample(candidate.read_bytes(), job['width'], job['height']))
+        except (OSError, ValueError, SyntaxError):
+            return False
+        return bool(measured and (vector_quality_improves(measured, reference_independent) or
+            (allow_equal and all(abs(measured[key]-reference_independent[key]) <= 1e-8 for key in
+                ('normalized_mse','foreground_mse','foreground_iou','edge_alignment')))))
     same_measurement = bool(previous and reference_quality and all(
         abs(previous[key]-reference_quality[key]) <= 1e-8 for key in
         ('normalized_mse','foreground_mse','foreground_iou','edge_alignment')))
     if reference_quality and not reference_error and (previous is None or previous_error
-            or (not same_measurement and not vector_quality_improves(previous,reference_quality))):
+            or (not same_measurement and not vector_quality_improves(previous,reference_quality))
+            or not appearance_safe(result, allow_equal=same_measurement)):
         shutil.copyfile(reference,result)
         previous,previous_error = reference_quality,''
         job.update(status='done',result=True,quality='warning',pixel_quality=reference_quality,
@@ -1156,7 +1177,8 @@ def retain_best_preview(folder: Path, job: dict) -> None:
         error = result_description_error(candidate, job.get('description', ''))
         if error and not relaxed:
             continue
-        if reference_quality and not reference_error and (error or not vector_quality_improves(quality,reference_quality)):
+        if reference_quality and not reference_error and (error or not vector_quality_improves(quality,reference_quality)
+                or not appearance_safe(candidate)):
             continue
         # Prefer a valid deliverable over a numerically closer contradiction.
         rank = (bool(error), not quality['passed'], vector_comparison_score(quality))
