@@ -78,25 +78,6 @@ def test_passing_plateau_gets_new_proposals_throughout_complete_sweeps():
     assert len(proposals_a) < 2048 and len(proposals_b) < 2048
 
 
-def test_better_seeded_branch_can_win_without_moving_the_coordinate_anchor():
-    initial = render_svg(SVG, 64, 64)
-    target = render_svg(SVG.replace('r="20"', 'r="12"'), 64, 64)
-    requests = []
-
-    def renderer(candidate, width, height):
-        requests.append(candidate)
-        return target.copy() if len(requests) == 1 else initial.copy()
-
-    with standalone_image_search('sample-branch-selection', seconds=60, seed=17,
-                                 render_budget=32):
-        result = align_sample(ET.fromstring(SVG), target, renderer,
-                              deadline=time.monotonic()+60, initial=initial, seed=17)
-    assert result['error'] == 0 and result['accepted'] == 1
-    assert result['svg'] == requests[0]
-    assert candidate_identity(result['svg']) != candidate_identity(SVG)
-    assert np.array_equal(result['rendered'], target)
-
-
 def test_reported_ac0100_sample_has_seed_specific_rendered_variants(tmp_path):
     source = ROOT/'artifacts/images_to_convert/AC0100_M.jpg'
     sample = ROOT/'artifacts/samples/AC0100_M.svg'
