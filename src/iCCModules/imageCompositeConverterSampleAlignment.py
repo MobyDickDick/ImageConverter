@@ -274,6 +274,7 @@ def _align_sample(root, target, render_fn, *, deadline, initial, assertions=None
     evaluations = accepted = 0
     cache = {}
     rejected, restarts = 0, 0
+    seeded_proposals = 0
 
     def consider(p, assembly=None):
         nonlocal root, parameters, best, mse, pixels, svg, evaluations, accepted, rejected, best_quality
@@ -309,6 +310,18 @@ def _align_sample(root, target, render_fn, *, deadline, initial, assertions=None
             accepted += 1
             return True
         return False
+
+    def explore_pose(step):
+        """Try new coupled geometry, rather than only shuffle a fixed grid."""
+        nonlocal seeded_proposals
+        if mse <= 1e-12 or time.monotonic() >= deadline or audit.reason():
+            return False
+        probe = parameters.copy()
+        probe[:2] += rng.uniform(-step, step, 2)
+        # A common scale keeps circles, right angles and connected marks intact.
+        probe[2:4] *= 1 + rng.uniform(-step, step)/max(width, height)
+        seeded_proposals += 1
+        return consider(probe)
 
     frame_adjustments = 0
     for assembly in framed_surface_variants(root):
@@ -364,6 +377,10 @@ def _align_sample(root, target, render_fn, *, deadline, initial, assertions=None
             return None
         return np.array([xs.min(), ys.min(), xs.max()+1, ys.max()+1], dtype=float)
 
+    # Do not spend a short budget entirely on the same analytic starts for
+    # every seed. Also explore passing but imperfect templates; acceptance is
+    # an incumbent guarantee, not a reason to repeat the same proposal set.
+    explore_pose(max(1., min(width, height)*.03))
     observed, predicted = bounds(target), bounds(initial)
     if observed is not None and predicted is not None:
         sizes = (observed[2:]-observed[:2])/(predicted[2:]-predicted[:2])
@@ -387,7 +404,7 @@ def _align_sample(root, target, render_fn, *, deadline, initial, assertions=None
         points = np.column_stack((xs+.5, ys+.5))-center
         anchor = np.array(values, dtype=float)
         for mirrored in (False, True):
-            for angle in orientation_angles(root, width, height, mirrored=mirrored):
+            for pose_index, angle in enumerate(orientation_angles(root, width, height, mirrored=mirrored)):
                 if time.monotonic() >= deadline or audit.reason() or mse <= 1e-12:
                     break
                 radians = math.radians(angle)
@@ -402,6 +419,8 @@ def _align_sample(root, target, render_fn, *, deadline, initial, assertions=None
                 probe[2:6] = [scale*100, scale*100, angle, -1 if mirrored else 1]
                 probe[:2] = (observed[:2]+observed[2:])/2-center-(lo+hi)/2*scale
                 consider(probe)
+                if (pose_index+1) % 8 == 0:
+                    explore_pose(max(1., min(width, height)*.03))
     # Correlated jumps explore another placement/scale even when no individual
     # coordinate improves. Keep exact, already passing assemblies untouched.
     if not pixel_quality(target,pixels)['passed']:
@@ -437,6 +456,7 @@ def _align_sample(root, target, render_fn, *, deadline, initial, assertions=None
                     changed = consider(candidate) or changed
                 if time.monotonic() >= deadline:
                     break
+            changed = explore_pose(step) or changed
             if not changed or time.monotonic() >= deadline:
                 break
         if time.monotonic() >= deadline:
@@ -444,6 +464,7 @@ def _align_sample(root, target, render_fn, *, deadline, initial, assertions=None
     return dict(svg=svg, rendered=pixels, error=mse, weighted_error=best,
                 evaluations=evaluations, accepted=accepted,
                 search_control=dict(seed=str(seed),restarts=restarts,rejected_candidates=rejected,
+                    seeded_proposals=seeded_proposals,
                     frame_adjustments=frame_adjustments,
                     **audit.report(),scope='whole_assembly',
                     stop_reason=('quality_target_reached' if pixel_quality(target,pixels)['passed'] else
