@@ -1038,7 +1038,8 @@ class Jobs:
             # An explicitly supplied reference decides between incomparable
             # image objectives. Preserve an actually dominating older vector;
             # a weighted edge advantage alone must not veto the user's choice.
-            honor_reference = bool(chosen_reference and not vector_quality_improves(previous,quality))
+            honor_reference = bool(chosen_reference and (not previous['passed'] or quality['passed'])
+                                   and not vector_quality_improves(previous,quality))
             if ((False,not quality['passed'],vector_comparison_score(quality)) >=
                     (bool(previous_error),not previous['passed'],vector_comparison_score(previous)-1e-12)
                     and (not honor_reference or same_file)):

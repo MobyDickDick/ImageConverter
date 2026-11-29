@@ -814,6 +814,11 @@ kleinerem normalisiertem mittlerem Pixelfehler ersetzt. Seine vorherige Version
 bleibt unter `artifacts/converted_images/gui_history/` erhalten. Gleich gute
 oder bessere Projektversionen bleiben bestehen; der Ablagestatus erscheint
 unter dem Ergebnis.
+Eine ausdrücklich geladene oder unter `samples/` vorgegebene Referenz wird auch
+bei der Projektablage berücksichtigt: Ein bloss besserer gewichteter
+Kantenwert darf diese Wahl nicht überstimmen. Die bisherige Datei bleibt als
+Sicherung erhalten; eine bestandene Pixelprüfung wird nicht durch einen
+durchgefallenen Entwurf ersetzt.
 
 **Als erweiterte Plan-B-Aufgabe verwenden →** übernimmt ein bestandenes
 Ergebnis mit seiner Beschreibung und bereitet Original plus 16 Varianten
