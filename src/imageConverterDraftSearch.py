@@ -471,9 +471,9 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
         raster_id = raster_identity(rendered)
         if raster_id in rasters and not existing:
             duplicate_rasters += 1
-            evaluations += 1
-            strategies[strategy]['evaluations'] += 1
-            return None
+            # A different parameter vector can land on the same pixel grid.
+            # It is not a new image, but remains a measured observation and
+            # an actual visit to the changed object in the complete history.
         rasters.add(raster_id)
         quality = vector_candidate_quality(image,raster,svg)
         evaluations += 1; trace.update(identity)
@@ -675,7 +675,10 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
                 # Every observation affects its mean historical fitness.
                 weights = np.array([entry[1].total_weight/len(entry[1]) for entry in entries])
                 program, history = entries[int(rng.choice(len(entries), p=weights/weights.sum()))]
-                base = history.proposal(rng)
+                base = history.best
+                incumbent = optimization_model if frontier=='pixels' else best_model
+                if incumbent is not None and json.dumps(incumbent[0],sort_keys=True)==json.dumps(program,sort_keys=True):
+                    base = incumbent[1]
                 parameter_turn = parameter_turns[frontier]
                 fields = {'text':(0,1,2,3,6),'line':(0,1,2,4,5,9),
                           'circle':(0,1,2,5,6,9,12,15,16),
@@ -697,7 +700,11 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
                 # Separate cursors preserve complete signed sweeps while the
                 # cycle gives both frontiers bounded, interleaved local work.
                 parameter_turns[frontier] += 1
-                values = base.copy(); values[obj,field] += step*sign
+                # Full-history suggestions guide the visited coordinate inside
+                # this sweep's trust region. Recombining every coordinate on
+                # every fine step otherwise prevents subpixel convergence.
+                learned = history.proposal(rng,anchor=base,radius=step*.25)
+                values = base.copy(); values[obj,field] = learned[obj,field]+step*sign
                 if field==2 and program['objects'][obj]['kind'] in {'circle','square'}:
                     values[obj,3] = values[obj,2]*w/h
                 if field in (6,9,12) and grayscale:

@@ -57,6 +57,17 @@ def test_sharper_edges_cannot_compensate_for_worse_pixels_and_foreground():
     assert vector_quality_improves(dict(baseline,normalized_mse=.007),baseline)
 
 
+def test_full_history_guides_fine_steps_without_jumping_out_of_the_trust_region():
+    history = SearchHistory()
+    history.add([.5,.5],.01)
+    initial = history.proposal(np.random.default_rng(17),anchor=[.5,.5],radius=.01)
+    history.add([1.,0.],.2)
+    learned = history.proposal(np.random.default_rng(17),anchor=[.5,.5],radius=.01)
+    assert not np.array_equal(initial,learned)
+    assert np.max(abs(learned-.5)) <= .01+1e-12
+    assert np.array_equal(history.best,[.5,.5])
+
+
 def test_search_uses_complete_history_and_detects_old_vector_and_raster_duplicates(monkeypatch):
     from src import imageConverterDraftSearch as search_module
     monkeypatch.setattr(search_module,'hypotheses',lambda *a:[])

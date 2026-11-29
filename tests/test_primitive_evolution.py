@@ -62,7 +62,9 @@ def test_seed_controls_real_geometry_and_has_deterministic_fixed_work(tmp_path):
     assert first['search_report']['trace_hash']==repeated['search_report']['trace_hash']
     assert len(a)==80==first['search_report']['evaluations']
     assert len(set(a))==len(a)
-    assert first['search_report']['distinct_geometries']>45
+    # At 20% exploration, paint-only coordinate work must not masquerade as
+    # whole-layout geometric diversity. Independent poses still span the image.
+    assert first['search_report']['distinct_geometries']>30
     assert len(first['search_report']['operators'])>=4
     # A fresh population spans the canvas, rather than jittering one pose.
     centers=[float(ET.fromstring(svg).find('{*}circle').get('cx')) for svg in a[:32]]

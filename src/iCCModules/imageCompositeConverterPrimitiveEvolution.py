@@ -417,11 +417,11 @@ def evolve_primitives(image, description, render_fn, *, seconds=None, max_evalua
             return None
         evaluations+=int(fresh); total+=int(fresh); operators[operator]+=1
         raster_id = raster_identity(raster[:,:,::-1] if color_order=='BGR' else raster)
-        if raster_id in raster_seen and operator not in {'template_initialization','history_initialization'}:
+        raster_duplicate = raster_id in raster_seen
+        if raster_duplicate and operator not in {'template_initialization','history_initialization'}:
             duplicate_rasters += 1
-            if session:
-                session.evaluations+=int(fresh)
-            return None
+            # Keep flat/quantized parameter observations for future proposals;
+            # the raster duplicate is still separately identified as such.
         raster_seen.add(raster_id)
         # Track geometry independently of changes in paint and metadata.
         shapes=geometry(program,p,w,h)
@@ -473,6 +473,8 @@ def evolve_primitives(image, description, render_fn, *, seconds=None, max_evalua
         if journal:
             journal.write(json.dumps(dict(evaluation=total,operator=operator,strategy=strategy,candidate=identity,geometry=geometry_id,
                            raster_sha256=raster_id,
+                           duplicate=raster_duplicate,
+                           new_attempt=not raster_duplicate and operator not in {'template_initialization','history_initialization'},
                            score=score,mse=mse,overlap=overlap,chamfer=chamfer,relations=relations,
                            valid=valid,passed=bool(valid and quality['passed']),
                            parameters=np.round(p,8).tolist(),improved=improved),allow_nan=False)+'\n')
@@ -515,9 +517,10 @@ def evolve_primitives(image, description, render_fn, *, seconds=None, max_evalua
                 if strategy=='local':
                     # Complete signed coordinate sweeps refine the incumbent,
                     # while the remaining operators continue exploring basins.
-                    child=history.proposal(rng) if history else best['parameters'].copy()
+                    child=best['parameters'].copy()
                     field=local_fields[local_index]
-                    child[field]+=local_direction*local_scale
+                    learned=history.proposal(rng,anchor=child,radius=local_scale*.25)
+                    child[field]=learned[field]+local_direction*local_scale
                     if gray and field%STRIDE in {6,9,12}:
                         child[field:field+3]=child[field]
                     if local_direction<0:

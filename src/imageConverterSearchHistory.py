@@ -15,6 +15,8 @@ class SearchHistory:
         self.weights = []
         self.total_weight = 0.
         self.weighted_sum = None
+        self.best = None
+        self.best_loss = float('inf')
 
     def add(self, parameters, loss):
         values = np.asarray(parameters, dtype=float).copy()
@@ -27,19 +29,24 @@ class SearchHistory:
         self.weights.append(self.total_weight)
         contribution = weight * values
         self.weighted_sum = contribution if self.weighted_sum is None else self.weighted_sum + contribution
+        if loss < self.best_loss:
+            self.best_loss, self.best = float(loss), values.copy()
 
     def draw(self, rng):
         index = min(len(self.rows)-1, bisect_right(self.weights, rng.random()*self.total_weight))
         return self.rows[index].copy()
 
-    def proposal(self, rng):
+    def proposal(self, rng, *, anchor=None, radius=None):
         """Recombine observations with the quality-weighted complete history."""
-        parent = self.draw(rng)
+        parent = self.draw(rng) if anchor is None else np.asarray(anchor,dtype=float).copy()
         donor = self.draw(rng)
         mean = self.weighted_sum / self.total_weight
         # The small aggregate step uses every trial, including poor branches;
         # stochastic donors retain access to individual historical solutions.
-        return parent + .02*(mean-parent) + .05*(donor-parent)
+        delta = .02*(mean-parent) + .05*(donor-parent)
+        if radius is not None:
+            delta = np.clip(delta,-radius,radius)
+        return parent + delta
 
     def __len__(self):
         return len(self.rows)
