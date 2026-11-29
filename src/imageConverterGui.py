@@ -1162,6 +1162,11 @@ def retain_best_preview(folder: Path, job: dict) -> None:
                    description_error='',retained_start=True,
                    message='Keine Verbesserung aller Bildmerkmale gefunden. Die Startlösung bleibt erhalten.')
     for candidate in candidates:
+        # Preview observations carry no model certificate. Keep a result whose
+        # saved bytes have already passed both model and pixel validation.
+        if (previous and previous.get('passed') and not previous_error
+                and job.get('quality') == 'passed'):
+            break
         if not candidate.is_file():
             continue
         if result_inventory_error(candidate, job.get('description', '')):

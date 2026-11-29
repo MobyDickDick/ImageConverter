@@ -97,8 +97,8 @@ def description_object_limits(text):
                  r'grau|dunkelgrau|hellgrau|rot|blau|grün|gelb|weiss|weiß|schwarz|'
                  r'durchgehend|gestrichelt|dünn|schmal|breit|klein|gross|groß|ungefüllt|gefüllt|'
                  r'ganz|sehr|hochkantig|hoh|lang)[enrms]*[,\s]+|'
-                 r'[a-zäöüß-]+(?:en|er|es|em|e)[,\s]+){0,6}')
-    noun = r'(kreis(?:scheiben?|e[n]?)?|rechteck(?:e[n]?)?|quadrat(?:e[n]?)?|rauten?|ellipsen?|dreieck(?:e[n]?)?|geraden?|linien?|diagonalen?|querstriche?|striche?|griff(?:e[n]?)?)'
+                 r'[a-zäöüß-]+(?:en|er|es|em|e)[,\s]+){0,6}?')
+    noun = r'(kreis(?:scheiben?|e[n]?)?|rechteck(?:e[n]?)?|quadrat(?:e[n]?)?|rauten?|ellipsen?|dreieck(?:e[n]?)?|geraden?|linien?|diagonalen?|querstriche?|striche?|balken|griff(?:e[n]?)?)'
     limits, covered = {}, []
     for match in re.finditer(r'\b'+count+r'\s+'+adjective+noun+r'\b', words):
         number, form = match.groups()
@@ -115,7 +115,7 @@ def description_object_limits(text):
         kind = ('circle' if form.startswith('kreis') else 'rect' if form.startswith('rechteck')
                 else 'square' if form.startswith('quadrat') else 'diagonal' if form.startswith('diagonale')
                 else 'ellipse' if form.startswith('ellipse') else 'triangle' if form.startswith('dreieck')
-                else 'rhombus' if form.startswith('raute') else 'line')
+                else 'rhombus' if form.startswith('raute') else 'bar' if form == 'balken' else 'line')
         value = int(number) if number.isdigit() else numbers[number]
         if number in {'beide', 'beiden'} or re.search(r'\b(?:die|diese|der|den|des|dieser|diesen)\s*$', words[:match.start()]):
             limits[kind] = max(limits.get(kind, 0), value)
@@ -134,7 +134,7 @@ def description_object_limits(text):
         kind = ('circle' if form.startswith('kreis') else 'rect' if form.startswith('rechteck')
                 else 'square' if form.startswith('quadrat') else 'diagonal' if form.startswith('diagonale')
                 else 'ellipse' if form.startswith('ellipse') else 'triangle' if form.startswith('dreieck')
-                else 'rhombus' if form.startswith('raute') else 'line')
+                else 'rhombus' if form.startswith('raute') else 'bar' if form == 'balken' else 'line')
         if kind in limits and re.search(
                 r'\b(?:(?:die|der|das|diese[nrms]?)\s+(?:(?:link|recht|ober|unter|vertikal|horizontal)[enrms]*\s+)*|(?:link|recht|ober|unter)[enrms]+\s+)$',
                 words[:match.start()]):
@@ -146,7 +146,7 @@ def description_object_limits(text):
     # the same singular shape do not create additional objects.
     for form, kind in (('kreis', 'circle'), ('kreisscheibe', 'circle'), ('rechteck', 'rect'), ('quadrat', 'square'),
                        ('raute', 'rhombus'), ('ellipse', 'ellipse'), ('dreieck', 'triangle'),
-                       ('gerade', 'line'), ('linie', 'line'), ('querstrich', 'line'), ('griff', 'line')):
+                       ('gerade', 'line'), ('linie', 'line'), ('querstrich', 'line'), ('balken', 'bar'), ('griff', 'line')):
         for match in re.finditer(r'\b'+form+r'\b', words):
             if any(start <= match.start() < end for start, end in covered):
                 continue
@@ -469,7 +469,11 @@ def logical_inventory(svg, limits, symbol_strokes=0, diagonal_rails=False):
                        and max(abs(a-b) for a, b in zip(old[:8], rectangle_key[:8])) <= 1.01 for old in rectangles):
                     continue  # one field plus its independently layered border
                 rectangles[rectangle_key] = outline
-                if (node.get('stroke', 'none') == 'none' and node.get('fill', 'black') != 'none'
+                if ('bar' in limits and node.get('fill', 'black') != 'none'
+                        and max(width, height) > 3*min(width, height)
+                        and min(width, height) <= max(narrow, min(vw, vh)*.2)):
+                    kind = 'bar'
+                elif (node.get('stroke', 'none') == 'none' and node.get('fill', 'black') != 'none'
                         and not (foreground_count == 1 and 'rect' in limits and 'line' not in limits)
                         and 'url(' not in node.get('fill', '') and (area <= 0 or width*height < area*.5)
                         and 0 < min(width, height) <= narrow
@@ -528,6 +532,19 @@ def logical_inventory(svg, limits, symbol_strokes=0, diagonal_rails=False):
                 elif len(vertices) == 3:
                     inventory['triangle'] = inventory.get('triangle', 0)+1
                 else:
+                    if len(vertices) == 7 and limits.get('triangle') and limits.get('rect'):
+                        edges = np.roll(vertices, -1, axis=0)-vertices
+                        following = np.roll(edges, -1, axis=0)
+                        turns = edges[:, 0]*following[:, 1]-edges[:, 1]*following[:, 0]
+                        lengths = np.linalg.norm(edges, axis=1)
+                        right_angles = abs(np.sum(edges*following, axis=1)) <= lengths*np.roll(lengths, -1)*FORM_TOLERANCE
+                        # A joined native arrow still has its declared rectangular
+                        # shaft and triangular head, with exactly two shoulders.
+                        if (sorted((int(sum(turns > 0)), int(sum(turns < 0)))) == [2, 5]
+                                and sum(right_angles) == 4 and min(lengths) > 0):
+                            inventory['rect'] = inventory.get('rect', 0)+1
+                            inventory['triangle'] = inventory.get('triangle', 0)+1
+                            continue
                     if 'checkmark' in limits and len(vertices) == 6:
                         edges = np.roll(vertices, -1, axis=0)-vertices
                         following = np.roll(edges, -1, axis=0)

@@ -314,13 +314,6 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
         return None
     if (np.max(np.abs(pixels-best[2].astype(float)), axis=2) > 65).mean() > .04:
         return None
-    # The registration renderer fits painted content to the source canvas.
-    # Return those same bounded vector bytes, including a cropped thick rim.
-    from src.iCCModules.imageCompositeConverterCanvas import contain_svg
-    bounded = contain_svg(best[1], width, height)
-    raster = render_fn(bounded, width, height)
-    if raster is None:
-        return None
-    return {'svg': bounded, 'rendered': raster, 'error': float(error_fn(image, raster)), 'initial_error': initial_error,
+    return {'svg': best[1], 'rendered': best[2], 'error': best[3], 'initial_error': initial_error,
             'parameters': p, 'evaluations': evaluations,
             'source': 'raster_repeated_line_panel_v1' if repeated else 'raster_zigzag_panel_v1'}

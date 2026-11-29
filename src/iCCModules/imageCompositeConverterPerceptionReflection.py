@@ -200,6 +200,17 @@ class Reflection:
             desc=desc,
             params=params,
         ):
+            reference_symbol = Reflection._extract_reference_symbol(desc_raw)
+            if reference_symbol and reference_symbol != symbol_upper:
+                inherited = self._inherit_mode_from_reference(reference_symbol=reference_symbol, img_filename=img_filename, visited=_visited)
+                if inherited is not None:
+                    parent = inherited[1].get('language_assertions') or {}
+                    merged = dict(parent, **assertions)
+                    merged['objects'] = dict(parent.get('objects', {}), **assertions.get('objects', {}))
+                    if assertions.get('no_text'):
+                        merged['objects'].pop('text', None)
+                        merged.pop('labels', None)
+                    params['language_assertions'] = merged
             if contract_status == "insufficient_description":
                 params["contract_status"] = "family_rule"
                 params["description_contract"]["status"] = "family_rule"

@@ -30,6 +30,10 @@ def main():
     def trace(frame, event, value):
         nonlocal observed
         filename = Path(frame.f_code.co_filename).name
+        if filename == 'imageCompositeConverterModelSelection.py' and event == 'call' and frame.f_code.co_name == 'record':
+            outcome = frame.f_locals.get('outcome')
+            if outcome is not None and outcome.state in {'exhausted', 'draft'}:
+                print('[model-diagnostic] '+str(outcome.model)+' '+str(outcome.state)+' '+str(outcome.reason), flush=True)
         if filename not in modules:
             return None
         if event == 'return' and ('fit' in frame.f_code.co_name or 'observe' in frame.f_code.co_name) and observed < 150:

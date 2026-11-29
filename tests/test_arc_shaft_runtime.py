@@ -124,7 +124,9 @@ def test_perfect_synthetic_vectors_calibrate_both_unchanged_gates(tmp_path):
 def test_narrow_rectangle_gradient_preserves_native_mask_and_pixel_center_colors(horizontal,rounded):
     import base64
     from xml.etree import ElementTree as ET
-    from src.iCCModules.imageCompositeConverterRendering import _expand_rect_linear_gradients_for_fitz
+    from src.iCCModules.imageCompositeConverterRendering import (
+        _expand_rect_linear_gradients_for_fitz, _normalize_rounded_rectangles_for_fitz,
+    )
     geometry = 'x="2.25" y="3.5" width="6" height="22"'+(' rx="2"' if rounded else '')
     axis = 'x2="1" y2="0"' if horizontal else 'x2="0" y2="1"'
     source = (f'<svg xmlns="http://www.w3.org/2000/svg" width="12" height="30"><defs>'
@@ -136,7 +138,9 @@ def test_narrow_rectangle_gradient_preserves_native_mask_and_pixel_center_colors
     png = base64.b64decode(image.get('href').split(',',1)[1])
     rgba = cv2.imdecode(np.frombuffer(png,np.uint8),cv2.IMREAD_UNCHANGED)
     native = f'<svg xmlns="http://www.w3.org/2000/svg" width="12" height="30"><rect {geometry} fill="#ffffff"/></svg>'
-    with fitz.open(stream=native.encode(),filetype='svg') as document:
+    # Use the native-mask path with the shared SVG corner correction. Raw
+    # MuPDF rounds rx differently from the standards renderer on narrow boxes.
+    with fitz.open(stream=_normalize_rounded_rectangles_for_fitz(native).encode(),filetype='svg') as document:
         pix = document[0].get_pixmap(alpha=True)
     alpha = np.frombuffer(pix.samples,np.uint8).reshape(30,12,4)[:,:,3]
     np.testing.assert_array_equal(rgba[:,:,3],alpha)
