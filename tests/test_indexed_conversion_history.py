@@ -87,6 +87,22 @@ def test_new_observations_do_not_extend_an_active_history_iterator(tmp_path):
         assert len(list(history.observations('source'))) == 131
 
 
+def test_committed_offsets_skip_partial_bytes_after_a_worker_crash(tmp_path):
+    journal = AttemptJournal(tmp_path)
+    journal.append(SVG, 1)
+    with HistoryIndex(tmp_path/'history.sqlite') as history:
+        assert history.import_journal('source', journal.records, 'first') == 1
+        with journal.records.open('ab') as stream:
+            stream.write(b'{"interrupted":')
+        journal.append(SVG, 2)
+        assert history.import_journal('source', journal.records, 'first') == 1
+        rows = list(history.observations('source'))
+        assert len(rows) == 2 and rows[-1]['mse'] == 2/255**2
+    with HistoryIndex(tmp_path/'rebuilt.sqlite') as rebuilt:
+        assert rebuilt.import_journal('source', journal.records, 'first') == 2
+        assert len(list(rebuilt.observations('source'))) == 2
+
+
 def test_duplicate_lookup_survives_publisher_and_job_restarts_without_journal_replay(tmp_path, monkeypatch):
     pixels = render_svg(SVG, 64, 64)
     source = tmp_path/'source.png'

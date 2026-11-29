@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from contextlib import nullcontext
 from pathlib import Path
 
 
@@ -58,9 +59,13 @@ class HistoryIndex:
             (source, job_id, number, candidate, record.get('raster_sha256'),
              json.dumps(record, ensure_ascii=False)))
 
-    def add(self, source, job_id, number, record):
+    def add(self, source, job_id, number, record, *, journal=None):
         with self.connection:
             self._insert(source, job_id, number, record)
+            if journal is not None:
+                stat = journal.stat()
+                self.connection.execute('INSERT OR REPLACE INTO imports VALUES (?, ?, ?, ?)',
+                    (str(journal.resolve()), stat.st_size, number, str(stat.st_ino)))
 
     def find(self, source, candidate, raster):
         # Separate equality queries use covering indexes. Raster equality takes
@@ -91,15 +96,26 @@ class HistoryIndex:
         if committed is not None and number > committed:
             offset, number = 0, 0
         imported = 0
-        with self.connection, path.open('rb') as stream:
+        with self.connection, path.open('rb') as stream, (index.open('rb') if committed is not None else nullcontext()) as offsets:
             stream.seek(offset)
+            if offsets is not None:
+                offsets.seek(number*8)
             while committed is None or number < committed:
+                if offsets is not None:
+                    entry = offsets.read(8)
+                    if len(entry) != 8:
+                        break
+                    # The next committed record can follow an interrupted,
+                    # unindexed JSON fragment. Trust offsets, not line count.
+                    stream.seek(int.from_bytes(entry, 'little'))
                 line = stream.readline()
                 if not line or not line.endswith(b'\n'):
                     break
                 number += 1
                 try:
                     row = json.loads(line)
+                    if not isinstance(row, dict):
+                        raise ValueError('Observation must be an object')
                     self._insert(source, row.get('job_id', job_id), row.get('number', number), row)
                     imported += 1
                 except (ValueError, KeyError, TypeError, SyntaxError):

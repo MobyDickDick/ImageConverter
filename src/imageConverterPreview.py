@@ -269,7 +269,8 @@ class PreviewPublisher:
         if previous is not None:
             identity['duplicate_of'] = previous
         record = self.attempts.append(svg, error, selection_rank=rank, identity=identity)
-        self.history.add(self.history_source, self.output.parent.name, self.attempts.count, record)
+        self.history.add(self.history_source, self.output.parent.name, self.attempts.count,
+                         record, journal=self.attempts.records)
         # Missing details may remain manual drafts. Additional objects never
         # enter the attempt stream or the manual preview.
         if rank < self.manual_rank and not (self.target.min() < 220 and pixels.min() >= 245):
