@@ -258,7 +258,7 @@ def path_points(node):
 
 
 def crossed_strips(vertices):
-    """Prove a filled outline is exactly the union of two straight bands."""
+    """Recognize two bands within 0.1% of the exported outline's extent."""
     if len(vertices) < 12 or cv2.isContourConvex(vertices.astype(np.float32)):
         return None
     edges = np.roll(vertices, -1, axis=0)-vertices
@@ -267,12 +267,16 @@ def crossed_strips(vertices):
         return None
     directions = edges/lengths[:, None]
     cross = lambda a, b: a[..., 0]*b[..., 1]-a[..., 1]*b[..., 0]
+    # A union exported by an editor can have tiny taper/rounding differences
+    # between opposite boundaries. This only classifies the native outline;
+    # it neither straightens it nor changes any raster quality threshold.
+    export_tolerance = .001
     axes, groups = [], []
     for index in np.argsort(lengths)[::-1]:
         direction = directions[index]
-        if any(abs(cross(direction, axis)) <= FORM_TOLERANCE*10 for axis in axes):
+        if any(abs(cross(direction, axis)) <= export_tolerance for axis in axes):
             continue
-        group = np.flatnonzero(abs(cross(directions, direction)) <= FORM_TOLERANCE*10)
+        group = np.flatnonzero(abs(cross(directions, direction)) <= export_tolerance)
         if len(group) == 4:
             axes.append(direction)
             groups.append(group)
@@ -282,7 +286,7 @@ def crossed_strips(vertices):
         return None
     hull = cv2.convexHull(vertices.astype(np.float32))[:, 0].astype(float)
     scale = float(np.ptp(vertices, axis=0).max())
-    tolerance = scale*FORM_TOLERANCE*10
+    tolerance = scale*export_tolerance
 
     def clip(points, normal, bound):
         result = []
@@ -310,7 +314,7 @@ def crossed_strips(vertices):
     overlap, _ = cv2.intersectConvexConvex(*bands)
     area = sum(cv2.contourArea(band) for band in bands)-overlap
     original = cv2.contourArea(vertices.astype(np.float32))
-    if original <= 0 or abs(area-original) > original*FORM_TOLERANCE*20:
+    if original <= 0 or abs(area-original) > tolerance*sum(lengths):
         return None
     # Area alone cannot prove coverage for an arbitrary concave outline.
     for point in np.concatenate([vertices, (vertices+np.roll(vertices, -1, axis=0))/2]):
