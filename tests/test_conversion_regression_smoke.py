@@ -22,9 +22,9 @@ def test_ac08_regression_smoke_run_creates_expected_outputs(tmp_path: Path) -> N
             "--output-dir",
             str(output_dir),
             "--start",
-            "AC0800",
+            "AC0800_M",
             "--end",
-            "AC0800",
+            "AC0800_M",
         ]
     )
 

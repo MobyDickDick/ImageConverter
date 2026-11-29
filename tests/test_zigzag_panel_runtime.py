@@ -117,13 +117,17 @@ def test_supplied_template_is_rasterized_and_varied_before_reconstruction(index)
     assert measure_quality(image,result['svg'])['satisfactory']
 
 
-def test_catalog_sample_uses_its_source_bound_sidecar_instead_of_the_jpeg_description():
-    # These are the exact third-attempt seed/exclusions from CI run 40176687737.
-    path, description, _ = select_task(ROOT/'artifacts/samples',
+def test_catalog_sample_uses_its_source_bound_sidecar_instead_of_the_jpeg_description(tmp_path):
+    # Keep the source binding independent of additions to the live sample pool.
+    import shutil
+    for suffix in ('.svg', '.txt'):
+        shutil.copyfile(ROOT/'artifacts/samples'/('AC0130_L'+suffix),
+                        tmp_path/('AC0130_L'+suffix))
+    path, description, _ = select_task(tmp_path,
         ROOT/'artifacts/images_to_convert/Finale_Wurzelformen_V3.xml',1237139773188156879,
         excluded_svg_paths={ROOT/'artifacts/samples/AC0838_M.svg', ROOT/'artifacts/samples/AC0814_L.svg'})
     assert path.name == 'AC0130_L.svg'
-    assert path.resolve() == (ROOT/'artifacts/samples/AC0130_L.svg').resolve()
+    assert path.resolve() == (tmp_path/'AC0130_L.svg').resolve()
     assert description == TEMPLATE_DESCRIPTION.strip()
     assert 'Liniengruppe' in description and 'Balken' in description
 

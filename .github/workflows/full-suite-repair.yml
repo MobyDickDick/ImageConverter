@@ -2,7 +2,7 @@ name: Full suite repair
 
 on:
   push:
-    branches: ['codex/green-full-suite']
+    branches: ['codex/green-full-suite', 'codex/main-green-cleanup']
   workflow_dispatch:
 
 concurrency:

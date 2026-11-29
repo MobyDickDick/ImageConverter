@@ -13,6 +13,11 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+  IMAGE_CONVERTER_ISOLATE_SVG_RENDER: '0'
+
 jobs:
   shared-search-context:
     runs-on: ubuntu-latest
@@ -872,6 +877,8 @@ jobs:
         with:
           python-version: '3.10'
 
+      - uses: ./.github/actions/setup-svg-renderer
+
       - name: Install test dependencies
         run: python -m pip install -r requirements-dev.txt
 
@@ -904,6 +911,8 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.10'
+
+      - uses: ./.github/actions/setup-svg-renderer
 
       - name: Install test dependencies
         run: python -m pip install -r requirements-dev.txt
@@ -940,6 +949,8 @@ jobs:
         with:
           python-version: '3.10'
 
+      - uses: ./.github/actions/setup-svg-renderer
+
       - name: Install test dependencies
         run: python -m pip install -r requirements-dev.txt
 
@@ -957,6 +968,8 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.10'
+
+      - uses: ./.github/actions/setup-svg-renderer
 
       - name: Install test dependencies
         run: python -m pip install -r requirements-dev.txt
@@ -978,6 +991,8 @@ jobs:
         with:
           python-version: '3.10'
 
+      - uses: ./.github/actions/setup-svg-renderer
+
       - name: Install test dependencies
         run: python -m pip install -r requirements-dev.txt
 
@@ -998,6 +1013,8 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.10'
+
+      - uses: ./.github/actions/setup-svg-renderer
 
       - name: Install test dependencies
         run: python -m pip install -r requirements-dev.txt
@@ -1031,6 +1048,8 @@ jobs:
         with:
           python-version: '3.10'
 
+      - uses: ./.github/actions/setup-svg-renderer
+
       - name: Install test dependencies
         run: python -m pip install -r requirements-dev.txt
 
@@ -1055,6 +1074,8 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.10'
+
+      - uses: ./.github/actions/setup-svg-renderer
 
       - name: Install test dependencies
         run: python -m pip install -r requirements-dev.txt
