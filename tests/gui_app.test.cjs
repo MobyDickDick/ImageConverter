@@ -53,7 +53,7 @@ function harness(respond = () => []) {
       addEventListener(type, fn) {this.listeners[type] = fn;},
       querySelector(name) {return element(`${id}/${name}`);},
       querySelectorAll() {return this.children;},
-      setAttribute(k,v) {this.attributes[k]=v;}, getAttribute(k) {return this.attributes[k];},
+      setAttribute(k,v) {this.attributes[k]=v;}, getAttribute(k) {return this.attributes[k] ?? (k === 'src' ? this.src : undefined);},
       setCustomValidity(v) {this.error=v;}, reportValidity() {return !this.error;},
       replaceChildren() {this.children=[];}, append(...items) {this.children.push(...items);},
     });
