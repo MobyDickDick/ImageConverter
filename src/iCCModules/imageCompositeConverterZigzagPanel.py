@@ -233,9 +233,10 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
         if not np.isfinite(error):
             return None
         score = float(np.square(pixels-raster.astype(float)).mean())
-        if repeated:
-            contrast = np.max(np.abs(raster.astype(float)-background), axis=2) > 25
-            score += 1000*float((contrast != reference_contrast).mean())
+        # A low whole-image MSE can erase a pale frame or a short zigzag leg.
+        # Use the observed foreground in both repeated and continuous motifs.
+        contrast = np.max(np.abs(raster.astype(float)-background), axis=2) > 25
+        score += 1000*float((contrast != reference_contrast).mean())
         result = score, content, raster, error
         if len(render_cache) >= 1024:
             render_cache.clear()

@@ -196,3 +196,15 @@ def test_project_export_replaces_an_older_overflowing_result(tmp_path, monkeypat
         assert any(path.read_text() == PUMP for path in (jobs.project_directory/'gui_history').rglob('*.svg'))
     finally:
         jobs.close()
+
+
+def test_observed_viewport_crop_keeps_native_geometry_and_actual_viewport_pixels():
+    from src.iCCModules.imageCompositeConverterCanvas import observed_viewport_crop, without_redundant_viewport_crop
+    original = scene('<rect x="-5" y="2" width="25" height="25" rx="4" fill="#335577"/>')
+    cropped = observed_viewport_crop(original, 31, 31)
+    assert ET.fromstring(cropped).find('{*}rect').attrib == ET.fromstring(original)[0].attrib
+    assert ET.fromstring(without_redundant_viewport_crop(cropped)).get('clip-path') is None
+    assert within_canvas(cropped)
+    assert ET.fromstring(contain_svg(cropped)).find('{*}g') is None
+    from tools.run_plan_b_variations import render as render_native_viewport
+    np.testing.assert_array_equal(render_native_viewport(cropped, 31, 31), render_native_viewport(original, 31, 31))

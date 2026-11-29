@@ -457,6 +457,8 @@ def logical_inventory(svg, limits, symbol_strokes=0, diagonal_rails=False):
                     continue
                 rectangle_key = (*corners[np.lexsort((corners[:, 1], corners[:, 0]))].ravel(), node.get('rx', '0'), node.get('ry', '0'))
                 outline = node.get('fill', 'black') == 'none'
+                if rectangle_key in rectangles:
+                    continue  # Multiple paints on the identical native field are one object.
                 # The neutral full-canvas backing is not another described rectangle.
                 if ((node.get('fill', '').lower() in {'white', '#fff', '#ffffff'} or
                         ('rect' not in limits and 'square' not in limits) or

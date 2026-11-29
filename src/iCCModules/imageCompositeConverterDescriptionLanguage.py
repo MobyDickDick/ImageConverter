@@ -247,6 +247,18 @@ def description_assertions(description: str) -> dict:
         assertions['anchor_relations'] = relations
     from src.iCCModules.imageCompositeConverterRepresentation import description_object_limits
     objects = description_object_limits(normalized)
+    # These bounded composite contracts explicitly declare their native fields
+    # even when the original prose uses the composite noun alone.
+    from src.iCCModules.imageCompositeConverterGradientTube import tube_contract
+    from src.iCCModules.imageCompositeConverterFramedPanel import panel_contract
+    if tube_contract(normalized):
+        objects = dict(rect=3)
+    elif panel_contract(normalized):
+        objects = dict(rect=1)
+    if (all(token in words for token in ('glocke', 'klöppel', 'schall', 'zwei', 'oval', 'aufrecht'))
+            and not re.search(r'\b(?:ohne|kein\w*)\s+(?:klöppel|schall|glocke)', words)):
+        # One curved body, four separate wave curves, rim and clapper.
+        objects.update(path=5, ellipse=2)
     if symmetric_lines:
         objects = dict(circle=1, line=2)
     from src.iCCModules.imageCompositeConverterDiskArrow import disk_arrow_direction

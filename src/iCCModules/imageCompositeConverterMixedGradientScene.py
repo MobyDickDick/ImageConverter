@@ -1958,6 +1958,12 @@ def _fit_instances_steps(width, height, *, pixels, contract, objects, render_fn,
 
     checkpoint_error = float('inf')
 
+    def publication_svg(svg):
+        if not clipped_rectangle:
+            return svg
+        from src.iCCModules.imageCompositeConverterCanvas import observed_viewport_crop
+        return observed_viewport_crop(svg, width, height)
+
     def satisfactory(p, measured):
         nonlocal checkpoint_error
         quality = qualities(measured[3])
@@ -1967,7 +1973,7 @@ def _fit_instances_steps(width, height, *, pixels, contract, objects, render_fn,
         # search continues. The supervisor can retain it at the hard deadline;
         # topology, every visible side/corner, and strict pixels still apply.
         if clipped_rectangle and measured[1] < checkpoint_error-1e-9:
-            validated_result(dict(svg=measured[2], rendered=measured[3], error=measured[1],
+            validated_result(dict(svg=publication_svg(measured[2]), rendered=measured[3], error=measured[1],
                 source='primitive_mixed_gradient_scene_v1', object_kinds=[o['kind'] for o in objects],
                 object_quality=quality[:n], evidence_quality=quality[n:]), pixels)
             checkpoint_error = measured[1]
@@ -1985,6 +1991,7 @@ def _fit_instances_steps(width, height, *, pixels, contract, objects, render_fn,
     global_quality = _local_quality(pixels, fitted['rendered'])
     if not global_quality or not global_quality['passed'] or any(not q or not q['passed'] for q in quality):
         return None
+    fitted['svg'] = publication_svg(fitted['svg'])
     fitted.update(object_kinds=[o['kind'] for o in objects], object_quality=quality[:n],
                   evidence_quality=quality[n:],
                   scene_hypotheses=1, instance_groups=n,

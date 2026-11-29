@@ -466,3 +466,18 @@ def test_composite_shape_words_declare_the_native_objects_and_reject_extras():
     assert description_assertions('Ein Kreis ohne quadratischen Punkt.')['objects'] == {'circle': 1}
     assert description_assertions('Ein Kreis mit zwei schrägen Linien, einem waagerechten Querstrich '
         'und einem senkrechten Strich.')['objects'] == {'circle': 1, 'line': 4}
+
+
+def test_independent_paints_on_the_same_tube_field_do_not_add_an_object():
+    description = ('Röhre oben und unten grau; vertikaler Verlauf von gelbgrün nach dunkelgrün. '
+                   'Gesamter Farbverlauf: links dunkel, Mitte hell, rechts dunkel (Röhreneffekt)')
+    assertions = description_assertions(description)
+    assert assertions['objects'] == {'rect': 3}
+    assert not assertions.get('inventory_error')
+    svg = ('<svg width="40" height="100"><rect x="5" y="5" width="30" height="90" fill="green"/>'
+           '<rect x="5" y="5" width="30" height="90" fill="black" opacity=".2"/>'
+           '<rect x="5" y="5" width="30" height="8" fill="grey"/>'
+           '<rect x="5" y="87" width="30" height="8" fill="grey"/></svg>')
+    validate_svg_assertions(svg, assertions)
+    with pytest.raises(DescriptionRejected):
+        validate_svg_assertions(svg.replace('</svg>', '<circle cx="20" cy="50" r="5"/></svg>'), assertions)

@@ -232,3 +232,45 @@ def contain_svg(svg, width=None, height=None):
     if re.search(r'(?:^|;)\s*(?:width|height)\s*:', root.get('style', ''), re.I):
         _style(root, width=f'{width:g}px', height=f'{height:g}px')
     return ET.tostring(root, encoding='unicode')
+
+
+def observed_viewport_crop(svg, width, height):
+    """Express a raster-observed crop without changing any native geometry."""
+    root = ET.fromstring(svg)
+    identifier = 'observed_canvas_crop'
+    used = {node.get('id') for node in root.iter()}
+    while identifier in used:
+        identifier += '_'
+    definitions = ET.SubElement(root, f'{{{NS}}}defs')
+    clip = ET.SubElement(definitions, f'{{{NS}}}clipPath', id=identifier)
+    ET.SubElement(clip, f'{{{NS}}}rect', x='0', y='0', width=f'{width:g}', height=f'{height:g}')
+    root.set('clip-path', f'url(#{identifier})')
+    return ET.tostring(root, encoding='unicode')
+
+
+def without_redundant_viewport_crop(svg):
+    """The exact intrinsic viewport clip is redundant in the raster renderer."""
+    if 'clip-path' not in svg:
+        return svg
+    root = ET.fromstring(svg)
+    reference = root.get('clip-path', '')
+    if not reference.startswith('url(#') or not reference.endswith(')') or root.get('transform'):
+        return svg
+    identifier = reference[5:-1]
+    for definitions in root:
+        if definitions.tag.rsplit('}', 1)[-1] != 'defs':
+            continue
+        for clip in list(definitions):
+            if (clip.tag.rsplit('}', 1)[-1] != 'clipPath' or clip.get('id') != identifier
+                    or set(clip.attrib) != {'id'} or len(clip) != 1):
+                continue
+            rect = clip[0]
+            if (rect.tag.rsplit('}', 1)[-1] == 'rect' and not list(rect)
+                    and set(rect.attrib) == {'x', 'y', 'width', 'height'}
+                    and rect.get('x') == rect.get('y') == '0'
+                    and rect.get('width') == root.get('width') and rect.get('height') == root.get('height')
+                    and not root.get('viewBox')):
+                root.attrib.pop('clip-path')
+                definitions.remove(clip)
+                return ET.tostring(root, encoding='unicode')
+    return svg
