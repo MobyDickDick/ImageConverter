@@ -2006,6 +2006,13 @@ class Handler(BaseHTTPRequestHandler):
                         raise RequestError('Ungültige Anfrage.')
                     operation = self.server.catalog_conversion
                     return self.json(operation.start(payload.get('profile','normal')) if path.endswith('/start') else operation.cancel())
+                if path == '/api/catalog/acceptance':
+                    payload = json.loads(data)
+                    if not isinstance(payload, dict):
+                        raise RequestError('Ungültige Anfrage.')
+                    return self.json(self.server.catalog.set_manual_acceptance(
+                        payload.get('filename'), payload.get('image_sha256'),
+                        payload.get('svg_sha256'), payload.get('accepted')))
                 if path == '/api/catalog/delete':
                     payload = json.loads(data)
                     if not isinstance(payload, dict):

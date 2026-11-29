@@ -22,7 +22,7 @@ def checked_attempt(attempt, row):
     measurement = candidate.get('measurement', {}) if candidate else {}
     passed = bool(candidate and classify(measurement) == 'pixel_pass') if candidate or not attempt.get('result') else None
     return dict(attempt, passed=passed, checking=False, measurement=measurement,
-                catalog_passed=row.get('status') == 'pixel_pass')
+                catalog_passed=row.get('status') in {'pixel_pass', 'manual_pass'})
 
 
 def failure_order(row):

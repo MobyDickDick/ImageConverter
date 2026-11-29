@@ -29,6 +29,20 @@ Original und ausgewähltes SVG sind unmittelbar vergleichbar; jeder gespeicherte
 Kandidat zeigt die Befunde beider Renderer. CSV und JSON enthalten alle Zeilen,
 unabhängig vom aktuellen Ansichtsfilter.
 
+Bei einem visuell passenden SVG mit verfehlten Rastergates steht in der
+Qualitätsspalte **Als bestanden markieren**. Die Sichtfreigabe erscheint grün
+als **Manuell bestanden**, hat einen eigenen Filter und Zähler und nimmt das
+Bild aus der weiteren Hintergrundkonvertierung. **Freigabe zurücknehmen**
+stellt den aktuellen gemessenen Qualitätsstand wieder her. Messwerte,
+Rendererbefunde und historische Archivabnahme bleiben erhalten.
+Die Freigabe wird im Katalog-Datenverzeichnis unter `manual_acceptances.json`
+gespeichert und übersteht Serverneustarts sowie erneute Qualitätsprüfungen.
+Sie bindet die Prüfsummen des Originals und des angezeigten SVGs; solange sie
+gilt, bleibt dieses SVG ausgewählt. Geänderte oder fehlende Dateien verlieren
+die Freigabe. Reservierte Bilder und widersprüchliche Quellen können nicht
+freigegeben werden. JSON und CSV enthalten den manuellen Status, den
+Messbefund, Freigabezeitpunkt und die freigegebenen Prüfsummen.
+
 Der Hintergrunddienst hat einen eigenen Konvertierungsplatz. Parallel dazu
 kann eine normale Bild-/Sample-Konvertierung oder eine Plan-B-Aufgabe laufen,
 unabhängig davon, welcher Lauf zuerst gestartet wurde. Normale Konvertierungen

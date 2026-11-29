@@ -14,6 +14,106 @@ function element() {
     setAttribute(name, value) {this.attributes[name] = value;}, removeAttribute() {}};
 }
 
+async function acceptanceSetup({error = null, status = 'pixel_fail', selected = true} = {}) {
+  const elements = new Map(), calls = [];
+  const get = id => {if (!elements.has(id)) elements.set(id, element()); return elements.get(id);};
+  get('sort').value = 'filename'; get('page-size').value = '25';
+  const measurement = {renderers:{mupdf:{satisfactory:false,failures:['foreground_iou_outside_limit'],metrics:{normalized_mse:.003363}},librsvg:{satisfactory:false}}};
+  const candidate = {svg:'converted.svg',svg_sha256:'b'.repeat(64),measurement};
+  const row = {filename:'AC0100_M.jpg',role:'catalog',status,image:'original.jpg',image_sha256:'a'.repeat(64),
+    selected:selected ? candidate : null,candidates:selected ? [candidate] : [],archived:false};
+  const summary = () => ({catalog_bitmaps:1,catalog_statuses:{[row.status]:1},manual_acceptance_revision:row.status});
+  const context = vm.createContext({
+    document:{getElementById:get,createElement:element,createDocumentFragment:element},
+    Option:function(text,value) {return {text,value};}, setInterval() {},
+    fetch:async (url, options = {}) => {
+      calls.push([url,options]);
+      if (url === '/api/catalog/acceptance') {
+        // Yield once so a rapid second click reaches the in-flight guard.
+        await new Promise(setImmediate);
+        if (error) return {ok:false,status:error.status,json:async () => ({error:error.message})};
+        const accepted = JSON.parse(options.body).accepted;
+        row.status = accepted ? 'manual_pass' : 'pixel_fail';
+        if (accepted) {
+          row.manual_acceptance = {accepted_at:'2026-11-29T18:00:00+00:00'}; row.measured_status = 'pixel_fail';
+        } else {delete row.manual_acceptance; delete row.measured_status;}
+        return {ok:true,json:async () => ({accepted})};
+      }
+      return {ok:true,json:async () => url === '/api/catalog/list'
+        ? {rows:[structuredClone(row)],summary:summary(),labels:{pixel_fail:'Rastergates verfehlt',manual_pass:'Manuell bestanden'}}
+        : {status:'idle',summary:summary()}};
+    }
+  });
+  vm.runInContext(fs.readFileSync(path.join(__dirname,'../web/catalog.js'),'utf8'),context);
+  await new Promise(setImmediate);
+  const quality = () => get('rows').children[0].children[0].children[1];
+  return {get,calls,row,quality,context};
+}
+
+test('visual acceptance turns the row green, retains failed measurements and can be undone', async () => {
+  const {get,calls,quality,context,row} = await acceptanceSetup();
+  const button = quality().children[1];
+  assert.equal(button.textContent,'Als bestanden markieren');
+  assert.match(button.attributes['aria-label'],/AC0100_M.jpg/);
+  const pending = button.onclick();
+  assert.equal(button.disabled,true);
+  await button.onclick();
+  await pending;
+  const requests = calls.filter(([url]) => url === '/api/catalog/acceptance');
+  assert.equal(requests.length,1);
+  assert.deepEqual(JSON.parse(requests[0][1].body),{filename:'AC0100_M.jpg',image_sha256:'a'.repeat(64),svg_sha256:'b'.repeat(64),accepted:true});
+  assert.equal(requests[0][1].headers['X-ImageConverter'],'1');
+  assert.equal(quality().children[0].textContent,'Manuell bestanden');
+  assert.match(quality().children[0].className,/manual_pass/);
+  assert.equal(quality().children[1].textContent,'Freigabe zurücknehmen');
+  assert.match(quality().children[3].textContent,/Rastergates verfehlt/);
+  assert.equal(vm.runInContext('metrics(data.rows[0]).mse',context),.003363);
+  assert.equal(row.selected.measurement.renderers.mupdf.satisfactory,false);
+  assert.equal(get('stats').children[2].children[0].textContent,'1');
+  await quality().children[1].onclick();
+  assert.equal(quality().children[0].textContent,'Rastergates verfehlt');
+  assert.equal(quality().children[1].textContent,'Als bestanden markieren');
+  assert.equal(JSON.parse(calls.filter(([url]) => url === '/api/catalog/acceptance')[1][1].body).accepted,false);
+  assert.ok(!calls.some(([url]) => url.startsWith('/api/upload') || url.endsWith('/start')));
+});
+
+for (const status of ['reserved','source_conflict','pixel_pass']) {
+  test(`no acceptance button for ${status}`, async () => {
+    const {quality} = await acceptanceSetup({status});
+    assert.equal(quality().children.length,1);
+  });
+}
+
+test('an absent SVG cannot be manually accepted', async () => {
+  const {quality} = await acceptanceSetup({status:'no_svg',selected:false});
+  assert.equal(quality().children.length,1);
+});
+
+for (const error of [{status:409,message:'Die Konvertierung hat sich geändert.'},
+  {status:500,message:'Die manuelle Freigabe konnte nicht gespeichert werden.'},
+  {status:404,message:'Nicht gefunden.'}]) {
+  test(`failed acceptance (${error.status}) leaves the row open and the button usable`, async () => {
+    const {quality,get} = await acceptanceSetup({error});
+    await quality().children[1].onclick();
+    assert.equal(quality().children[0].textContent,'Rastergates verfehlt');
+    assert.equal(quality().children[1].disabled,false);
+    assert.equal(get('notice').hidden,false);
+    if (error.status === 404) assert.match(get('notice').textContent,/stopWebServer.cmd/);
+    else assert.equal(get('notice').textContent,error.message);
+  });
+}
+
+test('polling notices another visual decision even when report time and counts stay equal', async () => {
+  const {row,context} = await acceptanceSetup();
+  await vm.runInContext('poll()',context);
+  const before = vm.runInContext('lastReport',context);
+  row.status = 'manual_pass';
+  await vm.runInContext('poll()',context);
+  assert.notEqual(vm.runInContext('lastReport',context),before);
+  assert.notEqual(vm.runInContext('reportKey({manual_acceptance_revision:"first"})',context),
+    vm.runInContext('reportKey({manual_acceptance_revision:"second"})',context));
+});
+
 async function conversionSetup({running = false, uploadError = false} = {}) {
   const elements = new Map(), calls = [], locations = [], original = new Uint8Array([255, 216, 255, 217]);
   const get = id => {if (!elements.has(id)) elements.set(id, element()); return elements.get(id);};

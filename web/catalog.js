@@ -5,7 +5,8 @@ let legacyLastJob = null;
 const deleteSelection = new Set();
 let deleting = false, catalogBusy = false;
 let openingImage = null;
-const reportKey = summary => JSON.stringify([summary.generated_at || '', summary.catalog_statuses || {}, summary.description_revision || '']);
+const acceptingImages = new Set();
+const reportKey = summary => JSON.stringify([summary.generated_at || '', summary.catalog_statuses || {}, summary.description_revision || '', summary.manual_acceptance_revision || '']);
 const asset = path => '/api/catalog/asset?path=' + encodeURIComponent(path);
 function node(tag, text, cls) {
   const result = document.createElement(tag);
@@ -57,6 +58,24 @@ function updateDeleteAction() {
   button.textContent = deleting ? 'Bilder werden gelöscht …' : `Markierte Bilder löschen (${deleteSelection.size})`;
   button.disabled = deleting || catalogBusy || conversionActive || deleteSelection.size === 0;
 }
+async function setAcceptance(row, button) {
+  if (acceptingImages.has(row.filename)) return;
+  acceptingImages.add(row.filename);
+  const label = button.textContent;
+  button.disabled = true; button.textContent = 'Wird gespeichert …';
+  el('notice').hidden = true;
+  try {
+    await api('/api/catalog/acceptance', {filename: row.filename, image_sha256: row.image_sha256,
+      svg_sha256: row.selected.svg_sha256, accepted: row.status !== 'manual_pass'});
+    await loadList();
+  } catch (error) {
+    if (error.status === 404 && error.message === 'Nicht gefunden.') error.message = 'Die manuelle Freigabe benötigt den aktuellen Webserver. Bitte stopWebServer.cmd und danach startWebServer.cmd ausführen und die Seite neu laden.';
+    notice(error);
+  } finally {
+    acceptingImages.delete(row.filename); button.disabled = false; button.textContent = label;
+    render();
+  }
+}
 function render() {
   const search = el('search').value.trim().toLocaleLowerCase('de');
   let rows = data.rows.filter(r => (!search || (r.filename + ' ' + r.description + ' ' + (r.classification?.label || '')).toLocaleLowerCase('de').includes(search)) && (!el('geometry-class').value || r.classification?.class_id === el('geometry-class').value) && (!el('status').value || r.status === el('status').value) && (!el('archive').value || r.archived === (el('archive').value === 'yes')));
@@ -106,6 +125,18 @@ function render() {
       status.onclick = () => openConversion(row, status);
     }
     quality.append(status);
+    if (row.role === 'catalog' && row.selected?.svg && !['pixel_pass', 'reserved', 'source_conflict'].includes(row.status)) {
+      const accept = node('button', row.status === 'manual_pass' ? 'Freigabe zurücknehmen' : 'Als bestanden markieren', 'secondary acceptance-action');
+      accept.type = 'button'; accept.disabled = acceptingImages.has(row.filename);
+      accept.setAttribute('aria-label', row.filename + ': ' + accept.textContent);
+      accept.title = 'Die manuelle Freigabe gilt für dieses Original und das angezeigte SVG.';
+      accept.onclick = () => setAcceptance(row, accept);
+      quality.append(accept);
+      if (row.manual_acceptance) {
+        quality.append(node('small', 'Sichtprüfung bestätigt: ' + new Date(row.manual_acceptance.accepted_at).toLocaleString('de-CH')),
+          node('small', 'Messbefund: ' + (data.labels[row.measured_status] || row.measured_status)));
+      }
+    }
     const m = metrics(row), metric = node('td', undefined, 'metric');
     metric.append(node('div', 'MSE: ' + (m.mse === null ? '—' : m.mse.toFixed(6))), node('div', 'Kanten: ' + (m.edge === null ? '—' : m.edge.toFixed(4))), node('div', 'IoU: ' + (m.iou === null ? '—' : m.iou.toFixed(4))));
     const archive = node('td', row.archived ? 'Historisch archiviert' : 'Nicht archiviert');
@@ -155,7 +186,7 @@ async function loadList() {
   el('geometry-class').replaceChildren(new Option('Alle Klassen', ''), ...Object.entries(data.summary.geometry_classes?.classes || {}).map(([key,value]) => new Option(`${value.label} (${value.total})`,key)));
   el('geometry-class').value = oldClass;
   const s = data.summary, counts = s.catalog_statuses || {};
-  el('stats').replaceChildren(...[[s.catalog_bitmaps || 0,'Katalogbilder'],[counts.pixel_pass || 0,'Rastergates erfüllt'],[s.archived || 0,'Historisch archiviert'],[counts.pixel_fail || 0,'Rastergates verfehlt'],[(counts.no_svg || 0) + (counts.measurement_error || 0),'Ohne SVG / Messfehler']].map(([value,label]) => {const n=node('div',undefined,'stat');n.append(node('strong',value.toLocaleString('de-CH')),node('span',label));return n;}));
+  el('stats').replaceChildren(...[[s.catalog_bitmaps || 0,'Katalogbilder'],[counts.pixel_pass || 0,'Rastergates erfüllt'],[counts.manual_pass || 0,'Manuell bestanden'],[s.archived || 0,'Historisch archiviert'],[counts.pixel_fail || 0,'Rastergates verfehlt'],[(counts.no_svg || 0) + (counts.measurement_error || 0),'Ohne SVG / Messfehler']].map(([value,label]) => {const n=node('div',undefined,'stat');n.append(node('strong',value.toLocaleString('de-CH')),node('span',label));return n;}));
   el('updated').textContent = s.generated_at ? 'Letzte vollständige Prüfung: ' + new Date(s.full_generated_at || s.generated_at).toLocaleString('de-CH') + (s.measurement_scope === 'single_candidate' ? ` · Einzelprüfung ${s.updated_filename}: ${new Date(s.generated_at).toLocaleString('de-CH')}` : '') : 'Noch keine vollständige Qualitätsliste vorhanden.';
   lastReport = reportKey(s); render();
 }

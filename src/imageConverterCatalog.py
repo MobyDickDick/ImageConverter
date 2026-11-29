@@ -53,6 +53,84 @@ class CatalogQuality:
             atomic_json(self.directory/'job.json', self.job)
         self._manifest_stamp = self._payload = None
         self.manual_candidates = read_json(self.directory/'manual_candidates.json', {})
+        self.manual_acceptances = read_json(self.directory/'manual_acceptances.json', {})
+
+    def _acceptance_paths(self, record):
+        paths = [self.root/p for p in [record['svg'], *record['source_paths']]]
+        if any(not p.resolve().is_relative_to(self.root) for p in paths):
+            raise ValueError('Unzulässige Freigabedatei.')
+        return paths
+
+    def _acceptance_matches(self, row, candidate, record):
+        if (row['image_sha256'] != record['image_sha256']
+                or candidate['svg_sha256'] != record['svg_sha256']):
+            return False
+        try:
+            paths = self._acceptance_paths(record)
+            return all(hashlib.sha256(p.read_bytes()).hexdigest() == expected
+                       for p, expected in zip(paths, [record['svg_sha256']]
+                           + [record['image_sha256']] * len(record['source_paths'])))
+        except (OSError, ValueError):
+            return False
+
+    def set_manual_acceptance(self, filename, image_sha256, svg_sha256, accepted):
+        """Approve exactly the displayed source/SVG pair, without changing its measurements."""
+        from tools.build_catalog_inventory import utcnow
+
+        if (not isinstance(filename, str) or type(accepted) is not bool
+                or any(not isinstance(h, str) or len(h) != 64
+                       or any(c not in '0123456789abcdef' for c in h)
+                       for h in (image_sha256, svg_sha256))):
+            raise CatalogError('Ungültige manuelle Freigabe.')
+        with self.lock:
+            if self.closed:
+                raise CatalogError('Der Server wird beendet.', 409)
+            row = next((r for r in self.payload()['rows'] if r['filename'] == filename), None)
+            if row is None:
+                raise CatalogError('Das Bild wurde nicht gefunden. Bitte die Liste neu laden.', 404)
+            if row['role'] != 'catalog' or row['status'] in {'reserved', 'source_conflict'}:
+                raise CatalogError('Dieses Bild kann nicht manuell freigegeben werden.', 403)
+            candidate = row.get('selected')
+            if (not candidate or row['image_sha256'] != image_sha256
+                    or candidate['svg_sha256'] != svg_sha256):
+                raise CatalogError('Die Konvertierung hat sich geändert. Bitte die Liste neu laden.', 409)
+            record = dict(image_sha256=image_sha256, svg_sha256=svg_sha256,
+                          svg=candidate['svg'], source_paths=row.get('all_source_paths') or [row['image']],
+                          accepted_at=utcnow())
+            if accepted and not self._acceptance_matches(row, candidate, record):
+                raise CatalogError('Bild oder SVG wurde geändert oder fehlt. Bitte die Qualitätsliste aktualisieren.', 409)
+            records = dict(self.manual_acceptances)
+            if accepted:
+                records[filename] = record
+            else:
+                records.pop(filename, None)
+            try:
+                atomic_json(self.directory/'manual_acceptances.json', records)
+            except OSError as exc:
+                raise CatalogError('Die manuelle Freigabe konnte nicht gespeichert werden.', 500) from exc
+            self.manual_acceptances = records
+            self._manifest_stamp = None
+            return dict(accepted=accepted, message='Manuell als bestanden markiert.' if accepted else 'Manuelle Freigabe zurückgenommen.')
+
+    def _apply_manual_acceptances(self, value):
+        from tools.build_catalog_inventory import classify
+
+        value.setdefault('labels', {})['manual_pass'] = 'Manuell bestanden'
+        for row in value['rows']:
+            record = self.manual_acceptances.get(row['filename'])
+            if not record or row['status'] in {'reserved', 'source_conflict'}:
+                continue
+            candidate = next((c for c in row['candidates']
+                              if c['svg_sha256'] == record['svg_sha256']), None)
+            if candidate and self._acceptance_matches(row, candidate, record):
+                # A new inventory may choose another path for identical bytes.
+                # Keep displaying the exact file whose current bytes were checked.
+                candidate['svg'] = record['svg']
+                row.update(status='manual_pass', selected=candidate,
+                           measured_status=classify(candidate['measurement']), manual_acceptance=dict(record))
+        value['summary']['manual_acceptance_revision'] = hashlib.sha256(
+            json.dumps([(r['filename'], r.get('manual_acceptance')) for r in value['rows']],
+                       sort_keys=True).encode('utf-8')).hexdigest()
 
     def _merge_manual_candidates(self, payload):
         """Keep concurrent manual admissions when a slower catalog run publishes."""
@@ -159,7 +237,9 @@ class CatalogQuality:
             trash = (self.root/'artifacts/deleted_samples'/run_id).resolve()
             if not trash.is_relative_to(self.root):
                 raise CatalogError('Unzulässiger Papierkorb.', 403)
-            remaining = [r for r in payload['rows'] if r['filename'].casefold() not in selected]
+            # Reports retain measured statuses; manual decisions are an overlay.
+            remaining = [r for r in read_json(self.report_folder()/'manifest.json')['rows']
+                         if r['filename'].casefold() not in selected]
             old = payload['summary']
             summary = dict(old, **catalog_summary(self.root, remaining,
                            old.get('measurements_computed', 0), old.get('measurements_reused', 0)))
@@ -198,9 +278,15 @@ class CatalogQuality:
             reviews = self.root/'config/catalog_class_visual_review.json'
             descriptions = [self.root/'artifacts'/folder/'Finale_Wurzelformen_V3.xml'
                             for folder in ('images_to_convert', 'descriptions')]
+            acceptance_paths = []
+            for record in self.manual_acceptances.values():
+                try:
+                    acceptance_paths.extend(self._acceptance_paths(record))
+                except ValueError:
+                    continue
             stamp = (str(path), path.stat().st_mtime_ns, path.stat().st_size,
                      tuple((str(p),p.stat().st_mtime_ns,p.stat().st_size)
-                           for p in [*reservations, reviews, *descriptions] if p.is_file()))
+                           for p in [*reservations, reviews, *descriptions, *acceptance_paths] if p.is_file()))
             if stamp != self._manifest_stamp:
                 value = read_json(path)
                 if value.get('summary', {}).get('schema') != 'catalog_inventory_v1':
@@ -236,6 +322,7 @@ class CatalogQuality:
                     value['summary']['archive_description_differences'] = sum(
                         bool(r.get('archive')) and not r['archive'].get('description_matches_catalog', False)
                         for r in value['rows'])
+                self._apply_manual_acceptances(value)
                 catalog = [r for r in value['rows'] if r['role'] == 'catalog']
                 value['summary']['catalog_statuses'] = dict(Counter(r['status'] for r in catalog))
                 value['summary']['archived_current_pixel_pass'] = sum(r['archived'] and r['status']=='pixel_pass' for r in catalog)
@@ -382,7 +469,8 @@ class CatalogQuality:
         buffer = io.StringIO(newline='')
         fields = ['filename','status','archived','normalized_mse','edge_alignment','foreground_iou',
                   'failures','image','svg','description','semantic_revalidated','measured_at',
-                  'geometry_class','geometry_subclass','class_label','class_basis','class_observation','description_issue','model_limit']
+                  'geometry_class','geometry_subclass','class_label','class_basis','class_observation','description_issue','model_limit',
+                  'measured_status','manually_accepted_at','accepted_image_sha256','accepted_svg_sha256']
         writer = csv.DictWriter(buffer, fields)
         writer.writeheader()
         for row in self.payload()['rows']:
@@ -406,5 +494,8 @@ class CatalogQuality:
                 geometry_class=classification.get('class_id',''), geometry_subclass=classification.get('subclass_id',''),
                 class_label=classification.get('label',''), class_observation=classification.get('reason',''),
                 class_basis=classification.get('basis',''), description_issue=classification.get('description_issue',''),
-                model_limit=classification.get('model_limit','')))
+                model_limit=classification.get('model_limit',''), measured_status=row.get('measured_status', row['status']),
+                manually_accepted_at=row.get('manual_acceptance', {}).get('accepted_at', ''),
+                accepted_image_sha256=row.get('manual_acceptance', {}).get('image_sha256', ''),
+                accepted_svg_sha256=row.get('manual_acceptance', {}).get('svg_sha256', '')))
         return ('\ufeff'+buffer.getvalue()).encode('utf-8')

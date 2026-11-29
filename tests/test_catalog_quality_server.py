@@ -334,6 +334,19 @@ def test_http_catalog_routes_downloads_and_origin_protection(catalog,monkeypatch
         assert request('/api/catalog/conversion/start','POST',{'X-ImageConverter':'1'},b'[]')[0] == 400
         assert request('/api/catalog/conversion/start','POST',{'X-ImageConverter':'1'},b'{"profile":[]}')[0] == 400
         assert request('/api/catalog/conversion/stop','POST',{'X-ImageConverter':'1'},b'{}')[0] == 200
+        assert request('/api/catalog/acceptance','POST',body=b'')[0] == 403
+        assert request('/api/catalog/acceptance','POST',{'X-ImageConverter':'1','Origin':'https://example.org'},b'')[0] == 403
+        assert request('/api/catalog/acceptance','POST',{'X-ImageConverter':'1'},b'[]')[0] == 400
+        assert request('/api/catalog/acceptance','POST',{'X-ImageConverter':'1'},b'{}')[0] == 400
+        row = catalog.payload()['rows'][0]
+        acceptance = dict(filename=row['filename'], image_sha256=row['image_sha256'],
+                          svg_sha256=row['selected']['svg_sha256'], accepted=True)
+        assert request('/api/catalog/acceptance','POST',{'X-ImageConverter':'1'},json.dumps(acceptance))[0] == 200
+        assert json.loads(request('/api/catalog/json')[1])['rows'][0]['status'] == 'manual_pass'
+        assert b'manual_pass' in request('/api/catalog/csv')[1]
+        acceptance['accepted'] = False
+        assert request('/api/catalog/acceptance','POST',{'X-ImageConverter':'1'},json.dumps(acceptance))[0] == 200
+        assert json.loads(request('/api/catalog/list')[1])['rows'][0]['status'] == 'pixel_pass'
         assert request('/api/catalog/delete','POST',body=b'')[0] == 403
         assert request('/api/catalog/delete','POST',{'X-ImageConverter':'1','Origin':'https://example.org'},b'')[0] == 403
         assert request('/api/catalog/delete','POST',{'X-ImageConverter':'1'},b'[]')[0] == 400
