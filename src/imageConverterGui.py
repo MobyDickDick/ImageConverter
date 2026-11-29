@@ -605,17 +605,22 @@ class Jobs:
                                   for name in ('result.svg','sample.svg','live-preview.svg','geometric-draft.svg'))
                 journal = previous_folder/'attempts.jsonl'
                 if journal.is_file():
-                    histories.append(journal)
+                    histories.append((previous['id'],journal))
         best, seen, starts = None, set(), []
         starts_folder = folder/'search-starts'
         starts_folder.mkdir(exist_ok=True)
         # Preserve all prior observations, not just each run's winner. Their
         # scores are remeasured by the worker against the current source/text.
         with (starts_folder/'history.jsonl').open('wb') as stream:
-            for journal in histories:
-                with journal.open('rb') as source:
-                    shutil.copyfileobj(source, stream)
-                stream.write(b'\n')
+            for previous_id,journal in histories:
+                with journal.open(encoding='utf-8') as source:
+                    for number,line in enumerate(source,1):
+                        try:
+                            record = json.loads(line)
+                            record.update(job_id=previous_id,number=number)
+                            stream.write((json.dumps(record,ensure_ascii=False)+'\n').encode('utf-8'))
+                        except (ValueError, TypeError):
+                            continue
         for path,origin in candidates:
             key = path.resolve()
             if key in seen or not path.is_file():
@@ -638,7 +643,8 @@ class Jobs:
                                sha256=identity, rank=rank, description_error=error))
             if best is None or rank < best[0]:
                 best = rank,path,origin,quality
-        atomic_json(starts_folder/'manifest.json', dict(candidates=starts))
+        atomic_json(starts_folder/'manifest.json', dict(candidates=starts,
+            source_sha256=job.get('source_sha256'),description=job.get('description','')))
         job['starting_svg_count'] = len({item['sha256'] for item in starts})
         if explicit:
             job.update(sample_pending=False,sample_origin='Geladene Vorlage',

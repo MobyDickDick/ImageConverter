@@ -162,7 +162,7 @@ class PreviewPublisher:
                 for number,line in enumerate(stream,1):
                     try:
                         row = json.loads(line)
-                        reference = dict(job_id=row.get('job_id',output.parent.name if history==self.attempts.records else 'history'),number=number)
+                        reference = dict(job_id=row.get('job_id',output.parent.name if history==self.attempts.records else 'history'),number=row.get('number',number))
                         self.known_vectors.setdefault(candidate_identity(row['svg']),reference)
                         if row.get('raster_sha256'):
                             self.known_rasters.setdefault(row['raster_sha256'],reference)

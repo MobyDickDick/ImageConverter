@@ -171,5 +171,7 @@ def test_reported_original_preserves_the_supplied_solution_in_real_gui_worker(ma
     independent = render_librsvg(svg,w,h)
     independent_quality = pixel_quality(pixels,independent)
     baseline_independent = pixel_quality(pixels,render_librsvg(prepare_sample(original,w,h),w,h))
+    comparison = np.concatenate([pixels,render_librsvg(prepare_sample(original,w,h),w,h),independent],axis=1)
+    Image.fromarray(comparison[:,:,::-1]).resize((w*18,h*6)).save(tmp_path/'original-template-result.png')
     (tmp_path/'independent.json').write_text(json.dumps(dict(result=independent_quality,template=baseline_independent),indent=2))
     assert independent_quality['normalized_mse'] <= baseline_independent['normalized_mse'] + .0001

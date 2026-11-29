@@ -18,9 +18,6 @@ jobs:
       IMAGE_CONVERTER_ISOLATE_SVG_RENDER: '0'
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.10'
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -36,6 +33,9 @@ jobs:
       - if: runner.os == 'Windows'
         shell: pwsh
         run: Add-Content -LiteralPath $env:GITHUB_PATH -Value '${{ steps.msys.outputs.msys2-location }}\ucrt64\bin'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
       - run: python -m pip install -r requirements-dev.txt
       - run: python -c "from pathlib import Path; Path('ci-evidence').mkdir(exist_ok=True)"
       - name: Sample selection, all observations, duplicates and actual original
