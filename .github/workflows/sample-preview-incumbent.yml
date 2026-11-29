@@ -1,0 +1,37 @@
+name: Supplied template preview incumbent
+on:
+  pull_request:
+    paths: ['src/**', 'tests/**', '.github/workflows/sample-preview-incumbent.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: sample-preview-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  template-preview:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      IMAGE_CONVERTER_ISOLATE_SVG_RENDER: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - uses: ./.github/actions/setup-svg-renderer
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -c "from pathlib import Path; Path('ci-evidence').mkdir(exist_ok=True)"
+      - name: Actual AC0120 template, preview, export and worker phases
+        run: python -m pytest -q -rA tests/test_sample_preview_incumbent.py tests/test_gui_preview.py tests/test_sample_history_contract.py --basetemp=ci-evidence/cases --junitxml=ci-evidence/tests.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sample-preview-${{ matrix.os }}
+          path: ci-evidence/
+          retention-days: 14
