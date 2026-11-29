@@ -203,6 +203,7 @@ def _align_sample(root, target, render_fn, *, deadline, initial, assertions=None
     weights = 1 + 4*(np.max(abs(reference-background), axis=2) > 25)
     nodes = list(root.iter())
     rng = proposal_rng('sample_alignment', ET.tostring(root,encoding='unicode'), seed=seed)
+    pose_rng = proposal_rng('sample_pose_exploration', ET.tostring(root,encoding='unicode'), seed=seed)
     audit = current_search()
     paints = {}
     for index, node in enumerate(nodes):
@@ -275,6 +276,7 @@ def _align_sample(root, target, render_fn, *, deadline, initial, assertions=None
     cache = {}
     rejected, restarts = 0, 0
     seeded_proposals = 0
+    exploration_best = None
 
     def consider(p, assembly=None):
         nonlocal root, parameters, best, mse, pixels, svg, evaluations, accepted, rejected, best_quality
@@ -313,15 +315,23 @@ def _align_sample(root, target, render_fn, *, deadline, initial, assertions=None
 
     def explore_pose(step):
         """Try new coupled geometry, rather than only shuffle a fixed grid."""
-        nonlocal seeded_proposals
+        nonlocal seeded_proposals, exploration_best
+        nonlocal parameters, best, mse, pixels, svg, best_quality, accepted
         if mse <= 1e-12 or time.monotonic() >= deadline or audit.reason():
             return False
-        probe = parameters.copy()
-        probe[:2] += [rng.uniform(-step, step), rng.uniform(-step, step)]
+        probe = (exploration_best[0] if exploration_best is not None and exploration_best[1] < best
+                 else parameters).copy()
+        probe[:2] += [pose_rng.uniform(-step, step), pose_rng.uniform(-step, step)]
         # A common scale keeps circles, right angles and connected marks intact.
-        probe[2:4] *= 1 + rng.uniform(-step, step)/max(width, height)
+        probe[2:4] *= 1 + pose_rng.uniform(-step, step)/max(width, height)
         seeded_proposals += 1
-        return consider(probe)
+        # Keep a separate stochastic frontier. Moving the coordinate anchor
+        # onto a random subpixel grid can prevent an otherwise exact fit, and
+        # consuming its RNG would also change the established signed sweeps.
+        incumbent = parameters, best, mse, pixels, svg, best_quality, accepted
+        if consider(probe) and (exploration_best is None or best < exploration_best[1]):
+            exploration_best = parameters, best, mse, pixels, svg, best_quality
+        parameters, best, mse, pixels, svg, best_quality, accepted = incumbent
 
     frame_adjustments = 0
     for assembly in framed_surface_variants(root):
@@ -456,11 +466,18 @@ def _align_sample(root, target, render_fn, *, deadline, initial, assertions=None
                     changed = consider(candidate) or changed
                 if time.monotonic() >= deadline:
                     break
-            changed = explore_pose(step) or changed
+            explore_pose(step)
             if not changed or time.monotonic() >= deadline:
                 break
         if time.monotonic() >= deadline:
             break
+    if exploration_best is not None:
+        p, loss, error, raster, candidate, quality = exploration_best
+        if (loss < best-1e-10 and error <= mse+1e-12
+                and (not math.isfinite(best) or not best_quality['passed'] or (quality['passed'] and
+                     vector_quality_score(quality) <= vector_quality_score(best_quality)+1e-12))):
+            parameters, best, mse, pixels, svg, best_quality = exploration_best
+            accepted += 1
     return dict(svg=svg, rendered=pixels, error=mse, weighted_error=best,
                 evaluations=evaluations, accepted=accepted,
                 search_control=dict(seed=str(seed),restarts=restarts,rejected_candidates=rejected,
