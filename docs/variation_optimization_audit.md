@@ -11,7 +11,10 @@ Der Populationspfad enthält Zufallsstarts, Kreuzungen, Differenzmutation,
 Objektaustausch und lokale Koordinatenschritte. Die allgemeine Entwurfssuche
 wechselt zwischen unabhängigen Vorschlägen und Verfeinerung des besten Standes.
 Die Verfahren sind tatsächlich Variation mit bewerteter Auswahl. Daraus folgt
-jedoch keine verlässliche Konvergenz.
+jedoch keine verlässliche Konvergenz. Der gemessene Zwischenstand der Untersuchung
+zeigte ausserdem ein Auswahlplateau: Über 2'600 verschiedene Renderbilder und
+27 Übernahmen ergaben noch keine bestandene Konvertierung. Ein unabhängiger
+vertikaler Kontrollfall verblasste Linien und Rand zugunsten der Flächenüberdeckung.
 
 Der vollständige Originaltext von `AC0204.jpg` wurde vom begrenzten freien
 Übersetzer abgewiesen. Im allgemeinen Entwurfspfad blieb das Inventar Kreis plus
@@ -38,6 +41,24 @@ Die endgültige SVG-Prüfung kontrolliert Objektzahl, Spiegelung, Randkontakt un
 werden vom begrenzten Übersetzer weiterhin nicht stillschweigend verworfen.
 Die bisherigen Pixelgrenzen bleiben bestehen.
 
+Die allgemeine Suche erhält zusätzlich einen eigenen Optimierungszweig mit
+fest gewichteten Pixeldifferenzen. Dieser kann sich auch verbessern, wenn die
+diskreten Kanten- und Vordergrundwerte vorübergehend keinen besseren Gesamtrang
+ergeben. Zwei getrennte Koordinatendurchläufe verfeinern diesen Zweig und das
+beste Gesamtergebnis abwechselnd, bis auf kleinere Subpixelschritte. Die
+Veröffentlichung verwendet weiter die vollständige Beschreibungs- und
+Qualitätsprüfung. Ein nicht bestandener Stand verdrängt keinen bereits
+bestandenen Stand.
+
+Nach dieser Korrektur bestanden beide unabhängig gezeichneten Kontrollbilder
+mit librsvg: Vordergrundüberdeckung 0,99944 und 0,99901. Das Original erreichte
+74 Übernahmen bei über 3'700 unterschiedlichen Renderbildern, blieb jedoch
+mit Vordergrundüberdeckung 0,82090 unter 0,85. Die Pixelabweichung 0,000381 und
+Kantenübereinstimmung 0,96861 bestanden bereits. Dies sind Messungen des
+Quellstands `c212843b2` aus [Actions-Lauf 46242698579](https://github.com/MobyDickDick/ImageConverter/actions/runs/46242698579),
+keine Qualitätsfreigabe für das Original. Die entsprechende Original-Abnahme
+bleibt absichtlich rot, solange die unveränderten Grenzen nicht bestanden sind.
+
 ## Nachprüfbarkeit ohne Codelektüre
 
 Der Workflow **Variation and optimization audit** liefert im Artefakt
@@ -51,6 +72,10 @@ Der Workflow **Variation and optimization audit** liefert im Artefakt
   Geometrieidentität, Bewertung und Gültigkeit.
 - JUnit-Ergebnisse für Original, anonymen GUI-Upload, unabhängige Achsen und
   vorhandene Regressionsfälle.
+- Bei bereits sehr genauer, aber nicht bestandener heller Rekonstruktion:
+  `paint-probes.json` prüft unabhängig vom Suchergebnis 76 Graustufen derselben
+  Geometrie. Die beste wird zusätzlich mit librsvg geprüft; die Proben ändern
+  weder das ausgegebene Suchergebnis noch die Abnahmegrenzen.
 
 Ein begrenzter kalter Populationslauf prüft Variation und Verbesserung; ein
 nicht bestandener Endstand wird ausdrücklich nicht als erfolgreiche Konvertierung

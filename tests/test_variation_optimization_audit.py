@@ -90,6 +90,24 @@ def write_result(folder,image,svg,report):
     (folder/'report.json').write_text(json.dumps(dict(search=report,independent=quality),indent=2),encoding='utf-8')
     cv2.imwrite(str(folder/'comparison.png'),cv2.resize(np.concatenate(
         [image,independent,cv2.absdiff(image,independent)],axis=1),None,fx=6,fy=6,interpolation=cv2.INTER_NEAREST))
+    if not quality['passed'] and quality['normalized_mse']<.0005 and quality['edge_alignment']>.90:
+        # Diagnose the residual threshold/paint limitation without changing
+        # acceptance or substituting these probes for the search's result.
+        root=ET.fromstring(svg); circle=root.find('.//{*}circle')
+        probes=[]
+        if circle is not None:
+            for shade in range(180,256):
+                circle.set('fill',f'#{shade:02x}{shade:02x}{shade:02x}')
+                candidate=ET.tostring(root,encoding='unicode')
+                measured=pixel_quality(image,render(candidate,w,h))
+                probes.append(dict(shade=shade,quality=measured))
+            best=max(probes,key=lambda row:row['quality']['foreground_iou'])
+            shade=best['shade']; circle.set('fill',f'#{shade:02x}{shade:02x}{shade:02x}')
+            best_svg=ET.tostring(root,encoding='unicode')
+            (folder/'paint-probe-best.svg').write_text(best_svg,encoding='utf-8')
+            independent_probe=pixel_quality(image,render_librsvg(best_svg,w,h))
+            (folder/'paint-probes.json').write_text(json.dumps(dict(probes=probes,
+                best=best,independent_best=independent_probe),indent=2),encoding='utf-8')
     return quality
 
 
