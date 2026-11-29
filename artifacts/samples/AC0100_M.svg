@@ -1,1 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="30" height="60" viewBox="0 0 30 60" overflow="hidden"><defs><linearGradient id="heatPaint" gradientUnits="userSpaceOnUse" x1="2.5" x2="27.5" y1="0" y2="0"><stop offset="0.00000" stop-color="#c9c9c9" /><stop offset="0.25000" stop-color="#efefef" /><stop offset="0.50000" stop-color="#f2f2f2" /><stop offset="0.75000" stop-color="#dcdcdc" /><stop offset="1.00000" stop-color="#c7c7c7" /></linearGradient><clipPath id="heatClip"><rect x="1.00000" y="0.50000" width="28.50000" height="59.00000" /></clipPath></defs><rect width="30" height="60" fill="white" /><g transform="matrix(0.991735338843 0 0 0.991735338843 2.99999999953e-06 0.247936834711)"><rect x="1.00000" y="0.50000" width="28.50000" height="59.00000" fill="url(#heatPaint)" stroke="#bbbbbb" stroke-width="1.50000" /><line x1="28.99284" y1="0.50000" x2="1.00716" y2="59.50000" stroke="#7f7f7f" stroke-width="2.98980" clip-path="url(#heatClip)" /><path d="M 6.50000 8.50000 H 13.50000 M 10.00000 5.00000 V 12.00000" fill="none" stroke="#666666" stroke-width="2.50000" /></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="30" height="60" viewBox="0 0 30 60" overflow="hidden" version="1.1" id="svg12">
+  <defs id="defs3">
+    <linearGradient id="panelGradient" gradientUnits="userSpaceOnUse" x1="1.080" y1="0.500" x2="28.920" y2="0.500" gradientTransform="matrix(1.07896,0,0,1.0769109,1.7611639,3.2024452)">
+      <stop offset="0%" stop-color="#c8c8c8" id="stop1" />
+      <stop offset="40%" stop-color="#fdfdfd" id="stop2" />
+      <stop offset="100%" stop-color="#c8c8c8" id="stop3" />
+    </linearGradient>
+    <clipPath id="innerRect">
+      <rect x="1.08" y="0.5" width="27.84" height="59.0" id="rect3" />
+    </clipPath>
+  </defs>
+  <g transform="matrix(1.0000000000 0.0000000000 0.0000000000 1.0000000000 0.0000000000 0.0000000000)"><g transform="matrix(1.0000000000 0.0000000000 0.0000000000 1.0000000000 0.0000000000 0.0000000000)"><g transform="matrix(0.916030442748 0 0 0.916030442748 -1.37404566412 -2.51908071756)" id="g12">
+    <rect x="1.7611639" y="3.2024453" width="32.368801" height="64.614655" fill="#ffffff" stroke="none" id="rect4" stroke-width="1.07793" />
+    <rect x="2.9264407" y="3.7409005" width="30.038246" height="63.537743" fill="url(#panelGradient)" stroke="none" id="rect5" stroke-width="1.07793" />
+    <rect x="2.9264407" y="3.7409005" width="30.038246" height="63.537743" fill="none" stroke="#aaaaaa" stroke-width="1.94028" id="rect6" />
+    <line x1="28.363199" y1="1.6799999" x2="1.6368001" y2="58.32" stroke="#828282" stroke-width="2.8" clip-path="url(#innerRect)" id="line6" transform="matrix(1.07896,4.3630068e-6,4.3565558e-6,1.0769109,1.7611769,3.2024523)" />
+    <line x1="8.6557674" y1="12.248531" x2="17.071655" y2="12.248566" stroke="#696969" stroke-width="1.7247" stroke-linecap="round" id="line7" />
+    <line x1="12.863695" y1="8.0485964" x2="12.863729" y2="16.448502" stroke="#696969" stroke-width="1.7247" stroke-linecap="round" id="line8" />
+  </g>
+</g></g></svg>
