@@ -329,6 +329,7 @@ def test_tiny_issue_source_replaces_only_duplicate_rasters_and_replays(tmp_path,
     from src.iCCModules import imageCompositeConverterRendering as rendering
     monkeypatch.setattr(rendering, 'inline_simple_svg_styles', lambda svg: svg)
     monkeypatch.setattr(rendering, '_resolve_local_gradient_references', lambda svg: svg)
+    monkeypatch.setattr(rendering, '_has_unresolved_gradient_paint', lambda svg: False)
     source = battery.ROOT / 'artifacts/samples/z_201.svg'
     svg = source.read_text(encoding='utf-8')
     assert battery.sha256(source.read_bytes()) == 'f5897e9666731f6c26269235857f2a9b37ad52728e676eaec3857bc39311c05f'

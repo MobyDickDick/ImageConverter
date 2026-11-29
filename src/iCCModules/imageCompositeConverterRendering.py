@@ -863,6 +863,18 @@ def _expand_centered_radial_gradients_for_fitz(svg_string: str) -> str:
 
 
 @tracked_renderer
+def _has_unresolved_gradient_paint(svg):
+    """Whether native gradient paint remains after the compatibility adapters."""
+    if 'Gradient' not in svg:
+        return False
+    root = ET.fromstring(svg)
+    gradient_ids = {node.get('id') for node in root.iter()
+                    if node.tag.rsplit('}',1)[-1] in {'linearGradient','radialGradient'}}
+    return any(reference in gradient_ids for node in root.iter()
+               for value in node.attrib.values()
+               for reference in re.findall(r'url\([\s\"\']*#([^\s\)\"\']+)',value))
+
+
 def render_svg_to_numpy_inprocess(
     svg_string: str,
     size_w: int,
@@ -923,15 +935,10 @@ def render_svg_to_numpy_inprocess(
     # of the candidate. Use the existing standards renderer for the full SVG.
     # In particular editor metadata and affine paint/object transforms must
     # never turn a good supplied template into a falsely poor search start.
-    if 'Gradient' in renderer_svg:
-        private_root = ET.fromstring(renderer_svg)
-        gradient_ids = {node.get('id') for node in private_root.iter()
-                        if node.tag.rsplit('}',1)[-1] in {'linearGradient','radialGradient'}}
-        if any(reference in gradient_ids for node in private_root.iter()
-               for value in node.attrib.values() for reference in re.findall(r'url\([\s\"\']*#([^\s\)\"\']+)',value)):
-            from src.iCCModules.imageCompositeConverterSvgComponents import render_components
-            pixels = render_components(svg_string,size_w,size_h)
-            return None if pixels is None else cv2_module.cvtColor(pixels,cv2_module.COLOR_RGB2BGR)
+    if _has_unresolved_gradient_paint(renderer_svg):
+        from src.iCCModules.imageCompositeConverterSvgComponents import render_components
+        pixels = render_components(svg_string,size_w,size_h)
+        return None if pixels is None else cv2_module.cvtColor(pixels,cv2_module.COLOR_RGB2BGR)
     attempts = [renderer_svg]
     normalized_svg = re.sub(r">\s+<", "><", renderer_svg.strip())
     if normalized_svg and normalized_svg != renderer_svg:
