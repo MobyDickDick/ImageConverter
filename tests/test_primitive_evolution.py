@@ -86,6 +86,8 @@ def test_checkpoint_resumes_population_and_keeps_other_seeds_separate(tmp_path):
     different,_=run(tmp_path,seed=77,budget=32)
     assert not different['search_report']['resumed']
     assert different['search_report']['checkpoint']!=str(folder)
+    assert different['search_report']['history_observations'] >= 100
+    assert different['search_report']['operators']['history_initialization'] == 1
     changed,_=run(tmp_path,budget=32,image=np.roll(impossible_target(),1,axis=0))
     assert not changed['search_report']['resumed']
 

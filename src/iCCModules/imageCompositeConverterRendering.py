@@ -930,7 +930,8 @@ def render_svg_to_numpy_inprocess(
         if any(reference in gradient_ids for node in private_root.iter()
                for value in node.attrib.values() for reference in re.findall(r'url\([\s\"\']*#([^\s\)\"\']+)',value)):
             from src.iCCModules.imageCompositeConverterSvgComponents import render_components
-            return cv2_module.cvtColor(render_components(svg_string,size_w,size_h),cv2_module.COLOR_RGB2BGR)
+            pixels = render_components(svg_string,size_w,size_h)
+            return None if pixels is None else cv2_module.cvtColor(pixels,cv2_module.COLOR_RGB2BGR)
     attempts = [renderer_svg]
     normalized_svg = re.sub(r">\s+<", "><", renderer_svg.strip())
     if normalized_svg and normalized_svg != renderer_svg:

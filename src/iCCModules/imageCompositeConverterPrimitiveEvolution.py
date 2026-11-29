@@ -167,6 +167,7 @@ def evolve_primitives(image, description, render_fn, *, seconds=None, max_evalua
     population=[]; seen=set(); best=None; best_raster=None; best_valid=None; valid_raster=None
     from src.imageConverterSearchHistory import SearchHistory
     history = SearchHistory()
+    historical_best = None
     raster_seen = set()
     duplicate_candidates = duplicate_rasters = 0
     best_passed=None; passed_raster=None
@@ -303,20 +304,32 @@ def evolve_primitives(image, description, render_fn, *, seconds=None, max_evalua
     journal=(folder/'candidates.jsonl').open('a',encoding='utf-8',buffering=1) if folder else None
     from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions,validate_svg_assertions
     assertions=description_assertions(description)
-    if resumed:
-        # Reload every attempted vector, including rejected population members.
-        # The checkpoint binding includes source pixels, description and schema.
-        try:
-            with (folder/'candidates.jsonl').open(encoding='utf-8') as stream:
-                for line in stream:
-                    row = json.loads(line)
-                    values = np.asarray(row['parameters'], dtype=float)
-                    if values.shape == (dimension,) and np.isfinite(values).all():
-                        history.add(values, row['score'] + int(not row['valid']))
-                        if row.get('raster_sha256'):
-                            raster_seen.add(row['raster_sha256'])
-        except (OSError, ValueError, KeyError, TypeError):
-            history = SearchHistory()
+    # RNG checkpoints stay separate by seed. The proposal history includes
+    # every seed with the exact same source, description and model binding.
+    if folder and resume:
+        for prior_folder in sorted(folder.parent.iterdir()):
+            try:
+                prior_state = json.loads((prior_folder/'checkpoint.json').read_text(encoding='utf-8'))
+                if prior_state.get('binding') != binding:
+                    continue
+                with (prior_folder/'candidates.jsonl').open(encoding='utf-8') as stream:
+                    for line in stream:
+                        try:
+                            row = json.loads(line)
+                            values = np.asarray(row['parameters'], dtype=float)
+                            if values.shape != (dimension,):
+                                continue
+                            history.add(values,row['score']+int(not row['valid']))
+                            seen.add(row['candidate'])
+                            if row.get('raster_sha256'):
+                                raster_seen.add(row['raster_sha256'])
+                            rank = (not row['valid'],not row['passed'],row['score'])
+                            if historical_best is None or rank < historical_best[0]:
+                                historical_best = rank,values,row['candidate']
+                        except (ValueError,KeyError,TypeError):
+                            continue
+            except (OSError,ValueError,KeyError,TypeError):
+                continue
     preview_output = os.environ.get('ICC_GUI_PREVIEW_OUTPUT')
     if preview_output and os.environ.get('ICC_GUI_USE_STARTS','1') != '0':
         from src.iCCModules.imageCompositeConverterSceneProgram import sample_parameters
@@ -395,7 +408,7 @@ def evolve_primitives(image, description, render_fn, *, seconds=None, max_evalua
             p=repair(join(p))
         svg=program_svg(program,p,w,h,background_rgb)
         identity=candidate_identity(svg)
-        if identity in seen and operator != 'template_initialization':
+        if identity in seen and operator not in {'template_initialization','history_initialization'}:
             duplicate_candidates += 1
             return None
         seen.add(identity)
@@ -404,7 +417,7 @@ def evolve_primitives(image, description, render_fn, *, seconds=None, max_evalua
             return None
         evaluations+=int(fresh); total+=int(fresh); operators[operator]+=1
         raster_id = raster_identity(raster[:,:,::-1] if color_order=='BGR' else raster)
-        if raster_id in raster_seen and operator != 'template_initialization':
+        if raster_id in raster_seen and operator not in {'template_initialization','history_initialization'}:
             duplicate_rasters += 1
             if session:
                 session.evaluations+=int(fresh)
@@ -469,6 +482,10 @@ def evolve_primitives(image, description, render_fn, *, seconds=None, max_evalua
     progress(SCHEMA,event='primitive_evolution_started',objects=program['objects'],seed=seed,resumed=resumed,
              seconds=seconds,checkpoint=str(folder) if folder else None)
     try:
+        if historical_best is not None and (best is None or best.get('candidate') != historical_best[2]):
+            previous = measure(historical_best[1],'history_initialization')
+            if previous:
+                population.append(previous)
         if initial_parameters is not None and not resumed:
             initial=measure(initial_parameters,'template_initialization')
             if initial:
