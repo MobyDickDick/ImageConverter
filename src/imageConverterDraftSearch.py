@@ -635,7 +635,7 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
 
     free = free_candidates()
     local_turn = broad_turn = 0
-    parameter_turns = dict(selection=0,pixels=0)
+    parameter_turns = {}
     def measure_program(program,values,strategy,index):
         p = np.clip(values,0.,1.).copy()
         p[:,2:4] = np.clip(p[:,2:4],.025,.95)
@@ -679,7 +679,8 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
                 incumbent = optimization_model if frontier=='pixels' else best_model
                 if incumbent is not None and json.dumps(incumbent[0],sort_keys=True)==json.dumps(program,sort_keys=True):
                     base = incumbent[1]
-                parameter_turn = parameter_turns[frontier]
+                cursor = (json.dumps(program,sort_keys=True),frontier)
+                parameter_turn = parameter_turns.get(cursor,0)
                 fields = {'text':(0,1,2,3,6),'line':(0,1,2,4,5,9),
                           'circle':(0,1,2,5,6,9,12,15,16),
                           'square':(0,1,2,4,5,6,9,12,15,16)}
@@ -699,7 +700,7 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
                 obj,field,step,sign = schedule[parameter_turn%len(schedule)]
                 # Separate cursors preserve complete signed sweeps while the
                 # cycle gives both frontiers bounded, interleaved local work.
-                parameter_turns[frontier] += 1
+                parameter_turns[cursor] = parameter_turn+1
                 # Full-history suggestions guide the visited coordinate inside
                 # this sweep's trust region. Recombining every coordinate on
                 # every fine step otherwise prevents subpixel convergence.
