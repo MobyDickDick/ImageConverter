@@ -24,6 +24,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Browser selection, identical templates and duplicate counters
+        run: node --test tests/gui_app.test.cjs tests/test_attempts.js
       - if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y librsvg2-bin fonts-liberation
       - uses: msys2/setup-msys2@v2
@@ -54,8 +56,6 @@ jobs:
       - name: Existing selection, evolution and UI contracts
         if: ${{ !cancelled() }}
         run: python -m pytest -q -rA tests/test_current_svg_reuse.py tests/test_primitive_evolution.py tests/test_stable_conversion.py tests/test_image_converter_sample.py tests/test_gui_preview.py --basetemp=ci-evidence/regressions --junitxml=ci-evidence/regressions.xml
-      - if: ${{ !cancelled() }}
-        run: node --test tests/gui_app.test.cjs tests/test_attempts.js
       - uses: actions/upload-artifact@v4
         if: always()
         with:
