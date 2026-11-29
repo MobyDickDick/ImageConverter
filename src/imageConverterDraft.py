@@ -92,15 +92,23 @@ def draft(source: Path, output: Path, *, deadline: float, description='', seed=0
                 except (OSError,ValueError,SyntaxError):
                     pass
         def observations():
+            configuration = saved_starts/'history.json'
+            if configuration.is_file():
+                from src.imageConverterHistoryIndex import HistoryIndex
+                settings = json.loads(configuration.read_text(encoding='utf-8'))
+                with HistoryIndex(Path(settings['database'])) as history:
+                    yield from history.observations(settings['source'])
+                return
             journals = [saved_starts/'history.jsonl',output.parent/'attempts.jsonl']
             for journal in journals:
                 if not journal.is_file():
                     continue
                 with journal.open(encoding='utf-8') as stream:
                     for line in stream:
+                        if time.time() >= deadline:
+                            return
                         try:
                             record = json.loads(line)
-                            record['svg'] = prepare_sample(record['svg'].encode(),width,height)
                             yield record
                         except (ValueError, KeyError, TypeError, SyntaxError):
                             continue

@@ -168,7 +168,10 @@ def test_all_attempts_are_transferred_even_from_an_unsuccessful_renamed_job(mana
     old['status'] = 'error'
     other = upload(manager,'renamed.png')
     manager.use_best_svg(other,select=reuse)
-    rows = [json.loads(line) for line in (manager.folder(other['id'])/'search-starts/history.jsonl').read_text().splitlines() if line.strip()]
+    from src.imageConverterHistoryIndex import HistoryIndex
+    with HistoryIndex(manager.directory/'search-history.sqlite') as history:
+        rows = list(history.observations(other['source_sha256']))
+    assert not (manager.folder(other['id'])/'search-starts/history.jsonl').exists()
     assert len(rows) == 30
     assert rows[0]['svg'] == journal.read(1)['svg']
     assert rows[-1]['svg'] == journal.read(30)['svg']

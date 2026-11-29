@@ -542,14 +542,20 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
     # Recheck the previous phase before generating any new start. Its rank and
     # SVG survive the entire run; rejected free branches never reset this state.
     starts = list(dict.fromkeys(([initial_svg] if initial_svg else []) + list(initial_svgs)))
-    # Historical losses guide proposals, never certify a deliverable. Read the
-    # entire source-matched journal; every candidate chosen from it is rendered
-    # and checked again by measure() before publication.
-    for row in historical_observations:
+    # Import history incrementally between proposals. An ever-growing journal
+    # must not consume the entire image deadline before the first new render.
+    # Keep the iterator intact: later records remain available, without a cap
+    # or sampling away observations. Imported scores never certify delivery.
+    historical = iter(historical_observations)
+    history_pending = True
+    def import_observation(row):
+        nonlocal historical_count
         try:
+            from src.imageConverterSample import prepare_sample
             svg, loss = row['svg'], float(row['mse'])
             if not math.isfinite(loss) or loss < 0:
-                continue
+                return
+            svg = prepare_sample(svg.encode('utf-8'),w,h)
             from src.iCCModules.imageCompositeConverterDescriptionLanguage import validate_search_inventory, validate_svg_assertions
             validate_search_inventory(svg,assertions)
             penalty = 0
@@ -563,7 +569,7 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
                 rasters.add(row['raster_sha256'])
             historical_count += 1
         except (ValueError, KeyError, TypeError, SyntaxError):
-            continue
+            return
     start_models = []
     for svg in starts:
         if time.time() >= deadline:
@@ -656,6 +662,19 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
 
     previous_strategy = None
     while time.time() < deadline and not (session and session.reason()):
+        # Every iteration still proposes new work, even with millions of old
+        # records. Check the deadline before requesting another streamed row.
+        for _ in range(8):
+            if not history_pending or time.time() >= deadline or (session and session.reason()):
+                break
+            try:
+                row = next(historical)
+            except StopIteration:
+                history_pending = False
+                break
+            import_observation(row)
+        if time.time() >= deadline or (session and session.reason()):
+            break
         strategy = cycle.next(has_incumbent=best_svg is not None)
         if strategy != previous_strategy:
             # Bounded telemetry records the actual interleaving, including the

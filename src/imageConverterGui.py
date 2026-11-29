@@ -559,8 +559,6 @@ class Jobs:
                 session = self.jobs[_retry_root]['seed_retry']
                 session.update(current_job_id=job_id, attempts=session['attempts']+1)
                 self.save(self.jobs[_retry_root])
-            if not components:
-                self.use_best_svg(job, select=use_current_svg)
             if profile in {'explore5', 'explore10'}:
                 job['message'] = 'Freie Grundformensuche: Population erzeugen oder gespeicherten Suchstand fortsetzen …'
             self._check_description(job)
@@ -596,7 +594,9 @@ class Jobs:
         candidates.extend([(self.project_svg(job),'Gespeichertes Projekt-SVG'),
                            (ROOT/'artifacts/samples'/(Path(job['name']).stem+'.svg'),'Vorhandenes SVG')])
         histories = []
-        for previous in self.jobs.values():
+        with self.lock:
+            previous_jobs = list(self.jobs.values())
+        for previous in previous_jobs:
             if (job.get('source_sha256') and previous.get('source_sha256') == job.get('source_sha256')
                     and previous['id'] != job['id']):
                 previous_folder = self.folder(previous['id'])
@@ -606,36 +606,36 @@ class Jobs:
                 if journal.is_file():
                     histories.append((previous['id'],journal))
         best, seen, starts, options = None, set(), [], []
+        measured = {}
         starts_folder = folder/'search-starts'
         starts_folder.mkdir(exist_ok=True)
-        # Preserve all prior observations, not just each run's winner. Their
-        # scores are remeasured by the worker against the current source/text.
-        with (starts_folder/'history.jsonl').open('wb') as stream:
+        # One durable source index replaces full journal copies per new job.
+        # Migration reads each existing journal once, then only its new suffix.
+        from src.imageConverterHistoryIndex import HistoryIndex
+        database = self.directory/'search-history.sqlite'
+        with HistoryIndex(database) as history:
             for previous_id,journal in histories:
-                with journal.open(encoding='utf-8') as source:
-                    for number,line in enumerate(source,1):
-                        try:
-                            record = json.loads(line)
-                            record.update(job_id=previous_id,number=number)
-                            stream.write((json.dumps(record,ensure_ascii=False)+'\n').encode('utf-8'))
-                        except (ValueError, TypeError):
-                            continue
+                history.import_journal(job.get('source_sha256', ''), journal, previous_id)
+        atomic_json(starts_folder/'history.json', dict(database=str(database),
+                    source=job.get('source_sha256', '')))
         for path,origin in candidates:
             key = path.resolve()
             if key in seen or not path.is_file():
                 continue
             seen.add(key)
             try:
-                prepare_sample(path.read_bytes(),job['width'],job['height'])
+                data = path.read_bytes()
+                identity = hashlib.sha256(data).hexdigest()
+                if identity not in measured:
+                    prepare_sample(data,job['width'],job['height'])
+                    measured[identity] = (saved_svg_quality(folder/'source.png',path),
+                                          result_description_error(path,job['description']))
             except (OSError,ValueError,SyntaxError):
                 continue
-            quality = saved_svg_quality(folder/'source.png',path)
+            quality, error = measured[identity]
             if quality is None or (quality['observed_foreground_pixels'] and not quality['output_foreground_pixels']):
                 continue
-            error = result_description_error(path,job['description'])
             rank = (bool(error),not quality['passed'],vector_comparison_score(quality))
-            data = path.read_bytes()
-            identity = hashlib.sha256(data).hexdigest()
             snapshot = starts_folder/(identity+'.svg')
             snapshot.write_bytes(data)
             starts.append(dict(file=snapshot.name, origin=origin, name=path.name,
@@ -715,6 +715,13 @@ class Jobs:
             seconds, maximum = PROFILES[job["profile"]]
             from src.iCCModules.imageCompositeConverterSvgComponents import parse_components
             component_mode = bool(parse_components(job['description']))
+            if not component_mode:
+                # History preparation can involve large journals and render
+                # comparisons. Keep it in the worker, outside the HTTP/global
+                # jobs lock, so status and cancellation remain responsive.
+                self.use_best_svg(job, select=job.get('use_current_svg', True))
+                if job['status'] != 'running':
+                    return
             command = [sys.executable, "-u", "-m", "src.imageCompositeConverter", str(input_dir),
                        "--descriptions-path", str(descriptions), "--output-dir", str(output),
                        "--start", "UPLOAD", "--end", "UPLOAD", "--execution-mode", "semantic-only",
@@ -785,6 +792,8 @@ class Jobs:
                 preview_description.write_text(job['description'] if job.get('description_resolution_error')
                     else resolve_similarity_description(job['description'], catalog).text, encoding='utf-8')
                 environment.update(ICC_GUI_PREVIEW_SOURCE=str(folder / 'source.png'),
+                                   ICC_GUI_HISTORY_DATABASE=str(self.directory/'search-history.sqlite'),
+                                   ICC_GUI_SOURCE_SHA256=job.get('source_sha256', ''),
                                    ICC_GUI_PREVIEW_OUTPUT=str(folder / 'live-preview.svg'),
                                    ICC_GUI_PREVIEW_DESCRIPTION_FILE=str(preview_description),
                                    ICC_GUI_PREVIEW_PHASE='Freie Grundformensuche' if exploring else 'Sample-Anpassung' if job.get('sample') and job.get('use_current_svg',True) else 'Suche')

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import os
 import json
+import sqlite3
 from pathlib import Path
 import time
 from xml.etree import ElementTree as ET
@@ -85,6 +86,7 @@ class AttemptJournal:
                 # Discard an incomplete offset left by a terminated worker.
                 index.truncate(index.tell() // 8 * 8)
                 commit(stream,index)
+        return record
 
     def read(self, number):
         if not 1 <= number <= self.count:
@@ -151,26 +153,15 @@ class PreviewPublisher:
         self.manual_output = output.parent/'manual-preview.svg'
         self.manual_rank = (True, float('inf'))
         self.attempts = AttemptJournal(output.parent,persistent=True)
-        self.known_vectors = {}
-        self.known_rasters = {}
-        self.unique_attempts = 0
-        from src.iCCModules.imageCompositeConverterAdaptiveSearch import candidate_identity
-        histories = [self.attempts.records,output.parent/'search-starts/history.jsonl']
-        for history in histories:
-            if not history.is_file():
-                continue
-            with history.open(encoding='utf-8') as stream:
-                for number,line in enumerate(stream,1):
-                    try:
-                        row = json.loads(line)
-                        if history == self.attempts.records:
-                            self.unique_attempts += int(not row.get('duplicate',False))
-                        reference = dict(job_id=row.get('job_id',output.parent.name if history==self.attempts.records else 'history'),number=row.get('number',number))
-                        self.known_vectors.setdefault(candidate_identity(row['svg']),reference)
-                        if row.get('raster_sha256'):
-                            self.known_rasters.setdefault(row['raster_sha256'],reference)
-                    except (ValueError, KeyError, TypeError):
-                        continue
+        import hashlib
+        from src.imageConverterHistoryIndex import HistoryIndex
+        self.history_source = os.environ.get('ICC_GUI_SOURCE_SHA256') or hashlib.sha256(source.read_bytes()).hexdigest()
+        self.history = HistoryIndex(Path(os.environ.get('ICC_GUI_HISTORY_DATABASE') or output.parent/'history.sqlite'))
+        self.history.import_journal(self.history_source, self.attempts.records, output.parent.name)
+        # Compatibility migration for searches prepared before the shared index.
+        self.history.import_journal(self.history_source, output.parent/'search-starts/history.jsonl', 'history')
+        count = self.attempts.count
+        self.unique_attempts = self.attempts.read(count).get('attempt_number', count) if count else 0
         self.best_error = float('inf')
         self.best_rank = (True, float('inf'))
         from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions, validate_search_inventory
@@ -219,6 +210,7 @@ class PreviewPublisher:
 
     def close(self):
         self.attempts.close()
+        self.history.close()
 
     def rank(self, svg, pixels):
         from src.iCCModules.imageCompositeConverterAdaptiveSearch import vector_candidate_quality, vector_quality_score
@@ -269,17 +261,15 @@ class PreviewPublisher:
         rank = self.rank(svg, pixels)
         from src.iCCModules.imageCompositeConverterAdaptiveSearch import candidate_identity,raster_identity
         vector_id, raster_id = candidate_identity(svg),raster_identity(pixels)
-        previous = self.known_rasters.get(raster_id) or self.known_vectors.get(vector_id)
+        previous = self.history.find(self.history_source, vector_id, raster_id)
         identity = dict(candidate_sha256=vector_id,raster_sha256=raster_id,
                         duplicate=previous is not None)
         self.unique_attempts += int(previous is None)
         identity.update(attempt_number=self.unique_attempts,new_attempt=previous is None)
         if previous is not None:
             identity['duplicate_of'] = previous
-        reference = dict(job_id=self.output.parent.name,number=self.attempts.count+1)
-        self.known_vectors.setdefault(vector_id,reference)
-        self.known_rasters.setdefault(raster_id,reference)
-        self.attempts.append(svg, error, selection_rank=rank, identity=identity)
+        record = self.attempts.append(svg, error, selection_rank=rank, identity=identity)
+        self.history.add(self.history_source, self.output.parent.name, self.attempts.count, record)
         # Missing details may remain manual drafts. Additional objects never
         # enter the attempt stream or the manual preview.
         if rank < self.manual_rank and not (self.target.min() < 220 and pixels.min() >= 245):
@@ -321,5 +311,5 @@ def publish_preview(svg, rendered, *, bgr=True):
             _publisher = PreviewPublisher(Path(source), Path(output), description=description)
             _configuration = configuration
         _publisher.consider(svg, rendered, bgr=bgr)
-    except (OSError, ValueError, TypeError, ET.ParseError):
+    except (OSError, ValueError, TypeError, ET.ParseError, sqlite3.Error):
         pass

@@ -1,0 +1,127 @@
+"""Durable, source-scoped observation lookup without replaying SVG journals.
+
+JSONL and its committed-offset index remain the recovery log. SQLite imports
+only its new committed suffix and provides indexed identities and paged history.
+"""
+from __future__ import annotations
+
+import json
+import sqlite3
+from pathlib import Path
+
+
+class HistoryIndex:
+    def __init__(self, path: Path):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        self.path = path
+        self.connection = sqlite3.connect(path, timeout=20)
+        self.connection.execute('PRAGMA journal_mode=WAL')
+        # The committed JSONL is the recovery log. WAL NORMAL avoids a disk
+        # sync for every rendered attempt; a lost suffix is reimported on start.
+        self.connection.execute('PRAGMA synchronous=NORMAL')
+        self.connection.executescript('''
+            CREATE TABLE IF NOT EXISTS observations (
+                id INTEGER PRIMARY KEY, source TEXT NOT NULL,
+                job_id TEXT NOT NULL, number INTEGER NOT NULL,
+                candidate TEXT NOT NULL, raster TEXT, record TEXT NOT NULL,
+                UNIQUE(job_id, number)
+            );
+            CREATE INDEX IF NOT EXISTS history_candidate
+                ON observations(source, candidate, id, job_id, number);
+            CREATE INDEX IF NOT EXISTS history_raster
+                ON observations(source, raster, id, job_id, number);
+            CREATE INDEX IF NOT EXISTS history_source
+                ON observations(source, id);
+            CREATE TABLE IF NOT EXISTS imports (
+                path TEXT PRIMARY KEY, offset INTEGER NOT NULL,
+                number INTEGER NOT NULL, inode TEXT NOT NULL
+            );
+        ''')
+
+    def close(self):
+        self.connection.close()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        self.close()
+
+    def _insert(self, source, job_id, number, record):
+        from src.iCCModules.imageCompositeConverterAdaptiveSearch import candidate_identity
+        if not isinstance(record.get('svg'), str):
+            return
+        record = dict(record, job_id=job_id, number=number)
+        candidate = record.get('candidate_sha256') or candidate_identity(record['svg'])
+        self.connection.execute('''INSERT OR IGNORE INTO observations
+            (source, job_id, number, candidate, raster, record) VALUES (?, ?, ?, ?, ?, ?)''',
+            (source, job_id, number, candidate, record.get('raster_sha256'),
+             json.dumps(record, ensure_ascii=False)))
+
+    def add(self, source, job_id, number, record):
+        with self.connection:
+            self._insert(source, job_id, number, record)
+
+    def find(self, source, candidate, raster):
+        # Separate equality queries use covering indexes. Raster equality takes
+        # precedence, matching the preview's existing duplicate contract.
+        for column, value in (('raster', raster), ('candidate', candidate)):
+            if not value:
+                continue
+            row = self.connection.execute(f'''SELECT job_id, number FROM observations
+                WHERE source=? AND {column}=? ORDER BY id LIMIT 1''', (source, value)).fetchone()
+            if row:
+                return dict(job_id=row[0], number=row[1])
+        return None
+
+    def import_journal(self, source, path: Path, job_id):
+        """Import only newly committed bytes; never expose an uncommitted tail."""
+        if not path.is_file():
+            return 0
+        stat = path.stat()
+        inode = str(stat.st_ino)
+        key = str(path.resolve())
+        old = self.connection.execute(
+            'SELECT offset, number, inode FROM imports WHERE path=?', (key,)).fetchone()
+        offset, number = old[:2] if old and old[2] == inode and old[0] <= stat.st_size else (0, 0)
+        index = path.with_suffix('.idx')
+        committed = index.stat().st_size // 8 if index.is_file() else None
+        if (committed is not None and number == committed) or (committed is None and offset == stat.st_size):
+            return 0
+        if committed is not None and number > committed:
+            offset, number = 0, 0
+        imported = 0
+        with self.connection, path.open('rb') as stream:
+            stream.seek(offset)
+            while committed is None or number < committed:
+                line = stream.readline()
+                if not line or not line.endswith(b'\n'):
+                    break
+                number += 1
+                try:
+                    row = json.loads(line)
+                    self._insert(source, row.get('job_id', job_id), row.get('number', number), row)
+                    imported += 1
+                except (ValueError, KeyError, TypeError, SyntaxError):
+                    pass
+                offset = stream.tell()
+                self.connection.execute('INSERT OR REPLACE INTO imports VALUES (?, ?, ?, ?)',
+                                        (key, offset, number, inode))
+                if number % 256 == 0:
+                    self.connection.commit()
+        return imported
+
+    def observations(self, source):
+        # Freeze the range: new attempts from this worker must not be imported
+        # recursively as historical observations during the same search.
+        maximum = self.connection.execute(
+            'SELECT MAX(id) FROM observations WHERE source=?', (source,)).fetchone()[0] or 0
+        cursor = 0
+        while cursor < maximum:
+            rows = self.connection.execute('''SELECT id, record FROM observations
+                WHERE source=? AND id>? AND id<=? ORDER BY id LIMIT 64''',
+                (source, cursor, maximum)).fetchall()
+            if not rows:
+                break
+            for cursor, record in rows:
+                yield json.loads(record)

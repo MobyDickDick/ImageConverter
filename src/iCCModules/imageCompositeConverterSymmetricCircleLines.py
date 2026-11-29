@@ -18,9 +18,18 @@ def symmetric_circle_lines_spec(description):
         r'(?:es ist ein |ein )grauer kreis mit grauem rand[.;] '
         r'im kreis sind zwei dunkelgraue linien enthalten, '
         r'(?:welche|welches|die) symmetrisch in bezug auf die '
-        r'(?P<axis>horizontale|waagerechte|vertikale|senkrechte) symmetrieachse des kreises sind[.;]?', text)
+        r'(?P<axis>horizontale|waagerechte|vertikale|senkrechte) symmetrieachse des kreises sind[.;]?'
+        r'(?: die geraden linien berühren den kreis[.;]'
+        r'(?: die (?P<side>linke|rechte) linie geht von unten links nach oben rechts[.;]?)?)?', text)
     if match:
-        return dict(axis='horizontal' if match['axis'] in {'horizontale', 'waagerechte'} else 'vertical')
+        spec = dict(axis='horizontal' if match['axis'] in {'horizontale', 'waagerechte'} else 'vertical')
+        if 'berühren den kreis' in text:
+            spec['touches_rim'] = True
+        if match['side']:
+            if spec['axis'] != 'vertical':
+                return None
+            spec['narrower'] = 'oben' if match['side'] == 'linke' else 'unten'
+        return spec
     # A circle's Hintergrundfarbe describes its interior, not the canvas.
     # Consume the whole description so additional objects/negations cannot
     # silently enter this closed, three-object model.
