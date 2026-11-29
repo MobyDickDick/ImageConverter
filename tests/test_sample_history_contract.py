@@ -125,6 +125,29 @@ def test_a_deleted_attached_file_is_not_used_from_stored_flags(manager):
     assert not job['sample'] and not job['sample_pending']
 
 
+def test_project_save_honors_supplied_reference_and_keeps_old_bytes_as_backup(manager,monkeypatch):
+    job = upload(manager)
+    manager.attach_sample(job['id'],'chosen.svg',SVG.encode())
+    job.update(status='done',result=True,description='Ein Kreis.',quality='warning')
+    result = manager.folder(job['id'])/'result.svg'
+    result.write_text(SVG)
+    project = manager.project_svg(job)
+    project.parent.mkdir(parents=True)
+    older = SVG.replace('stroke="#555"','stroke="#222"')
+    project.write_text(older)
+    baseline = dict(passed=False,normalized_mse=.00755,foreground_mse=.0166,
+                    foreground_iou=.7678,edge_alignment=.7086,
+                    observed_foreground_pixels=200,output_foreground_pixels=200)
+    tradeoff = dict(baseline,normalized_mse=.01305,foreground_mse=.0292,
+                    foreground_iou=.7297,edge_alignment=.7700)
+    monkeypatch.setattr(gui,'saved_svg_quality',lambda source,path:tradeoff if path==project else baseline)
+    manager.publish_best(job['id'])
+    assert job['project_save']['status']=='saved'
+    assert project.read_text()==SVG
+    backups = list((manager.project_directory/'gui_history').glob('*/*.svg'))
+    assert len(backups)==1 and backups[0].read_text()==older
+
+
 def test_all_attempts_are_transferred_even_from_an_unsuccessful_renamed_job(manager):
     old = upload(manager,'old.png')
     journal = AttemptJournal(manager.folder(old['id']))

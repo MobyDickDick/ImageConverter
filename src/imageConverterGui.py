@@ -1031,8 +1031,17 @@ class Jobs:
                 return
             previous_error = (result_description_error(target,job.get('description',''))
                               or not previous.get('within_canvas', True))
+            from src.iCCModules.imageCompositeConverterAdaptiveSearch import vector_quality_improves
+            chosen_reference = (job.get('sample') and job.get('use_current_svg',True)
+                                and job.get('sample_origin') in {'Geladene Vorlage','Vorhandenes SVG'})
+            same_file = target.read_bytes() == (folder/'result.svg').read_bytes()
+            # An explicitly supplied reference decides between incomparable
+            # image objectives. Preserve an actually dominating older vector;
+            # a weighted edge advantage alone must not veto the user's choice.
+            honor_reference = bool(chosen_reference and not vector_quality_improves(previous,quality))
             if ((False,not quality['passed'],vector_comparison_score(quality)) >=
-                    (bool(previous_error),not previous['passed'],vector_comparison_score(previous)-1e-12)):
+                    (bool(previous_error),not previous['passed'],vector_comparison_score(previous)-1e-12)
+                    and (not honor_reference or same_file)):
                 job['project_save'] = dict(status='unchanged', path=str(target), message='Die vorhandene Projektversion ist gleich gut oder besser und bleibt erhalten.')
                 return
             old = target.read_bytes()
