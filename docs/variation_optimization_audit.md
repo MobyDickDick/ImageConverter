@@ -50,6 +50,13 @@ Veröffentlichung verwendet weiter die vollständige Beschreibungs- und
 Qualitätsprüfung. Ein nicht bestandener Stand verdrängt keinen bereits
 bestandenen Stand.
 
+Die Regressionen zeigten noch eine allgemeine Lücke bei verbundenen Inventaren:
+Die freien Vorschläge konnten alle vor dem Rendering verworfen werden,
+während nur die lokale Suche tatsächlich Bilder auswertete. Deshalb enthalten
+breite Änderungen nativer SVGs jetzt auch gemeinsame Verschiebungen und
+einheitliche Skalierungen einer umschliessenden Form samt Inhalt. Die vorhandene
+Abnahme verlangt weiterhin echte Renderauswertungen beider Strategien.
+
 Nach dieser Korrektur bestanden beide unabhängig gezeichneten Kontrollbilder
 mit librsvg: Vordergrundüberdeckung 0,99944 und 0,99901. Das Original erreichte
 74 Übernahmen bei über 3'700 unterschiedlichen Renderbildern, blieb jedoch
@@ -58,6 +65,21 @@ Kantenübereinstimmung 0,96861 bestanden bereits. Dies sind Messungen des
 Quellstands `c212843b2` aus [Actions-Lauf 46242698579](https://github.com/MobyDickDick/ImageConverter/actions/runs/46242698579),
 keine Qualitätsfreigabe für das Original. Die entsprechende Original-Abnahme
 bleibt absichtlich rot, solange die unveränderten Grenzen nicht bestanden sind.
+
+Die anschliessenden 76 Graustufenproben derselben gefundenen Geometrie bestanden
+ebenfalls keine Abnahme. Die beste unabhängige Überdeckung blieb 0,82090; beim
+anonymen GUI-Ergebnis 0,81915. Das widerlegt die einfache Erklärung, es fehle
+nur ein weiterer kleiner Füllfarbschritt. Es beweist weder, dass jede mögliche
+Konstruktion scheitern muss, noch dass die Qualitätsbewertung falsch ist.
+Die verbliebene Hürde betrifft die gemeinsame Wirkung von JPEG-Fläche,
+Geometrie und Überdeckungsmass. Eine erfolgreiche Konvergenz des Originals
+ist daher ausdrücklich noch nicht bestätigt.
+
+**Ergebnis der Untersuchung:** Echte Variation und bewertete Optimierung sind
+nachgewiesen, ebenso zwei allgemeine Verbesserungen an Suchraum und Auswahl.
+Eine pauschale Zusicherung, die Suche erreiche jede gültige Lösung, wäre durch
+die Messungen nicht gedeckt. Drei Qualitätsprüfungen des Originals bleiben
+fehlgeschlagen: zwei direkte Seeds und der anonyme GUI-Auftrag.
 
 ## Nachprüfbarkeit ohne Codelektüre
 

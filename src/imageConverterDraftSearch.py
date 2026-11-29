@@ -276,7 +276,7 @@ def native_neighbor(svg, turn, *, grayscale=False, rng=None, broad=False):
     from xml.etree import ElementTree as ET
     from src.imageConverterSample import parameters, adjusted
     root = ET.fromstring(svg)
-    if not broad and turn%8 in (0,1):
+    if (not broad and turn%8 in (0,1)) or (broad and turn%8 in (0,3)):
         # Move a containing form and its following contents together. Shared
         # vertices, inner marks and parallel rails then survive the proposal;
         # changing their unrelated coordinates one by one cannot do that.
@@ -320,7 +320,15 @@ def native_neighbor(svg, turn, *, grayscale=False, rng=None, broad=False):
             sign = -1 if turn%2==0 else 1
             action = (turn//8)%5
             scale = (.005,.0025,.001,.0005)[(turn//40)%4]*sign
-            if action<2:
+            if broad:
+                # A broad assembly move preserves its topology. Independent
+                # coordinate edits can otherwise make every free proposal of
+                # a connected inventory fail before its first rendering.
+                width = float(root.get('width',64)); height = float(root.get('height',64))
+                dx,dy = rng.normal(0,.06,2)*[width,height]
+                factor = float(rng.uniform(.8,1.2))
+                delta = f'translate({dx} {dy}) translate({cx} {cy}) scale({factor}) translate({-cx} {-cy})'
+            elif action<2:
                 delta = f'translate({sign*.5 if action==0 else 0} {sign*.5 if action==1 else 0})'
             else:
                 sx = 1+scale if action in (2,3) else 1

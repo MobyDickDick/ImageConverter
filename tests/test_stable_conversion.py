@@ -69,7 +69,8 @@ def test_native_neighborhood_keeps_objects_and_grey_paint():
                         assert value[1:3] == value[3:5] == value[5:7]
 
 
-def test_native_neighborhood_moves_connected_contents_with_the_enclosure():
+@pytest.mark.parametrize('broad',[False,True])
+def test_native_neighborhood_moves_connected_contents_with_the_enclosure(broad):
     from src.iCCModules.imageCompositeConverterDescriptionLanguage import validate_svg_assertions
     svg = ('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64">'
            '<rect width="64" height="64" fill="white"/>'
@@ -77,8 +78,8 @@ def test_native_neighborhood_moves_connected_contents_with_the_enclosure():
            '<line x1="10" y1="10" x2="50" y2="50" stroke="#777"/>'
            '<line x1="50" y1="10" x2="10" y2="50" stroke="#777"/></svg>')
     assertions = description_assertions('Ein Quadrat mit beiden Diagonalen.')
-    for turn in (0,1,8,9,16,17):
-        candidate = native_neighbor(svg,turn,grayscale=True)
+    for turn in ((3,11,19) if broad else (0,1,8,9,16,17)):
+        candidate = native_neighbor(svg,turn,grayscale=True,broad=broad,rng=np.random.default_rng(17+turn))
         validate_svg_assertions(candidate,assertions)
         root = ET.fromstring(candidate)
         group = next(node for node in root if node.get('data-native-refinement')=='1')
