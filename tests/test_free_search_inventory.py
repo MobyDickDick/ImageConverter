@@ -54,9 +54,11 @@ def test_publisher_hides_extra_forms_even_when_they_match_the_pixels(tmp_path):
         publisher.consider(SVG, render_svg(SVG, 32, 32), bgr=False)
         assert publisher.attempts.count == 1
         assert output.is_file() and publisher.manual_output.is_file()
+        accepted = output.read_text()
+        validate_svg_assertions(accepted, description_assertions(DESCRIPTION))
         publisher.consider(EXTRA, pixels, bgr=False)
         assert publisher.attempts.count == 1
-        assert output.read_text() == SVG
+        assert output.read_text() == accepted
     finally:
         publisher.close()
 
