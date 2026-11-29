@@ -671,7 +671,9 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
                 frontier = ('pixels' if optimization_model is not None and
                             (best_model is None or (cycle.switches//2)%2) else 'selection')
                 entries = list(model_histories.values())
-                weights = np.array([entry[1].total_weight for entry in entries])
+                # More visits alone must not make a font/layout model fitter.
+                # Every observation affects its mean historical fitness.
+                weights = np.array([entry[1].total_weight/len(entry[1]) for entry in entries])
                 program, history = entries[int(rng.choice(len(entries), p=weights/weights.sum()))]
                 base = history.proposal(rng)
                 parameter_turn = parameter_turns[frontier]
