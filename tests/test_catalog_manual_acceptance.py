@@ -79,6 +79,26 @@ def test_running_background_queue_drops_accepted_and_restores_revoked_image(fail
     failing.conversion_owner = None
 
 
+def test_deleting_another_image_does_not_bake_acceptance_into_the_measured_report(failing):
+    raw = json.loads((failing.report_folder()/'manifest.json').read_text(encoding='utf-8'))
+    second = copy.deepcopy(raw['rows'][0])
+    source = failing.root/'artifacts/images_to_convert/AA0011.jpg'
+    source.write_bytes((failing.root/second['image']).read_bytes())
+    second.update(filename=source.name, image=source.relative_to(failing.root).as_posix(),
+                  all_source_paths=[source.relative_to(failing.root).as_posix()],
+                  archived=False, archive=None)
+    rows = [*raw['rows'], second]
+    inventory.write_report(failing.root, failing.report_folder(), rows,
+                           inventory.catalog_summary(failing.root, rows), {})
+    decide(failing)
+    failing.delete_images(['AA0011.jpg'])
+    assert failing.payload()['rows'][0]['status'] == 'manual_pass'
+    decide(failing, False)
+    assert failing.payload()['rows'][0]['status'] == 'pixel_fail'
+    manifest = json.loads((failing.report_folder()/'manifest.json').read_text(encoding='utf-8'))
+    assert manifest['rows'][0]['status'] == 'pixel_fail'
+
+
 def test_fresh_measurements_and_new_candidates_keep_the_reviewed_svg_selected(failing):
     decide(failing)
     accepted = copy.deepcopy(failing.payload()['rows'][0])

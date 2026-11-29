@@ -118,7 +118,7 @@ class CatalogQuality:
         value.setdefault('labels', {})['manual_pass'] = 'Manuell bestanden'
         for row in value['rows']:
             record = self.manual_acceptances.get(row['filename'])
-            if not record or row['status'] in {'reserved', 'source_conflict'}:
+            if not record or row['role'] != 'catalog' or row['status'] in {'reserved', 'source_conflict'}:
                 continue
             candidate = next((c for c in row['candidates']
                               if c['svg_sha256'] == record['svg_sha256']), None)

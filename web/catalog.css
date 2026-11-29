@@ -4,3 +4,4 @@ nav,.catalog-actions{display:flex;gap:18px;align-items:center;flex-wrap:wrap}hea
 .delete-choice{display:flex;align-items:center;gap:7px;margin-top:10px;font-size:12px;cursor:pointer}.delete-choice input{width:auto;margin:0;accent-color:var(--green)}#delete-status{font-size:13px;line-height:1.7}
 .badge.quality-action{font:inherit;border:1px solid transparent;cursor:pointer;text-align:left}.badge.quality-action:hover:enabled{border-color:currentColor;text-decoration:underline}.badge.quality-action:disabled{cursor:wait}
 .badge.manual_pass{background:#e4f2d8;color:#146653}.acceptance-action{display:block;margin-top:10px;font-size:12px;white-space:nowrap}
+@media(min-width:1001px){.stats{grid-template-columns:repeat(6,minmax(0,1fr))}}
