@@ -28,7 +28,7 @@ from src.iCCModules.imageCompositeConverterAdaptiveSearch import (
 from src.iCCModules.imageCompositeConverterSearchPortfolio import progress, settings
 from src.iCCModules.imageCompositeConverterSearchCycle import SearchCycle
 
-SCHEMA='primitive_evolution_v5'
+SCHEMA='primitive_evolution_v6'
 
 
 def search_binding(image,description,program,color_order='BGR'):
@@ -147,6 +147,8 @@ def evolve_primitives(image, description, render_fn, *, seconds=None, max_evalua
         return bool(quality and quality['passed'])
     active=[]
     for i,obj in enumerate(program['objects']):
+        if program.get('symmetric_circle_lines') and obj['id']=='line_1':
+            continue  # Derived reflection has no independent search dimensions.
         fields=[0,1,2,5,9]
         if obj['kind']=='text':
             active.extend(i*STRIDE+field for field in (2,3,6,7,8))
@@ -191,7 +193,8 @@ def evolve_primitives(image, description, render_fn, *, seconds=None, max_evalua
         # Bound the actual rotated geometry, including stroke, in original
         # source coordinates; this never clips away an inconvenient object.
         for i,obj in enumerate(program['objects']):
-            s=geometry(dict(program,objects=[obj]),p[i],w,h)[obj['id']]
+            single=dict(program,objects=[obj]); single.pop('symmetric_circle_lines',None)
+            s=geometry(single,p[i],w,h)[obj['id']]
             if obj['kind'] in {'circle','ellipse'}:
                 sx,sy=s['size']; a=s['angle']
                 ext=np.array([math.hypot(sx*math.cos(a),sy*math.sin(a)),math.hypot(sx*math.sin(a),sy*math.cos(a))])/2

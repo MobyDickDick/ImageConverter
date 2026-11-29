@@ -32,6 +32,19 @@ def symmetric_circle_lines_spec(description):
     if match:
         return dict(axis='horizontal' if match['axis'] in {'horizontale', 'waagerechte'} else 'vertical',
                     light_lines=match['ink'] in {'weisse', 'weiße'}, touches_rim=True)
+    match = re.fullmatch(
+        r'grauer kreis und hellgraue kreisfläche[.;] weiter: zwei graue linien, '
+        r'(?:welche|die) den rand berühren[.;] die grauen linien sind symmetrisch zur '
+        r'(?P<axis>horizontalen|vertikalen) symmetrielinie des kreises[.;] '
+        r'die abstände der beiden linien sind (?P<near>links|rechts|oben|unten) kleiner als '
+        r'(?P<far>links|rechts|oben|unten)[.;]?', text)
+    if match:
+        horizontal = match['axis'] == 'horizontalen'
+        sides = ('links', 'rechts') if horizontal else ('oben', 'unten')
+        if (match['near'], match['far']) not in (sides, sides[::-1]):
+            return None
+        return dict(axis='horizontal' if horizontal else 'vertical', touches_rim=True,
+                    narrower=match['near'])
     return None
 
 
@@ -80,6 +93,59 @@ def validate_symmetric_circle_lines(svg, spec):
         raise ValueError('symmetric_circle_lines:wrong_symmetry')
     if any(np.allclose(lines[0], other, atol=tolerance, rtol=0.) for other in (lines[1], lines[1][::-1])):
         raise ValueError('symmetric_circle_lines:duplicate_line')
+    if spec.get('narrower'):
+        along = 1-axis
+        ordered = lines[0][np.argsort(lines[0][:, along])]
+        gaps = abs(ordered[:, axis]-center[axis])
+        near = 0 if spec['narrower'] in {'links', 'oben'} else 1
+        if gaps[near]+tolerance >= gaps[1-near] or np.prod(ordered[:, axis]-center[axis]) <= 0:
+            raise ValueError('symmetric_circle_lines:wrong_gap_direction')
+
+
+def constrain_circle_lines(shapes, spec):
+    """Project independent proposals onto the declared geometric relations.
+
+    One circle and one infinite line remain variable. The rim intersections
+    and reflected second chord are derived, so every paint/pose mutation can
+    be compared without first breaking the description.
+    """
+    circle = next(s for s in shapes.values() if s['kind']=='circle')
+    lines = [s for key,s in sorted(shapes.items()) if s['kind']=='line']
+    center = circle['center']; radius = circle['size'][0]/2
+    circle['stroke'] = min(circle['stroke'],radius*.4)
+    radius = max(1e-6, radius-circle['stroke']/2) if spec.get('touches_rim') else radius*.85
+    axis = 1 if spec['axis']=='horizontal' else 0
+    along = 1-axis
+    first = lines[0]['points']-center
+    direction = first[1]-first[0]
+    direction /= max(1e-9, np.linalg.norm(direction))
+    if np.linalg.norm(direction)<.5:
+        direction = np.eye(2)[along]
+    if direction[along]<0:
+        direction = -direction
+    normal = np.array([-direction[1],direction[0]])
+    offset = float(np.clip(first[0]@normal,-radius*.9,radius*.9))
+    if abs(offset)<radius*.08:
+        offset = radius*.08
+    if spec.get('narrower'):
+        # In axis coordinates, both endpoints stay on the same side and the
+        # required opening direction is retained while slope/offset vary.
+        offset = abs(offset)
+        angle = np.clip(abs(np.arctan2(direction[axis],direction[along])), .01,
+                        np.arcsin(offset/radius)*.95)
+        sign = -1 if spec['narrower'] in {'links','oben'} else 1
+        direction = np.zeros(2); direction[along] = np.cos(angle); direction[axis] = sign*np.sin(angle)
+        normal = np.zeros(2); normal[along] = direction[axis]; normal[axis] = -direction[along]
+    closest = offset*normal
+    distance = np.sqrt(max(0.,radius**2-offset**2))
+    points = np.array([closest-distance*direction,closest+distance*direction])+center
+    second = points.copy(); second[:,axis] = 2*center[axis]-second[:,axis]
+    for line, endpoints in zip(lines,(points,second)):
+        line['points'] = endpoints
+        line['center'] = endpoints.mean(axis=0)
+        line['size'] = (2*distance, 2*distance)
+    lines[1]['stroke'] = lines[0]['stroke']
+    lines[1]['paint'] = lines[0]['paint'].copy()
 
 
 def fit_symmetric_circle_lines(width, height, *, description, image, render_fn, error_fn):
@@ -173,6 +239,12 @@ def fit_symmetric_circle_lines(width, height, *, description, image, render_fn, 
     def valid(p):
         cx, cy, radius, sw, lw = p[:5]
         first = segment(p)
+        if first is not None and spec.get('narrower'):
+            ordered = first[np.argsort(first[:,1-axis])]
+            gaps = abs(ordered[:,axis])
+            near = 0 if spec['narrower'] in {'links','oben'} else 1
+            if gaps[near]+1e-4 >= gaps[1-near] or np.prod(ordered[:,axis]) <= 0:
+                return False
         return (np.isfinite(p).all() and radius > 3 and .25 <= min(sw, lw) <= max(sw, lw) < radius*.4
                 and first is not None
                 and radius+sw/2 <= min(cx, width-cx, cy, height-cy)+1e-7

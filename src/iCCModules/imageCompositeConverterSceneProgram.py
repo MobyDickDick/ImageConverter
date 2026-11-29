@@ -11,7 +11,7 @@ from xml.etree import ElementTree as ET
 
 import numpy as np
 
-VERSION = 'primitive_scene_program_v3'
+VERSION = 'primitive_scene_program_v4'
 KINDS = ('circle', 'ellipse', 'rect', 'square', 'triangle', 'line')
 # Each object has centre, size, angle, stroke width, RGB fill/stroke, and a
 # second fill stop. Paint is independent of geometry; the last two values select
@@ -122,6 +122,13 @@ def scene_program(description):
     from src.iCCModules.imageCompositeConverterDescriptionLanguage import normalize_description
     from src.iCCModules.imageCompositeConverterRepresentation import description_object_limits
     normalized = normalize_description(description)
+    from src.iCCModules.imageCompositeConverterSymmetricCircleLines import symmetric_circle_lines_spec
+    symmetric = symmetric_circle_lines_spec(normalized)
+    if symmetric:
+        return dict(schema=VERSION, objects=[dict(id='circle_0',kind='circle'),
+                    dict(id='line_0',kind='line'),dict(id='line_1',kind='line')],
+                    relations=[],paint_claims=[],outline=False,no_gradient=True,
+                    symmetric_circle_lines=symmetric)
     # A quoted label belongs to the declared circle, not to a replacement
     # circle-only model. Consume the complete supported sentence before the
     # unsupported-language check, preserving the original letter case.
@@ -226,6 +233,9 @@ def geometry(program, parameters, width, height):
                              center+direction*sx/2+normal*sy/2,center-direction*sx/2+normal*sy/2])
         result[obj['id']]=dict(kind=kind,center=center,points=points,size=(sx,sy),
                               angle=angle,stroke=max(.35,p[5]*min(width,height)*.1),paint=p[6:])
+    if program.get('symmetric_circle_lines'):
+        from src.iCCModules.imageCompositeConverterSymmetricCircleLines import constrain_circle_lines
+        constrain_circle_lines(result,program['symmetric_circle_lines'])
     return result
 
 
@@ -321,6 +331,9 @@ def program_svg(program, parameters, width, height, background=(255,255,255)):
 def validate_program_svg(svg, program, tolerance=.01):
     """Recheck relationships on actual exported points, including template edits."""
     root=ET.fromstring(svg)
+    if program.get('symmetric_circle_lines'):
+        from src.iCCModules.imageCompositeConverterSymmetricCircleLines import validate_symmetric_circle_lines
+        validate_symmetric_circle_lines(svg,program['symmetric_circle_lines'])
     from src.iCCModules.imageCompositeConverterScopedPaint import validate_scoped_paint
     validate_scoped_paint(svg,program.get('paint_claims'))
     # Export uses native primitives in source coordinates. A later common

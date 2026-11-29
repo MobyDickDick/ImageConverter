@@ -29,6 +29,10 @@ def declared_program(description):
     """Compile a complete inventory, without selecting a symbol family."""
     from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions
     assertions = description_assertions(description)
+    from src.iCCModules.imageCompositeConverterSceneProgram import scene_program
+    constrained = scene_program(description)
+    if constrained and constrained.get('symmetric_circle_lines'):
+        return constrained
     counts = assertions.get('objects', {})
     labels = assertions.get('labels', [])
     if (not counts or assertions.get('inventory_error') or set(counts)-set((*KINDS, 'diagonal', 'text'))
@@ -149,8 +153,9 @@ def hypotheses(image, description, rng):
         if not inventory:
             continue
         objects = copy.deepcopy(declared['objects']) if declared else [dict(id=f'object_{i}',kind=kind) for i,kind in enumerate(inventory)]
-        program = dict(schema=VERSION,objects=objects,relations=[],paint_claims=[],
-                       outline=False,no_gradient=False)
+        program = (copy.deepcopy(declared) if declared else
+                   dict(schema=VERSION,objects=objects,relations=[],paint_claims=[],
+                        outline=False,no_gradient=False))
         values=[]; used={}
         for kind in inventory:
             options=proposals.get('rect' if kind == 'square' else kind,[])
@@ -390,7 +395,8 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
 
     background = np.median(np.concatenate((image[0],image[-1],image[:,0],image[:,-1])),axis=0)[::-1]
     grayscale = bool(np.percentile(np.ptp(image.astype(float),axis=2),99)<10)
-    seen = set(); geometries = set(); trace = hashlib.sha256()
+    seen = set(); geometries = set(); rasters = set(); trace = hashlib.sha256()
+    improvement_history = []
     evaluations = improvements = 0
     best_rank = best_svg = free_best = best_model = None
     operators = dict(initial=0,coordinate=0,restart=0,font=0,text_match=0,text_probe=0,random_layout=0)
@@ -419,6 +425,7 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
         if rendered is None:
             return None
         raster = rendered[:,:,::-1].copy()
+        rasters.add(hashlib.sha256(raster.tobytes()).digest())
         quality = vector_candidate_quality(image,raster,svg)
         evaluations += 1; trace.update(identity)
         strategies[strategy]['evaluations'] += 1
@@ -443,6 +450,10 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
             quality['selection_score'] = max(rank[-1],vector_quality_score(checked))
             rank = candidate_rank(svg,quality,assertions)
         if best_rank is None or rank < best_rank:
+            if len(improvement_history)<256:
+                improvement_history.append(dict(evaluation=evaluations,strategy=strategy,
+                    previous_rank=best_rank,rank=rank,candidate=identity.hex(),
+                    quality=quality.copy()))
             best_rank,best_svg = rank,svg
             best_model = model
             improvements += 1
@@ -458,6 +469,7 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
     started = time.monotonic()
     def snapshot(reason):
         return dict(stop_reason=reason,evaluations=evaluations,distinct_geometries=len(geometries),
+                    distinct_rasters=len(rasters),improvement_history=improvement_history,
                     improvements=improvements,trace_sha256=trace.hexdigest(),
                     element_evaluations=element_evaluations,operators=operators,
                     strategy=cycle.phase,strategy_switches=cycle.switches,
@@ -566,6 +578,9 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
                           'square':(0,1,2,4,5,6,9,12,15,16)}
                 active = [fields.get(obj['kind'],(0,1,2,3,4,5,6,9,12,15,16))
                           for obj in program['objects']]
+                if program.get('symmetric_circle_lines'):
+                    active = [row if obj['id']!='line_1' else ()
+                              for obj,row in zip(program['objects'],active)]
                 if not grayscale:
                     active = [tuple(row)+tuple(c for start in (6,9,12) if start in row for c in (start+1,start+2))
                               for row in active]
