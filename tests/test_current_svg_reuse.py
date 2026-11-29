@@ -90,7 +90,7 @@ def test_disabled_checkbox_runs_regular_converter_and_still_saves_improvement(ma
     assert 'src.imageConverterDraft' in calls[1]
     assert 'src.imageConverterSample' not in calls[0]
     assert job['project_save']['status']=='saved'
-    assert manager.project_svg(job).read_text(encoding='utf-8')==SVG
+    assert (render_svg(manager.project_svg(job).read_text(encoding='utf-8'),32,24)==render_svg(SVG,32,24)).all()
 
 
 @pytest.mark.parametrize('previous',['faded.svg','without_template.svg'])

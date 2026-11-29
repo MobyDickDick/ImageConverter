@@ -94,6 +94,14 @@ def test_newer_sample_file_is_reloaded_and_all_older_results_are_compared(manage
     assert (manager.folder(job['id'])/'sample.svg').read_text() == SVG
     assert job['sample_origin'] == 'Vorhandenes SVG'
     assert job['starting_svg_count'] >= 2
+    baseline = dict(passed=False,normalized_mse=.00755,foreground_mse=.0166,
+                    foreground_iou=.7678,edge_alignment=.7086,
+                    observed_foreground_pixels=200,output_foreground_pixels=200)
+    tradeoff = dict(baseline,normalized_mse=.01305,foreground_mse=.0292,
+                    foreground_iou=.7297,edge_alignment=.7700)
+    monkeypatch.setattr(gui,'saved_svg_quality',lambda source,path:tradeoff if path==project else baseline)
+    manager.use_best_svg(job)
+    assert job['sample_origin']=='Vorhandenes SVG'
 
 
 def test_explicit_replacement_refreshes_revision_and_removal_stays_removed(manager):
