@@ -1,5 +1,6 @@
 """Keep the supplied solution visible throughout real GUI worker phases."""
 import json
+import time
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
@@ -34,7 +35,8 @@ def test_reported_editor_template_satisfies_its_inventory(tmp_path):
     validate_svg_assertions(svg, assertions)
 
 
-def test_preview_does_not_trade_away_the_supplied_pixel_baseline(tmp_path, monkeypatch):
+@pytest.mark.parametrize('reuse', [True, False])
+def test_preview_does_not_trade_away_the_supplied_pixel_baseline(tmp_path, monkeypatch, reuse):
     svg = ('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32">'
            '<circle cx="16" cy="16" r="10" fill="#999"/></svg>')
     target = render_svg(svg, 32, 32)
@@ -48,17 +50,28 @@ def test_preview_does_not_trade_away_the_supplied_pixel_baseline(tmp_path, monke
     from src.iCCModules import imageCompositeConverterAdaptiveSearch as adaptive
     monkeypatch.setattr(adaptive, 'vector_candidate_quality',
                         lambda reference, pixels, candidate: baseline if '#999' in candidate else tradeoff)
-    monkeypatch.setenv('ICC_GUI_USE_STARTS', '1')
+    monkeypatch.setenv('ICC_GUI_USE_STARTS', str(int(reuse)))
     publisher = PreviewPublisher(source, output, description='Ein Kreis.')
     try:
         publisher.consider(svg, target, bgr=False)
         worse = svg.replace('#999', '#777')
         publisher.consider(worse, render_svg(worse, 32, 32), bgr=False)
-        assert '#999' in output.read_text()
-        assert '#999' in (tmp_path/'manual-preview.svg').read_text()
+        color = '#999' if reuse else '#777'
+        assert color in output.read_text()
+        assert color in (tmp_path/'manual-preview.svg').read_text()
         assert AttemptJournal(tmp_path).count == 2
     finally:
         publisher.close()
+    if reuse:
+        # A stale preview from a previous process must not hide the baseline.
+        output.write_text(worse)
+        (tmp_path/'manual-preview.svg').write_text(worse)
+        restarted = PreviewPublisher(source, output, description='Ein Kreis.')
+        try:
+            assert '#999' in output.read_text()
+            assert '#999' in (tmp_path/'manual-preview.svg').read_text()
+        finally:
+            restarted.close()
 
 
 def test_native_cross_outline_counts_two_diagonals_without_authorizing_other_paths():
@@ -92,22 +105,38 @@ def test_reported_original_keeps_the_template_in_worker_and_export(tmp_path, mon
         job = manager.upload(source.name, source.read_bytes())
         manager.attach_sample(job['id'], sample.name, original)
         started = manager.start(job['id'], description, profile, seed=17)
-        manager.threads[-1].join(40)
-        result = manager.snapshot(started['id'])
         folder = manager.folder(started['id'])
-        (tmp_path/'result-report.json').write_text(json.dumps(result, indent=2))
-        assert result['status'] == 'done' and result['result'], result
         with Image.open(folder/'source.png') as image:
             target = np.asarray(image.convert('RGB'))[:, :, ::-1].copy()
         h, w = target.shape[:2]
         baseline = render_librsvg(prepare_sample(original, w, h), w, h)
+        baseline_quality = pixel_quality(target, baseline)
+        phases = {}
+        limit = time.monotonic()+40
+        while manager.threads[-1].is_alive() and time.monotonic() < limit:
+            phase = 'continuation' if (folder/'draft-console.log').exists() else 'sample'
+            preview = manager.preview_file(started['id'])
+            if phase not in phases and preview.is_file():
+                paths = [preview, manager.export_file(started['id'])]
+                for path in paths:
+                    assert path and path.is_file()
+                    pixels = render_librsvg(path.read_text(encoding='utf-8'), w, h)
+                    measured = pixel_quality(target, pixels)
+                    phases.setdefault(phase, {})[path.name] = measured
+                    (tmp_path/'live-phases.json').write_text(json.dumps(phases, indent=2))
+                    assert measured['normalized_mse'] <= baseline_quality['normalized_mse'] + .0001
+            time.sleep(.1)
+        result = manager.snapshot(started['id'])
+        (tmp_path/'result-report.json').write_text(json.dumps(result, indent=2))
+        assert result['status'] == 'done' and result['result'], result
+        assert phases, 'No live preview was observed while the worker was running'
         paths = [folder/'result.svg', manager.preview_file(started['id']), manager.export_file(started['id'])]
         qualities = {}
         for path in paths:
             assert path and path.is_file(), str(path)
             pixels = render_librsvg(path.read_text(encoding='utf-8'), w, h)
             qualities[path.name] = pixel_quality(target, pixels)
-            assert qualities[path.name]['normalized_mse'] <= pixel_quality(target, baseline)['normalized_mse'] + .0001
+            assert qualities[path.name]['normalized_mse'] <= baseline_quality['normalized_mse'] + .0001
         (tmp_path/'independent.json').write_text(json.dumps(qualities, indent=2))
         pixels = render_librsvg((folder/'result.svg').read_text(encoding='utf-8'), w, h)
         Image.fromarray(np.concatenate([target, baseline, pixels], axis=1)[:, :, ::-1]).resize(

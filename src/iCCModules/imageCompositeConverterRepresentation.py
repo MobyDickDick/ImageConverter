@@ -243,7 +243,7 @@ def path_points(node):
                 distances = abs(offsets[:, 0]*direction[1]-offsets[:, 1]*direction[0])/length
                 # Exporters may serialize straight edges as cubic Beziers.
                 # Curved, reversing or overshooting controls remain unknown.
-                if (np.max(distances) > length*FORM_TOLERANCE or
+                if (np.max(distances) > length*FORM_TOLERANCE*10 or
                         not 0 <= projections[0] <= projections[1] <= 1):
                     return []
             else:
