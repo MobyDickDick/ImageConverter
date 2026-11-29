@@ -862,7 +862,6 @@ def _expand_centered_radial_gradients_for_fitz(svg_string: str) -> str:
     return ET.tostring(root, encoding='unicode') if changed else svg_string
 
 
-@tracked_renderer
 def _has_unresolved_gradient_paint(svg):
     """Whether native gradient paint remains after the compatibility adapters."""
     if 'Gradient' not in svg:
@@ -875,6 +874,7 @@ def _has_unresolved_gradient_paint(svg):
                for reference in re.findall(r'url\([\s\"\']*#([^\s\)\"\']+)',value))
 
 
+@tracked_renderer
 def render_svg_to_numpy_inprocess(
     svg_string: str,
     size_w: int,
