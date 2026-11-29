@@ -44,9 +44,26 @@ def main():
             print('[fit-diagnostic] '+json.dumps(record, default=str), flush=True)
         return trace
 
+    arguments = list(sys.argv[1:])
+    runtime_only = '--runtime-only' in arguments
+    if runtime_only:
+        arguments.remove('--runtime-only')
+
+    class RuntimeDiagnostics:
+        def pytest_collection_modifyitems(self, config, items):
+            if not runtime_only:
+                return
+            selected, remaining = [], []
+            for item in items:
+                target = selected if any(word in item.name for word in (
+                    'runtime', 'dispatch', 'insufficient', 'small_pale', 'small_gray')) else remaining
+                target.append(item)
+            items[:] = selected
+            config.hook.pytest_deselected(items=remaining)
+
     sys.settrace(trace)
     try:
-        return pytest.main(['-q', '-s', *sys.argv[1:]])
+        return pytest.main(['-q', '-s', *arguments], plugins=[RuntimeDiagnostics()])
     finally:
         sys.settrace(None)
 

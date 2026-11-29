@@ -265,7 +265,13 @@ def description_assertions(description: str) -> dict:
     direction = disk_arrow_direction(normalized)
     if direction:
         assertions['disk_arrow_direction'] = direction
-        # The shaft and head share one painted outline.
+        # The attached shaft and head share one painted outline. Their
+        # adjectival component names do not declare separate scene objects.
+        # Explicit extra shape nouns still remain in the closed inventory.
+        components = re.sub(r'\bdreieckig[enrms]*\s+spitze\b|'
+            r'\brechteckig[enrms]*\s+(?:(?:horizontal|vertikal|waagerecht|senkrecht)[enrms]*\s+)?schaft\b',
+            '', normalized, flags=re.IGNORECASE)
+        objects = description_object_limits(components)
         objects.setdefault('circle', 1)
         objects.setdefault('polygon', 1)
     if label_claim:

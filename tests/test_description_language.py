@@ -481,3 +481,9 @@ def test_independent_paints_on_the_same_tube_field_do_not_add_an_object():
     validate_svg_assertions(svg, assertions)
     with pytest.raises(DescriptionRejected):
         validate_svg_assertions(svg.replace('</svg>', '<circle cx="20" cy="50" r="5"/></svg>'), assertions)
+
+
+def test_attached_disk_arrow_components_do_not_become_separate_objects():
+    from tests.test_right_disk_arrow_runtime import DESCRIPTION
+    assert description_assertions(DESCRIPTION)['objects'] == {'circle': 1, 'polygon': 1}
+    assert description_assertions(DESCRIPTION+' Ein Rechteck.')['objects'] == {'circle': 1, 'polygon': 1, 'rect': 1}
