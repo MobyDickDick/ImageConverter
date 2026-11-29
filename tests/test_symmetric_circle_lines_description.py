@@ -48,7 +48,7 @@ def test_catalog_correction_and_neutral_filename_declare_the_same_full_inventory
     _, params = Reflection({'anonymous': DESCRIPTION}).parseDescription('anonymous', 'anonymous.jpg')
     assertions = params['language_assertions']
     assert assertions['objects'] == dict(circle=1, line=2)
-    assert assertions['symmetric_circle_lines'] == dict(axis='vertical')
+    assert assertions['symmetric_circle_lines'] == dict(axis='vertical', touches_rim=True)
 
 
 def test_original_now_produces_all_primitives_without_claiming_false_success(original_result):

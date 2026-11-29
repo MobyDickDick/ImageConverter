@@ -36,7 +36,8 @@ def check(image, description=DESCRIPTION, direction='left'):
     assert result['error'] == production_error(image, render(result['svg'], w, h))
     assert result['initial_error'] == production_error(image, render(result['initial_svg'], w, h))
     assert result['error'] <= result['initial_error']
-    assert result['evaluations'] <= 3+32*len(result['parameters'])
+    # Both raw and fringe-corrected profiles share the counted renderer.
+    assert result['evaluations'] <= 1+2*(3+32*len(result['parameters']))
     assert symbol_semantics(result['svg'], direction) == 1
     assert measure_quality(image, result['svg'])['satisfactory']
     np.testing.assert_array_equal(result['rendered'], render(result['svg'], w, h))
