@@ -86,7 +86,7 @@ def test_deleting_another_image_does_not_bake_acceptance_into_the_measured_repor
     source.write_bytes((failing.root/second['image']).read_bytes())
     second.update(filename=source.name, image=source.relative_to(failing.root).as_posix(),
                   all_source_paths=[source.relative_to(failing.root).as_posix()],
-                  archived=False, archive=None)
+                  archived=False, archive={})
     rows = [*raw['rows'], second]
     inventory.write_report(failing.root, failing.report_folder(), rows,
                            inventory.catalog_summary(failing.root, rows), {})
