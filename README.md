@@ -796,7 +796,10 @@ Kandidat bleibt unabhängig davon gesichert. Frühere GUI-Beobachtungen werden
 Die Quelldateien bleiben erhalten; auftragsbezogene Startkopien und der
 übernommene Verlauf liegen unter `artifacts/gui/<Auftrag>/search-starts/`.
 Historische Bewertungen steuern Vorschläge; sie ersetzen keine aktuelle
-Ergebnisprüfung. Kanonisch gleiche SVGs und identische Raster werden als
+Ergebnisprüfung. Eine beschreibungskonforme Startlösung wird nur ersetzt, wenn
+Pixelfehler, Vordergrundfehler, Flächenübereinstimmung und Kantenübereinstimmung
+zusammen besser werden, ohne eine dieser Bildgrössen zu verschlechtern.
+Kanonisch gleiche SVGs und identische Raster werden als
 Duplikate erkannt. Das Versuchsfenster kennzeichnet wiederholte Beobachtungen
 ausdrücklich als „Bereits früher geprüft (identisch)“.
 

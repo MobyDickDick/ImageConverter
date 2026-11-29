@@ -46,6 +46,17 @@ def test_all_trials_including_poor_ones_influence_new_parameters():
     assert len(history.rows) == 101 and np.all(np.diff([0]+history.weights)>0)
 
 
+def test_sharper_edges_cannot_compensate_for_worse_pixels_and_foreground():
+    from src.iCCModules.imageCompositeConverterAdaptiveSearch import vector_quality_improves,vector_quality_score
+    baseline = dict(passed=False,normalized_mse=.00755,foreground_mse=.0166,
+                    foreground_iou=.7678,edge_alignment=.7086)
+    candidate = dict(passed=False,normalized_mse=.01305,foreground_mse=.0292,
+                     foreground_iou=.7297,edge_alignment=.7700)
+    assert vector_quality_score(candidate) < vector_quality_score(baseline)
+    assert not vector_quality_improves(candidate,baseline)
+    assert vector_quality_improves(dict(baseline,normalized_mse=.007),baseline)
+
+
 def test_search_uses_complete_history_and_detects_old_vector_and_raster_duplicates(monkeypatch):
     from src import imageConverterDraftSearch as search_module
     monkeypatch.setattr(search_module,'hypotheses',lambda *a:[])
@@ -122,6 +133,8 @@ def test_duplicate_observations_are_identified_across_restarts_and_svg_encodings
     assert not journal.read(1)['duplicate']
     assert journal.read(2)['duplicate']
     assert journal.read(2)['duplicate_of']['number'] == 1
+    assert journal.read(2)['attempt_number'] == 1
+    assert not journal.read(2)['new_attempt'] and journal.page()['unique_total'] == 1
     assert journal.read(1)['raster_sha256'] == journal.read(2)['raster_sha256']
 
 

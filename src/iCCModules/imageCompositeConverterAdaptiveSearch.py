@@ -466,6 +466,21 @@ def vector_quality_score(quality):
             +.1*(1-quality['foreground_iou'])+quality.get('representation_penalty', 0.))
 
 
+def vector_quality_improves(candidate, previous):
+    """A deliverable cannot trade worse pixels/foreground for a sharper edge.
+
+    Search losses may cross such valleys; replacement of a verified start must
+    preserve an existing acceptance and dominate its measured image objectives.
+    """
+    if previous['passed'] and not candidate['passed']:
+        return False
+    return (vector_quality_score(candidate) < vector_quality_score(previous)-1e-12
+            and candidate['normalized_mse'] <= previous['normalized_mse']+1e-8
+            and candidate['foreground_mse'] <= previous['foreground_mse']+1e-8
+            and candidate['foreground_iou'] >= previous['foreground_iou']-1e-8
+            and candidate['edge_alignment'] >= previous['edge_alignment']-1e-8)
+
+
 def vector_candidate_quality(reference, output, svg):
     from src.iCCModules.imageCompositeConverterRepresentation import representation_cost
     quality = pixel_quality(reference, output)

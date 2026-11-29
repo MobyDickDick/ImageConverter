@@ -606,7 +606,7 @@ class Jobs:
                 journal = previous_folder/'attempts.jsonl'
                 if journal.is_file():
                     histories.append((previous['id'],journal))
-        best, seen, starts = None, set(), []
+        best, seen, starts, options = None, set(), [], []
         starts_folder = folder/'search-starts'
         starts_folder.mkdir(exist_ok=True)
         # Preserve all prior observations, not just each run's winner. Their
@@ -643,6 +643,7 @@ class Jobs:
                                sha256=identity, rank=rank, description_error=error))
             if best is None or rank < best[0]:
                 best = rank,path,origin,quality
+            options.append((rank,path,origin,quality))
         atomic_json(starts_folder/'manifest.json', dict(candidates=starts,
             source_sha256=job.get('source_sha256'),description=job.get('description','')))
         job['starting_svg_count'] = len({item['sha256'] for item in starts})
@@ -650,6 +651,17 @@ class Jobs:
             job.update(sample_pending=False,sample_origin='Geladene Vorlage',
                        message='Geladene Vorlage wird am Original weiter verbessert …')
             return
+        # Supplied references and the user's current project are measured
+        # baselines, not expendable points in a weighted score. All trials
+        # still enter the generator; only dominating candidates can replace
+        # a description-conforming baseline at delivery/seed selection.
+        from src.iCCModules.imageCompositeConverterAdaptiveSearch import vector_quality_improves
+        reference = next((option for origin in ('Vorhandenes SVG','Gespeichertes Projekt-SVG')
+                          for option in options if option[2]==origin and not option[0][0]),None)
+        if reference is not None:
+            eligible = [option for option in options if not option[0][0] and
+                        (option is reference or vector_quality_improves(option[3],reference[3]))]
+            best = min(eligible,key=lambda option:option[0])
         if best is not None:
             _,path,origin,quality = best
             if path.resolve() != (folder/'sample.svg').resolve():
@@ -1091,6 +1103,23 @@ def retain_best_preview(folder: Path, job: dict) -> None:
         contain_result(result, job)
     previous = saved_svg_quality(folder/'source.png', result) if job.get('result') else None
     previous_error = result_description_error(result, job.get('description', '')) if previous else ''
+    reference_quality = None
+    reference_error = ''
+    reference = folder/'sample.svg'
+    if job.get('sample') and job.get('use_current_svg',True) and not job.get('sample_disabled'):
+        reference_quality = saved_svg_quality(folder/'source.png',reference)
+        reference_error = result_description_error(reference,job.get('description',''))
+    from src.iCCModules.imageCompositeConverterAdaptiveSearch import vector_quality_improves
+    same_measurement = bool(previous and reference_quality and all(
+        abs(previous[key]-reference_quality[key]) <= 1e-8 for key in
+        ('normalized_mse','foreground_mse','foreground_iou','edge_alignment')))
+    if reference_quality and not reference_error and (previous is None or previous_error
+            or (not same_measurement and not vector_quality_improves(previous,reference_quality))):
+        shutil.copyfile(reference,result)
+        previous,previous_error = reference_quality,''
+        job.update(status='done',result=True,quality='warning',pixel_quality=reference_quality,
+                   description_error='',retained_start=True,
+                   message='Keine Verbesserung aller Bildmerkmale gefunden. Die Startlösung bleibt erhalten.')
     for candidate in candidates:
         if not candidate.is_file():
             continue
@@ -1106,6 +1135,8 @@ def retain_best_preview(folder: Path, job: dict) -> None:
             continue
         error = result_description_error(candidate, job.get('description', ''))
         if error and not relaxed:
+            continue
+        if reference_quality and not reference_error and (error or not vector_quality_improves(quality,reference_quality)):
             continue
         # Prefer a valid deliverable over a numerically closer contradiction.
         rank = (bool(error), not quality['passed'], vector_comparison_score(quality))

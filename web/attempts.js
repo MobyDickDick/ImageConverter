@@ -3,6 +3,7 @@ const $ = id => document.getElementById(id);
 const jobId = new URLSearchParams(window.location.search).get('job');
 let cursor = 0, total = 0, queue = [], paused = false, loading = false;
 let job = null, timer, generation = 0, showing = false;
+let uniqueTotal = null;
 
 async function request(path) {
   const response = await fetch(path);
@@ -11,7 +12,8 @@ async function request(path) {
   return data;
 }
 function status() {
-  $('counter').textContent = `Versuch ${cursor} von ${total}`;
+  $('counter').textContent = uniqueTotal === null ? `Versuch ${cursor} von ${total}`
+    : `${uniqueTotal} verschiedene Versuche · Beobachtung ${cursor} von ${total}`;
   if (paused) $('status').textContent = 'Anzeige angehalten. Die Konvertierung läuft unabhängig weiter.';
   else if (cursor < total) $('status').textContent = `Versuche laufen durch · ${total - cursor} weitere vorhanden.`;
   else $('status').textContent = job?.status === 'running' || job?.status === 'ready'
@@ -33,6 +35,7 @@ async function refresh() {
       if (version !== generation) return;
       queue = page.attempts;
       total = page.total;
+      uniqueTotal = page.unique_total ?? null;
     }
     status();
   } catch (error) { $('status').textContent = `${error.message} Verbindung wird erneut versucht …`; }
@@ -49,7 +52,7 @@ function play() {
       cursor = record.number;
       image.hidden = false;
       $('empty').hidden = true;
-      $('phase').textContent = record.phase + (record.duplicate ? ' · Bereits früher geprüft (identisch)' : '');
+      $('phase').textContent = record.phase + (record.duplicate ? ' · Bereits früher geprüft (identisch; kein neuer Versuch)' : '');
       $('error').textContent = `Mittlerer Pixelfehler: ${record.mse.toFixed(6)}`;
       status();
       showing = false;

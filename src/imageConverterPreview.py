@@ -101,7 +101,9 @@ class AttemptJournal:
             record = self.read(number)
             record.pop('svg')
             items.append(record)
-        return dict(total=total, attempts=items)
+        last = self.read(total) if total else {}
+        return dict(total=total, attempts=items,
+                    unique_total=last.get('attempt_number',total))
 
     def best(self, validator=None):
         """Read committed records with bounded memory, across worker phases."""
@@ -151,6 +153,7 @@ class PreviewPublisher:
         self.attempts = AttemptJournal(output.parent,persistent=True)
         self.known_vectors = {}
         self.known_rasters = {}
+        self.unique_attempts = 0
         from src.iCCModules.imageCompositeConverterAdaptiveSearch import candidate_identity
         histories = [self.attempts.records]
         if os.environ.get('ICC_GUI_USE_STARTS', '1') != '0':
@@ -162,6 +165,8 @@ class PreviewPublisher:
                 for number,line in enumerate(stream,1):
                     try:
                         row = json.loads(line)
+                        if history == self.attempts.records:
+                            self.unique_attempts += int(not row.get('duplicate',False))
                         reference = dict(job_id=row.get('job_id',output.parent.name if history==self.attempts.records else 'history'),number=row.get('number',number))
                         self.known_vectors.setdefault(candidate_identity(row['svg']),reference)
                         if row.get('raster_sha256'):
@@ -269,6 +274,8 @@ class PreviewPublisher:
         previous = self.known_rasters.get(raster_id) or self.known_vectors.get(vector_id)
         identity = dict(candidate_sha256=vector_id,raster_sha256=raster_id,
                         duplicate=previous is not None)
+        self.unique_attempts += int(previous is None)
+        identity.update(attempt_number=self.unique_attempts,new_attempt=previous is None)
         if previous is not None:
             identity['duplicate_of'] = previous
         reference = dict(job_id=self.output.parent.name,number=self.attempts.count+1)

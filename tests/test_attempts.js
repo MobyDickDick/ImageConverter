@@ -55,6 +55,14 @@ test('pause leaves conversion independent and latest explicitly skips the backlo
   assert.equal(get('counter').textContent, 'Versuch 3 von 3');
 });
 
+test('duplicates remain observable without increasing the number of distinct trials', async () => {
+  const {context,get} = await viewer();
+  vm.runInContext('uniqueTotal = 1; queue[0].duplicate = true; play()',context);
+  get('attempt').onload();
+  assert.match(get('phase').textContent,/identisch; kein neuer Versuch/);
+  assert.equal(get('counter').textContent,'1 verschiedene Versuche · Beobachtung 1 von 3');
+});
+
 test('an image failure retries the same attempt without skipping it', async () => {
   const {context, get} = await viewer();
   vm.runInContext('play()', context);

@@ -332,7 +332,7 @@ def _refine(source: Path, sample: Path, output: Path, description: str, seconds:
         hard_deadline = min(hard_deadline, started+max(0., deadline-time.time()-.25))
     import numpy as np
     from PIL import Image
-    from src.iCCModules.imageCompositeConverterAdaptiveSearch import pixel_quality, preferred_quality, vector_candidate_quality, vector_quality_score
+    from src.iCCModules.imageCompositeConverterAdaptiveSearch import pixel_quality, preferred_quality, vector_candidate_quality, vector_quality_score, vector_quality_improves
     from src.iCCModules.imageCompositeConverterSearchPortfolio import settings
     from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions, validate_svg_assertions
     from src.iCCModules.imageCompositeConverterSimilarity import resolve_catalog_similarity_description
@@ -362,9 +362,6 @@ def _refine(source: Path, sample: Path, output: Path, description: str, seconds:
         validate_svg_assertions(prepared, assertions)
     except ValueError as exc:
         baseline_error = str(exc)
-    def sample_rank(svg, pixels, error):
-        quality = vector_candidate_quality(target, pixels, svg)
-        return (bool(error), not quality['passed'], vector_quality_score(quality))
     if baseline_pixels is not None and not baseline_error:
         from src.imageConverterRecovery import atomic_svg
         from src.imageConverterCatalog import atomic_json
@@ -386,8 +383,9 @@ def _refine(source: Path, sample: Path, output: Path, description: str, seconds:
                 seed=effective_seed,seconds=max(.001,hard_deadline-time.monotonic()),
                 initial_parameters=initial,color_order='RGB')
             if (fitted and fitted['valid'] and (baseline_pixels is None or
-                    sample_rank(fitted['svg'], fitted['rendered'], '') <
-                    sample_rank(prepared, baseline_pixels, baseline_error))):
+                    baseline_error or vector_quality_improves(
+                        vector_candidate_quality(target,fitted['rendered'],fitted['svg']),
+                        vector_candidate_quality(target,baseline_pixels,prepared)))):
                 if fitted['quality']['passed']:
                     from src.iCCModules.imageCompositeConverterAdaptiveSearch import candidate_scope
                     with candidate_scope('full_scene','scoped_sample'):
@@ -486,7 +484,8 @@ def _refine(source: Path, sample: Path, output: Path, description: str, seconds:
     deliverable = dict(svg=final_svg, rendered=rendered, error=description_error, quality=measured, rank=initial_order)
     if baseline_pixels is not None:
         baseline_rank, baseline_quality = ordering(prepared, baseline_pixels, baseline_error)
-        if baseline_rank < deliverable['rank']:
+        if (baseline_rank < deliverable['rank'] or (not baseline_error and not
+                vector_quality_improves(deliverable['quality'],baseline_quality))):
             deliverable = dict(svg=prepared, rendered=baseline_pixels, error=baseline_error,
                                quality=baseline_quality, rank=baseline_rank)
     def save_checkpoint(candidate=None):
@@ -518,10 +517,9 @@ def _refine(source: Path, sample: Path, output: Path, description: str, seconds:
         atomic_json(output.with_suffix('.json'), progress)
     save_checkpoint()
     continuation = None
-    if deliverable['rank'] < ordering(final_svg, rendered, description_error)[0]:
-        final_svg, rendered, description_error = deliverable['svg'], deliverable['rendered'], deliverable['error']
-        quality = deliverable['quality']
-        best_mse = float(np.square(target.astype(float)-rendered.astype(float)).mean()/255**2)
+    final_svg, rendered, description_error = deliverable['svg'], deliverable['rendered'], deliverable['error']
+    quality = deliverable['quality']
+    best_mse = float(np.square(target.astype(float)-rendered.astype(float)).mean()/255**2)
     selection_improved = vector_quality_score(vector_candidate_quality(target, rendered, final_svg)) < vector_quality_score(
         vector_candidate_quality(target, initial_rendered, prepared))-1e-10
     report = dict(search_seed=str(effective_seed), search_budget_seconds=seconds,
