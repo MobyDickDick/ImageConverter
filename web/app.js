@@ -389,7 +389,11 @@ $("file").addEventListener("change", (event) => upload(event.target.files[0]));
 function changeSample(file) {
   if (!current || busy || activeId) return;
   if (file && file.size > 2 * 1024 * 1024) return notice("Die Sample-Datei darf maximal 2 MB gross sein.");
-  return update(() => file ? sendFile(`/api/jobs/${current.id}/sample`, file) : post(`/api/jobs/${current.id}/sample/remove`, {}), false, "sample-file");
+  return update(async () => {
+    const job = await (file ? sendFile(`/api/jobs/${current.id}/sample`, file) : post(`/api/jobs/${current.id}/sample/remove`, {}));
+    $("use-current-svg").checked = Boolean(file);
+    return job;
+  }, false, "sample-file");
 }
 $("sample-file").addEventListener("change", (event) => changeSample(event.target.files[0]));
 for (const [input, kind] of [["file", "image"], ["sample-file", "sample"]]) {
@@ -399,6 +403,7 @@ for (const [input, kind] of [["file", "image"], ["sample-file", "sample"]]) {
     if (busy || activeId || (kind === "sample" && !current)) return;
     update(async () => {
       const result = await post("/api/pick", {kind, job_id: current?.id});
+      if (result.selected && kind === 'sample') $("use-current-svg").checked = true;
       return result.selected ? (kind === 'image' ? recognizeUpload(result.job) : result.job) : null;
     }, kind === "image", input);
   });

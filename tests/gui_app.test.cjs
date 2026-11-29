@@ -21,6 +21,16 @@ test('replacing a sample in the same job refreshes its image by content revision
   assert.equal(h.element('sample-image').src, '/api/jobs/original/sample?v=second');
 });
 
+test('explicitly selecting the identical sample reactivates it after reuse was disabled', async () => {
+  const attached = {...ready,sample:true,sample_pending:true,sample_revision:'unchanged',sample_name:'same.svg',use_current_svg:true};
+  const h = harness(url => url.includes('/sample') ? attached : []); h.load();
+  h.context.job = attached;
+  h.run('renderJob(job, true)');
+  h.element('use-current-svg').checked = false;
+  await h.run('changeSample({name:"same.svg",size:32})');
+  assert.equal(h.element('use-current-svg').checked,true);
+});
+
 test('free search explains the fixed inventory while running and after failure', () => {
   const feedback = 'Vorgegebene Formen: 1 Kreis, 1 Dreieck. Zusätzliche Formen werden nicht ergänzt.';
   for (const state of [{status:'running', result:false},
