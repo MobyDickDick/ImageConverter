@@ -34,6 +34,7 @@ jobs:
         with:
           node-version: '22'
       - run: python -m pip install -r requirements-dev.txt
+      - run: python -c "from pathlib import Path; Path('ci-evidence').mkdir(exist_ok=True)"
       - name: Original image, both free profiles, publication and recovery boundaries
         run: python -m pytest -q -rA tests/test_free_search_inventory.py tests/test_gui_preview.py tests/test_description_language.py tests/test_primitive_evolution.py --basetemp=ci-evidence/inventory --junitxml=ci-evidence/inventory.xml
       - name: Existing free profile and manual export contracts
