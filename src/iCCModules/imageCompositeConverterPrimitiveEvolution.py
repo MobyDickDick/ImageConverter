@@ -519,7 +519,7 @@ def evolve_primitives(image, description, render_fn, *, seconds=None, max_evalua
                     # while the remaining operators continue exploring basins.
                     child=best['parameters'].copy()
                     field=local_fields[local_index]
-                    learned=history.proposal(rng,anchor=child,radius=local_scale*.25)
+                    learned=history.proposal(rng,anchor=child,radius=local_scale*.25) if history else child
                     child[field]=learned[field]+local_direction*local_scale
                     if gray and field%STRIDE in {6,9,12}:
                         child[field:field+3]=child[field]
