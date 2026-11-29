@@ -32,7 +32,20 @@ def test_reported_editor_template_satisfies_its_inventory(tmp_path):
     assertions = description_assertions(description)
     measured = logical_inventory(svg, assertions['objects'], assertions.get('symbol_strokes', 0))
     (tmp_path/'inventory.json').write_text(json.dumps(dict(assertions=assertions, actual=measured), indent=2))
+    assert assertions.get('symbol_strokes') == 3, assertions
+    assert measured == assertions['objects'], measured
     validate_svg_assertions(svg, assertions)
+
+
+@pytest.mark.parametrize('symbols', [
+    'ein Pluszeichen oberhalb eines Minuszeichens',
+    'ein Minuszeichen unterhalb eines Pluszeichens',
+    'ein Pluszeichen und ein Minuszeichen',
+])
+def test_genitive_symbol_names_keep_all_three_owned_bars(symbols):
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions
+    assert description_assertions('Ein Rechteck mit '+symbols+'.')['symbol_strokes'] == 3
+    assert not description_assertions('Ein Rechteck ohne Pluszeichen und ohne Minuszeichen.').get('symbol_strokes')
 
 
 @pytest.mark.parametrize('reuse', [True, False])

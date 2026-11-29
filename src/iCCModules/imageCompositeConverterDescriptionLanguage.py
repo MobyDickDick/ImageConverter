@@ -277,7 +277,7 @@ def description_assertions(description: str) -> dict:
                          if not re.search(r'\b(?:kein[enrms]?|ohne)\s*$',normalized[:match.start()],re.I)}
                         if not label_claim else set())
         for symbol, bars in (('plus', 2), ('minus', 1)):
-            mentions = list(re.finditer(r'\b'+symbol+r'(?:zeichen)?\b', words))
+            mentions = list(re.finditer(r'\b'+symbol+r'(?:zeichens?)?\b', words))
             literal = bool(quoted_signs & ({'+'} if symbol=='plus' else {'-','−'}))
             if literal or any(not re.search(r'\b(?:kein[enrms]?|ohne)\s*$', words[:m.start()]) for m in mentions):
                 symbol_strokes += bars
