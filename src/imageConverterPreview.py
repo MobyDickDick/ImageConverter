@@ -155,9 +155,7 @@ class PreviewPublisher:
         self.known_rasters = {}
         self.unique_attempts = 0
         from src.iCCModules.imageCompositeConverterAdaptiveSearch import candidate_identity
-        histories = [self.attempts.records]
-        if os.environ.get('ICC_GUI_USE_STARTS', '1') != '0':
-            histories.append(output.parent/'search-starts/history.jsonl')
+        histories = [self.attempts.records,output.parent/'search-starts/history.jsonl']
         for history in histories:
             if not history.is_file():
                 continue

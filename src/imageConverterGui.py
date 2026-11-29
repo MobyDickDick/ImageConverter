@@ -559,8 +559,8 @@ class Jobs:
                 session = self.jobs[_retry_root]['seed_retry']
                 session.update(current_job_id=job_id, attempts=session['attempts']+1)
                 self.save(self.jobs[_retry_root])
-            if use_current_svg and not components:
-                self.use_best_svg(job)
+            if not components:
+                self.use_best_svg(job, select=use_current_svg)
             if profile in {'explore5', 'explore10'}:
                 job['message'] = 'Freie Grundformensuche: Population erzeugen oder gespeicherten Suchstand fortsetzen …'
             self._check_description(job)
@@ -578,7 +578,7 @@ class Jobs:
             name = '_'+name
         return self.project_directory/'converted_svgs'/(name+'.svg')
 
-    def use_best_svg(self, job: dict) -> None:
+    def use_best_svg(self, job: dict, *, select=True) -> None:
         """Recheck every source-matched start; preserve explicit user selection."""
         from src.imageConverterSample import prepare_sample
         folder = self.folder(job['id'])
@@ -588,8 +588,7 @@ class Jobs:
             except (OSError, ValueError, SyntaxError):
                 job.update(sample=False, sample_pending=False, sample_origin='',
                            sample_rejection='Nicht geometrische oder ungültige Vorlage verworfen.')
-        if job.get('sample_disabled'):
-            return
+        select = bool(select and not job.get('sample_disabled'))
         explicit = bool(job.get('sample_pending') and job.get('sample'))
         candidates = []
         if job.get('sample') and (folder/'sample.svg').is_file():
@@ -647,6 +646,8 @@ class Jobs:
         atomic_json(starts_folder/'manifest.json', dict(candidates=starts,
             source_sha256=job.get('source_sha256'),description=job.get('description','')))
         job['starting_svg_count'] = len({item['sha256'] for item in starts})
+        if not select:
+            return
         if explicit:
             job.update(sample_pending=False,sample_origin='Geladene Vorlage',
                        message='Geladene Vorlage wird am Original weiter verbessert …')

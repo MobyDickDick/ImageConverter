@@ -793,6 +793,8 @@ gesamten Parameterhistorie erzeugen neue Vorschläge. Mit 20 Prozent
 Zufallswahrscheinlichkeit werden neue Bereiche erkundet. Der beste geprüfte
 Kandidat bleibt unabhängig davon gesichert. Frühere GUI-Beobachtungen werden
 über den Bildinhalt zugeordnet, auch nach Umbenennen und erfolglosen Versuchen.
+Das Deaktivieren der SVG-Wiederverwendung schaltet nur die Startvorlage aus;
+die gesamte Historie und die Duplikatprüfung bleiben bei jeder Suche aktiv.
 Die Quelldateien bleiben erhalten; auftragsbezogene Startkopien und der
 übernommene Verlauf liegen unter `artifacts/gui/<Auftrag>/search-starts/`.
 Historische Bewertungen steuern Vorschläge; sie ersetzen keine aktuelle

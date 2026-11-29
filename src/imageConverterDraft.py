@@ -92,9 +92,7 @@ def draft(source: Path, output: Path, *, deadline: float, description='', seed=0
                 except (OSError,ValueError,SyntaxError):
                     pass
         def observations():
-            journals = [output.parent/'attempts.jsonl']
-            if reuse:
-                journals.insert(0,saved_starts/'history.jsonl')
+            journals = [saved_starts/'history.jsonl',output.parent/'attempts.jsonl']
             for journal in journals:
                 if not journal.is_file():
                     continue

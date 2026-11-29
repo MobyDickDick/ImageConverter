@@ -148,14 +148,15 @@ def test_project_save_honors_supplied_reference_and_keeps_old_bytes_as_backup(ma
     assert len(backups)==1 and backups[0].read_text()==older
 
 
-def test_all_attempts_are_transferred_even_from_an_unsuccessful_renamed_job(manager):
+@pytest.mark.parametrize('reuse',[False,True])
+def test_all_attempts_are_transferred_even_from_an_unsuccessful_renamed_job(manager,reuse):
     old = upload(manager,'old.png')
     journal = AttemptJournal(manager.folder(old['id']))
     for offset in range(30):
         journal.append(SVG.replace('cx="32"',f'cx="{offset+15}"'),float(offset+1))
     old['status'] = 'error'
     other = upload(manager,'renamed.png')
-    manager.use_best_svg(other)
+    manager.use_best_svg(other,select=reuse)
     rows = [json.loads(line) for line in (manager.folder(other['id'])/'search-starts/history.jsonl').read_text().splitlines() if line.strip()]
     assert len(rows) == 30
     assert rows[0]['svg'] == journal.read(1)['svg']

@@ -331,7 +331,7 @@ def evolve_primitives(image, description, render_fn, *, seconds=None, max_evalua
             except (OSError,ValueError,KeyError,TypeError):
                 continue
     preview_output = os.environ.get('ICC_GUI_PREVIEW_OUTPUT')
-    if preview_output and os.environ.get('ICC_GUI_USE_STARTS','1') != '0':
+    if preview_output:
         from src.iCCModules.imageCompositeConverterSceneProgram import sample_parameters
         prior = Path(preview_output).parent/'search-starts/history.jsonl'
         if prior.is_file():
