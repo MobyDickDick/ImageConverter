@@ -154,6 +154,7 @@ def test_population_search_refines_unstructured_motifs_too(tmp_path):
 @pytest.mark.per_test_timeout(25, fail_on_timeout=True)
 def test_poor_free_proposals_cannot_displace_better_historical_candidates(tmp_path,monkeypatch):
     from src import imageConverterDraftSearch as module
+    from types import SimpleNamespace
     image = render_svg(SVG,64,64)[:,:,::-1]
     pool = hypotheses(image,'Ein Rechteck.',np.random.default_rng(17))
     program,base = pool[0]
@@ -163,8 +164,22 @@ def test_poor_free_proposals_cannot_displace_better_historical_candidates(tmp_pa
         values[0,:4] = [.05+(i%20)*.04,.05+(i//20)*.06,.1,.1]
         poor.append((program,values))
     monkeypatch.setattr(module,'hypotheses',lambda *a:poor)
+    # Fixed actual proposal work is portable; a 12-second speed requirement
+    # intermittently stopped Windows at 198 instead of 200 free proposals.
+    phase_counts = dict(free=0,local=0)
+    original_cycle = module.SearchCycle
+    class CountedCycle(original_cycle):
+        def next(self,**options):
+            phase = super().next(**options)
+            phase_counts[phase] += 1
+            return phase
+    started = time.time()
+    monkeypatch.setattr(module,'SearchCycle',CountedCycle)
+    monkeypatch.setattr(module,'time',SimpleNamespace(
+        time=lambda:started+(13 if phase_counts['free']>=220 else 0),
+        monotonic=time.monotonic))
     observations = []
-    report = search(image,'Ein Kreis.',deadline=time.time()+12,seed=17,initial_svg=SVG,
+    report = search(image,'Ein Kreis.',deadline=started+12,seed=17,initial_svg=SVG,
                     consider=lambda svg,q:observations.append((svg,q)),progress=lambda _:None)
     (tmp_path/'report.json').write_text(json.dumps(report,indent=2))
     assert report['strategies']['free']['proposals'] >= 200, report
