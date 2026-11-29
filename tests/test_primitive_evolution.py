@@ -66,8 +66,9 @@ def test_seed_controls_real_geometry_and_has_deterministic_fixed_work(tmp_path):
     # whole-layout geometric diversity. Independent poses still span the image.
     assert first['search_report']['distinct_geometries']>30
     assert len(first['search_report']['operators'])>=4
-    # A fresh population spans the canvas, rather than jittering one pose.
-    centers=[float(ET.fromstring(svg).find('{*}circle').get('cx')) for svg in a[:32]]
+    # Exploration is interleaved with refinement at 20%, so canvas coverage
+    # belongs to the complete fixed-work trace, not its old cold-start prefix.
+    centers=[float(ET.fromstring(svg).find('{*}circle').get('cx')) for svg in a]
     assert np.ptp(centers)>12
     assert not first['quality']['passed']
 
