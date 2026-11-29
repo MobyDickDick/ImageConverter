@@ -119,7 +119,7 @@ def description_object_limits(text):
             limits[kind] = max(limits.get(kind, 0), value)
         else:
             limits[kind] = limits.get(kind, 0)+value
-    bare = (r'\b(?:(?:horizontal|vertikal|waagerecht|senkrecht|grau|dunkelgrau|hellgrau|rot|blau|grün|gelb|'
+    bare = (r'\b(?:(?:hochkantig|horizontal|vertikal|waagerecht|senkrecht|grau|dunkelgrau|hellgrau|rot|blau|grün|gelb|'
             r'weiss|weiß|schwarz)[enrms]*\s+)+'+noun+r'\b')
     seen = set()
     for match in re.finditer(bare, words):
@@ -155,6 +155,10 @@ def description_object_limits(text):
             limits.setdefault(kind, 1)
     if not limits and words.strip(' .\n') in {'gerade', 'linie', 'kreis', 'rechteck', 'ellipse', 'dreieck'}:
         limits[dict(gerade='line', linie='line', kreis='circle', rechteck='rect', ellipse='ellipse', dreieck='triangle')[words.strip(' .\n')]] = 1
+    if re.search(r'\b(?:rand|symmetrieachse|mitte|mittelpunkt)\s+des\s+kreises\b', words):
+        limits.setdefault('circle', 1)
+    if re.search(r'\b(?:eine?\s+)?(?:dünne\s+)?(?:regelmäßige\s+)?zickzacklinie\b', words):
+        limits['zigzag'] = 1
     # Rectangles and their special cases have two diagonals. "mit Diagonalen"
     # is a complete component claim even without spelling out "zwei".
     if any(limits.get(kind) for kind in ('rect', 'square', 'rhombus')) and 'diagonal' not in limits:
@@ -491,6 +495,15 @@ def logical_inventory(svg, limits, symbol_strokes=0, diagonal_rails=False):
                     continue
                 vertices = _vertices(points, closed, epsilon=max(1e-7, float(np.ptp(points, axis=0).max())*1e-7))
                 if not closed:
+                    if 'zigzag' in limits and len(vertices) >= 5:
+                        deltas = np.diff(vertices, axis=0)
+                        # One continuous, monotone zigzag is a described curve,
+                        # rather than an arbitrary collection of straight lines.
+                        vertical = deltas[:, 1]
+                        horizontal = deltas[:, 0]
+                        if (np.all(vertical > 0) or np.all(vertical < 0)) and np.all(horizontal[:-1]*horizontal[1:] < 0):
+                            inventory['zigzag'] = inventory.get('zigzag', 0)+1
+                            continue
                     # A bent polyline cannot certify one straight object.
                     for a, b in zip(vertices, vertices[1:]):
                         kind = stroke_kind(b-a)

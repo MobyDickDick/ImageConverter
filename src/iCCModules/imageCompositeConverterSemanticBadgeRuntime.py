@@ -153,9 +153,7 @@ def runSemanticBadgeIterationImpl(
 ):
     original_description = params.get('effective_description') or ' '.join(str(f.get('text', '')) for f in params.get('description_fragments', []) if isinstance(f, dict)) or description
     from src.iCCModules.imageCompositeConverterModelSelection import ModelSelection
-    fitters = []
-    if params.get('similarity_references'):
-        fitters.append((fit_plain_disk, 'semantic_raster_plain_disk', 'plain_disk_registration'))
+    fitters = [(fit_plain_disk, 'semantic_raster_plain_disk', 'plain_disk_registration')]
     fitters.extend((
         (fit_stem_disk, 'semantic_raster_stem_disk', 'stem_disk_registration'),
         (fit_motor_valve, 'semantic_raster_motor_valve', 'labeled_disk_registration'),
@@ -202,6 +200,8 @@ def runSemanticBadgeIterationImpl(
     badge_overrides = params.get("badge_overrides")
     if isinstance(badge_overrides, dict):
         badge_params.update(badge_overrides)
+    if params.get('co2_index_mode'):
+        badge_params['co2_index_mode'] = params['co2_index_mode']
 
     # Description exclusions outrank text defaults from a family or reference,
     # including the params used to render a failed draft.

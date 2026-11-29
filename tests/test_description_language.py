@@ -401,3 +401,24 @@ def test_directed_triangles_do_not_imply_unmentioned_arrow_shafts():
 
 def test_nested_rectangular_fields_declare_both_regions():
     assert description_assertions('Rechteckfläche mit heller rechteckiger Innenfläche.')['objects'] == {'rect': 2}
+
+
+def test_zigzag_panel_inventory_preserves_both_rectangles_and_the_continuous_curve():
+    description = ('Hochkantiges Rechteck mit grauem Rahmen. Eine regelmäßige Zickzacklinie. '
+                   'Rechts ein schmales hohes ungefülltes Rechteck. Keine Schriftzeichen.')
+    assertions = description_assertions(description)
+    assert assertions['objects'] == {'rect': 2, 'zigzag': 1}
+    shapes = ('<rect x="2" y="2" width="36" height="76"/>'
+              '<rect x="25" y="10" width="8" height="60"/>'
+              '<polyline points="5,5 12,15 5,25 12,35 5,45" fill="none"/>')
+    svg = '<svg width="40" height="80">'+shapes+'</svg>'
+    validate_svg_assertions(svg, assertions)
+    with pytest.raises(DescriptionRejected):
+        validate_svg_assertions(svg.replace('12,35', '12,20'), assertions)
+    with pytest.raises(DescriptionRejected):
+        validate_svg_assertions(svg.replace('</svg>', '<circle cx="20" cy="20" r="3"/></svg>'), assertions)
+
+
+def test_genitive_circle_reference_declares_the_head_without_adding_another_head():
+    assert description_assertions('Ein Griff liegt auf einer Symmetrieachse des Kreises.')['objects'] == {'line': 1, 'circle': 1}
+    assert description_assertions('Ein Kreis. Der Griff liegt auf einer Symmetrieachse des Kreises.')['objects'] == {'circle': 1, 'line': 1}

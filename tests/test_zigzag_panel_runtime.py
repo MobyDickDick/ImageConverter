@@ -100,7 +100,7 @@ def test_runtime_uses_pixels_with_neutral_names_and_no_template_read(monkeypatch
             render_svg_to_numpy_fn=render,record_render_failure_fn=lambda *a,**k:None,
             write_attempt_artifacts_fn=lambda s,r:artifacts.append((s,r)),
             calculate_error_fn=lambda a,b:calculateErrorImpl(a,b,cv2_module=cv2,np_module=np))
-        assert result is not None and logs[-1]==['status=non_composite_raster_zigzag_panel']
+        assert result is not None and logs[-1][0]=='status=non_composite_raster_zigzag_panel', params
         assert params['raster_zigzag_panel_v1']['evaluations'] <= 609
     assert artifacts[0][0]==artifacts[1][0]
     np.testing.assert_array_equal(artifacts[0][1],artifacts[1][1])

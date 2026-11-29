@@ -158,6 +158,14 @@ def _register_steps(parameters, geometry_count, build, valid, image, render_fn, 
             passed = bool(quality and quality['passed'] and satisfactory_fn(p,measured))
             satisfactory_cache[measured[2]] = (passed, preferred_quality(quality))
         passed, preferred = satisfactory_cache[measured[2]]
+        if passed and session.is_reference(image):
+            from src.iCCModules.imageCompositeConverterDescriptionLanguage import DescriptionRejected
+            from src.iCCModules.imageCompositeConverterSearchPortfolio import validated_result
+            try:
+                passed = validated_result(dict(svg=measured[2], rendered=measured[3],
+                    error=measured[1], source=source, parameters=p.tolist()), image)
+            except DescriptionRejected:
+                passed = False
         if passed and (semantic_incumbent is None or measured[1] < semantic_incumbent[1][1]-1e-9):
             semantic_incumbent = p.copy(), measured
         registration_seconds += session.elapsed-checked_started
