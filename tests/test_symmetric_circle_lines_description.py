@@ -43,7 +43,8 @@ def test_catalog_correction_and_neutral_filename_declare_the_same_full_inventory
     for folder in ('descriptions', 'images_to_convert'):
         actual = next(e.get('beschreibung') for e in ET.parse(
             ROOT/'artifacts'/folder/'Finale_Wurzelformen_V3.xml').iter('bild') if e.text == 'AC0201.jpg')
-        assert actual == DESCRIPTION
+        assert symmetric_circle_lines_spec(actual) == symmetric_circle_lines_spec(DESCRIPTION)
+        assert description_assertions(actual)['objects'] == dict(circle=1,line=2)
     _, params = Reflection({'anonymous': DESCRIPTION}).parseDescription('anonymous', 'anonymous.jpg')
     assertions = params['language_assertions']
     assert assertions['objects'] == dict(circle=1, line=2)

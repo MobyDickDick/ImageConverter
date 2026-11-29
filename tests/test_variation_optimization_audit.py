@@ -104,6 +104,7 @@ def test_original_general_search_varies_and_optimizes_without_a_template(tmp_pat
     history=report['improvement_history']
     assert report['distinct_rasters']>25 and report['distinct_geometries']>25,report
     assert report['strategies']['free']['evaluations']>0 and report['strategies']['local']['evaluations']>0
+    assert report['optimization_improvements']>2
     assert len(history)>2 and any(h['strategy']=='local' for h in history[1:]),report
     assert all(h['previous_rank'] is None or tuple(h['rank'])<tuple(h['previous_rank']) for h in history)
     assert history[-1]['rank']<history[0]['rank']

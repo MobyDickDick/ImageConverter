@@ -399,6 +399,14 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
     improvement_history = []
     evaluations = improvements = 0
     best_rank = best_svg = free_best = best_model = None
+    optimization_model = None
+    optimization_loss = float('inf')
+    optimization_improvements = 0
+    # A fixed source weight makes the optimization objective continuous across
+    # Canny/foreground thresholds. Its frontier may cross selection valleys;
+    # publication still uses the complete, unchanged acceptance ranking.
+    border = np.median(np.concatenate((image[0],image[-1],image[:,0],image[:,-1])),axis=0)
+    optimization_weights = 1+5*np.max(abs(image.astype(float)-border),axis=2)/255.
     operators = dict(initial=0,coordinate=0,restart=0,font=0,text_match=0,text_probe=0,random_layout=0)
     strategies = {name:dict(proposals=0,evaluations=0,improvements=0) for name in ('free','local')}
     transitions = []
@@ -407,6 +415,7 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
 
     def measure(svg, strategy, changed=None, *, existing=False, model=None):
         nonlocal evaluations,improvements,best_rank,best_svg,best_model,last_notice
+        nonlocal optimization_model,optimization_loss,optimization_improvements
         svg = contain_svg(svg,w,h)
         identity = hashlib.sha256(svg.encode()).digest()
         if identity in seen:
@@ -440,6 +449,10 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
         # A missing detail may remain an honest draft. Extra objects cannot
         # outrank a construction that stays within the declared inventory.
         rank = candidate_rank(svg,quality,assertions)
+        loss = float(np.mean(np.square(raster.astype(float)-image).mean(axis=2)*optimization_weights)/255**2)
+        if model is not None and not any(rank[:2]) and loss<optimization_loss:
+            optimization_loss,optimization_model = loss,model
+            optimization_improvements += 1
         if executable and (best_rank is None or rank < best_rank):
             reference = independent(svg,w,h)
             if reference is None:
@@ -470,6 +483,8 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
     def snapshot(reason):
         return dict(stop_reason=reason,evaluations=evaluations,distinct_geometries=len(geometries),
                     distinct_rasters=len(rasters),improvement_history=improvement_history,
+                    optimization_loss=optimization_loss if optimization_model is not None else None,
+                    optimization_improvements=optimization_improvements,
                     improvements=improvements,trace_sha256=trace.hexdigest(),
                     element_evaluations=element_evaluations,operators=operators,
                     strategy=cycle.phase,strategy_switches=cycle.switches,
@@ -539,7 +554,8 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
             yield program,values,index,operator
 
     free = free_candidates()
-    local_turn = broad_turn = parameter_turn = 0
+    local_turn = broad_turn = 0
+    parameter_turns = dict(selection=0,pixels=0)
     def measure_program(program,values,strategy,index):
         p = np.clip(values,0.,1.).copy()
         p[:,2:4] = np.clip(p[:,2:4],.025,.95)
@@ -571,24 +587,31 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
         strategies[strategy]['proposals'] += 1
         if strategy == 'local':
             operators['coordinate'] += 1
-            if best_model is not None:
-                program,base = best_model
+            if best_model is not None or optimization_model is not None:
+                frontier = ('pixels' if optimization_model is not None and
+                            (best_model is None or (cycle.switches//2)%2) else 'selection')
+                program,base = optimization_model if frontier=='pixels' else best_model
+                parameter_turn = parameter_turns[frontier]
                 fields = {'text':(0,1,2,3,6),'line':(0,1,2,4,5,9),
                           'circle':(0,1,2,5,6,9,12,15,16),
                           'square':(0,1,2,4,5,6,9,12,15,16)}
                 active = [fields.get(obj['kind'],(0,1,2,3,4,5,6,9,12,15,16))
                           for obj in program['objects']]
                 if program.get('symmetric_circle_lines'):
-                    active = [row if obj['id']!='line_1' else ()
+                    active = [tuple(f for f in row if not (obj['kind']=='line' and f==2)) if obj['id']!='line_1' else ()
                               for obj,row in zip(program['objects'],active)]
+                if program.get('no_gradient'):
+                    active = [tuple(f for f in row if f not in (12,16)) for row in active]
                 if not grayscale:
                     active = [tuple(row)+tuple(c for start in (6,9,12) if start in row for c in (start+1,start+2))
                               for row in active]
-                schedule = [(i,row[j],step,sign) for step in (.04,.015,.006,.002)
+                schedule = [(i,row[j],step,sign) for step in (.04,.015,.006,.002,.0005,.000125)
                             for j in range(max(map(len,active)))
                             for i,row in enumerate(active) if j<len(row) for sign in (-1,1)]
                 obj,field,step,sign = schedule[parameter_turn%len(schedule)]
-                parameter_turn += 1
+                # Separate cursors preserve complete signed sweeps while the
+                # cycle gives both frontiers bounded, interleaved local work.
+                parameter_turns[frontier] += 1
                 values = base.copy(); values[obj,field] += step*sign
                 if field==2 and program['objects'][obj]['kind'] in {'circle','square'}:
                     values[obj,3] = values[obj,2]*w/h

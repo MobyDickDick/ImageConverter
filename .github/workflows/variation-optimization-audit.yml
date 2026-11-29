@@ -28,6 +28,14 @@ jobs:
       - run: python -c "from pathlib import Path; Path('ci-evidence').mkdir(exist_ok=True)"
       - name: Original, anonymous worker, distinct renderings, retained improvements and unseen axes
         run: python -m pytest -q -rA tests/test_variation_optimization_audit.py --basetemp=ci-evidence/audit --junitxml=ci-evidence/audit.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: variation-optimization-originals
+          path: |
+            ci-evidence/audit/
+            ci-evidence/audit.xml
+          retention-days: 30
       - name: Existing constraints, population and inventory regressions
         if: ${{ !cancelled() }}
         run: python -m pytest -q -rA tests/test_primitive_evolution.py tests/test_free_search_inventory.py tests/test_colored_symmetric_circle_lines.py tests/test_symmetric_circle_lines_description.py tests/test_no_new_image_id_hardcoding.py --basetemp=ci-evidence/regressions --junitxml=ci-evidence/regressions.xml
