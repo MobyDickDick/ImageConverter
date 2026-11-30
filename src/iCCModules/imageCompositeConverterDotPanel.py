@@ -2,9 +2,32 @@
 from __future__ import annotations
 
 import math
+import re
 
 import cv2
 import numpy as np
+
+
+def fit_described_dot_panel(width, height, *, description, image, render_fn, error_fn):
+    """Expose the established native fitter to complete-scene model selection."""
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions
+    text = str(description or '').casefold()
+    if not all(word in text for word in ('rechteck', 'punkt', 'verlauf')):
+        return None
+    objects = description_assertions(description).get('objects')
+    if objects != {'rect': 1, 'diagonal': 1, 'circle': 1}:
+        return None
+    descending = bool(re.search(r'oben\s+links.*unten\s+rechts|unten\s+rechts.*oben\s+links', text))
+    ascending = bool(re.search(r'oben\s+rechts.*unten\s+links|unten\s+links.*oben\s+rechts', text))
+    if ascending == descending:
+        return None
+    result = fit_dot_panel(width=width, height=height, image=image, descending=descending,
+                           render_fn=render_fn, error_fn=error_fn)
+    if result is None:
+        return None
+    error, svg, rendered, parameters, log = result
+    return dict(svg=svg, rendered=rendered, error=error, parameters=parameters,
+                source='raster_dot_panel_v1', registration_log=log)
 
 
 def fit_dot_panel(*, width, height, image, descending, render_fn, error_fn):

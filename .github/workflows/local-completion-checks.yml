@@ -151,7 +151,8 @@ jobs:
           description = ET.parse('artifacts/images_to_convert/Finale_Wurzelformen_V3.xml').find(
               ".//entry[@key='AR0030']/beschreibung").text
           report = run_battery(Path('artifacts/samples/AR0030.svg'), description,
-                               Path('.tmp/dot-panel-ci'), seed=113996966622973259)
+                               Path('.tmp/dot-panel-ci'), seed=113996966622973259,
+                               keep_debug_artifacts=True)
           raise SystemExit(0 if report['summary']['satisfactory'] else 1)
           PY
 

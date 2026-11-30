@@ -21,7 +21,7 @@ from src.iCCModules.imageCompositeConverterZigzagPanel import fit_zigzag_panel
 from src.iCCModules.imageCompositeConverterSprayPanel import fit_spray_panel
 from src.iCCModules.imageCompositeConverterAlarmBell import fit_alarm_bell
 from src.iCCModules.imageCompositeConverterTriangleStem import fit_triangle_stem
-from src.iCCModules.imageCompositeConverterDotPanel import fit_dot_panel
+from src.iCCModules.imageCompositeConverterDotPanel import fit_dot_panel, fit_described_dot_panel
 from src.iCCModules.imageCompositeConverterGradientArrow import fit_gradient_arrow
 from src.iCCModules.imageCompositeConverterStepDiagram import fit_step_diagram
 from src.iCCModules.imageCompositeConverterSineDiagram import fit_sine_diagram
@@ -69,6 +69,7 @@ def scene_reconstruction_fitters():
     Keep this separate from local edits so templates can change topology.
     """
     return (
+        (fit_described_dot_panel, "non_composite_raster_dot_panel"),
         (fit_piecewise_scene, "non_composite_raster_piecewise_scene"),
         (fit_inset_panel, "non_composite_raster_inset_panel"),
         (fit_gradient_tube, "non_composite_raster_gradient_tube"),

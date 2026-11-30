@@ -172,6 +172,13 @@ def description_object_limits(text):
     round_point = re.search(r'\brund[enrms]*\s+punkt\b', words)
     if round_point and not re.search(r'\b(?:ohne|kein[enrms]?)\s+'+adjective+r'$', words[:round_point.start()]):
         limits['circle'] = limits.get('circle', 0)+1
+    for point in re.finditer(r'\b'+count+r'\s+'+adjective+r'punkte?[n]?\b', words):
+        if re.search(r'\b(?:rund|quadratisch)[enrms]*\s+punkt', point[0]):
+            continue  # Explicit shape variants are counted separately.
+        if re.search(r'\b(?:ohne|nicht|kein[enrms]?)\s*$', words[:point.start()]):
+            continue
+        value = int(point[1]) if point[1].isdigit() else numbers[point[1]]
+        limits['circle'] = limits.get('circle', 0)+value
     point = re.search(r'\bquadratisch[enrms]*\s+punkt\b', words)
     if point and not re.search(r'\b(?:ohne|kein[enrms]?)\s+'+adjective+r'$', words[:point.start()]):
         limits['square'] = limits.get('square', 0)+1

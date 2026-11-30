@@ -503,6 +503,16 @@ def test_named_native_curves_and_round_points_survive_complete_inventory_checks(
     assert description_assertions('Ein Kreis mit einem runden Punkt.')['objects'] == dict(circle=2)
     assert description_assertions('Ein Kreis ohne runden Punkt.')['objects'] == dict(circle=1)
     assert description_assertions('Eine gefüllte Flamme. Eine kleinere helle Flamme liegt im Inneren.')['objects'] == dict(polygon=2,path=2)
+
+
+def test_a_central_dot_declares_one_native_circle():
+    description = ('Rechteck hochkant, graue Umrandung. Graue Diagonale von unten links '
+                   'nach oben rechts, in der Mitte ein dunkelgrauer Punkt. '
+                   'Farbverlauf Hintergrund: Dunkelgrau, hellgrau, dunkelgrau')
+    assert description_assertions(description)['objects'] == dict(rect=1, diagonal=1, circle=1)
+    assert description_assertions('Ein Kreis ohne einen dunkelgrauen Punkt.')['objects'] == dict(circle=1)
+
+
 @pytest.mark.parametrize('ending', ['Ohne Griff oder weitere Objekte.', 'Keine weiteren Objekte.',
                                      'Ohne Text und zusätzliche Formen.'])
 def test_shared_negation_does_not_declare_additional_objects(ending):
@@ -516,4 +526,3 @@ def test_shared_negation_does_not_declare_additional_objects(ending):
 def test_positive_additions_are_not_hidden_by_another_negative_clause(ending):
     assertions = description_assertions('Ein Kreis. '+ending)
     assert assertions.get('inventory_error') == 'unresolved_described_object_inventory'
-
