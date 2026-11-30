@@ -238,6 +238,7 @@ def fit_crossed_gradient_panel(width, height, *, description, image, render_fn, 
 
     result = _register(p,colors,build,valid,arr,render_fn,error_fn,'raster_crossed_gradient_panel_v1',
                        satisfactory_fn=lambda p,m: details(m[3])['passed'],
+                       reconsider_after=0 if stacked else None,
                        refinement_steps=(1.,.5,.25,.125,.0625))
     if result is None:
         return None

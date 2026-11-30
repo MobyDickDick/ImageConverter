@@ -204,6 +204,7 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
     background = np.median(border, axis=0)
     reference_contrast = np.max(np.abs(pixels-background), axis=2) > 25
     collect_satisfactory = False
+    repair_objective = False
     satisfactory = None
 
     def retain_satisfactory(v, result):
@@ -237,6 +238,9 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
         # Use the observed foreground in both repeated and continuous motifs.
         contrast = np.max(np.abs(raster.astype(float)-background), axis=2) > 25
         score += 1000*float((contrast != reference_contrast).mean())
+        if repair_objective:
+            quality = pixel_quality(arr, raster)
+            score += 65025*(.1*(1-quality['foreground_iou'])+.2*(1-quality['edge_alignment']))
         result = score, content, raster, error
         if len(render_cache) >= 1024:
             render_cache.clear()
@@ -271,7 +275,10 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
                         shades[index] = old
         quality = pixel_quality(arr, best[2])
         if quality and not quality['passed']:
+            repair_objective = True
+            render_cache.clear()
             collect_satisfactory = True
+            best = measure(p)
             # Antialiasing admits a pale wide stroke and a dark thin stroke
             # with similar pixel energy. Single-coordinate refinement cannot
             # cross that valley. Compare coupled ink/width hypotheses against

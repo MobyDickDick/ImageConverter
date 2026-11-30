@@ -32,6 +32,7 @@ def main() -> int:
     parser.add_argument('manifest', type=Path)
     parser.add_argument('--output-dir', type=Path, required=True)
     parser.add_argument('--baseline-only', action='store_true', help='Freeze a fresh CLI baseline before runtime changes')
+    parser.add_argument('--refresh-after', action='store_true', help='Reconvert after-vectors using the original frozen CLI baseline')
     args = parser.parse_args()
     output = args.output_dir.resolve()
     if output.exists():
@@ -54,7 +55,18 @@ def main() -> int:
     paths = [str(Path(np.__file__).resolve().parents[1]), str(Path(__file__).resolve().parents[1]), *sys.path]
     env = dict(os.environ, TINY_ICC_OUTPUT_VARIATION='0', PYTHONHASHSEED='0', IMAGE_CONVERTER_ISOLATE_SVG_RENDER='0')
     reference_access = {}
-    for mode in (('before',) if args.baseline_only else ('before', 'after')):
+    if args.refresh_after:
+        frozen_before = output/'frozen_before'
+        frozen_before.mkdir()
+        for case in manifest['cases']:
+            original = args.manifest.parent/case['before_svg']
+            target = frozen_before/(case['case_id']+'.svg')
+            shutil.copyfile(original, target)
+            case['before_svg'] = target.relative_to(output).as_posix()
+        manifest['provenance']['after_revision'] = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+        manifest['provenance']['baseline_kind'] = 'original_frozen_cli_vectors'
+    modes = ('after',) if args.refresh_after else ('before',) if args.baseline_only else ('before', 'after')
+    for mode in modes:
         # A failed CLI case can archive its input under nonconvertable. Each
         # side receives its own fresh copy; neither can change the other's set.
         mode_inputs = output/('inputs_'+mode)
@@ -87,7 +99,7 @@ def main() -> int:
             if len(matches) != 1:
                 raise ValueError(f"Expected one saved CLI SVG: {case['case_id']}/{mode}")
             frozen = args.manifest.parent/case.get(mode+'_svg', 'missing.svg')
-            if frozen.exists() and frozen.read_bytes() != matches[0].read_bytes():
+            if not args.refresh_after and frozen.exists() and frozen.read_bytes() != matches[0].read_bytes():
                 raise ValueError(f"Frozen {mode} SVG changed: {case['case_id']}")
             case[mode+'_svg'] = matches[0].relative_to(output).as_posix()
     if args.baseline_only:

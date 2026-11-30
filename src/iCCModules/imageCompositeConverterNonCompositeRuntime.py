@@ -1551,8 +1551,9 @@ def runNonCompositeIterationImpl(
                         params[fitted['source']].update({
                             key: fitted[key] for key in ('direction','hypotheses') if key in fitted
                         })
+                # The selection's improvement callback has already saved the
+                # exact winning bytes, including its final rendering.
                 write_validation_log_fn([f"status={status}", "model_state="+selected.state])
-                write_attempt_artifacts_fn(fitted['svg'], fitted['rendered'])
                 return base_name, description, params, 1, fitted['error']
     # An unresolved description must remain unresolved. No template lookup,
     # guessed panel, placeholder or raster-only scene can fill its gaps.

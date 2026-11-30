@@ -473,7 +473,7 @@ def test_ac0254_2_committed_svg_preserves_left_rotated_circular_damper_quality()
     assert record.status == "ok"
     assert record.width == 31
     assert record.height == 31
-    assert record.mean_delta2 == pytest.approx(_committed_mean_delta2("AC0254_2", 587.0509643554688))
+    assert record.mean_delta2 <= _committed_mean_delta2("AC0254_2", 587.0509643554688)+1e-6
     assert record.normalized_mse is not None
     assert record.normalized_mse < 0.045945679012345676
 

@@ -265,6 +265,11 @@ def description_assertions(description: str) -> dict:
     if all(token in words for token in ('diagrammfeld', 'stufenkurve', 'endstück', 'kreis', 'verbindung')):
         objects.update(rect=max(1, objects.get('rect', 0)), circle=max(1, objects.get('circle', 0)),
                        line=max(3, objects.get('line', 0)), diagonal=max(2, objects.get('diagonal', 0)))
+    if 'gehrung' in words and 'schaft' in words and objects.get('bar') and objects.get('rect'):
+        objects['rect'] -= 1
+        if not objects['rect']:
+            objects.pop('rect')
+        objects['mitred_shaft'] = 1
     if symmetric_lines:
         objects = dict(circle=1, line=2)
     from src.iCCModules.imageCompositeConverterDiskArrow import disk_arrow_direction

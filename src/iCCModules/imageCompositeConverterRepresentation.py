@@ -380,6 +380,7 @@ def logical_inventory(svg, limits, symbol_strokes=0, diagonal_rails=False):
             except ValueError:
                 pass
     rectangles = {}
+    gradient_rectangles = set()
     rails = []
     visible = list(drawing_nodes(root))
     substantial_rectangles = 0
@@ -457,8 +458,8 @@ def logical_inventory(svg, limits, symbol_strokes=0, diagonal_rails=False):
                     continue
                 rectangle_key = (*corners[np.lexsort((corners[:, 1], corners[:, 0]))].ravel(), node.get('rx', '0'), node.get('ry', '0'))
                 outline = node.get('fill', 'black') == 'none'
-                if rectangle_key in rectangles:
-                    continue  # Multiple paints on the identical native field are one object.
+                if rectangle_key in gradient_rectangles and 'url(' in node.get('fill', ''):
+                    continue  # Independent gradient paints share one native field.
                 # The neutral full-canvas backing is not another described rectangle.
                 if ((node.get('fill', '').lower() in {'white', '#fff', '#ffffff'} or
                         ('rect' not in limits and 'square' not in limits) or
@@ -471,9 +472,11 @@ def logical_inventory(svg, limits, symbol_strokes=0, diagonal_rails=False):
                        and max(abs(a-b) for a, b in zip(old[:8], rectangle_key[:8])) <= 1.01 for old in rectangles):
                     continue  # one field plus its independently layered border
                 rectangles[rectangle_key] = outline
+                if 'url(' in node.get('fill', ''):
+                    gradient_rectangles.add(rectangle_key)
                 if ('bar' in limits and node.get('fill', 'black') != 'none'
-                        and max(width, height) > 3*min(width, height)
-                        and min(width, height) <= max(narrow, min(vw, vh)*.2)):
+                        and max(width, height) > 1.5*min(width, height)
+                        and ('rect' not in limits or min(width, height) <= max(narrow, min(vw, vh)*.2))):
                     kind = 'bar'
                 elif (node.get('stroke', 'none') == 'none' and node.get('fill', 'black') != 'none'
                         and not (foreground_count == 1 and 'rect' in limits and 'line' not in limits)
@@ -534,6 +537,14 @@ def logical_inventory(svg, limits, symbol_strokes=0, diagonal_rails=False):
                 elif len(vertices) == 3:
                     inventory['triangle'] = inventory.get('triangle', 0)+1
                 else:
+                    if 'mitred_shaft' in limits and len(vertices) == 5 and cv2.isContourConvex(vertices.astype(np.float32)):
+                        edges = np.roll(vertices, -1, axis=0)-vertices
+                        following = np.roll(edges, -1, axis=0)
+                        lengths = np.linalg.norm(edges, axis=1)
+                        right = abs(np.sum(edges*following, axis=1)) <= lengths*np.roll(lengths, -1)*FORM_TOLERANCE
+                        if min(lengths) > 0 and sum(right) == 3:
+                            inventory['mitred_shaft'] = inventory.get('mitred_shaft', 0)+1
+                            continue
                     if len(vertices) == 7 and limits.get('triangle') and limits.get('rect'):
                         edges = np.roll(vertices, -1, axis=0)-vertices
                         following = np.roll(edges, -1, axis=0)

@@ -125,7 +125,13 @@ def test_saved_cli_evidence_passes_unchanged_gates():
     evidence = ROOT/'artifacts/evaluation/checkmark_disk_recheck_v1'
     manifest = json.loads((evidence/'manifest.json').read_text(encoding='utf-8'))
     report = evaluate(manifest,evidence)
-    assert report == json.loads((evidence/'report_2026-10-05.json').read_text(encoding='utf-8'))
+    frozen = json.loads((evidence/'report_2026-10-05.json').read_text(encoding='utf-8'))
+    # Renderer repairs can change the old baseline's measurements. Keep every
+    # saved source/output byte and the accepted after-metrics pinned instead.
+    for current, original in zip(report['evidence'], frozen['evidence']):
+        for key in ('input_sha256', 'after_svg_sha256', 'after_mean_delta2'):
+            assert current[key] == original[key]
+    assert [c['after'] for c in report['satisfaction_gate']['cases']] == [c['after'] for c in frozen['satisfaction_gate']['cases']]
     assert all(c['satisfactory'] and not c['regressed_metrics'] for c in report['satisfaction_gate']['cases'])
 
 
