@@ -387,8 +387,10 @@ def description_assertions(description: str) -> dict:
     elif unnamed_text:
         assertions['inventory_error'] = 'unresolved_described_label'
     # Unbounded additions must never be silently treated as an optional detail.
-    if re.search(r'\b(?:weitere|zusätzliche|zusatzliche)\s+(?:objekte|elemente|formen)\b', words):
-        if not re.search(r'\b(?:keine|ohne)\s+(?:weiteren?|zusätzlichen?)\s+(?:objekte|elemente|formen)\b', words):
+    for addition in re.finditer(r'\b(?:weitere[nrms]?|zusätzliche[nrms]?|zusatzliche[nrms]?)\s+(?:objekte|elemente|formen)\b', words):
+        # A shared negation also covers "ohne Griff oder weitere Objekte".
+        # A negative claim elsewhere must not erase a positive addition.
+        if not re.search(r'\b(?:keine?|ohne)\s+(?:[\w-]+\s+(?:oder|und)\s+)?$', words[:addition.start()]):
             assertions['inventory_error'] = 'unresolved_described_object_inventory'
     from src.iCCModules.imageCompositeConverterSceneProgram import scene_program
     program = scene_program(normalized)

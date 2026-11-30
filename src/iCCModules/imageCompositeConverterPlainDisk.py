@@ -38,6 +38,11 @@ def fit_plain_disk(width, height, *, description, image, render_fn, error_fn):
     # Full matching keeps labels, attachments, gradients and additional objects
     # out of this model even when they occupy too few pixels for global gates.
     text = ' '.join(str(description or '').casefold().split())
+    # Global layout/fill clauses add no objects to a single-circle scene.
+    # Consume only this bounded wording; every remaining clause must still
+    # match the complete disk contract below.
+    text = re.sub(r'\s*(?:die formen besitzen eine einfarbige füllung|'
+                  r'die formen liegen getrennt untereinander|ohne text oder zeichen)\.', '', text)
     if not _DESCRIPTION.fullmatch(text):
         return None
     pixels = _image(width, height, image)

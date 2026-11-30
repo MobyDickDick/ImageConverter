@@ -316,7 +316,7 @@ def fit_labeled_square(geometry_ir, *, image, render_fn, error_fn, _refine_conto
             if not changed:
                 break
     old_metrics = _contour_metrics(arr, best[2])
-    if old_metrics[1] < .72 or _refine_contour:
+    if old_metrics[1] < .72 or old_metrics[2] < .85 or _refine_contour:
         # An outer fringe can hide a thicker contour in a color/absolute-error
         # fit. Observe interior edge-band colors and jointly move the rectangle
         # and its stroke, preserving the observed outer pixel-center bounds.

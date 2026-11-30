@@ -72,6 +72,15 @@ def test_additional_description_content_is_not_erased(extra):
     assert fit(render(synthetic(40), 40, 40), DESCRIPTION+extra) is None
 
 
+def test_single_filled_circle_in_global_scene_wording_keeps_its_observed_pose():
+    description = ('ein Kreis. Die Formen besitzen eine einfarbige Füllung. '
+                   'Die Formen liegen getrennt untereinander. Ohne Text oder Zeichen.')
+    image = render(synthetic(96, fill='#a6d2c1', stroke='#345c4b'), 96, 96)
+    result = fit(image, description)
+    assert result is not None and measure_quality(image, result['svg'])['satisfactory']
+    assert fit(image, description+' Ein zusätzliches Rechteck.') is None
+
+
 @pytest.mark.parametrize('pose', ['', ' Die Darstellung ist etwas größer dargestellt und leicht nach rechts und unten verschoben.'])
 @pytest.mark.parametrize('body', [
     '<rect x="18" y="19" width="2" height="2" fill="#333333"/>',

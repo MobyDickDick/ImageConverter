@@ -657,8 +657,12 @@ class Jobs:
         # still enter the generator; only dominating candidates can replace
         # a description-conforming baseline at delivery/seed selection.
         from src.iCCModules.imageCompositeConverterAdaptiveSearch import vector_quality_improves
-        reference = next((option for origin in ('Gespeichertes Projekt-SVG','Vorhandenes SVG')
-                          for option in options if option[2]==origin and not option[0][0]),None)
+        references = [option for origin in ('Gespeichertes Projekt-SVG','Vorhandenes SVG')
+                      for option in options if option[2]==origin and not option[0][0]]
+        reference = next((option for option in references if option[3]['passed']), None)
+        if reference is None:
+            reference = next((option for option in references if option[2]=='Vorhandenes SVG'),
+                             references[0] if references else None)
         if reference is not None:
             eligible = [option for option in options if not option[0][0] and
                         (option is reference or vector_quality_improves(option[3],reference[3]))]

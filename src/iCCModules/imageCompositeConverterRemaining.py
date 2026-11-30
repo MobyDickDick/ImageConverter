@@ -1548,7 +1548,7 @@ def convertRange(
                 batch_failures
                 and str(batch_failures[-1].get("filename", "")) == failed_filename
                 and str(batch_failures[-1].get("status", "")) in {"render_failure", "batch_error"}
-                and str(batch_failures[-1].get("reason", "")) != "TimeoutError"
+                and str(batch_failures[-1].get("reason", "")) not in {"TimeoutError", "DescriptionRejected"}
                 and "validation_time_budget_exceeded" not in str(batch_failures[-1].get("details", ""))
             ),
             before_variant_fn=lambda variant_idx, _filename: setattr(Action, "STOCHASTIC_SEED_OFFSET", variant_idx),

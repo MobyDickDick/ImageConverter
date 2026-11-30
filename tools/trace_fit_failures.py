@@ -39,6 +39,10 @@ def main():
         if event == 'return' and frame.f_code.co_name in {'fit_zigzag_panel', 'fit_crossed_gradient_panel'}:
             candidate = value if isinstance(value, dict) else frame.f_locals.get('result')
             image = frame.f_locals.get('image')
+            best = frame.f_locals.get('best')
+            if not isinstance(candidate, dict) and isinstance(best, tuple) and len(best) == 4:
+                candidate = dict(svg=best[1], rendered=best[2], error=best[3],
+                                 parameters=frame.f_locals.get('p'))
             if isinstance(candidate, dict) and candidate.get('svg') and image is not None:
                 import cv2
                 folder = Path('ci-suite/geometry-diagnostics')

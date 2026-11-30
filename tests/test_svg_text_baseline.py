@@ -33,7 +33,7 @@ def independent(request):
 
 
 @pytest.mark.parametrize('case', T_CASES, ids=lambda c:c['variant'])
-def test_fresh_registered_t_matches_original_pixels_in_both_renderers(case, independent):
+def test_fresh_registered_t_matches_original_pixels_in_both_renderers(case, independent, tmp_path):
     from src.iCCModules.imageCompositeConverterLabeledSquare import fit_labeled_square
     from src.iCCModules.imageCompositeConverterDiffing import calculateErrorImpl
     image = cv2.imread(str(ARCHIVE/case['image']))
@@ -48,6 +48,12 @@ def test_fresh_registered_t_matches_original_pixels_in_both_renderers(case, inde
         evidence = square_glyph_evidence(image, svg, renderer)
         assert evidence['passed'], evidence
     quality = measure_quality(image, svg, render_fn=independent)
+    if not quality['satisfactory']:
+        (tmp_path/'fitted.svg').write_text(svg, encoding='utf-8')
+        (tmp_path/'fitted-ir.json').write_text(json.dumps(fitted['geometry_ir'], indent=2), encoding='utf-8')
+        cv2.imwrite(str(tmp_path/'source.png'), image)
+        cv2.imwrite(str(tmp_path/'native.png'), render(svg, w, h))
+        cv2.imwrite(str(tmp_path/'independent.png'), independent(svg, w, h))
     assert quality['satisfactory'], quality
     # A repaired native square need not reproduce historical rectangle drift
     # pixel-for-pixel. Its complete inventory, glyph coverage and both saved

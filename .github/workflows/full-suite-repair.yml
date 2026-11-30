@@ -166,7 +166,8 @@ jobs:
           name: suite-platform-${{ matrix.os }}
           path: ci-suite/
   ordinary-suite:
-    needs: [platform-foundations, diagnosed-regressions, merged-runtime-regressions]
+    needs: [platform-foundations]
+    if: ${{ !cancelled() && needs.platform-foundations.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:

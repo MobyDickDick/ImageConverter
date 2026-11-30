@@ -232,6 +232,8 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
         raster = render_fn(content, width, height)
         if raster is None:
             return None
+        if (np.max(np.abs(pixels-raster.astype(float)), axis=2) > 65).mean() > .04 and repair_objective:
+            return None
         error = float(error_fn(image, raster))
         if not np.isfinite(error):
             return None
@@ -242,7 +244,7 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
         score += 1000*float((contrast != reference_contrast).mean())
         if repair_objective:
             quality = pixel_quality(arr, raster)
-            score += 65025*(.1*(1-quality['foreground_iou'])+.2*(1-quality['edge_alignment']))
+            score += 1000*(.1*(1-quality['foreground_iou'])+.2*(1-quality['edge_alignment']))
         result = score, content, raster, error
         if len(render_cache) >= 1024:
             render_cache.clear()
@@ -293,10 +295,12 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
                         candidate[width_index] *= factor
                         candidate[ink_index:ink_index+3] = p[35:38]
                         unit = candidate[width_index]
-                        dash_styles[group] = f' stroke-dasharray="{unit*on:.6f} {unit*off:.6f}"'
-                        result = measure(candidate)
-                        if result is not None and result[0] < best[0]-1e-9:
-                            p, best, chosen_style = candidate, result, dash_styles[group]
+                        for phase in (0., .25, .5, .75):
+                            dash_styles[group] = (f' stroke-dasharray="{unit*on:.6f} {unit*off:.6f}"'
+                                                  f' stroke-dashoffset="{phase*unit*(on+off):.6f}"')
+                            result = measure(candidate)
+                            if result is not None and result[0] < best[0]-1e-9:
+                                p, best, chosen_style = candidate, result, dash_styles[group]
                 dash_styles[group] = chosen_style
             # Antialiasing admits a pale wide stroke and a dark thin stroke
             # with similar pixel energy. Single-coordinate refinement cannot
