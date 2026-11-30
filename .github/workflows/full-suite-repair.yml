@@ -52,10 +52,13 @@ jobs:
       - run: python -m pip install -r requirements-dev.txt
       - run: mkdir -p ci-suite
       - run: python -m tools.record_frozen_evidence_diagnostics
+      - run: python -m tools.diagnose_archive_inventory
       - uses: actions/upload-artifact@v4
         with:
           name: current-frozen-evidence-measurements
-          path: ci-suite/frozen-evidence/
+          path: |
+            ci-suite/frozen-evidence/
+            ci-suite/archive-inventory.json
       - name: Record observed geometry at fitter rejection sites
         env:
           OPENBLAS_NUM_THREADS: '1'

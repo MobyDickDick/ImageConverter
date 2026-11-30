@@ -993,6 +993,14 @@ jobs:
           python tools/run_pytest_profile.py
           --shard-index ${{ matrix.shard_index }} --shard-count ${{ matrix.shard_count }}
           ${{ matrix.profile }}
+          --basetemp ci-profile/${{ matrix.profile }}-${{ matrix.shard_index }}/temporary
+          --junitxml ci-profile/${{ matrix.profile }}-${{ matrix.shard_index }}/results.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pytest-${{ matrix.profile }}-${{ matrix.shard_index }}
+          path: ci-profile/
+          retention-days: 3
 
   safe-baseline:
     needs: pytest-profile-matrix

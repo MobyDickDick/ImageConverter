@@ -269,7 +269,7 @@ def without_redundant_viewport_crop(svg):
                     and set(rect.attrib) == {'x', 'y', 'width', 'height'}
                     and rect.get('x') == rect.get('y') == '0'
                     and rect.get('width') == root.get('width') and rect.get('height') == root.get('height')
-                    and not root.get('viewBox')):
+                    and root.get('viewBox') in {None, '0 0 '+root.get('width', '')+' '+root.get('height', '')}):
                 root.attrib.pop('clip-path')
                 definitions.remove(clip)
                 return ET.tostring(root, encoding='unicode')

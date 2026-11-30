@@ -542,7 +542,7 @@ def logical_inventory(svg, limits, symbol_strokes=0, diagonal_rails=False):
                         following = np.roll(edges, -1, axis=0)
                         lengths = np.linalg.norm(edges, axis=1)
                         right = abs(np.sum(edges*following, axis=1)) <= lengths*np.roll(lengths, -1)*FORM_TOLERANCE
-                        if min(lengths) > 0 and sum(right) == 3:
+                        if min(lengths) > 0 and 2 <= sum(right) <= 3:
                             inventory['mitred_shaft'] = inventory.get('mitred_shaft', 0)+1
                             continue
                     if len(vertices) == 7 and limits.get('triangle') and limits.get('rect'):

@@ -16,7 +16,13 @@ from tools.evaluate_satisfaction_gate import evaluate_satisfaction, seal_baselin
 def checkbox_checkmark_semantics(svg: str) -> float:
     try:
         root = ET.fromstring(svg)
-        shapes = [e for e in root.iter() if e.tag.rsplit('}', 1)[-1] in
+        def visible(node):
+            if node.tag.rsplit('}', 1)[-1] in {'defs', 'clipPath', 'mask', 'symbol', 'pattern', 'marker'}:
+                return
+            yield node
+            for child in node:
+                yield from visible(child)
+        shapes = [e for e in visible(root) if e.tag.rsplit('}', 1)[-1] in
                   {'rect', 'polygon', 'path', 'circle', 'ellipse', 'line', 'polyline', 'image', 'text'}]
         if [e.tag.rsplit('}', 1)[-1] for e in shapes] != ['rect', 'polygon']:
             return 0.

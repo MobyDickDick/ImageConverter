@@ -166,5 +166,11 @@ def fit_checkbox_checkmark(width, height, *, description, image, render_fn, erro
     covered = cv2.dilate(output_mask.astype(np.uint8),np.ones((3,3),np.uint8)) > 0
     if np.count_nonzero(foreground & ~covered) > max(3,foreground.sum()*.03):
         return None
-    return {'svg':best[1],'rendered':best[2],'error':best[3],'initial_error':initial_error,
+    content = best[1]
+    if foreground[0].any() or foreground[-1].any() or foreground[:,0].any() or foreground[:,-1].any():
+        # The source itself crops the mark at its viewport. Preserve the
+        # observed geometry and express that crop in the saved vector.
+        from src.iCCModules.imageCompositeConverterCanvas import observed_viewport_crop
+        content = observed_viewport_crop(content, width, height)
+    return {'svg':content,'rendered':best[2],'error':best[3],'initial_error':initial_error,
             'parameters':p,'evaluations':evaluations,'source':'raster_checkbox_checkmark_v1'}
