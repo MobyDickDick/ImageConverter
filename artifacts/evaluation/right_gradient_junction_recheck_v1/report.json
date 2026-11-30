@@ -1,6 +1,7 @@
 {
+  "after_ci_run": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46470004674",
   "baseline": {
-    "baseline_sha256": "b239f47537f007c3f316262fbe2bfc6205582a9285354d3ad6248259fd4a13bf",
+    "baseline_sha256": "fec03046b920a684f858aef384a57d9411c4de438b919e5d624d28568974ac29",
     "cases": {
       "anonymous_right_junction_00": {
         "dimensions": {
@@ -186,6 +187,8 @@
       }
     },
     "provenance": {
+      "after_revision": "20c96f24d774760fe98a17fb9084ec881e35cdf7",
+      "baseline_kind": "original_frozen_cli_vectors",
       "baseline_mode": "fresh original-description CLI frozen before runtime changes",
       "commit": "3818f05cd35a5e4b95bcf0071f4def6e4a31410d",
       "execution_mode": "semantic-only",
@@ -212,14 +215,14 @@
   },
   "evidence": [
     {
-      "after_mean_delta2": 97.35874938964844,
+      "after_mean_delta2": 39.075626373291016,
       "after_svg": "after/anonymous_right_junction_00.svg",
-      "after_svg_sha256": "8ee1500f836007aff3d2826408e6a0bf1a1115c4ca2be12222c8b034f88cc79b",
+      "after_svg_sha256": "c9392c5967e59bf8eba7d9869f3b1f93adc5adf59e8e7d66e9acb6b95c15a063",
       "before_mean_delta2": 9501.9306640625,
       "before_svg": "before/anonymous_right_junction_00.svg",
       "before_svg_sha256": "fa79ebf5639181df321398ab8ab14220e830d8c115ea8d7d68ed54bdd2d0ea40",
       "case_id": "anonymous_right_junction_00",
-      "description": "Eine T-Verzweigung aus einem senkrechten rechteckigen Balken und einem mittig nach rechts anschlie\u00dfenden waagerechten rechteckigen Schaft. Beide Arme sind verbunden und haben quer zu ihrer L\u00e4ngsrichtung einen Farbverlauf mit heller Mitte und dunkleren R\u00e4ndern. Der \u00dcbergang ist auf Gehrung verbunden. Wei\u00dfer Hintergrund, keine Schriftzeichen. Lage, Abmessungen und Farben ergeben sich aus dem Bild.",
+      "description": "Eine T-Verzweigung aus einem senkrechten rechteckigen Balken und einem mittig nach rechts anschließenden waagerechten rechteckigen Schaft. Beide Arme sind verbunden und haben quer zu ihrer Längsrichtung einen Farbverlauf mit heller Mitte und dunkleren Rändern. Der Übergang ist auf Gehrung verbunden. Weißer Hintergrund, keine Schriftzeichen. Lage, Abmessungen und Farben ergeben sich aus dem Bild.",
       "image": "../../images_to_convert/GE9032_6M.jpg",
       "input_sha256": "efe607dafa4e4384341014c80bac5b3e37a1521a04980a460f974148905a74cf",
       "role": "target",
@@ -227,14 +230,14 @@
       "source_sha256": "efe607dafa4e4384341014c80bac5b3e37a1521a04980a460f974148905a74cf"
     },
     {
-      "after_mean_delta2": 109.61312866210938,
+      "after_mean_delta2": 19.8018741607666,
       "after_svg": "after/anonymous_right_junction_01.svg",
-      "after_svg_sha256": "386c3b96066f2605cc72b7606e9f3252ec7dd58d6e6de215854bf643c1701abb",
+      "after_svg_sha256": "3f5cabc688ff8da65016d19fe3f17c3a16e392ed28ccefe7f1189f28d1ef8a5c",
       "before_mean_delta2": 7218.88427734375,
       "before_svg": "before/anonymous_right_junction_01.svg",
       "before_svg_sha256": "9da6146458db773bb03c64422ceccb52d50c0a811b6e759f29cf8634711869af",
       "case_id": "anonymous_right_junction_01",
-      "description": "Eine T-Verzweigung aus einem senkrechten rechteckigen Balken und einem mittig nach rechts anschlie\u00dfenden waagerechten rechteckigen Schaft. Beide Arme sind verbunden und haben quer zu ihrer L\u00e4ngsrichtung einen Farbverlauf mit heller Mitte und dunkleren R\u00e4ndern. Der \u00dcbergang ist auf Gehrung verbunden. Wei\u00dfer Hintergrund, keine Schriftzeichen. Lage, Abmessungen und Farben ergeben sich aus dem Bild.",
+      "description": "Eine T-Verzweigung aus einem senkrechten rechteckigen Balken und einem mittig nach rechts anschließenden waagerechten rechteckigen Schaft. Beide Arme sind verbunden und haben quer zu ihrer Längsrichtung einen Farbverlauf mit heller Mitte und dunkleren Rändern. Der Übergang ist auf Gehrung verbunden. Weißer Hintergrund, keine Schriftzeichen. Lage, Abmessungen und Farben ergeben sich aus dem Bild.",
       "image": "../../images_to_convert/GE9032_1M.jpg",
       "input_sha256": "83cb11932ccb68b5f6022d84a7b61ac1b0013871c5a8bea92648df41fc675bfa",
       "role": "color/size holdout",
@@ -242,14 +245,14 @@
       "source_sha256": "83cb11932ccb68b5f6022d84a7b61ac1b0013871c5a8bea92648df41fc675bfa"
     },
     {
-      "after_mean_delta2": 89.61000061035156,
+      "after_mean_delta2": 23.927499771118164,
       "after_svg": "after/anonymous_right_junction_02.svg",
-      "after_svg_sha256": "2f1d4377689075e7e4e419e3da02baecc0851da9a924fcf5c258b17fcafc8bb3",
+      "after_svg_sha256": "ef69924cadd253f8e3b6485a7f8909337bc8d7f1e92b25023738d371037915f6",
       "before_mean_delta2": 4958.87744140625,
       "before_svg": "before/anonymous_right_junction_02.svg",
       "before_svg_sha256": "a10af5fce2755022df0fdfe5475b33835228790f9dc22df891893dc7de029bd0",
       "case_id": "anonymous_right_junction_02",
-      "description": "Eine T-Verzweigung aus einem senkrechten rechteckigen Balken und einem mittig nach rechts anschlie\u00dfenden waagerechten rechteckigen Schaft. Beide Arme sind verbunden und haben quer zu ihrer L\u00e4ngsrichtung einen Farbverlauf mit heller Mitte und dunkleren R\u00e4ndern. Der \u00dcbergang ist auf Gehrung verbunden. Wei\u00dfer Hintergrund, keine Schriftzeichen. Lage, Abmessungen und Farben ergeben sich aus dem Bild.",
+      "description": "Eine T-Verzweigung aus einem senkrechten rechteckigen Balken und einem mittig nach rechts anschließenden waagerechten rechteckigen Schaft. Beide Arme sind verbunden und haben quer zu ihrer Längsrichtung einen Farbverlauf mit heller Mitte und dunkleren Rändern. Der Übergang ist auf Gehrung verbunden. Weißer Hintergrund, keine Schriftzeichen. Lage, Abmessungen und Farben ergeben sich aus dem Bild.",
       "image": "../../images_to_convert/GE9032_1S.jpg",
       "input_sha256": "d9204389da4ece8348fd97f40fdf8a8a3d6fd7a0a5d90488bf5c88acfac5e1ad",
       "role": "color/size holdout",
@@ -257,14 +260,14 @@
       "source_sha256": "d9204389da4ece8348fd97f40fdf8a8a3d6fd7a0a5d90488bf5c88acfac5e1ad"
     },
     {
-      "after_mean_delta2": 133.30686950683594,
+      "after_mean_delta2": 18.6924991607666,
       "after_svg": "after/anonymous_right_junction_03.svg",
-      "after_svg_sha256": "2f96db6548e5156464cf8d9921bc328232096c2c4b5f3943991c1757e3015af8",
+      "after_svg_sha256": "1116e0599e319e036e49a9f09b63aac93e1f916e1a23e5e29e3bb5720bb9c9ad",
       "before_mean_delta2": 6853.91064453125,
       "before_svg": "before/anonymous_right_junction_03.svg",
       "before_svg_sha256": "5928b36e094eac3f47fd5cdd26535e0ffa3e2918d37f4417e33c5b4c850dc36c",
       "case_id": "anonymous_right_junction_03",
-      "description": "Eine T-Verzweigung aus einem senkrechten rechteckigen Balken und einem mittig nach rechts anschlie\u00dfenden waagerechten rechteckigen Schaft. Beide Arme sind verbunden und haben quer zu ihrer L\u00e4ngsrichtung einen Farbverlauf mit heller Mitte und dunkleren R\u00e4ndern. Der \u00dcbergang ist auf Gehrung verbunden. Wei\u00dfer Hintergrund, keine Schriftzeichen. Lage, Abmessungen und Farben ergeben sich aus dem Bild.",
+      "description": "Eine T-Verzweigung aus einem senkrechten rechteckigen Balken und einem mittig nach rechts anschließenden waagerechten rechteckigen Schaft. Beide Arme sind verbunden und haben quer zu ihrer Längsrichtung einen Farbverlauf mit heller Mitte und dunkleren Rändern. Der Übergang ist auf Gehrung verbunden. Weißer Hintergrund, keine Schriftzeichen. Lage, Abmessungen und Farben ergeben sich aus dem Bild.",
       "image": "../../images_to_convert/GE9032_2M.jpg",
       "input_sha256": "e03ba4814d3df9529d168cf9bb36f8cec29b5573285f7742bb84421e61527724",
       "role": "color/size holdout",
@@ -272,14 +275,14 @@
       "source_sha256": "e03ba4814d3df9529d168cf9bb36f8cec29b5573285f7742bb84421e61527724"
     },
     {
-      "after_mean_delta2": 77.95249938964844,
+      "after_mean_delta2": 19.047500610351562,
       "after_svg": "after/anonymous_right_junction_04.svg",
-      "after_svg_sha256": "2ebbd8cbd0062dd7fca842236d25c5f593290239f60dc33c06b110807296acbe",
+      "after_svg_sha256": "058612414db0dd1e8d2be3576809d3e1e98faaa650cf8ce4812f780e43f30c88",
       "before_mean_delta2": 4760.75,
       "before_svg": "before/anonymous_right_junction_04.svg",
       "before_svg_sha256": "26560d933e1366a31b189c8010a3f83aa61da897dda235b44e600d63c31429d0",
       "case_id": "anonymous_right_junction_04",
-      "description": "Eine T-Verzweigung aus einem senkrechten rechteckigen Balken und einem mittig nach rechts anschlie\u00dfenden waagerechten rechteckigen Schaft. Beide Arme sind verbunden und haben quer zu ihrer L\u00e4ngsrichtung einen Farbverlauf mit heller Mitte und dunkleren R\u00e4ndern. Der \u00dcbergang ist auf Gehrung verbunden. Wei\u00dfer Hintergrund, keine Schriftzeichen. Lage, Abmessungen und Farben ergeben sich aus dem Bild.",
+      "description": "Eine T-Verzweigung aus einem senkrechten rechteckigen Balken und einem mittig nach rechts anschließenden waagerechten rechteckigen Schaft. Beide Arme sind verbunden und haben quer zu ihrer Längsrichtung einen Farbverlauf mit heller Mitte und dunkleren Rändern. Der Übergang ist auf Gehrung verbunden. Weißer Hintergrund, keine Schriftzeichen. Lage, Abmessungen und Farben ergeben sich aus dem Bild.",
       "image": "../../images_to_convert/GE9032_2S.jpg",
       "input_sha256": "65fe27691e16699faa9943bffba0b948202c42d46003780c1bfa0b125b918a2c",
       "role": "color/size holdout",
@@ -287,14 +290,14 @@
       "source_sha256": "65fe27691e16699faa9943bffba0b948202c42d46003780c1bfa0b125b918a2c"
     },
     {
-      "after_mean_delta2": 75.35624694824219,
+      "after_mean_delta2": 13.2631254196167,
       "after_svg": "after/anonymous_right_junction_05.svg",
-      "after_svg_sha256": "21c583ff5f36b3185efb3a572923af14440d03c69cb45da4b81637fea86df0b8",
+      "after_svg_sha256": "852bc33c98541688dc313560fd86c0bb7c65cd6273f4f179571ce2acd7a69733",
       "before_mean_delta2": 4688.80615234375,
       "before_svg": "before/anonymous_right_junction_05.svg",
       "before_svg_sha256": "233c5000a9d7f44351548b2c8713b814a69a93c3d7ed12f8ae038529041b36b1",
       "case_id": "anonymous_right_junction_05",
-      "description": "Eine T-Verzweigung aus einem senkrechten rechteckigen Balken und einem mittig nach rechts anschlie\u00dfenden waagerechten rechteckigen Schaft. Beide Arme sind verbunden und haben quer zu ihrer L\u00e4ngsrichtung einen Farbverlauf mit heller Mitte und dunkleren R\u00e4ndern. Der \u00dcbergang ist auf Gehrung verbunden. Wei\u00dfer Hintergrund, keine Schriftzeichen. Lage, Abmessungen und Farben ergeben sich aus dem Bild.",
+      "description": "Eine T-Verzweigung aus einem senkrechten rechteckigen Balken und einem mittig nach rechts anschließenden waagerechten rechteckigen Schaft. Beide Arme sind verbunden und haben quer zu ihrer Längsrichtung einen Farbverlauf mit heller Mitte und dunkleren Rändern. Der Übergang ist auf Gehrung verbunden. Weißer Hintergrund, keine Schriftzeichen. Lage, Abmessungen und Farben ergeben sich aus dem Bild.",
       "image": "../../images_to_convert/GE9032_3M.jpg",
       "input_sha256": "3103cafcbc43df64e3371e63f45027b1c3a67aec8eb482885cc21e2edead3359",
       "role": "color/size holdout",
@@ -302,14 +305,14 @@
       "source_sha256": "3103cafcbc43df64e3371e63f45027b1c3a67aec8eb482885cc21e2edead3359"
     },
     {
-      "after_mean_delta2": 60.970001220703125,
+      "after_mean_delta2": 19.77750015258789,
       "after_svg": "after/anonymous_right_junction_06.svg",
-      "after_svg_sha256": "6ff035565e61c7391c0f82e01d323de0ce48850c7d717377c2fcf6171727874c",
+      "after_svg_sha256": "0bd006f930396d3afa4ae447efc2aea31f2c35d019bb072cb89277a0eefd2794",
       "before_mean_delta2": 2215.780029296875,
       "before_svg": "before/anonymous_right_junction_06.svg",
       "before_svg_sha256": "1140d515c2798e2929626dd19fc417b8d346c12be37ec85a9be8d388afb1e641",
       "case_id": "anonymous_right_junction_06",
-      "description": "Eine T-Verzweigung aus einem senkrechten rechteckigen Balken und einem mittig nach rechts anschlie\u00dfenden waagerechten rechteckigen Schaft. Beide Arme sind verbunden und haben quer zu ihrer L\u00e4ngsrichtung einen Farbverlauf mit heller Mitte und dunkleren R\u00e4ndern. Der \u00dcbergang ist auf Gehrung verbunden. Wei\u00dfer Hintergrund, keine Schriftzeichen. Lage, Abmessungen und Farben ergeben sich aus dem Bild.",
+      "description": "Eine T-Verzweigung aus einem senkrechten rechteckigen Balken und einem mittig nach rechts anschließenden waagerechten rechteckigen Schaft. Beide Arme sind verbunden und haben quer zu ihrer Längsrichtung einen Farbverlauf mit heller Mitte und dunkleren Rändern. Der Übergang ist auf Gehrung verbunden. Weißer Hintergrund, keine Schriftzeichen. Lage, Abmessungen und Farben ergeben sich aus dem Bild.",
       "image": "../../images_to_convert/GE9032_3S.jpg",
       "input_sha256": "576cf87f68c36c87fa5b18290141429a947f109c2ddc6fd4d79c6db4cd637f42",
       "role": "color/size holdout",
@@ -317,14 +320,14 @@
       "source_sha256": "576cf87f68c36c87fa5b18290141429a947f109c2ddc6fd4d79c6db4cd637f42"
     },
     {
-      "after_mean_delta2": 52.54249954223633,
+      "after_mean_delta2": 49.170623779296875,
       "after_svg": "after/anonymous_right_junction_07.svg",
-      "after_svg_sha256": "dc88df7a369bea4833fcb5040aa3af49e0b0159b5d675bef7dc7c75fc374b1b1",
+      "after_svg_sha256": "184eee49945bd1cd0c28b747e698c5cbbb9a79cf73f06be208ab32acfca1f7c9",
       "before_mean_delta2": 2849.29443359375,
       "before_svg": "before/anonymous_right_junction_07.svg",
       "before_svg_sha256": "fb62764f9addddce589677e941b415e35efb9c1d92267cb0a803da80583a8c04",
       "case_id": "anonymous_right_junction_07",
-      "description": "Eine T-Verzweigung aus einem senkrechten rechteckigen Balken und einem mittig nach rechts anschlie\u00dfenden waagerechten rechteckigen Schaft. Beide Arme sind verbunden und haben quer zu ihrer L\u00e4ngsrichtung einen Farbverlauf mit heller Mitte und dunkleren R\u00e4ndern. Der \u00dcbergang ist auf Gehrung verbunden. Wei\u00dfer Hintergrund, keine Schriftzeichen. Lage, Abmessungen und Farben ergeben sich aus dem Bild.",
+      "description": "Eine T-Verzweigung aus einem senkrechten rechteckigen Balken und einem mittig nach rechts anschließenden waagerechten rechteckigen Schaft. Beide Arme sind verbunden und haben quer zu ihrer Längsrichtung einen Farbverlauf mit heller Mitte und dunkleren Rändern. Der Übergang ist auf Gehrung verbunden. Weißer Hintergrund, keine Schriftzeichen. Lage, Abmessungen und Farben ergeben sich aus dem Bild.",
       "image": "../../images_to_convert/GE9032_4M.jpg",
       "input_sha256": "dc03428e8ecc6fc1d25bf6d436c6d1ddee637db0bea8a7bef8e7f81f6f234d2f",
       "role": "color/size holdout",
@@ -332,14 +335,14 @@
       "source_sha256": "dc03428e8ecc6fc1d25bf6d436c6d1ddee637db0bea8a7bef8e7f81f6f234d2f"
     },
     {
-      "after_mean_delta2": 31.104999542236328,
+      "after_mean_delta2": 10.180000305175781,
       "after_svg": "after/anonymous_right_junction_08.svg",
-      "after_svg_sha256": "f1206b196a485582ce3832a0cef597b6fdb8b47c4e88b107861932df5ed06fea",
+      "after_svg_sha256": "dd955947bfe07be115c069c8fdf205c262d63616e3f792358472f287573468ca",
       "before_mean_delta2": 1813.6199951171875,
       "before_svg": "before/anonymous_right_junction_08.svg",
       "before_svg_sha256": "81ff0887e45f9ef4864859be1d5bbf1ae4476878d8f5dcebe1f140e8a409af8d",
       "case_id": "anonymous_right_junction_08",
-      "description": "Eine T-Verzweigung aus einem senkrechten rechteckigen Balken und einem mittig nach rechts anschlie\u00dfenden waagerechten rechteckigen Schaft. Beide Arme sind verbunden und haben quer zu ihrer L\u00e4ngsrichtung einen Farbverlauf mit heller Mitte und dunkleren R\u00e4ndern. Der \u00dcbergang ist auf Gehrung verbunden. Wei\u00dfer Hintergrund, keine Schriftzeichen. Lage, Abmessungen und Farben ergeben sich aus dem Bild.",
+      "description": "Eine T-Verzweigung aus einem senkrechten rechteckigen Balken und einem mittig nach rechts anschließenden waagerechten rechteckigen Schaft. Beide Arme sind verbunden und haben quer zu ihrer Längsrichtung einen Farbverlauf mit heller Mitte und dunkleren Rändern. Der Übergang ist auf Gehrung verbunden. Weißer Hintergrund, keine Schriftzeichen. Lage, Abmessungen und Farben ergeben sich aus dem Bild.",
       "image": "../../images_to_convert/GE9032_4S.jpg",
       "input_sha256": "8c432921abfa5d954379825748fd2f5d6dfc560c59dd8b5f4045f82818c148d5",
       "role": "color/size holdout",
@@ -347,14 +350,14 @@
       "source_sha256": "8c432921abfa5d954379825748fd2f5d6dfc560c59dd8b5f4045f82818c148d5"
     },
     {
-      "after_mean_delta2": 59.326873779296875,
+      "after_mean_delta2": 23.780624389648438,
       "after_svg": "after/anonymous_right_junction_09.svg",
-      "after_svg_sha256": "79bf43befefd29b8d90471865946c0b6ebb94e13779f24fb57b1986a8cccd2bb",
+      "after_svg_sha256": "8e786d275adaa96ba0a28cc3e906c556cb46de562ac77c0b845c4ab9712ccaa8",
       "before_mean_delta2": 5397.43701171875,
       "before_svg": "before/anonymous_right_junction_09.svg",
       "before_svg_sha256": "26da037efd6285b3a373763534c936edd608baad92a425caae50f895b0a1471b",
       "case_id": "anonymous_right_junction_09",
-      "description": "Eine T-Verzweigung aus einem senkrechten rechteckigen Balken und einem mittig nach rechts anschlie\u00dfenden waagerechten rechteckigen Schaft. Beide Arme sind verbunden und haben quer zu ihrer L\u00e4ngsrichtung einen Farbverlauf mit heller Mitte und dunkleren R\u00e4ndern. Der \u00dcbergang ist auf Gehrung verbunden. Wei\u00dfer Hintergrund, keine Schriftzeichen. Lage, Abmessungen und Farben ergeben sich aus dem Bild.",
+      "description": "Eine T-Verzweigung aus einem senkrechten rechteckigen Balken und einem mittig nach rechts anschließenden waagerechten rechteckigen Schaft. Beide Arme sind verbunden und haben quer zu ihrer Längsrichtung einen Farbverlauf mit heller Mitte und dunkleren Rändern. Der Übergang ist auf Gehrung verbunden. Weißer Hintergrund, keine Schriftzeichen. Lage, Abmessungen und Farben ergeben sich aus dem Bild.",
       "image": "../../images_to_convert/GE9032_5M.jpg",
       "input_sha256": "c08e5b7c5edc3f91f9c2023654a5e30b7492f047b160b6e1f59503fe8f808845",
       "role": "color/size holdout",
@@ -362,14 +365,14 @@
       "source_sha256": "c08e5b7c5edc3f91f9c2023654a5e30b7492f047b160b6e1f59503fe8f808845"
     },
     {
-      "after_mean_delta2": 65.36499786376953,
+      "after_mean_delta2": 21.762500762939453,
       "after_svg": "after/anonymous_right_junction_10.svg",
-      "after_svg_sha256": "dd060040b7c1e28913debde1c66ab18a9b92af1f69db0820e8264b836b40620b",
+      "after_svg_sha256": "1173dbbe687de0898a255338c91081a95de7e6760f69001ff169c33eaa7a9fb4",
       "before_mean_delta2": 3984.66748046875,
       "before_svg": "before/anonymous_right_junction_10.svg",
       "before_svg_sha256": "0a235292d25cbb30c4798ac5d8bc54ff04d78268932bfd9764b0967da8f164af",
       "case_id": "anonymous_right_junction_10",
-      "description": "Eine T-Verzweigung aus einem senkrechten rechteckigen Balken und einem mittig nach rechts anschlie\u00dfenden waagerechten rechteckigen Schaft. Beide Arme sind verbunden und haben quer zu ihrer L\u00e4ngsrichtung einen Farbverlauf mit heller Mitte und dunkleren R\u00e4ndern. Der \u00dcbergang ist auf Gehrung verbunden. Wei\u00dfer Hintergrund, keine Schriftzeichen. Lage, Abmessungen und Farben ergeben sich aus dem Bild.",
+      "description": "Eine T-Verzweigung aus einem senkrechten rechteckigen Balken und einem mittig nach rechts anschließenden waagerechten rechteckigen Schaft. Beide Arme sind verbunden und haben quer zu ihrer Längsrichtung einen Farbverlauf mit heller Mitte und dunkleren Rändern. Der Übergang ist auf Gehrung verbunden. Weißer Hintergrund, keine Schriftzeichen. Lage, Abmessungen und Farben ergeben sich aus dem Bild.",
       "image": "../../images_to_convert/GE9032_5S.jpg",
       "input_sha256": "ba29af8535ccd9892e6ae3c83feca4a36a8a034e2d44fa4a7048be618ccc77b4",
       "role": "color/size holdout",
@@ -377,14 +380,14 @@
       "source_sha256": "ba29af8535ccd9892e6ae3c83feca4a36a8a034e2d44fa4a7048be618ccc77b4"
     },
     {
-      "after_mean_delta2": 104.1050033569336,
+      "after_mean_delta2": 17.272499084472656,
       "after_svg": "after/anonymous_right_junction_11.svg",
-      "after_svg_sha256": "5639ae8d39ff83f5e44cfc01d31e175d8f8b290ebf90b9771c30cd8853abcfd6",
+      "after_svg_sha256": "9176e43f3906c6c2e33ddbe3e46974fb3baab5e7a391fe5dedb138aa8a825934",
       "before_mean_delta2": 6733.66748046875,
       "before_svg": "before/anonymous_right_junction_11.svg",
       "before_svg_sha256": "80c4a76b4d4086a6b079deda5857147714235effce65aac68681dc0f67845d89",
       "case_id": "anonymous_right_junction_11",
-      "description": "Eine T-Verzweigung aus einem senkrechten rechteckigen Balken und einem mittig nach rechts anschlie\u00dfenden waagerechten rechteckigen Schaft. Beide Arme sind verbunden und haben quer zu ihrer L\u00e4ngsrichtung einen Farbverlauf mit heller Mitte und dunkleren R\u00e4ndern. Der \u00dcbergang ist auf Gehrung verbunden. Wei\u00dfer Hintergrund, keine Schriftzeichen. Lage, Abmessungen und Farben ergeben sich aus dem Bild.",
+      "description": "Eine T-Verzweigung aus einem senkrechten rechteckigen Balken und einem mittig nach rechts anschließenden waagerechten rechteckigen Schaft. Beide Arme sind verbunden und haben quer zu ihrer Längsrichtung einen Farbverlauf mit heller Mitte und dunkleren Rändern. Der Übergang ist auf Gehrung verbunden. Weißer Hintergrund, keine Schriftzeichen. Lage, Abmessungen und Farben ergeben sich aus dem Bild.",
       "image": "../../images_to_convert/GE9032_6S.jpg",
       "input_sha256": "1ce4281d3aabb5a05c1d826c6c25e5fa89dd2399a11b39b5cfac42474baa6f7f",
       "role": "color/size holdout",
@@ -392,14 +395,14 @@
       "source_sha256": "1ce4281d3aabb5a05c1d826c6c25e5fa89dd2399a11b39b5cfac42474baa6f7f"
     },
     {
-      "after_mean_delta2": 47.0256233215332,
+      "after_mean_delta2": 17.754375457763672,
       "after_svg": "after/anonymous_right_junction_12.svg",
-      "after_svg_sha256": "9907c9fcbafee2a425db171284e0288632ae2e739bb8270111bd0d7dd49961ca",
+      "after_svg_sha256": "648861e1d92b0a3291644a0243acde0709476571a6c3c31113914f16948365a4",
       "before_mean_delta2": 4729.06982421875,
       "before_svg": "before/anonymous_right_junction_12.svg",
       "before_svg_sha256": "e0e3af390d666b7bab6cfa5576b294c5c6b2030a59b4c1c32c21e8dbe0b6aeac",
       "case_id": "anonymous_right_junction_12",
-      "description": "Eine T-Verzweigung aus einem senkrechten rechteckigen Balken und einem mittig nach rechts anschlie\u00dfenden waagerechten rechteckigen Schaft. Beide Arme sind verbunden und haben quer zu ihrer L\u00e4ngsrichtung einen Farbverlauf mit heller Mitte und dunkleren R\u00e4ndern. Der \u00dcbergang ist auf Gehrung verbunden. Wei\u00dfer Hintergrund, keine Schriftzeichen. Lage, Abmessungen und Farben ergeben sich aus dem Bild.",
+      "description": "Eine T-Verzweigung aus einem senkrechten rechteckigen Balken und einem mittig nach rechts anschließenden waagerechten rechteckigen Schaft. Beide Arme sind verbunden und haben quer zu ihrer Längsrichtung einen Farbverlauf mit heller Mitte und dunkleren Rändern. Der Übergang ist auf Gehrung verbunden. Weißer Hintergrund, keine Schriftzeichen. Lage, Abmessungen und Farben ergeben sich aus dem Bild.",
       "image": "../../images_to_convert/GE9032_7M.jpg",
       "input_sha256": "06069c4bb69e277519a4a4fca742371def6e26ea9df8c34414c9cc244b6d204a",
       "role": "color/size holdout",
@@ -407,14 +410,14 @@
       "source_sha256": "06069c4bb69e277519a4a4fca742371def6e26ea9df8c34414c9cc244b6d204a"
     },
     {
-      "after_mean_delta2": 63.09749984741211,
+      "after_mean_delta2": 24.332500457763672,
       "after_svg": "after/anonymous_right_junction_13.svg",
-      "after_svg_sha256": "c4c6aed80610aed618dae16968ae4925194c56bf1c41903fc9b2a2a156363786",
+      "after_svg_sha256": "070dc67d73167eeb47e3c6183a57ba46f8c6d3f05f2ba13382b42b3f1a96b11a",
       "before_mean_delta2": 3121.53759765625,
       "before_svg": "before/anonymous_right_junction_13.svg",
       "before_svg_sha256": "1bb260b9af512bdda024fabdca9fc97c032914c37dae4540de5672bc7b81eb5a",
       "case_id": "anonymous_right_junction_13",
-      "description": "Eine T-Verzweigung aus einem senkrechten rechteckigen Balken und einem mittig nach rechts anschlie\u00dfenden waagerechten rechteckigen Schaft. Beide Arme sind verbunden und haben quer zu ihrer L\u00e4ngsrichtung einen Farbverlauf mit heller Mitte und dunkleren R\u00e4ndern. Der \u00dcbergang ist auf Gehrung verbunden. Wei\u00dfer Hintergrund, keine Schriftzeichen. Lage, Abmessungen und Farben ergeben sich aus dem Bild.",
+      "description": "Eine T-Verzweigung aus einem senkrechten rechteckigen Balken und einem mittig nach rechts anschließenden waagerechten rechteckigen Schaft. Beide Arme sind verbunden und haben quer zu ihrer Längsrichtung einen Farbverlauf mit heller Mitte und dunkleren Rändern. Der Übergang ist auf Gehrung verbunden. Weißer Hintergrund, keine Schriftzeichen. Lage, Abmessungen und Farben ergeben sich aus dem Bild.",
       "image": "../../images_to_convert/GE9032_7S.jpg",
       "input_sha256": "b6fb955898bf7d916488495438a4f57e7ae38e890a9696e53bf291725218aadc",
       "role": "color/size holdout",
@@ -433,20 +436,17 @@
   "reference_access": {
     "after": {
       "blocked_svg_reads": []
-    },
-    "before": {
-      "blocked_svg_reads": []
     }
   },
   "satisfaction_gate": {
-    "baseline_sha256": "b239f47537f007c3f316262fbe2bfc6205582a9285354d3ad6248259fd4a13bf",
+    "baseline_sha256": "fec03046b920a684f858aef384a57d9411c4de438b919e5d624d28568974ac29",
     "cases": [
       {
         "after": {
           "dimension_match": 1.0,
-          "edge_alignment": 0.82060706615448,
-          "error_per_pixel": 0.0004990836826330818,
-          "object_mask_iou": 0.9536423841059603,
+          "edge_alignment": 0.9128837585449219,
+          "error_per_pixel": 0.00020031078494574402,
+          "object_mask_iou": 0.9578713968957872,
           "semantic_score": 1.0
         },
         "before": {
@@ -470,7 +470,7 @@
           },
           "metrics": {
             "dimension_match": 1.0,
-            "error_per_pixel": 0.0004990836826330818,
+            "error_per_pixel": 0.00020031078494574402,
             "semantic_score": 1.0
           },
           "reachability": null,
@@ -511,11 +511,11 @@
           },
           "failures": [],
           "metrics": {
-            "combined_score": 0.9434,
-            "edge_alignment": 0.8206,
-            "pixel_similarity": 0.9995,
+            "combined_score": 0.9676,
+            "edge_alignment": 0.9129,
+            "pixel_similarity": 0.9998,
             "semantic_score": 1.0,
-            "structure_score": 0.9536
+            "structure_score": 0.9579
           },
           "passed": true,
           "thresholds": {
@@ -536,9 +536,9 @@
       {
         "after": {
           "dimension_match": 1.0,
-          "edge_alignment": 0.948165237903595,
-          "error_per_pixel": 0.0005619024921804914,
-          "object_mask_iou": 0.967479674796748,
+          "edge_alignment": 0.9902424812316895,
+          "error_per_pixel": 0.00010150903068443727,
+          "object_mask_iou": 0.9979035639412998,
           "semantic_score": 1.0
         },
         "before": {
@@ -562,7 +562,7 @@
           },
           "metrics": {
             "dimension_match": 1.0,
-            "error_per_pixel": 0.0005619024921804914,
+            "error_per_pixel": 0.00010150903068443727,
             "semantic_score": 1.0
           },
           "reachability": null,
@@ -603,11 +603,11 @@
           },
           "failures": [],
           "metrics": {
-            "combined_score": 0.9788,
-            "edge_alignment": 0.9482,
-            "pixel_similarity": 0.9994,
+            "combined_score": 0.997,
+            "edge_alignment": 0.9902,
+            "pixel_similarity": 0.9999,
             "semantic_score": 1.0,
-            "structure_score": 0.9675
+            "structure_score": 0.9979
           },
           "passed": true,
           "thresholds": {
@@ -628,8 +628,8 @@
       {
         "after": {
           "dimension_match": 1.0,
-          "edge_alignment": 0.9168986678123474,
-          "error_per_pixel": 0.0004593617870580626,
+          "edge_alignment": 0.9247921705245972,
+          "error_per_pixel": 0.00012265795089641505,
           "object_mask_iou": 1.0,
           "semantic_score": 1.0
         },
@@ -654,7 +654,7 @@
           },
           "metrics": {
             "dimension_match": 1.0,
-            "error_per_pixel": 0.0004593617870580626,
+            "error_per_pixel": 0.00012265795089641505,
             "semantic_score": 1.0
           },
           "reachability": null,
@@ -695,9 +695,9 @@
           },
           "failures": [],
           "metrics": {
-            "combined_score": 0.9791,
-            "edge_alignment": 0.9169,
-            "pixel_similarity": 0.9995,
+            "combined_score": 0.9812,
+            "edge_alignment": 0.9248,
+            "pixel_similarity": 0.9999,
             "semantic_score": 1.0,
             "structure_score": 1.0
           },
@@ -720,9 +720,9 @@
       {
         "after": {
           "dimension_match": 1.0,
-          "edge_alignment": 0.9563193321228027,
-          "error_per_pixel": 0.0006833621402375288,
-          "object_mask_iou": 0.967479674796748,
+          "edge_alignment": 0.9737886190414429,
+          "error_per_pixel": 9.582211539544586e-05,
+          "object_mask_iou": 0.9979035639412998,
           "semantic_score": 1.0
         },
         "before": {
@@ -746,7 +746,7 @@
           },
           "metrics": {
             "dimension_match": 1.0,
-            "error_per_pixel": 0.0006833621402375288,
+            "error_per_pixel": 9.582211539544586e-05,
             "semantic_score": 1.0
           },
           "reachability": null,
@@ -787,11 +787,11 @@
           },
           "failures": [],
           "metrics": {
-            "combined_score": 0.9808,
-            "edge_alignment": 0.9563,
-            "pixel_similarity": 0.9993,
+            "combined_score": 0.9929,
+            "edge_alignment": 0.9738,
+            "pixel_similarity": 0.9999,
             "semantic_score": 1.0,
-            "structure_score": 0.9675
+            "structure_score": 0.9979
           },
           "passed": true,
           "thresholds": {
@@ -812,8 +812,8 @@
       {
         "after": {
           "dimension_match": 1.0,
-          "edge_alignment": 0.8885456919670105,
-          "error_per_pixel": 0.0003996027137749503,
+          "edge_alignment": 0.94182288646698,
+          "error_per_pixel": 9.76419357188341e-05,
           "object_mask_iou": 1.0,
           "semantic_score": 1.0
         },
@@ -838,7 +838,7 @@
           },
           "metrics": {
             "dimension_match": 1.0,
-            "error_per_pixel": 0.0003996027137749503,
+            "error_per_pixel": 9.76419357188341e-05,
             "semantic_score": 1.0
           },
           "reachability": null,
@@ -879,9 +879,9 @@
           },
           "failures": [],
           "metrics": {
-            "combined_score": 0.972,
-            "edge_alignment": 0.8885,
-            "pixel_similarity": 0.9996,
+            "combined_score": 0.9854,
+            "edge_alignment": 0.9418,
+            "pixel_similarity": 0.9999,
             "semantic_score": 1.0,
             "structure_score": 1.0
           },
@@ -904,9 +904,9 @@
       {
         "after": {
           "dimension_match": 1.0,
-          "edge_alignment": 0.8464384078979492,
-          "error_per_pixel": 0.0003862937175355232,
-          "object_mask_iou": 0.9118852459016393,
+          "edge_alignment": 0.8241614699363708,
+          "error_per_pixel": 6.79898778398908e-05,
+          "object_mask_iou": 0.9853249475890985,
           "semantic_score": 1.0
         },
         "before": {
@@ -930,7 +930,7 @@
           },
           "metrics": {
             "dimension_match": 1.0,
-            "error_per_pixel": 0.0003862937175355232,
+            "error_per_pixel": 6.79898778398908e-05,
             "semantic_score": 1.0
           },
           "reachability": null,
@@ -971,11 +971,11 @@
           },
           "failures": [],
           "metrics": {
-            "combined_score": 0.9395,
-            "edge_alignment": 0.8464,
-            "pixel_similarity": 0.9996,
+            "combined_score": 0.9524,
+            "edge_alignment": 0.8242,
+            "pixel_similarity": 0.9999,
             "semantic_score": 1.0,
-            "structure_score": 0.9119
+            "structure_score": 0.9853
           },
           "passed": true,
           "thresholds": {
@@ -996,8 +996,8 @@
       {
         "after": {
           "dimension_match": 1.0,
-          "edge_alignment": 0.9281800389289856,
-          "error_per_pixel": 0.00031254646274870245,
+          "edge_alignment": 0.9229745864868164,
+          "error_per_pixel": 0.00010138408382718386,
           "object_mask_iou": 1.0,
           "semantic_score": 1.0
         },
@@ -1022,7 +1022,7 @@
           },
           "metrics": {
             "dimension_match": 1.0,
-            "error_per_pixel": 0.00031254646274870245,
+            "error_per_pixel": 0.00010138408382718386,
             "semantic_score": 1.0
           },
           "reachability": null,
@@ -1063,9 +1063,9 @@
           },
           "failures": [],
           "metrics": {
-            "combined_score": 0.982,
-            "edge_alignment": 0.9282,
-            "pixel_similarity": 0.9997,
+            "combined_score": 0.9807,
+            "edge_alignment": 0.923,
+            "pixel_similarity": 0.9999,
             "semantic_score": 1.0,
             "structure_score": 1.0
           },
@@ -1088,9 +1088,9 @@
       {
         "after": {
           "dimension_match": 1.0,
-          "edge_alignment": 0.8606622815132141,
-          "error_per_pixel": 0.00026934512132377973,
-          "object_mask_iou": 0.9464285714285714,
+          "edge_alignment": 0.8830468058586121,
+          "error_per_pixel": 0.0002520600988301775,
+          "object_mask_iou": 1.0,
           "semantic_score": 1.0
         },
         "before": {
@@ -1114,7 +1114,7 @@
           },
           "metrics": {
             "dimension_match": 1.0,
-            "error_per_pixel": 0.00026934512132377973,
+            "error_per_pixel": 0.0002520600988301775,
             "semantic_score": 1.0
           },
           "reachability": null,
@@ -1155,11 +1155,11 @@
           },
           "failures": [],
           "metrics": {
-            "combined_score": 0.9517,
-            "edge_alignment": 0.8607,
+            "combined_score": 0.9707,
+            "edge_alignment": 0.883,
             "pixel_similarity": 0.9997,
             "semantic_score": 1.0,
-            "structure_score": 0.9464
+            "structure_score": 1.0
           },
           "passed": true,
           "thresholds": {
@@ -1180,9 +1180,9 @@
       {
         "after": {
           "dimension_match": 1.0,
-          "edge_alignment": 0.8751063346862793,
-          "error_per_pixel": 0.0001594514906689034,
-          "object_mask_iou": 0.8947368421052632,
+          "edge_alignment": 0.911422610282898,
+          "error_per_pixel": 5.218505859375e-05,
+          "object_mask_iou": 0.9615384615384616,
           "semantic_score": 1.0
         },
         "before": {
@@ -1206,7 +1206,7 @@
           },
           "metrics": {
             "dimension_match": 1.0,
-            "error_per_pixel": 0.0001594514906689034,
+            "error_per_pixel": 5.218505859375e-05,
             "semantic_score": 1.0
           },
           "reachability": null,
@@ -1247,11 +1247,11 @@
           },
           "failures": [],
           "metrics": {
-            "combined_score": 0.9424,
-            "edge_alignment": 0.8751,
-            "pixel_similarity": 0.9998,
+            "combined_score": 0.9682,
+            "edge_alignment": 0.9114,
+            "pixel_similarity": 0.9999,
             "semantic_score": 1.0,
-            "structure_score": 0.8947
+            "structure_score": 0.9615
           },
           "passed": true,
           "thresholds": {
@@ -1272,9 +1272,9 @@
       {
         "after": {
           "dimension_match": 1.0,
-          "edge_alignment": 0.7278748154640198,
-          "error_per_pixel": 0.0003041234078139017,
-          "object_mask_iou": 0.9536423841059603,
+          "edge_alignment": 0.781589150428772,
+          "error_per_pixel": 0.00012190503339560907,
+          "object_mask_iou": 1.0,
           "semantic_score": 1.0
         },
         "before": {
@@ -1298,7 +1298,7 @@
           },
           "metrics": {
             "dimension_match": 1.0,
-            "error_per_pixel": 0.0003041234078139017,
+            "error_per_pixel": 0.00012190503339560907,
             "semantic_score": 1.0
           },
           "reachability": null,
@@ -1339,11 +1339,11 @@
           },
           "failures": [],
           "metrics": {
-            "combined_score": 0.9203,
-            "edge_alignment": 0.7279,
-            "pixel_similarity": 0.9997,
+            "combined_score": 0.9454,
+            "edge_alignment": 0.7816,
+            "pixel_similarity": 0.9999,
             "semantic_score": 1.0,
-            "structure_score": 0.9536
+            "structure_score": 1.0
           },
           "passed": true,
           "thresholds": {
@@ -1364,8 +1364,8 @@
       {
         "after": {
           "dimension_match": 1.0,
-          "edge_alignment": 0.8402717113494873,
-          "error_per_pixel": 0.0003350762417724954,
+          "edge_alignment": 0.91331946849823,
+          "error_per_pixel": 0.00011155966045336129,
           "object_mask_iou": 1.0,
           "semantic_score": 1.0
         },
@@ -1390,7 +1390,7 @@
           },
           "metrics": {
             "dimension_match": 1.0,
-            "error_per_pixel": 0.0003350762417724954,
+            "error_per_pixel": 0.00011155966045336129,
             "semantic_score": 1.0
           },
           "reachability": null,
@@ -1431,9 +1431,9 @@
           },
           "failures": [],
           "metrics": {
-            "combined_score": 0.96,
-            "edge_alignment": 0.8403,
-            "pixel_similarity": 0.9997,
+            "combined_score": 0.9783,
+            "edge_alignment": 0.9133,
+            "pixel_similarity": 0.9999,
             "semantic_score": 1.0,
             "structure_score": 1.0
           },
@@ -1456,8 +1456,8 @@
       {
         "after": {
           "dimension_match": 1.0,
-          "edge_alignment": 0.8891630172729492,
-          "error_per_pixel": 0.0005336665557192546,
+          "edge_alignment": 0.9114656448364258,
+          "error_per_pixel": 8.854286343443627e-05,
           "object_mask_iou": 1.0,
           "semantic_score": 1.0
         },
@@ -1482,7 +1482,7 @@
           },
           "metrics": {
             "dimension_match": 1.0,
-            "error_per_pixel": 0.0005336665557192546,
+            "error_per_pixel": 8.854286343443627e-05,
             "semantic_score": 1.0
           },
           "reachability": null,
@@ -1523,9 +1523,9 @@
           },
           "failures": [],
           "metrics": {
-            "combined_score": 0.9722,
-            "edge_alignment": 0.8892,
-            "pixel_similarity": 0.9995,
+            "combined_score": 0.9778,
+            "edge_alignment": 0.9115,
+            "pixel_similarity": 0.9999,
             "semantic_score": 1.0,
             "structure_score": 1.0
           },
@@ -1548,9 +1548,9 @@
       {
         "after": {
           "dimension_match": 1.0,
-          "edge_alignment": 0.9117273688316345,
-          "error_per_pixel": 0.00024106432562621147,
-          "object_mask_iou": 0.9536423841059603,
+          "edge_alignment": 0.9799997806549072,
+          "error_per_pixel": 9.10130742420283e-05,
+          "object_mask_iou": 1.0,
           "semantic_score": 1.0
         },
         "before": {
@@ -1574,7 +1574,7 @@
           },
           "metrics": {
             "dimension_match": 1.0,
-            "error_per_pixel": 0.00024106432562621147,
+            "error_per_pixel": 9.10130742420283e-05,
             "semantic_score": 1.0
           },
           "reachability": null,
@@ -1615,11 +1615,11 @@
           },
           "failures": [],
           "metrics": {
-            "combined_score": 0.9663,
-            "edge_alignment": 0.9117,
-            "pixel_similarity": 0.9998,
+            "combined_score": 0.995,
+            "edge_alignment": 0.98,
+            "pixel_similarity": 0.9999,
             "semantic_score": 1.0,
-            "structure_score": 0.9536
+            "structure_score": 1.0
           },
           "passed": true,
           "thresholds": {
@@ -1640,8 +1640,8 @@
       {
         "after": {
           "dimension_match": 1.0,
-          "edge_alignment": 0.8974687457084656,
-          "error_per_pixel": 0.0003234525174800057,
+          "edge_alignment": 0.944168210029602,
+          "error_per_pixel": 0.0001247340789837943,
           "object_mask_iou": 1.0,
           "semantic_score": 1.0
         },
@@ -1666,7 +1666,7 @@
           },
           "metrics": {
             "dimension_match": 1.0,
-            "error_per_pixel": 0.0003234525174800057,
+            "error_per_pixel": 0.0001247340789837943,
             "semantic_score": 1.0
           },
           "reachability": null,
@@ -1707,9 +1707,9 @@
           },
           "failures": [],
           "metrics": {
-            "combined_score": 0.9743,
-            "edge_alignment": 0.8975,
-            "pixel_similarity": 0.9997,
+            "combined_score": 0.986,
+            "edge_alignment": 0.9442,
+            "pixel_similarity": 0.9999,
             "semantic_score": 1.0,
             "structure_score": 1.0
           },
@@ -1731,6 +1731,8 @@
       }
     ],
     "provenance": {
+      "after_revision": "20c96f24d774760fe98a17fb9084ec881e35cdf7",
+      "baseline_kind": "original_frozen_cli_vectors",
       "baseline_mode": "fresh original-description CLI frozen before runtime changes",
       "commit": "3818f05cd35a5e4b95bcf0071f4def6e4a31410d",
       "execution_mode": "semantic-only",
@@ -1782,10 +1784,11 @@
         "min_foreground_iou": 0.85
       },
       "metrics": {
-        "edge_alignment": 0.82060706615448,
+        "edge_alignment": 0.9128837585449219,
         "foreground_iou": 0.9963636363636363,
-        "foreground_mse": 0.0013993872562423348,
-        "normalized_mse": 0.0004990837187506258
+        "foreground_iou_binary": 0.9963636363636363,
+        "foreground_mse": 0.0005302297067828476,
+        "normalized_mse": 0.00020031078020110726
       },
       "satisfactory": true
     },
@@ -1808,10 +1811,11 @@
         "min_foreground_iou": 0.85
       },
       "metrics": {
-        "edge_alignment": 0.948165237903595,
-        "foreground_iou": 0.9335664335664335,
-        "foreground_mse": 0.0015212098369374871,
-        "normalized_mse": 0.0005619024741463363
+        "edge_alignment": 0.9902424812316895,
+        "foreground_iou": 0.994231104850769,
+        "foreground_iou_binary": 0.9888888888888889,
+        "foreground_mse": 0.0002483565185684711,
+        "normalized_mse": 0.00010150903835892677
       },
       "satisfactory": true
     },
@@ -1834,10 +1838,11 @@
         "min_foreground_iou": 0.85
       },
       "metrics": {
-        "edge_alignment": 0.9168986678123474,
+        "edge_alignment": 0.9247921705245972,
         "foreground_iou": 1.0,
-        "foreground_mse": 0.0010472704889252782,
-        "normalized_mse": 0.0004593617923092097
+        "foreground_iou_binary": 1.0,
+        "foreground_mse": 0.00021590301184915006,
+        "normalized_mse": 0.0001226579479407519
       },
       "satisfactory": true
     },
@@ -1860,10 +1865,11 @@
         "min_foreground_iou": 0.85
       },
       "metrics": {
-        "edge_alignment": 0.9563193321228027,
-        "foreground_iou": 0.9406631762652705,
-        "foreground_mse": 0.001861985889263451,
-        "normalized_mse": 0.000683362188283354
+        "edge_alignment": 0.9737886190414429,
+        "foreground_iou": 0.9964966773986816,
+        "foreground_iou_binary": 0.9870848708487084,
+        "foreground_mse": 0.00023754699213895947,
+        "normalized_mse": 9.582211350789294e-05
       },
       "satisfactory": true
     },
@@ -1886,10 +1892,11 @@
         "min_foreground_iou": 0.85
       },
       "metrics": {
-        "edge_alignment": 0.8885456919670105,
+        "edge_alignment": 0.94182288646698,
         "foreground_iou": 1.0,
-        "foreground_mse": 0.0009299051016569138,
-        "normalized_mse": 0.00039960272260941565
+        "foreground_iou_binary": 1.0,
+        "foreground_mse": 0.0001843228965299204,
+        "normalized_mse": 9.76419250946492e-05
       },
       "satisfactory": true
     },
@@ -1912,10 +1919,11 @@
         "min_foreground_iou": 0.85
       },
       "metrics": {
-        "edge_alignment": 0.8464384078979492,
-        "foreground_iou": 0.9423076923076923,
-        "foreground_mse": 0.001046119024977088,
-        "normalized_mse": 0.0003862937446683645
+        "edge_alignment": 0.8241614699363708,
+        "foreground_iou": 0.988909426987061,
+        "foreground_iou_binary": 0.988909426987061,
+        "foreground_mse": 0.0001630824408493936,
+        "normalized_mse": 6.798988033551723e-05
       },
       "satisfactory": true
     },
@@ -1938,10 +1946,11 @@
         "min_foreground_iou": 0.85
       },
       "metrics": {
-        "edge_alignment": 0.9281800389289856,
+        "edge_alignment": 0.9229745864868164,
         "foreground_iou": 1.0,
-        "foreground_mse": 0.0007017560419626534,
-        "normalized_mse": 0.0003125464136246592
+        "foreground_iou_binary": 1.0,
+        "foreground_mse": 0.00018036746769212186,
+        "normalized_mse": 0.00010138408106286079
       },
       "satisfactory": true
     },
@@ -1964,10 +1973,11 @@
         "min_foreground_iou": 0.85
       },
       "metrics": {
-        "edge_alignment": 0.8606622815132141,
-        "foreground_iou": 0.9908256880733946,
-        "foreground_mse": 0.0004913188749924302,
-        "normalized_mse": 0.0002693451242521405
+        "edge_alignment": 0.8830468058586121,
+        "foreground_iou": 0.993103448275862,
+        "foreground_iou_binary": 0.993103448275862,
+        "foreground_mse": 0.00029776935116387904,
+        "normalized_mse": 0.00025206009740941226
       },
       "satisfactory": true
     },
@@ -1990,10 +2000,11 @@
         "min_foreground_iou": 0.85
       },
       "metrics": {
-        "edge_alignment": 0.8751063346862793,
+        "edge_alignment": 0.911422610282898,
         "foreground_iou": 1.0,
-        "foreground_mse": 0.00031308000325225294,
-        "normalized_mse": 0.0001594514906173572
+        "foreground_iou_binary": 1.0,
+        "foreground_mse": 0.00011749199620680884,
+        "normalized_mse": 5.2185052481945604e-05
       },
       "satisfactory": true
     },
@@ -2016,10 +2027,11 @@
         "min_foreground_iou": 0.85
       },
       "metrics": {
-        "edge_alignment": 0.7278748154640198,
-        "foreground_iou": 0.9573643410852714,
-        "foreground_mse": 0.0008736055460758507,
-        "normalized_mse": 0.00030412341584451497
+        "edge_alignment": 0.781589150428772,
+        "foreground_iou": 0.9572815533980582,
+        "foreground_iou_binary": 0.9572815533980582,
+        "foreground_mse": 0.0003092164115514606,
+        "normalized_mse": 0.00012190503912279382
       },
       "satisfactory": true
     },
@@ -2042,10 +2054,11 @@
         "min_foreground_iou": 0.85
       },
       "metrics": {
-        "edge_alignment": 0.8402717113494873,
+        "edge_alignment": 0.91331946849823,
         "foreground_iou": 1.0,
-        "foreground_mse": 0.0007723208400420845,
-        "normalized_mse": 0.0003350762417539954
+        "foreground_iou_binary": 1.0,
+        "foreground_mse": 0.00022042804630473256,
+        "normalized_mse": 0.0001115596605814062
       },
       "satisfactory": true
     },
@@ -2068,10 +2081,11 @@
         "min_foreground_iou": 0.85
       },
       "metrics": {
-        "edge_alignment": 0.8891630172729492,
+        "edge_alignment": 0.9114656448364258,
         "foreground_iou": 1.0,
-        "foreground_mse": 0.0012457063421607018,
-        "normalized_mse": 0.0005336665199138224
+        "foreground_iou_binary": 1.0,
+        "foreground_mse": 0.00014663558977190405,
+        "normalized_mse": 8.85428671608679e-05
       },
       "satisfactory": true
     },
@@ -2094,10 +2108,11 @@
         "min_foreground_iou": 0.85
       },
       "metrics": {
-        "edge_alignment": 0.9117273688316345,
-        "foreground_iou": 0.9551656920077972,
-        "foreground_mse": 0.0006779018440283835,
-        "normalized_mse": 0.0002410643210168928
+        "edge_alignment": 0.9799997806549072,
+        "foreground_iou": 0.958904109589041,
+        "foreground_iou_binary": 0.958904109589041,
+        "foreground_mse": 0.00021467985061462969,
+        "normalized_mse": 9.101307659875602e-05
       },
       "satisfactory": true
     },
@@ -2120,10 +2135,11 @@
         "min_foreground_iou": 0.85
       },
       "metrics": {
-        "edge_alignment": 0.8974687457084656,
+        "edge_alignment": 0.944168210029602,
         "foreground_iou": 1.0,
-        "foreground_mse": 0.0006976424483582377,
-        "normalized_mse": 0.000323452492011711
+        "foreground_iou_binary": 1.0,
+        "foreground_mse": 0.00021963694598525763,
+        "normalized_mse": 0.000124734069686383
       },
       "satisfactory": true
     }

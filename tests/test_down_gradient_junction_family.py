@@ -95,6 +95,4 @@ def test_both_catalogs_describe_the_complete_family():
 def test_saved_cli_evidence():
     report = evaluate(MANIFEST, EVIDENCE)
     assert all(c['satisfactory'] and not c['regressed_metrics'] for c in report['satisfaction_gate']['cases']), report['satisfaction_gate']['cases']
-    failed = {name for name, case in report['strict_pixel_gates'].items() if not case['satisfactory']}
-    assert failed == {'anonymous_down_junction_07'}
-    assert report['strict_pixel_gates']['anonymous_down_junction_07']['failures'] == ['foreground_iou_outside_limit']
+    assert all(case['satisfactory'] for case in report['strict_pixel_gates'].values())

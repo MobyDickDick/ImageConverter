@@ -106,3 +106,21 @@ def test_empty_images_have_perfect_overlap_without_nan():
     result = check(render(svg, 16, 16), svg, render)
     assert result['metrics']['foreground_iou'] == 1.
     assert result['metrics']['foreground_iou_binary'] == 1.
+
+
+def test_nearly_flat_jpeg_circle_has_no_uncertain_membership_cliff(renderer):
+    source = Path(__file__).resolve().parents[1]/'artifacts/images_to_convert/AC0204.jpg'
+    reference = cv2.imread(str(source))
+    svg = (FIXTURES/'low_contrast_circle.svg').read_text(encoding='utf-8')
+    quality = check(reference, svg, renderer)
+    assert quality['metrics']['foreground_iou_binary'] < .85
+    assert quality['satisfactory'], quality
+    for fault in ('missing_chord', 'shifted_circle', 'dark_fill'):
+        root = ET.fromstring(svg)
+        if fault == 'missing_chord':
+            root.remove(root.findall('{*}line')[0])
+        elif fault == 'shifted_circle':
+            root.find('{*}circle').set('cx', '28')
+        else:
+            root.find('{*}circle').set('fill', '#aaaaaa')
+        assert not check(reference, ET.tostring(root, encoding='unicode'), renderer)['satisfactory'], fault

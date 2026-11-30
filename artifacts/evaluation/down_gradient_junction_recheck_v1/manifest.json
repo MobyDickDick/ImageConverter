@@ -7,7 +7,9 @@
     "seed": 0,
     "execution_mode": "semantic-only",
     "baseline_mode": "fresh original-description CLI; no runtime change",
-    "toolchain": "repository virtualenv: NumPy, OpenCV, PyMuPDF"
+    "toolchain": "repository virtualenv: NumPy, OpenCV, PyMuPDF",
+    "after_revision": "20c96f24d774760fe98a17fb9084ec881e35cdf7",
+    "baseline_kind": "original_frozen_cli_vectors"
   },
   "cases": [
     {
@@ -150,5 +152,6 @@
       "before_svg": "before/anonymous_down_junction_13.svg",
       "after_svg": "after/anonymous_down_junction_13.svg"
     }
-  ]
+  ],
+  "after_ci_run": "https://github.com/MobyDickDick/ImageConverter/actions/runs/46470004674"
 }

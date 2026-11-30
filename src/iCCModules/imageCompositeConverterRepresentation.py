@@ -85,6 +85,8 @@ def description_object_limits(text):
     words = re.sub(r'\brechteckig[enrms]*\s+feld\b', 'rechteck', words)
     words = re.sub(r'\brechteckfl(?:ä|ae)che\b', 'ein rechteck', words)
     words = re.sub(r'\brechteckig[enrms]*\s+innenfl(?:ä|ae)che\b', 'ein rechteck', words)
+    words = re.sub(r'\brechteckig[enrms]*\s+(?:tür|tuer|fenster)\b', 'rechteck', words)
+    words = re.sub(r'\bsteg\b', 'linie', words)
     words = re.sub(r'\bdreieckig[enrms]*\s+spitze\b', 'dreieck', words)
     words = re.sub(r'\brechteckig[enrms]*\s+(?:(?:horizontal|vertikal|waagerecht|senkrecht)[enrms]*\s+)?schaft\b', 'rechteck', words)
     square_head = bool(re.search(r'\bquadrat\s+(?:anstelle von|statt(?:\s+eines)?)\s+(?:dem\s+|einem\s+)?kreis(?:es)?\b', words))
@@ -96,7 +98,7 @@ def description_object_limits(text):
     adjective = (r'(?:(?:gerad|horizontal|vertikal|waagerecht|waagrecht|senkrecht|diagonal|'
                  r'grau|dunkelgrau|hellgrau|rot|blau|grün|gelb|weiss|weiß|schwarz|'
                  r'durchgehend|gestrichelt|dünn|schmal|breit|klein|gross|groß|ungefüllt|gefüllt|'
-                 r'ganz|sehr|hochkantig|hoh|lang)[enrms]*[,\s]+|'
+                 r'ganz|sehr|hochkant(?:ig)?|hoh|lang)[enrms]*[,\s]+|'
                  r'[a-zäöüß-]+(?:en|er|es|em|e)[,\s]+){0,6}?')
     noun = r'(kreis(?:scheiben?|e[n]?)?|rechteck(?:e[n]?)?|quadrat(?:e[n]?)?|rauten?|ellipsen?|dreieck(?:e[n]?)?|geraden?|linien?|diagonalen?|querstriche?|striche?|balken|griff(?:e[n]?)?)'
     limits, covered = {}, []
@@ -167,6 +169,9 @@ def description_object_limits(text):
         for match in re.finditer(pattern, words):
             if not re.search(r'\b(?:ohne|kein[enrms]?)\s+'+adjective+r'$', words[:match.start()]):
                 limits.setdefault(kind, 1)
+    round_point = re.search(r'\brund[enrms]*\s+punkt\b', words)
+    if round_point and not re.search(r'\b(?:ohne|kein[enrms]?)\s+'+adjective+r'$', words[:round_point.start()]):
+        limits['circle'] = limits.get('circle', 0)+1
     point = re.search(r'\bquadratisch[enrms]*\s+punkt\b', words)
     if point and not re.search(r'\b(?:ohne|kein[enrms]?)\s+'+adjective+r'$', words[:point.start()]):
         limits['square'] = limits.get('square', 0)+1
@@ -479,7 +484,7 @@ def logical_inventory(svg, limits, symbol_strokes=0, diagonal_rails=False):
                         and ('rect' not in limits or min(width, height) <= max(narrow, min(vw, vh)*.2))):
                     kind = 'bar'
                 elif (node.get('stroke', 'none') == 'none' and node.get('fill', 'black') != 'none'
-                        and not (foreground_count == 1 and 'rect' in limits and 'line' not in limits)
+                        and ('line' in limits or 'diagonal' in limits)
                         and 'url(' not in node.get('fill', '') and (area <= 0 or width*height < area*.5)
                         and 0 < min(width, height) <= narrow
                         and max(width, height) > 3*min(width, height)):

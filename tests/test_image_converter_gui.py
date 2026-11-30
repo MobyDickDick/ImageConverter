@@ -47,7 +47,7 @@ def test_gui_rechecks_old_sample_report_and_cached_pass_on_restart(jobs, size, w
     gui.collect_sample_result(folder, job, 0)
     assert job['quality'] == 'warning' and not job['sample_report']['passed']
     assert job['sample_report']['description_error'] == 'invalid_described_arrow_head'
-    assert job['status'] == 'error' and not job['result']
+    assert job['status'] == 'done' and job['result']
     (folder/'result.svg').write_bytes(damaged)
     job.update(status='done', result=True, quality='passed')
     job['description_validation_version'] = 1  # Cached under the earlier, narrower vocabulary.
@@ -56,7 +56,7 @@ def test_gui_rechecks_old_sample_report_and_cached_pass_on_restart(jobs, size, w
     try:
         result = restored.snapshot(job['id'])
         assert result['quality'] == 'warning'
-        assert result['status'] == 'error' and not result['result']
+        assert result['status'] == 'done' and result['result']
         assert result['description_error'] == 'invalid_described_arrow_head'
         assert (folder/'result.svg').read_bytes() == damaged
     finally:

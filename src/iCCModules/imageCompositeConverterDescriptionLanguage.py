@@ -270,6 +270,28 @@ def description_assertions(description: str) -> dict:
         if not objects['rect']:
             objects.pop('rect')
         objects['mitred_shaft'] = 1
+    # Composite nouns also declare native curves and their explicitly named
+    # parts. Repeated definite references do not introduce another instance.
+    spiral = re.search(r'\bein(?:e[nrms]?)?\s+(?:\w+\s+){0,5}spirale\b', words)
+    if spiral and not re.search(r'\b(?:ohne|kein\w*)\s*$', words[:spiral.start()]):
+        objects['path'] = objects.get('path', 0)+1
+    if 'warndreieck' in words and 'abgerundeten ecken' in words:
+        objects['path'] = objects.get('path', 0)+1
+    flames = list(re.finditer(r'\beine\s+(?:\w+\s+){0,6}flamme\b', words))
+    if flames:
+        count = sum(not re.search(r'\b(?:ohne|keine)\s*$', words[:m.start()]) for m in flames)
+        if count:
+            objects['polygon'] = objects.get('polygon', 0)+count
+            objects['path'] = objects.get('path', 0)+count
+    if 'haus' in words and 'fassade' in words and 'satteldach' in words:
+        objects['polygon'] = objects.get('polygon', 0)+1
+    if 'flaggenfläche' in words and re.search(r'\bgenau drei\b', words) and 'streifen' in words:
+        objects['rect'] = objects.get('rect', 0)+2
+    if 'rechtwinkliges kreuz' in words and 'vier freien armen' in words and objects.get('bar'):
+        objects['bar'] -= 1
+        if not objects['bar']:
+            objects.pop('bar')
+        objects['polygon'] = objects.get('polygon', 0)+1
     if symmetric_lines:
         objects = dict(circle=1, line=2)
     from src.iCCModules.imageCompositeConverterDiskArrow import disk_arrow_direction

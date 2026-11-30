@@ -496,3 +496,10 @@ def test_compound_valve_and_step_diagram_declare_every_native_component():
     from tests.test_perception_diagram_family_seed import DESCRIPTION as diagram
     assert description_assertions(valve)['objects'] == dict(line=1, square=1, diagonal=2, triangle=3)
     assert description_assertions(diagram)['objects'] == dict(diagonal=2, circle=1, rect=1, line=3)
+
+
+def test_named_native_curves_and_round_points_survive_complete_inventory_checks():
+    assert description_assertions('Ein Kreis mit zwei Linien und einer offenen Spirale.')['objects'] == dict(circle=1,line=2,path=1)
+    assert description_assertions('Ein Kreis mit einem runden Punkt.')['objects'] == dict(circle=2)
+    assert description_assertions('Ein Kreis ohne runden Punkt.')['objects'] == dict(circle=1)
+    assert description_assertions('Eine gefüllte Flamme. Eine kleinere helle Flamme liegt im Inneren.')['objects'] == dict(polygon=2,path=2)
