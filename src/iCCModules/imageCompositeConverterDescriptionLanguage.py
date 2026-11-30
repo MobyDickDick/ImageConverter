@@ -294,6 +294,11 @@ def description_assertions(description: str) -> dict:
         objects['polygon'] = objects.get('polygon', 0)+1
     if symmetric_lines:
         objects = dict(circle=1, line=2)
+    from src.iCCModules.imageCompositeConverterSprayPanel import spray_contract
+    spray_total = re.search(r'\binsgesamt\s+(\d+)\s+(?:sprüh)?strahlen\b', words)
+    if spray_total and spray_contract(normalized) and int(spray_total[1]) % 3 == 0:
+        total = int(spray_total[1])
+        objects = dict(rect=2, bar=1, line=total, nozzle=total//3)
     from src.iCCModules.imageCompositeConverterDiskArrow import disk_arrow_direction
     direction = disk_arrow_direction(normalized)
     if direction:

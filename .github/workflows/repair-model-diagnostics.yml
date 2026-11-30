@@ -1,0 +1,41 @@
+name: Repair model diagnostics
+on:
+  push:
+    branches: ['codex/main-green-cleanup']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: repair-model-diagnostics-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  remaining-models:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      IMAGE_CONVERTER_ISOLATE_SVG_RENDER: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - uses: ./.github/actions/setup-svg-renderer
+      - run: python -m pip install -r requirements-dev.txt
+      - run: mkdir -p ci-suite
+      - name: Record the remaining native model failures
+        run: >-
+          python -m tools.trace_fit_failures --runtime-only
+          tests/test_left_stem_marked_square_runtime.py
+          tests/test_zigzag_panel_runtime.py
+          tests/test_stacked_gradient_panel_runtime.py
+          tests/test_svg_text_baseline.py
+          tests/test_three_way_valve_runtime.py
+          --basetemp=ci-suite/targeted
+          --junitxml=ci-suite/targeted.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: remaining-model-diagnostics
+          path: ci-suite/
+          retention-days: 7

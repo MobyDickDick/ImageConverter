@@ -1546,6 +1546,10 @@ def convertRange(
             choose_conversion_bestlist_row_fn=_chooseConversionBestlistRow,
             should_stop_after_failure_fn=lambda failed_filename: bool(
                 batch_failures
+                # Each isolated image has a fresh worker and its own audit.
+                # One failed renderer/description must not leave later inputs
+                # unattempted; its failure remains in the batch manifest.
+                and not (semantic_only and (search_settings() or {}).get('isolate'))
                 and str(batch_failures[-1].get("filename", "")) == failed_filename
                 and str(batch_failures[-1].get("status", "")) in {"render_failure", "batch_error"}
                 and str(batch_failures[-1].get("reason", "")) not in {"TimeoutError", "DescriptionRejected"}

@@ -12,7 +12,8 @@ def main():
     modules = {'imageCompositeConverterAxialPanel.py', 'imageCompositeConverterHollowCrossPanel.py',
                'imageCompositeConverterLabeledSquare.py', 'imageCompositeConverterSquareStem.py',
                'imageCompositeConverterZigzagPanel.py', 'imageCompositeConverterPairedLinePanel.py', 'imageCompositeConverterNestedPanel.py',
-               'imageCompositeConverterCrossedGradientPanel.py', 'imageCompositeConverterInteriorMark.py'}
+               'imageCompositeConverterCrossedGradientPanel.py', 'imageCompositeConverterInteriorMark.py',
+               'imageCompositeConverterThreeWayValve.py', 'imageCompositeConverterArrowPair.py'}
 
     def describe(value):
         if value is None or isinstance(value, (str, bool, int, float)):
@@ -36,9 +37,12 @@ def main():
                 print('[model-diagnostic] '+str(outcome.model)+' '+str(outcome.state)+' '+str(outcome.reason)+' '+str((outcome.candidate or {}).get('selection_quality')), flush=True)
         if filename not in modules:
             return None
-        if event == 'return' and frame.f_code.co_name in {'fit_zigzag_panel', 'fit_crossed_gradient_panel'}:
+        if event == 'return' and frame.f_code.co_name in {'fit_zigzag_panel', 'fit_crossed_gradient_panel', 'fit_square_stem'}:
             candidate = value if isinstance(value, dict) else frame.f_locals.get('result')
             image = frame.f_locals.get('image')
+            if isinstance(candidate, dict) and candidate.get('geometry_ir') and image is not None:
+                from src.iCCModules.imageCompositeConverterGeometryIr import renderGeometryIrToSvgImpl
+                candidate = dict(candidate, svg=renderGeometryIrToSvgImpl(image.shape[1], image.shape[0], candidate['geometry_ir']))
             best = frame.f_locals.get('best')
             if not isinstance(candidate, dict) and isinstance(best, tuple) and len(best) == 4:
                 candidate = dict(svg=best[1], rendered=best[2], error=best[3],
@@ -76,7 +80,8 @@ def main():
             for item in items:
                 target = selected if any(word in item.name for word in (
                     'runtime', 'dispatch', 'insufficient', 'small_pale', 'small_gray',
-                    '22x44-probe_07', '22x40-probe_09', 'exact_ci_crop')) else remaining
+                    '22x44-probe_07', '22x40-probe_09', 'exact_ci_crop', 'real_variants_retain_marks',
+                    'frozen_ci_seed', 'fresh_registered_t', 'independent_native_paths_and_different_sizes')) else remaining
                 target.append(item)
             items[:] = selected
             config.hook.pytest_deselected(items=remaining)

@@ -223,7 +223,7 @@ def _align_sample(root, target, render_fn, *, deadline, initial, assertions=None
     if bindings:
         values.append(bindings[0][2]*bindings[0][3])
     for rgb in palette:
-        gray = max(rgb)-min(rgb) <= 2
+        gray = max(rgb) == min(rgb)
         paint_indices.append((len(values), gray))
         values.extend([float(np.mean(rgb))] if gray else rgb)
     parameters = np.array(values, dtype=float)

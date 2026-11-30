@@ -222,6 +222,7 @@ def fit_crossed_gradient_panel(width, height, *, description, image, render_fn, 
             px,py,pw,ph,hs,vs = v[16:22]
             if not (l < px < r-pw and t < py < v[13]-ph and .12*w < pw < .4*w
                     and .65 < pw/ph < 1.5 and .5 < hs < ph*.6 and .5 < vs < pw*.6
+                    and pw > 2*hs and ph > 2*vs
                     and abs(px+pw/2-(v[12]+v[14]/2)) < w*.08):
                 return False
         return max(v[colors+4:]) < min(v[colors],v[colors+2])-20

@@ -408,6 +408,20 @@ def logical_inventory(svg, limits, symbol_strokes=0, diagonal_rails=False):
         and n.get('width') == root.get('width') and n.get('height') == root.get('height')) for _, n in visible)
     def stroke_kind(direction):
         return 'diagonal' if 'diagonal' in limits and min(abs(direction)) > 1e-6 else 'line'
+    def nozzle(points):
+        if not limits.get('nozzle') or points[:,0].min() > vx+vw*.15 or np.ptp(points[:,0]) > vw*.25:
+            return False
+        if len(points) == 2:
+            return abs(points[0,1]-points[1,1]) < 1e-6 and np.ptp(points[:,0]) > 0
+        if len(points) != 6:
+            return False
+        ordered = points[np.lexsort((points[:,1], points[:,0]))].reshape(3,2,2)
+        midpoints = ordered.mean(axis=1)
+        spans = np.ptp(ordered[:,:,1], axis=1)
+        return bool(np.max(abs(np.diff(ordered[:,:,0], axis=1))) < 1e-6
+                    and np.ptp(midpoints[:,1]) < 1e-6
+                    and np.all(np.diff(midpoints[:,0]) > 0)
+                    and spans[0] > spans[1] > 0 and abs(spans[1]-spans[2]) < 1e-6)
     def displayed_matrix(location, node):
         from src.iCCModules.imageCompositeConverterArrowAssertions import _compose, _transform
         parent, transforms = root, [root.get('transform', '')]
@@ -449,6 +463,11 @@ def logical_inventory(svg, limits, symbol_strokes=0, diagonal_rails=False):
                                       float(node.get('y2', 0))-float(node.get('y1', 0))])
                 direction = matrix @ direction
                 if not np.isfinite(direction).all() or np.linalg.norm(direction) <= 0:
+                    continue
+                endpoints = np.array([[float(node.get('x1',0)),float(node.get('y1',0))],
+                                      [float(node.get('x2',0)),float(node.get('y2',0))]]) @ matrix.T+translation
+                if nozzle(endpoints):
+                    inventory['nozzle'] = inventory.get('nozzle',0)+1
                     continue
                 if symbol_strokes and np.linalg.norm(direction) <= max(vw, vh)*.25:
                     symbol_strokes -= 1
@@ -528,6 +547,9 @@ def logical_inventory(svg, limits, symbol_strokes=0, diagonal_rails=False):
                 if not np.isfinite(points).all():
                     continue
                 vertices = _vertices(points, closed, epsilon=max(1e-7, float(np.ptp(points, axis=0).max())*1e-7))
+                if nozzle(vertices):
+                    inventory['nozzle'] = inventory.get('nozzle',0)+1
+                    continue
                 if not closed:
                     if 'zigzag' in limits and len(vertices) >= 5:
                         deltas = np.diff(vertices, axis=0)

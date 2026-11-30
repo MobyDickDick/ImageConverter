@@ -197,7 +197,7 @@ def test_neutral_gui_upload_runs_registered_model_and_saved_result_check(tmp_pat
         '--log-file', str(tmp_path/'converter.local.log'), '--fail-on-batch-failures'],
         cwd=ROOT, env=environment, capture_output=True, timeout=40)
     assert completed.returncode == 0, completed.stdout.decode(errors='replace')
-    job = {}
+    job = {'description': DESCRIPTION}
     collect_result(tmp_path, job, completed.returncode)
     assert job['quality'] == 'passed' and job['pixel_quality']['passed']
     assert job['search_summary']['satisfactory']

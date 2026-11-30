@@ -37,7 +37,9 @@ def variants(suite='study'):
                dict(id='control_overhead',disabled=[],controls=['provider_a','provider_b','overhead'])]
     for arm in result:
         if 'controls' in arm:
-            arm.update(search_policy='fixed',search_budget=32,budget_seconds=15.)
+            # Include the complete current model-selection/glyph path. Every
+            # capability control receives the same fixed render/time budget.
+            arm.update(search_policy='fixed',search_budget=256,budget_seconds=15.)
     return [v for v in result if v['id'] in {'full','without_fine_coordinates','none'}] if suite=='retention' else result
 
 
