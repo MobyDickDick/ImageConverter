@@ -42,6 +42,11 @@ def main() -> int:
         parser.error('Only the complete extended profile can be sharded')
     files = (sorted(str(path) for path in Path('tests').rglob('test_*.py'))
              [args.shard_index::args.shard_count] if args.shard_count > 1 else [])
+    for index, value in enumerate(args.pytest_args):
+        base = (value.split('=', 1)[1] if value.startswith('--basetemp=') else
+                args.pytest_args[index+1] if value == '--basetemp' else None)
+        if base:
+            Path(base).resolve().parent.mkdir(parents=True, exist_ok=True)
     cmd = [sys.executable, "-m", "pytest", "-q", *PROFILES[args.profile], *files, *args.pytest_args]
     print("+", " ".join(cmd))
     env = dict(os.environ)

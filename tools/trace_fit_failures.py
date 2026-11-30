@@ -22,7 +22,7 @@ def main():
                 return value.tolist()
             return dict(shape=list(value.shape), dtype=str(value.dtype))
         if isinstance(value, dict):
-            return {str(k): describe(v) for k, v in value.items() if k not in {'svg', 'rendered'}}
+            return {str(k): describe(v) for k, v in value.items() if k not in {'svg', 'rendered', 'render_cache'}}
         if isinstance(value, (list, tuple)) and len(value) < 65:
             return [describe(v) for v in value]
         return type(value).__name__
@@ -55,7 +55,7 @@ def main():
             observed[filename] = observed.get(filename, 0)+1
             record = dict(file=filename, function=frame.f_code.co_name, line=frame.f_lineno,
                           returned=describe(value), locals={k: describe(v) for k, v in frame.f_locals.items()
-                          if not callable(v) and not k.startswith('__')})
+                          if not callable(v) and not k.startswith('__') and k != 'render_cache'})
             print('[fit-diagnostic] '+json.dumps(record, default=str), flush=True)
         return trace
 

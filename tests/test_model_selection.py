@@ -176,7 +176,8 @@ def test_non_composite_dispatcher_selects_second_model_and_preserves_evidence(mo
             calculate_error_fn=lambda a, b: float(np.square(a.astype(float)-b.astype(float)).mean()/255**2))
     assert result is not None and params['model_selection']['state'] == 'passed'
     assert params['model_selection']['selected_model'] == 'second'
-    assert outputs[-1] == outputs[-2] and outputs[0] != outputs[-1]
+    assert len(outputs) == 2 and outputs[0] != outputs[-1]
+    np.testing.assert_array_equal(render(outputs[-1], 48, 48), target)
 
 
 def test_semantic_dispatcher_does_not_stop_at_a_poor_stem_model(monkeypatch):

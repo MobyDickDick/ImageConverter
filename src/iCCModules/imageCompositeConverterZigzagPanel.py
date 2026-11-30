@@ -173,6 +173,8 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
                      and oh*.6 < v[30] <= oh+2 and 0 <= v[31] < v[32] < cycle/2
                      and 0 <= v[33] < ix-bx and 0 <= v[34] < ax-v[27])))
 
+    dash_styles = ['', '', '']  # Outer frame, inner frame and repeated strokes.
+
     def svg(v):
         ox, oy, ow, oh, bw, ix, iy, iw, ih, sw = v[:10]
         stops = ''.join(f'<stop offset="{(i+.5)/w:.6f}" stop-color="{color(shade+v[24:27])}"/>'
@@ -182,7 +184,7 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
             ax, bx, cycle, origin, zw = v[10:15]
             rail_x, rail_y, rail_w, rail_h, gap, rise, extension, connection = v[27:35]
             mark_svg = (f'<rect x="{rail_x:.6f}" y="{rail_y:.6f}" width="{rail_w:.6f}" height="{rail_h:.6f}" fill="{color(v[35:38])}"/>'
-                        f'<g stroke="{color(v[21:24])}" stroke-width="{zw:.6f}">')
+                        f'<g stroke="{color(v[21:24])}" stroke-width="{zw:.6f}"{dash_styles[2]}>')
             for k in range(int(np.ceil((oy-origin)/cycle)), int(np.floor((oy+oh-origin)/cycle))+1):
                 cy = origin+k*cycle
                 for a,b,c,d in [(ax,cy-gap,bx,cy-rise), (ax,cy,bx+extension,cy),
@@ -193,8 +195,8 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
             mark_svg = f'<polyline points="{coords}" fill="none" stroke="{color(v[21:24])}" stroke-width="{v[14]:.6f}"/>'
         return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">'
                 f'<defs><linearGradient id="panel_fill" x1="0" y1="0" x2="1" y2="0">{stops}</linearGradient></defs>'
-                f'<rect x="{ox:.6f}" y="{oy:.6f}" width="{ow:.6f}" height="{oh:.6f}" fill="url(#panel_fill)" stroke="{color(v[15:18])}" stroke-width="{bw:.6f}"/>'
-                f'<rect x="{ix:.6f}" y="{iy:.6f}" width="{iw:.6f}" height="{ih:.6f}" fill="none" stroke="{color(v[18:21])}" stroke-width="{sw:.6f}"/>'
+                f'<rect x="{ox:.6f}" y="{oy:.6f}" width="{ow:.6f}" height="{oh:.6f}" fill="url(#panel_fill)" stroke="{color(v[15:18])}" stroke-width="{bw:.6f}"{dash_styles[0]}/>'
+                f'<rect x="{ix:.6f}" y="{iy:.6f}" width="{iw:.6f}" height="{ih:.6f}" fill="none" stroke="{color(v[18:21])}" stroke-width="{sw:.6f}"{dash_styles[1]}/>'
                 f'{mark_svg}</svg>\n')
 
     evaluations = 0
@@ -279,6 +281,23 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
             render_cache.clear()
             collect_satisfactory = True
             best = measure(p)
+            # A pale thin solid line can mimic the average energy of dashes.
+            # Compare bounded native dash hypotheses only after the solid
+            # registration fails; the image, not a catalog identity, selects.
+            for group, ink_index, width_index in ((2,21,14), (1,18,9), (0,15,4)):
+                baseline, previous_style = p.copy(), dash_styles[group]
+                chosen_style = previous_style
+                for factor in (1., 1.5, 2., 3.):
+                    for on, off in ((1.,1.), (3.,1.)):
+                        candidate = baseline.copy()
+                        candidate[width_index] *= factor
+                        candidate[ink_index:ink_index+3] = p[35:38]
+                        unit = candidate[width_index]
+                        dash_styles[group] = f' stroke-dasharray="{unit*on:.6f} {unit*off:.6f}"'
+                        result = measure(candidate)
+                        if result is not None and result[0] < best[0]-1e-9:
+                            p, best, chosen_style = candidate, result, dash_styles[group]
+                dash_styles[group] = chosen_style
             # Antialiasing admits a pale wide stroke and a dark thin stroke
             # with similar pixel energy. Single-coordinate refinement cannot
             # cross that valley. Compare coupled ink/width hypotheses against
