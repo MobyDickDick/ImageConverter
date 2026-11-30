@@ -15,12 +15,13 @@ def _hex(bgr):
 def _register(parameters, geometry_count, build, valid, image, render_fn, error_fn, source,
               *, preserve_initial_error=False, loss_fn=None, initial_error_bound=None, satisfactory_fn=None,
               refinement_steps=(1., .5, .25, .125), allow_portfolio=True, reconsider_after=None,
-              max_evaluations=None):
+              max_evaluations=None, initial_candidates=(), eager_satisfactory=False):
     return drain(_register_steps(parameters, geometry_count, build, valid, image, render_fn, error_fn, source,
         preserve_initial_error=preserve_initial_error, loss_fn=loss_fn,
         initial_error_bound=initial_error_bound, satisfactory_fn=satisfactory_fn,
         refinement_steps=refinement_steps, allow_portfolio=allow_portfolio, reconsider_after=reconsider_after,
-        max_evaluations=max_evaluations))
+        max_evaluations=max_evaluations, initial_candidates=initial_candidates,
+        eager_satisfactory=eager_satisfactory))
 
 
 def _register_steps(parameters, geometry_count, build, valid, image, render_fn, error_fn, source,

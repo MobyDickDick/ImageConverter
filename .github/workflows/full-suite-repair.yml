@@ -71,6 +71,7 @@ jobs:
           tests/test_left_stem_marked_square_runtime.py tests/test_top_stem_marked_square_runtime.py
           tests/test_right_stem_square_runtime.py tests/test_right_stem_labeled_square_runtime.py
           tests/test_stacked_gradient_panel_runtime.py tests/test_clipped_rectangular_parent.py
+          tests/test_zigzag_panel_runtime.py
           tests/test_three_way_valve_runtime.py tests/test_downward_gradient_arrow_runtime.py
           tests/test_horizontal_gradient_arrow_runtime.py tests/test_perception_diagram_family_seed.py
           --basetemp=ci-suite/fitter-diagnostics
@@ -157,6 +158,7 @@ jobs:
         run: >-
           python -m pytest -q tests/detailtests/test_dependency_helpers.py
           tests/test_description_language.py tests/test_conversion_persistence.py
+          tests/test_raster_quality_tolerance.py
           tests/test_conversion_power.py --junitxml=ci-suite/platform.xml
       - uses: actions/upload-artifact@v4
         if: always()

@@ -11,7 +11,7 @@ def main():
     observed = {}
     modules = {'imageCompositeConverterAxialPanel.py', 'imageCompositeConverterHollowCrossPanel.py',
                'imageCompositeConverterLabeledSquare.py', 'imageCompositeConverterSquareStem.py',
-               'imageCompositeConverterPairedLinePanel.py', 'imageCompositeConverterNestedPanel.py',
+               'imageCompositeConverterZigzagPanel.py', 'imageCompositeConverterPairedLinePanel.py', 'imageCompositeConverterNestedPanel.py',
                'imageCompositeConverterCrossedGradientPanel.py', 'imageCompositeConverterInteriorMark.py'}
 
     def describe(value):
@@ -23,7 +23,7 @@ def main():
             return dict(shape=list(value.shape), dtype=str(value.dtype))
         if isinstance(value, dict):
             return {str(k): describe(v) for k, v in value.items() if k not in {'svg', 'rendered'}}
-        if isinstance(value, (list, tuple)) and len(value) < 25:
+        if isinstance(value, (list, tuple)) and len(value) < 65:
             return [describe(v) for v in value]
         return type(value).__name__
 
@@ -36,6 +36,21 @@ def main():
                 print('[model-diagnostic] '+str(outcome.model)+' '+str(outcome.state)+' '+str(outcome.reason)+' '+str((outcome.candidate or {}).get('selection_quality')), flush=True)
         if filename not in modules:
             return None
+        if event == 'return' and frame.f_code.co_name in {'fit_zigzag_panel', 'fit_crossed_gradient_panel'}:
+            candidate = value if isinstance(value, dict) else frame.f_locals.get('result')
+            image = frame.f_locals.get('image')
+            if isinstance(candidate, dict) and candidate.get('svg') and image is not None:
+                import cv2
+                folder = Path('ci-suite/geometry-diagnostics')
+                folder.mkdir(parents=True, exist_ok=True)
+                stem = filename.removesuffix('.py')+'-'+str(observed.get(filename, 0))
+                (folder/(stem+'.svg')).write_text(candidate['svg'], encoding='utf-8')
+                cv2.imwrite(str(folder/(stem+'-source.png')), image)
+                cv2.imwrite(str(folder/(stem+'-output.png')), candidate['rendered'])
+                (folder/(stem+'.json')).write_text(json.dumps({
+                    'parameters': describe(candidate.get('parameters')), 'error': candidate.get('error'),
+                    'quality': candidate.get('quality'), 'search_control': candidate.get('search_control')},
+                    default=str, indent=2), encoding='utf-8')
         if event == 'return' and ('fit' in frame.f_code.co_name or 'observe' in frame.f_code.co_name) and observed.get(filename, 0) < 40:
             observed[filename] = observed.get(filename, 0)+1
             record = dict(file=filename, function=frame.f_code.co_name, line=frame.f_lineno,
@@ -57,7 +72,7 @@ def main():
             for item in items:
                 target = selected if any(word in item.name for word in (
                     'runtime', 'dispatch', 'insufficient', 'small_pale', 'small_gray',
-                    '22x44-probe_07', '22x40-probe_09')) else remaining
+                    '22x44-probe_07', '22x40-probe_09', 'exact_ci_crop')) else remaining
                 target.append(item)
             items[:] = selected
             config.hook.pytest_deselected(items=remaining)

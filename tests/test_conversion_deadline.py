@@ -137,6 +137,9 @@ def test_only_bound_validated_checkpoints_survive_blocked_finalization(spec, mod
         assert target.read_text() == '<svg>validated</svg>'
         access = json.loads((Path(spec['reports_out_dir'])/'sample_reference_access.json').read_text())
         assert row['reference_access'] == access == {'blocked_svg_reads': []}
+        assert row['params']['adaptive_search'] == row['search_control']
+        assert row['params']['adaptive_search']['isolated'] is True
+        assert row['params']['adaptive_search']['max_seconds'] == 2.
     else:
         assert failed and failures and row is None and not target.exists()
 

@@ -531,6 +531,7 @@ class ImageDeadline:
         row = dict(self.best_row) if self.best_row else None
         if row:
             row['search_control'] = control
+            row.setdefault('params', {})['adaptive_search'] = control
             row['elapsed_seconds'] = control['elapsed_seconds']
         failures = [] if row and row.get('search_satisfactory') else [dict(
             filename=spec['filename'], status='batch_error', reason='TimeoutError' if reason == 'time_limit' else 'WorkerError',

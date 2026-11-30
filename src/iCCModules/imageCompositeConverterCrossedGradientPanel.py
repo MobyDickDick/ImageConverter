@@ -236,10 +236,27 @@ def fit_crossed_gradient_panel(width, height, *, description, image, render_fn, 
         return dict(minus_mse=minus_error,plus_mse=plus_error,diagonal_mse=diagonal_errors,profile_error_p95=profile_error,
                     passed=bool(minus_error < .02 and plus_error < .02 and max(diagonal_errors) < .02 and profile_error <= 8))
 
+    def frame_seeds():
+        # A cropped subpixel rim couples its location and width. Probe whole
+        # frames before spending the common budget on isolated coordinates.
+        for inset in (-.5, -.25, .25, .5):
+            for shift in (-.25, 0., .25):
+                candidate = np.asarray(p, dtype=float).copy()
+                candidate[:4] += [inset+shift, inset, -inset+shift, -inset]
+                yield candidate
+
+    def foreground_loss(reference, raster):
+        quality = pixel_quality(reference, raster)
+        return (quality['normalized_mse']+.02*(1-quality['foreground_iou'])
+                +.01*(1-quality['edge_alignment']))
+
     result = _register(p,colors,build,valid,arr,render_fn,error_fn,'raster_crossed_gradient_panel_v1',
                        satisfactory_fn=lambda p,m: details(m[3])['passed'],
                        reconsider_after=0 if stacked else None,
-                       refinement_steps=(1.,.5,.25,.125,.0625))
+                       initial_candidates=frame_seeds() if stacked else (),
+                       eager_satisfactory=stacked,
+                       loss_fn=foreground_loss if stacked else None,
+                       refinement_steps=(.5,.25,.125,.0625) if stacked else (1.,.5,.25,.125,.0625))
     if result is None:
         return None
     result['details'] = details(result['rendered'])
