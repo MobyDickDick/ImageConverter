@@ -309,12 +309,17 @@ def fit_scene_groups(width, height, *, contract, groups, image, render_fn, error
 
         fitted = _register(parameters, 5*n, build, valid, pixels, render_fn, error_fn,
                            source, loss_fn=loss, preserve_initial_error=True,
+                           reconsider_after=0, eager_satisfactory=True,
+                           refinement_steps=(.5, .25, .125, .0625),
                            satisfactory_fn=local_pass)
         if fitted is None:
             continue
         quality = _local_quality(pixels, fitted['rendered'])
         qualities = [_local_quality(pixels[y:Y, x:X], fitted['rendered'][y:Y, x:X]) for x, y, X, Y in regions]
         if not quality or not quality['passed'] or any(not q or not q['passed'] for q in qualities):
+            from src.iCCModules.imageCompositeConverterSearchPortfolio import progress
+            progress(source=source, event='scene_local_quality_rejected',
+                     quality=quality, object_quality=qualities, regions=regions)
             continue
         fitted.update(object_kinds=kinds, object_quality=qualities, neural_scene_selected=False,
                       scene_hypotheses=tried, instance_groups=len(groups),

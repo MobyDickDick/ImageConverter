@@ -1957,9 +1957,11 @@ def _fit_instances_steps(width, height, *, pixels, contract, objects, render_fn,
                 yield candidate
 
     checkpoint_error = float('inf')
+    border_pixels = np.concatenate((pixels[0], pixels[-1], pixels[:, 0], pixels[:, -1]))
+    viewport_crop = clipped_rectangle or bool(np.any(np.min(border_pixels, axis=1) < 230))
 
     def publication_svg(svg):
-        if not clipped_rectangle:
+        if not viewport_crop:
             return svg
         from src.iCCModules.imageCompositeConverterCanvas import observed_viewport_crop
         return observed_viewport_crop(svg, width, height)
@@ -1972,7 +1974,7 @@ def _fit_instances_steps(width, height, *, pixels, contract, objects, render_fn,
         # Preserve a fully checked incumbent while the common minimum-effort
         # search continues. The supervisor can retain it at the hard deadline;
         # topology, every visible side/corner, and strict pixels still apply.
-        if clipped_rectangle and measured[1] < checkpoint_error-1e-9:
+        if viewport_crop and measured[1] < checkpoint_error-1e-9:
             validated_result(dict(svg=measured[2], rendered=measured[3], error=measured[1],
                 source='primitive_mixed_gradient_scene_v1', object_kinds=[o['kind'] for o in objects],
                 object_quality=quality[:n], evidence_quality=quality[n:]), pixels)

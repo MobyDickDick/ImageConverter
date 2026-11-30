@@ -154,8 +154,12 @@ def test_globally_passing_sample_requires_real_detail_repair_before_acceptance(t
     source,sample,output = (tmp_path/name for name in ('source.png','old.svg','result.svg'))
     cv2.imwrite(str(source),render(drawing(),60,400))
     sample.write_text(drawing(diamond=False,slit=False),encoding='utf-8')
+    assert pixel_quality(cv2.imread(str(source)), render(sample.read_text(),60,400))['passed']
     report = refine(source,sample,output,DESCRIPTION,1.)
-    assert report['initial_quality']['passed']
+    # An invalid construction is rejected before its pixels can certify a
+    # sample; the independent global comparison above still demonstrates
+    # that whole-image similarity alone cannot authorize the missing detail.
+    assert report['initial_quality'] is None or report['initial_quality']['passed']
     with pytest.raises(ValueError, match='hollow_cross_panel'):
         validate_svg_assertions(sample.read_text(), description_assertions(DESCRIPTION))
     if report['passed']:

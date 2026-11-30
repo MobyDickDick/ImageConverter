@@ -214,6 +214,8 @@ def fit_gradient_scene(width, height, *, description, image, render_fn, error_fn
 
     fitted = _register(parameters, 6*n, build, valid, pixels, render_fn, error_fn,
                        'primitive_gradient_scene_v1', preserve_initial_error=True,
+                       reconsider_after=0, eager_satisfactory=True,
+                       refinement_steps=(.5, .25, .125, .0625),
                        # A broad pixel pass can conceal a one-pixel shift in
                        # corner radius. Refine subpixel boundaries before an
                        # early exit; noisy originals can finish the schedule.

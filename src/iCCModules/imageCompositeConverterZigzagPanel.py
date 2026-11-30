@@ -174,11 +174,14 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
                      and 0 <= v[33] < ix-bx and 0 <= v[34] < ax-v[27])))
 
     dash_styles = ['', '', '']  # Outer frame, inner frame and repeated strokes.
+    profile_space = False
 
     def svg(v):
         ox, oy, ow, oh, bw, ix, iy, iw, ih, sw = v[:10]
         stops = ''.join(f'<stop offset="{(i+.5)/w:.6f}" stop-color="{color(shade+v[24:27])}"/>'
                         for i, shade in zip(indices, shades))
+        gradient_coordinates = (f'gradientUnits="userSpaceOnUse" x1="{x}" y1="0" x2="{x+w}" y2="0"'
+                                if profile_space else 'x1="0" y1="0" x2="1" y2="0"')
         coords = ' '.join(f'{a:.6f},{b:.6f}' for a,b in points(v))
         if repeated:
             ax, bx, cycle, origin, zw = v[10:15]
@@ -194,7 +197,7 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
         else:
             mark_svg = f'<polyline points="{coords}" fill="none" stroke="{color(v[21:24])}" stroke-width="{v[14]:.6f}"/>'
         return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">'
-                f'<defs><linearGradient id="panel_fill" x1="0" y1="0" x2="1" y2="0">{stops}</linearGradient></defs>'
+                f'<defs><linearGradient id="panel_fill" {gradient_coordinates}>{stops}</linearGradient></defs>'
                 f'<rect x="{ox:.6f}" y="{oy:.6f}" width="{ow:.6f}" height="{oh:.6f}" fill="url(#panel_fill)" stroke="{color(v[15:18])}" stroke-width="{bw:.6f}"{dash_styles[0]}/>'
                 f'<rect x="{ix:.6f}" y="{iy:.6f}" width="{iw:.6f}" height="{ih:.6f}" fill="none" stroke="{color(v[18:21])}" stroke-width="{sw:.6f}"{dash_styles[1]}/>'
                 f'{mark_svg}</svg>\n')
@@ -279,10 +282,20 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
                         shades[index] = old
         quality = pixel_quality(arr, best[2])
         if quality and not quality['passed']:
+            # The measured palette belongs to observed image columns. A
+            # cropped frame may extend beyond them; changing its outline must
+            # not stretch those already observed gradient coordinates too.
+            profile_space = True
             repair_objective = True
             render_cache.clear()
             collect_satisfactory = True
-            best = measure(p)
+            repair_seed = measure(p)
+            if repair_seed is None:
+                profile_space = False
+                repair_seed = measure(p)
+            if repair_seed is None:
+                return None
+            best = repair_seed
             # A pale thin solid line can mimic the average energy of dashes.
             # Compare bounded native dash hypotheses only after the solid
             # registration fails; the image, not a catalog identity, selects.
@@ -302,6 +315,16 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
                             if result is not None and result[0] < best[0]-1e-9:
                                 p, best, chosen_style = candidate, result, dash_styles[group]
                 dash_styles[group] = chosen_style
+            for step in (2., 1., .5):
+                for index in range(len(shades)):
+                    for sign in (-1, 1):
+                        old = shades[index].copy()
+                        shades[index] = old+sign*step
+                        result = measure(p)
+                        if result is not None and result[0] < best[0]-1e-9:
+                            best = result
+                        else:
+                            shades[index] = old
             # Antialiasing admits a pale wide stroke and a dark thin stroke
             # with similar pixel energy. Single-coordinate refinement cannot
             # cross that valley. Compare coupled ink/width hypotheses against
