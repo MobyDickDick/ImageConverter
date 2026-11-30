@@ -487,3 +487,10 @@ def test_attached_disk_arrow_components_do_not_become_separate_objects():
     from tests.test_right_disk_arrow_runtime import DESCRIPTION
     assert description_assertions(DESCRIPTION)['objects'] == {'circle': 1, 'polygon': 1}
     assert description_assertions(DESCRIPTION+' Ein Rechteck.')['objects'] == {'circle': 1, 'polygon': 1, 'rect': 1}
+
+
+def test_compound_valve_and_step_diagram_declare_every_native_component():
+    from tests.test_three_way_valve_runtime import DESCRIPTION as valve
+    from tests.test_perception_diagram_family_seed import DESCRIPTION as diagram
+    assert description_assertions(valve)['objects'] == dict(line=1, square=1, diagonal=2, triangle=3)
+    assert description_assertions(diagram)['objects'] == dict(diagonal=2, circle=1, rect=1, line=3)

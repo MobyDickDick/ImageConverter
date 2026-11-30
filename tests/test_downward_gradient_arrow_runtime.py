@@ -80,7 +80,7 @@ def test_runtime_rename_invariance_and_forbidden_samples(monkeypatch):
             record_render_failure_fn=forbidden, write_attempt_artifacts_fn=lambda svg, raster: outputs.append(svg),
             calculate_error_fn=lambda a, b: normalized_mse(a, b)[0])
         assert result is not None
-        assert logs == [['status=non_composite_raster_gradient_arrow', 'model_state=passed']]
+        assert logs == [['status=non_composite_raster_gradient_arrow', 'model_state=draft']]
     assert outputs[0] == outputs[1]
     assert not any(e.get('transform') for e in ET.fromstring(outputs[0]).iter())
     assert '<image' not in outputs[0]

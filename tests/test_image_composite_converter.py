@@ -7234,12 +7234,14 @@ def test_local_workflow_doc_tracks_current_commands() -> None:
     assert "drift_status=pass" in ci_workflow
     assert "./tools/run_local_completion_checks.sh --require-drift-summary" in ci_workflow
     assert "pytest-profile-matrix:" in ci_workflow
-    assert "python tools/run_pytest_profile.py ${{ matrix.profile }}" in ci_workflow
+    assert "python tools/run_pytest_profile.py" in ci_workflow
+    assert "--shard-index ${{ matrix.shard_index }} --shard-count ${{ matrix.shard_count }}" in ci_workflow
+    assert "${{ matrix.profile }}" in ci_workflow
     assert "safe-baseline:" in ci_workflow
-    assert "safe-baseline:\n    runs-on: ubuntu-latest" in ci_workflow
+    assert "safe-baseline:\n    needs: pytest-profile-matrix\n    runs-on: ubuntu-latest" in ci_workflow
     assert "./tools/run_safe_test_baseline.sh" in ci_workflow
     assert "regression-checks:" in ci_workflow
-    assert "regression-checks:\n    runs-on: ubuntu-latest" in ci_workflow
+    assert "regression-checks:\n    needs: pytest-profile-matrix\n    runs-on: ubuntu-latest" in ci_workflow
     assert "./tools/run_regression_checks.sh" in ci_workflow
     assert ci_workflow.count("RUN_HEAVY_CONVERSION_TESTS: '1'") >= 4
     assert "satisfactory-regression-battery:" in ci_workflow
@@ -7248,10 +7250,10 @@ def test_local_workflow_doc_tracks_current_commands() -> None:
     assert "actions/upload-artifact@v4" in ci_workflow
     assert "satisfactory-regression-debug" in ci_workflow
     assert "full-heavy-conversion-suite:" in ci_workflow
-    assert "full-heavy-conversion-suite:\n    runs-on: ubuntu-latest" in ci_workflow
+    assert "full-heavy-conversion-suite:\n    needs: pytest-profile-matrix\n    runs-on: ubuntu-latest" in ci_workflow
     assert "PYTEST_PER_TEST_TIMEOUT_SECONDS: '60'" in ci_workflow
     assert "python -m pytest -q -rs tests/test_image_composite_converter.py" in ci_workflow
-    assert "full-catalog-conversion:\n    runs-on: ubuntu-latest" in ci_workflow
+    assert "full-catalog-conversion:\n    needs: pytest-profile-matrix\n    runs-on: ubuntu-latest" in ci_workflow
     assert "shard: [0, 1, 2, 3, 4, 5, 6, 7]" in ci_workflow
     assert "pull_request:" in ci_workflow
     assert "workflow_dispatch:" in ci_workflow

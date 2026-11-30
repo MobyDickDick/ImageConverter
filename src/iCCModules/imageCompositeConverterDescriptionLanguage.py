@@ -259,6 +259,12 @@ def description_assertions(description: str) -> dict:
             and not re.search(r'\b(?:ohne|kein\w*)\s+(?:klöppel|schall|glocke)', words)):
         # One curved body, four separate wave curves, rim and clapper.
         objects.update(path=5, ellipse=2)
+    if ('ventil' in words and 'flügel' in words and 'quadrat' in words and 'diagonalen' in words
+            and ('3-wege' in words or 'drei' in words)):
+        objects.update(triangle=3)
+    if all(token in words for token in ('diagrammfeld', 'stufenkurve', 'endstück', 'kreis', 'verbindung')):
+        objects.update(rect=max(1, objects.get('rect', 0)), circle=max(1, objects.get('circle', 0)),
+                       line=max(3, objects.get('line', 0)), diagonal=max(2, objects.get('diagonal', 0)))
     if symmetric_lines:
         objects = dict(circle=1, line=2)
     from src.iCCModules.imageCompositeConverterDiskArrow import disk_arrow_direction

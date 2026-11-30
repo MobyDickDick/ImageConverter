@@ -462,7 +462,7 @@ def logical_inventory(svg, limits, symbol_strokes=0, diagonal_rails=False):
                 # The neutral full-canvas backing is not another described rectangle.
                 if ((node.get('fill', '').lower() in {'white', '#fff', '#ffffff'} or
                         ('rect' not in limits and 'square' not in limits) or
-                        substantial_rectangles > limits.get('rect', 0))
+                        (substantial_rectangles > limits.get('rect', 0) and 'url(' not in node.get('fill', '')))
                         and node.get('stroke', 'none') == 'none'
                         and np.all(corners.min(axis=0) <= np.array([vx, vy])+1e-6)
                         and np.all(corners.max(axis=0) >= np.array([vx+vw, vy+vh])-1e-6)):

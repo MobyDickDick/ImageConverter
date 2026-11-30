@@ -1737,7 +1737,7 @@ def _fit_instances_steps(width, height, *, pixels, contract, objects, render_fn,
             else:
                 radius = f' rx="{p[5*n+i]:.4f}"' if rounded else ''
                 shapes.append(f'<rect x="{x:.4f}" y="{y:.4f}" width="{w:.4f}" height="{h:.4f}"{radius} {style}/>')
-        return f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}">'+definition+f'<rect width="{width}" height="{height}" fill="#ffffff"/>'+''.join(shapes)+'</svg>'
+        return publication_svg(f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}">'+definition+f'<rect width="{width}" height="{height}" fill="#ffffff"/>'+''.join(shapes)+'</svg>')
 
     def valid(p):
         from src.iCCModules.imageCompositeConverterLayeredScene import _contains
@@ -1973,7 +1973,7 @@ def _fit_instances_steps(width, height, *, pixels, contract, objects, render_fn,
         # search continues. The supervisor can retain it at the hard deadline;
         # topology, every visible side/corner, and strict pixels still apply.
         if clipped_rectangle and measured[1] < checkpoint_error-1e-9:
-            validated_result(dict(svg=publication_svg(measured[2]), rendered=measured[3], error=measured[1],
+            validated_result(dict(svg=measured[2], rendered=measured[3], error=measured[1],
                 source='primitive_mixed_gradient_scene_v1', object_kinds=[o['kind'] for o in objects],
                 object_quality=quality[:n], evidence_quality=quality[n:]), pixels)
             checkpoint_error = measured[1]
@@ -1991,7 +1991,6 @@ def _fit_instances_steps(width, height, *, pixels, contract, objects, render_fn,
     global_quality = _local_quality(pixels, fitted['rendered'])
     if not global_quality or not global_quality['passed'] or any(not q or not q['passed'] for q in quality):
         return None
-    fitted['svg'] = publication_svg(fitted['svg'])
     fitted.update(object_kinds=[o['kind'] for o in objects], object_quality=quality[:n],
                   evidence_quality=quality[n:],
                   scene_hypotheses=1, instance_groups=n,

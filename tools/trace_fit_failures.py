@@ -8,11 +8,11 @@ import sys
 
 def main():
     import pytest
-    observed = 0
+    observed = {}
     modules = {'imageCompositeConverterAxialPanel.py', 'imageCompositeConverterHollowCrossPanel.py',
                'imageCompositeConverterLabeledSquare.py', 'imageCompositeConverterSquareStem.py',
                'imageCompositeConverterPairedLinePanel.py', 'imageCompositeConverterNestedPanel.py',
-               'imageCompositeConverterStackedGradientPanel.py', 'imageCompositeConverterInteriorMark.py'}
+               'imageCompositeConverterCrossedGradientPanel.py', 'imageCompositeConverterInteriorMark.py'}
 
     def describe(value):
         if value is None or isinstance(value, (str, bool, int, float)):
@@ -36,8 +36,8 @@ def main():
                 print('[model-diagnostic] '+str(outcome.model)+' '+str(outcome.state)+' '+str(outcome.reason)+' '+str((outcome.candidate or {}).get('selection_quality')), flush=True)
         if filename not in modules:
             return None
-        if event == 'return' and ('fit' in frame.f_code.co_name or 'observe' in frame.f_code.co_name) and observed < 150:
-            observed += 1
+        if event == 'return' and ('fit' in frame.f_code.co_name or 'observe' in frame.f_code.co_name) and observed.get(filename, 0) < 40:
+            observed[filename] = observed.get(filename, 0)+1
             record = dict(file=filename, function=frame.f_code.co_name, line=frame.f_lineno,
                           returned=describe(value), locals={k: describe(v) for k, v in frame.f_locals.items()
                           if not callable(v) and not k.startswith('__')})
@@ -56,7 +56,8 @@ def main():
             selected, remaining = [], []
             for item in items:
                 target = selected if any(word in item.name for word in (
-                    'runtime', 'dispatch', 'insufficient', 'small_pale', 'small_gray')) else remaining
+                    'runtime', 'dispatch', 'insufficient', 'small_pale', 'small_gray',
+                    '22x44-probe_07', '22x40-probe_09')) else remaining
                 target.append(item)
             items[:] = selected
             config.hook.pytest_deselected(items=remaining)

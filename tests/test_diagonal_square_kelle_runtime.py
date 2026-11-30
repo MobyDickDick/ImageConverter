@@ -45,7 +45,10 @@ def convert(image, name, monkeypatch):
     # The description declares a square and handle, but no interior mark.
     # Source contrast must not authorize another object or a guessed glyph.
     if result is not None:
-        assert logs[-1][-1] == 'model_state=draft'
+        from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions, validate_svg_assertions
+        from src.iCCModules.imageCompositeConverterAdaptiveSearch import pixel_quality
+        validate_svg_assertions(artifacts[-1][0], description_assertions(DESCRIPTION))
+        assert not pixel_quality(image, artifacts[-1][1])['passed']
         assert '<text' not in artifacts[-1][0]
     return result
 

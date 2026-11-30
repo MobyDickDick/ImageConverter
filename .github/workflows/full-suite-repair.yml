@@ -25,6 +25,10 @@ jobs:
       - run: python -m pip install -r requirements-dev.txt
       - run: mkdir -p ci-suite
       - run: python -m tools.record_frozen_evidence_diagnostics
+      - uses: actions/upload-artifact@v4
+        with:
+          name: current-frozen-evidence-measurements
+          path: ci-suite/frozen-evidence/
       - name: Record observed geometry at fitter rejection sites
         env:
           OPENBLAS_NUM_THREADS: '1'
