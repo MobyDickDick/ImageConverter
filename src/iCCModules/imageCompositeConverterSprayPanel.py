@@ -336,7 +336,7 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
                 # Leave time for the remaining native parts once this part
                 # already has a margin below the unchanged .002 local gate.
                 # Standalone registrations retain their full refinement.
-                component_satisfactory = bool(session and best[0]/255**2 <= .0015)
+                component_satisfactory = bool(session and name!='left_rail' and best[0]/255**2 <= .0015)
                 if not improved or component_satisfactory:
                     break
             if component_satisfactory:

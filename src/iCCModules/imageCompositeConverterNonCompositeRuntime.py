@@ -1849,6 +1849,18 @@ def runNonCompositeIterationImpl(
                         error_fn=lambda rendered: calculate_error_fn(perc_img, rendered),
                     )
                     if interior_mark is not None:
+                        from src.iCCModules.imageCompositeConverterDescriptionLanguage import (
+                            DescriptionRejected,description_assertions,validate_svg_assertions,
+                        )
+                        marked_svg=geometry_ir_helpers.renderGeometryIrToSvgImpl(
+                            width,height,interior_mark['geometry_ir'])
+                        try:
+                            validate_svg_assertions(marked_svg,description_assertions(original_description))
+                        except DescriptionRejected:
+                            # An observed mark does not authorize an object
+                            # absent from the user's complete description.
+                            interior_mark=None
+                    if interior_mark is not None:
                         description_geometry_ir = interior_mark["geometry_ir"]
                         description_rendered = interior_mark["rendered"]
                         description_error = interior_mark["final_error"]
