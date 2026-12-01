@@ -80,7 +80,11 @@ def check_case(root,case):
     result_map=json.loads((reports/'conversion_result_map.json').read_text(encoding='utf-8'))
     registration=result_map[case['case_id']+'.png']['params']['raster_chevron_panel_v1']
     assert registration['direction'] == 'down'
-    assert registration['evaluations'] == deadline['candidate_evaluations'] <= 1800
+    assert registration['evaluations'] == deadline['model_evaluations']
+    # Saved viewport normalization can require one additional full-scene
+    # rendering. Keep the unchanged total budget and account for that recheck.
+    assert registration['evaluations'] <= deadline['candidate_evaluations'] <= registration['evaluations']+1
+    assert deadline['candidate_evaluations'] <= 1800 and deadline['full_scene_validations']==1
     assert sum(a['evaluations'] for a in registration['hypotheses']) == registration['evaluations']
     assert deadline['time_extensions'] == 0
     record.update(case_id=case['case_id'],metrics=quality['metrics'],

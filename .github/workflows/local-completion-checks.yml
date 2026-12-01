@@ -133,7 +133,8 @@ jobs:
 
   dot-panel-registration:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # Retain all 17 fixed-budget conversions plus native tests and setup.
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

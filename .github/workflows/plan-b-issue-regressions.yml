@@ -75,7 +75,8 @@ jobs:
 
   repeated-panel-ci-replay:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    # Two complete batches contain 34 conversions with fixed 33-second budgets.
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -129,7 +130,8 @@ jobs:
 
   cropped-gradient-frames:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    # Three frozen batches and one holdout retain all 68 conversions.
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

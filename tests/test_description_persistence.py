@@ -114,6 +114,8 @@ def test_recovery_uses_only_latest_recent_explicit_user_corrections(store):
             dict(base, id='new', started=timestamp, description='Ein blaues Rechteck.')]
     assert writer.recover(jobs)[0]['job_id'] == 'new'
     assert loadCatalogDescriptionMappingImpl(writer.root)['AC1234_M.PNG'] == 'Ein blaues Rechteck.'
+    # Reproduce a filesystem clock lag without relying on runner timing.
+    os.utime(primary,(timestamp-.001,timestamp-.001))
     assert writer.recover(jobs) == []
 
 

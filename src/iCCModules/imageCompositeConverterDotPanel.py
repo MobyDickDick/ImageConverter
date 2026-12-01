@@ -7,6 +7,8 @@ import re
 import cv2
 import numpy as np
 
+from src.iCCModules.imageCompositeConverterAdaptiveSearch import current_search,pixel_quality
+
 
 def fit_described_dot_panel(width, height, *, description, image, render_fn, error_fn):
     """Expose the established native fitter to complete-scene model selection."""
@@ -111,13 +113,17 @@ def fit_dot_panel(*, width, height, image, descending, render_fn, error_fn):
             '</svg>')
 
     evaluations = 0
+    session = current_search()
+    checkpoint_score = float('inf')
     render_cache = {}
     border_pixels = np.concatenate((arr[0], arr[-1], arr[:, 0], arr[:, -1]))
     background = np.median(border_pixels.astype(float), axis=0)
     target_contrast = np.max(np.abs(arr.astype(float)-background), axis=2)
 
     def measure(p):
-        nonlocal evaluations
+        nonlocal evaluations,checkpoint_score
+        if session and session.time_reason():
+            return None
         if not (p['x1'] > p['x0'] and p['y1'] > p['y0'] and 0 <= p['p0'] <= p['p1'] <= 1
                 and .2 <= p['radius'] <= min(w, h)*.35 and .2 <= p['border'] <= 5
                 and .2 <= p['line_width'] <= min(w, h)*.2):
@@ -150,6 +156,18 @@ def fit_dot_panel(*, width, height, image, descending, render_fn, error_fn):
         if len(render_cache) >= 512:
             del render_cache[next(iter(render_cache))]
         render_cache[cache_key] = result
+        if session and session.is_reference(arr) and error<checkpoint_score:
+            quality=pixel_quality(arr,raster)
+            if quality and quality['passed']:
+                from src.iCCModules.imageCompositeConverterDescriptionLanguage import DescriptionRejected
+                from src.iCCModules.imageCompositeConverterSearchPortfolio import validated_result
+                try:
+                    if validated_result(dict(svg=content,rendered=raster,error=float(error_fn(arr,raster)),
+                            source='raster_dot_panel_v1',parameters=dict(center_dot_radius=p['radius'],
+                            center_dot_x_ratio=p['cx']/w,center_dot_y_ratio=p['cy']/h)),arr):
+                        checkpoint_score=error
+                except DescriptionRejected:
+                    pass
         return result
 
     initial = measure(params)

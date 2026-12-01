@@ -265,9 +265,10 @@ def _fit_chevron_panel(width, height, *, description, image, render_fn, error_fn
 
     evaluations, cache = 0, {}
     session = current_search()
+    checkpoint_loss = float('inf')
 
     def measure(values):
-        nonlocal evaluations
+        nonlocal evaluations,checkpoint_loss
         if session and session.time_reason():
             return None
         content = svg(values)
@@ -278,6 +279,7 @@ def _fit_chevron_panel(width, height, *, description, image, render_fn, error_fn
         if rendered is None:
             return None
         error = float(error_fn(image, rendered))
+        native_rendered=rendered
         if downward:
             rendered = np.flip(rendered, axis=0)
         loss = float(np.mean((pixels-rendered.astype(float))**2)) if squared_loss else error
@@ -285,6 +287,16 @@ def _fit_chevron_panel(width, height, *, description, image, render_fn, error_fn
         if len(cache) >= 256:
             cache.clear()
         cache[content] = result
+        if (session and not downward and result is not None and loss<checkpoint_loss
+                and session.is_reference(image) and pixel_quality(image,native_rendered)['passed']):
+            from src.iCCModules.imageCompositeConverterDescriptionLanguage import DescriptionRejected
+            from src.iCCModules.imageCompositeConverterSearchPortfolio import validated_result
+            try:
+                if validated_result(dict(svg=content,rendered=native_rendered,error=error,
+                        source='raster_chevron_panel_v1',parameters=list(values)),image):
+                    checkpoint_loss=loss
+            except DescriptionRejected:
+                pass
         return result
 
     def valid(values):

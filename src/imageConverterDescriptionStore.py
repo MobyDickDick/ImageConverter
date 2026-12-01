@@ -90,7 +90,13 @@ class DescriptionStore:
             seen.add(job['name'].casefold())
             if job.get('description_saved_at', job.get('started', job.get('created', 0))) <= cutoff:
                 continue
+            paths=[self.root/'artifacts'/folder/'Finale_Wurzelformen_V3.xml'
+                   for folder in ('images_to_convert','descriptions')]
+            before={path:path.read_bytes() for path in paths if path.is_file()}
             result = self.save(job['name'], job.get('source_sha256'), job.get('description', ''))
-            if result['scope'] == 'catalog':
+            # Filesystem timestamps can lag the submitted correction. Report
+            # a recovery only when table content actually changed, so an
+            # already applied correction is idempotent at any clock precision.
+            if result['scope'] == 'catalog' and any(path.read_bytes()!=data for path,data in before.items()):
                 recovered.append(dict(filename=job['name'], job_id=job['id'], **result))
         return recovered

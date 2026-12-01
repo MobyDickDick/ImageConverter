@@ -210,7 +210,31 @@ def fit_gradient_scene(width, height, *, description, image, render_fn, error_fn
                 min(width, int(np.ceil(o['geometry'][2]))+2), min(height, int(np.ceil(o['geometry'][3]))+2)) for o in objects]
 
     def qualities(raster):
-        return [_local_quality(pixels[y:Y, x:X], raster[y:Y, x:X]) for x, y, X, Y in regions]
+        checked=[_local_quality(pixels[y:Y,x:X],raster[y:Y,x:X]) for x,y,X,Y in regions]
+        for obj,quality in zip(objects,checked):
+            if obj['parent'] is not None and quality:
+                quality['passed']=quality['passed'] and quality['foreground_iou_binary']>=.85
+        return checked
+
+    # Fit each white child against its own surrounding edge pixels before the
+    # large parent's colors can dominate the complete-scene objective.
+    for i,obj in enumerate(objects):
+        if obj['parent'] is None:
+            continue
+        x,y,X,Y=regions[i]
+        seed=parameters.copy()
+        def embed(geometry):
+            trial=seed.copy()
+            trial[6*i:6*i+6]=geometry
+            return trial
+        def child_loss(reference,raster):
+            return float(np.mean(np.square(reference[y:Y,x:X].astype(float)-raster[y:Y,x:X].astype(float))))
+        child=_register(parameters[6*i:6*i+6],6,lambda g:build(embed(g)),lambda g:valid(embed(g)),
+            pixels,render_fn,child_loss,'primitive_gradient_child_v1',loss_fn=child_loss,
+            allow_portfolio=False,max_evaluations=128,reconsider_after=0,
+            refinement_steps=(.5,.25,.125,.0625))
+        if child is not None:
+            parameters[6*i:6*i+6]=child['parameters']
 
     corner_regions = []
     for obj in objects:
@@ -229,25 +253,8 @@ def fit_gradient_scene(width, height, *, description, image, render_fn, error_fn
                 and all(float(np.mean((pixels[y:Y,x:X].astype(float)-raster[y:Y,x:X].astype(float))**2))/255**2 <= .0005
                         for x,y,X,Y in corner_regions if x < X and y < Y))
 
-    boundary_weight = np.ones(pixels.shape[:2],dtype=float)
-    yy,xx = np.indices(boundary_weight.shape)
-    for obj in objects:
-        x,y,X,Y = obj['geometry'][:4]
-        band = (((abs(xx+.5-x) <= 2) | (abs(xx+.5-X) <= 2))
-                & (y-2 <= yy+.5) & (yy+.5 <= Y+2))
-        band |= (((abs(yy+.5-y) <= 2) | (abs(yy+.5-Y) <= 2))
-                 & (x-2 <= xx+.5) & (xx+.5 <= X+2))
-        boundary_weight[band] += 4
-
-    def boundary_loss(reference,raster):
-        # A small white child contributes few pixels to the scene-wide error.
-        # Preserve its observed edge position as well as the parent's colors.
-        return float(np.mean(np.square(reference.astype(float)-raster.astype(float))
-                             *boundary_weight[...,None]))
-
     fitted = _register(parameters, 6*n, build, valid, pixels, render_fn, error_fn,
                        'primitive_gradient_scene_v1', preserve_initial_error=True,
-                       loss_fn=boundary_loss,
                        reconsider_after=0, eager_satisfactory=True,
                        refinement_steps=(.5, .25, .125, .0625),
                        # A broad pixel pass can conceal a one-pixel shift in

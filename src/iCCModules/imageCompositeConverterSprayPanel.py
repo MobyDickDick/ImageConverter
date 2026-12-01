@@ -314,6 +314,7 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
         if best is None:
             return False
         before = best[0]
+        component_satisfactory = False
         for step in steps:
             for _ in range(3):
                 improved = False
@@ -332,8 +333,14 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
                         if session and session.time_reason():
                             stages.append(dict(component=name,completed=False,evaluations=evaluations-count))
                             return False
-                if not improved:
+                # Leave time for the remaining native parts once this part
+                # already has a margin below the unchanged .002 local gate.
+                # Standalone registrations retain their full refinement.
+                component_satisfactory = bool(session and best[0]/255**2 <= .0015)
+                if not improved or component_satisfactory:
                     break
+            if component_satisfactory:
+                break
         record = dict(component=name,completed=True,evaluations=evaluations-count,
                       seconds=round(time.monotonic()-begin,4),initial_local_mse=before,local_mse=best[0])
         stages.append(record)

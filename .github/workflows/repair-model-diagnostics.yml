@@ -25,7 +25,7 @@ jobs:
       - run: python -m pip install -r requirements-dev.txt
       - run: mkdir -p ci-suite
       - name: Check description inventories and model continuation
-        run: python -m pytest -q tests/test_description_language.py tests/test_model_selection.py tests/test_valley_panel_runtime.py --junitxml=ci-suite/contracts.xml
+        run: python -m pytest -q tests/test_description_language.py tests/test_description_persistence.py tests/test_model_selection.py tests/test_valley_panel_runtime.py tests/test_gradient_scene_runtime.py --junitxml=ci-suite/contracts.xml
       - name: Record the remaining native model failures
         if: ${{ !cancelled() }}
         run: >-
@@ -37,7 +37,15 @@ jobs:
           --junitxml=ci-suite/targeted.xml
       - name: Check complete dashed-spray registration without trace overhead
         if: ${{ !cancelled() }}
-        run: python -m pytest -q -s tests/test_spray_panel_workbench.py --junitxml=ci-suite/spray.xml
+        run: python -m pytest -q -s tests/test_spray_panel_workbench.py tests/test_spray_panel.py --junitxml=ci-suite/spray.xml
+      - name: Verify the complete native spray CLI and both independent renderers
+        if: ${{ !cancelled() }}
+        run: python -m tools.evaluate_spray_panel --output ci-suite/spray-cli
+      - name: Verify freshly saved text geometry through the production CLI
+        if: ${{ !cancelled() }}
+        run: |
+          python -m tools.run_labeled_description_recheck artifacts/evaluation/labeled_t_square_recheck_v1/manifest.json --output-dir ci-suite/text-cli
+          python -m tools.evaluate_svg_text_baseline --manifest ci-suite/text-cli/manifest.json --output-dir ci-suite/text-independent
       - uses: actions/upload-artifact@v4
         if: always()
         with:
