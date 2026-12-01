@@ -512,6 +512,7 @@ def test_a_central_dot_declares_one_native_circle():
     assert description_assertions(description)['objects'] == dict(rect=1, diagonal=1, circle=1)
     assert description_assertions('Ein Kreis ohne einen dunkelgrauen Punkt.')['objects'] == dict(circle=1)
     assert description_assertions('Ein Kreis und zwei Dreiecke, welche sich in einem Punkt berühren.')['objects'] == dict(circle=1, triangle=2)
+    assert description_assertions('Drei Dreiecke mit einem gemeinsamen Punkt und ein Kreis.')['objects'] == dict(circle=1, triangle=3)
 
 
 @pytest.mark.parametrize('ending', ['Ohne Griff oder weitere Objekte.', 'Keine weiteren Objekte.',

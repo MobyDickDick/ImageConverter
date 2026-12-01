@@ -173,6 +173,8 @@ def description_object_limits(text):
     if round_point and not re.search(r'\b(?:ohne|kein[enrms]?)\s+'+adjective+r'$', words[:round_point.start()]):
         limits['circle'] = limits.get('circle', 0)+1
     for point in re.finditer(r'\b'+count+r'\s+'+adjective+r'punkte?[n]?\b', words):
+        if re.search(r'\b(?:gemeinsam|gleich|selb)[enrms]*\s+punkt\b', point[0]):
+            continue  # Several shapes can share a vertex without another disk.
         if re.fullmatch(r'einem\s+punkt', point[0]) and re.search(r'\b(?:in|an)\s*$', words[:point.start()]):
             continue  # A shared contact point is a location, not another disk.
         if re.search(r'\b(?:rund|quadratisch)[enrms]*\s+punkt', point[0]):

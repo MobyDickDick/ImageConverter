@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 
 from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions, validate_svg_assertions
+from src.iCCModules.imageCompositeConverterAdaptiveSearch import pixel_quality
 from src.iCCModules.imageCompositeConverterHollowCrossPanel import fit_hollow_cross_panel, observe_hollow_cross
 from tools.run_plan_b_variations import render, measure_quality
 

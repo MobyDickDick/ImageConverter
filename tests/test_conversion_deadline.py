@@ -66,6 +66,9 @@ def checkpoint_worker(connection, payload):
         candidate['quality']['passed'] = False
     _atomic_pickle(stage/'checked.pickle', candidate)
     connection.send(('checkpoint', 'checked.pickle'))
+    if mode == 'completed_no_result':
+        no_result_worker(connection, payload)
+        return
     time.sleep(30)  # Simulates a blocked final render, after validation.
 
 
@@ -164,6 +167,15 @@ def test_checked_checkpoint_takes_priority_over_an_unvalidated_lower_score(spec)
     assert row['search_satisfactory'] and not failed and not failures
     assert row['mean_delta2'] == 2.
     assert (Path(spec['svg_out_dir'])/'sample.svg').read_text() == '<svg>validated</svg>'
+
+
+def test_completed_worker_without_result_retains_its_checked_checkpoint(spec):
+    deadline = ImageDeadline(SearchPolicy(seconds=2., max_seconds=3.))
+    (row, failed), failures = run(deadline, spec, checkpoint_worker, mode='completed_no_result')
+    assert row['search_satisfactory'] and not failed and not failures
+    assert (Path(spec['svg_out_dir'])/'sample.svg').read_text() == '<svg>validated</svg>'
+    assert (Path(spec['png_out_dir'])/'sample.png').read_bytes() == b'checked png'
+    assert row['params']['adaptive_search'] == row['search_control']
 
 
 def test_real_late_progress_can_extend_but_never_beyond_maximum(spec):

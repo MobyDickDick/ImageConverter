@@ -438,6 +438,16 @@ class ImageDeadline:
                 if not failed and row is not None:
                     self.best_row = row
                 self._publish(staged, spec)
+                if (checked is not None and self._valid_checkpoint(checked, self._source_hash(spec))
+                        and (row is None or failed or not row.get('search_satisfactory')
+                             or self._score(checked['row']) < self._score(row))):
+                    # Finishing the process is not evidence that its final
+                    # branch beat the already checked output. Budget exhaustion
+                    # can leave no row even after a complete validation.
+                    self._recover(checked, spec)
+                    if self.best_row is not None and self.best_row.get('search_satisfactory'):
+                        self.best_row['reference_access'] = dict(blocked_svg_reads=list(blocked_reads))
+                        return self._expired(spec, self.session.reason() or 'recovered_checkpoint')
                 # A completed worker can exhaust its render budget after a
                 # verified incumbent was saved. Its bound PNG is already in
                 # the checkpoint; publishing it needs no parent-side renderer.
