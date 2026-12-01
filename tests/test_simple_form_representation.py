@@ -182,3 +182,25 @@ def test_serializing_a_short_native_band_preserves_parallel_sides():
     svg = renderGeometryIrToSvgImpl(25, 45, [dict(kind='PolygonPath', closed=True,
         points=[[x/25,y/45] for x,y in points], fill='#636363', stroke='none', stroke_width=0)])
     validate_svg_assertions(svg, description_assertions('Eine Linie.'))
+
+
+def test_open_arc_and_rectangular_shaft_have_a_complete_native_inventory():
+    description = ('Ein oben offener U-Bogen in Form eines unteren Halbkreises liegt über einem '
+                   'schmaleren senkrechten rechteckigen Schaft. Ein weißer Abstand trennt Bogen und Schaft. '
+                   'Der Schaft hat einen horizontalen Farbverlauf. Keine Schriftzeichen.')
+    assertions = description_assertions(description)
+    assert assertions['objects'] == dict(rect=1, path=1)
+    validate_svg_assertions(scene('<path d="M 12 12 A 22 18 0 0 0 56 12" fill="none" stroke="gray"/>'
+        '<rect x="27" y="42" width="14" height="30" fill="gray"/>'), assertions)
+
+
+def test_rounded_warning_triangle_is_one_native_triangle():
+    description = ('Eine Kreisscheibe. Innerhalb liegt ein Warndreieck mit abgerundeten Ecken. '
+                   'Im Dreieck steht ein Ausrufezeichen aus einem senkrechten Strich und einem '
+                   'getrennten runden Punkt darunter.')
+    assertions = description_assertions(description)
+    assert assertions['objects'] == dict(circle=2, triangle=1, line=1)
+    validate_svg_assertions(scene('<circle cx="40" cy="40" r="35" fill="#dddddd"/>'
+        '<path d="M 40 13 L 65 62 L 15 62 Z" fill="white" stroke="gray" stroke-linejoin="round"/>'
+        '<rect x="39" y="28" width="2" height="18" fill="black"/>'
+        '<circle cx="40" cy="53" r="2" fill="black"/>'), assertions)

@@ -276,6 +276,12 @@ def description_assertions(description: str) -> dict:
     if spiral and not re.search(r'\b(?:ohne|kein\w*)\s*$', words[:spiral.start()]):
         objects['path'] = objects.get('path', 0)+1
     if 'warndreieck' in words and 'abgerundeten ecken' in words:
+        # A triangular native path with a rounded stroke join still represents
+        # the same warning triangle referenced later as "im Dreieck".
+        objects['triangle'] = max(1, objects.get('triangle', 0))
+    arc = re.search(r'\b(?:u[- ]bogen|halbkreis)\b', words)
+    if (arc and 'schaft' in words
+            and not re.search(r'\b(?:ohne|kein\w*)\s*$', words[:arc.start()])):
         objects['path'] = objects.get('path', 0)+1
     flames = list(re.finditer(r'\beine\s+(?:\w+\s+){0,6}flamme\b', words))
     if flames:
