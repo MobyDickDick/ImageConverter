@@ -89,7 +89,7 @@ def main():
                     'outlined_rectangle_can_touch', 'all_real_variants_have_both_marks',
                     'outlined_mixed_topology', 'named_scene_is_grounded', 'source_visible_crop',
                     'other_topologies_are_rejected', 'clipped_frame_is_not',
-                    'shifted_workbench_variant_passes')) else remaining
+                    'shifted_workbench_variant_passes', 'repeated_native_inventory')) else remaining
                 target.append(item)
             items[:] = selected
             config.hook.pytest_deselected(items=remaining)

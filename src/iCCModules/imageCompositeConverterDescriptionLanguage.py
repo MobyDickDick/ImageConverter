@@ -247,6 +247,11 @@ def description_assertions(description: str) -> dict:
         assertions['anchor_relations'] = relations
     from src.iCCModules.imageCompositeConverterRepresentation import description_object_limits
     objects = description_object_limits(normalized)
+    from src.iCCModules.imageCompositeConverterZigzagPanel import repeated_panel_contract
+    if repeated_panel_contract(normalized):
+        assertions['repeated_line_panel'] = True
+        if objects.get('line') != 3:
+            assertions['inventory_error'] = 'unsupported_repeated_line_inventory'
     # These bounded composite contracts explicitly declare their native fields
     # even when the original prose uses the composite noun alone.
     from src.iCCModules.imageCompositeConverterGradientTube import tube_contract
@@ -440,6 +445,16 @@ def validate_search_inventory(svg: str, assertions: dict | None) -> None:
 
 
 def validate_svg_assertions(svg: str, assertions: dict | None) -> None:
+    if assertions and assertions.get('repeated_line_panel'):
+        from src.iCCModules.imageCompositeConverterZigzagPanel import validate_repeated_line_panel
+        try:
+            strokes = validate_repeated_line_panel(svg)
+        except (ValueError, StopIteration, KeyError) as exc:
+            raise DescriptionRejected('invalid_repeated_line_panel') from exc
+        # The prototype names three rays. Its proven native repetitions own
+        # those rays and the separate rail connections; extra objects retain
+        # their ordinary closed-inventory checks below.
+        assertions = dict(assertions, objects=dict(assertions['objects'], line=strokes))
     if assertions and assertions.get('partitioned_rhombus'):
         from src.iCCModules.imageCompositeConverterPartitionedRhombus import validate_partitioned_rhombus
         try:

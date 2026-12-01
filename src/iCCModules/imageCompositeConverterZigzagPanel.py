@@ -7,6 +7,76 @@ import numpy as np
 from src.iCCModules.imageCompositeConverterAdaptiveSearch import current_search, pixel_quality
 
 
+def repeated_panel_contract(description):
+    text = str(description or '').casefold()
+    return all(word in text for word in ('rahm', 'horizontal', 'verlauf', 'balken',
+                                         'queranschl', 'liniengruppe', 'ungefüllt', 'je eine'))
+
+
+def validate_repeated_line_panel(svg):
+    """Prove a bounded repeated native group before counting its owned strokes."""
+    from xml.etree import ElementTree as ET
+    from src.iCCModules.imageCompositeConverterRepresentation import drawing_nodes, path_points
+    root = ET.fromstring(svg)
+    nodes = list(drawing_nodes(root))
+    rectangles = [node for _,node in nodes if node.tag.rsplit('}',1)[-1] == 'rect']
+    paths = [(location,node) for location,node in nodes if node.tag.rsplit('}',1)[-1] == 'path']
+
+    def require(condition):
+        if not condition:
+            raise ValueError('invalid_repeated_line_panel')
+
+    require(len(rectangles) == 3 and len(nodes) == 3+len(paths)
+            and len(paths) % 4 == 0 and 2 <= len(paths)//4 <= 16
+            and not any(node.get('transform') for node in root.iter()))
+    outer = [node for node in rectangles if node.get('fill','').startswith('url(')]
+    inner = [node for node in rectangles if node.get('fill') == 'none']
+    require(len(outer) == len(inner) == 1)
+    outer,inner = outer[0],inner[0]
+    rail = next(node for node in rectangles if node is not outer and node is not inner)
+    box = lambda node: np.array([float(node.get(k,0)) for k in ('x','y','width','height')])
+    ox,oy,ow,oh = box(outer)
+    ix,iy,iw,ih = box(inner)
+    rx,ry,rw,rh = box(rail)
+    require(np.isfinite(np.r_[box(outer),box(inner),box(rail)]).all()
+            and min(ow,oh,iw,ih,rw,rh) > 0 and oh > ow
+            and ox < ix < ix+iw < ox+ow and oy < iy < iy+ih < oy+oh
+            and ox-1 <= rx < rx+rw < ix and oh*.6 < rh <= oh+2)
+    segments = []
+    for location,node in paths:
+        line = path_points(node)
+        require(len(line) == 1 and not line[0][1] and len(line[0][0]) == 2)
+        inherited = dict(root.attrib)
+        parent = root
+        for index in location:
+            parent = parent[index]
+            inherited.update(parent.attrib)
+        require(inherited.get('stroke','none') != 'none'
+                and float(inherited.get('stroke-width',0)) > 0
+                and float(inherited.get('opacity',1)) > 0
+                and float(inherited.get('stroke-opacity',1)) > 0)
+        segments.append(line[0][0])
+    groups = np.array(segments).reshape(-1,4,2,2)
+    centers = groups[:,1,0,1]
+    require(np.isfinite(groups).all() and np.all(np.diff(centers) > 0))
+    tolerance = 2e-4
+    require(centers[0] >= oy-tolerance and centers[-1] <= oy+oh+tolerance)
+    close = lambda a,b: bool(np.max(abs(np.asarray(a)-np.asarray(b))) <= tolerance)
+    if len(centers) > 2:
+        require(close(np.diff(centers), np.repeat(np.diff(centers)[0],len(centers)-1)))
+    for group,cy in zip(groups,centers):
+        upper,middle,lower,connection = group
+        ax,bx = upper[:,0]
+        require(rx+rw < ax < bx < ix and close(middle[0,0],ax)
+                and bx <= middle[1,0] < ix and close(lower[:,0],upper[:,0])
+                and close(middle[:,1],[cy,cy]) and upper[1,1] < upper[0,1] < cy
+                and close(lower[:,1],2*cy-upper[:,1])
+                and close(connection[:,1],[cy,cy])
+                and connection[0,0] <= rx+1 and rx+rw <= connection[1,0] < ax)
+        require(close(group-groups[0], np.tile([0,cy-centers[0]],(4,2,1))))
+    return len(paths)
+
+
 def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
     text = str(description or '').casefold()
     repeated = 'liniengruppe' in text and 'balken' in text

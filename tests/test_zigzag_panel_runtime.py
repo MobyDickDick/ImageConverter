@@ -12,7 +12,7 @@ from src.iCCModules.imageCompositeConverterZigzagPanel import fit_zigzag_panel
 from src.iCCModules.imageCompositeConverterDiffing import calculateErrorImpl
 from src.iCCModules.imageCompositeConverterRendering import render_svg_to_numpy_inprocess
 from tools.evaluate_zigzag_panel_recheck import zigzag_panel_semantics
-from tools.run_plan_b_variations import measure_quality, make_variations
+from tools.run_plan_b_variations import measure_quality, make_variations, make_original_case
 from tools.run_plan_b_variations import select_task
 from tools.review_conversion_quality import normalized_mse
 
@@ -146,3 +146,35 @@ def test_exact_ci_crop_and_nearby_frame_edges_preserve_observed_structure(seed,i
     shapes = [e.tag.rsplit('}',1)[-1] for e in root.iter()]
     assert shapes.count('rect') == 3 and 'polyline' not in shapes
     assert 12 <= shapes.count('path') <= 24
+
+
+@pytest.fixture(scope='module')
+def registered_repeated_panel():
+    source = (ROOT/'tests/fixtures/plan_b_templates/AC0130_L.svg').read_text(encoding='utf-8')
+    case = make_original_case(source,TEMPLATE_DESCRIPTION)
+    image = render(case['svg'],case['width'],case['height'])
+    result = fit(image,case['description'])
+    assert result is not None
+    return result['svg']
+
+
+def test_repeated_native_inventory_proves_the_whole_group(registered_repeated_panel):
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions, validate_svg_assertions
+    validate_svg_assertions(registered_repeated_panel,description_assertions(TEMPLATE_DESCRIPTION))
+    with pytest.raises(ValueError):
+        validate_svg_assertions(registered_repeated_panel,description_assertions(TEMPLATE_DESCRIPTION+' Eine zusätzliche Linie.'))
+
+
+@pytest.mark.parametrize('damage',['missing_ray','shifted_connection','extra_object'])
+def test_repeated_native_inventory_rejects_incomplete_or_extra_objects(registered_repeated_panel,damage):
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions, validate_svg_assertions
+    root = ET.fromstring(registered_repeated_panel)
+    group = next(node for node in root if node.tag.endswith('g'))
+    if damage == 'missing_ray':
+        group.remove(group[0])
+    elif damage == 'shifted_connection':
+        group[3].set('d','M 0 0 L 4 0')
+    else:
+        ET.SubElement(root,'{http://www.w3.org/2000/svg}circle',cx='12',cy='25',r='2')
+    with pytest.raises(ValueError):
+        validate_svg_assertions(ET.tostring(root,encoding='unicode'),description_assertions(TEMPLATE_DESCRIPTION))
