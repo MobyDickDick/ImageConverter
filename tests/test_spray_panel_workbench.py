@@ -99,6 +99,7 @@ def test_subpixel_variations_observe_all_five_nozzles_before_optimization(index)
                         render_fn=inspect_initial,error_fn=lambda a,b:0)
 
 
+@pytest.mark.per_test_timeout(180,fail_on_timeout=True)
 def test_shifted_workbench_variant_passes_every_component_and_saved_vector_gate():
     svg = (FIXTURES/'spray_panel_workbench.svg').read_text(encoding='utf-8')
     case = make_variations(svg,DESCRIPTION,3935970335737749794,expand_canvas=True)[0]

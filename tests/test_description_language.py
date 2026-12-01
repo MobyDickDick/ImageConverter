@@ -526,6 +526,26 @@ def test_named_sine_axes_and_curve_declare_their_native_parts():
     assert description_assertions(text+' Ein Kreis.')['objects']['circle'] == 1
 
 
+def test_a_native_two_leg_checkmark_and_its_coincident_contour_are_one_object():
+    assertions=description_assertions('Ein Haken. Keine weiteren Objekte.')
+    path='<path d="M 4 12 L 10 20 L 30 2" fill="none" stroke="green" stroke-width="3"/>'
+    svg='<svg>'+path.replace('green','gray').replace('width="3"','width="4"')+path+'</svg>'
+    validate_svg_assertions(svg,assertions)
+    for damaged in (svg.replace('</svg>',path.replace('4 12','5 12')+'</svg>'),
+                    svg.replace('L 10 20','L 10 1')):
+        with pytest.raises(DescriptionRejected):
+            validate_svg_assertions(damaged,assertions)
+
+
+def test_small_native_nozzle_symmetry_keeps_serialized_coordinate_precision():
+    from src.iCCModules.imageCompositeConverterRepresentation import logical_inventory
+    svg=('<svg width="40" height="80"><polygon fill="gray" points="'
+         '5.695312,68.951562 6.468047,69.012500 7.903125,69.012500 '
+         '7.903125,69.987500 6.468047,69.987500 5.695312,70.048438"/></svg>')
+    assert logical_inventory(svg,{'nozzle':1})=={'nozzle':1}
+    assert logical_inventory(svg.replace('7.903125,69.987500','7.903125,69.98'),{'nozzle':1}).get('nozzle',0)==0
+
+
 def test_a_central_dot_declares_one_native_circle():
     description = ('Rechteck hochkant, graue Umrandung. Graue Diagonale von unten links '
                    'nach oben rechts, in der Mitte ein dunkelgrauer Punkt. '

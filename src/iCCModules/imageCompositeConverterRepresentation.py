@@ -361,7 +361,12 @@ def crossed_strips(vertices):
 def _vertices(points, closed, epsilon=.01):
     if not np.isfinite(points).all():
         return points
-    return cv2.approxPolyDP(points.astype(np.float32).reshape(-1, 1, 2), epsilon, closed)[:, 0].astype(float)
+    rounded=points.astype(np.float32)
+    simplified=cv2.approxPolyDP(rounded.reshape(-1,1,2),epsilon,closed)[:,0]
+    # OpenCV selects existing vertices but returns float32 coordinates. Use
+    # their original serialized precision for parallelism and symmetry checks.
+    original={tuple(point):precise for point,precise in zip(rounded,points)}
+    return np.array([original[tuple(point)] for point in simplified],dtype=float)
 
 
 def logical_inventory(svg, limits, symbol_strokes=0, diagonal_rails=False):
@@ -397,6 +402,7 @@ def logical_inventory(svg, limits, symbol_strokes=0, diagonal_rails=False):
                 pass
     rectangles = {}
     gradient_rectangles = set()
+    checkmark_paths = set()
     rails = []
     visible = list(drawing_nodes(root))
     substantial_rectangles = 0
@@ -553,6 +559,21 @@ def logical_inventory(svg, limits, symbol_strokes=0, diagonal_rails=False):
                     inventory['nozzle'] = inventory.get('nozzle',0)+1
                     continue
                 if not closed:
+                    if ('checkmark' in limits and len(vertices)==3
+                            and node.get('fill','none')=='none'
+                            and node.get('stroke','none')!='none'
+                            and float(node.get('stroke-width',0))>0):
+                        left,joint,right=vertices
+                        if (left[0]<joint[0]<right[0] and joint[1]>max(left[1],right[1])
+                                and np.linalg.norm(right-joint)>1.2*np.linalg.norm(left-joint)):
+                            # A wider contour and its coincident inner ink
+                            # paint one native two-leg checkmark. A shifted or
+                            # additional checkmark retains its own inventory.
+                            identity=tuple(vertices.ravel())
+                            if identity not in checkmark_paths:
+                                checkmark_paths.add(identity)
+                                inventory['checkmark']=inventory.get('checkmark',0)+1
+                            continue
                     if 'zigzag' in limits and len(vertices) >= 5:
                         deltas = np.diff(vertices, axis=0)
                         # One continuous, monotone zigzag is a described curve,

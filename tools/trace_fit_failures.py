@@ -35,6 +35,10 @@ def main():
 
     def trace(frame, event, value):
         nonlocal observed
+        if event == 'call':
+            # Diagnostics consume call/return state only. Line tracing inside
+            # thousands of render probes can itself exhaust an image deadline.
+            frame.f_trace_lines = False
         filename = Path(frame.f_code.co_filename).name
         if filename == 'imageCompositeConverterModelSelection.py' and event == 'call' and frame.f_code.co_name == 'record':
             outcome = frame.f_locals.get('outcome')

@@ -7,7 +7,7 @@ on:
 
 concurrency:
   group: full-suite-repair-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 permissions:
   contents: read

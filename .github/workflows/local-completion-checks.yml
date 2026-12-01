@@ -89,6 +89,7 @@ jobs:
         if: always()
         with:
           name: fallback-structure-cli
+          include-hidden-files: true
           path: |
             .tmp/fallback-cli/
             .tmp/fallback-composition*/
