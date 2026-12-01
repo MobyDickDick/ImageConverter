@@ -110,7 +110,7 @@ def test_real_gui_cli_accepts_saved_vector_under_neutral_upload_name(tmp_path, s
                '--log-file', str(tmp_path/'converter.local.log'), '--fail-on-batch-failures']
     completed = subprocess.run(command, cwd=ROOT, capture_output=True, timeout=45)
     assert completed.returncode == 0, completed.stdout.decode(errors='replace')
-    job = {}
+    job = {'description': DESCRIPTION}
     collect_result(tmp_path, job, completed.returncode)
     assert job['quality'] == 'passed' and job['pixel_quality']['passed']
     assert job['search_summary']['satisfactory']

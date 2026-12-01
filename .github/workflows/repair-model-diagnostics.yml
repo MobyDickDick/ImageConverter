@@ -31,6 +31,7 @@ jobs:
           tests/test_stacked_gradient_panel_runtime.py
           tests/test_svg_text_baseline.py
           tests/test_three_way_valve_runtime.py
+          tests/test_gradient_scene_runtime.py
           --basetemp=ci-suite/targeted
           --junitxml=ci-suite/targeted.xml
       - uses: actions/upload-artifact@v4

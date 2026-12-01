@@ -13,7 +13,8 @@ def main():
                'imageCompositeConverterLabeledSquare.py', 'imageCompositeConverterSquareStem.py',
                'imageCompositeConverterZigzagPanel.py', 'imageCompositeConverterPairedLinePanel.py', 'imageCompositeConverterNestedPanel.py',
                'imageCompositeConverterCrossedGradientPanel.py', 'imageCompositeConverterInteriorMark.py',
-               'imageCompositeConverterThreeWayValve.py', 'imageCompositeConverterArrowPair.py'}
+               'imageCompositeConverterThreeWayValve.py', 'imageCompositeConverterArrowPair.py',
+               'imageCompositeConverterGradientScene.py'}
 
     def describe(value):
         if value is None or isinstance(value, (str, bool, int, float)):
@@ -81,7 +82,8 @@ def main():
                 target = selected if any(word in item.name for word in (
                     'runtime', 'dispatch', 'insufficient', 'small_pale', 'small_gray',
                     '22x44-probe_07', '22x40-probe_09', 'exact_ci_crop', 'real_variants_retain_marks',
-                    'frozen_ci_seed', 'fresh_registered_t', 'independent_native_paths_and_different_sizes')) else remaining
+                    'frozen_ci_seed', 'fresh_registered_t', 'independent_native_paths_and_different_sizes',
+                    'outlined_rectangle_can_touch')) else remaining
                 target.append(item)
             items[:] = selected
             config.hook.pytest_deselected(items=remaining)

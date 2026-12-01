@@ -38,6 +38,7 @@ def test_gui_rechecks_old_sample_report_and_cached_pass_on_restart(jobs, size, w
                            (gui.ROOT/f'artifacts/images_to_convert/AC0030_{size}.jpg').read_bytes())
     job = jobs.jobs[uploaded['id']]
     job['description'] = description
+    job['conversion_policy'] = 'description_guided_v1'
     folder = jobs.folder(job['id'])
     output = folder/'output'
     output.mkdir()
