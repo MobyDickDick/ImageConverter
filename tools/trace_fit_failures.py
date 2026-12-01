@@ -49,9 +49,12 @@ def main():
                 candidate = dict(candidate, svg=renderGeometryIrToSvgImpl(image.shape[1], image.shape[0], candidate['geometry_ir']))
             best = frame.f_locals.get('best')
             if not isinstance(candidate, dict) and isinstance(best, tuple) and len(best) == 4:
-                candidate = dict(svg=best[1], rendered=best[2], error=best[3],
-                                 parameters=frame.f_locals.get('p'))
-            if isinstance(candidate, dict) and candidate.get('svg') and image is not None:
+                if isinstance(best[2],str):  # Local spray objective, error, SVG, raster.
+                    candidate = dict(svg=best[2], rendered=best[3], error=best[1])
+                else:
+                    candidate = dict(svg=best[1], rendered=best[2], error=best[3],
+                                     parameters=frame.f_locals.get('p'))
+            if isinstance(candidate, dict) and isinstance(candidate.get('svg'),str) and image is not None:
                 import cv2
                 folder = Path('ci-suite/geometry-diagnostics')
                 folder.mkdir(parents=True, exist_ok=True)

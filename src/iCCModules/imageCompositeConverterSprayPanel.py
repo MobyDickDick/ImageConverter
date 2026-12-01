@@ -259,7 +259,10 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
         if not (x+w*.3 < frame[0] < frame[0]+frame[2] < X and y < frame[1] < frame[1]+frame[3] < Y):
             return False
         for cy,length,tip,shoulder,shade in nozzles:
-            if not (y < cy < Y and .3*scale < length < w*.16 and .2*scale < tip <= shoulder < pitch*.4):
+            # Keep the observed tapered shoulder. Equal widths collapse the
+            # six-vertex nozzle into a rectangle in the saved vector inventory.
+            if not (y < cy < Y and .3*scale < length < w*.16
+                    and .2*scale < tip and tip+.05*scale <= shoulder < pitch*.4):
                 return False
         for ax,cy,bx,upper,rise,lower,fall,gap,sw,shade in sprays:
             if not (rail_p[0]+rail_p[2] < ax < bx < frame[0]-scale and

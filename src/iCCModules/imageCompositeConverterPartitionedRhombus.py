@@ -301,6 +301,8 @@ def fit_partitioned_rhombus(width,height,*,description,image,render_fn,error_fn)
         build=lambda q:build_partitioned_rhombus(width,height,spec,q,direction)
         result=_register(p,17,build,valid,image,render_fn,error_fn,'description_partitioned_rhombus_v1',
                          allow_portfolio=False,max_evaluations=1600,reconsider_after=0,
+                         eager_satisfactory=True,
+                         satisfactory_fn=lambda q,m: pixel_quality(image,m[3])['passed'],
                          refinement_steps=(1.,.5,.25,.125,.0625))
         if result:
             results.append(result)
