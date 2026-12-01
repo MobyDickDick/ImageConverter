@@ -173,6 +173,7 @@ def fit_house_disk(width, height, *, description, image, render_fn, error_fn):
 
     result = _register(p,25,build,valid,pixels.astype(np.uint8),render_fn,error_fn,
                        'raster_house_disk_registration',eager_satisfactory=True,
+                       reconsider_after=0,
                        satisfactory_fn=lambda p,m: explained(m[3]))
     if result is None:
         return None
