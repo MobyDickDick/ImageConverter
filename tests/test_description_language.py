@@ -558,9 +558,12 @@ def test_window_cross_counts_both_bars_when_adjectives_share_the_noun():
 ])
 def test_explicit_spray_group_count_expands_all_parts_without_erasing_additions(path):
     from pathlib import Path
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import normalize_description
+    from src.iCCModules.imageCompositeConverterRepresentation import description_object_limits
     text=(Path(__file__).resolve().parents[1]/path).read_text(encoding='utf-8')
     assertions=description_assertions(text)
-    assert not assertions.get('inventory_error'),assertions
+    assert not assertions.get('inventory_error'),dict(assertions=assertions,
+        declared_parts=description_object_limits(normalize_description(text)))
     assert assertions['objects']==dict(rect=2,bar=1,line=15,nozzle=5)
     for extra in (' Ein Rechteck.',' Eine Linie.'):
         assert description_assertions(text+extra).get('inventory_error')=='unsupported_spray_inventory'
