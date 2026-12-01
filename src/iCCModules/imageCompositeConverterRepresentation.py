@@ -86,6 +86,13 @@ def description_object_limits(text):
     words = re.sub(r'\brechteckfl(?:ä|ae)che\b', 'ein rechteck', words)
     words = re.sub(r'\brechteckig[enrms]*\s+innenfl(?:ä|ae)che\b', 'ein rechteck', words)
     words = re.sub(r'\brechteckig[enrms]*\s+(?:tür|tuer|fenster)\b', 'rechteck', words)
+    # Coordinated adjectives can share the final noun, e.g. the two window
+    # cross bars: "einem waagerechten und einem senkrechten Steg".
+    article=r'(ein(?:em|er|en|e)?)'
+    direction=r'((?:waagerecht|horizontal|senkrecht|vertikal)[enrms]*)'
+    words=re.sub(r'\b'+article+r'\s+'+direction+r'\s+und\s+'
+                 +article+r'\s+'+direction+r'\s+(steg|strich|linie)\b',
+                 r'\1 \2 \5 und \3 \4 \5',words)
     words = re.sub(r'\bsteg\b', 'linie', words)
     words = re.sub(r'\bdreieckig[enrms]*\s+spitze\b', 'dreieck', words)
     words = re.sub(r'\brechteckig[enrms]*\s+(?:(?:horizontal|vertikal|waagerecht|senkrecht)[enrms]*\s+)?schaft\b', 'rechteck', words)

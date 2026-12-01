@@ -546,6 +546,12 @@ def test_small_native_nozzle_symmetry_keeps_serialized_coordinate_precision():
     assert logical_inventory(svg.replace('7.903125,69.987500','7.903125,69.98'),{'nozzle':1}).get('nozzle',0)==0
 
 
+def test_window_cross_counts_both_bars_when_adjectives_share_the_noun():
+    text='Ein Rechteck mit einem Kreuz aus einem waagerechten und einem senkrechten Steg.'
+    assert description_assertions(text)['objects']==dict(rect=1,line=2)
+    assert description_assertions(text+' Eine Linie.')['objects']==dict(rect=1,line=3)
+
+
 def test_a_central_dot_declares_one_native_circle():
     description = ('Rechteck hochkant, graue Umrandung. Graue Diagonale von unten links '
                    'nach oben rechts, in der Mitte ein dunkelgrauer Punkt. '

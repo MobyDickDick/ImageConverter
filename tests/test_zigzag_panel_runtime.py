@@ -132,7 +132,7 @@ def test_catalog_sample_uses_its_source_bound_sidecar_instead_of_the_jpeg_descri
     assert 'Liniengruppe' in description and 'Balken' in description
 
 
-@pytest.mark.parametrize('seed,index',[(1237139773188156879,3),(1237139773188156879,11),
+@pytest.mark.parametrize('seed,index',[(1237139773188156879,i) for i in (2,3,4,6,11,13,15)]+[
                                       (20261025,1)])
 def test_exact_ci_crop_and_nearby_frame_edges_preserve_observed_structure(seed,index):
     svg = (ROOT/'tests/fixtures/plan_b_templates/AC0130_L.svg').read_text(encoding='utf-8')
@@ -146,6 +146,8 @@ def test_exact_ci_crop_and_nearby_frame_edges_preserve_observed_structure(seed,i
     shapes = [e.tag.rsplit('}',1)[-1] for e in root.iter()]
     assert shapes.count('rect') == 3 and 'polyline' not in shapes
     assert 12 <= shapes.count('path') <= 24
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions,validate_svg_assertions
+    validate_svg_assertions(result['svg'],description_assertions(case['description']))
 
 
 @pytest.fixture(scope='module')

@@ -240,8 +240,8 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
                 and ox < ax < bx < ix < ix+iw < ox+ow and oy < iy < iy+ih < oy+oh
                 and 4 <= cycle <= oh/3 and .1 <= min(bw, sw, zw) and max(bw, sw, zw) < ow*.2
                 and (not repeated or (ox-1 <= v[27] < v[27]+v[29] < ax and v[29] > .2
-                     and oh*.6 < v[30] <= oh+2 and 0 <= v[31] < v[32] < cycle/2
-                     and 0 <= v[33] < ix-bx and 0 <= v[34] < ax-v[27])))
+                     and oh*.6 < v[30] <= oh+2 and 0 < v[31] < v[32] < cycle/2
+                     and 0 <= v[33] < ix-bx and 0 <= v[34] < ax-v[27]-v[29])))
 
     dash_styles = ['', '', '']  # Outer frame, inner frame and repeated strokes.
     profile_space = False
