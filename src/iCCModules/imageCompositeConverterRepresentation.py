@@ -106,6 +106,8 @@ def description_object_limits(text):
                  r'grau|dunkelgrau|hellgrau|rot|blau|grün|gelb|weiss|weiß|schwarz|'
                  r'durchgehend|gestrichelt|dünn|schmal|breit|klein|gross|groß|ungefüllt|gefüllt|'
                  r'ganz|sehr|hochkant(?:ig)?|hoh|lang)[enrms]*[,\s]+|'
+                 r'(?!(?:liegen|stehen|sitzen|verlaufen|enthalten|haben|zeigen|tragen|berühren|'
+                 r'zwischen|neben|hinter|unter|über|oder|sowie|untereinander|nebeneinander)\b)'
                  r'[a-zäöüß-]+(?:en|er|es|em|e)[,\s]+){0,6}?')
     noun = r'(kreis(?:scheiben?|e[n]?)?|rechteck(?:e[n]?)?|quadrat(?:e[n]?)?|rauten?|ellipsen?|dreieck(?:e[n]?)?|geraden?|linien?|diagonalen?|querstriche?|striche?|balken|griff(?:e[n]?)?)'
     limits, covered = {}, []

@@ -32,10 +32,12 @@ jobs:
           python -m tools.trace_fit_failures --runtime-only
           tests/test_gradient_scene_runtime.py
           tests/test_framed_panel_runtime.py
-          tests/test_spray_panel_workbench.py
           tests/test_archived_native_models.py
           --basetemp=ci-suite/targeted
           --junitxml=ci-suite/targeted.xml
+      - name: Check complete dashed-spray registration without trace overhead
+        if: ${{ !cancelled() }}
+        run: python -m pytest -q -s tests/test_spray_panel_workbench.py --junitxml=ci-suite/spray.xml
       - uses: actions/upload-artifact@v4
         if: always()
         with:
