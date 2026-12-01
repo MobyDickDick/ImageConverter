@@ -242,7 +242,9 @@ def _fit_arrow_pair(width, height, *, description, image, render_fn, error_fn, r
 
     result = _register(parameters, geometry_count, build, valid, arr, render_fn, error_fn,
                        'raster_arrow_pair_v1', loss_fn=loss,
-                       allow_portfolio=not draft,
+                       # Try the native crop correction before a general
+                       # portfolio can consume the whole image deadline.
+                       allow_portfolio=False,
                        eager_satisfactory=not draft,
                        satisfactory_fn=(None if draft else lambda p, m: pixel_quality(arr, m[3])['passed']),
                        refinement_steps=(1., .5, .25, .125, .0625, .03125))
