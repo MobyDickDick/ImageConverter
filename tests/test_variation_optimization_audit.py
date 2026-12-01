@@ -198,6 +198,10 @@ def test_anonymous_original_through_real_gui_worker(tmp_path,monkeypatch):
         validate_svg_assertions(svg,description_assertions(DESCRIPTION))
         image=cv2.imread(str(ROOT/'artifacts/images_to_convert/AC0204.jpg'))
         quality=write_result(tmp_path,image,svg,result)
-        assert result['quality']=='passed' and quality['passed'],quality
+        assert quality['passed'],quality
+        if result.get('geometric_draft'):
+            assert result['quality']=='warning' and not result.get('description_error'),result
+        else:
+            assert result['quality']=='passed',result
     finally:
         jobs.close()

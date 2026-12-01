@@ -105,7 +105,13 @@ def recheck_partitioned(archive: Path, output: Path, max_cases: int, *, extra_cl
     for key in sorted(families):
         cases = families[key]
         if len(cases) > max_cases:
-            raise ValueError('A family or compatibility cohort exceeds --max-cases-per-worker; increase the limit')
+            if key[0] == 'standard':
+                if pending:
+                    partitions.append(pending)
+                    pending = []
+                partitions.append(cases)
+                continue  # Compatibility donors must retain their full cohort.
+            raise ValueError('A family exceeds --max-cases-per-worker; increase the limit')
         if len(pending)+len(cases) > max_cases:
             partitions.append(pending)
             pending = []

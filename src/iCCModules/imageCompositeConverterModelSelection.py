@@ -72,7 +72,10 @@ class ModelSelection:
             h, w = self.image.shape[:2]
             import numpy as np
             border = np.concatenate((self.image[0],self.image[-1],self.image[:,0],self.image[:,-1])).astype(float)
-            observed_crop = bool(np.any(np.max(abs(border-np.median(border,axis=0)),axis=1) > 25))
+            # A thin/light contour can touch the viewport only through its
+            # antialias fringe. It still supplies crop evidence; final pixel
+            # and complete-object validation remain mandatory after clipping.
+            observed_crop = bool(np.any(np.max(abs(border-np.median(border,axis=0)),axis=1) > 5))
             if observed_crop and not within_canvas(svg,w,h):
                 # A source-visible crop is part of the observation. Preserve
                 # the registered native assembly instead of shrinking it to

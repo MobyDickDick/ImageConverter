@@ -168,7 +168,8 @@ def fit_framed_panel(width, height, *, description, image, render_fn, error_fn):
                 and np.all((0 <= p[7:]) & (p[7:] <= 255)))
 
     result = _register(parameters, 7, build, valid, arr, render_fn, error_fn, 'framed_axial_panel',
-        preserve_initial_error=True, satisfactory_fn=lambda p, m:
+        preserve_initial_error=True, refinement_steps=(1., .5, .25, .125, .0625, .03125),
+        eager_satisfactory=True, reconsider_after=0, satisfactory_fn=lambda p, m:
             profile_quality(arr, m[3], axis, bounds, inset)['passed'] and m[0] <= 4)
     if result is None:
         return None

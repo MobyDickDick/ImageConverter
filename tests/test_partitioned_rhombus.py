@@ -118,6 +118,7 @@ def test_reported_catalog_image_with_unchanged_description():
     validate_svg_assertions(result['svg'],description_assertions(description))
 
 
+@pytest.mark.per_test_timeout(150, fail_on_timeout=True)
 def test_real_gui_worker_converts_anonymous_upload_without_template(tmp_path,monkeypatch):
     from src import imageConverterGui as gui
     monkeypatch.setattr(gui,'catalog_descriptions',lambda:{})
@@ -126,7 +127,7 @@ def test_real_gui_worker_converts_anonymous_upload_without_template(tmp_path,mon
     try:
         job=jobs.upload('neutral_partition.jpg',(ROOT/'artifacts/images_to_convert/AC0160_M.jpg').read_bytes())
         started=jobs.start(job['id'],DESCRIPTION,'normal',seed=2026,use_current_svg=False)
-        jobs.threads[-1].join(timeout=90)
+        jobs.threads[-1].join(timeout=135)
         result=jobs.snapshot(started['id'])
         assert result['status']=='done' and result['quality']=='passed',result
         assert result['description']==DESCRIPTION

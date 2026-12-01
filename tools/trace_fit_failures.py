@@ -15,7 +15,8 @@ def main():
                'imageCompositeConverterCrossedGradientPanel.py', 'imageCompositeConverterInteriorMark.py',
                'imageCompositeConverterThreeWayValve.py', 'imageCompositeConverterArrowPair.py',
                'imageCompositeConverterGradientScene.py', 'imageCompositeConverterSceneVisibility.py',
-               'imageCompositeConverterLayeredScene.py'}
+               'imageCompositeConverterLayeredScene.py', 'imageCompositeConverterFramedPanel.py',
+               'imageCompositeConverterSprayPanel.py'}
 
     def describe(value):
         if value is None or isinstance(value, (str, bool, int, float)):
@@ -40,7 +41,7 @@ def main():
         if filename not in modules:
             return None
         if event == 'return' and frame.f_code.co_name in {'fit_zigzag_panel', 'fit_crossed_gradient_panel',
-                                                        'fit_square_stem', 'fit_visibility_scene'}:
+                                                        'fit_square_stem', 'fit_visibility_scene', 'fit_spray_panel'}:
             candidate = value if isinstance(value, dict) else frame.f_locals.get('result')
             image = frame.f_locals.get('image')
             if isinstance(candidate, dict) and candidate.get('geometry_ir') and image is not None:
@@ -87,7 +88,8 @@ def main():
                     'frozen_ci_seed', 'fresh_registered_t', 'independent_native_paths_and_different_sizes',
                     'outlined_rectangle_can_touch', 'all_real_variants_have_both_marks',
                     'outlined_mixed_topology', 'named_scene_is_grounded', 'source_visible_crop',
-                    'other_topologies_are_rejected')) else remaining
+                    'other_topologies_are_rejected', 'clipped_frame_is_not',
+                    'shifted_workbench_variant_passes')) else remaining
                 target.append(item)
             items[:] = selected
             config.hook.pytest_deselected(items=remaining)

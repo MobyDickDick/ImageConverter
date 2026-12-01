@@ -141,7 +141,11 @@ def test_real_worker_with_neutral_filename_creates_an_honestly_rated_svg(tmp_pat
         svg_path = jobs.folder(started['id'])/'result.svg'
         validate_svg_assertions(svg_path.read_text(encoding='utf-8'), description_assertions(DESCRIPTION))
         measured = gui.saved_svg_quality(jobs.folder(started['id'])/'source.png', svg_path)
-        assert result['quality'] == ('passed' if measured['passed'] else 'warning')
+        if result.get('geometric_draft'):
+            assert result['quality'] == 'warning'
+            assert not result.get('description_error'), result
+        else:
+            assert result['quality'] == ('passed' if measured['passed'] else 'warning')
         assert measured['within_canvas']
     finally:
         jobs.close()

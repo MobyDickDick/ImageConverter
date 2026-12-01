@@ -111,7 +111,16 @@ def hypotheses(image, description, rng):
                 (cx,cy),(sx,sy),angle = cv2.fitEllipse(contour)
                 if min(sx,sy) >= 3 and max(sx,sy) < max(w,h)*1.5:
                     kind = 'circle' if abs(sx-sy) < max(2., .15*max(sx,sy)) else 'ellipse'
-                    proposals[kind].append(row(cx,cy,sx,sy,math.radians(angle)))
+                    candidate = row(cx,cy,sx,sy,math.radians(angle))
+                    boundary = np.zeros((h,w), 'uint8')
+                    cv2.drawContours(boundary, [contour], -1, 1, 2)
+                    rim = image[boundary.astype(bool)].astype(float)
+                    fill = candidate[6:9][::-1]*255
+                    contrast = np.max(abs(rim-fill),axis=1)
+                    if len(rim) and contrast.max() > 25:
+                        core = rim[contrast >= max(25.,float(np.percentile(contrast,75)))]
+                        candidate[9:12] = np.median(core,axis=0)[::-1]/255
+                    proposals[kind].append(candidate)
     edges = cv2.Canny(image,40,120)
     lines = cv2.HoughLinesP(edges,1,np.pi/180,threshold=max(3,min(w,h)//5),
                             minLineLength=max(3,min(w,h)//6),maxLineGap=2)

@@ -74,7 +74,12 @@ jobs:
         id: baseline
         continue-on-error: true
         working-directory: .tmp/model-baseline
-        run: python -m pytest -q -rA tests/test_plain_disk_runtime.py tests/test_stem_disk_runtime.py tests/test_partitioned_rhombus.py tests/test_symmetric_circle_lines_description.py tests/test_description_guided_conversion.py --junitxml=../../ci-evidence/baseline.xml
+        shell: bash
+        run: |
+          for test in test_plain_disk_runtime.py test_stem_disk_runtime.py test_partitioned_rhombus.py test_symmetric_circle_lines_description.py test_description_guided_conversion.py; do
+            cp "../../tests/$test" "tests/$test"
+          done
+          python -m pytest -q -rA tests/test_plain_disk_runtime.py tests/test_stem_disk_runtime.py tests/test_partitioned_rhombus.py tests/test_symmetric_circle_lines_description.py tests/test_description_guided_conversion.py --junitxml=../../ci-evidence/baseline.xml
       - name: Require no additional failures and disclose inherited failures and timeouts
         shell: bash
         env:

@@ -42,6 +42,7 @@ jobs:
         if: ${{ !cancelled() }}
         run: python -m pytest -q -rA tests/test_sample_alignment.py tests/test_sample_orientation.py tests/test_sample_frame_inset.py tests/test_seed_search_effect.py tests/test_image_converter_sample.py --basetemp=ci-evidence/regressions --junitxml=ci-evidence/regressions.xml
       - name: Verify the frozen baseline evidence
+        shell: bash
         if: ${{ !cancelled() && matrix.revision == 'baseline' }}
         env:
           BASELINE_OUTCOME: ${{ steps.regressions.outcome }}
