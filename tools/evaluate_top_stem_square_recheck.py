@@ -22,7 +22,8 @@ def symbol_semantics(svg: str, stem_direction: str = 'top') -> float:
         root = ET.fromstring(svg)
         if any(e.get('transform') for e in root.iter()):
             return 0.
-        shapes = [e for e in root.iter() if e.tag.rsplit('}', 1)[-1] in
+        from src.iCCModules.imageCompositeConverterRepresentation import drawing_nodes
+        shapes = [e for _, e in drawing_nodes(root) if e.tag.rsplit('}', 1)[-1] in
                   {'rect', 'path', 'circle', 'ellipse', 'line', 'polygon', 'polyline', 'text', 'image'}]
         if sorted(e.tag.rsplit('}', 1)[-1] for e in shapes) != ['path', 'path', 'path', 'rect']:
             return 0.

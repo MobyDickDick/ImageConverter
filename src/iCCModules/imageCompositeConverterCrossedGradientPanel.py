@@ -148,6 +148,9 @@ def fit_crossed_gradient_panel(width, height, *, description, image, render_fn, 
         return None
     (mx,my,mw,mh),minus_shade,plus_geometry,plus_shade = marks
     if plus:
+        plus_geometry = list(plus_geometry)
+        plus_geometry[4] = min(plus_geometry[4],plus_geometry[2]*.45)
+        plus_geometry[5] = min(plus_geometry[5],plus_geometry[3]*.45)
         px,py,pw,ph,_,_ = map(int,plus_geometry)
     rim = float(np.percentile(np.concatenate((gray[y:y+h,x+1],gray[y:y+h,x+w-2],
                                             gray[y+1,x:x+w],gray[y+h-2,x:x+w])),15))

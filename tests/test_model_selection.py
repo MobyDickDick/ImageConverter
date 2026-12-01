@@ -36,6 +36,23 @@ def selection(session, **kwargs):
     return ModelSelection(target, DESCRIPTION, render, **kwargs)
 
 
+def test_source_visible_crop_preserves_native_registration_and_passes_pixels():
+    from xml.etree import ElementTree as ET
+    from src.iCCModules.imageCompositeConverterCanvas import within_canvas
+    native = svg(x=3, radius=14)
+    target = render_svg(native,48,48)
+    session = ImageSearch(SearchPolicy(), render_budget=32)
+    session.bind_reference(target)
+    with image_search(session):
+        result = ModelSelection(target,DESCRIPTION,render).run([('cropped',lambda:candidate(native),True)])
+    assert result.state == 'passed'
+    saved = result.candidate['svg']
+    assert within_canvas(saved,48,48)
+    circle = next(e for e in ET.fromstring(saved).iter() if e.tag.endswith('circle'))
+    assert float(circle.get('cx')) == 3 and float(circle.get('r')) == 14
+    np.testing.assert_array_equal(render_svg(saved,48,48),target)
+
+
 @pytest.mark.parametrize('seed', [17, 2**64-1])
 def test_bad_first_model_cannot_block_a_passing_second_model(seed):
     session = ImageSearch(SearchPolicy(), seed=seed, render_budget=32)

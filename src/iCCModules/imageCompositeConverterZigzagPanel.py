@@ -247,7 +247,7 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
         score += 1000*float((contrast != reference_contrast).mean())
         if repair_objective:
             quality = pixel_quality(arr, raster)
-            score += 1000*(.1*(1-quality['foreground_iou'])+.2*(1-quality['edge_alignment']))
+            score += 10000*(.1*(1-quality['foreground_iou'])+.2*(1-quality['edge_alignment']))
         result = score, content, raster, error
         if len(render_cache) >= 1024:
             render_cache.clear()
@@ -343,7 +343,7 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
                         p, best = candidate, result
             # Thin frame edges can cross the foreground threshold within a
             # fraction of the old 1/8-pixel grid. Keep successful fits intact.
-            for step in (.0625, .03125):
+            for step in (.25, .125, .0625, .03125):
                 for _ in range(2):
                     for index in range(len(p)):
                         for sign in (-1, 1):
