@@ -133,7 +133,7 @@ def test_catalog_sample_uses_its_source_bound_sidecar_instead_of_the_jpeg_descri
 
 
 @pytest.mark.parametrize('seed,index',[(1237139773188156879,i) for i in (2,3,4,6,11,13,15)]+[
-                                      (20261025,1)])
+                                      (20261025,0),(20261025,1)])
 def test_exact_ci_crop_and_nearby_frame_edges_preserve_observed_structure(seed,index):
     svg = (ROOT/'tests/fixtures/plan_b_templates/AC0130_L.svg').read_text(encoding='utf-8')
     case = make_variations(svg,TEMPLATE_DESCRIPTION.strip(),seed)[index]

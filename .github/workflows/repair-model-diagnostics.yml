@@ -33,6 +33,7 @@ jobs:
           tests/test_gradient_scene_runtime.py
           tests/test_framed_panel_runtime.py
           tests/test_archived_native_models.py
+          tests/test_zigzag_panel_runtime.py
           --basetemp=ci-suite/targeted
           --junitxml=ci-suite/targeted.xml
       - name: Check complete dashed-spray registration without trace overhead
