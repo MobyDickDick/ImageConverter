@@ -230,9 +230,9 @@ def conversion_worker(connection, payload):
             if values.get('event') in {'candidate_rendered', 'candidate_skipped'}:
                 connection.send(('search_snapshot', session.report()))
         session.emit = emit_search
-        # Also supervise legacy/fixed searches; their optimizers need no hooks.
-        if not portfolio.settings()['adaptive']:
-            session.on_validated = None
+        # A validated checkpoint belongs to the image, independently of the
+        # search policy. Fixed searches can also exhaust their render budget
+        # after proving a complete model and must retain that checked output.
         from src.iCCModules.imageCompositeConverterComponents import snapshot
         component_path = Path(spec['reports_out_dir'])/(Path(spec['filename']).stem+'_components.jsonl')
         # Flush the observed switches before any search. An interrupted worker

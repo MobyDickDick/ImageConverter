@@ -39,8 +39,14 @@ def selection(session, **kwargs):
 def test_source_visible_crop_preserves_native_registration_and_passes_pixels():
     from xml.etree import ElementTree as ET
     from src.iCCModules.imageCompositeConverterCanvas import within_canvas
+    from src.iCCModules.imageCompositeConverterRendering import render_svg_to_numpy_inprocess
+    import cv2
+    import fitz
     native = svg(x=3, radius=14)
-    target = render_svg(native,48,48)
+    # Source observation must retain the declared crop. The GUI renderer
+    # deliberately contains an unmarked upload before rendering its preview.
+    target = render_svg_to_numpy_inprocess(native,48,48,fitz_module=fitz,np_module=np,cv2_module=cv2)
+    assert target is not None
     session = ImageSearch(SearchPolicy(), render_budget=32)
     session.bind_reference(target)
     with image_search(session):

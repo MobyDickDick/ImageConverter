@@ -34,6 +34,11 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+  IMAGE_CONVERTER_ISOLATE_SVG_RENDER: '0'
+
 jobs:
   downward-chevron-panels:
     runs-on: ubuntu-latest
