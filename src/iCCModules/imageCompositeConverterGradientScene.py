@@ -212,6 +212,23 @@ def fit_gradient_scene(width, height, *, description, image, render_fn, error_fn
     def qualities(raster):
         return [_local_quality(pixels[y:Y, x:X], raster[y:Y, x:X]) for x, y, X, Y in regions]
 
+    corner_regions = []
+    for obj in objects:
+        x, y, X, Y = obj['geometry'][:4]
+        span = max(6, min(16, int(min(X-x,Y-y)*.15)))
+        for cx, cy in ((x,y), (X,y), (x,Y), (X,Y)):
+            corner_regions.append((max(0,int(cx)-span), max(0,int(cy)-span),
+                                   min(width,int(cx)+span), min(height,int(cy)+span)))
+
+    def precise(p, measured):
+        # Corner errors occupy few pixels in a large filled rectangle. Keep
+        # fitting a radius after a broad pass, while retaining that fully
+        # validated pass if the caller's image deadline ends the refinement.
+        raster = measured[3]
+        return (float(abs(pixels.astype(float)-raster).mean()) <= .5
+                and all(float(np.mean((pixels[y:Y,x:X].astype(float)-raster[y:Y,x:X].astype(float))**2))/255**2 <= .0005
+                        for x,y,X,Y in corner_regions if x < X and y < Y))
+
     fitted = _register(parameters, 6*n, build, valid, pixels, render_fn, error_fn,
                        'primitive_gradient_scene_v1', preserve_initial_error=True,
                        reconsider_after=0, eager_satisfactory=True,
@@ -219,8 +236,8 @@ def fit_gradient_scene(width, height, *, description, image, render_fn, error_fn
                        # A broad pixel pass can conceal a one-pixel shift in
                        # corner radius. Refine subpixel boundaries before an
                        # early exit; noisy originals can finish the schedule.
-                       satisfactory_fn=lambda p, m: (float(abs(pixels.astype(float)-m[3]).mean()) <= .5
-                                                    and all(q and q['passed'] for q in qualities(m[3]))))
+                       satisfactory_fn=lambda p, m: all(q and q['passed'] for q in qualities(m[3])),
+                       early_stop_fn=precise)
     if fitted is None:
         return None
     quality = _local_quality(pixels, fitted['rendered'])

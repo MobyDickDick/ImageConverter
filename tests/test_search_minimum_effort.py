@@ -121,7 +121,8 @@ def test_longer_search_keeps_a_valid_incumbent_when_lower_pixel_error_breaks_sem
 
 
 @pytest.mark.parametrize('extra_object', [False, True])
-def test_registration_checkpoints_a_complete_candidate_before_its_next_search_slice(extra_object):
+@pytest.mark.parametrize('allow_early_stop', [False, True])
+def test_registration_checkpoints_a_complete_candidate_before_its_next_search_slice(extra_object, allow_early_stop):
     from src.imageConverterSample import render_svg
     from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions
     from src.iCCModules.imageCompositeConverterFilledSymbols import _register_steps
@@ -137,7 +138,8 @@ def test_registration_checkpoints_a_complete_candidate_before_its_next_search_sl
     with image_search(session):
         fit = _register_steps(np.zeros(1), 1, lambda _: svg, lambda _: True, image,
             render_svg, lambda a, b: float(np.square(a.astype(float)-b).mean()),
-            'checkpoint_probe', satisfactory_fn=lambda *_: True)
+            'checkpoint_probe', satisfactory_fn=lambda *_: True,
+            early_stop_fn=lambda *_: allow_early_stop)
         next(fit)
         # The caller may expire or cancel before resuming the generator.
         fit.close()

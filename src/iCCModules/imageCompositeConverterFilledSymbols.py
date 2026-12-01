@@ -15,20 +15,20 @@ def _hex(bgr):
 def _register(parameters, geometry_count, build, valid, image, render_fn, error_fn, source,
               *, preserve_initial_error=False, loss_fn=None, initial_error_bound=None, satisfactory_fn=None,
               refinement_steps=(1., .5, .25, .125), allow_portfolio=True, reconsider_after=None,
-              max_evaluations=None, initial_candidates=(), eager_satisfactory=False):
+              max_evaluations=None, initial_candidates=(), eager_satisfactory=False, early_stop_fn=None):
     return drain(_register_steps(parameters, geometry_count, build, valid, image, render_fn, error_fn, source,
         preserve_initial_error=preserve_initial_error, loss_fn=loss_fn,
         initial_error_bound=initial_error_bound, satisfactory_fn=satisfactory_fn,
         refinement_steps=refinement_steps, allow_portfolio=allow_portfolio, reconsider_after=reconsider_after,
         max_evaluations=max_evaluations, initial_candidates=initial_candidates,
-        eager_satisfactory=eager_satisfactory))
+        eager_satisfactory=eager_satisfactory, early_stop_fn=early_stop_fn))
 
 
 def _register_steps(parameters, geometry_count, build, valid, image, render_fn, error_fn, source,
               *, preserve_initial_error=False, loss_fn=None, initial_error_bound=None, satisfactory_fn=None,
               refinement_steps=(1., .5, .25, .125), initial_candidates=(), eager_satisfactory=False,
               allow_portfolio=True, reconsider_after=None, max_evaluations=None,
-              on_candidate=None):
+              on_candidate=None, early_stop_fn=None):
     """Bounded coordinate descent; optionally retain the best admissible iterate.
 
     A custom search loss does not override the caller's initial error bound.
@@ -177,7 +177,8 @@ def _register_steps(parameters, geometry_count, build, valid, image, render_fn, 
         registration_seconds += session.elapsed-checked_started
         # A minimum exploration time is no reason to keep changing a result
         # that already passes the caller's semantics and the pixel gates.
-        return passed and (not session.minimum_pending or preferred)
+        return (passed and (not session.minimum_pending or preferred)
+                and (early_stop_fn is None or early_stop_fn(p, measured)))
 
     # Raster-derived alternate seeds share this registration's cache, counters,
     # error bound and image deadline; yield between them for the fair scheduler.
