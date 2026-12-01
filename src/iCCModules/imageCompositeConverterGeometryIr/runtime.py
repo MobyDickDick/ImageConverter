@@ -1755,8 +1755,8 @@ def buildGeometryIrFromDescriptionImpl(description: str) -> list[dict[str, objec
     return elements
 
 
-def _fmt(value: float) -> str:
-    return f"{value:.3f}".rstrip("0").rstrip(".")
+def _fmt(value: float, precision: int = 3) -> str:
+    return f"{value:.{precision}f}".rstrip("0").rstrip(".")
 
 
 def _scaled_bbox(element: dict[str, object], w: int, h: int) -> tuple[float, float, float, float]:
@@ -2444,7 +2444,9 @@ def renderGeometryIrToSvgElementsImpl(w: int, h: int, geometry_ir: list[dict[str
             if isinstance(raw_points, list):
                 for raw_point in raw_points:
                     if isinstance(raw_point, list) and len(raw_point) == 2:
-                        points.append(f"{_fmt(float(raw_point[0]) * w)} {_fmt(float(raw_point[1]) * h)}")
+                        # Rounding the two ends of a short parallel side to
+                        # three decimals can turn a straight band into a taper.
+                        points.append(f"{_fmt(float(raw_point[0]) * w, 6)} {_fmt(float(raw_point[1]) * h, 6)}")
             if len(points) >= 2:
                 suffix = " Z" if bool(element.get("closed", False)) else ""
                 svg.append(

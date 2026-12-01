@@ -45,7 +45,7 @@ def test_source_visible_crop_preserves_native_registration_and_passes_pixels():
     session.bind_reference(target)
     with image_search(session):
         result = ModelSelection(target,DESCRIPTION,render).run([('cropped',lambda:candidate(native),True)])
-    assert result.state == 'passed'
+    assert result.state == 'passed', (result, session.report())
     saved = result.candidate['svg']
     assert within_canvas(saved,48,48)
     circle = next(e for e in ET.fromstring(saved).iter() if e.tag.endswith('circle'))
@@ -214,6 +214,29 @@ def test_semantic_dispatcher_does_not_stop_at_a_poor_stem_model(monkeypatch):
         session.bind_reference(args['perc_img'])
         result = runtime.runSemanticBadgeIterationImpl(**args)
     assert result[2]['model_selection']['selected_model'] == 'semantic_raster_motor_valve'
+    assert result[2]['model_selection']['state'] == 'passed'
+
+
+def test_coarse_badge_mode_reaches_the_complete_scene_portfolio(monkeypatch):
+    import inspect
+    from src.iCCModules import imageCompositeConverterSemanticBadgeRuntime as runtime
+    from src.iCCModules import imageCompositeConverterNonCompositeRuntime as scenes
+    for name in ('fit_plain_disk', 'fit_stem_disk', 'fit_motor_valve', 'fit_labeled_disk', 'fit_short_label_disk'):
+        monkeypatch.setattr(runtime, name, lambda *a, **kw: None)
+    monkeypatch.setattr(scenes, 'scene_reconstruction_fitters', lambda: (
+        (lambda *a, **kw: candidate(svg()), 'complete_native_scene'),))
+    args = {key: (lambda *a, **kw: pytest.fail('unexpected legacy fallback'))
+            for key in inspect.signature(runtime.runSemanticBadgeIterationImpl).parameters}
+    target = render_svg(svg(), 48, 48)
+    args.update(width=48, height=48, perc_img=target, perc_base_name='neutral',
+                filename='neutral.png', base='neutral', description=DESCRIPTION, params={},
+                render_svg_to_numpy_fn=render, calculate_error_fn=lambda a, b: 0.,
+                write_attempt_artifacts_fn=lambda *a: None, write_validation_log_fn=lambda *a: None)
+    session = ImageSearch(SearchPolicy())
+    with image_search(session):
+        session.bind_reference(target)
+        result = runtime.runSemanticBadgeIterationImpl(**args)
+    assert result[2]['model_selection']['selected_model'] == 'complete_native_scene'
     assert result[2]['model_selection']['state'] == 'passed'
 
 

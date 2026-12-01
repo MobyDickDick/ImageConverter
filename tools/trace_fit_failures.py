@@ -86,7 +86,8 @@ def main():
                     '22x44-probe_07', '22x40-probe_09', 'exact_ci_crop', 'real_variants_retain_marks',
                     'frozen_ci_seed', 'fresh_registered_t', 'independent_native_paths_and_different_sizes',
                     'outlined_rectangle_can_touch', 'all_real_variants_have_both_marks',
-                    'outlined_mixed_topology', 'named_scene_is_grounded')) else remaining
+                    'outlined_mixed_topology', 'named_scene_is_grounded', 'source_visible_crop',
+                    'other_topologies_are_rejected')) else remaining
                 target.append(item)
             items[:] = selected
             config.hook.pytest_deselected(items=remaining)

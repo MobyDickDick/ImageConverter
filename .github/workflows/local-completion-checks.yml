@@ -127,6 +127,7 @@ jobs:
         with:
           name: svg-text-baseline
           path: .tmp/svg-text-*/
+          include-hidden-files: true
           retention-days: 7
 
   dot-panel-registration:

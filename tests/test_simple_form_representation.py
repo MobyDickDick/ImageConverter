@@ -172,3 +172,13 @@ def test_nonuniform_scaling_changes_circle_and_ellipse_roles():
         validate_svg_assertions(oval, description_assertions('Ein Kreis.'))
     circle = scene('<g transform="scale(2 1)"><ellipse cx="20" cy="40" rx="8" ry="16"/></g>')
     validate_svg_assertions(circle, description_assertions('Ein Kreis.'))
+
+
+def test_serializing_a_short_native_band_preserves_parallel_sides():
+    from src.iCCModules.imageCompositeConverterGeometryIr import renderGeometryIrToSvgImpl
+    top, bottom, thickness = 16.026871401151634, 12.933061420345487, 1.9711538461538463
+    points = [(top-thickness/2, 10.375), (top+thickness/2, 10.375),
+              (bottom+thickness/2, 23.25), (bottom-thickness/2, 23.25)]
+    svg = renderGeometryIrToSvgImpl(25, 45, [dict(kind='PolygonPath', closed=True,
+        points=[[x/25,y/45] for x,y in points], fill='#636363', stroke='none', stroke_width=0)])
+    validate_svg_assertions(svg, description_assertions('Eine Linie.'))

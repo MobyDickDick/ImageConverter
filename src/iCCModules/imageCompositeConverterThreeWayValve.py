@@ -45,8 +45,10 @@ def fit_three_way_valve(width, height, *, description, image, render_fn, error_f
     if not inner.size or np.percentile(inner.mean(axis=2), 75) < background.mean()-40:
         return None
     slopes = []
+    fill_level = float(np.percentile(inner.mean(axis=2),75))
     for threshold in (35,25,15):
-        support = (np.max(abs(pixels-background),axis=2) > threshold)
+        support = ((np.max(abs(pixels-background),axis=2) > threshold)
+                   & (pixels.mean(axis=2) < fill_level-10))
         diagonals = cv2.HoughLinesP(support[sy+1:bottom-1, sx+1:ex-1].astype(np.uint8), 1, np.pi/180,
                                    4, minLineLength=max(4, (ex-sx)*.4), maxLineGap=2)
         if diagonals is not None:

@@ -36,6 +36,7 @@ jobs:
           tests/test_bottom_stem_marked_square_runtime.py
           tests/test_scene_visibility.py
           tests/test_scene_references.py
+          tests/test_model_selection.py
           --basetemp=ci-suite/targeted
           --junitxml=ci-suite/targeted.xml
       - uses: actions/upload-artifact@v4

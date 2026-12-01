@@ -304,7 +304,11 @@ def fit_scene_groups(width, height, *, contract, groups, image, render_fn, error
             return float(np.mean([np.mean(np.abs(a[y:Y, x:X].astype(float)-b[y:Y, x:X].astype(float))) for x, y, X, Y in regions]))
 
         def local_pass(p, measured):
-            return all(q is not None and q['passed'] for q in
+            # A broad pixel pass can conceal an inaccurate small contour.
+            # Finish subpixel registration before stopping at the first pass;
+            # noisy originals still retain the ordinary final quality gates.
+            return all(q is not None and q['passed'] and q['normalized_mse'] <= .001
+                       and q['edge_alignment'] >= .90 for q in
                        (_local_quality(pixels[y:Y, x:X], measured[3][y:Y, x:X]) for x, y, X, Y in regions))
 
         fitted = _register(parameters, 5*n, build, valid, pixels, render_fn, error_fn,
