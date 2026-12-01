@@ -552,6 +552,20 @@ def test_window_cross_counts_both_bars_when_adjectives_share_the_noun():
     assert description_assertions(text+' Eine Linie.')['objects']==dict(rect=1,line=3)
 
 
+@pytest.mark.parametrize('path',[
+    'artifacts/evaluation/spray_panel_v1/description.txt',
+    'tests/fixtures/descriptions/spray_panel_workbench_user.txt',
+])
+def test_explicit_spray_group_count_expands_all_parts_without_erasing_additions(path):
+    from pathlib import Path
+    text=(Path(__file__).resolve().parents[1]/path).read_text(encoding='utf-8')
+    assertions=description_assertions(text)
+    assert not assertions.get('inventory_error'),assertions
+    assert assertions['objects']==dict(rect=2,bar=1,line=15,nozzle=5)
+    for extra in (' Ein Rechteck.',' Eine Linie.'):
+        assert description_assertions(text+extra).get('inventory_error')=='unsupported_spray_inventory'
+
+
 def test_a_central_dot_declares_one_native_circle():
     description = ('Rechteck hochkant, graue Umrandung. Graue Diagonale von unten links '
                    'nach oben rechts, in der Mitte ein dunkelgrauer Punkt. '

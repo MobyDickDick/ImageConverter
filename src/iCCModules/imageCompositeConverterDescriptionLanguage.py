@@ -312,9 +312,16 @@ def description_assertions(description: str) -> dict:
         objects = dict(circle=1, line=2)
     from src.iCCModules.imageCompositeConverterSprayPanel import spray_contract
     spray_total = re.search(r'\binsgesamt\s+(\d+)\s+(?:sprüh)?strahlen\b', words)
-    if spray_total and spray_contract(normalized) and int(spray_total[1]) % 3 == 0:
-        total = int(spray_total[1])
-        objects = dict(rect=2, bar=1, line=total, nozzle=total//3)
+    spray_groups = re.search(r'\b(?:insgesamt|die)\s+(drei|vier|fünf|[0-9]+)\s+sprühgruppen\b',words)
+    if (spray_total or spray_groups) and spray_contract(normalized):
+        groups = (int(spray_groups[1]) if spray_groups and spray_groups[1].isdigit()
+                  else numbers[spray_groups[1]] if spray_groups else None)
+        total = int(spray_total[1]) if spray_total else groups*3
+        if (not 9 <= total <= 36 or total%3 or (groups is not None and groups*3!=total)
+                or objects.get('rect')!=2 or objects.get('bar')!=1
+                or objects.get('line',0) not in {0,3,total}):
+            assertions['inventory_error']='unsupported_spray_inventory'
+        objects.update(rect=2,bar=1,line=total,nozzle=total//3)
     from src.iCCModules.imageCompositeConverterDiskArrow import disk_arrow_direction
     direction = disk_arrow_direction(normalized)
     if direction:
