@@ -33,7 +33,8 @@ def test_outlined_mixed_topology_and_depth_have_independent_native_evidence(case
     assert result is not None
     assert result['source'] == 'primitive_visibility_scene_v1'
     assert result['error'] <= result['initial_error']
-    assert check_objects(result['svg'], case['expected_objects'])['passed']
+    objects = check_objects(result['svg'], case['expected_objects'])
+    assert objects['passed'], (objects, case['expected_objects'], result['svg'])
     assert all(q['passed'] for q in local_checks(image, result['svg'], case['expected_objects']))
     assert measure_quality(image, result['svg'])['satisfactory']
 

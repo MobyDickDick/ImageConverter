@@ -22,7 +22,7 @@ TEMPLATE_DESCRIPTION = (ROOT/'tests/fixtures/plan_b_templates/AC0130_L.txt').rea
 # The optional low-quality recovery includes coupled ink/width, a fine grid,
 # and period/phase probes beyond the original 609+72 base evaluations. Correct
 # dashed rendering can exercise this branch; image acceptance stays unchanged.
-REPEATED_MAX_EVALUATIONS = 609+72+96+54+9+608+25
+REPEATED_MAX_EVALUATIONS = 609+72+12+144+54+9+608+25
 
 
 def render(svg, width, height):

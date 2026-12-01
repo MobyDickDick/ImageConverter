@@ -14,7 +14,8 @@ def main():
                'imageCompositeConverterZigzagPanel.py', 'imageCompositeConverterPairedLinePanel.py', 'imageCompositeConverterNestedPanel.py',
                'imageCompositeConverterCrossedGradientPanel.py', 'imageCompositeConverterInteriorMark.py',
                'imageCompositeConverterThreeWayValve.py', 'imageCompositeConverterArrowPair.py',
-               'imageCompositeConverterGradientScene.py', 'imageCompositeConverterSceneVisibility.py'}
+               'imageCompositeConverterGradientScene.py', 'imageCompositeConverterSceneVisibility.py',
+               'imageCompositeConverterLayeredScene.py'}
 
     def describe(value):
         if value is None or isinstance(value, (str, bool, int, float)):
@@ -38,7 +39,8 @@ def main():
                 print('[model-diagnostic] '+str(outcome.model)+' '+str(outcome.state)+' '+str(outcome.reason)+' '+str((outcome.candidate or {}).get('selection_quality')), flush=True)
         if filename not in modules:
             return None
-        if event == 'return' and frame.f_code.co_name in {'fit_zigzag_panel', 'fit_crossed_gradient_panel', 'fit_square_stem'}:
+        if event == 'return' and frame.f_code.co_name in {'fit_zigzag_panel', 'fit_crossed_gradient_panel',
+                                                        'fit_square_stem', 'fit_visibility_scene'}:
             candidate = value if isinstance(value, dict) else frame.f_locals.get('result')
             image = frame.f_locals.get('image')
             if isinstance(candidate, dict) and candidate.get('geometry_ir') and image is not None:
@@ -60,7 +62,7 @@ def main():
                     'parameters': describe(candidate.get('parameters')), 'error': candidate.get('error'),
                     'quality': candidate.get('quality'), 'search_control': candidate.get('search_control')},
                     default=str, indent=2), encoding='utf-8')
-        if event == 'return' and ('fit' in frame.f_code.co_name or 'observe' in frame.f_code.co_name) and observed.get(filename, 0) < 40:
+        if event == 'return' and frame.f_code.co_name.startswith(('fit_', '_fit_', '_observe_')) and observed.get(filename, 0) < 100:
             observed[filename] = observed.get(filename, 0)+1
             record = dict(file=filename, function=frame.f_code.co_name, line=frame.f_lineno,
                           returned=describe(value), locals={k: describe(v) for k, v in frame.f_locals.items()

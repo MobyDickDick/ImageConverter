@@ -300,13 +300,27 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
             if repair_seed is None:
                 return None
             best = repair_seed
+            # The top/bottom raster fringe can make the first rim estimate
+            # pale. Compare the independently observed rail ink at native
+            # boundary alternatives before refining dashed interior strokes.
+            incumbent = p.copy()
+            for bounds in (incumbent[:4], [x+.5, y+.5, w-1., h-1.],
+                           [x+1., y+1., w-2., h-2.]):
+                for stroke_width in (.5, .75, 1., 1.25):
+                    candidate = incumbent.copy()
+                    candidate[:4] = bounds
+                    candidate[4] = stroke_width
+                    candidate[15:18] = incumbent[35:38]
+                    result = measure(candidate)
+                    if result is not None and result[0] < best[0]-1e-9:
+                        p, best = candidate, result
             # A pale thin solid line can mimic the average energy of dashes.
             # Compare bounded native dash hypotheses only after the solid
             # registration fails; the image, not a catalog identity, selects.
             for group, ink_index, width_index in ((2,21,14), (1,18,9), (0,15,4)):
                 baseline, previous_style = p.copy(), dash_styles[group]
                 chosen_style = previous_style
-                for factor in (1., 1.5, 2., 3.):
+                for factor in (.5, .75, 1., 1.5, 2., 3.):
                     for on, off in ((1.,1.), (3.,1.)):
                         candidate = baseline.copy()
                         candidate[width_index] *= factor
