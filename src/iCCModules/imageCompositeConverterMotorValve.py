@@ -168,7 +168,7 @@ def fit_motor_valve(width, height, *, description, image, render_fn, error_fn):
                     and (out&~reverse).sum()<=max(3,out.sum()*.015))
 
     result = _register(p,geometry_count,build,valid,image,render_fn,error_fn,'raster_motor_valve_v1',
-                       satisfactory_fn=satisfactory)
+                       satisfactory_fn=satisfactory, eager_satisfactory=True, reconsider_after=0)
     if result is None or not satisfactory(np.asarray(result['parameters']),
                                          (0.,result['error'],result['svg'],result['rendered'])):
         return None

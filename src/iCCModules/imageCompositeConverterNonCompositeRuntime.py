@@ -1732,12 +1732,30 @@ def runNonCompositeIterationImpl(
                 else:
                     description_error = calculate_error_fn(perc_img, description_rendered)
                     optimizer_result = None
+                    # Register the constrained circle/triangle hypothesis before
+                    # generic multistart search can consume the image deadline.
+                    pump = fit_pump_geometry(
+                        description_geometry_ir, image=perc_img, description=description,
+                        render_fn=lambda candidate_ir: render_svg_to_numpy_fn(
+                            geometry_ir_helpers.renderGeometryIrToSvgImpl(width, height, candidate_ir), width, height),
+                        error_fn=lambda rendered: calculate_error_fn(perc_img, rendered),
+                    )
+                    if pump is not None and pump['final_error'] < description_error:
+                        description_geometry_ir = pump['geometry_ir']
+                        description_rendered = pump['rendered']
+                        description_error = pump['final_error']
+                        geometry_ir_svg = geometry_ir_helpers.renderGeometryIrToSvgImpl(width, height, description_geometry_ir)
+                        params['optimized_geometry_ir'] = description_geometry_ir
+                        params['pump_registration'] = {
+                            key: value for key, value in pump.items() if key not in {'geometry_ir', 'rendered'}
+                        }
                     # The specialized fitters register a constrained topology
                     # from raw evidence. Independent generic element probes can
                     # distort its background and layering before that fit.
                     if (hasattr(perc_img, "shape")
                             and not any(
                                 e.get('role') == 'checkmark_disk'
+                                or e.get('source') == 'raster_circle_triangle_v1'
                                 or e.get('kind') == 'TriangleStemGlyph'
                                 or e.get('kind') == 'RightStemSquareKelleGlyph'
                                 or (e.get('kind') == 'UprightSquareKelleGlyph' and len(str(e.get('label', ''))) == 1)
@@ -1826,21 +1844,6 @@ def runNonCompositeIterationImpl(
                         params['optimized_geometry_ir'] = description_geometry_ir
                         params['labeled_square_registration'] = {
                             key: value for key, value in labeled_square.items() if key not in {'geometry_ir', 'rendered'}
-                        }
-                    pump = fit_pump_geometry(
-                        description_geometry_ir, image=perc_img, description=description,
-                        render_fn=lambda candidate_ir: render_svg_to_numpy_fn(
-                            geometry_ir_helpers.renderGeometryIrToSvgImpl(width, height, candidate_ir), width, height),
-                        error_fn=lambda rendered: calculate_error_fn(perc_img, rendered),
-                    )
-                    if pump is not None and pump['final_error'] < description_error:
-                        description_geometry_ir = pump['geometry_ir']
-                        description_rendered = pump['rendered']
-                        description_error = pump['final_error']
-                        geometry_ir_svg = geometry_ir_helpers.renderGeometryIrToSvgImpl(width, height, description_geometry_ir)
-                        params['optimized_geometry_ir'] = description_geometry_ir
-                        params['pump_registration'] = {
-                            key: value for key, value in pump.items() if key not in {'geometry_ir', 'rendered'}
                         }
                     interior_mark = fit_rectilinear_interior_mark(
                         description_geometry_ir, image=perc_img, description=description,
