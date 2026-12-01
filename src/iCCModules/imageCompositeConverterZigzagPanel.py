@@ -282,9 +282,10 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
     border = np.concatenate((pixels[0], pixels[-1], pixels[:, 0], pixels[:, -1]))
     background = np.median(border, axis=0)
     reference_contrast = np.max(np.abs(pixels-background), axis=2) > 25
-    collect_satisfactory = False
+    collect_satisfactory = bool(repeated and session and session.is_reference(arr))
     repair_objective = False
     satisfactory = None
+    initial_error = None
 
     def retain_satisfactory(v, result):
         nonlocal satisfactory
@@ -292,6 +293,15 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
             quality = pixel_quality(arr, result[2])
             if quality and quality['passed'] and (satisfactory is None or result[0] < satisfactory[1][0]):
                 satisfactory = v.copy(), result
+                if (session and initial_error is not None and result[3]<initial_error-1e-9
+                        and (np.max(abs(pixels-result[2].astype(float)),axis=2)>65).mean()<=.04):
+                    from src.iCCModules.imageCompositeConverterDescriptionLanguage import DescriptionRejected
+                    from src.iCCModules.imageCompositeConverterSearchPortfolio import validated_result
+                    try:
+                        validated_result(dict(svg=result[1],rendered=result[2],error=result[3],
+                            source='raster_repeated_line_panel_v1',parameters=np.asarray(v).tolist()),arr)
+                    except DescriptionRejected:
+                        pass  # Keep searching; unproved geometry is never published.
         return result
 
     def measure(v):

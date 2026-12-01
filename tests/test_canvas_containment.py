@@ -208,3 +208,15 @@ def test_observed_viewport_crop_keeps_native_geometry_and_actual_viewport_pixels
     assert ET.fromstring(contain_svg(cropped)).find('{*}g') is None
     from tools.run_plan_b_variations import render as render_native_viewport
     np.testing.assert_array_equal(render_native_viewport(cropped, 31, 31), render_native_viewport(original, 31, 31))
+
+
+def test_uniform_painted_border_is_source_evidence_of_a_native_crop():
+    from src.iCCModules.imageCompositeConverterCanvas import contain_observed_svg
+    from tools.run_plan_b_variations import render as render_native_viewport
+    original=scene('<rect x="-.25" y="-.25" width="31.5" height="31.5" fill="#999999"/>')
+    image=render_native_viewport(original,31,31)
+    saved=contain_observed_svg(original,image)
+    assert within_canvas(saved)
+    assert ET.fromstring(saved).find('{*}rect').attrib==ET.fromstring(original)[0].attrib
+    assert not any(node.get('transform') for node in ET.fromstring(saved).iter())
+    np.testing.assert_array_equal(render_native_viewport(saved,31,31),image)

@@ -239,7 +239,9 @@ def contain_observed_svg(svg, image):
     import numpy as np
     height,width = image.shape[:2]
     border = np.concatenate((image[0],image[-1],image[:,0],image[:,-1])).astype(float)
-    observed = bool(np.any(np.max(abs(border-np.median(border,axis=0)),axis=1) > 5))
+    # A uniform painted contour can cover the whole border. Its median is
+    # foreground too, so contrast against that median alone misses the crop.
+    observed = bool(np.any(np.max(abs(border-255.),axis=1) > 5))
     if observed and not within_canvas(svg,width,height):
         svg = observed_viewport_crop(svg,width,height)
     return contain_svg(svg,width,height)
