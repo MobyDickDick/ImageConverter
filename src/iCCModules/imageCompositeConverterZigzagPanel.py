@@ -191,8 +191,12 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
             for k in range(int(np.ceil((oy-origin)/cycle)), int(np.floor((oy+oh-origin)/cycle))+1):
                 cy = origin+k*cycle
                 for a,b,c,d in [(ax,cy-gap,bx,cy-rise), (ax,cy,bx+extension,cy),
-                                (ax,cy+gap,bx,cy+rise), (ox,cy,rail_x+rail_w+connection,cy)]:
+                                (ax,cy+gap,bx,cy+rise)]:
                     mark_svg += f'<path d="M {a:.6f} {b:.6f} L {c:.6f} {d:.6f}"/>'
+                # The rail's short connections are solid, independently of
+                # the repeated group's dashed strokes and their fitted ink.
+                mark_svg += (f'<path d="M {ox:.6f} {cy:.6f} L {rail_x+rail_w+connection:.6f} {cy:.6f}"'
+                             f' stroke="{color(v[35:38])}" stroke-dasharray="none"/>')
             mark_svg += '</g>'
         else:
             mark_svg = f'<polyline points="{coords}" fill="none" stroke="{color(v[21:24])}" stroke-width="{v[14]:.6f}"/>'

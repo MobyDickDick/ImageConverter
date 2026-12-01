@@ -225,6 +225,41 @@ def fit_gradient_scene(width, height, *, description, image, render_fn, error_fn
         return None
     quality = _local_quality(pixels, fitted['rendered'])
     local = qualities(fitted['rendered'])
+    if quality and not quality['passed'] and contract['outlined']:
+        # At a clipped viewport edge, stroke width and rectangle extent move
+        # together. Pixel-only descent can prefer a thinner, inset border
+        # whose tiny residual nevertheless displaces most of the visible edge.
+        # Compare native boundary alternatives and refine their edge evidence.
+        seeds = []
+        for radius in (1., 2., 4., 8.):
+            for stroke_width in (1., 1.5, 2., 2.5):
+                candidate = np.array(fitted['parameters'], dtype=float)
+                for i, obj in enumerate(objects):
+                    box = obj['geometry']
+                    for axis, limit in ((0, width), (1, height)):
+                        if box[axis] <= 1.:
+                            candidate[6*i+axis] = 0.
+                        if box[axis+2] >= limit-1.:
+                            candidate[6*i+axis+2] = limit
+                    candidate[6*i+4:6*i+6] = radius, stroke_width
+                seeds.append(candidate)
+
+        def edge_loss(reference, output):
+            checked = _local_quality(reference, output)
+            return (float(np.mean((reference.astype(float)-output.astype(float))**2))
+                    + 20*(1-checked['edge_alignment']) if checked else float('inf'))
+
+        recovered = _register(fitted['parameters'], 6*n, build, valid, pixels, render_fn, error_fn,
+                              'primitive_gradient_scene_v1', loss_fn=edge_loss,
+                              initial_error_bound=fitted['initial_error'], preserve_initial_error=True,
+                              initial_candidates=seeds, refinement_steps=(.5, .25, .125, .0625),
+                              reconsider_after=0, eager_satisfactory=True, max_evaluations=512,
+                              satisfactory_fn=lambda p, m: all(q and q['passed'] for q in qualities(m[3])))
+        if recovered is not None:
+            recovered['evaluations'] += fitted['evaluations']
+            fitted = recovered
+            quality = _local_quality(pixels, fitted['rendered'])
+            local = qualities(fitted['rendered'])
     if not quality or not quality['passed'] or any(not q or not q['passed'] for q in local):
         return None
     fitted.update(object_kinds=['rectangle']*n, object_quality=local, neural_scene_selected=False,

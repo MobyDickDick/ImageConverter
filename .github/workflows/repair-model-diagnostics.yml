@@ -15,6 +15,7 @@ jobs:
     env:
       OPENBLAS_NUM_THREADS: '1'
       IMAGE_CONVERTER_ISOLATE_SVG_RENDER: '0'
+      PYTEST_PER_TEST_TIMEOUT_SECONDS: '120'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -32,6 +33,9 @@ jobs:
           tests/test_svg_text_baseline.py
           tests/test_three_way_valve_runtime.py
           tests/test_gradient_scene_runtime.py
+          tests/test_bottom_stem_marked_square_runtime.py
+          tests/test_scene_visibility.py
+          tests/test_scene_references.py
           --basetemp=ci-suite/targeted
           --junitxml=ci-suite/targeted.xml
       - uses: actions/upload-artifact@v4

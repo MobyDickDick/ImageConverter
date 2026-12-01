@@ -6,7 +6,8 @@ from tools import recheck_satisfactory_archive as archive_tool
 
 
 @pytest.mark.parametrize('failing_variant', [None, 'beta_S'])
-def test_partitioning_keeps_families_and_preserves_quality_failures(tmp_path, monkeypatch, failing_variant):
+@pytest.mark.parametrize('concurrent_workers', [1, 3])
+def test_partitioning_keeps_families_and_preserves_quality_failures(tmp_path, monkeypatch, failing_variant, concurrent_workers):
     archive = tmp_path/'archive'
     archive.mkdir()
     cases = [{'variant': name, 'execution_mode': 'semantic-only', 'image': name+'.jpg', 'svg': name+'.svg'}
@@ -28,8 +29,8 @@ def test_partitioning_keeps_families_and_preserves_quality_failures(tmp_path, mo
                 'passed': sum(case['passed'] for case in results), 'higher_mean_delta2': []}
 
     monkeypatch.setattr(archive_tool, 'recheck', recheck)
-    report = archive_tool.recheck_partitioned(archive, tmp_path/'output', 2)
-    assert workers == [['alpha_M', 'alpha_S'], ['beta_M', 'beta_S'], ['gamma']]
+    report = archive_tool.recheck_partitioned(archive, tmp_path/'output', 2, workers=concurrent_workers)
+    assert sorted(workers) == [['alpha_M', 'alpha_S'], ['beta_M', 'beta_S'], ['gamma']]
     assert report['case_count'] == 5
     assert report['passed'] == (5 if failing_variant is None else 4)
     assert (archive/'index.json').read_text(encoding='utf-8') == original

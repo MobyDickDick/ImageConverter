@@ -128,8 +128,15 @@ def test_real_sample_run_follows_raster_and_next_attempt_reuses_saved_svg(manage
         retry = restored.editable(result['id'])
         retry['description']=description
         restored.use_best_svg(retry)
-        assert (restored.folder(retry['id'])/'sample.svg').read_bytes()==saved
-        assert retry['sample_origin']=='Gespeichertes Projekt-SVG'
+        chosen = restored.folder(retry['id'])/'sample.svg'
+        if chosen.read_bytes() == saved:
+            assert retry['sample_origin']=='Gespeichertes Projekt-SVG'
+        else:
+            # A strictly better historical observation may dominate the
+            # current file. Rechecking starts must preserve that improvement.
+            from src.iCCModules.imageCompositeConverterAdaptiveSearch import vector_quality_improves
+            assert not gui.result_description_error(chosen, description)
+            assert vector_quality_improves(gui.saved_svg_quality(restored.folder(retry['id'])/'source.png',chosen),after_quality)
     finally:
         restored.close()
 
