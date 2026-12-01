@@ -22,6 +22,20 @@ class ModelOutcome:
     reason: str | None = None
 
 
+def exhausted_validation_lines(status, params):
+    """Keep explicit semantic rejection evidence when no model was selected."""
+    lines = ['status='+status]
+    report = params.get('model_selection',{})
+    if report.get('selected_model') is None:
+        reasons = [attempt.get('reason','') for attempt in report.get('attempts',[])]
+        rejected = [reason for reason in reasons if reason.startswith((
+            'candidate_rejected:object_count:', 'candidate_rejected:logical_object_count:',
+            'candidate_rejected:conflicting_', 'candidate_rejected:missing_described_'))]
+        if rejected:
+            lines += ['status=description_rejected', *['reason='+r for r in rejected]]
+    return lines
+
+
 class ModelSelection:
     """All proposals keep their model checks; only a full image can pass.
 

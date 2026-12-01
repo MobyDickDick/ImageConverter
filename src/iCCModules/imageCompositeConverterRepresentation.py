@@ -148,7 +148,7 @@ def description_object_limits(text):
     # the same singular shape do not create additional objects.
     for form, kind in (('kreis', 'circle'), ('kreisscheibe', 'circle'), ('rechteck', 'rect'), ('quadrat', 'square'),
                        ('raute', 'rhombus'), ('ellipse', 'ellipse'), ('dreieck', 'triangle'),
-                       ('gerade', 'line'), ('linie', 'line'), ('querstrich', 'line'), ('balken', 'bar'), ('griff', 'line')):
+                       ('gerade', 'line'), ('linie', 'line'), ('strich', 'line'), ('querstrich', 'line'), ('balken', 'bar'), ('griff', 'line')):
         for match in re.finditer(r'\b'+form+r'\b', words):
             if any(start <= match.start() < end for start, end in covered):
                 continue

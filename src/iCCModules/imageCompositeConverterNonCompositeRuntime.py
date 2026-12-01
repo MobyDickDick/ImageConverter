@@ -29,6 +29,7 @@ from src.iCCModules.imageCompositeConverterChevronPanel import fit_chevron_panel
 from src.iCCModules.imageCompositeConverterThreeWayValve import fit_three_way_valve
 from src.iCCModules.imageCompositeConverterMotorValve import fit_motor_valve
 from src.iCCModules.imageCompositeConverterSearchPortfolio import validated_result
+from src.iCCModules.imageCompositeConverterModelSelection import exhausted_validation_lines
 from src.iCCModules.imageCompositeConverterRadialDisk import fit_radial_disk
 from src.iCCModules.imageCompositeConverterFilledSymbols import fit_disk_bar, fit_solid_arrow
 from src.iCCModules.imageCompositeConverterDiskArrow import fit_disk_arrow
@@ -1560,7 +1561,7 @@ def runNonCompositeIterationImpl(
     # guessed panel, placeholder or raster-only scene can fill its gaps.
     sample_svg = None
     if mode == 'manual_review':
-        write_validation_log_fn(['status=insufficient_description_no_raster_fallback'])
+        write_validation_log_fn(exhausted_validation_lines('insufficient_description_no_raster_fallback',params))
         return None
 
     description_driven_algorithm_available = False
@@ -1759,7 +1760,7 @@ def runNonCompositeIterationImpl(
                             svg_render_fn=render_svg_to_numpy_fn,
                         )
                         if optimizer_result.get('no_valid_candidate'):
-                            write_validation_log_fn(['status=description_geometry_ir_no_valid_candidate'])
+                            write_validation_log_fn(exhausted_validation_lines('description_geometry_ir_no_valid_candidate',params))
                             return None
                         if (optimizer_result.get('mode') == 'description_geometry_ir_multistart'
                                 or float(optimizer_result["final_error"]) < float(description_error)):
@@ -2001,7 +2002,7 @@ def runNonCompositeIterationImpl(
                 )
             write_validation_log_fn(log_lines)
         else:
-            write_validation_log_fn(['status=insufficient_description_no_raster_fallback'])
+            write_validation_log_fn(exhausted_validation_lines('insufficient_description_no_raster_fallback',params))
             return None
 
     if sample_svg and not description_driven_algorithm_available:

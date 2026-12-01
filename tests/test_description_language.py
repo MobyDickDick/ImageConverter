@@ -505,6 +505,27 @@ def test_named_native_curves_and_round_points_survive_complete_inventory_checks(
     assert description_assertions('Eine gefüllte Flamme. Eine kleinere helle Flamme liegt im Inneren.')['objects'] == dict(polygon=2,path=2)
 
 
+@pytest.mark.parametrize('corners',['abgerundeten Ecken','runden Ecken'])
+def test_warning_components_include_an_unquantified_rounded_stroke(corners):
+    text = ('Eine Kreisscheibe enthält ein aufrechtes Warndreieck mit '+corners+'. '
+            'Darin ein Ausrufezeichen aus senkrechtem gerundetem Strich und getrenntem rundem Punkt.')
+    assert description_assertions(text)['objects'] == dict(circle=2,triangle=1,line=1)
+    assert description_assertions(text+' Ein Rechteck.')['objects']['rect'] == 1
+
+
+@pytest.mark.parametrize('arc',['eines U-Bogens','eines oberen Halbkreises','einem Halbkreis'])
+def test_inflected_arc_nouns_keep_the_native_curve(arc):
+    text = 'Ein senkrechter rechteckiger Schaft steht oberhalb '+arc+'.'
+    assert description_assertions(text)['objects'] == dict(rect=1,path=1)
+
+
+def test_named_sine_axes_and_curve_declare_their_native_parts():
+    text = ('Ein Achsendiagramm: eine senkrechte y-Achse und eine waagerechte x-Achse. '
+            'Darüber eine dünne farbige Sinuskurve. Keine weiteren Objekte.')
+    assert description_assertions(text)['objects'] == dict(line=2,path=1)
+    assert description_assertions(text+' Ein Kreis.')['objects']['circle'] == 1
+
+
 def test_a_central_dot_declares_one_native_circle():
     description = ('Rechteck hochkant, graue Umrandung. Graue Diagonale von unten links '
                    'nach oben rechts, in der Mitte ein dunkelgrauer Punkt. '

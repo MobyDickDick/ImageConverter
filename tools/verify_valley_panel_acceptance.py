@@ -16,6 +16,20 @@ from tools.run_plan_b_variations import measure_quality
 def check_native(svg):
     root=ET.fromstring(svg)
     tag=lambda e:e.tag.rsplit('}',1)[-1]
+    if root.get('clip-path'):
+        # An exact intrinsic viewport crop preserves the fitted native points.
+        # Prove its bounds independently before excluding the definition from
+        # the drawing inventory; arbitrary clipping is still rejected.
+        clips=[(parent,node) for parent in root for node in parent if tag(node)=='clipPath']
+        assert len(clips)==1
+        parent,clip=clips[0]
+        assert tag(parent)=='defs' and set(clip.attrib)=={'id'} and len(clip)==1
+        assert root.get('clip-path')=='url(#'+clip.get('id')+')'
+        assert tag(clip[0])=='rect' and not len(clip[0])
+        assert clip[0].attrib==dict(x='0',y='0',width=root.get('width'),height=root.get('height'))
+        parent.remove(clip)
+        if not len(parent):
+            root.remove(parent)
     assert sorted(tag(e) for e in root.iter()) == sorted(
         ['svg','defs','linearGradient','rect','polyline']+['stop']*len(root.findall('.//{*}stop')))
     assert not any(e.get('transform') for e in root.iter())

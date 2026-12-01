@@ -246,6 +246,17 @@ def test_coarse_badge_mode_reaches_the_complete_scene_portfolio(monkeypatch):
     assert result[2]['model_selection']['state'] == 'passed'
 
 
+def test_exhausted_search_retains_explicit_semantic_rejection_evidence():
+    from src.iCCModules.imageCompositeConverterModelSelection import exhausted_validation_lines
+    report = dict(selected_model=None,attempts=[dict(reason='candidate_rejected:object_count:circle:3:2')])
+    lines = exhausted_validation_lines('description_geometry_ir_no_valid_candidate',dict(model_selection=report))
+    assert 'status=description_rejected' in lines
+    assert 'reason=candidate_rejected:object_count:circle:3:2' in lines
+    report['selected_model'] = 'valid_alternative'
+    assert exhausted_validation_lines('unused',dict(model_selection=report)) == ['status=unused']
+    assert exhausted_validation_lines('no_result',{}) == ['status=no_result']
+
+
 @pytest.mark.parametrize('seed', [17, 18446744073709551615])
 def test_a_real_analytic_fitter_can_win_after_a_bad_first_model(seed):
     from src.iCCModules.imageCompositeConverterPlainDisk import fit_plain_disk

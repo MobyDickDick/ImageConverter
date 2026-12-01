@@ -46,7 +46,10 @@ def recheck(archive: Path, output: Path, *, extra_cli_args: tuple[str, ...] = ()
                 "; runpy.run_module('tools.recheck_satisfactory_archive',run_name='__main__')",'--_worker',mode,
                 str(conversion),str(inputs),'--descriptions-path',str(archive/'descriptions.xml'),
                 '--output-dir',str(conversion),'--execution-mode',mode,'--start','AC0000','--end','ZZ9999','--deterministic-order',*extra_cli_args],
-                cwd=ROOT,env=env,stdout=log,stderr=subprocess.STDOUT,timeout=900,check=False)
+                # The image policy permits 120 seconds per case. A constant
+                # batch timeout can kill a healthy complete family mid-run.
+                cwd=ROOT,env=env,stdout=log,stderr=subprocess.STDOUT,
+                timeout=max(900,125*len(cases)+60),check=False)
         if completed.returncode:
             raise RuntimeError(f'Archive conversion failed: {mode}; see {output/(mode+".log")}')
         if mode == 'semantic-only':

@@ -1,0 +1,39 @@
+"""Run complete native gates on archived rasters without reading their SVGs."""
+from pathlib import Path
+from xml.etree import ElementTree as ET
+
+import cv2
+import numpy as np
+import pytest
+
+from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions
+from src.iCCModules.imageCompositeConverterModelSelection import ModelSelection
+from src.iCCModules.imageCompositeConverterSearchPortfolio import search_configuration, configured_image_search
+from src.iCCModules.imageCompositeConverterHouseDisk import fit_house_disk
+from src.iCCModules.imageCompositeConverterSineDiagram import fit_sine_diagram
+from src.iCCModules.imageCompositeConverterArcShaft import fit_arc_shaft
+from tools.run_plan_b_variations import render
+
+ROOT=Path(__file__).resolve().parents[1]
+ARCHIVE=ROOT/'artifacts/satisfactory_conversions'
+
+
+@pytest.mark.parametrize('name,fitter',[
+    ('GE0346',fit_house_disk),('GE1411_L',fit_sine_diagram),('GE9023_1M',fit_arc_shaft),
+])
+def test_archived_native_runtime_passes_the_complete_inventory(name,fitter):
+    image=cv2.imread(str(ARCHIVE/'images'/(name+'.jpg')))
+    assert image is not None
+    description=next(entry.findtext('beschreibung') for entry in ET.parse(ARCHIVE/'descriptions.xml').getroot()
+                     if entry.get('key')==name)
+    height,width=image.shape[:2]
+    error=lambda a,b:float(np.mean(np.square(a.astype(float)-b.astype(float))))
+    with search_configuration(mode='portfolio',adaptive=True,seed=0,budget=4096,seconds=30,max_seconds=30):
+        with configured_image_search('anonymous-archive') as session:
+            session.bind_reference(image)
+            session.description_assertions=description_assertions(description)
+            selection=ModelSelection(image,description,render,error_fn=error)
+            selected=selection.run([('native',lambda:fitter(width,height,description=description,image=image,
+                render_fn=render,error_fn=error),True)])
+    assert selected.state=='passed',selection.report()
+    assert selected.candidate['selection_quality']['passed']
