@@ -98,6 +98,7 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
         return None
     gx,gy,gw,gh = xs.min(),ys.min(),xs.max()-xs.min()+1,ys.max()-ys.min()+1
     script_boxes = None
+    script_box_models = []
     if script:
         count,components,stats,_ = cv2.connectedComponentsWithStats(observed.astype(np.uint8))
         parts = [i for i in range(1,count) if stats[i,cv2.CC_STAT_AREA]>=2]
@@ -131,6 +132,17 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
                 return None
             boxes.append((px.min(),py.min(),px.max()-px.min()+1,py.max()-py.min()+1))
         script_boxes = boxes
+        script_box_models.append(boxes)
+        if len(parts)<2:
+            for _,main,index in sorted(splits,key=lambda item:item[0]):
+                alternative = []
+                for region in (main,index):
+                    py,px = np.where(region)
+                    alternative.append((px.min(),py.min(),px.max()-px.min()+1,py.max()-py.min()+1))
+                if alternative not in script_box_models:
+                    script_box_models.append(alternative)
+                if len(script_box_models)>=6:
+                    break
     # Pixel bounding boxes round outward; allow one source pixel at the limit.
     if gw > radius*1.65+1 or gh > radius*1.6+1:
         return None
@@ -172,10 +184,13 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
                     break
         return overlap, bool(accepted)
 
-    def model_steps(separate, weight):
+    def model_steps(separate, weight, script_seed=0):
         if current_search() and current_search().time_reason():
             return None
         model = f'{"separate" if separate else "native"}_{weight}'
+        if script:
+            model += f'_index_pose_{script_seed}'
+        pose_boxes = script_box_models[script_seed] if script else None
         base_geometry_count = (8 if separate else 9)+3*bool(script)
         geometry_count = base_geometry_count+2*bottom_stem
         progress('short_label_disk',event='model_started',model=model)
@@ -217,8 +232,8 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
         if not separate:
             p = np.r_[p[:8],100.,p[8:]]
         if script:
-            bx,by,bw,bh = script_boxes[0]
-            ix,iy,iw,ih = script_boxes[1]
+            bx,by,bw,bh = pose_boxes[0]
+            ix,iy,iw,ih = pose_boxes[1]
             p[4:7] = (bx+bw/2,by+bh,bh*1.35)
             p = np.r_[p[:9],ix+iw/2,iy+ih,min(ih*1.35,p[6]*.85),p[9:]]
         if bottom_stem:
@@ -235,7 +250,7 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
                 ty,tx = np.where(np.max(np.abs(drawn.astype(float)-blank.astype(float)),axis=2)>45)
                 if not len(tx):
                     return None
-                ox,oy,ow,oh = (script_boxes[int(part=='index')] if script else (gx,gy,gw,gh))
+                ox,oy,ow,oh = (pose_boxes[int(part=='index')] if script else (gx,gy,gw,gh))
                 pose = (9,10,11) if part=='index' else (4,5,6)
                 p[pose[0]] += ox+ow/2-(tx.min()+tx.max()+1)/2
                 p[pose[1]] += oy+oh/2-(ty.min()+ty.max()+1)/2
@@ -274,7 +289,8 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
             return None
         return fitted, blank
 
-    models = ranked_models(((False,400),(False,700)) if script else ((False,400),(False,700),(True,400),(True,700)))
+    models = ranked_models(tuple((False,weight,seed) for seed in range(len(script_box_models))
+        for weight in (400,700)) if script else ((False,400),(False,700),(True,400),(True,700)))
     session = current_search()
     finish_models_before = session.finish_model_searches if session else False
     schedule_start = len(session.scheduler_history) if session else 0
@@ -284,8 +300,11 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
     else:
         completed = ((model, drain(model_steps(*model))) for model in models)
     try:
-        for (separate,weight), result in completed:
+        for model_key, result in completed:
+            separate,weight = model_key[:2]
             model = f'{"separate" if separate else "native"}_{weight}'
+            if script:
+                model += f'_index_pose_{model_key[2]}'
             if result is None:
                 attempts.append(dict(model=model,accepted=False,reason='invalid_fit'))
                 continue
@@ -294,17 +313,20 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
             attempts.append(dict(model=model,error=fitted['error'],glyph_iou=overlap,accepted=bool(accepted)))
             progress('short_label_disk',event='model_finished',**attempts[-1])
             if accepted:
-                store_validated_variant(fitted, image=image, description=text, model=(separate,weight),
+                store_validated_variant(fitted, image=image, description=text, model=model_key,
                                         quality=(pixel_quality if current_search() else _local_quality)(np.asarray(image),fitted['rendered']))
             if accepted and prefer(fitted, best):
                 best = fitted
             elif separate and not accepted:
                 rejected_glyph_models.append((weight, fitted))
+            if script and not session and accepted and _local_quality(np.asarray(image),fitted['rendered'])['passed']:
+                break
             if accepted and validated_result(fitted,np.asarray(image)):
                 from src.iCCModules.imageCompositeConverterAdaptiveSearch import preferred_quality
                 if (not session or not session.policy.minimum_seconds
                         or preferred_quality(pixel_quality(image, fitted['rendered']))
-                        or session.render_budget-session.renderings<=4):
+                        or session.render_budget-session.renderings<=4
+                        or min(session.limit,session.policy.max_seconds)-session.elapsed<=.5):
                     break
                 # At the effort floor compare every already running hypothesis.
                 # Completion order must not let a weaker font hide a better fit

@@ -419,15 +419,16 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
                 # coarse period/duty pass followed by phase registration,
                 # instead of a full Cartesian grid for every individual ray.
                 for period in np.linspace(1.25,3.5,7 if session else 19)*scale:
-                    for duty in (.45,.6,.75):
+                    for duty in ((.6,.75,.8) if session else (.45,.6,.75)):
                         for phase in ((0.,) if session else np.arange(6)/6):
-                            vector[:]=[period*duty,period*(1-duty),period*phase,sw,
-                                       float(np.clip(base-(base-shade)/duty,130,215))]
-                            candidate=measure(mask)
-                            if candidate is not None and candidate[0]<best[0]:
-                                best,saved=candidate,vector.copy()
-                            if session and session.time_reason():
-                                return None
+                            compensated=float(np.clip(base-(base-shade)/duty,130,215))
+                            for paint in ((compensated,shade) if session else (compensated,)):
+                                vector[:]=[period*duty,period*(1-duty),period*phase,sw,paint]
+                                candidate=measure(mask)
+                                if candidate is not None and candidate[0]<best[0]:
+                                    best,saved=candidate,vector.copy()
+                                if session and session.time_reason():
+                                    return None
                 if session:
                     period=saved[0]+saved[1]
                     for phase in np.arange(6)/6:

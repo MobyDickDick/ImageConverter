@@ -221,10 +221,11 @@ def _register_steps(parameters, geometry_count, build, valid, image, render_fn, 
                     if session:
                         stop_reason = session.reason() or reconsider()
                         if (not stop_reason and semantic_incumbent is not None
-                                and session.render_budget-session.renderings<=4):
+                                and (session.render_budget-session.renderings<=4
+                                     or min(session.limit,session.policy.max_seconds)-session.elapsed<=.5)):
                             # Keep room to recheck and publish the already
                             # validated winner after this registration returns.
-                            stop_reason = 'validated_render_reserve'
+                            stop_reason = 'validated_finalization_reserve'
                         if not stop_reason and session.finish_model_searches and not session.minimum_pending:
                             stop_reason = 'candidate_comparison'
                         if stop_reason:
