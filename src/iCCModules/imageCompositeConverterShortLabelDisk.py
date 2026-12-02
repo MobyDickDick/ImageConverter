@@ -20,7 +20,7 @@ from src.iCCModules.imageCompositeConverterAdaptiveSearch import current_search,
 def fit_short_label_disk(width, height, *, description, image, render_fn, error_fn):
     text = normalize_description(description)
     words = text.casefold()
-    labels = re.findall(r'(?:["„])([A-Za-z0-9]{2,4})(?:["“])', text)
+    labels = re.findall(r'(?:["„])([A-Za-z0-9]{2,4}(?:[\^_][0-9])?)(?:["“])', text)
     # Description constrains the hypothesis; raster evidence determines paint,
     # font and pose. A missing font adjective must not force a preset redraw.
     # Remove explicit negative attachment claims before looking for additions.
@@ -37,6 +37,7 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
             or any(token in content for token in ('zusätzlich', 'verlauf', 'griff', 'dreieck', 'ohne beschriftung'))):
         return None
     label = escape(labels[0])
+    script = re.fullmatch(r'([A-Za-z0-9]{2,4})([\^_])([0-9])',labels[0])
     pixels = _image(width, height, image)
     if pixels is None:
         return None
@@ -89,6 +90,20 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
     if len(xs) < 4:
         return None
     gx,gy,gw,gh = xs.min(),ys.min(),xs.max()-xs.min()+1,ys.max()-ys.min()+1
+    script_boxes = None
+    if script:
+        count,components,stats,_ = cv2.connectedComponentsWithStats(observed.astype(np.uint8))
+        parts = [i for i in range(1,count) if stats[i,cv2.CC_STAT_AREA]>=2]
+        if len(parts)<2:
+            return None
+        index = max(parts,key=lambda i:stats[i,cv2.CC_STAT_LEFT]+stats[i,cv2.CC_STAT_WIDTH])
+        boxes = []
+        for region in (observed&(components!=index),components==index):
+            py,px = np.where(region)
+            if not len(px):
+                return None
+            boxes.append((px.min(),py.min(),px.max()-px.min()+1,py.max()-py.min()+1))
+        script_boxes = boxes
     # Pixel bounding boxes round outward; allow one source pixel at the limit.
     if gw > radius*1.65+1 or gh > radius*1.6+1:
         return None
@@ -134,7 +149,7 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
         if current_search() and current_search().time_reason():
             return None
         model = f'{"separate" if separate else "native"}_{weight}'
-        base_geometry_count = 8 if separate else 9
+        base_geometry_count = (8 if separate else 9)+3*bool(script)
         geometry_count = base_geometry_count+2*bottom_stem
         progress('short_label_disk',event='model_started',model=model)
 
@@ -142,14 +157,17 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
             p = np.asarray(p)
             cx,cy,r,sw,tx,ty,size,spacing = p[:8]
             fill,rim,color = p[geometry_count:geometry_count+9].reshape(-1,3)
-            style = f'font-family="Arial" font-weight="{weight}" font-size="{size:.4f}" text-anchor="middle" fill="{_hex(color)}"'
-            def glyph(x, value):
+            def glyph(x, value, y=ty, font_size=size):
+                style = f'font-family="Arial" font-weight="{weight}" font-size="{font_size:.4f}" text-anchor="middle" fill="{_hex(color)}"'
                 # A source can use a condensed font. Fit width independently
                 # of height instead of compensating with overlapping letters.
                 transform = (f' transform="translate({x:.4f} 0) scale({p[8]/100:.6f} 1) translate({-x:.4f} 0)"'
                              if not separate and abs(p[8]-100)>1e-6 else '')
-                return f'<text x="{x:.4f}" y="{ty:.4f}" {style}{transform}>{value}</text>'
-            if separate:
+                return f'<text x="{x:.4f}" y="{y:.4f}" {style}{transform}>{value}</text>'
+            if script:
+                glyphs = ('' if blank=='main' else glyph(tx,script[1]))
+                glyphs += ('' if blank=='index' else glyph(p[9],script[3],p[10],p[11]))
+            elif separate:
                 glyphs = ''.join(glyph(tx+(i-(len(label)-1)/2)*spacing,char) for i,char in enumerate(label))
             else:
                 glyphs = glyph(tx,label)
@@ -157,32 +175,37 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
                     f'<rect width="{width}" height="{height}" fill="#ffffff"/>'
                     +(f'<line x1="{cx:.4f}" y1="{cy+r:.4f}" x2="{cx:.4f}" y2="{p[base_geometry_count]:.4f}" stroke="{_hex(p[-3:])}" stroke-width="{p[base_geometry_count+1]:.4f}"/>' if bottom_stem else '')
                     +f'<circle cx="{cx:.4f}" cy="{cy:.4f}" r="{r:.4f}" fill="{_hex(fill)}" stroke="{_hex(rim)}" stroke-width="{sw:.4f}"/>'
-                    +('' if blank else glyphs)+'</svg>')
+                    +('' if blank is True else glyphs)+'</svg>')
 
         p = np.r_[cx,cy,radius-.6,max(.5,radius*.08),gx+gw/2,gy+gh,gh*1.35,gw/len(label),fill,rim,color]
         if not separate:
             p = np.r_[p[:8],100.,p[8:]]
+        if script:
+            bx,by,bw,bh = script_boxes[0]
+            ix,iy,iw,ih = script_boxes[1]
+            p[4:7] = (bx+bw/2,by+bh,bh*1.35)
+            p = np.r_[p[:9],ix+iw/2,iy+ih,ih*1.35,p[9:]]
         if bottom_stem:
             p = np.r_[p[:base_geometry_count],stem_end,stem_width,p[base_geometry_count:],stem_color]
         p[2] = min(p[2],cx,width-cx,cy,height-cy)-p[3]/2-1e-4
         for _ in range(3):
-            drawn = render_fn(build(p),width,height)
-            yield None
-            blank = render_fn(build(p,True),width,height)
-            yield None
-            if drawn is None or blank is None:
-                break
-            ty,tx = np.where(np.max(np.abs(drawn.astype(float)-blank.astype(float)),axis=2)>45)
-            if not len(tx):
-                break
-            p[4] += gx+gw/2-(tx.min()+tx.max()+1)/2
-            p[5] += gy+gh/2-(ty.min()+ty.max()+1)/2
-            factor = gh/(ty.max()-ty.min()+1)
-            p[6] *= factor
-            if separate:
-                p[7] *= gw/(tx.max()-tx.min()+1)
-            else:
-                p[8] *= gw/(tx.max()-tx.min()+1)
+            for part in (('main','index') if script else (True,)):
+                drawn = render_fn(build(p),width,height)
+                yield None
+                blank = render_fn(build(p,part),width,height)
+                yield None
+                if drawn is None or blank is None:
+                    return None
+                ty,tx = np.where(np.max(np.abs(drawn.astype(float)-blank.astype(float)),axis=2)>45)
+                if not len(tx):
+                    return None
+                ox,oy,ow,oh = (script_boxes[int(part=='index')] if script else (gx,gy,gw,gh))
+                pose = (9,10,11) if part=='index' else (4,5,6)
+                p[pose[0]] += ox+ow/2-(tx.min()+tx.max()+1)/2
+                p[pose[1]] += oy+oh/2-(ty.min()+ty.max()+1)/2
+                p[pose[2]] *= oh/(ty.max()-ty.min()+1)
+                if part!='index':
+                    p[7 if separate else 8] *= ow/(tx.max()-tx.min()+1)
 
         def valid(p):
             cx,cy,r,sw,tx,ty,size,spacing = p[:8]
@@ -190,6 +213,8 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
                     and 0<=cx-r-sw/2 and cx+r+sw/2<=width and 0<=cy-r-sw/2 and cy+r+sw/2<=height
                     and abs(tx-cx)<r*.35 and cy<ty<cy+r*.9 and 3<=size<r*1.9
                     and .5<spacing<r and (separate or 60<=p[8]<=140)
+                    and (not script or (tx<p[9]<cx+r and 1.5<=p[11]<size*.9
+                         and (p[10]<ty if script[2]=='^' else p[10]>ty)))
                     and (not bottom_stem or (cy+r+.5<p[base_geometry_count]<=height
                          and .3<=p[base_geometry_count+1]<r*.45))
                     and np.all((p[geometry_count:]>=0)&(p[geometry_count:]<=255)))
@@ -211,7 +236,7 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
             return None
         return fitted, blank
 
-    models = ranked_models(((False,400),(False,700),(True,400),(True,700)))
+    models = ranked_models(((False,400),(False,700)) if script else ((False,400),(False,700),(True,400),(True,700)))
     session = current_search()
     finish_models_before = session.finish_model_searches if session else False
     schedule_start = len(session.scheduler_history) if session else 0
@@ -254,7 +279,7 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
     # Keep established successful fits unchanged. Unequal glyph advances and
     # intermediate stroke weights matter at small sizes; explore them only
     # when none of the original four models passes the same silhouette test.
-    if not bottom_stem and (best is None or (current_search() and not pixel_quality(image,best['rendered'])['passed'])):
+    if not bottom_stem and not script and (best is None or (current_search() and not pixel_quality(image,best['rendered'])['passed'])):
         if session:
             # Completion order is a timing artifact. Refine the strongest
             # measured glyph hypothesis first, rather than the fastest loser.

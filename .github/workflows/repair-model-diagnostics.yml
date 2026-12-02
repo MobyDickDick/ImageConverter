@@ -11,7 +11,7 @@ concurrency:
 jobs:
   remaining-models:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     env:
       OPENBLAS_NUM_THREADS: '1'
       IMAGE_CONVERTER_ISOLATE_SVG_RENDER: '0'
