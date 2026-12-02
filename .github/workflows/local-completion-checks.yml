@@ -329,6 +329,7 @@ jobs:
         with:
           name: clipped-rectangular-parent-evidence
           path: .tmp/clipped-rectangle-*
+          include-hidden-files: true
           retention-days: 7
 
   rounded-svg-renderer:

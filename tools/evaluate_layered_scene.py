@@ -286,7 +286,11 @@ def verify_report(inputs, output, *, require_all=False, write_verification=True)
     if write_verification:
         (output/'verification.json').write_text(json.dumps(summary, indent=2)+'\n', encoding='utf-8')
     if require_all and summary['accepted'] != summary['completed']:
-        raise ValueError('One or more CLI scenes failed independent acceptance')
+        failed=[dict(case_id=case['case_id'],absence_reason=case.get('absence_reason'),
+                     stop_reason=case.get('adaptive_search',{}).get('stop_reason'),
+                     elapsed_seconds=case.get('adaptive_search',{}).get('elapsed_seconds'))
+                for case in verified if not case['accepted']]
+        raise ValueError('One or more CLI scenes failed independent acceptance: '+json.dumps(failed))
     return summary
 
 

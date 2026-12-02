@@ -333,8 +333,8 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
         if best is None:
             return False
         before = best[0]
-        component_satisfactory = False
-        for step in steps:
+        component_satisfactory = bool(session and '_ray_' in name and best[0]/255**2<=.0015)
+        for step in (() if component_satisfactory else steps):
             for _ in range(rounds):
                 improved = False
                 for index,factor in enumerate(factors):
@@ -398,7 +398,7 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
     if periodic_strength(period) < 25:
         return None
     for duty in (.5,.65,.8):
-        for phase in np.arange(8 if session else 16)/(8 if session else 16):
+        for phase in np.arange(4 if session else 16)/(4 if session else 16):
             for shade in (100.,125.,150.):
                 for stroke_width in (.7*scale,1.*scale):
                     frame[4:9] = [stroke_width,shade,period*duty,period*(1-duty),period*phase]
@@ -474,7 +474,7 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
                 # observed ray masks, retaining all original acceptance masks.
                 ray_mask=np.logical_or.reduce([component_masks[f'spray_{i+1}_ray_{j+1}_dashes'] for j in range(3)])
                 if not refine(f'spray_{i+1}',vector,component_masks[f'spray_{i+1}'],
-                              [scale]*9+[8],steps=(.25,.125,.0625),rounds=1,objective_mask=ray_mask):
+                              [scale]*9+[8],steps=(.25,.125),rounds=1,objective_mask=ray_mask):
                     return None
                 for j,dashes in enumerate(ray_dashes[i]):
                     name=f'spray_{i+1}_ray_{j+1}_dashes'
