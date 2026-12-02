@@ -77,6 +77,7 @@ def main() -> int:
                 '--_worker', str(run_dir), str(mode_inputs), '--descriptions-path', str(descriptions),
                 '--output-dir', str(run_dir), '--start', min(names), '--end', max(names),
                 '--execution-mode', 'semantic-only', '--deterministic-order',
+                '--search-seed', str(manifest['provenance']['seed']),
             ], cwd=project, env=env, stdout=log, stderr=subprocess.STDOUT,
                 timeout=max(180,125*len(names)+60),check=True)
         blocked = json.loads((output / 'reference_access.json').read_text(encoding='utf-8'))['blocked_svg_reads']

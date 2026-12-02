@@ -109,6 +109,7 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
     dashed_rays = _dashed_spray_rays(description)
     dash_enabled=False
     ray_dashes=[]
+    ray_shifts=[]
     arr = np.asarray(image)
     if (arr.shape != (height,width,3) or min(width,height) < 20 or max(width,height) > 512
             or not np.isfinite(arr).all() or np.max(np.ptp(arr.astype(float),axis=2)) > 12):
@@ -234,6 +235,7 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
             for j,(a,b,c,d) in enumerate([(ax,cy-gap,ax+upper,cy-rise),(ax,cy,bx,cy),(ax,cy+gap,ax+lower,cy+fall)]):
                 dash_attrs=''
                 if dash_enabled:
+                    a,b,c,d=np.array([a,b,c,d])+ray_shifts[i][j]
                     dash,space,offset,stroke_width,paint=ray_dashes[i][j]
                     dash_attrs=(f' stroke-dasharray="{dash:.6f} {space:.6f}" stroke-dashoffset="{offset:.6f}"'
                                 f' stroke-width="{stroke_width:.6f}" stroke="{ink(paint)}"')
@@ -250,6 +252,16 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
                 and .25*scale <= v[3] <= 1.6*scale and 130 <= v[4] <= 215)
                 for group in ray_dashes for v in group):
             return False
+        if dash_enabled:
+            for i,(ax,cy,bx,upper,rise,lower,fall,gap,*_) in enumerate(sprays):
+                ends=[(ax,cy-gap,ax+upper,cy-rise),(ax,cy,bx,cy),(ax,cy+gap,ax+lower,cy+fall)]
+                for j,(base,shift) in enumerate(zip(ends,ray_shifts[i])):
+                    a,b,c,d=np.array(base)+shift
+                    if (not np.isfinite(shift).all() or np.max(np.abs(shift))>.75*scale
+                            or not rail_p[0]+rail_p[2]+.2*scale<a<c<frame[0]-.5*scale
+                            or (j==0 and d>=b) or (j==2 and d<=b)
+                            or (j==1 and abs(d-b)>.35*scale)):
+                        return False
         if not (0 < bg[4] < 3*scale and bg[2] > w*.8 and bg[3] > h*.8 and 0 <= bg[10] <= w*.15):
             return False
         if not (0 < rail_p[2] < w*.15 and h*.5 < rail_p[3] <= h+2):
@@ -400,6 +412,7 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
             return None
     if dashed_rays:
         ray_dashes[:]=[[[1.1*scale,.55*scale,0.,s[8],s[9]] for _ in range(3)] for s in sprays]
+        ray_shifts[:]=[[[0.]*4 for _ in range(3)] for _ in sprays]
         dash_enabled=True
         for i,(ax,cy,bx,upper,rise,lower,fall,gap,sw,shade) in enumerate(sprays):
             ends=[(ax,cy-gap,ax+upper,cy-rise),(ax,cy,bx,cy),(ax,cy+gap,ax+lower,cy+fall)]
@@ -442,7 +455,8 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
                             return None
                 vector[:]=saved
                 if not refine(f'spray_{i+1}_ray_{j+1}_dashes',vector,mask,
-                              [scale,scale,scale,scale,8],steps=((.0625,) if session else (.125,.0625,.03125))):
+                              [scale,scale,scale,scale,8],steps=((.0625,) if session else (.125,.0625,.03125)),
+                              rounds=1 if session else 3):
                     return None
         if session:
             # Opening gaps changes the antialiasing along the line centre.
@@ -459,6 +473,12 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
                 for j,dashes in enumerate(ray_dashes[i]):
                     name=f'spray_{i+1}_ray_{j+1}_dashes'
                     if not refine(name,dashes,component_masks[name],[scale,scale,scale,scale,8],steps=(.0625,),rounds=1):
+                        return None
+                    # A shared three-ray seed cannot register every antialiased
+                    # endpoint independently. Permit bounded native endpoint
+                    # adjustments, scored on each original ray mask.
+                    if not refine(name,ray_shifts[i][j],component_masks[name],[scale]*4,
+                                  steps=(.25,.125),rounds=1):
                         return None
     final = measure()
     if final is None or final[1] >= initial[1]-1e-9:
@@ -484,9 +504,10 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
                         passed=bool(delta[mask].mean() <= .002)) for name,mask in component_masks.items()]
     if not all(d['passed'] for d in details):
         progress(SOURCE,event='component_quality_rejected',details=details,
-                 parameters=dict(sprays=np.asarray(sprays).tolist(),ray_dashes=np.asarray(ray_dashes).tolist()))
+                 parameters=dict(sprays=np.asarray(sprays).tolist(),ray_dashes=np.asarray(ray_dashes).tolist(),
+                                 ray_shifts=np.asarray(ray_shifts).tolist()))
         return None
     return dict(svg=final[2],rendered=final[3],error=final[1],initial_error=initial[1],
                 source=SOURCE,evaluations=evaluations,parameters=dict(background=bg,rail=rail_p,frame=frame,
-                nozzles=nozzles,sprays=sprays,**({'ray_dashes':ray_dashes} if dashed_rays else {})),
+                nozzles=nozzles,sprays=sprays,**({'ray_dashes':ray_dashes,'ray_shifts':ray_shifts} if dashed_rays else {})),
                 stages=stages,details=details,quality=pixel_quality(arr,final[3]))

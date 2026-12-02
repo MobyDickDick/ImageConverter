@@ -199,16 +199,17 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
             p = np.asarray(p)
             cx,cy,r,sw,tx,ty,size,spacing = p[:8]
             fill,rim,color = p[geometry_count:geometry_count+9].reshape(-1,3)
-            def glyph(x, value, y=ty, font_size=size):
+            def glyph(x, value, y=ty, font_size=size, width_scale=None):
                 style = f'font-family="Arial" font-weight="{weight}" font-size="{font_size:.4f}" text-anchor="middle" fill="{_hex(color)}"'
                 # A source can use a condensed font. Fit width independently
                 # of height instead of compensating with overlapping letters.
-                transform = (f' transform="translate({x:.4f} 0) scale({p[8]/100:.6f} 1) translate({-x:.4f} 0)"'
-                             if not separate and abs(p[8]-100)>1e-6 else '')
+                width_scale=p[8] if width_scale is None and not separate else width_scale
+                transform = (f' transform="translate({x:.4f} 0) scale({width_scale/100:.6f} 1) translate({-x:.4f} 0)"'
+                             if width_scale is not None and abs(width_scale-100)>1e-6 else '')
                 return f'<text x="{x:.4f}" y="{y:.4f}" {style}{transform}>{value}</text>'
             if script:
                 glyphs = ('' if blank=='main' else glyph(tx,script[1]))
-                glyphs += ('' if blank=='index' else glyph(p[9],script[3],p[10],p[11]))
+                glyphs += ('' if blank=='index' else glyph(p[9],script[3],p[10],p[11],p[7]))
             elif separate:
                 glyphs = ''.join(glyph(tx+(i-(len(label)-1)/2)*spacing,char) for i,char in enumerate(label))
             else:
@@ -235,6 +236,9 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
             bx,by,bw,bh = pose_boxes[0]
             ix,iy,iw,ih = pose_boxes[1]
             p[4:7] = (bx+bw/2,by+bh,bh*1.35)
+            # The smaller index need not share the main word's condensation.
+            # Reuse the otherwise unused native-run spacing slot for its width.
+            p[7] = 100.
             p = np.r_[p[:9],ix+iw/2,iy+ih,min(ih*1.35,p[6]*.85),p[9:]]
         if bottom_stem:
             p = np.r_[p[:base_geometry_count],stem_end,stem_width,p[base_geometry_count:],stem_color]
@@ -257,6 +261,7 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
                 p[pose[2]] *= oh/(ty.max()-ty.min()+1)
                 if part=='index':
                     p[11] = min(p[11],p[6]*.85)
+                    p[7] = np.clip(p[7]*ow/(tx.max()-tx.min()+1),60.,140.)
                 if part!='index':
                     p[7 if separate else 8] *= ow/(tx.max()-tx.min()+1)
 
@@ -265,7 +270,7 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
             return (np.isfinite(p).all() and r>4 and .15<=sw<=r*.25
                     and 0<=cx-r-sw/2 and cx+r+sw/2<=width and 0<=cy-r-sw/2 and cy+r+sw/2<=height
                     and abs(tx-cx)<r*.35 and cy<ty<cy+r*.9 and 3<=size<r*1.9
-                    and .5<spacing<r and (separate or 60<=p[8]<=140)
+                    and (60<=spacing<=140 if script else .5<spacing<r) and (separate or 60<=p[8]<=140)
                     and (not script or (tx<p[9]<cx+r and 1.5<=p[11]<size*.9
                          and (p[10]<ty if script[2]=='^' else p[10]>ty)))
                     and (not bottom_stem or (cy+r+.5<p[base_geometry_count]<=height
