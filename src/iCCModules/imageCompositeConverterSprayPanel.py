@@ -306,11 +306,12 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
     if initial is None:
         return None
 
-    def refine(name, vector, mask, factors, steps=(1.,.5,.25,.125,.0625), rounds=3):
+    def refine(name, vector, mask, factors, steps=(1.,.5,.25,.125,.0625), rounds=3,objective_mask=None):
         component_masks[name] = mask
+        fit_mask = mask if objective_mask is None else objective_mask
         begin = time.monotonic()
         count = evaluations
-        best = measure(mask)
+        best = measure(fit_mask)
         if best is None:
             return False
         before = best[0]
@@ -324,7 +325,7 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
                     for sign in (-1,1):
                         previous = vector[index]
                         vector[index] += sign*step*factor
-                        candidate = measure(mask)
+                        candidate = measure(fit_mask)
                         if candidate is not None and candidate[0] < best[0]-1e-8:
                             best = candidate
                             improved = True
@@ -419,7 +420,7 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
                 # coarse period/duty pass followed by phase registration,
                 # instead of a full Cartesian grid for every individual ray.
                 for period in np.linspace(1.25,3.5,7 if session else 19)*scale:
-                    for duty in ((.6,.75,.8) if session else (.45,.6,.75)):
+                    for duty in ((.6,.8) if session else (.45,.6,.75)):
                         for phase in ((0.,) if session else np.arange(6)/6):
                             compensated=float(np.clip(base-(base-shade)/duty,130,215))
                             for paint in ((compensated,shade) if session else (compensated,)):
@@ -448,8 +449,12 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
             # Refit the shared ray geometry against the actual dashed paint,
             # then revisit its phase/ink with the original local masks.
             for i,vector in enumerate(sprays):
+                # Empty pixels between rays must not dilute registration loss.
+                # Fit the shared geometry on the union of the three already
+                # observed ray masks, retaining all original acceptance masks.
+                ray_mask=np.logical_or.reduce([component_masks[f'spray_{i+1}_ray_{j+1}_dashes'] for j in range(3)])
                 if not refine(f'spray_{i+1}',vector,component_masks[f'spray_{i+1}'],
-                              [scale]*9+[8],steps=(.25,),rounds=1):
+                              [scale]*9+[8],steps=(.25,.125,.0625),rounds=1,objective_mask=ray_mask):
                     return None
                 for j,dashes in enumerate(ray_dashes[i]):
                     name=f'spray_{i+1}_ray_{j+1}_dashes'
@@ -478,7 +483,8 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
         details = [dict(component=name,normalized_mse=float(delta[mask].mean()),
                         passed=bool(delta[mask].mean() <= .002)) for name,mask in component_masks.items()]
     if not all(d['passed'] for d in details):
-        progress(SOURCE,event='component_quality_rejected',details=details)
+        progress(SOURCE,event='component_quality_rejected',details=details,
+                 parameters=dict(sprays=np.asarray(sprays).tolist(),ray_dashes=np.asarray(ray_dashes).tolist()))
         return None
     return dict(svg=final[2],rendered=final[3],error=final[1],initial_error=initial[1],
                 source=SOURCE,evaluations=evaluations,parameters=dict(background=bg,rail=rail_p,frame=frame,

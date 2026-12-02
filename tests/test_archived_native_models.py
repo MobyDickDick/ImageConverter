@@ -46,3 +46,27 @@ def test_archived_native_runtime_passes_the_complete_inventory(name,fitter):
                 render_fn=render,error_fn=error),True)])
     assert selected.state=='passed',selection.report()
     assert selected.candidate['selection_quality']['passed']
+
+
+def test_inverted_arc_runtime_checkpoints_the_original_image_before_the_ten_second_deadline():
+    import json
+    from src.iCCModules.imageCompositeConverterAdaptiveSearch import pixel_quality
+    family=next(f for f in json.loads((ROOT/'config/semantic_robustness_families.json').read_text(encoding='utf-8'))['families']
+                if f['family']=='arc_shaft')
+    image=cv2.imread(str(ARCHIVE/'images'/(family['variant']+'.jpg')))
+    description=family['descriptions'][0]
+    h,w=image.shape[:2]
+    checkpoints=[]
+    with search_configuration(mode='portfolio',adaptive=True,seed=17,budget=4096,
+                              seconds=10,max_seconds=10,minimum_seconds=10):
+        with configured_image_search('anonymous-inverted-arc') as session:
+            session.bind_reference(image)
+            session.description_assertions=description_assertions(description)
+            session.on_validated=lambda candidate,reference,quality:checkpoints.append((candidate,reference,quality))
+            result=fit_arc_shaft(w,h,description=description,image=image,render_fn=render,
+                                error_fn=lambda a,b:float(np.mean(np.abs(a.astype(float)-b.astype(float)))))
+    assert checkpoints
+    for candidate,reference,quality in checkpoints:
+        np.testing.assert_array_equal(reference,image)
+        assert quality['passed'] and pixel_quality(image,render(candidate['svg'],w,h))['passed']
+    assert result is not None and pixel_quality(image,result['rendered'])['passed']

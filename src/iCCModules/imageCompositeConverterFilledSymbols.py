@@ -57,6 +57,12 @@ def _register_steps(parameters, geometry_count, build, valid, image, render_fn, 
     progress(source, event='registration_started', evaluations=0)
 
     def reconsider():
+        if (session and session.validated and (session.render_budget-session.renderings<=12
+                or min(session.limit,session.policy.max_seconds)-session.elapsed<=.5)):
+            # Alternative workers share the same export budget. Once one has
+            # proved the complete source, every worker must leave final checks
+            # room, including workers inside the portfolio search loop.
+            return 'validated_finalization_reserve'
         if session and session.minimum_pending and semantic_incumbent is not None:
             return None
         # A construction cannot monopolize the image deadline while making
@@ -179,7 +185,9 @@ def _register_steps(parameters, geometry_count, build, valid, image, render_fn, 
         registration_seconds += session.elapsed-checked_started
         # A minimum exploration time is no reason to keep changing a result
         # that already passes the caller's semantics and the pixel gates.
-        return (passed and (not session.minimum_pending or preferred)
+        finalization_due = (session.render_budget-session.renderings<=12
+            or min(session.limit,session.policy.max_seconds)-session.elapsed<=.5)
+        return (passed and (not session.minimum_pending or preferred or finalization_due)
                 and (early_stop_fn is None or early_stop_fn(p, measured)))
 
     # Raster-derived alternate seeds share this registration's cache, counters,
@@ -220,8 +228,8 @@ def _register_steps(parameters, geometry_count, build, valid, image, render_fn, 
                         break
                     if session:
                         stop_reason = session.reason() or reconsider()
-                        if (not stop_reason and semantic_incumbent is not None
-                                and (session.render_budget-session.renderings<=4
+                        if (not stop_reason and (semantic_incumbent is not None or session.validated)
+                                and (session.render_budget-session.renderings<=12
                                      or min(session.limit,session.policy.max_seconds)-session.elapsed<=.5)):
                             # Keep room to recheck and publish the already
                             # validated winner after this registration returns.

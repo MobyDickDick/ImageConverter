@@ -279,8 +279,19 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
             semantic_evaluations += 1
             return blank is not None and validate_glyphs({'rendered':measured[3]},blank)[1]
 
+        def script_loss(original,raster):
+            # Registered text must retain its silhouette, even where a slightly
+            # paler or displaced glyph lowers whole-image color error. This is
+            # a search objective only; the complete glyph/pixel gates below
+            # still decide whether the native text may be delivered.
+            predicted=(np.mean(fill-raster.astype(float),axis=2)>45)&(radial<radius*.8)
+            union=np.count_nonzero(predicted|observed)
+            overlap=np.count_nonzero(predicted&observed)/max(1,union)
+            return np.mean(np.square(original.astype(float)-raster.astype(float)))+1000*(1-overlap)
+
         fitted = yield from _register_steps(p,geometry_count,build,valid,np.asarray(image),render_fn,error_fn,'short_label_disk_'+model,
-                                           satisfactory_fn=satisfactory,eager_satisfactory=True,reconsider_after=0)
+                                           satisfactory_fn=satisfactory,eager_satisfactory=True,reconsider_after=0,
+                                           loss_fn=script_loss if script else None)
         if fitted is None:
             return None
         fitted['evaluations'] += semantic_evaluations
@@ -325,7 +336,7 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
                 from src.iCCModules.imageCompositeConverterAdaptiveSearch import preferred_quality
                 if (not session or not session.policy.minimum_seconds
                         or preferred_quality(pixel_quality(image, fitted['rendered']))
-                        or session.render_budget-session.renderings<=4
+                        or session.render_budget-session.renderings<=12
                         or min(session.limit,session.policy.max_seconds)-session.elapsed<=.5):
                     break
                 # At the effort floor compare every already running hypothesis.
