@@ -21,6 +21,17 @@ def test_quoted_labels_are_never_normalized():
     assert normalize_description(normalized, orientations=True)==normalized
 
 
+def test_quoted_interior_writing_is_a_required_case_sensitive_label():
+    description = 'Eine Kreisscheibe. Im Inneren steht mittig "VOC" in fetter serifenloser Schrift.'
+    assertions = description_assertions(description)
+    assert assertions['labels']==['VOC']
+    assert assertions['objects']==dict(circle=1,text=1)
+    svg = '<svg xmlns="http://www.w3.org/2000/svg"><circle cx="20" cy="20" r="15"/><text x="20" y="25">VOC</text></svg>'
+    validate_svg_assertions(svg,assertions)
+    with pytest.raises(DescriptionRejected,match='wrong_described_labels'):
+        validate_svg_assertions(svg.replace('>VOC<','>Voc<'),assertions)
+
+
 def test_common_minus_and_axis_spellings_preserve_labels_and_negation():
     text = ('Kein Minnus-Zeichen. Ein horizonaler Farbverlauf neben der vertialen Linie. '
             'Die Beschriftung lautet "Minnus horizonaler vertialen".')

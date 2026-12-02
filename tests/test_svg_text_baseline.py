@@ -10,7 +10,7 @@ import pytest
 
 from src.iCCModules import imageCompositeConverterGeometryIr as geometry
 from tools.evaluate_svg_text_baseline import (find_librsvg, render_librsvg,
-    square_glyph_evidence, square_glyph_position)
+    square_glyph_evidence, square_glyph_position,glyph_bounds)
 from tools.run_plan_b_variations import measure_quality, render
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -108,6 +108,18 @@ def test_missing_or_invisible_text_has_no_acceptable_glyph():
     svg = (ARCHIVE/'svgs/AC0721_1_L.svg').read_text()
     assert not square_glyph_position(svg.replace('>T</text>', '></text>'))
     assert not square_glyph_position(svg.replace('<text ', '<text opacity="0" '))
+
+
+def test_root_viewport_crop_preserves_supersampled_glyph_bounds(independent):
+    from src.iCCModules.imageCompositeConverterCanvas import observed_viewport_crop
+    from tools.run_plan_b_variations import viewport
+    svg = (ARCHIVE/'svgs/AC0721_M.svg').read_text()
+    *_,width,height = viewport(svg)
+    cropped = observed_viewport_crop(svg,width,height)
+    for renderer in (render,independent):
+        expected = glyph_bounds(svg,renderer)
+        assert len(expected)==1 and expected[0] is not None
+        np.testing.assert_allclose(glyph_bounds(cropped,renderer),expected,atol=.125,rtol=0)
 
 
 @pytest.mark.parametrize('element', [

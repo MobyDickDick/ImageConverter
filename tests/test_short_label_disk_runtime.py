@@ -94,3 +94,22 @@ def test_condensed_unseen_label_fits_width_separately_from_height():
         result = fit(image, DESCRIPTION.replace('rF', 'NO'))
     assert result is not None
     assert measure_quality(image, result['svg'])['satisfactory']
+
+
+def test_bottom_stem_catalog_runtime_retains_native_text_and_one_handle():
+    root = Path(__file__).resolve().parents[1]
+    entry = next(e for e in ET.parse(
+        root/'artifacts/images_to_convert/Finale_Wurzelformen_V3.xml').getroot()
+        if e.get('key')=='AC0836_M')
+    description = entry.find('bilder/bild').get('beschreibung') or entry.findtext('beschreibung')
+    image = cv2.imread(str(root/'artifacts/images_to_convert/AC0836_M.jpg'))
+    with search_configuration(mode='portfolio',seed=0):
+        result = fit(image,description)
+    assert result is not None
+    assert measure_quality(image,result['svg'])['satisfactory']
+    svg = ET.fromstring(result['svg'])
+    assert ''.join(e.text for e in svg.iter() if e.tag.endswith('text'))=='VOC'
+    assert sum(e.tag.endswith('line') for e in svg.iter())==1
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions,validate_svg_assertions
+    validate_svg_assertions(result['svg'],description_assertions(description))
+    assert fit(image,description+' Zusätzlich ein Punkt.') is None

@@ -27,9 +27,13 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
     content = re.sub(r'\b(?:kein(?:e[nrms]?)?|ohne)\s+(?:griff|kelle|anschlüsse|anbauteile)\b', '', words)
     detached = ('keine anschlüsse' in words or bool(re.search(
         r'\bkein griff\b.*\bkeine weiteren anbauteile\b', words)))
+    bottom_stem = bool(re.search(r'\bgriff\b[^.]*\bnach unten\b',words))
+    if bottom_stem:
+        content = re.sub(r'\bgriff\b[^.]*\bnach unten\b','',content)
+        content = re.sub(r'der griff liegt auf einer symmetrieachse des kreises\.?','',content)
     if (len(labels) != 1 or not re.search(r'\b(?:kreis|kreisscheibe)\b', words)
-            or 'rand' not in words or not detached
-            or not re.search(r'\b(?:text|beschriftung)\b', words)
+            or 'rand' not in words or not (detached or bottom_stem) or (detached and bottom_stem)
+            or not re.search(r'\b(?:text|beschriftung|inneren)\b', words)
             or any(token in content for token in ('zusätzlich', 'verlauf', 'griff', 'dreieck', 'ohne beschriftung'))):
         return None
     label = escape(labels[0])
@@ -45,18 +49,35 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
         return None
     outline = max(contours, key=cv2.contourArea)
     x,y,w,h = cv2.boundingRect(outline)
-    if not .85 < w/h < 1.18:
+    if not bottom_stem and not .85 < w/h < 1.18:
         return None
     silhouette = np.zeros_like(mask)
     cv2.drawContours(silhouette, [outline], -1, 1, -1)
     if np.count_nonzero(mask & ~silhouette) > max(2, silhouette.sum()*.005):
         return None
     contour = outline[:,0].astype(float)+.5
+    if bottom_stem:
+        contour = contour[(contour[:,1]<y+w*.5)|(np.abs(contour[:,0]-(x+w/2))>w*.2)]
+        if len(contour)<12:
+            return None
     coef = np.linalg.lstsq(np.c_[2*contour,np.ones(len(contour))],(contour**2).sum(axis=1),rcond=None)[0]
     cx,cy = coef[:2]
     radius = float(np.sqrt(max(0,coef[2]+cx*cx+cy*cy)))
     if radius < 5 or np.abs(np.linalg.norm(contour-[cx,cy],axis=1)-radius).mean() > max(.65,radius*.035):
         return None
+    stem_end = stem_width = stem_color = None
+    if bottom_stem:
+        start = int(np.ceil(cy+radius+1))
+        sy,sx = np.where(mask[start:])
+        if not len(sy):
+            return None
+        left,right = sx.min(),sx.max()+1
+        if (right-left>radius*.45 or abs((left+right)/2-cx)>radius*.12 or sy.min()>0
+                or not np.array_equal(np.unique(sy),np.arange(sy.max()+1))
+                or mask[start:start+sy.max()+1,left:right].mean()<.85):
+            return None
+        stem_end,stem_width = float(start+sy.max()+1),float(right-left)
+        stem_color = np.percentile(pixels[start:][mask[start:].astype(bool)],15,axis=0)
     yy,xx = np.indices((height,width),dtype=float)
     radial = np.hypot(xx+.5-cx,yy+.5-cy)
     body = pixels[(radial > radius*.66)&(radial < radius*.8)]
@@ -113,13 +134,14 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
         if current_search() and current_search().time_reason():
             return None
         model = f'{"separate" if separate else "native"}_{weight}'
-        geometry_count = 8 if separate else 9
+        base_geometry_count = 8 if separate else 9
+        geometry_count = base_geometry_count+2*bottom_stem
         progress('short_label_disk',event='model_started',model=model)
 
         def build(p, blank=False):
             p = np.asarray(p)
             cx,cy,r,sw,tx,ty,size,spacing = p[:8]
-            fill,rim,color = p[geometry_count:].reshape(-1,3)
+            fill,rim,color = p[geometry_count:geometry_count+9].reshape(-1,3)
             style = f'font-family="Arial" font-weight="{weight}" font-size="{size:.4f}" text-anchor="middle" fill="{_hex(color)}"'
             def glyph(x, value):
                 # A source can use a condensed font. Fit width independently
@@ -133,12 +155,15 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
                 glyphs = glyph(tx,label)
             return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}">'
                     f'<rect width="{width}" height="{height}" fill="#ffffff"/>'
-                    f'<circle cx="{cx:.4f}" cy="{cy:.4f}" r="{r:.4f}" fill="{_hex(fill)}" stroke="{_hex(rim)}" stroke-width="{sw:.4f}"/>'
+                    +(f'<line x1="{cx:.4f}" y1="{cy+r:.4f}" x2="{cx:.4f}" y2="{p[base_geometry_count]:.4f}" stroke="{_hex(p[-3:])}" stroke-width="{p[base_geometry_count+1]:.4f}"/>' if bottom_stem else '')
+                    +f'<circle cx="{cx:.4f}" cy="{cy:.4f}" r="{r:.4f}" fill="{_hex(fill)}" stroke="{_hex(rim)}" stroke-width="{sw:.4f}"/>'
                     +('' if blank else glyphs)+'</svg>')
 
         p = np.r_[cx,cy,radius-.6,max(.5,radius*.08),gx+gw/2,gy+gh,gh*1.35,gw/len(label),fill,rim,color]
         if not separate:
             p = np.r_[p[:8],100.,p[8:]]
+        if bottom_stem:
+            p = np.r_[p[:base_geometry_count],stem_end,stem_width,p[base_geometry_count:],stem_color]
         p[2] = min(p[2],cx,width-cx,cy,height-cy)-p[3]/2-1e-4
         for _ in range(3):
             drawn = render_fn(build(p),width,height)
@@ -165,6 +190,8 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
                     and 0<=cx-r-sw/2 and cx+r+sw/2<=width and 0<=cy-r-sw/2 and cy+r+sw/2<=height
                     and abs(tx-cx)<r*.35 and cy<ty<cy+r*.9 and 3<=size<r*1.9
                     and .5<spacing<r and (separate or 60<=p[8]<=140)
+                    and (not bottom_stem or (cy+r+.5<p[base_geometry_count]<=height
+                         and .3<=p[base_geometry_count+1]<r*.45))
                     and np.all((p[geometry_count:]>=0)&(p[geometry_count:]<=255)))
 
         semantic_evaluations = 0
@@ -175,7 +202,7 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
             return blank is not None and validate_glyphs({'rendered':measured[3]},blank)[1]
 
         fitted = yield from _register_steps(p,geometry_count,build,valid,np.asarray(image),render_fn,error_fn,'short_label_disk_'+model,
-                                           satisfactory_fn=satisfactory)
+                                           satisfactory_fn=satisfactory,eager_satisfactory=True,reconsider_after=0)
         if fitted is None:
             return None
         fitted['evaluations'] += semantic_evaluations
@@ -227,7 +254,7 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
     # Keep established successful fits unchanged. Unequal glyph advances and
     # intermediate stroke weights matter at small sizes; explore them only
     # when none of the original four models passes the same silhouette test.
-    if best is None or (current_search() and not pixel_quality(image,best['rendered'])['passed']):
+    if not bottom_stem and (best is None or (current_search() and not pixel_quality(image,best['rendered'])['passed'])):
         if session:
             # Completion order is a timing artifact. Refine the strongest
             # measured glyph hypothesis first, rather than the fastest loser.

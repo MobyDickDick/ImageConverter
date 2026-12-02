@@ -184,6 +184,7 @@ def description_assertions(description: str) -> dict:
         flags=re.IGNORECASE) or re.search(
             r'\bin der (?:kelle|kreisscheibe) ist ein ["„][^"“\n]+["“] geschrieben|'
             r'\bim kreis ist (?:ein )?["„][^"“\n]+["“] geschrieben|'
+            r'\bim inneren steht (?:mittig )?["„][^"“\n]+["“]\s+in\b[^.]*\bschrift\b|'
             r'\bim (?:kreis(?: der kelle)?|quadrat) steht ["„][^"“\n]+["“]',
             normalized, re.IGNORECASE))
     unnamed_text = bool(not label_claim and re.search(

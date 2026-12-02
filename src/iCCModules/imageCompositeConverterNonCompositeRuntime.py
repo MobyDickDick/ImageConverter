@@ -47,6 +47,7 @@ from src.iCCModules.imageCompositeConverterPrimitiveScene import fit_primitive_s
 from src.iCCModules.imageCompositeConverterPlainDisk import fit_plain_disk
 from src.iCCModules.imageCompositeConverterStemDisk import fit_stem_disk
 from src.iCCModules.imageCompositeConverterShortLabelDisk import fit_short_label_disk
+from src.iCCModules.imageCompositeConverterLabeledDisk import fit_labeled_disk
 from src.iCCModules.imageCompositeConverterAxialPanel import fit_axial_panel
 from src.iCCModules.imageCompositeConverterInsetPanel import fit_inset_panel, inset_panel_contract
 from src.iCCModules.imageCompositeConverterPiecewiseScene import (
@@ -84,6 +85,7 @@ def scene_reconstruction_fitters():
         (fit_framed_panel, "non_composite_raster_framed_panel"),
         (fit_axial_panel, "non_composite_raster_axial_panel"),
         (fit_short_label_disk, "non_composite_raster_short_label_disk"),
+        (fit_labeled_disk, "non_composite_raster_labeled_disk"),
         (fit_primitive_scene, "non_composite_raster_primitive_scene"),
         (fit_plain_disk, "non_composite_raster_plain_disk"),
         (fit_stem_disk, "non_composite_raster_stem_disk"),
@@ -1416,9 +1418,16 @@ def runNonCompositeIterationImpl(
     original_description = (params.get('effective_description') or
         ' '.join(str(part.get('text','')) for part in fragments if isinstance(part,dict)) or description)
     program = scene_program(original_description)
-    if ((settings() or {}).get('primitive_exploration')
-            or (program is not None and (program.get('paint_claims')
-                or any(o['kind']=='text' for o in program['objects'])))):
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions
+    declared = description_assertions(original_description)
+    inventory = declared.get('objects',{})
+    closed_badge = (declared.get('objects_complete') and inventory.get('circle')==1
+        and set(inventory)<={'circle','line','text'} and inventory.get('line',0)<=1
+        and inventory.get('text',0)<=1 and ('rand' in original_description.casefold()
+            or 'kelle' in original_description.casefold()))
+    implicit_primitives = bool(program is not None and (program.get('paint_claims')
+        or any(o['kind']=='text' for o in program['objects'])))
+    def primitive_reconstruction():
         from src.iCCModules.imageCompositeConverterPrimitiveEvolution import evolve_primitives
         from src.imageConverterPreview import publish_preview
         from src.iCCModules.imageCompositeConverterSceneInitialization import observed_scene_parameters
@@ -1436,6 +1445,9 @@ def runNonCompositeIterationImpl(
         validated_result(fitted, perc_img)
         write_attempt_artifacts_fn(fitted['svg'], fitted['rendered'])
         return base_name, description, params, 1, fitted['error']
+    if ((settings() or {}).get('primitive_exploration')
+            or (implicit_primitives and not closed_badge)):
+        return primitive_reconstruction()
     from src.iCCModules.imageCompositeConverterSymmetricCircleLines import symmetric_circle_lines_spec, fit_symmetric_circle_lines
     from src.iCCModules.imageCompositeConverterPartitionedRhombus import partitioned_rhombus_spec, fit_partitioned_rhombus
     preferred_fitters = []
@@ -1447,7 +1459,9 @@ def runNonCompositeIterationImpl(
     ):
         if supported:
             preferred_fitters.append((fitter, name))
-    if preferred_fitters or mode in {"non_composite", "auto"} or (
+    # A coarse review classification cannot suppress a complete closed badge
+    # hypothesis. The ordinary inventory and pixel gates still decide it.
+    if preferred_fitters or closed_badge or mode in {"non_composite", "auto"} or (
         mode == "insufficient_description" and (panel_contract(description) is not None or tube_contract(description) or inset_panel_contract(description) or piecewise_contract(description) or hollow_cross_contract(description) or anchor_relations(description))
     ):
         square_ir = geometry_ir_helpers.buildGeometryIrFromDescriptionImpl(original_description)
@@ -1557,6 +1571,8 @@ def runNonCompositeIterationImpl(
                 # exact winning bytes, including its final rendering.
                 write_validation_log_fn([f"status={status}", "model_state="+selected.state])
                 return base_name, description, params, 1, fitted['error']
+    if implicit_primitives:
+        return primitive_reconstruction()
     # An unresolved description must remain unresolved. No template lookup,
     # guessed panel, placeholder or raster-only scene can fill its gaps.
     sample_svg = None

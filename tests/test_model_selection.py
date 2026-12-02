@@ -178,7 +178,12 @@ def test_a_stricter_image_contract_rejects_a_model_without_blocking_the_next():
     assert not any(row['passed'] for row in session.candidates.values())
 
 
-def test_non_composite_dispatcher_selects_second_model_and_preserves_evidence(monkeypatch):
+@pytest.mark.parametrize('mode,description',[
+    ('non_composite',DESCRIPTION),
+    ('manual_review','Ein grauer Kreis mit grauem Rand.'),
+    ('insufficient_description','Ein grauer Kreis mit grauem Rand.'),
+])
+def test_non_composite_dispatcher_selects_second_model_and_preserves_evidence(monkeypatch,mode,description):
     from src.iCCModules import imageCompositeConverterNonCompositeRuntime as runtime
     monkeypatch.setattr(runtime, 'scene_reconstruction_fitters', lambda: (
         (lambda *args, **kwargs: candidate(svg(8, 5)), 'first'),
@@ -187,9 +192,9 @@ def test_non_composite_dispatcher_selects_second_model_and_preserves_evidence(mo
     params, outputs = {}, []
     session = ImageSearch(SearchPolicy(), seed=17, render_budget=32)
     with image_search(session):
-        result = runtime.runNonCompositeIterationImpl(mode='non_composite', params=params,
+        result = runtime.runNonCompositeIterationImpl(mode=mode, params=params,
             stripe_strategy=None, semantic_mode_visual_override=False, width=48, height=48,
-            base_name='neutral', description=DESCRIPTION, perc_img=target, img_path='neutral.png',
+            base_name='neutral', description=description, perc_img=target, img_path='neutral.png',
             print_fn=lambda *a: None, render_embedded_raster_svg_fn=lambda *a: None,
             build_gradient_stripe_svg_fn=lambda *a: None,
             build_gradient_stripe_validation_log_lines_fn=lambda **kw: [],

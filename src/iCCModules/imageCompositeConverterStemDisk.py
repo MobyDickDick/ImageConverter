@@ -13,6 +13,10 @@ def stem_disk_direction(description):
     text = ' '.join(str(description or '').casefold().split())
     # A reference introduces prose only; it never supplies geometry or paint.
     text = re.sub(r'^wie \w+:\s*', '', text)
+    historical = re.fullmatch(r'wie \w+, jedoch griff (links|rechts|oben|unten) '
+        r'\(als kelle aus(?:ge|fe)führt\)\.?(?: der griff liegt auf einer symmetrieachse des kreises\.?)?',text)
+    if historical:
+        return historical[1]
     match = re.fullmatch(
         r'(?:kelle, ohne text kreis oben, griff nach (links|rechts|oben|unten)'
         r'(?: \((?:dunkelgraue|graue) li+ne\))?'
