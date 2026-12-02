@@ -28,7 +28,7 @@ def _register_steps(parameters, geometry_count, build, valid, image, render_fn, 
               *, preserve_initial_error=False, loss_fn=None, initial_error_bound=None, satisfactory_fn=None,
               refinement_steps=(1., .5, .25, .125), initial_candidates=(), eager_satisfactory=False,
               allow_portfolio=True, reconsider_after=None, max_evaluations=None,
-              on_candidate=None, early_stop_fn=None):
+              on_candidate=None, early_stop_fn=None,standalone_satisfactory=False):
     """Bounded coordinate descent; optionally retain the best admissible iterate.
 
     A custom search loss does not override the caller's initial error bound.
@@ -157,8 +157,11 @@ def _register_steps(parameters, geometry_count, build, valid, image, render_fn, 
 
     def satisfactory(p, measured):
         nonlocal semantic_incumbent, registration_seconds
-        if not session or satisfactory_fn is None or measured[1] > initial_error+1e-9:
+        if satisfactory_fn is None or measured[1] > initial_error+1e-9:
             return False
+        if session is None:
+            return bool(standalone_satisfactory and pixel_quality(image,measured[3])['passed']
+                        and satisfactory_fn(p,measured))
         if session.reason():
             return False
         from src.iCCModules.imageCompositeConverterAdaptiveSearch import preferred_quality

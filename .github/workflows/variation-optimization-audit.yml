@@ -1,5 +1,7 @@
 name: Variation and optimization audit
 on:
+  push:
+    branches: ['codex/main-green-cleanup']
   pull_request:
     paths:
       - 'src/**'

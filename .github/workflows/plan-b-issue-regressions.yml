@@ -1,6 +1,8 @@
 name: Plan B issue regressions
 
 on:
+  push:
+    branches: ['codex/main-green-cleanup']
   pull_request:
     paths:
       - 'src/iCCModules/imageCompositeConverterChevronPanel.py'

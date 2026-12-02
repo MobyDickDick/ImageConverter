@@ -1,5 +1,7 @@
 name: Supplied template preview incumbent
 on:
+  push:
+    branches: ['codex/main-green-cleanup']
   pull_request:
     paths: ['src/**', 'tests/**', '.github/workflows/sample-preview-incumbent.yml']
   workflow_dispatch:

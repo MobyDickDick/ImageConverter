@@ -1521,7 +1521,7 @@ def collect_result(folder: Path, job: dict, returncode: int) -> None:
             job['search_summary'] = summary
             if passed and summary['satisfactory'] is False:
                 passed = False
-                job.update(quality='warning', message=(
+                job.update(quality='warning', geometric_draft=True, message=(
                     'SVG erstellt. Pixelprüfung bestanden; die vollständige Modell- und Beschreibungsprüfung '
                     'ist noch offen. Bitte den Entwurf prüfen.'))
             if not passed:

@@ -464,6 +464,7 @@ def test_pixel_pass_without_model_confirmation_remains_a_draft(jobs, job):
     (output/'search/progress.jsonl').write_text(json.dumps(event)+'\n')
     gui.collect_result(folder, job, 0)
     assert job['pixel_quality']['passed'] and job['quality'] == 'warning'
+    assert job['geometric_draft']
     assert 'Pixelprüfung bestanden' in job['message'] and 'noch offen' in job['message']
     assert job['search_summary']['elapsed_seconds'] == 30.2
 

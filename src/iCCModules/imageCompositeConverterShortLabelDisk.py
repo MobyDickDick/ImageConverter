@@ -157,7 +157,7 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
             return True
         # Absolute color error can favor a pale fill across the foreground
         # threshold. Prefer an already valid pixel fit before comparing error.
-        check_quality = pixel_quality if current_search() else _local_quality
+        check_quality = pixel_quality if current_search() or script else _local_quality
         quality = [check_quality(np.asarray(image), result['rendered']) for result in (candidate,incumbent)]
         passed = [bool(q and q['passed']) for q in quality]
         return passed[0] if passed[0] != passed[1] else candidate['error'] < incumbent['error']
@@ -191,7 +191,7 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
         if script:
             model += f'_index_pose_{script_seed}'
         pose_boxes = script_box_models[script_seed] if script else None
-        base_geometry_count = (8 if separate else 9)+3*bool(script)
+        base_geometry_count = (8 if separate else 9)+5*bool(script)
         geometry_count = base_geometry_count+2*bottom_stem
         progress('short_label_disk',event='model_started',model=model)
 
@@ -199,8 +199,10 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
             p = np.asarray(p)
             cx,cy,r,sw,tx,ty,size,spacing = p[:8]
             fill,rim,color = p[geometry_count:geometry_count+9].reshape(-1,3)
-            def glyph(x, value, y=ty, font_size=size, width_scale=None):
+            def glyph(x, value, y=ty, font_size=size, width_scale=None,stroke_width=0.):
                 style = f'font-family="Arial" font-weight="{weight}" font-size="{font_size:.4f}" text-anchor="middle" fill="{_hex(color)}"'
+                if stroke_width>1e-6:
+                    style += f' stroke="{_hex(color)}" stroke-width="{stroke_width:.4f}" stroke-linejoin="round"'
                 # A source can use a condensed font. Fit width independently
                 # of height instead of compensating with overlapping letters.
                 width_scale=p[8] if width_scale is None and not separate else width_scale
@@ -208,8 +210,8 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
                              if width_scale is not None and abs(width_scale-100)>1e-6 else '')
                 return f'<text x="{x:.4f}" y="{y:.4f}" {style}{transform}>{value}</text>'
             if script:
-                glyphs = ('' if blank=='main' else glyph(tx,script[1]))
-                glyphs += ('' if blank=='index' else glyph(p[9],script[3],p[10],p[11],p[7]))
+                glyphs = ('' if blank=='main' else glyph(tx,script[1],stroke_width=p[12]))
+                glyphs += ('' if blank=='index' else glyph(p[9],script[3],p[10],p[11],p[7],p[13]))
             elif separate:
                 glyphs = ''.join(glyph(tx+(i-(len(label)-1)/2)*spacing,char) for i,char in enumerate(label))
             else:
@@ -239,7 +241,7 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
             # The smaller index need not share the main word's condensation.
             # Reuse the otherwise unused native-run spacing slot for its width.
             p[7] = 100.
-            p = np.r_[p[:9],ix+iw/2,iy+ih,min(ih*1.35,p[6]*.85),p[9:]]
+            p = np.r_[p[:9],ix+iw/2,iy+ih,min(ih*1.35,p[6]*.85),0.,0.,p[9:]]
         if bottom_stem:
             p = np.r_[p[:base_geometry_count],stem_end,stem_width,p[base_geometry_count:],stem_color]
         p[2] = min(p[2],cx,width-cx,cy,height-cy)-p[3]/2-1e-4
@@ -272,6 +274,7 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
                     and abs(tx-cx)<r*.35 and cy<ty<cy+r*.9 and 3<=size<r*1.9
                     and (60<=spacing<=140 if script else .5<spacing<r) and (separate or 60<=p[8]<=140)
                     and (not script or (tx<p[9]<cx+r and 1.5<=p[11]<size*.9
+                         and 0<=p[12]<=min(.5,size*.08) and 0<=p[13]<=min(.5,p[11]*.08)
                          and (p[10]<ty if script[2]=='^' else p[10]>ty)))
                     and (not bottom_stem or (cy+r+.5<p[base_geometry_count]<=height
                          and .3<=p[base_geometry_count+1]<r*.45))
@@ -296,7 +299,7 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
 
         fitted = yield from _register_steps(p,geometry_count,build,valid,np.asarray(image),render_fn,error_fn,'short_label_disk_'+model,
                                            satisfactory_fn=satisfactory,eager_satisfactory=True,reconsider_after=0,
-                                           loss_fn=script_loss if script else None)
+                                           loss_fn=script_loss if script else None,standalone_satisfactory=bool(script))
         if fitted is None:
             return None
         fitted['evaluations'] += semantic_evaluations
@@ -335,7 +338,7 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
                 best = fitted
             elif separate and not accepted:
                 rejected_glyph_models.append((weight, fitted))
-            if script and not session and accepted and _local_quality(np.asarray(image),fitted['rendered'])['passed']:
+            if script and not session and accepted and pixel_quality(np.asarray(image),fitted['rendered'])['passed']:
                 break
             if accepted and validated_result(fitted,np.asarray(image)):
                 from src.iCCModules.imageCompositeConverterAdaptiveSearch import preferred_quality

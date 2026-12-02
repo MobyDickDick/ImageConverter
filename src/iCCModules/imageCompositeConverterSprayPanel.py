@@ -119,6 +119,8 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
     session = current_search()
     if session and session.time_reason():
         return None
+    border=np.concatenate((pixels[0],pixels[-1],pixels[:,0],pixels[:,-1]))
+    observed_crop=bool(session and np.any(np.max(np.abs(border-255.),axis=1)>5))
     ys, xs = np.nonzero(gray < 235)
     if len(xs) < 50:
         return None
@@ -241,7 +243,11 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
                                 f' stroke-width="{stroke_width:.6f}" stroke="{ink(paint)}"')
                 content += f'<line x1="{a:.6f}" y1="{b:.6f}" x2="{c:.6f}" y2="{d:.6f}"{dash_attrs}/>'
             content += '</g>'
-        return content+'</g></svg>'
+        content+='</g></svg>'
+        if observed_crop:
+            from src.iCCModules.imageCompositeConverterCanvas import observed_viewport_crop
+            content=observed_viewport_crop(content,width,height)
+        return content
 
     def valid():
         vectors = [bg,rail_p,frame,*nozzles,*sprays]
@@ -392,7 +398,7 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
     if periodic_strength(period) < 25:
         return None
     for duty in (.5,.65,.8):
-        for phase in np.arange(16)/16:
+        for phase in np.arange(8 if session else 16)/(8 if session else 16):
             for shade in (100.,125.,150.):
                 for stroke_width in (.7*scale,1.*scale):
                     frame[4:9] = [stroke_width,shade,period*duty,period*(1-duty),period*phase]

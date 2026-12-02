@@ -1,6 +1,8 @@
 name: Model continuation
 
 on:
+  push:
+    branches: ['codex/main-green-cleanup']
   pull_request:
     paths:
       - 'src/iCCModules/imageCompositeConverterModelSelection.py'
@@ -68,7 +70,7 @@ jobs:
         run: python -m pytest -q -rA tests/test_plain_disk_runtime.py tests/test_stem_disk_runtime.py tests/test_partitioned_rhombus.py tests/test_symmetric_circle_lines_description.py tests/test_description_guided_conversion.py --junitxml=ci-evidence/regressions.xml
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.base.sha || 'codex/se0120-circle-letter' }}
+          ref: ${{ github.event.pull_request.base.sha || 'main' }}
           path: .tmp/model-baseline
       - name: Repeat the identical regression suite on the unchanged base
         id: baseline

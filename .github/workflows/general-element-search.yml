@@ -1,6 +1,8 @@
 name: General element search
 
 on:
+  push:
+    branches: ['codex/main-green-cleanup']
   pull_request:
     paths:
       - 'src/imageConverterDraftSearch.py'

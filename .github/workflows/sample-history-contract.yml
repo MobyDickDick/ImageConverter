@@ -1,5 +1,7 @@
 name: Sample and complete search history
 on:
+  push:
+    branches: ['codex/main-green-cleanup']
   pull_request:
     paths: ['src/**', 'web/**', 'tests/**', 'artifacts/samples/AC0204_S.svg', '.github/workflows/sample-history-contract.yml']
   workflow_dispatch:
