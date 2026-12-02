@@ -306,7 +306,7 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
     if initial is None:
         return None
 
-    def refine(name, vector, mask, factors, steps=(1.,.5,.25,.125,.0625)):
+    def refine(name, vector, mask, factors, steps=(1.,.5,.25,.125,.0625), rounds=3):
         component_masks[name] = mask
         begin = time.monotonic()
         count = evaluations
@@ -316,7 +316,7 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
         before = best[0]
         component_satisfactory = False
         for step in steps:
-            for _ in range(3):
+            for _ in range(rounds):
                 improved = False
                 for index,factor in enumerate(factors):
                     if not factor:
@@ -442,6 +442,18 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
                 if not refine(f'spray_{i+1}_ray_{j+1}_dashes',vector,mask,
                               [scale,scale,scale,scale,8],steps=((.0625,) if session else (.125,.0625,.03125))):
                     return None
+        if session:
+            # Opening gaps changes the antialiasing along the line centre.
+            # Refit the shared ray geometry against the actual dashed paint,
+            # then revisit its phase/ink with the original local masks.
+            for i,vector in enumerate(sprays):
+                if not refine(f'spray_{i+1}',vector,component_masks[f'spray_{i+1}'],
+                              [scale]*9+[8],steps=(.25,),rounds=1):
+                    return None
+                for j,dashes in enumerate(ray_dashes[i]):
+                    name=f'spray_{i+1}_ray_{j+1}_dashes'
+                    if not refine(name,dashes,component_masks[name],[scale,scale,scale,scale,8],steps=(.0625,),rounds=1):
+                        return None
     final = measure()
     if final is None or final[1] >= initial[1]-1e-9:
         return None

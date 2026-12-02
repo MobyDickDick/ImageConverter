@@ -165,6 +165,20 @@ def test_unsupported_and_exhausted_are_distinct_and_no_replacement_is_invented()
     assert session.renderings == 0
 
 
+def test_preflight_inventory_rejection_keeps_explicit_evidence_without_rendering():
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import DescriptionRejected
+    from src.iCCModules.imageCompositeConverterModelSelection import exhausted_validation_lines
+    def reject():
+        raise DescriptionRejected('object_count:circle:2:1')
+    session = ImageSearch(SearchPolicy())
+    with image_search(session):
+        search = selection(session)
+        result = search.run([('fixed_inventory',reject,True)])
+    assert result.state=='exhausted' and result.candidate is None
+    assert session.renderings==0
+    assert 'status=description_rejected' in exhausted_validation_lines('no_result',dict(model_selection=search.report()))
+
+
 def test_a_stricter_image_contract_rejects_a_model_without_blocking_the_next():
     from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions
     session = ImageSearch(SearchPolicy())

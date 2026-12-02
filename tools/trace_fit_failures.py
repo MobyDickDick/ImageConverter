@@ -79,7 +79,12 @@ def main():
             record = dict(file=filename, function=frame.f_code.co_name, line=frame.f_lineno,
                           returned=describe(value), locals={k: describe(v) for k, v in frame.f_locals.items()
                           if not callable(v) and not k.startswith('__') and k != 'render_cache'})
-            print('[fit-diagnostic] '+json.dumps(record, default=str), flush=True)
+            encoded = json.dumps(record,default=str)
+            folder = Path('ci-suite')
+            folder.mkdir(parents=True,exist_ok=True)
+            with (folder/'fit-diagnostics.jsonl').open('a',encoding='utf-8') as output:
+                output.write(encoded+'\n')
+            print('[fit-diagnostic] '+encoded, flush=True)
         return trace
 
     arguments = list(sys.argv[1:])

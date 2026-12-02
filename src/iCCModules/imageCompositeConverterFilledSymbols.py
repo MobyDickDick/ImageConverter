@@ -153,6 +153,8 @@ def _register_steps(parameters, geometry_count, build, valid, image, render_fn, 
         nonlocal semantic_incumbent, registration_seconds
         if not session or satisfactory_fn is None or measured[1] > initial_error+1e-9:
             return False
+        if session.reason():
+            return False
         from src.iCCModules.imageCompositeConverterAdaptiveSearch import preferred_quality
         checked_started = session.elapsed
         if measured[2] not in satisfactory_cache:
@@ -218,6 +220,11 @@ def _register_steps(parameters, geometry_count, build, valid, image, render_fn, 
                         break
                     if session:
                         stop_reason = session.reason() or reconsider()
+                        if (not stop_reason and semantic_incumbent is not None
+                                and session.render_budget-session.renderings<=4):
+                            # Keep room to recheck and publish the already
+                            # validated winner after this registration returns.
+                            stop_reason = 'validated_render_reserve'
                         if not stop_reason and session.finish_model_searches and not session.minimum_pending:
                             stop_reason = 'candidate_comparison'
                         if stop_reason:

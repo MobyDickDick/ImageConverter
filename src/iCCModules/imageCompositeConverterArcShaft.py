@@ -155,6 +155,13 @@ def _fit_upper_open_arc_shaft(width, height, *, description, image, render_fn, e
         return None
     if any(token in text for token in ('kreis geschlossen', 'dreieck', 'beschrift', 'zusätzlich', 'zwei bögen')):
         return None
+    from src.iCCModules.imageCompositeConverterAdaptiveSearch import current_search
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions,DescriptionRejected
+    for claim in description_assertions(description).get('counts',[]):
+        if claim['kind']=='circle' and claim['count']:
+            if current_search():
+                raise DescriptionRejected(f"object_count:circle:{claim['count']}:0")
+            return None
     arr = np.asarray(image)
     if arr.shape != (height, width, 3) or min(width, height) < 8 or not np.isfinite(arr).all():
         return None

@@ -175,6 +175,10 @@ def runSemanticBadgeIterationImpl(
             render_fn=render_svg_to_numpy_fn, error_fn=calculate_error_fn), None)
         for fit, name, key in fitters)
     params['model_selection'] = selection.report()
+    from src.iCCModules.imageCompositeConverterModelSelection import exhausted_validation_lines
+    rejection = exhausted_validation_lines('model_selection_exhausted',params)
+    if 'status=description_rejected' in rejection:
+        write_validation_log_fn(rejection)
     if selected.candidate is not None:
         fitted = selected.candidate
         key = next(key for fit, name, key in fitters if name == selected.model)

@@ -133,6 +133,8 @@ class ModelSelection:
         before = self.session.renderings if self.session is not None else 0
         try:
             candidate = fit()
+        except DescriptionRejected as exc:
+            return self.record(ModelOutcome('exhausted',model,reason='candidate_rejected:'+str(exc)))
         except TimeoutError:
             self.stop_reason = 'time_limit'
             return self.record(ModelOutcome('exhausted', model, reason='time_limit'))

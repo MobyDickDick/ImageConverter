@@ -1501,6 +1501,9 @@ def runNonCompositeIterationImpl(
             on_improvement=lambda fitted, name: write_attempt_artifacts_fn(fitted['svg'], fitted['rendered']))
         selected = selection.run(proposals())
         params['model_selection'] = selection.report()
+        rejection = exhausted_validation_lines('model_selection_exhausted',params)
+        if 'status=description_rejected' in rejection:
+            write_validation_log_fn(rejection)
         if selected.candidate is not None:
             fitted, status = selected.candidate, selected.model
             fit_fn = next(fn for fn, name in fitters if name == status)

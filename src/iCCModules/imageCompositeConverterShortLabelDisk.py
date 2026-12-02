@@ -39,6 +39,12 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
         return None
     label = escape(labels[0])
     script = re.fullmatch(r'([A-Za-z0-9]{2,4})([\^_])([0-9])',labels[0])
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions,DescriptionRejected
+    for claim in description_assertions(text).get('counts',[]):
+        if claim['kind']=='circle' and claim['count']!=1:
+            if current_search():
+                raise DescriptionRejected(f"object_count:circle:{claim['count']}:1")
+            return None
     pixels = _image(width, height, image)
     if pixels is None:
         return None
@@ -95,11 +101,31 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
     if script:
         count,components,stats,_ = cv2.connectedComponentsWithStats(observed.astype(np.uint8))
         parts = [i for i in range(1,count) if stats[i,cv2.CC_STAT_AREA]>=2]
-        if len(parts)<2:
-            return None
-        index = max(parts,key=lambda i:stats[i,cv2.CC_STAT_LEFT]+stats[i,cv2.CC_STAT_WIDTH])
+        if len(parts)>=2:
+            index = max(parts,key=lambda i:stats[i,cv2.CC_STAT_LEFT]+stats[i,cv2.CC_STAT_WIDTH])
+            regions = (observed&(components!=index),components==index)
+        else:
+            # JPEG antialiasing can connect the index to its preceding letter.
+            # A bounded right-hand split still needs the declared vertical
+            # displacement and the complete rendered-glyph silhouette below.
+            splits = []
+            for split in range(gx+max(2,int(gw*.55)),gx+gw-1):
+                main,index = observed&(xx<split),observed&(xx>=split)
+                my,mx = np.where(main); iy,ix = np.where(index)
+                if not len(mx) or not len(ix):
+                    continue
+                mh,ih = my.max()-my.min()+1,iy.max()-iy.min()+1
+                displaced = iy.max()<my.max() if script[2]=='^' else iy.min()>my.min()
+                if not displaced or ih>mh or ix.max()-ix.min()+1>(mx.max()-mx.min()+1)*.7:
+                    continue
+                bridges = np.count_nonzero(observed[:,split-1]&observed[:,split])
+                splits.append((bridges+abs(ih/mh-.6),main,index))
+            if not splits:
+                return None
+            _,main,index = min(splits,key=lambda item:item[0])
+            regions = main,index
         boxes = []
-        for region in (observed&(components!=index),components==index):
+        for region in regions:
             py,px = np.where(region)
             if not len(px):
                 return None
@@ -178,6 +204,15 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
                     +f'<circle cx="{cx:.4f}" cy="{cy:.4f}" r="{r:.4f}" fill="{_hex(fill)}" stroke="{_hex(rim)}" stroke-width="{sw:.4f}"/>'
                     +('' if blank is True else glyphs)+'</svg>')
 
+        blank_cache = {}
+        def render_blank(parameters, part=True):
+            content = build(parameters,part)
+            if content not in blank_cache:
+                if len(blank_cache)>=256:
+                    blank_cache.pop(next(iter(blank_cache)))
+                blank_cache[content] = render_fn(content,width,height)
+            return blank_cache[content]
+
         p = np.r_[cx,cy,radius-.6,max(.5,radius*.08),gx+gw/2,gy+gh,gh*1.35,gw/len(label),fill,rim,color]
         if not separate:
             p = np.r_[p[:8],100.,p[8:]]
@@ -185,7 +220,7 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
             bx,by,bw,bh = script_boxes[0]
             ix,iy,iw,ih = script_boxes[1]
             p[4:7] = (bx+bw/2,by+bh,bh*1.35)
-            p = np.r_[p[:9],ix+iw/2,iy+ih,ih*1.35,p[9:]]
+            p = np.r_[p[:9],ix+iw/2,iy+ih,min(ih*1.35,p[6]*.85),p[9:]]
         if bottom_stem:
             p = np.r_[p[:base_geometry_count],stem_end,stem_width,p[base_geometry_count:],stem_color]
         p[2] = min(p[2],cx,width-cx,cy,height-cy)-p[3]/2-1e-4
@@ -193,7 +228,7 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
             for part in (('main','index') if script else (True,)):
                 drawn = render_fn(build(p),width,height)
                 yield None
-                blank = render_fn(build(p,part),width,height)
+                blank = render_blank(p,part)
                 yield None
                 if drawn is None or blank is None:
                     return None
@@ -205,6 +240,8 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
                 p[pose[0]] += ox+ow/2-(tx.min()+tx.max()+1)/2
                 p[pose[1]] += oy+oh/2-(ty.min()+ty.max()+1)/2
                 p[pose[2]] *= oh/(ty.max()-ty.min()+1)
+                if part=='index':
+                    p[11] = min(p[11],p[6]*.85)
                 if part!='index':
                     p[7 if separate else 8] *= ow/(tx.max()-tx.min()+1)
 
@@ -223,7 +260,7 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
         semantic_evaluations = 0
         def satisfactory(parameters, measured):
             nonlocal semantic_evaluations
-            blank = render_fn(build(parameters,True),width,height)
+            blank = render_blank(parameters)
             semantic_evaluations += 1
             return blank is not None and validate_glyphs({'rendered':measured[3]},blank)[1]
 
@@ -232,7 +269,7 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
         if fitted is None:
             return None
         fitted['evaluations'] += semantic_evaluations
-        blank = render_fn(build(fitted['parameters'],True),width,height)
+        blank = render_blank(fitted['parameters'])
         if blank is None:
             return None
         return fitted, blank
@@ -265,7 +302,9 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
                 rejected_glyph_models.append((weight, fitted))
             if accepted and validated_result(fitted,np.asarray(image)):
                 from src.iCCModules.imageCompositeConverterAdaptiveSearch import preferred_quality
-                if not session or not session.policy.minimum_seconds or preferred_quality(pixel_quality(image, fitted['rendered'])):
+                if (not session or not session.policy.minimum_seconds
+                        or preferred_quality(pixel_quality(image, fitted['rendered']))
+                        or session.render_budget-session.renderings<=4):
                     break
                 # At the effort floor compare every already running hypothesis.
                 # Completion order must not let a weaker font hide a better fit
