@@ -64,6 +64,36 @@ def test_search_renderer_does_not_move_off_canvas_shapes_into_the_viewport():
     assert bounded is not None and bounded.min() == 0
 
 
+def test_exact_observed_viewport_bounds_need_no_external_clip_measurement(monkeypatch):
+    from src.iCCModules import imageCompositeConverterCanvas as canvas
+    cropped = canvas.observed_viewport_crop(scene('<rect x="-3" y="4" width="10" height="8"/>'),31,31)
+    monkeypatch.setattr(canvas.shutil,'which',lambda *_:pytest.fail('redundant external clip measurement'))
+    assert painted_bounds(cropped) == (0.,4.,7.,12.)
+    assert within_canvas(cropped)
+    assert ET.fromstring(contain_svg(cropped)).find('{*}rect').get('x') == '-3'
+
+
+@pytest.mark.parametrize('damage',['smaller_clip','duplicate_id','css_override','root_transform'])
+def test_unproved_viewport_clips_still_use_the_full_bounds_measurement(monkeypatch,damage):
+    from src.iCCModules import imageCompositeConverterCanvas as canvas
+    root = ET.fromstring(canvas.observed_viewport_crop(scene('<circle cx="0" cy="5" r="3"/>'),31,31))
+    if damage=='smaller_clip':
+        root.find('.//{*}clipPath/{*}rect').set('width','30')
+    elif damage=='duplicate_id':
+        root.find('{*}circle').set('id','observed_canvas_crop')
+    elif damage=='css_override':
+        root.set('style','clip-path:none')
+    else:
+        root.set('transform','translate(2 0)')
+    measured=[]
+    def measure(node,width,height):
+        measured.append(node.get('clip-path'))
+        return (-3.,2.,3.,8.)
+    monkeypatch.setattr(canvas,'_measure',measure)
+    assert painted_bounds(ET.tostring(root,encoding='unicode')) == (-3.,2.,3.,8.)
+    assert measured == ['url(#observed_canvas_crop)']
+
+
 @pytest.mark.parametrize('body', [
     '<circle cx="15" cy="15" r="16" fill="green" stroke="gray" stroke-width="2"/>',
     '<g transform="translate(-8 12) rotate(25)"><rect width="40" height="12" stroke="black" stroke-width="4"/></g>',

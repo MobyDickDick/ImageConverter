@@ -150,6 +150,29 @@ def test_exact_ci_crop_and_nearby_frame_edges_preserve_observed_structure(seed,i
     validate_svg_assertions(result['svg'],description_assertions(case['description']))
 
 
+def test_frozen_ci_crop_runtime_retains_a_validated_result_within_the_image_deadline():
+    from src.iCCModules.imageCompositeConverterAdaptiveSearch import ImageSearch,SearchPolicy,image_search
+    from src.iCCModules.imageCompositeConverterCanvas import contain_svg
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions
+    from src.iCCModules.imageCompositeConverterModelSelection import ModelSelection
+    source=(ROOT/'tests/fixtures/plan_b_templates/AC0130_L.svg').read_text(encoding='utf-8')
+    case=make_variations(source,TEMPLATE_DESCRIPTION.strip(),1237139773188156879)[15]
+    image=render(case['svg'],case['width'],case['height'])
+    def production_render(svg,width,height):
+        return render(contain_svg(svg,width,height),width,height)
+    session=ImageSearch(SearchPolicy(seconds=33,max_seconds=33,minimum_seconds=30),render_budget=4096)
+    session.bind_reference(image)
+    session.description_assertions=description_assertions(case['description'])
+    with image_search(session):
+        selection=ModelSelection(image,case['description'],production_render,
+                                 error_fn=lambda a,b:normalized_mse(a,b)[0])
+        outcome=selection.run([('repeated',lambda:fit_zigzag_panel(case['width'],case['height'],
+            description=case['description'],image=image,render_fn=production_render,
+            error_fn=lambda a,b:normalized_mse(a,b)[0]),True)])
+    assert outcome.state=='passed',selection.report()
+    assert measure_quality(image,outcome.candidate['svg'])['satisfactory']
+
+
 @pytest.fixture(scope='module')
 def registered_repeated_panel():
     source = (ROOT/'tests/fixtures/plan_b_templates/AC0130_L.svg').read_text(encoding='utf-8')

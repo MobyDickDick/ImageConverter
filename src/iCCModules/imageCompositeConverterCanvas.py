@@ -150,6 +150,24 @@ def painted_bounds(svg, width=None, height=None):
     """Return pre-viewport painted bounds in source pixels, including antialiasing."""
     root = ET.fromstring(svg)
     width, height, _ = _dimensions(root, width, height)
+    # An exact intrinsic viewport clip has an analytic intersection. MuPDF
+    # ignores SVG clips, so measuring it directly would launch librsvg for
+    # every cropped fitting probe despite the already known clip rectangle.
+    # Restrict this proof to an untransformed, uniquely referenced native clip
+    # with no stylesheet or inline CSS capable of overriding its geometry.
+    clip_id = root.get('clip-path', '')[5:-1]
+    plain_clip = (not root.get('transform')
+        and root.get('width') == f'{width:g}' and root.get('height') == f'{height:g}'
+        and not re.search(r'(?:clip(?:-path)?|transform|width|height)\s*:', root.get('style', ''), re.I)
+        and not any(node.tag.rsplit('}', 1)[-1] == 'style' for node in root.iter())
+        and bool(clip_id) and sum(node.get('id') == clip_id for node in root.iter()) == 1)
+    unclipped = without_redundant_viewport_crop(svg) if plain_clip else svg
+    if unclipped != svg:
+        bounds = painted_bounds(unclipped, width, height)
+        if bounds is None:
+            return None
+        clipped = max(0., bounds[0]), max(0., bounds[1]), min(width, bounds[2]), min(height, bounds[3])
+        return clipped if clipped[0] < clipped[2] and clipped[1] < clipped[3] else None
     return _measure(root, width, height)
 
 
