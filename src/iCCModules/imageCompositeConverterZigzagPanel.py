@@ -114,11 +114,13 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
     if repeated and len(troughs) == 1:
         # Retry only a missing second edge. Otherwise the adjacent outer rim
         # must not displace an independently observed pair of inner sides.
-        edge = w-2
-        if (gray[edge] <= min(gray[edge-1], gray[edge+1])
-                and gray[edge] < max(gray[edge-1], gray[edge+1])
-                and gray[edge]-smooth[edge] < -8):
-            troughs.append(edge)
+        for edge in (w-3,w-2):
+            if (edge > troughs[0]+w*.2
+                    and gray[edge] <= min(gray[edge-1],gray[edge+1])
+                    and max(gray[edge-1],gray[edge+1])-gray[edge] >= 8
+                    and gray[edge]-smooth[edge] < -5):
+                troughs.append(edge)
+                break
     if len(troughs) != 2:
         return None
     left, right = troughs

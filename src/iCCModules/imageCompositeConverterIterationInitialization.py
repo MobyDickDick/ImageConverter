@@ -68,8 +68,9 @@ def prepareIterationRuntimeImpl(
 
         def write_checked_artifacts(svg_content, *args, **kwargs):
             from src.iCCModules.imageCompositeConverterDescriptionLanguage import validate_svg_assertions
-            from src.iCCModules.imageCompositeConverterCanvas import contain_svg, within_canvas
-            bounded = contain_svg(svg_content, width, height)
+            from src.iCCModules.imageCompositeConverterCanvas import contain_reconstruction, within_canvas
+            bounded = contain_reconstruction(svg_content,target_img,
+                lambda svg:render_svg_to_numpy_fn(svg,width,height))
             if bounded != svg_content and not within_canvas(svg_content, width, height):
                 # Positional arguments are the supplied render and diff. They
                 # describe the old geometry and cannot certify the saved SVG.

@@ -58,17 +58,9 @@ def writeAttemptArtifactsImpl(
     commented_diff_out_dir: str | None = None,
     create_commented_diff: bool = True,
 ) -> None:
-    from src.iCCModules.imageCompositeConverterCanvas import contain_observed_svg,contain_svg
-    bounded = (contain_observed_svg(svg_content,target_img) if hasattr(target_img,'shape')
+    from src.iCCModules.imageCompositeConverterCanvas import contain_reconstruction,contain_svg
+    bounded = (contain_reconstruction(svg_content,target_img,render_svg_to_numpy_fn) if hasattr(target_img,'shape')
                else contain_svg(svg_content))
-    if hasattr(target_img,'shape'):
-        contained=contain_svg(svg_content,target_img.shape[1],target_img.shape[0])
-        if contained!=bounded:
-            contained_pixels=render_svg_to_numpy_fn(contained)
-            if contained_pixels is not None and np.array_equal(contained_pixels,target_img):
-                # An already exact contained reconstruction is stronger source
-                # evidence than inferring a crop from painted border pixels.
-                bounded=contained
     if bounded != svg_content:
         svg_content = bounded
         rendered_img = diff_img = None  # quality artifacts must describe the delivered vector

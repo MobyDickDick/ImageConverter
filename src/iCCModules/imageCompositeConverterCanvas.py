@@ -247,6 +247,18 @@ def contain_observed_svg(svg, image):
     return contain_svg(svg,width,height)
 
 
+def contain_reconstruction(svg, image, render_fn):
+    """Save observed edge geometry, preferring an exactly matching alternative."""
+    import numpy as np
+    bounded = contain_observed_svg(svg,image)
+    contained = contain_svg(svg,image.shape[1],image.shape[0])
+    if contained != bounded:
+        rendered = render_fn(contained)
+        if rendered is not None and np.array_equal(rendered,image):
+            return contained
+    return bounded
+
+
 def observed_viewport_crop(svg, width, height):
     """Express a raster-observed crop without changing any native geometry."""
     root = ET.fromstring(svg)

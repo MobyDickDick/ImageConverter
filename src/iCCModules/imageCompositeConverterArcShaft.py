@@ -249,7 +249,7 @@ def _fit_upper_open_arc_shaft(width, height, *, description, image, render_fn, e
             return np.mean((original.astype(float)-raster.astype(float))**2)+64*(1-edge)+foreground_loss
 
     result = _register(parameters, 9, build, valid, arr, render_fn, error_fn, 'raster_arc_shaft_v1',
-                       preserve_initial_error=preserve_initial_error, loss_fn=loss_fn)
+                       preserve_initial_error=True, loss_fn=loss_fn, reconsider_after=0)
     if preserve_initial_error and len(profile) >= 7:
         # Boundary pixels blend the shaft with white. Infer a piecewise linear
         # light-centred field from interior columns instead of copying that
