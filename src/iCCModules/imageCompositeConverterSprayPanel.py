@@ -415,9 +415,12 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
                 saved=vector.copy()
                 # Match each observed ray independently. Coupled paint/duty
                 # hypotheses retain its ink energy while opening visible gaps.
-                for period in np.linspace(1.25,3.5,19)*scale:
+                # The supervised image budget covers all fifteen rays. Use a
+                # coarse period/duty pass followed by phase registration,
+                # instead of a full Cartesian grid for every individual ray.
+                for period in np.linspace(1.25,3.5,7 if session else 19)*scale:
                     for duty in (.45,.6,.75):
-                        for phase in np.arange(6)/6:
+                        for phase in ((0.,) if session else np.arange(6)/6):
                             vector[:]=[period*duty,period*(1-duty),period*phase,sw,
                                        float(np.clip(base-(base-shade)/duty,130,215))]
                             candidate=measure(mask)
@@ -425,9 +428,19 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
                                 best,saved=candidate,vector.copy()
                             if session and session.time_reason():
                                 return None
+                if session:
+                    period=saved[0]+saved[1]
+                    for phase in np.arange(6)/6:
+                        vector[:]=saved
+                        vector[2]=period*phase
+                        candidate=measure(mask)
+                        if candidate is not None and candidate[0]<best[0]:
+                            best,saved=candidate,vector.copy()
+                        if session.time_reason():
+                            return None
                 vector[:]=saved
                 if not refine(f'spray_{i+1}_ray_{j+1}_dashes',vector,mask,
-                              [scale,scale,scale,scale,8],steps=(.125,.0625,.03125)):
+                              [scale,scale,scale,scale,8],steps=((.0625,) if session else (.125,.0625,.03125))):
                     return None
     final = measure()
     if final is None or final[1] >= initial[1]-1e-9:

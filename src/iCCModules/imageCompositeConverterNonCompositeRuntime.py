@@ -1466,10 +1466,13 @@ def runNonCompositeIterationImpl(
     ):
         square_ir = geometry_ir_helpers.buildGeometryIrFromDescriptionImpl(original_description)
         square_fitters = []
+        def render_square(candidate_ir):
+            content = geometry_ir_helpers.renderGeometryIrToSvgImpl(width,height,candidate_ir)
+            from src.iCCModules.imageCompositeConverterCanvas import contain_observed_svg
+            return render_svg_to_numpy_fn(contain_observed_svg(content,perc_img),width,height)
         def fit_square(fitter):
             fitted = fitter(square_ir, image=perc_img,
-                render_fn=lambda candidate_ir: render_svg_to_numpy_fn(
-                    geometry_ir_helpers.renderGeometryIrToSvgImpl(width, height, candidate_ir), width, height),
+                render_fn=render_square,
                 error_fn=lambda rendered: calculate_error_fn(perc_img, rendered),
                 **({'description': description} if fitter is fit_square_stem else {}))
             if fitted is None:

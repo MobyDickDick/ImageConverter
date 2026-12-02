@@ -19,7 +19,8 @@ def main():
                'imageCompositeConverterSprayPanel.py', 'imageCompositeConverterHouseDisk.py',
                'imageCompositeConverterCheckmark.py', 'imageCompositeConverterSineDiagram.py',
                'imageCompositeConverterArcShaft.py', 'imageCompositeConverterMotorValve.py',
-               'imageCompositeConverterShortLabelDisk.py', 'imageCompositeConverterLabeledDisk.py'}
+               'imageCompositeConverterShortLabelDisk.py', 'imageCompositeConverterLabeledDisk.py',
+               'imageCompositeConverterFlameDisk.py'}
 
     def describe(value):
         if value is None or isinstance(value, (str, bool, int, float)):

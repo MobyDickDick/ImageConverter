@@ -15,6 +15,7 @@ from src.iCCModules.imageCompositeConverterArcShaft import fit_arc_shaft
 from src.iCCModules.imageCompositeConverterMotorValve import fit_motor_valve
 from src.iCCModules.imageCompositeConverterShortLabelDisk import fit_short_label_disk
 from src.iCCModules.imageCompositeConverterLabeledDisk import fit_labeled_disk
+from src.iCCModules.imageCompositeConverterFlameDisk import fit_flame_disk
 from tools.run_plan_b_variations import render
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -26,6 +27,7 @@ ARCHIVE=ROOT/'artifacts/satisfactory_conversions'
     ('GE9023_2M',fit_arc_shaft),('GE9023_4M',fit_arc_shaft),('GE9023_5M',fit_arc_shaft),
     ('AC0232_L',fit_motor_valve),
     ('AC0835_L',fit_short_label_disk),('AC0881_L',fit_labeled_disk),
+    ('AC0881_M',fit_labeled_disk),('AC0881_S',fit_labeled_disk),('GE0204_S',fit_flame_disk),
 ])
 def test_archived_native_runtime_passes_the_complete_inventory(name,fitter):
     image=cv2.imread(str(ARCHIVE/'images'/(name+'.jpg')))

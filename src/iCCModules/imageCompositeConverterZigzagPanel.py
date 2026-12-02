@@ -282,6 +282,7 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
     session = current_search()
     render_cache = {}
     border = np.concatenate((pixels[0], pixels[-1], pixels[:, 0], pixels[:, -1]))
+    observed_crop = bool(repeated and session and np.any(np.max(abs(border-255.),axis=1)>5))
     background = np.median(border, axis=0)
     reference_contrast = np.max(np.abs(pixels-background), axis=2) > 25
     collect_satisfactory = bool(repeated and session and session.is_reference(arr))
@@ -313,6 +314,9 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
         if session and session.time_reason():
             return None
         content = svg(v)
+        if observed_crop:
+            from src.iCCModules.imageCompositeConverterCanvas import observed_viewport_crop
+            content = observed_viewport_crop(content,width,height)
         if content in render_cache:
             return retain_satisfactory(v, render_cache[content])
         evaluations += 1

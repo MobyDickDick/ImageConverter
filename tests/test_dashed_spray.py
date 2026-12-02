@@ -23,6 +23,17 @@ def test_saved_cli_has_fifteen_dashed_rays_with_real_internal_gaps():
     assert inspect(svg,image,annotation())['complete']
 
 
+def test_exact_viewport_crop_preserves_dashed_inventory_but_smaller_crop_rejects():
+    from src.iCCModules.imageCompositeConverterCanvas import observed_viewport_crop
+    image=cv2.imread(str(EVIDENCE.parent/'spray_panel_v1/inputs/AC0130_L.jpg'))
+    cropped=observed_viewport_crop(delivered(),40,80)
+    assert inspect(cropped,image,annotation())['complete']
+    root=ET.fromstring(cropped)
+    clip=next(n for n in root.iter() if n.tag.rsplit('}',1)[-1]=='clipPath')
+    clip[0].set('width','39')
+    assert not inspect(ET.tostring(root,encoding='unicode'),image,annotation())['complete']
+
+
 def test_housing_rail_frame_nozzles_and_ray_coordinates_remain_identical():
     old=ET.fromstring((EVIDENCE/'before.svg').read_text(encoding='utf-8'))
     new=ET.fromstring(delivered())

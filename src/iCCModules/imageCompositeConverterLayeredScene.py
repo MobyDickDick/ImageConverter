@@ -315,11 +315,22 @@ def fit_scene_groups(width, height, *, contract, groups, image, render_fn, error
                        and q['edge_alignment'] >= .90 for q in
                        (_local_quality(pixels[y:Y, x:X], measured[3][y:Y, x:X]) for x, y, X, Y in regions))
 
+        # Rim width and circle diameter trade off while the visible outer
+        # boundary stays fixed. Probe them together before coordinate descent.
+        contour_seeds = []
+        for i,kind in enumerate(kinds):
+            if kind=='circle' and stroked[i]:
+                for delta in (-1.,-.5,.5,1.):
+                    candidate = parameters.copy()
+                    candidate[5*i+4] += delta
+                    candidate[5*i+2:5*i+4] -= delta
+                    contour_seeds.append(candidate)
         fitted = _register(parameters, 5*n, build, valid, pixels, render_fn, error_fn,
                            source, loss_fn=loss, preserve_initial_error=True,
                            reconsider_after=0, eager_satisfactory=True,
                            refinement_steps=(.5, .25, .125, .0625),
-                           satisfactory_fn=local_pass, early_stop_fn=precise)
+                           satisfactory_fn=local_pass, early_stop_fn=precise,
+                           initial_candidates=contour_seeds)
         if fitted is None:
             continue
         quality = _local_quality(pixels, fitted['rendered'])

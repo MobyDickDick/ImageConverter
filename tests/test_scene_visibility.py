@@ -39,6 +39,16 @@ def test_outlined_mixed_topology_and_depth_have_independent_native_evidence(case
     assert measure_quality(image, result['svg'])['satisfactory']
 
 
+def test_frozen_cli_contour_runtime_preserves_stroke_width_and_painted_bounds():
+    from tools.evaluate_primitive_scene import rotate_cases
+    case = rotate_cases(make_cases(731829,6,paraphrase=True))[0]
+    image,result = fit(case)
+    assert result is not None
+    assert check_objects(result['svg'],case['expected_objects'])['passed']
+    assert all(q['passed'] for q in local_checks(image,result['svg'],case['expected_objects']))
+    assert measure_quality(image,result['svg'])['satisfactory']
+
+
 @pytest.mark.parametrize('i', range(4))
 def test_explicit_depth_contradicting_the_raster_is_not_silently_ignored(i):
     case = make_cases(32976, 6)[i if i < 2 else i+1]

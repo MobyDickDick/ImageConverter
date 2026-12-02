@@ -34,7 +34,8 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
     if (len(labels) != 1 or not re.search(r'\b(?:kreis|kreisscheibe)\b', words)
             or 'rand' not in words or not (detached or bottom_stem) or (detached and bottom_stem)
             or not re.search(r'\b(?:text|beschriftung|inneren)\b', words)
-            or any(token in content for token in ('zusätzlich', 'verlauf', 'griff', 'dreieck', 'ohne beschriftung'))):
+            or re.search(r'\bgriff(?:e[nrs]?)?\b',content)
+            or any(token in content for token in ('zusätzlich', 'verlauf', 'dreieck', 'ohne beschriftung'))):
         return None
     label = escape(labels[0])
     script = re.fullmatch(r'([A-Za-z0-9]{2,4})([\^_])([0-9])',labels[0])

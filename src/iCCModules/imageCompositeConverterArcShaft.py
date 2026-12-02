@@ -248,8 +248,16 @@ def _fit_upper_open_arc_shaft(width, height, *, description, image, render_fn, e
                 foreground_loss = 256*(1-iou)
             return np.mean((original.astype(float)-raster.astype(float))**2)+64*(1-edge)+foreground_loss
 
+    def satisfactory(p, measured):
+        fitted_mask = np.min(measured[3][:start],axis=2)<225
+        union = (fitted_mask|mask[:start]).sum()
+        return bool(union and (fitted_mask&mask[:start]).sum()/union>=.7)
+
     result = _register(parameters, 9, build, valid, arr, render_fn, error_fn, 'raster_arc_shaft_v1',
-                       preserve_initial_error=True, loss_fn=loss_fn, reconsider_after=0)
+                       preserve_initial_error=True, loss_fn=loss_fn, reconsider_after=0,
+                       satisfactory_fn=satisfactory,eager_satisfactory=True)
+    if result and (result.get('search_control') or {}).get('stop_reason')=='satisfactory':
+        return result
     if preserve_initial_error and len(profile) >= 7:
         # Boundary pixels blend the shaft with white. Infer a piecewise linear
         # light-centred field from interior columns instead of copying that
@@ -279,7 +287,8 @@ def _fit_upper_open_arc_shaft(width, height, *, description, image, render_fn, e
 
             linear = _register(parameters[:12]+colors.reshape(-1).tolist(), 9, linear_build,
                                valid, arr, render_fn, error_fn, 'raster_arc_shaft_v1',
-                               preserve_initial_error=True, loss_fn=loss_fn)
+                               preserve_initial_error=True, loss_fn=loss_fn,reconsider_after=0,
+                               satisfactory_fn=satisfactory,eager_satisfactory=True)
             evaluations = (result['evaluations'] if result else 0)+(linear['evaluations'] if linear else 0)
             if linear is not None and (result is None or
                     loss_fn(arr, linear['rendered']) < loss_fn(arr, result['rendered'])):
