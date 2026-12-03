@@ -319,7 +319,7 @@ def description_assertions(description: str) -> dict:
             and all(word in words for word in ('gelenkgestänge','anschluss','pfeil','schaft'))
             and re.search(r'\bdreieckig[enrms]*\s+kopf\b',words)
             and not re.search(r'\b(?:ohne|kein\w*)\s+(?:anschluss|gelenk|pfeil|schaft)',words)):
-        objects.update(circle=2,diagonal=4,line=3,triangle=1)
+        objects.update(circle=2,diagonal=3,line=3,triangle=1)
         assertions['native_composition_draft'] = True
     spray_total = re.search(r'\binsgesamt\s+(\d+)\s+(?:sprüh)?strahlen\b', words)
     spray_groups = re.search(r'\b(?:insgesamt|die)\s+(drei|vier|fünf|[0-9]+)\s+sprühgruppen\b',words)
@@ -449,7 +449,7 @@ def draft_assertions(assertions):
     result = dict(counts=[], no_text=assertions.get('no_text', False))
     for key in ('equal_stroke_width', 'objects', 'objects_complete', 'symbol_strokes', 'inventory_error',
                 'svg_component_description', 'two_way_valve', 'three_wing_valve', 'primitive_program', 'scoped_paint',
-                'partitioned_rhombus', 'symmetric_circle_lines'):
+                'partitioned_rhombus', 'symmetric_circle_lines', 'native_composition_draft'):
         if assertions.get(key):
             result[key] = assertions[key]
     if result.get('objects'):
@@ -460,6 +460,9 @@ def draft_assertions(assertions):
 def validate_search_inventory(svg: str, assertions: dict | None) -> None:
     """Drafts may lack details, but cannot introduce undeclared objects."""
     from src.iCCModules.imageCompositeConverterRepresentation import object_limit_excess
+    if assertions and assertions.get('native_composition_draft'):
+        from src.iCCModules.imageCompositeConverterFallbackComposition import logical_composition_svg
+        svg=logical_composition_svg(svg)
     if assertions and assertions.get('objects') and object_limit_excess(
             svg, assertions['objects'], complete=assertions.get('objects_complete', False),
             symbol_strokes=assertions.get('symbol_strokes', 0)):
@@ -642,7 +645,11 @@ def validate_svg_assertions(svg: str, assertions: dict | None) -> None:
     if assertions.get('objects'):
         from src.iCCModules.imageCompositeConverterRepresentation import validate_object_limits
         try:
-            validate_object_limits(svg, assertions['objects'], partial=assertions.get('objects_partial', False),
+            inventory_svg=svg
+            if assertions.get('native_composition_draft'):
+                from src.iCCModules.imageCompositeConverterFallbackComposition import logical_composition_svg
+                inventory_svg=logical_composition_svg(svg)
+            validate_object_limits(inventory_svg, assertions['objects'], partial=assertions.get('objects_partial', False),
                                    complete=assertions.get('objects_complete', False), symbol_strokes=assertions.get('symbol_strokes', 0),
                                    text_count=len(assertions['labels']) if assertions.get('labels') else None,
                                    diagonal_rails=bool(assertions.get('hollow_cross_panel')))
