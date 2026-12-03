@@ -25,7 +25,7 @@ jobs:
       - uses: ./.github/actions/setup-svg-renderer
       - run: python -m pip install -r requirements-dev.txt
       - name: Check both recorded repeated scene deadline regressions
-        run: python -m pytest -q tests/test_zigzag_panel_runtime.py -k frozen_ci_crop_runtime
+        run: python -m pytest -q -s tests/test_zigzag_panel_runtime.py -k frozen_ci_crop_runtime
   compatibility-cli:
     runs-on: ubuntu-latest
     timeout-minutes: 12
