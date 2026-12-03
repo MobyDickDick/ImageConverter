@@ -1585,6 +1585,16 @@ def runNonCompositeIterationImpl(
             write_validation_log_fn(['status=native_composition_draft','model_confirmed=0'])
             write_attempt_artifacts_fn(draft['svg'],draft['rendered'])
             return base_name,description,params,1,calculate_error_fn(perc_img,draft['rendered'])
+    if (settings() or {}).get('compatibility_drafts'):
+        from src.iCCModules.imageCompositeConverterFallbackStructure import compatibility_draft
+        import os
+        draft=compatibility_draft(perc_img,render_svg_to_numpy_fn,session,
+                                  mode=os.environ.get('ICC_FALLBACK_STRUCTURE_MODE','combined'))
+        if draft is not None:
+            params['native_compatibility_draft']=draft['structure_search']
+            write_validation_log_fn(['status=native_compatibility_draft','model_confirmed=0'])
+            write_attempt_artifacts_fn(draft['svg'],draft['rendered'])
+            return base_name,description,params,1,calculate_error_fn(perc_img,draft['rendered'])
     if implicit_primitives:
         return primitive_reconstruction()
     # An unresolved description must remain unresolved. No template lookup,
