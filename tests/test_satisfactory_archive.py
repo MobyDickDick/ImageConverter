@@ -7,7 +7,7 @@ import pytest
 from xml.etree import ElementTree as ET
 
 from tools.refresh_satisfactory_archive import ARCHIVE, ROOT, digest, refresh
-from tools.recheck_satisfactory_archive import recheck
+from tools.recheck_satisfactory_archive import recheck, recheck_partitioned
 
 
 def test_baseline_repair_replays_only_hash_pinned_sources(tmp_path):
@@ -152,7 +152,7 @@ def test_accepted_svg_integrity_errors_still_fail_refresh(tmp_path,accepted_arch
 @pytest.mark.skipif(os.environ.get('RECHECK_SATISFACTORY_ARCHIVE')!='1',reason='Fresh archive reconversion runs in the extended profile')
 @pytest.mark.per_test_timeout(2100, fail_on_timeout=True)
 def test_every_archived_satisfactory_image_is_reconverted_and_checked(tmp_path):
-    report=recheck(ROOT/ARCHIVE,tmp_path/'reconversion')
+    report=recheck_partitioned(ROOT/ARCHIVE,tmp_path/'reconversion', 24, workers=4)
     failures=[c for c in report['cases'] if not c['passed']]
     assert not failures,failures
     assert report['passed']==report['case_count']>0

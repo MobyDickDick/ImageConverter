@@ -184,6 +184,7 @@ def description_assertions(description: str) -> dict:
         flags=re.IGNORECASE) or re.search(
             r'\bin der (?:kelle|kreisscheibe) ist ein ["„][^"“\n]+["“] geschrieben|'
             r'\bim kreis ist (?:ein )?["„][^"“\n]+["“] geschrieben|'
+            r'\bim inneren steht (?:mittig )?["„][^"“\n]+["“]\s+in\b[^.]*\bschrift\b|'
             r'\bim (?:kreis(?: der kelle)?|quadrat) steht ["„][^"“\n]+["“]',
             normalized, re.IGNORECASE))
     unnamed_text = bool(not label_claim and re.search(
@@ -247,13 +248,103 @@ def description_assertions(description: str) -> dict:
         assertions['anchor_relations'] = relations
     from src.iCCModules.imageCompositeConverterRepresentation import description_object_limits
     objects = description_object_limits(normalized)
+    from src.iCCModules.imageCompositeConverterZigzagPanel import repeated_panel_contract
+    if repeated_panel_contract(normalized):
+        assertions['repeated_line_panel'] = True
+        if objects.get('line') != 3:
+            assertions['inventory_error'] = 'unsupported_repeated_line_inventory'
+    # These bounded composite contracts explicitly declare their native fields
+    # even when the original prose uses the composite noun alone.
+    from src.iCCModules.imageCompositeConverterGradientTube import tube_contract
+    from src.iCCModules.imageCompositeConverterFramedPanel import panel_contract
+    if tube_contract(normalized):
+        objects = dict(rect=3)
+    elif panel_contract(normalized):
+        objects = dict(rect=1)
+    if (all(token in words for token in ('glocke', 'klöppel', 'schall', 'zwei', 'oval', 'aufrecht'))
+            and not re.search(r'\b(?:ohne|kein\w*)\s+(?:klöppel|schall|glocke)', words)):
+        # One curved body, four separate wave curves, rim and clapper.
+        objects.update(path=5, ellipse=2)
+    if ('ventil' in words and 'flügel' in words and 'quadrat' in words and 'diagonalen' in words
+            and ('3-wege' in words or 'drei' in words)):
+        objects.update(triangle=3)
+    if all(token in words for token in ('diagrammfeld', 'stufenkurve', 'endstück', 'kreis', 'verbindung')):
+        objects.update(rect=max(1, objects.get('rect', 0)), circle=max(1, objects.get('circle', 0)),
+                       line=max(3, objects.get('line', 0)), diagonal=max(2, objects.get('diagonal', 0)))
+    if 'gehrung' in words and 'schaft' in words and objects.get('bar') and objects.get('rect'):
+        objects['rect'] -= 1
+        if not objects['rect']:
+            objects.pop('rect')
+        objects['mitred_shaft'] = 1
+    # Composite nouns also declare native curves and their explicitly named
+    # parts. Repeated definite references do not introduce another instance.
+    spiral = re.search(r'\bein(?:e[nrms]?)?\s+(?:\w+\s+){0,5}spirale\b', words)
+    if spiral and not re.search(r'\b(?:ohne|kein\w*)\s*$', words[:spiral.start()]):
+        objects['path'] = objects.get('path', 0)+1
+    if 'warndreieck' in words and re.search(r'\babgerundet[enrms]* ecken\b',words):
+        # A triangular native path with a rounded stroke join still represents
+        # the same warning triangle referenced later as "im Dreieck".
+        objects['triangle'] = max(1, objects.get('triangle', 0))
+    arc = re.search(r'\b(?:u[- ]bogens?|halbkreis(?:es|en|e)?)\b', words)
+    if (arc and 'schaft' in words
+            and not re.search(r'\b(?:ohne|kein\w*)\s*$', words[:arc.start()])):
+        objects['path'] = objects.get('path', 0)+1
+    if all(token in words for token in ('sinuskurve','x-achse','y-achse')):
+        # Named perpendicular axes and the analytic curve are native parts,
+        # even when none of the generic primitive nouns is used.
+        objects['line'] = objects.get('line',0)+2
+        objects['path'] = objects.get('path',0)+1
+    flames = list(re.finditer(r'\beine\s+(?:\w+\s+){0,6}flamme\b', words))
+    if flames:
+        count = sum(not re.search(r'\b(?:ohne|keine)\s*$', words[:m.start()]) for m in flames)
+        if count:
+            objects['polygon'] = objects.get('polygon', 0)+count
+            objects['path'] = objects.get('path', 0)+count
+    if 'haus' in words and 'fassade' in words and 'satteldach' in words:
+        objects['polygon'] = objects.get('polygon', 0)+1
+    if 'flaggenfläche' in words and re.search(r'\bgenau drei\b', words) and 'streifen' in words:
+        objects['rect'] = objects.get('rect', 0)+2
+    if 'rechtwinkliges kreuz' in words and 'vier freien armen' in words and objects.get('bar'):
+        objects['bar'] -= 1
+        if not objects['bar']:
+            objects.pop('bar')
+        objects['polygon'] = objects.get('polygon', 0)+1
     if symmetric_lines:
         objects = dict(circle=1, line=2)
+    from src.iCCModules.imageCompositeConverterSprayPanel import spray_contract
+    # A crossed panel's joint owns a ring and two separate linkage segments;
+    # the named connector and an arrow shaft/head are additional native parts.
+    # Keep this draft route bounded to the complete declared composition.
+    if ({key:value for key,value in objects.items() if key!='diagonal'} == dict(square=1,circle=1,line=1)
+            and objects.get('diagonal',0) in {0,2}
+            and re.search(r'\bmit\s+(?:hell\w*\s+)?diagonalen\b',words)
+            and all(word in words for word in ('gelenkgestänge','anschluss','pfeil','schaft'))
+            and re.search(r'\bdreieckig[enrms]*\s+kopf\b',words)
+            and not re.search(r'\b(?:ohne|kein\w*)\s+(?:anschluss|gelenk|pfeil|schaft)',words)):
+        objects.update(circle=2,diagonal=3,line=3,triangle=1)
+        assertions['native_composition_draft'] = True
+    spray_total = re.search(r'\binsgesamt\s+(\d+)\s+(?:sprüh)?strahlen\b', words)
+    spray_groups = re.search(r'\b(?:insgesamt|die)\s+(drei|vier|fünf|[0-9]+)\s+sprühgruppen\b',words)
+    if (spray_total or spray_groups) and spray_contract(normalized):
+        groups = (int(spray_groups[1]) if spray_groups and spray_groups[1].isdigit()
+                  else numbers[spray_groups[1]] if spray_groups else None)
+        total = int(spray_total[1]) if spray_total else groups*3
+        if (not 9 <= total <= 36 or total%3 or (groups is not None and groups*3!=total)
+                or objects.get('rect')!=2 or objects.get('bar')!=1
+                or objects.get('line',0) not in {0,3,total}):
+            assertions['inventory_error']='unsupported_spray_inventory'
+        objects.update(rect=2,bar=1,line=total,nozzle=total//3)
     from src.iCCModules.imageCompositeConverterDiskArrow import disk_arrow_direction
     direction = disk_arrow_direction(normalized)
     if direction:
         assertions['disk_arrow_direction'] = direction
-        # The shaft and head share one painted outline.
+        # The attached shaft and head share one painted outline. Their
+        # adjectival component names do not declare separate scene objects.
+        # Explicit extra shape nouns still remain in the closed inventory.
+        components = re.sub(r'\bdreieckig[enrms]*\s+spitze\b|'
+            r'\brechteckig[enrms]*\s+(?:(?:horizontal|vertikal|waagerecht|senkrecht)[enrms]*\s+)?schaft\b',
+            '', normalized, flags=re.IGNORECASE)
+        objects = description_object_limits(components)
         objects.setdefault('circle', 1)
         objects.setdefault('polygon', 1)
     if label_claim:
@@ -336,8 +427,10 @@ def description_assertions(description: str) -> dict:
     elif unnamed_text:
         assertions['inventory_error'] = 'unresolved_described_label'
     # Unbounded additions must never be silently treated as an optional detail.
-    if re.search(r'\b(?:weitere|zusätzliche|zusatzliche)\s+(?:objekte|elemente|formen)\b', words):
-        if not re.search(r'\b(?:keine|ohne)\s+(?:weiteren?|zusätzlichen?)\s+(?:objekte|elemente|formen)\b', words):
+    for addition in re.finditer(r'\b(?:weitere[nrms]?|zusätzliche[nrms]?|zusatzliche[nrms]?)\s+(?:objekte|elemente|formen)\b', words):
+        # A shared negation also covers "ohne Griff oder weitere Objekte".
+        # A negative claim elsewhere must not erase a positive addition.
+        if not re.search(r'\b(?:keine?|ohne)\s+(?:[\w-]+\s+(?:oder|und)\s+)?$', words[:addition.start()]):
             assertions['inventory_error'] = 'unresolved_described_object_inventory'
     from src.iCCModules.imageCompositeConverterSceneProgram import scene_program
     program = scene_program(normalized)
@@ -358,7 +451,7 @@ def draft_assertions(assertions):
     result = dict(counts=[], no_text=assertions.get('no_text', False))
     for key in ('equal_stroke_width', 'objects', 'objects_complete', 'symbol_strokes', 'inventory_error',
                 'svg_component_description', 'two_way_valve', 'three_wing_valve', 'primitive_program', 'scoped_paint',
-                'partitioned_rhombus', 'symmetric_circle_lines'):
+                'partitioned_rhombus', 'symmetric_circle_lines', 'native_composition_draft'):
         if assertions.get(key):
             result[key] = assertions[key]
     if result.get('objects'):
@@ -369,6 +462,9 @@ def draft_assertions(assertions):
 def validate_search_inventory(svg: str, assertions: dict | None) -> None:
     """Drafts may lack details, but cannot introduce undeclared objects."""
     from src.iCCModules.imageCompositeConverterRepresentation import object_limit_excess
+    if assertions and assertions.get('native_composition_draft'):
+        from src.iCCModules.imageCompositeConverterFallbackComposition import logical_composition_svg
+        svg=logical_composition_svg(svg)
     if assertions and assertions.get('objects') and object_limit_excess(
             svg, assertions['objects'], complete=assertions.get('objects_complete', False),
             symbol_strokes=assertions.get('symbol_strokes', 0)):
@@ -376,6 +472,16 @@ def validate_search_inventory(svg: str, assertions: dict | None) -> None:
 
 
 def validate_svg_assertions(svg: str, assertions: dict | None) -> None:
+    if assertions and assertions.get('repeated_line_panel'):
+        from src.iCCModules.imageCompositeConverterZigzagPanel import validate_repeated_line_panel
+        try:
+            strokes = validate_repeated_line_panel(svg)
+        except (ValueError, StopIteration, KeyError) as exc:
+            raise DescriptionRejected('invalid_repeated_line_panel') from exc
+        # The prototype names three rays. Its proven native repetitions own
+        # those rays and the separate rail connections; extra objects retain
+        # their ordinary closed-inventory checks below.
+        assertions = dict(assertions, objects=dict(assertions['objects'], line=strokes))
     if assertions and assertions.get('partitioned_rhombus'):
         from src.iCCModules.imageCompositeConverterPartitionedRhombus import validate_partitioned_rhombus
         try:
@@ -541,7 +647,11 @@ def validate_svg_assertions(svg: str, assertions: dict | None) -> None:
     if assertions.get('objects'):
         from src.iCCModules.imageCompositeConverterRepresentation import validate_object_limits
         try:
-            validate_object_limits(svg, assertions['objects'], partial=assertions.get('objects_partial', False),
+            inventory_svg=svg
+            if assertions.get('native_composition_draft'):
+                from src.iCCModules.imageCompositeConverterFallbackComposition import logical_composition_svg
+                inventory_svg=logical_composition_svg(svg)
+            validate_object_limits(inventory_svg, assertions['objects'], partial=assertions.get('objects_partial', False),
                                    complete=assertions.get('objects_complete', False), symbol_strokes=assertions.get('symbol_strokes', 0),
                                    text_count=len(assertions['labels']) if assertions.get('labels') else None,
                                    diagonal_rails=bool(assertions.get('hollow_cross_panel')))

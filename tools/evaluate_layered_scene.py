@@ -99,6 +99,16 @@ def check_objects(svg, expected):
             # Native paint definitions do not count as scene objects. Accept
             # only the bounded axial, two-stop gradient model used here.
             for gradient in element:
+                if gradient.tag.rsplit('}', 1)[-1] == 'clipPath':
+                    # Only an exact intrinsic viewport crop is allowed. Native
+                    # parent bounds, radius and painter order are still checked.
+                    expected_clip = {'x': '0', 'y': '0', 'width': root.get('width'), 'height': root.get('height')}
+                    if (set(gradient.attrib) != {'id'} or len(gradient) != 1
+                            or root.get('clip-path') != 'url(#'+gradient.get('id', '')+')'
+                            or gradient[0].tag.rsplit('}', 1)[-1] != 'rect'
+                            or gradient[0].attrib != expected_clip or len(gradient[0])):
+                        return dict(passed=False, reason='non_native_scene_clip')
+                    continue
                 if (gradient.tag.rsplit('}', 1)[-1] != 'linearGradient'
                         or set(gradient.attrib) - {'id', 'x1', 'y1', 'x2', 'y2'}
                         or len(gradient) != 2):
@@ -276,7 +286,11 @@ def verify_report(inputs, output, *, require_all=False, write_verification=True)
     if write_verification:
         (output/'verification.json').write_text(json.dumps(summary, indent=2)+'\n', encoding='utf-8')
     if require_all and summary['accepted'] != summary['completed']:
-        raise ValueError('One or more CLI scenes failed independent acceptance')
+        failed=[dict(case_id=case['case_id'],absence_reason=case.get('absence_reason'),
+                     stop_reason=case.get('adaptive_search',{}).get('stop_reason'),
+                     elapsed_seconds=case.get('adaptive_search',{}).get('elapsed_seconds'))
+                for case in verified if not case['accepted']]
+        raise ValueError('One or more CLI scenes failed independent acceptance: '+json.dumps(failed))
     return summary
 
 

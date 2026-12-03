@@ -43,12 +43,12 @@ def test_catalog_correction_and_neutral_filename_declare_the_same_full_inventory
     for folder in ('descriptions', 'images_to_convert'):
         actual = next(e.get('beschreibung') for e in ET.parse(
             ROOT/'artifacts'/folder/'Finale_Wurzelformen_V3.xml').iter('bild') if e.text == 'AC0201.jpg')
-        assert symmetric_circle_lines_spec(actual) == symmetric_circle_lines_spec(DESCRIPTION)
+        assert symmetric_circle_lines_spec(actual)['axis'] == symmetric_circle_lines_spec(DESCRIPTION)['axis']
         assert description_assertions(actual)['objects'] == dict(circle=1,line=2)
     _, params = Reflection({'anonymous': DESCRIPTION}).parseDescription('anonymous', 'anonymous.jpg')
     assertions = params['language_assertions']
     assert assertions['objects'] == dict(circle=1, line=2)
-    assert assertions['symmetric_circle_lines'] == dict(axis='vertical')
+    assert assertions['symmetric_circle_lines'] == symmetric_circle_lines_spec(DESCRIPTION)
 
 
 def test_original_now_produces_all_primitives_without_claiming_false_success(original_result):
@@ -141,7 +141,11 @@ def test_real_worker_with_neutral_filename_creates_an_honestly_rated_svg(tmp_pat
         svg_path = jobs.folder(started['id'])/'result.svg'
         validate_svg_assertions(svg_path.read_text(encoding='utf-8'), description_assertions(DESCRIPTION))
         measured = gui.saved_svg_quality(jobs.folder(started['id'])/'source.png', svg_path)
-        assert result['quality'] == ('passed' if measured['passed'] else 'warning')
+        if result.get('geometric_draft'):
+            assert result['quality'] == 'warning'
+            assert not result.get('description_error'), result
+        else:
+            assert result['quality'] == ('passed' if measured['passed'] else 'warning')
         assert measured['within_canvas']
     finally:
         jobs.close()

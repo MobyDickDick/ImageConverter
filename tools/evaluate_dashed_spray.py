@@ -9,7 +9,7 @@ from xml.etree import ElementTree as ET
 
 import cv2
 
-from tools.evaluate_spray_panel import ROOT,SOURCES as OLD_SOURCES,digest,inspect as old_inspect,controls as old_controls
+from tools.evaluate_spray_panel import ROOT,SOURCES as OLD_SOURCES,digest,inspect as old_inspect,controls as old_controls,native_viewport_scene
 from tools.check_dashed_spray_scene import check_scene
 from tools.run_plan_b_variations import run_case
 
@@ -27,7 +27,7 @@ def annotation():
 
 def inspect(svg,image,ann):
     result=old_inspect(svg,image,dict(ann,schema='spray_panel_visual_contract_v1'))
-    result['native']=check_scene(svg,ann)
+    result['native']=check_scene(native_viewport_scene(svg),ann)
     result['complete']=result['native']['complete'] and all(r['passed'] for r in result['renderers'].values())
     return result
 

@@ -1,20 +1,111 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="30" height="60" viewBox="0 0 30 60" overflow="hidden" version="1.1" id="svg12">
-  <defs id="defs3">
-    <linearGradient id="panelGradient" gradientUnits="userSpaceOnUse" x1="1.080" y1="0.500" x2="28.920" y2="0.500" gradientTransform="matrix(1.07896,0,0,1.0769109,1.7611639,3.2024452)">
-      <stop offset="0%" stop-color="#c8c8c8" id="stop1" />
-      <stop offset="40%" stop-color="#fdfdfd" id="stop2" />
-      <stop offset="100%" stop-color="#c8c8c8" id="stop3" />
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="30"
+   height="60"
+   viewBox="0 0 30 60"
+   overflow="hidden"
+   version="1.1"
+   id="svg13"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs3">
+    <linearGradient
+       id="panelGradient"
+       gradientUnits="userSpaceOnUse"
+       x1="1.080"
+       y1="0.500"
+       x2="28.920"
+       y2="0.500"
+       gradientTransform="translate(-0.06938016,-0.0059664)">
+      <stop
+         offset="0%"
+         stop-color="#c8c8c8"
+         id="stop1" />
+      <stop
+         offset="40%"
+         stop-color="#fdfdfd"
+         id="stop2" />
+      <stop
+         offset="100%"
+         stop-color="#c8c8c8"
+         id="stop3" />
     </linearGradient>
-    <clipPath id="innerRect">
-      <rect x="1.08" y="0.5" width="27.84" height="59.0" id="rect3" />
+    <clipPath
+       id="innerRect">
+      <rect
+         x="1.08"
+         y="0.5"
+         width="27.84"
+         height="59.0"
+         id="rect3" />
     </clipPath>
   </defs>
-  <g transform="matrix(1.0000000000 0.0000000000 0.0000000000 1.0000000000 0.0000000000 0.0000000000)"><g transform="matrix(1.0000000000 0.0000000000 0.0000000000 1.0000000000 0.0000000000 0.0000000000)"><g transform="matrix(0.916030442748 0 0 0.916030442748 -1.37404566412 -2.51908071756)" id="g12">
-    <rect x="1.7611639" y="3.2024453" width="32.368801" height="64.614655" fill="#ffffff" stroke="none" id="rect4" stroke-width="1.07793" />
-    <rect x="2.9264407" y="3.7409005" width="30.038246" height="63.537743" fill="url(#panelGradient)" stroke="none" id="rect5" stroke-width="1.07793" />
-    <rect x="2.9264407" y="3.7409005" width="30.038246" height="63.537743" fill="none" stroke="#aaaaaa" stroke-width="1.94028" id="rect6" />
-    <line x1="28.363199" y1="1.6799999" x2="1.6368001" y2="58.32" stroke="#828282" stroke-width="2.8" clip-path="url(#innerRect)" id="line6" transform="matrix(1.07896,4.3630068e-6,4.3565558e-6,1.0769109,1.7611769,3.2024523)" />
-    <line x1="8.6557674" y1="12.248531" x2="17.071655" y2="12.248566" stroke="#696969" stroke-width="1.7247" stroke-linecap="round" id="line7" />
-    <line x1="12.863695" y1="8.0485964" x2="12.863729" y2="16.448502" stroke="#696969" stroke-width="1.7247" stroke-linecap="round" id="line8" />
+  <g
+     transform="matrix(1.0048295,0.00268588,-0.00268079,1.0029211,0.07820847,-0.08159542)"
+     id="g11">
+    <g
+       transform="matrix(0.98360636,0,0,0.98360636,0.24590459,0.49180618)"
+       id="g10">
+      <rect
+         x="-0.069380157"
+         y="-0.0059664049"
+         width="30"
+         height="60"
+         fill="#ffffff"
+         stroke="none"
+         id="rect4"
+         transform="rotate(-0.1219)" />
+      <rect
+         x="1.0106199"
+         y="0.4940336"
+         width="27.84"
+         height="59"
+         fill="url(#panelGradient)"
+         stroke="none"
+         id="rect5"
+         style="fill:url(#panelGradient)"
+         transform="rotate(-0.1219)" />
+      <line
+         x1="28.363199"
+         y1="1.6799999"
+         x2="1.6368001"
+         y2="58.32"
+         stroke="#818181"
+         stroke-width="2.8"
+         clip-path="url(#innerRect)"
+         id="line6"
+         transform="rotate(-0.1219,-2.7696552,32.613227)" />
+      <line
+         x1="6.3384643"
+         y1="8.3805666"
+         x2="14.138446"
+         y2="8.3639717"
+         stroke="#747474"
+         stroke-width="1.6"
+         stroke-linecap="round"
+         id="line7"
+         style="stroke-linecap:butt" />
+      <rect
+         x="1.0106199"
+         y="0.4940336"
+         width="27.84"
+         height="59"
+         fill="none"
+         stroke="#aaaaaa"
+         stroke-width="1.8"
+         id="rect6"
+         transform="rotate(-0.1219)" />
+      <line
+         x1="10.230158"
+         y1="4.4722786"
+         x2="10.246753"
+         y2="12.272261"
+         stroke="#747474"
+         stroke-width="1.6"
+         stroke-linecap="round"
+         id="line8"
+         style="stroke-width:1.60012767;stroke-dasharray:none;stroke-linecap:butt" />
+    </g>
   </g>
-</g></g></svg>
+</svg>

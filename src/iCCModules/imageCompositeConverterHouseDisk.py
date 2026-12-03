@@ -164,16 +164,21 @@ def fit_house_disk(width, height, *, description, image, render_fn, error_fn):
                 and all((px-cx)**2+(py-cy)**2 < (r-sw)**2
                         for px,py in ((ax,ay),(rl,ey),(rr,ey),(wl,by),(wr,by))))
 
+    def explained(raster):
+        difference=np.max(np.abs(pixels-np.asarray(raster,dtype=float)),axis=2)
+        if np.mean(difference[distance<radius*.88]>40)>.035:
+            return False
+        unexplained=cv2.erode((difference>40).astype(np.uint8),np.ones((3,3),np.uint8))
+        return np.count_nonzero(unexplained)<=max(2,area*.0005)
+
     result = _register(p,25,build,valid,pixels.astype(np.uint8),render_fn,error_fn,
-                       'raster_house_disk_registration')
+                       'raster_house_disk_registration',eager_satisfactory=True,
+                       reconsider_after=0,
+                       satisfactory_fn=lambda p,m: explained(m[3]))
     if result is None:
         return None
     # Registration must explain all interior regions, including missing or
     # additional marks. A clean average cannot hide a different topology.
-    difference = np.max(np.abs(pixels-np.asarray(result['rendered'],dtype=float)),axis=2)
-    if np.mean(difference[distance < radius*.88] > 40) > .035:
-        return None
-    unexplained = cv2.erode((difference > 40).astype(np.uint8),np.ones((3,3),np.uint8))
-    if np.count_nonzero(unexplained) > max(2,area*.0005):
+    if not explained(result['rendered']):
         return None
     return result

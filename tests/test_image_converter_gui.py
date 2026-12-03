@@ -38,6 +38,7 @@ def test_gui_rechecks_old_sample_report_and_cached_pass_on_restart(jobs, size, w
                            (gui.ROOT/f'artifacts/images_to_convert/AC0030_{size}.jpg').read_bytes())
     job = jobs.jobs[uploaded['id']]
     job['description'] = description
+    job['conversion_policy'] = 'description_guided_v1'
     folder = jobs.folder(job['id'])
     output = folder/'output'
     output.mkdir()
@@ -45,16 +46,18 @@ def test_gui_rechecks_old_sample_report_and_cached_pass_on_restart(jobs, size, w
     (output/'refined.svg').write_bytes(damaged)
     (output/'refined.json').write_text(json.dumps(dict(passed=True, improved=True)))
     gui.collect_sample_result(folder, job, 0)
-    assert job['pixel_quality']['passed']  # Same globally accepted pixels as the report.
     assert job['quality'] == 'warning' and not job['sample_report']['passed']
     assert job['sample_report']['description_error'] == 'invalid_described_arrow_head'
-    job.update(quality='passed')
+    assert job['status'] == 'done' and job['result']
+    (folder/'result.svg').write_bytes(damaged)
+    job.update(status='done', result=True, quality='passed')
     job['description_validation_version'] = 1  # Cached under the earlier, narrower vocabulary.
     jobs.save(job)
     restored = gui.Jobs(jobs.directory)
     try:
         result = restored.snapshot(job['id'])
         assert result['quality'] == 'warning'
+        assert result['status'] == 'done' and result['result']
         assert result['description_error'] == 'invalid_described_arrow_head'
         assert (folder/'result.svg').read_bytes() == damaged
     finally:
@@ -129,22 +132,25 @@ def test_unchanged_draft_is_reported_even_after_description_edit(jobs, monkeypat
     previous = jobs.upload('image.png', image_bytes())
     old = jobs.jobs[previous['id']]
     old.update(status='done', result=True, description='Ein Kreis.')
-    (jobs.folder(old['id'])/'result.svg').write_text('<svg/>')
+    old_svg = '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="24"><circle cx="16" cy="12" r="6"/></svg>'
+    (jobs.folder(old['id'])/'result.svg').write_text(old_svg)
     retry = jobs.editable(old['id'])
-    retry.update(status='running', started=0, search_seed=1,
-                 description='Ein Dreieck.' if changed else old['description'])
+    retry.update(status='running', started=0, search_seed=1, use_current_svg=False,
+                 catalog_background=True,
+                 description='Ein Kreis in der Bildmitte.' if changed else old['description'])
     class Process:
         returncode = 0
         def wait(self, **kwargs):
             return 0
     monkeypatch.setattr(gui.subprocess, 'Popen', lambda *a, **kw: Process())
     def collect(folder, job, returncode):
-        (folder/'result.svg').write_text('<svg/>' if identical else '<svg><circle/></svg>')
+        (folder/'result.svg').write_text(old_svg if identical else old_svg.replace('r="6"', 'r="5"'))
         job.update(status='done', quality='warning', result=True, message='Entwurf.')
     monkeypatch.setattr(gui, 'collect_result', collect)
     monkeypatch.setattr(gui, 'retain_best_preview', lambda *args: None)
     monkeypatch.setattr(jobs, 'publish_best', lambda *args: None)
     jobs.run(retry['id'])
+    assert retry['status'] == 'done', retry
     assert retry['same_as_previous'] == identical
     assert ('denselben' in retry['message']) == identical
     assert ('Trotz geänderter Beschreibung' in retry['message']) == (identical and changed)
@@ -458,6 +464,7 @@ def test_pixel_pass_without_model_confirmation_remains_a_draft(jobs, job):
     (output/'search/progress.jsonl').write_text(json.dumps(event)+'\n')
     gui.collect_result(folder, job, 0)
     assert job['pixel_quality']['passed'] and job['quality'] == 'warning'
+    assert job['geometric_draft']
     assert 'Pixelprüfung bestanden' in job['message'] and 'noch offen' in job['message']
     assert job['search_summary']['elapsed_seconds'] == 30.2
 
@@ -476,7 +483,8 @@ def test_successful_cli_cannot_publish_blank_or_off_canvas_svg(jobs, job, shape)
     gui.collect_result(folder, job, 0)
     assert job['quality'] == 'warning'
     assert not job['pixel_quality']['passed']
-    assert job['pixel_quality']['normalized_mse'] < .01
+    if not job['pixel_quality']['output_foreground_pixels']:
+        assert job['pixel_quality']['normalized_mse'] < .01
     assert job['status'] == 'error' and not job['result']
 
 

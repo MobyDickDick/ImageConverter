@@ -120,7 +120,7 @@ def test_cli_fallback_dispatch_is_filename_invariant_and_does_not_read_reference
             write_attempt_artifacts_fn=lambda svg,raster:artifacts.append((svg,raster)),
             calculate_error_fn=lambda a,b:normalized_mse(a,b)[0])
         assert result is not None and 'raster_chevron_panel_v1' in params
-        assert logs[-1] == ['status=non_composite_raster_chevron_panel']
+        assert logs[-1] == ['status=non_composite_raster_chevron_panel', 'model_state=passed']
         outputs.append(artifacts[-1])
     assert outputs[0][0] == outputs[1][0]
     np.testing.assert_array_equal(outputs[0][1],outputs[1][1])

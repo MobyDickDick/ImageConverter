@@ -268,6 +268,13 @@ def run_cell(output, work, cases, mode, budget, seed, *, cli_args=(), env_overri
                                    timeout=len(cases)*(budget+12)+60)
     cli_seconds = time.monotonic()-started
     write_json(cell/'cli_execution.json',dict(cli_seconds=cli_seconds,cli_returncode=completed.returncode))
+    diagnostics = output/'cli-diagnostics'/cell_id
+    diagnostics.mkdir(parents=True, exist_ok=True)
+    for filename in ('cli.log', 'cli_execution.json', 'reference_access.json'):
+        if (cell/filename).is_file():
+            shutil.copyfile(cell/filename, diagnostics/filename)
+    if (conversion/'reports').is_dir():
+        shutil.copytree(conversion/'reports', diagnostics/'reports', dirs_exist_ok=True)
     return collect_cell(output,work,cases,mode,budget,seed,cli_seconds=cli_seconds,
                         cli_returncode=completed.returncode,
                         component_evaluation=bool(env_overrides and env_overrides.get('ICC_COMPONENT_EVALUATION')))

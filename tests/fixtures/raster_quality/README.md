@@ -10,3 +10,10 @@ similar source pixels on either side of the old hard cutoff.
 These are quality-check fixtures only. Runtime conversion never reads them.
 Tests check both renderers and damaged versions of the same vector, including
 missing parts, wrong shape/direction/color and displaced geometry.
+
+`low_contrast_circle.svg` is the unchanged native vector from the GitHub Actions
+variation audit (run 46310022634, seed 17), measured against the catalog's
+`AC0204.jpg`. It covers a nearly flat JPEG fill near the membership transition.
+The overlap uses squared-membership Jaccard only after the existing preferred
+pixel and edge gates pass. Missing chords, displaced geometry and a wrong fill
+remain explicit negative controls in both renderers.

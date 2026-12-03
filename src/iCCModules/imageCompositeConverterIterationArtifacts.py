@@ -58,9 +58,9 @@ def writeAttemptArtifactsImpl(
     commented_diff_out_dir: str | None = None,
     create_commented_diff: bool = True,
 ) -> None:
-    from src.iCCModules.imageCompositeConverterCanvas import contain_svg
-    dimensions = (target_img.shape[1], target_img.shape[0]) if hasattr(target_img, 'shape') else (None, None)
-    bounded = contain_svg(svg_content, *dimensions)
+    from src.iCCModules.imageCompositeConverterCanvas import contain_reconstruction,contain_svg
+    bounded = (contain_reconstruction(svg_content,target_img,render_svg_to_numpy_fn) if hasattr(target_img,'shape')
+               else contain_svg(svg_content))
     if bounded != svg_content:
         svg_content = bounded
         rendered_img = diff_img = None  # quality artifacts must describe the delivered vector

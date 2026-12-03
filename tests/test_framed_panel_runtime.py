@@ -144,7 +144,7 @@ def test_complete_gradient_prose_is_not_bypassed_by_insufficient_shape_dispatch(
         write_attempt_artifacts_fn=lambda svg, raster: saved.append(svg),
         calculate_error_fn=lambda a, b: float(np.mean((a.astype(float)-b)**2)))
     assert result is not None and 'framed_panel_registration' in params
-    assert logs[-1] == ['status=non_composite_raster_framed_panel']
+    assert logs[-1] == ['status=non_composite_raster_framed_panel', 'model_state=passed']
     assert len(ET.fromstring(saved[-1]).findall('{*}rect')) == 1
 
 
@@ -197,7 +197,7 @@ def test_neutral_gui_upload_runs_registered_model_and_saved_result_check(tmp_pat
         '--log-file', str(tmp_path/'converter.local.log'), '--fail-on-batch-failures'],
         cwd=ROOT, env=environment, capture_output=True, timeout=40)
     assert completed.returncode == 0, completed.stdout.decode(errors='replace')
-    job = {}
+    job = {'description': DESCRIPTION}
     collect_result(tmp_path, job, completed.returncode)
     assert job['quality'] == 'passed' and job['pixel_quality']['passed']
     assert job['search_summary']['satisfactory']

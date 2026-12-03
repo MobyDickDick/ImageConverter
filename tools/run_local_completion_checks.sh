@@ -5,12 +5,13 @@ SUMMARY_PATH="artifacts/converted_images/reports/chain_phase_telemetry_summary.t
 REPORTS_DIR="artifacts/converted_images/reports"
 REQUIRE_DRIFT_SUMMARY=0
 REQUIRE_REPORT_CONSISTENCY=0
+SKIP_PYTEST=0
 PYTHON_BIN="${PYTHON:-python}"
 
 usage() {
   cat <<'USAGE'
 Usage: tools/run_local_completion_checks.sh [--summary PATH] [--require-drift-summary]
-       [--reports-dir PATH] [--require-report-consistency]
+       [--reports-dir PATH] [--require-report-consistency] [--skip-pytest]
 
 Runs the standard local completion profile:
   1. image-ID hardcoding ratchet
@@ -20,6 +21,7 @@ Runs the standard local completion profile:
   5. the report-consistency gate when conversion reports are present
   6. the chain-telemetry drift gate when a summary artifact is present
 
+The --skip-pytest option is for CI jobs that depend on the complete pytest matrix.
 The active Python environment supplies runtime dependencies. Compatible bundled
 packages are fallbacks managed by the application. By default both report gates
 are advisory: historical or partial checked-in artifacts must not fail a
@@ -38,6 +40,10 @@ while [[ $# -gt 0 ]]; do
       fi
       SUMMARY_PATH="$2"
       shift 2
+      ;;
+    --skip-pytest)
+      SKIP_PYTEST=1
+      shift
       ;;
     --require-drift-summary)
       REQUIRE_DRIFT_SUMMARY=1
@@ -77,7 +83,11 @@ run_step() {
 
 run_step "image-ID hardcoding ratchet" "$PYTHON_BIN" tools/check_no_new_image_id_hardcoding.py
 run_step "compileall" "$PYTHON_BIN" -m compileall src tests
-run_step "pytest" "$PYTHON_BIN" -m pytest
+if [[ "$SKIP_PYTEST" -eq 0 ]]; then
+  run_step "pytest" "$PYTHON_BIN" -m pytest
+else
+  echo "==> pytest already verified by the prerequisite CI matrix"
+fi
 run_step "ImageConverter CLI help" "$PYTHON_BIN" -m src.imageCompositeConverter --help
 
 if [[ -f "$REPORTS_DIR/conversion_checkpoint.json" ]]; then

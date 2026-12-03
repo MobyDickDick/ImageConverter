@@ -214,5 +214,5 @@ def test_runtime_dispatches_original_and_normalized_improved_description(mode):
         write_attempt_artifacts_fn=lambda *a: artifacts.append(a),
         calculate_error_fn=lambda a, b: float(np.mean((a.astype(float)-b)**2)))
     assert result is not None and len(artifacts) == 1
-    assert logs == ['status=non_composite_raster_gradient_tube']
+    assert logs == ['status=non_composite_raster_gradient_tube', 'model_state=passed']
     assert 'gradient_tube_registration' in params

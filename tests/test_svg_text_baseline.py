@@ -10,7 +10,7 @@ import pytest
 
 from src.iCCModules import imageCompositeConverterGeometryIr as geometry
 from tools.evaluate_svg_text_baseline import (find_librsvg, render_librsvg,
-    square_glyph_evidence, square_glyph_position)
+    square_glyph_evidence, square_glyph_position,glyph_bounds)
 from tools.run_plan_b_variations import measure_quality, render
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -33,7 +33,7 @@ def independent(request):
 
 
 @pytest.mark.parametrize('case', T_CASES, ids=lambda c:c['variant'])
-def test_fresh_registered_t_matches_original_pixels_in_both_renderers(case, independent):
+def test_fresh_registered_t_matches_original_pixels_in_both_renderers(case, independent, tmp_path):
     from src.iCCModules.imageCompositeConverterLabeledSquare import fit_labeled_square
     from src.iCCModules.imageCompositeConverterDiffing import calculateErrorImpl
     image = cv2.imread(str(ARCHIVE/case['image']))
@@ -48,10 +48,18 @@ def test_fresh_registered_t_matches_original_pixels_in_both_renderers(case, inde
         evidence = square_glyph_evidence(image, svg, renderer)
         assert evidence['passed'], evidence
     quality = measure_quality(image, svg, render_fn=independent)
+    if not quality['satisfactory']:
+        (tmp_path/'fitted.svg').write_text(svg, encoding='utf-8')
+        (tmp_path/'fitted-ir.json').write_text(json.dumps(fitted['geometry_ir'], indent=2), encoding='utf-8')
+        cv2.imwrite(str(tmp_path/'source.png'), image)
+        cv2.imwrite(str(tmp_path/'native.png'), render(svg, w, h))
+        cv2.imwrite(str(tmp_path/'independent.png'), independent(svg, w, h))
     assert quality['satisfactory'], quality
-    # The archive contains the independently checked coverage refinement too.
-    old = (ARCHIVE/case['svg']).read_text()
-    np.testing.assert_array_equal(render(old, w, h), render(svg, w, h))
+    # A repaired native square need not reproduce historical rectangle drift
+    # pixel-for-pixel. Its complete inventory, glyph coverage and both saved
+    # renderer comparisons above remain mandatory.
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions, validate_svg_assertions
+    validate_svg_assertions(svg, description_assertions(case['description']))
 
 
 def test_linux_font_fallback_reproduces_prior_failure_and_retains_strict_gates():
@@ -100,6 +108,18 @@ def test_missing_or_invisible_text_has_no_acceptable_glyph():
     svg = (ARCHIVE/'svgs/AC0721_1_L.svg').read_text()
     assert not square_glyph_position(svg.replace('>T</text>', '></text>'))
     assert not square_glyph_position(svg.replace('<text ', '<text opacity="0" '))
+
+
+def test_root_viewport_crop_preserves_supersampled_glyph_bounds(independent):
+    from src.iCCModules.imageCompositeConverterCanvas import observed_viewport_crop
+    from tools.run_plan_b_variations import viewport
+    svg = (ARCHIVE/'svgs/AC0721_M.svg').read_text()
+    *_,width,height = viewport(svg)
+    cropped = observed_viewport_crop(svg,width,height)
+    for renderer in (render,independent):
+        expected = glyph_bounds(svg,renderer)
+        assert len(expected)==1 and expected[0] is not None
+        np.testing.assert_allclose(glyph_bounds(cropped,renderer),expected,atol=.125,rtol=0)
 
 
 @pytest.mark.parametrize('element', [

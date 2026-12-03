@@ -16,6 +16,41 @@ def scene(body, size=80):
             f'<rect width="{size}" height="{size}" fill="white"/>{body}</svg>')
 
 
+@pytest.mark.parametrize('enabled, confirmed, changed', [
+    (True, False, False), (False, False, False), (True, True, False), (True, False, True)])
+def test_only_exact_explicit_compatibility_draft_can_be_saved_without_a_description_certificate(enabled, confirmed, changed):
+    import hashlib
+    from types import SimpleNamespace
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import DescriptionRejected, description_assertions
+    from src.iCCModules.imageCompositeConverterIterationInitialization import prepareIterationRuntimeImpl
+    saved = []
+    candidate = scene('<circle cx="40" cy="40" r="20"/>')
+    params = dict(language_assertions=description_assertions('Ein unbekanntes Bauteil.'),
+        native_compatibility_draft=dict(model_confirmed=confirmed,
+            svg_sha256=hashlib.sha256(candidate.encode('utf-8')).hexdigest()))
+    setup = SimpleNamespace(emitIterationDescriptionHeaderImpl=lambda **kw: None,
+        ensureIterationOutputDirsImpl=lambda **kw: None,
+        buildIterationBaseAndLogPathImpl=lambda **kw: ('neutral', None))
+    runtime = SimpleNamespace(buildIterationArtifactCallbacksImpl=lambda **kw: dict(
+        write_attempt_artifacts=lambda svg, *args, **kw: saved.append(svg)))
+    with search_configuration(compatibility_drafts=enabled):
+        with configured_image_search('unknown') as session:
+            state = prepareIterationRuntimeImpl(filename='neutral.png', params=params, reports_out_dir=None,
+                svg_out_dir='', diff_out_dir='', target_img=None, width=80, height=80, run_seed=0,
+                pass_seed_offset=0, iteration_setup_helpers=setup, iteration_runtime_helpers=runtime,
+                time_ns_fn=lambda: 0, render_svg_to_numpy_fn=lambda *args: None,
+                create_diff_image_fn=None, cv2_module=None)
+            writer = state['artifact_callbacks']['write_attempt_artifacts']
+            if enabled and not confirmed and not changed:
+                writer(candidate)
+                assert len(saved) == 1
+            else:
+                with pytest.raises(DescriptionRejected):
+                    writer(candidate.replace('r="20"', 'r="21"') if changed else candidate)
+                assert not saved
+            assert not session.validated
+
+
 def fixtures():
     seed = scene('<rect x="9" y="9" width="62" height="62" fill="#bb2244"/>')
     target = scene('<circle cx="40" cy="40" r="31" fill="#bb2244"/>'

@@ -1,6 +1,8 @@
 name: Plan B raster preparation and axial panel quality
 
 on:
+  push:
+    branches: ['codex/main-green-cleanup']
   pull_request:
     paths:
       - 'tools/run_plan_b_variations.py'

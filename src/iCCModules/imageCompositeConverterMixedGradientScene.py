@@ -1737,7 +1737,7 @@ def _fit_instances_steps(width, height, *, pixels, contract, objects, render_fn,
             else:
                 radius = f' rx="{p[5*n+i]:.4f}"' if rounded else ''
                 shapes.append(f'<rect x="{x:.4f}" y="{y:.4f}" width="{w:.4f}" height="{h:.4f}"{radius} {style}/>')
-        return f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}">'+definition+f'<rect width="{width}" height="{height}" fill="#ffffff"/>'+''.join(shapes)+'</svg>'
+        return publication_svg(f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}">'+definition+f'<rect width="{width}" height="{height}" fill="#ffffff"/>'+''.join(shapes)+'</svg>')
 
     def valid(p):
         from src.iCCModules.imageCompositeConverterLayeredScene import _contains
@@ -1934,8 +1934,10 @@ def _fit_instances_steps(width, height, *, pixels, contract, objects, render_fn,
             # or resize opposite bounds together before individual coordinates:
             # moving just one bound also changes the gradient's color field and
             # can violate the original error bound despite fixing a local side.
-            for axis in range(2):
-                for shift in (-.03125, .03125, -.0078125, .0078125, -.0625, .0625):
+            # Interleave axes so a short image deadline reaches vertical
+            # boundary alternatives before exhausting horizontal ones.
+            for shift in (-.03125, .03125, -.0078125, .0078125, -.0625, .0625):
+                for axis in range(2):
                     candidate = parameters.copy()
                     candidate[[axis, axis+2]] += shift
                     yield candidate
@@ -1957,16 +1959,30 @@ def _fit_instances_steps(width, height, *, pixels, contract, objects, render_fn,
                 yield candidate
 
     checkpoint_error = float('inf')
+    boundary_probes = 0
+    border_pixels = np.concatenate((pixels[0], pixels[-1], pixels[:, 0], pixels[:, -1]))
+    viewport_crop = clipped_rectangle or bool(np.any(np.min(border_pixels, axis=1) < 230))
+
+    def publication_svg(svg):
+        if not viewport_crop:
+            return svg
+        from src.iCCModules.imageCompositeConverterCanvas import observed_viewport_crop
+        return observed_viewport_crop(svg, width, height)
 
     def satisfactory(p, measured):
-        nonlocal checkpoint_error
+        nonlocal checkpoint_error,boundary_probes
         quality = qualities(measured[3])
+        if clipped_rectangle and boundary_probes<3:
+            progress('primitive_mixed_gradient_scene_v1',event='boundary_registration_probe',
+                     parameters=p[:5].tolist(),local_checks=quality,
+                     regions=[[int(value) for value in region] for region in regions])
+            boundary_probes+=1
         if not all(q and q['passed'] for q in quality):
             return False
         # Preserve a fully checked incumbent while the common minimum-effort
         # search continues. The supervisor can retain it at the hard deadline;
         # topology, every visible side/corner, and strict pixels still apply.
-        if clipped_rectangle and measured[1] < checkpoint_error-1e-9:
+        if viewport_crop and measured[1] < checkpoint_error-1e-9:
             validated_result(dict(svg=measured[2], rendered=measured[3], error=measured[1],
                 source='primitive_mixed_gradient_scene_v1', object_kinds=[o['kind'] for o in objects],
                 object_quality=quality[:n], evidence_quality=quality[n:]), pixels)
@@ -1977,6 +1993,7 @@ def _fit_instances_steps(width, height, *, pixels, contract, objects, render_fn,
                        'primitive_mixed_gradient_scene_v1', preserve_initial_error=True,
                        loss_fn=loss, initial_candidates=corner_seeds(),
                        refinement_steps=(.125, .0625) if clipped_rectangle else (1., .5, .25, .125),
+                       reconsider_after=0 if clipped_rectangle else None,
                        eager_satisfactory=clipped_rectangle,
                        satisfactory_fn=satisfactory)
     if fitted is None:

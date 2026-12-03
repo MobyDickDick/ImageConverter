@@ -127,3 +127,19 @@ def test_extended_ci_budget_includes_archive_and_remaining_suite():
     assert "timeout-minutes: ${{ matrix.timeout_minutes }}" in block
     assert "- profile: core-green\n            timeout_minutes: 15" in block
     assert "- profile: extended\n            timeout_minutes: 60" in block
+
+
+def test_extended_profile_shards_cover_every_module_once(monkeypatch):
+    import sys
+    from collections import Counter
+    from tools import run_pytest_profile as runner
+    commands = []
+    monkeypatch.setattr(runner.subprocess, 'call', lambda command, **kwargs: commands.append(command) or 0)
+    for index in range(8):
+        monkeypatch.setattr(sys, 'argv', ['profile', '--shard-index', str(index), '--shard-count', '8', 'extended'])
+        assert runner.main() == 0
+    runs = [command for command in commands if 'pytest' in command]
+    selected = [name.replace('\\', '/') for command in runs for name in command if name.startswith('tests')]
+    expected = Counter(path.as_posix() for path in Path('tests').rglob('test_*.py'))
+    assert len(runs) == 8 and Counter(selected) == expected
+    assert all('not blocking_conversion' in command for command in runs)

@@ -193,6 +193,14 @@ def test_frozen_additional_registration_keeps_all_sides_and_original_error(index
         assert all(q['passed'] for q in local_checks(image, result['svg'], regions, render_fn=renderer))
 
 
+def test_additional_parent_runtime_retains_its_supported_fit_inside_five_seconds():
+    case=make_cases(391827)[1]
+    session=ImageSearch(SearchPolicy(seconds=5,max_seconds=5,minimum_seconds=5),seed=17,render_budget=4096)
+    image,result=fit_independent(case,session)
+    assert_accepted(case,image,result)
+    assert session.validated
+
+
 def test_eager_registration_checks_the_initial_fit_before_spending_alternate_seeds():
     from src.iCCModules.imageCompositeConverterFilledSymbols import _register_steps
     from src.iCCModules.imageCompositeConverterSearchScheduler import drain

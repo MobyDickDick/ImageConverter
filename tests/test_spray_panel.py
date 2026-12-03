@@ -44,6 +44,25 @@ def test_each_missing_nozzle_or_ray_and_extra_hidden_geometry_is_rejected(fitted
         assert not check_scene(svg,ann)['complete'],name
 
 
+@pytest.mark.parametrize('width',['40','39'])
+def test_independent_inventory_accepts_only_a_redundant_viewport_crop(fitted,width):
+    from tools.evaluate_spray_panel import native_viewport_scene
+    _,result=fitted
+    root=ET.fromstring(result['svg'])
+    definitions=ET.SubElement(root,'defs')
+    clip=ET.SubElement(definitions,'clipPath',id='viewport')
+    ET.SubElement(clip,'rect',x='0',y='0',width=width,height='80')
+    root.set('clip-path','url(#viewport)')
+    saved=ET.tostring(root,encoding='unicode')
+    checked=check_scene(native_viewport_scene(saved),annotation())
+    assert checked['complete']==(width=='40')
+    if width=='40':
+        from tools.evaluate_svg_text_baseline import render_librsvg
+        for renderer in (render,render_librsvg):
+            np.testing.assert_array_equal(renderer(saved,40,80),
+                                          renderer(native_viewport_scene(saved),40,80))
+
+
 def test_roles_and_ids_do_not_supply_the_external_inventory_decision(fitted):
     _,result=fitted
     root=ET.fromstring(result['svg'])

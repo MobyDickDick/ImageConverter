@@ -915,7 +915,8 @@ def render_svg_to_numpy_inprocess(
         except (ValueError, ET.ParseError):
             return None
 
-    renderer_svg = inline_simple_svg_styles(svg_string)
+    from src.iCCModules.imageCompositeConverterCanvas import without_redundant_viewport_crop
+    renderer_svg = inline_simple_svg_styles(without_redundant_viewport_crop(svg_string))
     renderer_svg = normalize_dashed_rectangles(renderer_svg)
     renderer_svg = normalize_dashed_lines(renderer_svg)
     renderer_svg = _resolve_local_gradient_references(renderer_svg)

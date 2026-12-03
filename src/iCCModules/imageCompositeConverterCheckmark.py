@@ -112,7 +112,7 @@ def fit_checkmark_disk(geometry_ir, *, image, render_fn, error_fn):
         p = stroke['points']
         box = disk['bbox']
         if not (p[0][0] < p[1][0] < p[2][0] and p[0][1] < p[1][1] and p[2][1] < p[1][1]
-                and .7 < box[2]*w/(box[3]*h) < 1.3 and min(box[2]*w, box[3]*h) > scale*.25
+                and abs(box[2]*w-box[3]*h) < 1e-6 and min(box[2]*w, box[3]*h) > scale*.25
                 and 0 < disk['stroke_width'] < .1 and 0 < stroke['stroke_width'] < .25
                 and stroke['stroke_width'] <= shadow['stroke_width'] <= stroke['stroke_width']+1.5/scale):
             return None
@@ -134,6 +134,8 @@ def fit_checkmark_disk(geometry_ir, *, image, render_fn, error_fn):
             for element, field, count in [(1, 'bbox', 4), (1, 'stroke_width', 1),
                                            (2, 'stroke_width', 1), (3, 'stroke_width', 1), (3, 'points', 6)]:
                 for i in range(count):
+                    if field == 'bbox' and i == 3:
+                        continue  # A circular disk has one shared diameter.
                     for sign in (-1, 1):
                         trial = copy.deepcopy(best[1])
                         divisor = (w if i % 2 == 0 else h) if field in ('bbox', 'points') else scale
@@ -142,6 +144,8 @@ def fit_checkmark_disk(geometry_ir, *, image, render_fn, error_fn):
                             trial[element][field][i//2][i % 2] += delta
                         elif field == 'bbox':
                             trial[element][field][i] += delta
+                            if i == 2:
+                                trial[element][field][3] = trial[element][field][2]*w/h
                         else:
                             trial[element][field] += delta
                         measured = measure(trial)

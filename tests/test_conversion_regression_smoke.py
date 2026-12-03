@@ -22,9 +22,9 @@ def test_ac08_regression_smoke_run_creates_expected_outputs(tmp_path: Path) -> N
             "--output-dir",
             str(output_dir),
             "--start",
-            "AC0800",
+            "AC0800_M",
             "--end",
-            "AC0800",
+            "AC0800_M",
         ]
     )
 
@@ -74,15 +74,10 @@ def test_ac0100_quality_uses_algorithmic_elementwise_fit(tmp_path: Path) -> None
 
     for variant in variants:
         log = (output_dir / "reports" / f"{variant}_element_validation.log").read_text(encoding="utf-8")
-        assert "status=non_composite_elementwise_symbol_fit" in log
-        if variant == "AC0010":
-            assert "non_composite_selection=raster_fit_overrides_poor_description_geometry" in log
+        assert "status=non_composite_raster_heat_panel" in log
         assert "status=non_composite_plan_b_sample_svg_selected" not in log
         assert "template_transfer" not in log
-        if variant != "AC0010":
-            fit_values = dict(
-                line.split("=", 1)
-                for line in log.splitlines()
-                if line.startswith("fit_") and "=" in line
-            )
-            assert 0.05 <= float(fit_values["fit_glyph_y_ratio"]) <= 0.30
+        import cv2
+        from tools.run_plan_b_variations import measure_quality
+        svg = (output_dir/'converted_svgs'/f'{variant}.svg').read_text(encoding='utf-8')
+        assert measure_quality(cv2.imread(str(INPUT_DIR/f'{variant}.jpg')), svg)['satisfactory']

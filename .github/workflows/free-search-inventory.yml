@@ -1,5 +1,7 @@
 name: Free search inventory
 on:
+  push:
+    branches: ['codex/main-green-cleanup']
   pull_request:
     paths:
       - 'src/**'

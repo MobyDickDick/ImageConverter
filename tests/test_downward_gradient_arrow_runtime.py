@@ -80,9 +80,12 @@ def test_runtime_rename_invariance_and_forbidden_samples(monkeypatch):
             record_render_failure_fn=forbidden, write_attempt_artifacts_fn=lambda svg, raster: outputs.append(svg),
             calculate_error_fn=lambda a, b: normalized_mse(a, b)[0])
         assert result is not None
-        assert logs == [['status=non_composite_raster_gradient_arrow']]
+        assert logs == [['status=non_composite_raster_gradient_arrow', 'model_state=passed']]
     assert outputs[0] == outputs[1]
-    assert not any(e.get('transform') for e in ET.fromstring(outputs[0]).iter())
+    from src.iCCModules.imageCompositeConverterCanvas import within_canvas
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions, validate_svg_assertions
+    assert within_canvas(outputs[0], w, h)
+    validate_svg_assertions(outputs[0], description_assertions(DESCRIPTION))
     assert '<image' not in outputs[0]
 
 

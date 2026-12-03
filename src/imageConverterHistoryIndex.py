@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+import time
 from contextlib import nullcontext
 from pathlib import Path
 
@@ -16,7 +17,18 @@ class HistoryIndex:
         path.parent.mkdir(parents=True, exist_ok=True)
         self.path = path
         self.connection = sqlite3.connect(path, timeout=20)
-        self.connection.execute('PRAGMA journal_mode=WAL')
+        # Concurrent first users can collide while changing the journal mode.
+        # SQLite's busy timeout does not reliably retry this PRAGMA itself.
+        deadline = time.monotonic()+20
+        while True:
+            try:
+                self.connection.execute('PRAGMA journal_mode=WAL')
+                break
+            except sqlite3.OperationalError as exc:
+                if not any(word in str(exc).lower() for word in ('locked', 'busy')) or time.monotonic() >= deadline:
+                    self.connection.close()
+                    raise
+                time.sleep(.01)
         # The committed JSONL is the recovery log. WAL NORMAL avoids a disk
         # sync for every rendered attempt; a lost suffix is reimported on start.
         self.connection.execute('PRAGMA synchronous=NORMAL')

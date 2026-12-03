@@ -1,5 +1,7 @@
 name: Indexed conversion history and AC0201 recovery
 on:
+  push:
+    branches: ['codex/main-green-cleanup']
   pull_request:
     paths: ['src/imageConverterHistoryIndex.py', 'tests/test_indexed_conversion_history.py', '.github/workflows/indexed-conversion-history.yml']
   workflow_dispatch:

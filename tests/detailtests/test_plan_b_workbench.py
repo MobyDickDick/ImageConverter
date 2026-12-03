@@ -160,6 +160,7 @@ def test_exception_preserves_partial_results_and_marks_batch_error(prepared, mon
 def server(tmp_path, monkeypatch):
     monkeypatch.setattr(gui, 'catalog_descriptions', lambda: {})
     jobs = gui.Jobs(tmp_path / 'jobs')
+    jobs.project_directory = tmp_path / 'project'
     server = gui.GuiServer(('127.0.0.1', 0), jobs)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()

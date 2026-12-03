@@ -185,6 +185,8 @@ def _fit_arrow_pair(width, height, *, description, image, render_fn, error_fn, r
         expanded[width_indices[1:]] = expanded[3]
         return expanded
 
+    clip_heads = True
+
     def build(p):
         p = unpack(p)
         parts = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">']
@@ -197,10 +199,11 @@ def _fit_arrow_pair(width, height, *, description, image, render_fn, error_fn, r
             # Raster edge coverage can put the estimated triangle just beyond
             # the viewport. Keep its native vertices in the observed canvas so
             # publication does not rescale the shafts and the whole assembly.
-            tcx = float(np.clip(tcx, 0, width))
-            half = min(half, tcx, width-tcx)
+            if clip_heads:
+                tcx = float(np.clip(tcx, 0, width))
+                half = min(half, tcx, width-tcx)
             points = [(tcx, tip), (tcx-half, base), (tcx+half, base)]
-            points = ' '.join(f'{np.clip(x, 0, width):.6f},{np.clip(y, 0, height):.6f}'
+            points = ' '.join(f'{np.clip(x, 0, width) if clip_heads else x:.6f},{np.clip(y, 0, height) if clip_heads else y:.6f}'
                               for x, y in points)
             parts.append(f'<polygon points="{points}" fill="{color}"/>')
         if bars:
@@ -239,11 +242,30 @@ def _fit_arrow_pair(width, height, *, description, image, render_fn, error_fn, r
 
     result = _register(parameters, geometry_count, build, valid, arr, render_fn, error_fn,
                        'raster_arrow_pair_v1', loss_fn=loss,
-                       allow_portfolio=not draft,
+                       # Try the native crop correction before a general
+                       # portfolio can consume the whole image deadline.
+                       allow_portfolio=False,
+                       eager_satisfactory=not draft,
+                       satisfactory_fn=(None if draft else lambda p, m: pixel_quality(arr, m[3])['passed']),
                        refinement_steps=(1., .5, .25, .125, .0625, .03125))
     if result is None:
         return None
     quality = pixel_quality(arr, result['rendered'])
+    if not draft and quality and not quality['passed']:
+        # Clipping individual triangle vertices changes the observed slopes.
+        # A viewport crop must clip the native triangle as a whole instead.
+        # Retry only failed fits, keeping established successful fits intact.
+        clip_heads = False
+        recovered = _register(result['parameters'], geometry_count, build, valid, arr, render_fn, error_fn,
+                              'raster_arrow_pair_v1', loss_fn=loss,
+                              initial_error_bound=result['initial_error'], preserve_initial_error=True,
+                              refinement_steps=(.5, .25, .125, .0625, .03125),
+                              eager_satisfactory=True, reconsider_after=0, max_evaluations=384,
+                              satisfactory_fn=lambda p, m: pixel_quality(arr, m[3])['passed'])
+        if recovered is not None:
+            recovered['evaluations'] += result['evaluations']
+            result = recovered
+            quality = pixel_quality(arr, result['rendered'])
     if not draft and (not quality or not quality['passed']):
         return None
     result['quality'] = quality

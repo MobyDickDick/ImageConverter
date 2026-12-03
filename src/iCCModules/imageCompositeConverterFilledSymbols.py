@@ -15,19 +15,20 @@ def _hex(bgr):
 def _register(parameters, geometry_count, build, valid, image, render_fn, error_fn, source,
               *, preserve_initial_error=False, loss_fn=None, initial_error_bound=None, satisfactory_fn=None,
               refinement_steps=(1., .5, .25, .125), allow_portfolio=True, reconsider_after=None,
-              max_evaluations=None):
+              max_evaluations=None, initial_candidates=(), eager_satisfactory=False, early_stop_fn=None):
     return drain(_register_steps(parameters, geometry_count, build, valid, image, render_fn, error_fn, source,
         preserve_initial_error=preserve_initial_error, loss_fn=loss_fn,
         initial_error_bound=initial_error_bound, satisfactory_fn=satisfactory_fn,
         refinement_steps=refinement_steps, allow_portfolio=allow_portfolio, reconsider_after=reconsider_after,
-        max_evaluations=max_evaluations))
+        max_evaluations=max_evaluations, initial_candidates=initial_candidates,
+        eager_satisfactory=eager_satisfactory, early_stop_fn=early_stop_fn))
 
 
 def _register_steps(parameters, geometry_count, build, valid, image, render_fn, error_fn, source,
               *, preserve_initial_error=False, loss_fn=None, initial_error_bound=None, satisfactory_fn=None,
               refinement_steps=(1., .5, .25, .125), initial_candidates=(), eager_satisfactory=False,
               allow_portfolio=True, reconsider_after=None, max_evaluations=None,
-              on_candidate=None):
+              on_candidate=None, early_stop_fn=None,standalone_satisfactory=False):
     """Bounded coordinate descent; optionally retain the best admissible iterate.
 
     A custom search loss does not override the caller's initial error bound.
@@ -56,6 +57,12 @@ def _register_steps(parameters, geometry_count, build, valid, image, render_fn, 
     progress(source, event='registration_started', evaluations=0)
 
     def reconsider():
+        if (session and session.validated and (session.render_budget-session.renderings<=12
+                or min(session.limit,session.policy.max_seconds)-session.elapsed<=.5)):
+            # Alternative workers share the same export budget. Once one has
+            # proved the complete source, every worker must leave final checks
+            # room, including workers inside the portfolio search loop.
+            return 'validated_finalization_reserve'
         if session and session.minimum_pending and semantic_incumbent is not None:
             return None
         # A construction cannot monopolize the image deadline while making
@@ -145,11 +152,17 @@ def _register_steps(parameters, geometry_count, build, valid, image, render_fn, 
         rng.shuffle(coordinate_order)
         rng.shuffle(signs)
     satisfactory_cache = {}
+    checkpoint_cache = {}
     semantic_incumbent = None
 
     def satisfactory(p, measured):
         nonlocal semantic_incumbent, registration_seconds
-        if not session or satisfactory_fn is None or measured[1] > initial_error+1e-9:
+        if satisfactory_fn is None or measured[1] > initial_error+1e-9:
+            return False
+        if session is None:
+            return bool(standalone_satisfactory and pixel_quality(image,measured[3])['passed']
+                        and satisfactory_fn(p,measured))
+        if session.reason():
             return False
         from src.iCCModules.imageCompositeConverterAdaptiveSearch import preferred_quality
         checked_started = session.elapsed
@@ -158,12 +171,27 @@ def _register_steps(parameters, geometry_count, build, valid, image, render_fn, 
             passed = bool(quality and quality['passed'] and satisfactory_fn(p,measured))
             satisfactory_cache[measured[2]] = (passed, preferred_quality(quality))
         passed, preferred = satisfactory_cache[measured[2]]
+        if passed and session.is_reference(image):
+            if measured[2] not in checkpoint_cache:
+                from src.iCCModules.imageCompositeConverterDescriptionLanguage import DescriptionRejected
+                from src.iCCModules.imageCompositeConverterSearchPortfolio import validated_result
+                try:
+                    checkpoint_cache[measured[2]] = validated_result(dict(
+                        svg=measured[2], rendered=measured[3], error=measured[1],
+                        source=source, parameters=p.tolist()), image)
+                except DescriptionRejected:
+                    checkpoint_cache[measured[2]] = False
+            passed = checkpoint_cache[measured[2]]
+            satisfactory_cache[measured[2]] = passed, preferred
         if passed and (semantic_incumbent is None or measured[1] < semantic_incumbent[1][1]-1e-9):
             semantic_incumbent = p.copy(), measured
         registration_seconds += session.elapsed-checked_started
         # A minimum exploration time is no reason to keep changing a result
         # that already passes the caller's semantics and the pixel gates.
-        return passed and (not session.minimum_pending or preferred)
+        finalization_due = (session.render_budget-session.renderings<=12
+            or min(session.limit,session.policy.max_seconds)-session.elapsed<=.5)
+        return (passed and (not session.minimum_pending or preferred or finalization_due)
+                and (early_stop_fn is None or early_stop_fn(p, measured)))
 
     # Raster-derived alternate seeds share this registration's cache, counters,
     # error bound and image deadline; yield between them for the fair scheduler.
@@ -203,6 +231,12 @@ def _register_steps(parameters, geometry_count, build, valid, image, render_fn, 
                         break
                     if session:
                         stop_reason = session.reason() or reconsider()
+                        if (not stop_reason and (semantic_incumbent is not None or session.validated)
+                                and (session.render_budget-session.renderings<=12
+                                     or min(session.limit,session.policy.max_seconds)-session.elapsed<=.5)):
+                            # Keep room to recheck and publish the already
+                            # validated winner after this registration returns.
+                            stop_reason = 'validated_finalization_reserve'
                         if not stop_reason and session.finish_model_searches and not session.minimum_pending:
                             stop_reason = 'candidate_comparison'
                         if stop_reason:

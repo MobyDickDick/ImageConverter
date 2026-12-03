@@ -142,7 +142,7 @@ def _fit_left_stem_square(geometry_ir, *, image, render_fn, error_fn, descriptio
 
 
 def fit_square_stem(geometry_ir, *, image, render_fn, error_fn, description='', _marks_in_original=False,
-                    _exact_square=False):
+                    _exact_square=True):
     desc = description.casefold()
     marked = ('punkt' in desc and any(word in desc for word in ('schräg', 'schraeg', 'diagonal'))
               and not any(word in desc for word in ('ohne markierung', 'ohne innenmarkierung', 'ohne punkt')))
@@ -159,7 +159,7 @@ def fit_square_stem(geometry_ir, *, image, render_fn, error_fn, description='', 
         if arr.ndim != 3 or arr.shape[2] != 3 or not arr.size or not np.isfinite(arr).all():
             return None
         return _fit_vertical_stem_square(geometry_ir,image=arr,render_fn=render_fn,error_fn=error_fn,
-                                        description=description,exact_square=not marked)
+                                        description=description,exact_square=_exact_square)
     if len(geometry_ir) != 1 or geometry_ir[0].get('kind') != 'RightStemSquareKelleGlyph':
         return None
     arr = np.asarray(image)
@@ -255,6 +255,8 @@ def fit_square_stem(geometry_ir, *, image, render_fn, error_fn, description='', 
                      connector_width=ls/min(w,h),connector_stroke=color(values[14:17]))
         if marks is not None:
             tx,ty,bx,by,thickness,dx,dy,dw,dh = values[17:26]
+            if _exact_square:
+                dh = dw
             if not (ty < by and tx > bx and .2 <= thickness < (by-ty)*.4
                     and .2 <= dw <= (by-ty)*.5 and .2 <= dh <= (by-ty)*.5
                     and .5 <= dw/dh <= 2 and dx+dw <= bx and dy >= ty+(by-ty)*.55):
@@ -324,7 +326,7 @@ def fit_square_stem(geometry_ir, *, image, render_fn, error_fn, description='', 
                 if result is not None and result[0] < best[0]-1e-9:
                     p,best = probe,result
             for i in range(len(p)):
-                if _exact_square and i in (3,4):
+                if _exact_square and i in (3,4,25):
                     continue
                 for sign in (-1,1):
                     probe = p.copy()

@@ -326,6 +326,8 @@ def apply_semantic_badge_family_rules(
         # textual description omits the explicit label token.
         heuristic_elements.append("SEMANTIC: Kreis + Buchstabe CO_2")
         params["label"] = "CO_2"
+        if _description_expects_co2_superscript(desc):
+            params["co2_index_mode"] = "superscript"
     elif base_upper in {
         _legacy_ac_key("0844"),
         _legacy_ac_key("0850"),

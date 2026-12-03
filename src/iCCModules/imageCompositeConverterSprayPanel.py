@@ -109,6 +109,7 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
     dashed_rays = _dashed_spray_rays(description)
     dash_enabled=False
     ray_dashes=[]
+    ray_shifts=[]
     arr = np.asarray(image)
     if (arr.shape != (height,width,3) or min(width,height) < 20 or max(width,height) > 512
             or not np.isfinite(arr).all() or np.max(np.ptp(arr.astype(float),axis=2)) > 12):
@@ -118,6 +119,8 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
     session = current_search()
     if session and session.time_reason():
         return None
+    border=np.concatenate((pixels[0],pixels[-1],pixels[:,0],pixels[:,-1]))
+    observed_crop=bool(session and np.any(np.max(np.abs(border-255.),axis=1)>5))
     ys, xs = np.nonzero(gray < 235)
     if len(xs) < 50:
         return None
@@ -234,12 +237,17 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
             for j,(a,b,c,d) in enumerate([(ax,cy-gap,ax+upper,cy-rise),(ax,cy,bx,cy),(ax,cy+gap,ax+lower,cy+fall)]):
                 dash_attrs=''
                 if dash_enabled:
+                    a,b,c,d=np.array([a,b,c,d])+ray_shifts[i][j]
                     dash,space,offset,stroke_width,paint=ray_dashes[i][j]
                     dash_attrs=(f' stroke-dasharray="{dash:.6f} {space:.6f}" stroke-dashoffset="{offset:.6f}"'
                                 f' stroke-width="{stroke_width:.6f}" stroke="{ink(paint)}"')
                 content += f'<line x1="{a:.6f}" y1="{b:.6f}" x2="{c:.6f}" y2="{d:.6f}"{dash_attrs}/>'
             content += '</g>'
-        return content+'</g></svg>'
+        content+='</g></svg>'
+        if observed_crop:
+            from src.iCCModules.imageCompositeConverterCanvas import observed_viewport_crop
+            content=observed_viewport_crop(content,width,height)
+        return content
 
     def valid():
         vectors = [bg,rail_p,frame,*nozzles,*sprays]
@@ -250,6 +258,16 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
                 and .25*scale <= v[3] <= 1.6*scale and 130 <= v[4] <= 215)
                 for group in ray_dashes for v in group):
             return False
+        if dash_enabled:
+            for i,(ax,cy,bx,upper,rise,lower,fall,gap,*_) in enumerate(sprays):
+                ends=[(ax,cy-gap,ax+upper,cy-rise),(ax,cy,bx,cy),(ax,cy+gap,ax+lower,cy+fall)]
+                for j,(base,shift) in enumerate(zip(ends,ray_shifts[i])):
+                    a,b,c,d=np.array(base)+shift
+                    if (not np.isfinite(shift).all() or np.max(np.abs(shift))>.75*scale
+                            or not rail_p[0]+rail_p[2]+.2*scale<a<c<frame[0]-.5*scale
+                            or (j==0 and d>=b) or (j==2 and d<=b)
+                            or (j==1 and abs(d-b)>.35*scale)):
+                        return False
         if not (0 < bg[4] < 3*scale and bg[2] > w*.8 and bg[3] > h*.8 and 0 <= bg[10] <= w*.15):
             return False
         if not (0 < rail_p[2] < w*.15 and h*.5 < rail_p[3] <= h+2):
@@ -259,7 +277,10 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
         if not (x+w*.3 < frame[0] < frame[0]+frame[2] < X and y < frame[1] < frame[1]+frame[3] < Y):
             return False
         for cy,length,tip,shoulder,shade in nozzles:
-            if not (y < cy < Y and .3*scale < length < w*.16 and .2*scale < tip <= shoulder < pitch*.4):
+            # Keep the observed tapered shoulder. Equal widths collapse the
+            # six-vertex nozzle into a rectangle in the saved vector inventory.
+            if not (y < cy < Y and .3*scale < length < w*.16
+                    and .2*scale < tip and tip+.05*scale <= shoulder < pitch*.4):
                 return False
         for ax,cy,bx,upper,rise,lower,fall,gap,sw,shade in sprays:
             if not (rail_p[0]+rail_p[2] < ax < bx < frame[0]-scale and
@@ -295,6 +316,8 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
         error = float(error_fn(arr,raster))
         if not np.isfinite(error):
             return None
+        if session and session.is_reference(arr):
+            session.observe(error,evaluation=False)
         delta = np.square(pixels-raster.astype(float)).mean(axis=2)
         loss = float(delta[mask].mean() if mask is not None else delta.mean())
         return loss,error,content,raster
@@ -303,16 +326,18 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
     if initial is None:
         return None
 
-    def refine(name, vector, mask, factors, steps=(1.,.5,.25,.125,.0625)):
+    def refine(name, vector, mask, factors, steps=(1.,.5,.25,.125,.0625), rounds=3,objective_mask=None):
         component_masks[name] = mask
+        fit_mask = mask if objective_mask is None else objective_mask
         begin = time.monotonic()
         count = evaluations
-        best = measure(mask)
+        best = measure(fit_mask)
         if best is None:
             return False
         before = best[0]
-        for step in steps:
-            for _ in range(3):
+        component_satisfactory = bool(session and '_ray_' in name and best[0]/255**2<=.0015)
+        for step in (() if component_satisfactory else steps):
+            for _ in range(rounds):
                 improved = False
                 for index,factor in enumerate(factors):
                     if not factor:
@@ -320,7 +345,7 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
                     for sign in (-1,1):
                         previous = vector[index]
                         vector[index] += sign*step*factor
-                        candidate = measure(mask)
+                        candidate = measure(fit_mask)
                         if candidate is not None and candidate[0] < best[0]-1e-8:
                             best = candidate
                             improved = True
@@ -329,8 +354,14 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
                         if session and session.time_reason():
                             stages.append(dict(component=name,completed=False,evaluations=evaluations-count))
                             return False
-                if not improved:
+                # Leave time for the remaining native parts once this part
+                # already has a margin below the unchanged .002 local gate.
+                # Standalone registrations retain their full refinement.
+                component_satisfactory = bool(session and name!='left_rail' and best[0]/255**2 <= .0015)
+                if not improved or component_satisfactory:
                     break
+            if component_satisfactory:
+                break
         record = dict(component=name,completed=True,evaluations=evaluations-count,
                       seconds=round(time.monotonic()-begin,4),initial_local_mse=before,local_mse=best[0])
         stages.append(record)
@@ -369,7 +400,7 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
     if periodic_strength(period) < 25:
         return None
     for duty in (.5,.65,.8):
-        for phase in np.arange(16)/16:
+        for phase in np.arange(4 if session else 16)/(4 if session else 16):
             for shade in (100.,125.,150.):
                 for stroke_width in (.7*scale,1.*scale):
                     frame[4:9] = [stroke_width,shade,period*duty,period*(1-duty),period*phase]
@@ -389,7 +420,56 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
             return None
     if dashed_rays:
         ray_dashes[:]=[[[1.1*scale,.55*scale,0.,s[8],s[9]] for _ in range(3)] for s in sprays]
+        ray_shifts[:]=[[[0.]*4 for _ in range(3)] for _ in sprays]
         dash_enabled=True
+        if session:
+            # One complete render measures all fifteen fixed observed masks.
+            # Their independent coarse proposals need not repaint the entire
+            # panel fifteen times. Combined winners are remeasured and refined
+            # individually below; no independent score grants acceptance.
+            records=[]
+            for i,(ax,cy,bx,upper,rise,lower,fall,gap,sw,shade) in enumerate(sprays):
+                base=float(np.mean(fill[max(0,int(ax-x)):int(bx-x)+1]))
+                for j,(a,b,c,d) in enumerate([(ax,cy-gap,ax+upper,cy-rise),(ax,cy,bx,cy),
+                                             (ax,cy+gap,ax+lower,cy+fall)]):
+                    length=np.hypot(c-a,d-b)
+                    along=((xx+.5-a)*(c-a)+(yy+.5-b)*(d-b))/length
+                    across=abs((xx+.5-a)*(d-b)-(yy+.5-b)*(c-a))/length
+                    mask=(along>=-.5)&(along<=length+.5)&(across<=1.25*scale)
+                    records.append((ray_dashes[i][j],mask,base,sw,shade))
+            measured=measure()
+            if measured is None:
+                return None
+            delta=np.square(pixels-measured[3].astype(float)).mean(axis=2)
+            losses=[float(delta[mask].mean()) for _,mask,*_ in records]
+            saved=[vector.copy() for vector,*_ in records]
+
+            def score_dash_batch():
+                measured=measure()
+                if measured is not None:
+                    delta=np.square(pixels-measured[3].astype(float)).mean(axis=2)
+                    for k,(vector,mask,*_) in enumerate(records):
+                        loss=float(delta[mask].mean())
+                        if loss<losses[k]-1e-8:
+                            losses[k],saved[k]=loss,vector.copy()
+                return not session.time_reason()
+
+            for period in np.linspace(1.25,3.5,7)*scale:
+                for duty in (.6,.8):
+                    for compensate in (True,False):
+                        for vector,mask,base,sw,shade in records:
+                            paint=float(np.clip(base-(base-shade)/duty,130,215)) if compensate else shade
+                            vector[:]=[period*duty,period*(1-duty),0.,sw,paint]
+                        if not score_dash_batch():
+                            return None
+            for phase in np.arange(6)/6:
+                for k,(vector,*_) in enumerate(records):
+                    vector[:]=saved[k]
+                    vector[2]=(vector[0]+vector[1])*phase
+                if not score_dash_batch():
+                    return None
+            for k,(vector,*_) in enumerate(records):
+                vector[:]=saved[k]
         for i,(ax,cy,bx,upper,rise,lower,fall,gap,sw,shade) in enumerate(sprays):
             ends=[(ax,cy-gap,ax+upper,cy-rise),(ax,cy,bx,cy),(ax,cy+gap,ax+lower,cy+fall)]
             base=float(np.mean(fill[max(0,int(ax-x)):int(bx-x)+1]))
@@ -405,20 +485,121 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
                 saved=vector.copy()
                 # Match each observed ray independently. Coupled paint/duty
                 # hypotheses retain its ink energy while opening visible gaps.
-                for period in np.linspace(1.25,3.5,19)*scale:
-                    for duty in (.45,.6,.75):
-                        for phase in np.arange(6)/6:
-                            vector[:]=[period*duty,period*(1-duty),period*phase,sw,
-                                       float(np.clip(base-(base-shade)/duty,130,215))]
-                            candidate=measure(mask)
-                            if candidate is not None and candidate[0]<best[0]:
-                                best,saved=candidate,vector.copy()
-                            if session and session.time_reason():
-                                return None
+                # The supervised image budget covers all fifteen rays. Use a
+                # coarse period/duty pass followed by phase registration,
+                # instead of a full Cartesian grid for every individual ray.
+                for period in (() if session else np.linspace(1.25,3.5,19)*scale):
+                    for duty in ((.6,.8) if session else (.45,.6,.75)):
+                        for phase in ((0.,) if session else np.arange(6)/6):
+                            compensated=float(np.clip(base-(base-shade)/duty,130,215))
+                            for paint in ((compensated,shade) if session else (compensated,)):
+                                vector[:]=[period*duty,period*(1-duty),period*phase,sw,paint]
+                                candidate=measure(mask)
+                                if candidate is not None and candidate[0]<best[0]:
+                                    best,saved=candidate,vector.copy()
+                                if session and session.time_reason():
+                                    return None
                 vector[:]=saved
                 if not refine(f'spray_{i+1}_ray_{j+1}_dashes',vector,mask,
-                              [scale,scale,scale,scale,8],steps=(.125,.0625,.03125)):
+                              [scale,scale,scale,scale,8],steps=((.0625,) if session else (.125,.0625,.03125)),
+                              rounds=1 if session else 3):
                     return None
+        if session:
+            # Opening gaps changes the antialiasing along the line centre.
+            # Refit the shared ray geometry against the actual dashed paint,
+            # then revisit its phase/ink with the original local masks.
+            for i,vector in enumerate(sprays):
+                # Empty pixels between rays must not dilute registration loss.
+                # Fit the shared geometry on the union of the three already
+                # observed ray masks, retaining all original acceptance masks.
+                ray_mask=np.logical_or.reduce([component_masks[f'spray_{i+1}_ray_{j+1}_dashes'] for j in range(3)])
+                if not refine(f'spray_{i+1}',vector,component_masks[f'spray_{i+1}'],
+                              [scale]*9+[8],steps=(.25,.125),rounds=1,objective_mask=ray_mask):
+                    return None
+                for j,dashes in enumerate(ray_dashes[i]):
+                    name=f'spray_{i+1}_ray_{j+1}_dashes'
+                    if not refine(name,dashes,component_masks[name],[scale,scale,scale,scale,8],steps=(.0625,),rounds=1):
+                        return None
+                    measured=measure(component_masks[name])
+                    if measured is None:
+                        return None
+                    # Spend endpoint probes on unresolved rays. Already
+                    # passing native rays retain their geometry and still
+                    # face every original local and full-scene gate below.
+                    if measured[0]/255**2<=.002:
+                        continue
+                    # A shared three-ray seed cannot register every antialiased
+                    # endpoint independently. Permit bounded native endpoint
+                    # adjustments, scored on each original ray mask.
+                    if not refine(name,ray_shifts[i][j],component_masks[name],[scale]*4,
+                                  steps=(.25,.125),rounds=1):
+                        return None
+            # Endpoint registration changes each dash's pixel coverage. Refit
+            # paint/phase only for rays still outside the unchanged local gate.
+            for i,group in enumerate(ray_dashes):
+                for j,dashes in enumerate(group):
+                    name=f'spray_{i+1}_ray_{j+1}_dashes'
+                    measured=measure(component_masks[name])
+                    if measured is None:
+                        return None
+                    if measured[0]/255**2>.002 and not refine(name,dashes,component_masks[name],
+                            [scale,scale,scale,scale,8],steps=(.125,.0625),rounds=1):
+                        return None
+                    best=measure(component_masks[name])
+                    if best is None:
+                        return None
+                    if best[0]/255**2<=.002:
+                        continue
+                    # Thin antialiased dashes have coupled width/ink and
+                    # translation/phase valleys. A coordinate-only step can
+                    # worsen both neighbours of a better native line. Probe
+                    # these pairs together on the unchanged observed mask.
+                    begin,count=time.monotonic(),evaluations
+                    before=best[0]
+                    shift=ray_shifts[i][j]
+                    saved_dash,saved_shift=dashes.copy(),shift.copy()
+                    ax,cy,bx,upper,rise,lower,fall,gap,*_=sprays[i]
+                    base=float(np.mean(fill[max(0,int(ax-x)):int(bx-x)+1]))
+                    for factor in (.75,1.25,1.5):
+                        dashes[:]=saved_dash
+                        dashes[3]=saved_dash[3]*factor
+                        dashes[4]=float(np.clip(base-(base-saved_dash[4])/factor,130,215))
+                        candidate=measure(component_masks[name])
+                        if candidate is not None and candidate[0]<best[0]-1e-8:
+                            best=candidate
+                            saved_dash=dashes.copy()
+                        if session.time_reason():
+                            return None
+                    dashes[:]=saved_dash
+                    ends=[(ax,cy-gap,ax+upper,cy-rise),(ax,cy,bx,cy),(ax,cy+gap,ax+lower,cy+fall)]
+                    a,b,c,d=np.array(ends[j])+saved_shift
+                    direction=np.array([c-a,d-b])/np.hypot(c-a,d-b)
+                    for step in (.25,.125):
+                        origin_shift,origin_dash=saved_shift.copy(),saved_dash.copy()
+                        for dx in (-step,0.,step):
+                            for dy in (-step,0.,step):
+                                if dx==dy==0.:
+                                    continue
+                                translation=np.array([dx,dy])*scale
+                                for compensate in (False,True):
+                                    shift[:]=np.array(origin_shift)+np.tile(translation,2)
+                                    dashes[:]=origin_dash
+                                    if compensate:
+                                        dashes[2]+=float(translation@direction)
+                                    candidate=measure(component_masks[name])
+                                    if candidate is not None and candidate[0]<best[0]-1e-8:
+                                        best=candidate
+                                        saved_dash,saved_shift=dashes.copy(),list(shift)
+                                    if session.time_reason():
+                                        return None
+                        shift[:],dashes[:]=saved_shift,saved_dash
+                        if best[0]/255**2<=.0015:
+                            break
+                    record=dict(component=name,completed=True,evaluations=evaluations-count,
+                                seconds=round(time.monotonic()-begin,4),initial_local_mse=before,
+                                local_mse=best[0],coupled=True)
+                    stages.append(record)
+                    progress(SOURCE,event='component_fitted',**record)
     final = measure()
     if final is None or final[1] >= initial[1]-1e-9:
         return None
@@ -442,9 +623,11 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
         details = [dict(component=name,normalized_mse=float(delta[mask].mean()),
                         passed=bool(delta[mask].mean() <= .002)) for name,mask in component_masks.items()]
     if not all(d['passed'] for d in details):
-        progress(SOURCE,event='component_quality_rejected',details=details)
+        progress(SOURCE,event='component_quality_rejected',details=details,
+                 parameters=dict(sprays=np.asarray(sprays).tolist(),ray_dashes=np.asarray(ray_dashes).tolist(),
+                                 ray_shifts=np.asarray(ray_shifts).tolist()))
         return None
     return dict(svg=final[2],rendered=final[3],error=final[1],initial_error=initial[1],
                 source=SOURCE,evaluations=evaluations,parameters=dict(background=bg,rail=rail_p,frame=frame,
-                nozzles=nozzles,sprays=sprays,**({'ray_dashes':ray_dashes} if dashed_rays else {})),
+                nozzles=nozzles,sprays=sprays,**({'ray_dashes':ray_dashes,'ray_shifts':ray_shifts} if dashed_rays else {})),
                 stages=stages,details=details,quality=pixel_quality(arr,final[3]))

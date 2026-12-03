@@ -11,6 +11,23 @@ from xml.etree import ElementTree as ET
 from src.iCCModules.imageCompositeConverterFilledSymbols import _hex, _register
 
 
+def _original_orientation_validator(image, svg_fn, raster_fn):
+    """Checkpoint transformed fits only against the actual source and description."""
+    from src.iCCModules.imageCompositeConverterAdaptiveSearch import current_search
+    session = current_search()
+    if session is None or not session.is_reference(image):
+        return None
+    from src.iCCModules.imageCompositeConverterSearchPortfolio import validated_result
+    def validate(measured):
+        from src.iCCModules.imageCompositeConverterDescriptionLanguage import DescriptionRejected
+        try:
+            return validated_result(dict(svg=svg_fn(measured[2]),rendered=raster_fn(measured[3]).copy(),
+                error=measured[1],source='raster_arc_shaft_v1'),image)
+        except DescriptionRejected:
+            return False
+    return validate
+
+
 def reverse_arc_shaft_svg(svg):
     """Reflect analytic coordinates vertically, including the arc sweep."""
     root = ET.fromstring(svg)
@@ -101,7 +118,9 @@ def fit_arc_shaft(width, height, *, description, image, render_fn, error_fn):
         result = _fit_upper_open_arc_shaft(height, width, description=normalized,
                                          image=np.rot90(np.fliplr(arr) if right else arr, -1), render_fn=normalized_render,
                                          error_fn=error_fn, preserve_initial_error=True,
-                                         preserve_foreground=right)
+                                         preserve_foreground=right,
+                                         validate_original=_original_orientation_validator(arr,original_svg,
+                                             lambda raster:np.fliplr(np.rot90(raster)) if right else np.rot90(raster)))
         if result is None:
             return None
         result['svg'] = original_svg(result['svg'])
@@ -135,7 +154,8 @@ def fit_arc_shaft(width, height, *, description, image, render_fn, error_fn):
     normalized = text.replace('unten offen', 'oben offen').replace('oberen halbkreis', 'unteren halbkreis')
     result = _fit_upper_open_arc_shaft(width, height, description=normalized,
                                      image=np.flipud(arr), render_fn=normalized_render, error_fn=error_fn,
-                                     preserve_initial_error=True)
+                                     preserve_initial_error=True,
+                                     validate_original=_original_orientation_validator(arr,reverse_arc_shaft_svg,np.flipud))
     if result is None:
         return None
     result['svg'] = reverse_arc_shaft_svg(result['svg'])
@@ -148,13 +168,20 @@ def fit_arc_shaft(width, height, *, description, image, render_fn, error_fn):
 
 
 def _fit_upper_open_arc_shaft(width, height, *, description, image, render_fn, error_fn,
-                            preserve_initial_error=False, preserve_foreground=False):
+                            preserve_initial_error=False, preserve_foreground=False,validate_original=None):
     text = normalize_description(description, orientations=True).casefold()
     if (not all(token in text for token in ('bogen', 'oben offen', 'schaft', 'waagerecht', 'verlauf'))
             or not any(token in text for token in ('u-bogen', 'halbkreis'))):
         return None
     if any(token in text for token in ('kreis geschlossen', 'dreieck', 'beschrift', 'zusätzlich', 'zwei bögen')):
         return None
+    from src.iCCModules.imageCompositeConverterAdaptiveSearch import current_search
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions,DescriptionRejected
+    for claim in description_assertions(description).get('counts',[]):
+        if claim['kind']=='circle' and claim['count']:
+            if current_search():
+                raise DescriptionRejected(f"object_count:circle:{claim['count']}:0")
+            return None
     arr = np.asarray(image)
     if arr.shape != (height, width, 3) or min(width, height) < 8 or not np.isfinite(arr).all():
         return None
@@ -248,8 +275,17 @@ def _fit_upper_open_arc_shaft(width, height, *, description, image, render_fn, e
                 foreground_loss = 256*(1-iou)
             return np.mean((original.astype(float)-raster.astype(float))**2)+64*(1-edge)+foreground_loss
 
+    def satisfactory(p, measured):
+        fitted_mask = np.min(measured[3][:start],axis=2)<225
+        union = (fitted_mask|mask[:start]).sum()
+        matched = bool(union and (fitted_mask&mask[:start]).sum()/union>=.7)
+        return matched and (validate_original is None or validate_original(measured))
+
     result = _register(parameters, 9, build, valid, arr, render_fn, error_fn, 'raster_arc_shaft_v1',
-                       preserve_initial_error=preserve_initial_error, loss_fn=loss_fn)
+                       preserve_initial_error=True, loss_fn=loss_fn, reconsider_after=0,
+                       satisfactory_fn=satisfactory,eager_satisfactory=True)
+    if result and (result.get('search_control') or {}).get('stop_reason')=='satisfactory':
+        return result
     if preserve_initial_error and len(profile) >= 7:
         # Boundary pixels blend the shaft with white. Infer a piecewise linear
         # light-centred field from interior columns instead of copying that
@@ -279,7 +315,8 @@ def _fit_upper_open_arc_shaft(width, height, *, description, image, render_fn, e
 
             linear = _register(parameters[:12]+colors.reshape(-1).tolist(), 9, linear_build,
                                valid, arr, render_fn, error_fn, 'raster_arc_shaft_v1',
-                               preserve_initial_error=True, loss_fn=loss_fn)
+                               preserve_initial_error=True, loss_fn=loss_fn,reconsider_after=0,
+                               satisfactory_fn=satisfactory,eager_satisfactory=True)
             evaluations = (result['evaluations'] if result else 0)+(linear['evaluations'] if linear else 0)
             if linear is not None and (result is None or
                     loss_fn(arr, linear['rendered']) < loss_fn(arr, result['rendered'])):

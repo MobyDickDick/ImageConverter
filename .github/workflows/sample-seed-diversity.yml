@@ -1,5 +1,7 @@
 name: Sample seed diversity
 on:
+  push:
+    branches: ['codex/main-green-cleanup']
   pull_request:
     paths:
       - 'src/iCCModules/imageCompositeConverterSampleAlignment.py'
@@ -37,8 +39,36 @@ jobs:
         if: matrix.revision == 'current'
         run: python -m pytest -q -rA tests/test_sample_seed_diversity.py --basetemp=ci-evidence/diversity --junitxml=ci-evidence/diversity.xml
       - name: Existing alignment, seed propagation and exact template contracts
+        id: regressions
+        continue-on-error: ${{ matrix.revision == 'baseline' }}
         if: ${{ !cancelled() }}
         run: python -m pytest -q -rA tests/test_sample_alignment.py tests/test_sample_orientation.py tests/test_sample_frame_inset.py tests/test_seed_search_effect.py tests/test_image_converter_sample.py --basetemp=ci-evidence/regressions --junitxml=ci-evidence/regressions.xml
+      - name: Verify the frozen baseline evidence
+        shell: bash
+        if: ${{ !cancelled() && matrix.revision == 'baseline' }}
+        env:
+          BASELINE_OUTCOME: ${{ steps.regressions.outcome }}
+        run: |
+          python - <<'PY'
+          import os
+          from xml.etree import ElementTree as ET
+          root = ET.parse('ci-evidence/regressions.xml').getroot()
+          cases = root.findall('.//testcase')
+          assert len(cases) == 84 and not root.findall('.//error')
+          known = {
+              'tests.test_sample_alignment::test_gui_sample_conversion_uses_the_whole_assembly',
+              'tests.test_sample_orientation::test_gui_worker_fits_mirrored_rotated_template',
+              'tests.test_sample_frame_inset::test_frame_edges_can_fit_without_moving_marks_or_changing_the_sample[x]',
+              'tests.test_sample_frame_inset::test_gui_worker_corrects_a_frame_in_an_uploaded_sample',
+          }
+          failed = {case.get('classname')+'::'+case.get('name') for case in cases if case.find('failure') is not None}
+          assert failed <= known, failed-known
+          assert os.environ['BASELINE_OUTCOME'] == ('failure' if failed else 'success')
+          summary = f'Frozen historical baseline: {len(failed)} known failures among 84 cases. Current revision is checked separately.\n'
+          print(summary)
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as stream:
+              stream.write(summary)
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:

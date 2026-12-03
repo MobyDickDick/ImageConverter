@@ -29,6 +29,29 @@ def write_json(path, data):
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
 
 
+def native_inventory_svg(svg):
+    """Remove redundant viewport overflow only after proving all paint is inside.
+
+    The sealed primitive oracle predates this publication attribute. Pixel
+    checks still inspect the original delivered SVG through both renderers.
+    """
+    root=ET.fromstring(svg)
+    if root.get('overflow')!='hidden':
+        return svg
+    from src.iCCModules.imageCompositeConverterCanvas import painted_bounds
+    try:
+        width,height=float(root.get('width','0')),float(root.get('height','0'))
+        if root.get('viewBox') not in {None,f'0 0 {width:g} {height:g}'}:
+            return svg
+        bounds=painted_bounds(svg,width,height)
+        if bounds is not None and not (0<=bounds[0]<=bounds[2]<=width and 0<=bounds[1]<=bounds[3]<=height):
+            return svg
+    except (ValueError,RuntimeError):
+        return svg
+    root.attrib.pop('overflow')
+    return ET.tostring(root,encoding='unicode')
+
+
 def freeze(folder=EVIDENCE):
     oracle = verify()
     old = json.loads((COMPOSITION/'manifest.json').read_text(encoding='utf-8'))
@@ -155,7 +178,7 @@ def evaluate_cli(output, folder=EVIDENCE):
     for row, case in zip(rows, manifest['cases']):
         path = output/row['output_svg']
         row['output_sha256'] = digest(path)
-        row['check'] = check_scene(path.read_text(encoding='utf-8'),case['annotation'])
+        row['check'] = check_scene(native_inventory_svg(path.read_text(encoding='utf-8')),case['annotation'])
     write_json(output/'independent_summary.json', dict(results=rows,
         manifest_sha256=digest(folder/'manifest.json'), evaluator_sha256=digest(Path(__file__)),
         source_sha256={n:digest(ROOT/'src/iCCModules'/n) for n in RUNTIME},

@@ -284,16 +284,18 @@ def gui_jobs(tmp_path, monkeypatch):
     manager.close()
 
 
-def test_gui_rejects_missing_reference_before_starting_worker(gui_jobs):
+def test_gui_keeps_missing_reference_as_an_explicit_unresolved_draft(gui_jobs, monkeypatch):
     from PIL import Image
     from src.imageConverterGui import RequestError
     stream = io.BytesIO()
     Image.new('RGB', (40, 40), 'white').save(stream, format='PNG')
     job = gui_jobs.upload('neutral.png', stream.getvalue())
-    with pytest.raises(RequestError, match='Keine hinterlegte'):
-        gui_jobs.start(job['id'], 'Form ähnlich wie MISSING.', 'quick')
-    assert gui_jobs.snapshot(job['id'])['status'] == 'ready'
-    assert not gui_jobs.threads
+    monkeypatch.setattr(gui_jobs, 'run', lambda *args, **kwargs: None)
+    started = gui_jobs.start(job['id'], 'Form ähnlich wie MISSING.', 'quick')
+    assert started['status'] == 'running'
+    assert 'Keine hinterlegte' in started['description_resolution_error']
+    assert started.get('quality') != 'passed'
+
 
 
 @pytest.mark.parametrize('description', [

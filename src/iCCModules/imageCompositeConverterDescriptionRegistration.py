@@ -15,7 +15,7 @@ import numpy as np
 from src.iCCModules.imageCompositeConverterAdaptiveSearch import (
     candidate_identity, current_search, pixel_quality, preferred_quality, vector_quality_score,
 )
-from src.iCCModules.imageCompositeConverterCanvas import contain_svg
+from src.iCCModules.imageCompositeConverterCanvas import contain_observed_svg
 from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions, validate_svg_assertions
 from src.iCCModules.imageCompositeConverterSearchPortfolio import proposal_rng, progress, settings
 
@@ -50,7 +50,7 @@ def register_description_ir(geometry_ir, *, image, description, svg_fn, render_f
     def measure(ir):
         nonlocal evaluations, rejections, cache_hits, best, initial_error, accepted
         try:
-            svg = contain_svg(svg_fn(ir), w, h)
+            svg = contain_observed_svg(svg_fn(ir),image)
             identity = candidate_identity(svg)
             if identity in cache:
                 cache_hits += 1

@@ -108,7 +108,7 @@ def fit_step_diagram(width, height, *, description, image, render_fn, error_fn):
 
     def svg(values):
         fx, fy, fw, fh, bw, ax, ay, bx, by, dw, cx, cy, r, cw, hw = values[:15]
-        points = ' '.join(f'{values[i]:.6f},{values[i+1]:.6f}' for i in range(15, 23, 2))
+        points = ' '.join(f'{values[x]:.6f},{values[y]:.6f}' for x,y in ((15,16),(15,18),(19,20),(19,22)))
         shade, rim, disk = color(values[24:27]), color(values[27:30]), color(values[30:33])
         return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">'
                 f'<rect width="{width}" height="{height}" fill="#ffffff"/>'
