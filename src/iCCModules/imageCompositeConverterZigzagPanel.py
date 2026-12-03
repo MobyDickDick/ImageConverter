@@ -352,8 +352,12 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
     def diagnose(stage):
         import os
         if session and os.environ.get('ICC_REPEATED_DIAGNOSTICS') == '1':
+            predicted=np.max(abs(best[2].astype(float)-background),axis=2)>25
             session.record(event='repeated_panel_stage',stage=stage,evaluations=evaluations,
-                quality=pixel_quality(arr,best[2]),parameters=np.asarray(p).tolist(),svg=best[1])
+                quality=pixel_quality(arr,best[2]),parameters=np.asarray(p).tolist(),svg=best[1],
+                background=background.tolist(),reference_columns=reference_contrast.sum(axis=0).tolist(),
+                missing_columns=(reference_contrast & ~predicted).sum(axis=0).tolist(),
+                extra_columns=(~reference_contrast & predicted).sum(axis=0).tolist())
 
     diagnose('initial')
     for step in (1., .5, .25, .125):
@@ -400,6 +404,17 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
                 return None
             best = repair_seed
             diagnose('profile_space')
+            # A shared grey fill cannot cross a contrast threshold by moving
+            # one RGB channel while the other two keep the old maximum. Probe
+            # bounded neutral palette shifts together, with the same pixel gate.
+            incumbent=p.copy()
+            for delta in (-8.,-4.,-2.,-1.,1.,2.,4.,8.):
+                candidate=incumbent.copy()
+                candidate[24:27]=(np.asarray(incumbent[24:27])+delta).tolist()
+                result=measure(candidate)
+                if result is not None and result[0]<best[0]-1e-9:
+                    p,best=candidate,result
+            diagnose('neutral_palette')
             # The top/bottom raster fringe can make the first rim estimate
             # pale. Compare the independently observed rail ink at native
             # boundary alternatives before refining dashed interior strokes.
@@ -414,23 +429,6 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
                     result = measure(candidate)
                     if result is not None and result[0] < best[0]-1e-9:
                         p, best = candidate, result
-            # Moving a rectangle's origin alone moves both opposite edges.
-            # A translated crop may need only its left/top edge corrected;
-            # preserve the independently fitted opposite edge in that probe.
-            for axis in (0,1):
-                for edge in ('start','end'):
-                    incumbent = p.copy()
-                    for delta in (-1.,-.5,-.25,.25,.5,1.):
-                        candidate = incumbent.copy()
-                        if edge == 'start':
-                            candidate[axis] += delta
-                            candidate[axis+2] -= delta
-                        else:
-                            candidate[axis+2] += delta
-                        result = measure(candidate)
-                        if result is not None and result[0] < best[0]-1e-9:
-                            p,best = candidate,result
-            diagnose('independent_frame_edges')
             # A pale thin solid line can mimic the average energy of dashes.
             # Compare bounded native dash hypotheses only after the solid
             # registration fails; the image, not a catalog identity, selects.
