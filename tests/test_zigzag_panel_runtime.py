@@ -150,7 +150,7 @@ def test_exact_ci_crop_and_nearby_frame_edges_preserve_observed_structure(seed,i
     validate_svg_assertions(result['svg'],description_assertions(case['description']))
 
 
-@pytest.mark.parametrize('seed,index', [(1237139773188156879,15), (20261025,6)])
+@pytest.mark.parametrize('seed,index', [(1237139773188156879,11), (1237139773188156879,15), (20261025,6)])
 def test_frozen_ci_crop_runtime_retains_a_validated_result_within_the_image_deadline(seed,index):
     from src.iCCModules.imageCompositeConverterAdaptiveSearch import ImageSearch,SearchPolicy,image_search
     from src.iCCModules.imageCompositeConverterCanvas import contain_svg

@@ -288,12 +288,26 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
     collect_satisfactory = bool(repeated and session and session.is_reference(arr))
     repair_objective = False
     satisfactory = None
+    certified_satisfactory = False
     initial_error = None
+    neutral = bool(repeated and np.array_equal(arr[:,:,0],arr[:,:,1])
+                   and np.array_equal(arr[:,:,1],arr[:,:,2]))
+    color_starts = {15,18,21,24,35}
+    color_followers = {index+offset for index in color_starts for offset in (1,2)}
+    coordinates = [index for index in range(len(p)) if not neutral or index not in color_followers]
 
-    def retain_satisfactory(v, result):
-        nonlocal satisfactory
+    def perturb(values,index,delta):
+        candidate=values.copy()
+        if neutral and index in color_starts:
+            candidate[index:index+3]=[value+delta for value in values[index:index+3]]
+        else:
+            candidate[index]+=delta
+        return candidate
+
+    def retain_satisfactory(v, result, quality=None):
+        nonlocal satisfactory,certified_satisfactory
         if collect_satisfactory:
-            quality = pixel_quality(arr, result[2])
+            quality = quality if quality is not None else pixel_quality(arr, result[2])
             if quality and quality['passed'] and (satisfactory is None or result[0] < satisfactory[1][0]):
                 satisfactory = v.copy(), result
                 if (session and initial_error is not None and result[3]<initial_error-1e-9
@@ -301,7 +315,7 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
                     from src.iCCModules.imageCompositeConverterDescriptionLanguage import DescriptionRejected
                     from src.iCCModules.imageCompositeConverterSearchPortfolio import validated_result
                     try:
-                        validated_result(dict(svg=result[1],rendered=result[2],error=result[3],
+                        certified_satisfactory = validated_result(dict(svg=result[1],rendered=result[2],error=result[3],
                             source='raster_repeated_line_panel_v1',parameters=np.asarray(v).tolist()),arr)
                     except DescriptionRejected:
                         pass  # Keep searching; unproved geometry is never published.
@@ -309,7 +323,7 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
 
     def measure(v):
         nonlocal evaluations
-        if not valid(v):
+        if certified_satisfactory or not valid(v):
             return None
         if session and session.time_reason():
             return None
@@ -335,14 +349,14 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
         # Use the observed foreground in both repeated and continuous motifs.
         contrast = np.max(np.abs(raster.astype(float)-background), axis=2) > 25
         score += 1000*float((contrast != reference_contrast).mean())
+        quality = pixel_quality(arr,raster) if repair_objective or collect_satisfactory else None
         if repair_objective:
-            quality = pixel_quality(arr, raster)
             score += 10000*(.1*(1-quality['foreground_iou'])+.2*(1-quality['edge_alignment']))
         result = score, content, raster, error
         if len(render_cache) >= 1024:
             render_cache.clear()
         render_cache[content] = result
-        return retain_satisfactory(v, result)
+        return retain_satisfactory(v, result, quality)
 
     best = measure(p)
     if best is None:
@@ -365,15 +379,16 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
         # Repeating every coarse coordinate consumes that shared deadline even
         # for a translated, white-bordered scene whose frame is not clipped.
         for _ in range(1 if repeated else 2):
-            for index in range(len(p)):
+            for index in coordinates:
                 for sign in (-1, 1):
-                    candidate = p.copy()
-                    candidate[index] += sign*step*(8 if 15 <= index < 27 or index >= 35 else 1)
+                    candidate = perturb(p,index,sign*step*(8 if 15 <= index < 27 or index >= 35 else 1))
                     result = measure(candidate)
                     if result is not None and result[0] < best[0]-1e-9:
                         p, best = candidate, result
     diagnose('coarse_registration')
-    if repeated:
+    if certified_satisfactory:
+        p,best=satisfactory
+    if repeated and not certified_satisfactory:
         # Refine the bounded gradient palette independently of the strokes.
         # A dark rail cannot be allowed to stand in for the hidden panel fill.
         for step in (8., 4., 2., 1.):
@@ -387,8 +402,10 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
                     else:
                         shades[index] = old
         diagnose('palette')
+        if certified_satisfactory:
+            p,best=satisfactory
         quality = pixel_quality(arr, best[2])
-        if quality and not quality['passed']:
+        if quality and not quality['passed'] and not certified_satisfactory:
             # The measured palette belongs to observed image columns. A
             # cropped frame may extend beyond them; changing its outline must
             # not stretch those already observed gradient coordinates too.
@@ -487,10 +504,9 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
             # fraction of the old 1/8-pixel grid. Keep successful fits intact.
             for step in (.25, .125, .0625, .03125):
                 for _ in range(2):
-                    for index in range(len(p)):
+                    for index in coordinates:
                         for sign in (-1, 1):
-                            candidate = p.copy()
-                            candidate[index] += sign*step*(8 if 15 <= index < 27 or index >= 35 else 1)
+                            candidate = perturb(p,index,sign*step*(8 if 15 <= index < 27 or index >= 35 else 1))
                             result = measure(candidate)
                             if result is not None and result[0] < best[0]-1e-9:
                                 p, best = candidate, result
