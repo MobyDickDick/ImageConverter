@@ -482,6 +482,14 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
                     name=f'spray_{i+1}_ray_{j+1}_dashes'
                     if not refine(name,dashes,component_masks[name],[scale,scale,scale,scale,8],steps=(.0625,),rounds=1):
                         return None
+                    measured=measure(component_masks[name])
+                    if measured is None:
+                        return None
+                    # Spend endpoint probes on unresolved rays. Already
+                    # passing native rays retain their geometry and still
+                    # face every original local and full-scene gate below.
+                    if measured[0]/255**2<=.002:
+                        continue
                     # A shared three-ray seed cannot register every antialiased
                     # endpoint independently. Permit bounded native endpoint
                     # adjustments, scored on each original ray mask.
