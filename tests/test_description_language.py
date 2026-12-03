@@ -565,6 +565,7 @@ def test_window_cross_counts_both_bars_when_adjectives_share_the_noun():
 
 @pytest.mark.parametrize('path',[
     'artifacts/evaluation/spray_panel_v1/description.txt',
+    'artifacts/evaluation/spray_panel_dashed_v2/description.txt',
     'tests/fixtures/descriptions/spray_panel_workbench_user.txt',
 ])
 def test_explicit_spray_group_count_expands_all_parts_without_erasing_additions(path):

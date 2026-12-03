@@ -105,7 +105,7 @@ def description_object_limits(text):
     adjective = (r'(?:(?:gerad|horizontal|vertikal|waagerecht|waagrecht|senkrecht|diagonal|'
                  r'grau|dunkelgrau|hellgrau|rot|blau|grün|gelb|weiss|weiß|schwarz|'
                  r'durchgehend|gestrichelt|dünn|schmal|breit|klein|gross|groß|ungefüllt|gefüllt|'
-                 r'ganz|sehr|hochkant(?:ig)?|hoh|lang)[enrms]*[,\s]+|'
+                 r'ganz|sehr|fein|hochkant(?:ig)?|hoh|lang)[enrms]*[,\s]+|'
                  r'(?!(?:liegen|stehen|sitzen|verlaufen|enthalten|haben|zeigen|tragen|berühren|'
                  r'zwischen|neben|hinter|unter|über|oder|sowie|untereinander|nebeneinander)\b)'
                  r'[a-zäöüß-]+(?:en|er|es|em|e)[,\s]+){0,6}?')

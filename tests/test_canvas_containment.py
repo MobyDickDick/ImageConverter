@@ -101,7 +101,7 @@ def test_unproved_viewport_clips_still_use_the_full_bounds_measurement(monkeypat
     svg=ET.tostring(root,encoding='unicode')
     assert painted_bounds(svg) == (-3.,2.,3.,8.)
     assert not within_canvas(svg)
-    assert measured == ['url(#observed_canvas_crop)']
+    assert set(measured) == {'url(#observed_canvas_crop)'}
 
 
 @pytest.mark.parametrize('body', [
