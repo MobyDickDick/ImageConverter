@@ -241,7 +241,8 @@ def evaluate_cli(inputs, output, seconds=8., max_seconds=10., modes=('off', 'com
                 ET.ElementTree(root).write(folder / 'descriptions.xml', encoding='utf-8')
                 result = run_case(dict(case_id=name, width=case['width'], height=case['height'],
                                        description=description), arm, timeout=40, iterations=64,
-                                  extra_cli_args=('--search-seed', '17', '--search-seconds', str(seconds),
+                                  extra_cli_args=('--execution-mode', 'standard',
+                                                  '--search-seed', '17', '--search-seconds', str(seconds),
                                                   '--search-max-seconds', str(max_seconds),
                                                   '--search-min-seconds', '5'))
                 result.update(arm=mode, audit_name=case['audit_name'])
@@ -252,6 +253,20 @@ def evaluate_cli(inputs, output, seconds=8., max_seconds=10., modes=('off', 'com
                     row = next(iter(rows.values()), {})
                     result['model_confirmed'] = row.get('search_satisfactory', False)
                     result['continuation'] = (row.get('params') or {}).get('vector_continuation')
+                    result['compatibility_draft'] = (row.get('params') or {}).get('native_compatibility_draft')
+                    selection = (row.get('params') or {}).get('model_selection') or {}
+                    result['model_selection'] = {k: selection.get(k) for k in ('state', 'selected_model')}
+                    result['native_certificate'] = dict(status=row.get('status'),
+                        svg_sha256=row.get('svg_sha256'), source_file_sha256=row.get('source_file_sha256'),
+                        full_scene_validations=(row.get('search_control') or {}).get('full_scene_validations', 0))
+                if result.get('output_svg') and not result.get('model_confirmed'):
+                    # Unknown frozen prose cannot certify a model. This legacy
+                    # ablation independently measures its explicitly unconfirmed
+                    # geometry; retain the strict description failure as evidence.
+                    result['description_quality'] = dict(satisfactory=result['satisfactory'],
+                        failures=result['failures'], semantic=result.get('semantic'))
+                    svg = (arm/result['output_svg']).read_text(encoding='utf-8')
+                    result.update(measure_quality(image, svg))
                 results.append(result)
                 print(case['audit_name'], mode, result['satisfactory'], result.get('failures'), flush=True)
                 (output / 'summary.json').write_text(json.dumps(dict(schema='fallback_structure_cli_v1',
@@ -272,6 +287,8 @@ def validate_cli_results(inputs, output, manifest, results):
     # CLI. The tool/flame motif remains negative; pixel passes remain drafts.
     from tools.evaluate_svg_text_baseline import render_librsvg
     from src.iCCModules.imageCompositeConverterFallbackGroups import check_relations
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import validate_svg_assertions
+    from src.iCCModules.imageCompositeConverterSimilarity import resolve_catalog_similarity_description
     if any(r.get('blocked_svg_reads') or 'output_svg' not in r for r in results):
         raise AssertionError('CLI output/reference-access regression')
     for case in manifest['cases'][:3]:
@@ -281,11 +298,30 @@ def validate_cli_results(inputs, output, manifest, results):
         svg=path.read_text(encoding='utf-8')
         raster=render_librsvg(svg,case['width'],case['height'])
         relations=check_relations(svg)
-        if (not row['satisfactory'] or row.get('model_confirmed')
+        if row.get('model_confirmed'):
+            # A fully certified native model can supersede a historical draft.
+            # Its certificate and original source claims must both remain valid.
+            proof = row.get('native_certificate') or {}
+            source = output/'combined'/case['case_id']/'input'/(case['case_id']+'.png')
+            if (proof.get('status') != 'validated' or not proof.get('full_scene_validations')
+                    or proof.get('svg_sha256') != digest(path)
+                    or proof.get('source_file_sha256') != digest(source)):
+                raise AssertionError('Missing native model certificate: '+case['case_id'])
+            description = (inputs/case['case_id']/'description.txt').read_text(encoding='utf-8')
+            resolved = resolve_catalog_similarity_description(description, Path(__file__).resolve().parents[1])
+            validate_svg_assertions(svg, description_assertions(resolved.text))
+        else:
+            draft = row.get('compatibility_draft') or {}
+            if draft.get('model_confirmed') is not False or draft.get('mode') != 'combined':
+                raise AssertionError('Missing unconfirmed compatibility draft: '+case['case_id'])
+            if case['case_id']!='probe_01' and (not relations or not all(r['passed'] for r in relations)):
+                raise AssertionError('Frozen native group relations: '+case['case_id'])
+        if (not row['satisfactory']
                 or not measure_quality(image,svg,render_fn=render_librsvg)['satisfactory']
-                or not all(r['passed'] for r in local_regions(image,raster,case['regions']))
-                or (case['case_id']!='probe_01' and (not relations or not all(r['passed'] for r in relations)))):
+                or not all(r['passed'] for r in local_regions(image,raster,case['regions']))):
             raise AssertionError('Frozen native group/detail/draft regression: '+case['case_id'])
+    if any(r.get('model_confirmed') for r in results if r['case_id']==manifest['cases'][3]['case_id']):
+        raise AssertionError('Unclassified tool/flame draft cannot confirm a model')
 
 
 def main():

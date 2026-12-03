@@ -42,8 +42,33 @@ def annotation():
     return json.loads((EVIDENCE/'annotation.json').read_text(encoding='utf-8'))
 
 
+def native_viewport_scene(svg):
+    """Prove and remove only a redundant intrinsic viewport crop for inventory."""
+    root=ET.fromstring(svg)
+    reference=root.get('clip-path')
+    if not reference:
+        return svg
+    tag=lambda node:node.tag.rsplit('}',1)[-1]
+    clips=[(parent,node) for parent in root for node in parent if tag(node)=='clipPath']
+    if len(clips)!=1:
+        return svg
+    parent,clip=clips[0]
+    if (tag(parent)!='defs' or set(clip.attrib)!={'id'} or len(clip)!=1
+            or reference!='url(#'+clip.get('id','')+')' or tag(clip[0])!='rect' or len(clip[0])
+            or clip[0].attrib!=dict(x='0',y='0',width=root.get('width'),height=root.get('height'))):
+        return svg
+    parent.remove(clip)
+    if not len(parent):
+        root.remove(parent)
+    root.attrib.pop('clip-path')
+    return ET.tostring(root,encoding='unicode')
+
+
 def inspect(svg, image, ann):
-    result = dict(native=check_scene(svg,ann),renderers={})
+    # Pixel gates still measure the exact delivered SVG with both renderers.
+    # The sealed native checker sees unchanged geometry after an independently
+    # proved crop equal to the renderer's intrinsic viewport is removed.
+    result = dict(native=check_scene(native_viewport_scene(svg),ann),renderers={})
     for name,fn in [('MuPDF',render),('librsvg',render_librsvg)]:
         raster = fn(svg,*ann['size'])
         regions=[]

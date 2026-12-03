@@ -2,7 +2,7 @@ name: Full suite repair
 
 on:
   push:
-    branches: ['codex/green-full-suite']
+    branches: ['codex/green-full-suite', 'codex/main-green-cleanup']
   workflow_dispatch:
 
 concurrency:
@@ -13,6 +13,33 @@ permissions:
   contents: read
 
 jobs:
+  refresh-junction-evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        direction: [down, right]
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      IMAGE_CONVERTER_ISOLATE_SVG_RENDER: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - uses: ./.github/actions/setup-svg-renderer
+      - run: python -m pip install -r requirements-dev.txt
+      - name: Recheck current CLI vectors against the original frozen baseline
+        run: >-
+          python -m tools.run_gradient_junction_recheck
+          artifacts/evaluation/${{ matrix.direction }}_gradient_junction_recheck_v1/manifest.json
+          --refresh-after --output-dir ci-suite/fresh-${{ matrix.direction }}-junction
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fresh-${{ matrix.direction }}-junction
+          path: ci-suite/
   fitter-diagnostics:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -24,16 +51,29 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y librsvg2-bin fonts-liberation
       - run: python -m pip install -r requirements-dev.txt
       - run: mkdir -p ci-suite
+      - run: python -m tools.record_frozen_evidence_diagnostics
+      - run: python -m tools.diagnose_archive_inventory
+      - uses: actions/upload-artifact@v4
+        with:
+          name: current-frozen-evidence-measurements
+          path: |
+            ci-suite/frozen-evidence/
+            ci-suite/archive-inventory.json
       - name: Record observed geometry at fitter rejection sites
         env:
           OPENBLAS_NUM_THREADS: '1'
           IMAGE_CONVERTER_ISOLATE_SVG_RENDER: '0'
         run: >-
           python -m tools.trace_fit_failures
-          tests/test_diagonal_square_kelle_runtime.py
-          tests/test_axial_panel_runtime.py
-          tests/test_nested_panel_runtime.py
-          tests/test_paired_line_panel_runtime.py
+          --runtime-only
+          tests/test_alarm_bell_runtime.py tests/test_framed_panel_runtime.py
+          tests/test_gradient_tube_runtime.py tests/test_bottom_stem_marked_square_runtime.py
+          tests/test_left_stem_marked_square_runtime.py tests/test_top_stem_marked_square_runtime.py
+          tests/test_right_stem_square_runtime.py tests/test_right_stem_labeled_square_runtime.py
+          tests/test_stacked_gradient_panel_runtime.py tests/test_clipped_rectangular_parent.py
+          tests/test_zigzag_panel_runtime.py
+          tests/test_three_way_valve_runtime.py tests/test_downward_gradient_arrow_runtime.py
+          tests/test_horizontal_gradient_arrow_runtime.py tests/test_perception_diagram_family_seed.py
           --basetemp=ci-suite/fitter-diagnostics
           --junitxml=ci-suite/fitter-diagnostics.xml
       - uses: actions/upload-artifact@v4
@@ -70,6 +110,36 @@ jobs:
         with:
           name: suite-diagnosed-regressions
           path: ci-suite/
+  merged-runtime-regressions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      IMAGE_CONVERTER_ISOLATE_SVG_RENDER: '0'
+      RUN_HEAVY_CONVERSION_TESTS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - uses: ./.github/actions/setup-svg-renderer
+      - run: python -m pip install -r requirements-dev.txt
+      - name: Verify complete badge suite, description curves and retained search results
+        run: >-
+          python -m pytest -q --tb=short
+          tests/test_image_composite_converter.py tests/test_description_language.py
+          tests/test_zigzag_panel_runtime.py tests/test_search_minimum_effort.py
+          tests/test_conversion_regression_smoke.py
+          tests/test_checkbox_checkmark_runtime.py tests/test_gradient_arrow_runtime.py
+          tests/test_marked_square_runtime.py tests/test_circle_linework_runtime.py
+          tests/detailtests/test_gradient_stripe_strategy_helpers.py
+          tests/test_down_gradient_junction_family.py tests/test_real_scene_transfer_evidence.py
+          --junitxml=ci-suite/merged-runtime.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: suite-merged-runtime-regressions
+          path: ci-suite/
   platform-foundations:
     strategy:
       fail-fast: false
@@ -88,6 +158,7 @@ jobs:
         run: >-
           python -m pytest -q tests/detailtests/test_dependency_helpers.py
           tests/test_description_language.py tests/test_conversion_persistence.py
+          tests/test_raster_quality_tolerance.py
           tests/test_conversion_power.py --junitxml=ci-suite/platform.xml
       - uses: actions/upload-artifact@v4
         if: always()
@@ -95,6 +166,8 @@ jobs:
           name: suite-platform-${{ matrix.os }}
           path: ci-suite/
   ordinary-suite:
+    needs: [platform-foundations]
+    if: ${{ !cancelled() && needs.platform-foundations.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:

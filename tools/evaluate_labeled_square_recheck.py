@@ -20,8 +20,8 @@ def labeled_square_semantics(svg: str, label: str = 'P', stem_direction: str = '
     if stem_direction not in {'bottom', 'right', 'left'}:
         return 0.
     root = ET.fromstring(svg)
-    shapes = [e for e in root.iter() if e.tag.rsplit('}', 1)[-1] in
-              {'ellipse', 'circle', 'polygon', 'rect', 'path', 'line', 'text', 'image', 'polyline'}]
+    from src.iCCModules.imageCompositeConverterRepresentation import drawing_nodes
+    shapes = [e for _, e in drawing_nodes(root)]
     if sorted(e.tag.rsplit('}', 1)[-1] for e in shapes) != ['path', 'rect', 'text']:
         return 0.
     if any(e.get('transform') for e in root.iter()):

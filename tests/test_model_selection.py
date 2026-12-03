@@ -36,6 +36,29 @@ def selection(session, **kwargs):
     return ModelSelection(target, DESCRIPTION, render, **kwargs)
 
 
+def test_source_visible_crop_preserves_native_registration_and_passes_pixels():
+    from xml.etree import ElementTree as ET
+    from src.iCCModules.imageCompositeConverterCanvas import within_canvas
+    from src.iCCModules.imageCompositeConverterRendering import render_svg_to_numpy_inprocess
+    import cv2
+    import fitz
+    native = svg(x=3, radius=14)
+    # Source observation must retain the declared crop. The GUI renderer
+    # deliberately contains an unmarked upload before rendering its preview.
+    target = render_svg_to_numpy_inprocess(native,48,48,fitz_module=fitz,np_module=np,cv2_module=cv2)
+    assert target is not None
+    session = ImageSearch(SearchPolicy(), render_budget=32)
+    session.bind_reference(target)
+    with image_search(session):
+        result = ModelSelection(target,DESCRIPTION,render).run([('cropped',lambda:candidate(native),True)])
+    assert result.state == 'passed', (result, session.report())
+    saved = result.candidate['svg']
+    assert within_canvas(saved,48,48)
+    circle = next(e for e in ET.fromstring(saved).iter() if e.tag.endswith('circle'))
+    assert float(circle.get('cx')) == 3 and float(circle.get('r')) == 14
+    np.testing.assert_array_equal(render_svg(saved,48,48),target)
+
+
 @pytest.mark.parametrize('seed', [17, 2**64-1])
 def test_bad_first_model_cannot_block_a_passing_second_model(seed):
     session = ImageSearch(SearchPolicy(), seed=seed, render_budget=32)
@@ -142,6 +165,20 @@ def test_unsupported_and_exhausted_are_distinct_and_no_replacement_is_invented()
     assert session.renderings == 0
 
 
+def test_preflight_inventory_rejection_keeps_explicit_evidence_without_rendering():
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import DescriptionRejected
+    from src.iCCModules.imageCompositeConverterModelSelection import exhausted_validation_lines
+    def reject():
+        raise DescriptionRejected('object_count:circle:2:1')
+    session = ImageSearch(SearchPolicy())
+    with image_search(session):
+        search = selection(session)
+        result = search.run([('fixed_inventory',reject,True)])
+    assert result.state=='exhausted' and result.candidate is None
+    assert session.renderings==0
+    assert 'status=description_rejected' in exhausted_validation_lines('no_result',dict(model_selection=search.report()))
+
+
 def test_a_stricter_image_contract_rejects_a_model_without_blocking_the_next():
     from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions
     session = ImageSearch(SearchPolicy())
@@ -155,7 +192,12 @@ def test_a_stricter_image_contract_rejects_a_model_without_blocking_the_next():
     assert not any(row['passed'] for row in session.candidates.values())
 
 
-def test_non_composite_dispatcher_selects_second_model_and_preserves_evidence(monkeypatch):
+@pytest.mark.parametrize('mode,description',[
+    ('non_composite',DESCRIPTION),
+    ('manual_review','Ein grauer Kreis mit grauem Rand.'),
+    ('insufficient_description','Ein grauer Kreis mit grauem Rand.'),
+])
+def test_non_composite_dispatcher_selects_second_model_and_preserves_evidence(monkeypatch,mode,description):
     from src.iCCModules import imageCompositeConverterNonCompositeRuntime as runtime
     monkeypatch.setattr(runtime, 'scene_reconstruction_fitters', lambda: (
         (lambda *args, **kwargs: candidate(svg(8, 5)), 'first'),
@@ -164,9 +206,9 @@ def test_non_composite_dispatcher_selects_second_model_and_preserves_evidence(mo
     params, outputs = {}, []
     session = ImageSearch(SearchPolicy(), seed=17, render_budget=32)
     with image_search(session):
-        result = runtime.runNonCompositeIterationImpl(mode='non_composite', params=params,
+        result = runtime.runNonCompositeIterationImpl(mode=mode, params=params,
             stripe_strategy=None, semantic_mode_visual_override=False, width=48, height=48,
-            base_name='neutral', description=DESCRIPTION, perc_img=target, img_path='neutral.png',
+            base_name='neutral', description=description, perc_img=target, img_path='neutral.png',
             print_fn=lambda *a: None, render_embedded_raster_svg_fn=lambda *a: None,
             build_gradient_stripe_svg_fn=lambda *a: None,
             build_gradient_stripe_validation_log_lines_fn=lambda **kw: [],
@@ -176,7 +218,8 @@ def test_non_composite_dispatcher_selects_second_model_and_preserves_evidence(mo
             calculate_error_fn=lambda a, b: float(np.square(a.astype(float)-b.astype(float)).mean()/255**2))
     assert result is not None and params['model_selection']['state'] == 'passed'
     assert params['model_selection']['selected_model'] == 'second'
-    assert outputs[-1] == outputs[-2] and outputs[0] != outputs[-1]
+    assert len(outputs) == 2 and outputs[0] != outputs[-1]
+    np.testing.assert_array_equal(render(outputs[-1], 48, 48), target)
 
 
 def test_semantic_dispatcher_does_not_stop_at_a_poor_stem_model(monkeypatch):
@@ -197,6 +240,40 @@ def test_semantic_dispatcher_does_not_stop_at_a_poor_stem_model(monkeypatch):
         result = runtime.runSemanticBadgeIterationImpl(**args)
     assert result[2]['model_selection']['selected_model'] == 'semantic_raster_motor_valve'
     assert result[2]['model_selection']['state'] == 'passed'
+
+
+def test_coarse_badge_mode_reaches_the_complete_scene_portfolio(monkeypatch):
+    import inspect
+    from src.iCCModules import imageCompositeConverterSemanticBadgeRuntime as runtime
+    from src.iCCModules import imageCompositeConverterNonCompositeRuntime as scenes
+    for name in ('fit_plain_disk', 'fit_stem_disk', 'fit_motor_valve', 'fit_labeled_disk', 'fit_short_label_disk'):
+        monkeypatch.setattr(runtime, name, lambda *a, **kw: None)
+    monkeypatch.setattr(scenes, 'scene_reconstruction_fitters', lambda: (
+        (lambda *a, **kw: candidate(svg()), 'complete_native_scene'),))
+    args = {key: (lambda *a, **kw: pytest.fail('unexpected legacy fallback'))
+            for key in inspect.signature(runtime.runSemanticBadgeIterationImpl).parameters}
+    target = render_svg(svg(), 48, 48)
+    args.update(width=48, height=48, perc_img=target, perc_base_name='neutral',
+                filename='neutral.png', base='neutral', description=DESCRIPTION, params={},
+                render_svg_to_numpy_fn=render, calculate_error_fn=lambda a, b: 0.,
+                write_attempt_artifacts_fn=lambda *a: None, write_validation_log_fn=lambda *a: None)
+    session = ImageSearch(SearchPolicy())
+    with image_search(session):
+        session.bind_reference(target)
+        result = runtime.runSemanticBadgeIterationImpl(**args)
+    assert result[2]['model_selection']['selected_model'] == 'complete_native_scene'
+    assert result[2]['model_selection']['state'] == 'passed'
+
+
+def test_exhausted_search_retains_explicit_semantic_rejection_evidence():
+    from src.iCCModules.imageCompositeConverterModelSelection import exhausted_validation_lines
+    report = dict(selected_model=None,attempts=[dict(reason='candidate_rejected:object_count:circle:3:2')])
+    lines = exhausted_validation_lines('description_geometry_ir_no_valid_candidate',dict(model_selection=report))
+    assert 'status=description_rejected' in lines
+    assert 'reason=candidate_rejected:object_count:circle:3:2' in lines
+    report['selected_model'] = 'valid_alternative'
+    assert exhausted_validation_lines('unused',dict(model_selection=report)) == ['status=unused']
+    assert exhausted_validation_lines('no_result',{}) == ['status=no_result']
 
 
 @pytest.mark.parametrize('seed', [17, 18446744073709551615])

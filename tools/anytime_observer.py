@@ -50,8 +50,24 @@ def observed_worker(connection, payload):
         emit('worker_observed', source_sha256={
             'src/'+name: hashlib.sha256(Path(importlib.import_module('src.'+name[:-3].replace('/','.')).__file__).read_bytes()).hexdigest()
             for name in names}, applied_controls=getattr(render,'_component_controls',None))
+        controls = getattr(render, '_component_controls', ()) or ()
+
+        class CompletionOverhead:
+            # Put pure transport overhead after optimization. Sleeping inside
+            # a render changes the fitter's measured-time reconsideration and
+            # therefore is a search intervention, not a pure-overhead control.
+            def send(self, message):
+                if message[0] == 'done' and 'overhead' in controls:
+                    emit('completion_overhead_started')
+                    time.sleep(2.)
+                    emit('completion_overhead_finished')
+                return connection.send(message)
+
+            def __getattr__(self, name):
+                return getattr(connection, name)
+
         try:
-            conversion_worker(connection, payload)
+            conversion_worker(CompletionOverhead(), payload)
         finally:
             app.Action.renderSvgToNumpy = staticmethod(render)
 

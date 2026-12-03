@@ -13,10 +13,15 @@ def fit_labeled_disk(width, height, *, description, image, render_fn, error_fn):
     words = text.casefold()
     letters = re.findall(r'(?i:einzelne[nr]? dunkle[nr]? (?:großbuchstabe|buchstabe))\s+["„]([A-Z])["“]', text)
     letter = letters[0] if len(letters) == 1 else None
-    bottom_stem = bool(re.search(r'am unteren rand.*mittig.*senkrechter.*griff nach unten', words))
+    bottom_stem = bool(re.search(r'am unteren rand.*mittig.*senkrechter.*griff nach unten', words)
+                       or re.search(r'\bgriff\b[^.]*\bnach unten\b',words))
+    legacy_label = re.findall(r'\bText\s+["„]([A-Z])["“]',text,re.IGNORECASE)
+    legacy = (len(legacy_label)==1 and bottom_stem and 'kreis' in words and 'rand' in words)
+    if legacy:
+        letter = legacy_label[0]
     forbidden = ('zusätzlich', 'verlauf', 'zwei buchstaben', 'ohne buchstabe', 'dreieck', 'leitung')
-    if (letter is None or not all(t in words for t in
-            ('kreisscheibe', 'einfarbig', 'dunkle', 'randkontur', 'einzelne', 'serifenlos'))
+    if (letter is None or (not legacy and not all(t in words for t in
+            ('kreisscheibe', 'einfarbig', 'dunkle', 'randkontur', 'einzelne', 'serifenlos')))
             or any(t in words for t in forbidden)
             or (not bottom_stem and ('griff' in words or not re.search(r'keine anschlüsse', words)))
             or (bottom_stem and any(t in words for t in ('keine anschlüsse', 'ohne griff', 'griff nach oben', 'griff nach links', 'griff nach rechts')))):
@@ -150,7 +155,7 @@ def fit_labeled_disk(width, height, *, description, image, render_fn, error_fn):
 
     fitted = _register(p, geometry_count, build, valid, image, render_fn, error_fn,
         'raster_bottom_stem_letter_disk_v1' if bottom_stem else 'raster_labeled_disk_v1',
-        satisfactory_fn=satisfactory)
+        satisfactory_fn=satisfactory,eager_satisfactory=True,reconsider_after=0,preserve_initial_error=True)
     if fitted is None:
         return None
     # Joint font pose candidates escape subpixel coordinate-descent stalls.
@@ -188,7 +193,8 @@ def fit_labeled_disk(width, height, *, description, image, render_fn, error_fn):
                         seed, best_loss = candidate, loss
         fitted = _register(seed, geometry_count, build, valid, image,
                            render_fn, error_fn, 'raster_bottom_stem_letter_disk_v1',
-                           initial_error_bound=previous['initial_error'],satisfactory_fn=satisfactory)
+                           initial_error_bound=previous['initial_error'],satisfactory_fn=satisfactory,
+                           eager_satisfactory=True,reconsider_after=0,preserve_initial_error=True)
         if fitted is None:
             return None
         fitted['evaluations'] += previous['evaluations']+extra

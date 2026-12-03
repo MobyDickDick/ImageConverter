@@ -242,6 +242,10 @@ def fit_labeled_square(geometry_ir, *, image, render_fn, error_fn, _refine_conto
     def measure(candidate):
         box = candidate['body_bbox']
         x, y, w, h = box[0]*width, box[1]*height, box[2]*width, box[3]*height
+        side = (w+h)/2
+        x, y = x+(w-side)/2, y+(h-side)/2
+        w = h = side
+        candidate['body_bbox'] = [x/width, y/height, side/width, side/height]
         cx, cy = candidate['label_center'][0]*width, candidate['label_center'][1]*height
         if not (w > 0 and h > 0 and .7 <= w/h <= 1.3 and x < cx < x+w and y < cy < y+h
                 and 0 < candidate['body_stroke_width']*scale < min(w,h)*.2
@@ -312,7 +316,7 @@ def fit_labeled_square(geometry_ir, *, image, render_fn, error_fn, _refine_conto
             if not changed:
                 break
     old_metrics = _contour_metrics(arr, best[2])
-    if old_metrics[1] < .72 or _refine_contour:
+    if old_metrics[1] < .72 or old_metrics[2] < .85 or _refine_contour:
         # An outer fringe can hide a thicker contour in a color/absolute-error
         # fit. Observe interior edge-band colors and jointly move the rectangle
         # and its stroke, preserving the observed outer pixel-center bounds.

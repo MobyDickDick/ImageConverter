@@ -16,12 +16,29 @@ from tools.evaluate_satisfaction_gate import evaluate_satisfaction, seal_baselin
 def checkbox_checkmark_semantics(svg: str) -> float:
     try:
         root = ET.fromstring(svg)
-        shapes = [e for e in root.iter() if e.tag.rsplit('}', 1)[-1] in
+        def visible(node):
+            if node.tag.rsplit('}', 1)[-1] in {'defs', 'clipPath', 'mask', 'symbol', 'pattern', 'marker'}:
+                return
+            yield node
+            for child in node:
+                yield from visible(child)
+        shapes = [e for e in visible(root) if e.tag.rsplit('}', 1)[-1] in
                   {'rect', 'polygon', 'path', 'circle', 'ellipse', 'line', 'polyline', 'image', 'text'}]
         if [e.tag.rsplit('}', 1)[-1] for e in shapes] != ['rect', 'polygon']:
             return 0.
-        if any(e.get('transform') for e in root.iter()):
-            return 0.
+        transforms = [e for e in root.iter() if e.get('transform')]
+        if transforms:
+            # Publication may uniformly fit the entire assembly to the canvas.
+            # Check the authored topology below and the displayed similarity
+            # transform separately, rather than rejecting a faithful fit.
+            from src.iCCModules.imageCompositeConverterArrowAssertions import _transform
+            for node in transforms:
+                if not all(shape in list(node.iter()) for shape in shapes):
+                    return 0.
+                a,b,c,d,tx,ty = _transform(node.get('transform'))
+                if not (a > 0 and abs(a-d) < 1e-8 and abs(b)+abs(c) < 1e-8
+                        and np.isfinite([a,b,c,d,tx,ty]).all()):
+                    return 0.
         box, mark = shapes
         x, y, w, h, bw = (float(box.get(k, 0)) for k in ('x', 'y', 'width', 'height', 'stroke-width'))
         p = np.array([[float(v) for v in pair.split(',')] for pair in mark.get('points', '').split()])

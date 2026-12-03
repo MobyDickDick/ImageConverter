@@ -37,6 +37,26 @@ def make_session(seconds=10):
     return now, session
 
 
+def test_fixed_render_policy_preserves_model_order_under_variable_render_costs():
+    from src.iCCModules.imageCompositeConverterSearchPortfolio import search_configuration
+    histories = []
+    for cost in (.001,.03):
+        now,session = make_session(100)
+        visits = []
+        def model(name):
+            for step in range(21):
+                visits.append(name)
+                now[0] += cost*(2 if name=='a' else 1)
+                yield 100-step
+            return name
+        with search_configuration(mode='portfolio',adaptive=False,budget=64),image_search(session):
+            assert len(list(schedule_models({'a':model('a'),'b':model('b')},session,
+                source='fixed',emit=lambda *a,**v:None)))==2
+        histories.append(visits)
+        assert session.scheduler_history[0]['models']['a']['seconds']>0
+    assert histories[0]==histories[1]
+
+
 def test_models_interleave_in_real_time_slices_and_close_after_early_acceptance():
     now, session = make_session()
     visits, closed, events = [], [], []

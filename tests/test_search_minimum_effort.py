@@ -118,3 +118,30 @@ def test_longer_search_keeps_a_valid_incumbent_when_lower_pixel_error_breaks_sem
                                'semantics', satisfactory_fn=lambda p, measured: p[0] < .5)
     assert result['parameters'] == [0.] and result['error'] == 49.
     assert now[0] >= 1.
+
+
+@pytest.mark.parametrize('extra_object', [False, True])
+@pytest.mark.parametrize('allow_early_stop', [False, True])
+def test_registration_checkpoints_a_complete_candidate_before_its_next_search_slice(extra_object, allow_early_stop):
+    from src.imageConverterSample import render_svg
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions
+    from src.iCCModules.imageCompositeConverterFilledSymbols import _register_steps
+    svg = ('<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48">'
+           '<circle cx="24" cy="24" r="14" fill="#555"/>'
+           + ('<circle cx="5" cy="5" r="2"/>' if extra_object else '')+'</svg>')
+    image = render_svg(svg, 48, 48)
+    session = ImageSearch(SearchPolicy(minimum_seconds=30.))
+    session.bind_reference(image)
+    session.description_assertions = description_assertions('Ein Kreis. Keine Schriftzeichen.')
+    saved = []
+    session.on_validated = lambda result, *_: saved.append(result['svg'])
+    with image_search(session):
+        fit = _register_steps(np.zeros(1), 1, lambda _: svg, lambda _: True, image,
+            render_svg, lambda a, b: float(np.square(a.astype(float)-b).mean()),
+            'checkpoint_probe', satisfactory_fn=lambda *_: True,
+            early_stop_fn=lambda *_: allow_early_stop)
+        next(fit)
+        # The caller may expire or cancel before resuming the generator.
+        fit.close()
+    assert bool(saved) is not extra_object
+    assert bool(session.validated) is not extra_object

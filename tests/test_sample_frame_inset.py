@@ -33,7 +33,7 @@ def test_frame_edges_can_fit_without_moving_marks_or_changing_the_sample(tmp_pat
     Image.fromarray(render_svg(target, 40, 20)).save(source)
     sample.write_text(original, encoding='utf-8')
     report = refine(source, sample, output, DESCRIPTION, 3, seed=17)
-    # Nearly neutral RGB paint is intentionally fitted as one gray coordinate.
+    # Frame proposals preserve the original RGB paint, including small tints.
     assert report['passed'] and report['final_mse'] < 1e-5, report
     assert report['final_mse'] < report['initial_mse']*.02
     assert report['alignment_search']['frame_adjustments'] > 0

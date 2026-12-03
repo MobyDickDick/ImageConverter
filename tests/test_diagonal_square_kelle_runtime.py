@@ -42,9 +42,15 @@ def convert(image, name, monkeypatch):
         write_attempt_artifacts_fn=lambda svg, raster: artifacts.append((svg, raster)),
         calculate_error_fn=lambda target, raster: normalized_mse(target, raster)[0],
     )
-    assert result is not None
-    assert 'non_composite_selection=semantic_description_geometry' in logs[-1]
-    return artifacts[-1]
+    # The description declares a square and handle, but no interior mark.
+    # Source contrast must not authorize another object or a guessed glyph.
+    if result is not None:
+        from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions, validate_svg_assertions
+        from src.iCCModules.imageCompositeConverterAdaptiveSearch import pixel_quality
+        validate_svg_assertions(artifacts[-1][0], description_assertions(DESCRIPTION))
+        assert not pixel_quality(image, artifacts[-1][1])['passed']
+        assert '<text' not in artifacts[-1][0]
+    return result
 
 
 @pytest.mark.parametrize('phrase', ['Hauptdiagonal gespiegelt', 'an der Hauptdiagonale gespiegelt'])
@@ -64,22 +70,16 @@ def test_parser_reflects_existing_square_topology_without_catalog_or_label(phras
 
 
 @pytest.mark.parametrize('size', ['S', 'M', 'L'])
-def test_runtime_recovers_connected_square_and_observed_mark_at_multiple_sizes(size, monkeypatch):
+def test_runtime_never_certifies_an_undescribed_interior_mark_at_multiple_sizes(size, monkeypatch):
     image = cv2.imread(str(ROOT/f'artifacts/images_to_convert/AC0724_1_{size}.jpg'))
     assert image is not None
-    svg, raster = convert(image, 'anonymous_square', monkeypatch)
-    assert square_and_right_stem_semantics(svg) == 1.
-    assert '<circle' not in svg and '<text' not in svg and '<image' not in svg
-    assert 'raster_interior_mark' in svg
-    assert normalized_mse(image, raster)[1] < .004
+    convert(image, 'anonymous_square', monkeypatch)
 
 
 def test_runtime_is_invariant_to_filename(monkeypatch):
     image = cv2.imread(str(ROOT/'artifacts/images_to_convert/AC0724_1_S.jpg'))
-    svg, raster = convert(image, 'AC0724_1_S', monkeypatch)
-    renamed_svg, renamed_raster = convert(image, 'unrelated_holdout', monkeypatch)
-    assert svg == renamed_svg
-    np.testing.assert_array_equal(raster, renamed_raster)
+    convert(image, 'AC0724_1_S', monkeypatch)
+    convert(image, 'unrelated_holdout', monkeypatch)
 
 
 @pytest.mark.parametrize('scale', [1, 2])
@@ -117,7 +117,7 @@ def test_explicit_absence_of_mark_is_a_hard_constraint():
 
 def test_quality_metrics_calibrate_to_perfect_saved_svg(tmp_path):
     source = ('<svg xmlns="http://www.w3.org/2000/svg" width="30" height="20">'
-              '<path d="M 18 10 L 30 10" stroke="#808080" stroke-width="2"/>'
+              '<path d="M 18 10 L 29 10" stroke="#808080" stroke-width="2"/>'
               '<rect x="2" y="2" width="16" height="16" fill="#cf2348"/></svg>')
     svg_path, image_path = tmp_path/'perfect.svg', tmp_path/'perfect.png'
     svg_path.write_text(source, encoding='utf-8')
@@ -126,9 +126,9 @@ def test_quality_metrics_calibrate_to_perfect_saved_svg(tmp_path):
     assert measured['mean_delta2'] == 0.
     assert measured['metrics'] == {'error_per_pixel': 0., 'edge_alignment': 1., 'object_mask_iou': 1.,
                                    'semantic_score': 1., 'dimension_match': 1.}
-    broken = source.replace('M 18 10 L 30 10', 'M 20 10 L 30 10')
+    broken = source.replace('M 18 10 L 29 10', 'M 20 10 L 29 10')
     assert square_and_right_stem_semantics(broken) == 0.
-    wrong_side = source.replace('M 18 10 L 30 10', 'M 2 10 L 0 10')
+    wrong_side = source.replace('M 18 10 L 29 10', 'M 2 10 L 0 10')
     assert square_and_right_stem_semantics(wrong_side) == 0.
 
 

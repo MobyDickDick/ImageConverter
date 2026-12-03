@@ -136,6 +136,9 @@ def test_better_contours_cannot_publish_an_unverified_inventory(tmp_path):
     source, output = tmp_path/'source.png', tmp_path/'live-preview.svg'
     shutil.copyfile(fixture/'source.png', source)
     simpler = (fixture/'faded.svg').read_text()
+    # The native faded panel now has a valid closed inventory. Add an actual
+    # undeclared object so this remains a test of rejecting foreign geometry.
+    simpler = simpler.replace('</svg>', '<circle cx="1" cy="1" r=".25" fill="#aaaaaa"/></svg>')
     fragmented = (fixture/'without_template.svg').read_text()
     publisher = preview.PreviewPublisher(source, output,
         description=(fixture/'description.txt').read_text(encoding='utf-8'))

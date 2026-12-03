@@ -44,10 +44,17 @@ def fit_three_way_valve(width, height, *, description, image, render_fn, error_f
     inner = pixels[sy+2:bottom-2, sx+2:ex-2]
     if not inner.size or np.percentile(inner.mean(axis=2), 75) < background.mean()-40:
         return None
-    diagonals = cv2.HoughLinesP(mask[sy+1:bottom-1, sx+1:ex-1].astype(np.uint8), 1, np.pi/180,
-                               4, minLineLength=max(4, (ex-sx)*.4), maxLineGap=2)
-    slopes = [] if diagonals is None else [(b[3]-b[1])/(b[2]-b[0])
-                                          for b in diagonals[:, 0] if b[2] != b[0]]
+    slopes = []
+    fill_level = float(np.percentile(inner.mean(axis=2),75))
+    for threshold in (35,25,15):
+        support = ((np.max(abs(pixels-background),axis=2) > threshold)
+                   & (pixels.mean(axis=2) < fill_level-10))
+        diagonals = cv2.HoughLinesP(support[sy+1:bottom-1, sx+1:ex-1].astype(np.uint8), 1, np.pi/180,
+                                   4, minLineLength=max(4, (ex-sx)*.4), maxLineGap=2)
+        if diagonals is not None:
+            slopes.extend((b[3]-b[1])/(b[2]-b[0]) for b in diagonals[:,0] if b[2] != b[0])
+        if any(.5 < s < 1.8 for s in slopes) and any(-1.8 < s < -.5 for s in slopes):
+            break
     if not any(.5 < s < 1.8 for s in slopes) or not any(-1.8 < s < -.5 for s in slopes):
         return None
     hy, hx = np.nonzero(mask[:head_end])

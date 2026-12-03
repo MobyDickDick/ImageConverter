@@ -1,0 +1,201 @@
+name: Repair model diagnostics
+on:
+  push:
+    branches: ['codex/main-green-cleanup', 'codex/main-green-diagnostics']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: repair-model-diagnostics-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  repeated-deadline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      IMAGE_CONVERTER_ISOLATE_SVG_RENDER: '0'
+      PYTEST_PER_TEST_TIMEOUT_SECONDS: '120'
+      ICC_REPEATED_DIAGNOSTICS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - uses: ./.github/actions/setup-svg-renderer
+      - run: python -m pip install -r requirements-dev.txt
+      - name: Check both recorded repeated scene deadline regressions
+        run: python -m pytest -q -s tests/test_zigzag_panel_runtime.py -k frozen_ci_crop_runtime
+  compatibility-cli:
+    needs: repeated-deadline
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      IMAGE_CONVERTER_ISOLATE_SVG_RENDER: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - uses: ./.github/actions/setup-svg-renderer
+      - run: python -m pip install -r requirements-dev.txt
+      - name: Preserve strict descriptions and bounded unconfirmed drafts
+        run: python -m pytest -q tests/test_fallback_structure.py tests/test_description_guided_conversion.py tests/detailtests/test_conversion_bestlist_helpers.py
+      - name: Replay all eight frozen compatibility CLI conversions
+        if: ${{ !cancelled() }}
+        run: python -m tools.evaluate_fallback_structure --inputs artifacts/evaluation/fallback_structure_v1/inputs --output ci-suite/compatibility-cli --cli
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: compatibility-cli-diagnostics
+          path: ci-suite/
+          retention-days: 7
+  bounded-scenes:
+    needs: repeated-deadline
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      IMAGE_CONVERTER_ISOLATE_SVG_RENDER: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - uses: ./.github/actions/setup-svg-renderer
+      - run: python -m pip install -r requirements-dev.txt
+      - name: Check native clipped parent boundaries
+        run: python -m pytest -q tests/test_clipped_rectangular_parent.py
+      - name: Replay the complete additional clipped parent cohort
+        if: ${{ !cancelled() }}
+        run: |
+          python -m tools.evaluate_clipped_rectangular_parent --prepare ci-suite/clipped-input --seed 391827
+          python -m tools.evaluate_clipped_rectangular_parent --inputs ci-suite/clipped-input --output ci-suite/clipped-cli --require-all
+          python -m tools.evaluate_clipped_rectangular_parent --inputs ci-suite/clipped-input --output ci-suite/clipped-cli --audit ci-suite/clipped-audit.json --require-all
+      - name: Publish boundary diagnostics before the longer repeated replay
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: clipped-boundary-diagnostics
+          path: ci-suite/clipped*/
+          retention-days: 7
+      - name: Replay the fixed repeated source and all sixteen recorded variations
+        if: ${{ !cancelled() }}
+        run: python -m tools.replay_plan_b_issue_batch --manifest artifacts/evaluation/repeated_panel_ci_v1/manifest.json --output-dir ci-suite/repeated
+      - name: Replay the additional repeated source cohort with the unchanged image deadline
+        if: ${{ !cancelled() }}
+        run: python -m tools.replay_plan_b_issue_batch --manifest artifacts/evaluation/repeated_panel_ci_v1/manifest.json --output-dir ci-suite/repeated-holdout --seed 20261025
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bounded-scene-production-diagnostics
+          path: ci-suite/
+          retention-days: 7
+  publication-regressions:
+    needs: repeated-deadline
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      IMAGE_CONVERTER_ISOLATE_SVG_RENDER: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - uses: ./.github/actions/setup-svg-renderer
+      - run: python -m pip install -r requirements-dev.txt
+      - name: Verify native paired-line panels and actual GUI upload collection
+        run: |
+          mkdir -p ci-suite
+          python -m pytest -q tests/test_paired_line_panel_runtime.py tests/test_fallback_composition.py --basetemp=ci-suite/paired --junitxml=ci-suite/paired.xml
+      - name: Verify native composition drafts through the actual supervised CLI
+        if: ${{ !cancelled() }}
+        run: python -m tools.evaluate_fallback_cleanup --cli --output ci-suite/fallback-cli
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: paired-line-publication-diagnostics
+          path: ci-suite/
+          retention-days: 7
+  dashed-spray-production:
+    needs: repeated-deadline
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      IMAGE_CONVERTER_ISOLATE_SVG_RENDER: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - uses: ./.github/actions/setup-svg-renderer
+      - run: python -m pip install -r requirements-dev.txt
+      - name: Verify all fifteen dashed spray rays through the production CLI
+        run: python -m tools.evaluate_dashed_spray --output ci-suite/dashed-spray-cli
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dashed-spray-production-diagnostics
+          path: ci-suite/
+          retention-days: 7
+  remaining-models:
+    needs: repeated-deadline
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      IMAGE_CONVERTER_ISOLATE_SVG_RENDER: '0'
+      PYTEST_PER_TEST_TIMEOUT_SECONDS: '120'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - uses: ./.github/actions/setup-svg-renderer
+      - run: python -m pip install -r requirements-dev.txt
+      - run: mkdir -p ci-suite
+      - name: Check description inventories and model continuation
+        run: python -m pytest -q tests/test_description_language.py tests/test_description_persistence.py tests/test_canvas_containment.py tests/test_diagonal_square_kelle_runtime.py tests/test_model_selection.py tests/test_conversion_search_scheduler.py tests/test_valley_panel_runtime.py tests/test_gradient_scene_runtime.py --junitxml=ci-suite/contracts.xml
+      - name: Record the remaining native model failures
+        if: ${{ !cancelled() }}
+        run: >-
+          python -m tools.trace_fit_failures --runtime-only
+          tests/test_gradient_scene_runtime.py
+          tests/test_framed_panel_runtime.py
+          tests/test_archived_native_models.py
+          tests/test_zigzag_panel_runtime.py
+          tests/test_short_label_disk_runtime.py
+          tests/test_scene_visibility.py
+          --basetemp=ci-suite/targeted
+          --junitxml=ci-suite/targeted.xml
+      - name: Publish native diagnosis before the longer CLI checks
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: remaining-native-diagnostics
+          path: |
+            ci-suite/contracts.xml
+            ci-suite/targeted.xml
+            ci-suite/fit-diagnostics.jsonl
+            ci-suite/geometry-diagnostics/
+          retention-days: 7
+      - name: Check complete dashed-spray registration without trace overhead
+        if: ${{ !cancelled() }}
+        run: python -m pytest -q -s tests/test_spray_panel_workbench.py tests/test_spray_panel.py --junitxml=ci-suite/spray.xml
+      - name: Verify the complete native spray CLI and both independent renderers
+        if: ${{ !cancelled() }}
+        run: python -m tools.evaluate_spray_panel --output ci-suite/spray-cli
+      - name: Verify freshly saved text geometry through the production CLI
+        if: ${{ !cancelled() }}
+        run: |
+          python -m tools.run_labeled_description_recheck artifacts/evaluation/labeled_t_square_recheck_v1/manifest.json --output-dir ci-suite/text-cli
+          python -m tools.evaluate_svg_text_baseline --manifest ci-suite/text-cli/manifest.json --output-dir ci-suite/text-independent
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: remaining-model-diagnostics
+          path: ci-suite/
+          retention-days: 7

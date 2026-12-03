@@ -200,6 +200,17 @@ class Reflection:
             desc=desc,
             params=params,
         ):
+            reference_symbol = Reflection._extract_reference_symbol(desc_raw)
+            if reference_symbol and reference_symbol != symbol_upper:
+                inherited = self._inherit_mode_from_reference(reference_symbol=reference_symbol, img_filename=img_filename, visited=_visited)
+                if inherited is not None:
+                    parent = inherited[1].get('language_assertions') or {}
+                    merged = dict(parent, **assertions)
+                    merged['objects'] = dict(parent.get('objects', {}), **assertions.get('objects', {}))
+                    if assertions.get('no_text'):
+                        merged['objects'].pop('text', None)
+                        merged.pop('labels', None)
+                    params['language_assertions'] = merged
             if contract_status == "insufficient_description":
                 params["contract_status"] = "family_rule"
                 params["description_contract"]["status"] = "family_rule"
@@ -261,10 +272,13 @@ class Reflection:
                 inherited_params["variant_name"] = os.path.splitext(str(img_filename))[0].upper()
                 parent_assertions = inherited_params.get('language_assertions') or {}
                 child_kinds = {c['kind'] for c in assertions['counts']}
-                inherited_params['language_assertions'] = dict(assertions,
-                    counts=[c for c in parent_assertions.get('counts', []) if c['kind'] not in child_kinds]
-                           + assertions['counts'],
-                    no_text=bool(parent_assertions.get('no_text') or assertions['no_text']))
+                inherited_params['language_assertions'] = {
+                    **parent_assertions, **assertions,
+                    'counts': [c for c in parent_assertions.get('counts', []) if c['kind'] not in child_kinds]
+                              + assertions['counts'],
+                    'no_text': bool(parent_assertions.get('no_text') or assertions['no_text'])}
+                inherited_params['language_assertions']['objects'] = dict(
+                    parent_assertions.get('objects', {}), **assertions.get('objects', {}))
                 if parent_assertions.get('equal_stroke_width') or assertions.get('equal_stroke_width'):
                     inherited_params['language_assertions']['equal_stroke_width'] = True
                 inherited_params["badge_param_source_ref"] = reference_symbol

@@ -21,7 +21,7 @@ from src.iCCModules.imageCompositeConverterZigzagPanel import fit_zigzag_panel
 from src.iCCModules.imageCompositeConverterSprayPanel import fit_spray_panel
 from src.iCCModules.imageCompositeConverterAlarmBell import fit_alarm_bell
 from src.iCCModules.imageCompositeConverterTriangleStem import fit_triangle_stem
-from src.iCCModules.imageCompositeConverterDotPanel import fit_dot_panel
+from src.iCCModules.imageCompositeConverterDotPanel import fit_dot_panel, fit_described_dot_panel
 from src.iCCModules.imageCompositeConverterGradientArrow import fit_gradient_arrow
 from src.iCCModules.imageCompositeConverterStepDiagram import fit_step_diagram
 from src.iCCModules.imageCompositeConverterSineDiagram import fit_sine_diagram
@@ -29,6 +29,7 @@ from src.iCCModules.imageCompositeConverterChevronPanel import fit_chevron_panel
 from src.iCCModules.imageCompositeConverterThreeWayValve import fit_three_way_valve
 from src.iCCModules.imageCompositeConverterMotorValve import fit_motor_valve
 from src.iCCModules.imageCompositeConverterSearchPortfolio import validated_result
+from src.iCCModules.imageCompositeConverterModelSelection import exhausted_validation_lines
 from src.iCCModules.imageCompositeConverterRadialDisk import fit_radial_disk
 from src.iCCModules.imageCompositeConverterFilledSymbols import fit_disk_bar, fit_solid_arrow
 from src.iCCModules.imageCompositeConverterDiskArrow import fit_disk_arrow
@@ -46,6 +47,7 @@ from src.iCCModules.imageCompositeConverterPrimitiveScene import fit_primitive_s
 from src.iCCModules.imageCompositeConverterPlainDisk import fit_plain_disk
 from src.iCCModules.imageCompositeConverterStemDisk import fit_stem_disk
 from src.iCCModules.imageCompositeConverterShortLabelDisk import fit_short_label_disk
+from src.iCCModules.imageCompositeConverterLabeledDisk import fit_labeled_disk
 from src.iCCModules.imageCompositeConverterAxialPanel import fit_axial_panel
 from src.iCCModules.imageCompositeConverterInsetPanel import fit_inset_panel, inset_panel_contract
 from src.iCCModules.imageCompositeConverterPiecewiseScene import (
@@ -69,6 +71,7 @@ def scene_reconstruction_fitters():
     Keep this separate from local edits so templates can change topology.
     """
     return (
+        (fit_described_dot_panel, "non_composite_raster_dot_panel"),
         (fit_piecewise_scene, "non_composite_raster_piecewise_scene"),
         (fit_inset_panel, "non_composite_raster_inset_panel"),
         (fit_gradient_tube, "non_composite_raster_gradient_tube"),
@@ -82,6 +85,7 @@ def scene_reconstruction_fitters():
         (fit_framed_panel, "non_composite_raster_framed_panel"),
         (fit_axial_panel, "non_composite_raster_axial_panel"),
         (fit_short_label_disk, "non_composite_raster_short_label_disk"),
+        (fit_labeled_disk, "non_composite_raster_labeled_disk"),
         (fit_primitive_scene, "non_composite_raster_primitive_scene"),
         (fit_plain_disk, "non_composite_raster_plain_disk"),
         (fit_stem_disk, "non_composite_raster_stem_disk"),
@@ -1414,9 +1418,16 @@ def runNonCompositeIterationImpl(
     original_description = (params.get('effective_description') or
         ' '.join(str(part.get('text','')) for part in fragments if isinstance(part,dict)) or description)
     program = scene_program(original_description)
-    if ((settings() or {}).get('primitive_exploration')
-            or (program is not None and (program.get('paint_claims')
-                or any(o['kind']=='text' for o in program['objects'])))):
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions
+    declared = description_assertions(original_description)
+    inventory = declared.get('objects',{})
+    closed_badge = (declared.get('objects_complete') and inventory.get('circle')==1
+        and set(inventory)<={'circle','line','text'} and inventory.get('line',0)<=1
+        and inventory.get('text',0)<=1 and ('rand' in original_description.casefold()
+            or 'kelle' in original_description.casefold()))
+    implicit_primitives = bool(program is not None and (program.get('paint_claims')
+        or any(o['kind']=='text' for o in program['objects'])))
+    def primitive_reconstruction():
         from src.iCCModules.imageCompositeConverterPrimitiveEvolution import evolve_primitives
         from src.imageConverterPreview import publish_preview
         from src.iCCModules.imageCompositeConverterSceneInitialization import observed_scene_parameters
@@ -1434,6 +1445,9 @@ def runNonCompositeIterationImpl(
         validated_result(fitted, perc_img)
         write_attempt_artifacts_fn(fitted['svg'], fitted['rendered'])
         return base_name, description, params, 1, fitted['error']
+    if ((settings() or {}).get('primitive_exploration')
+            or (implicit_primitives and not closed_badge)):
+        return primitive_reconstruction()
     from src.iCCModules.imageCompositeConverterSymmetricCircleLines import symmetric_circle_lines_spec, fit_symmetric_circle_lines
     from src.iCCModules.imageCompositeConverterPartitionedRhombus import partitioned_rhombus_spec, fit_partitioned_rhombus
     preferred_fitters = []
@@ -1445,15 +1459,20 @@ def runNonCompositeIterationImpl(
     ):
         if supported:
             preferred_fitters.append((fitter, name))
-    if preferred_fitters or mode in {"non_composite", "auto"} or (
+    # A coarse review classification cannot suppress a complete closed badge
+    # hypothesis. The ordinary inventory and pixel gates still decide it.
+    if preferred_fitters or closed_badge or mode in {"non_composite", "auto"} or (
         mode == "insufficient_description" and (panel_contract(description) is not None or tube_contract(description) or inset_panel_contract(description) or piecewise_contract(description) or hollow_cross_contract(description) or anchor_relations(description))
     ):
         square_ir = geometry_ir_helpers.buildGeometryIrFromDescriptionImpl(original_description)
         square_fitters = []
+        def render_square(candidate_ir):
+            content = geometry_ir_helpers.renderGeometryIrToSvgImpl(width,height,candidate_ir)
+            from src.iCCModules.imageCompositeConverterCanvas import contain_observed_svg
+            return render_svg_to_numpy_fn(contain_observed_svg(content,perc_img),width,height)
         def fit_square(fitter):
             fitted = fitter(square_ir, image=perc_img,
-                render_fn=lambda candidate_ir: render_svg_to_numpy_fn(
-                    geometry_ir_helpers.renderGeometryIrToSvgImpl(width, height, candidate_ir), width, height),
+                render_fn=render_square,
                 error_fn=lambda rendered: calculate_error_fn(perc_img, rendered),
                 **({'description': description} if fitter is fit_square_stem else {}))
             if fitted is None:
@@ -1482,6 +1501,9 @@ def runNonCompositeIterationImpl(
             on_improvement=lambda fitted, name: write_attempt_artifacts_fn(fitted['svg'], fitted['rendered']))
         selected = selection.run(proposals())
         params['model_selection'] = selection.report()
+        rejection = exhausted_validation_lines('model_selection_exhausted',params)
+        if 'status=description_rejected' in rejection:
+            write_validation_log_fn(rejection)
         if selected.candidate is not None:
             fitted, status = selected.candidate, selected.model
             fit_fn = next(fn for fn, name in fitters if name == status)
@@ -1551,14 +1573,37 @@ def runNonCompositeIterationImpl(
                         params[fitted['source']].update({
                             key: fitted[key] for key in ('direction','hypotheses') if key in fitted
                         })
+                # The selection's improvement callback has already saved the
+                # exact winning bytes, including its final rendering.
                 write_validation_log_fn([f"status={status}", "model_state="+selected.state])
-                write_attempt_artifacts_fn(fitted['svg'], fitted['rendered'])
                 return base_name, description, params, 1, fitted['error']
+    if declared.get('native_composition_draft'):
+        from src.iCCModules.imageCompositeConverterFallbackComposition import observed_composition_draft
+        draft=observed_composition_draft(perc_img,original_description,render_svg_to_numpy_fn,session)
+        if draft is not None:
+            params['native_structure_draft']=draft['structure_search']
+            write_validation_log_fn(['status=native_composition_draft','model_confirmed=0'])
+            write_attempt_artifacts_fn(draft['svg'],draft['rendered'])
+            return base_name,description,params,1,calculate_error_fn(perc_img,draft['rendered'])
+    if (settings() or {}).get('compatibility_drafts'):
+        from src.iCCModules.imageCompositeConverterFallbackStructure import compatibility_draft
+        import os
+        draft=compatibility_draft(perc_img,render_svg_to_numpy_fn,session,
+                                  mode=os.environ.get('ICC_FALLBACK_STRUCTURE_MODE','combined'))
+        if draft is not None:
+            params['native_compatibility_draft']=draft['structure_search']
+            import hashlib
+            params['native_compatibility_draft']['svg_sha256']=hashlib.sha256(draft['svg'].encode('utf-8')).hexdigest()
+            write_validation_log_fn(['status=native_compatibility_draft','model_confirmed=0'])
+            write_attempt_artifacts_fn(draft['svg'],draft['rendered'])
+            return base_name,description,params,1,calculate_error_fn(perc_img,draft['rendered'])
+    if implicit_primitives:
+        return primitive_reconstruction()
     # An unresolved description must remain unresolved. No template lookup,
     # guessed panel, placeholder or raster-only scene can fill its gaps.
     sample_svg = None
     if mode == 'manual_review':
-        write_validation_log_fn(['status=insufficient_description_no_raster_fallback'])
+        write_validation_log_fn(exhausted_validation_lines('insufficient_description_no_raster_fallback',params))
         return None
 
     description_driven_algorithm_available = False
@@ -1729,12 +1774,30 @@ def runNonCompositeIterationImpl(
                 else:
                     description_error = calculate_error_fn(perc_img, description_rendered)
                     optimizer_result = None
+                    # Register the constrained circle/triangle hypothesis before
+                    # generic multistart search can consume the image deadline.
+                    pump = fit_pump_geometry(
+                        description_geometry_ir, image=perc_img, description=description,
+                        render_fn=lambda candidate_ir: render_svg_to_numpy_fn(
+                            geometry_ir_helpers.renderGeometryIrToSvgImpl(width, height, candidate_ir), width, height),
+                        error_fn=lambda rendered: calculate_error_fn(perc_img, rendered),
+                    )
+                    if pump is not None and pump['final_error'] < description_error:
+                        description_geometry_ir = pump['geometry_ir']
+                        description_rendered = pump['rendered']
+                        description_error = pump['final_error']
+                        geometry_ir_svg = geometry_ir_helpers.renderGeometryIrToSvgImpl(width, height, description_geometry_ir)
+                        params['optimized_geometry_ir'] = description_geometry_ir
+                        params['pump_registration'] = {
+                            key: value for key, value in pump.items() if key not in {'geometry_ir', 'rendered'}
+                        }
                     # The specialized fitters register a constrained topology
                     # from raw evidence. Independent generic element probes can
                     # distort its background and layering before that fit.
                     if (hasattr(perc_img, "shape")
                             and not any(
                                 e.get('role') == 'checkmark_disk'
+                                or e.get('source') == 'raster_circle_triangle_v1'
                                 or e.get('kind') == 'TriangleStemGlyph'
                                 or e.get('kind') == 'RightStemSquareKelleGlyph'
                                 or (e.get('kind') == 'UprightSquareKelleGlyph' and len(str(e.get('label', ''))) == 1)
@@ -1757,7 +1820,7 @@ def runNonCompositeIterationImpl(
                             svg_render_fn=render_svg_to_numpy_fn,
                         )
                         if optimizer_result.get('no_valid_candidate'):
-                            write_validation_log_fn(['status=description_geometry_ir_no_valid_candidate'])
+                            write_validation_log_fn(exhausted_validation_lines('description_geometry_ir_no_valid_candidate',params))
                             return None
                         if (optimizer_result.get('mode') == 'description_geometry_ir_multistart'
                                 or float(optimizer_result["final_error"]) < float(description_error)):
@@ -1824,27 +1887,24 @@ def runNonCompositeIterationImpl(
                         params['labeled_square_registration'] = {
                             key: value for key, value in labeled_square.items() if key not in {'geometry_ir', 'rendered'}
                         }
-                    pump = fit_pump_geometry(
-                        description_geometry_ir, image=perc_img, description=description,
-                        render_fn=lambda candidate_ir: render_svg_to_numpy_fn(
-                            geometry_ir_helpers.renderGeometryIrToSvgImpl(width, height, candidate_ir), width, height),
-                        error_fn=lambda rendered: calculate_error_fn(perc_img, rendered),
-                    )
-                    if pump is not None and pump['final_error'] < description_error:
-                        description_geometry_ir = pump['geometry_ir']
-                        description_rendered = pump['rendered']
-                        description_error = pump['final_error']
-                        geometry_ir_svg = geometry_ir_helpers.renderGeometryIrToSvgImpl(width, height, description_geometry_ir)
-                        params['optimized_geometry_ir'] = description_geometry_ir
-                        params['pump_registration'] = {
-                            key: value for key, value in pump.items() if key not in {'geometry_ir', 'rendered'}
-                        }
                     interior_mark = fit_rectilinear_interior_mark(
                         description_geometry_ir, image=perc_img, description=description,
                         render_fn=lambda candidate_ir: render_svg_to_numpy_fn(
                             geometry_ir_helpers.renderGeometryIrToSvgImpl(width, height, candidate_ir), width, height),
                         error_fn=lambda rendered: calculate_error_fn(perc_img, rendered),
                     )
+                    if interior_mark is not None:
+                        from src.iCCModules.imageCompositeConverterDescriptionLanguage import (
+                            DescriptionRejected,description_assertions,validate_svg_assertions,
+                        )
+                        marked_svg=geometry_ir_helpers.renderGeometryIrToSvgImpl(
+                            width,height,interior_mark['geometry_ir'])
+                        try:
+                            validate_svg_assertions(marked_svg,description_assertions(original_description))
+                        except DescriptionRejected:
+                            # An observed mark does not authorize an object
+                            # absent from the user's complete description.
+                            interior_mark=None
                     if interior_mark is not None:
                         description_geometry_ir = interior_mark["geometry_ir"]
                         description_rendered = interior_mark["rendered"]
@@ -1999,7 +2059,7 @@ def runNonCompositeIterationImpl(
                 )
             write_validation_log_fn(log_lines)
         else:
-            write_validation_log_fn(['status=insufficient_description_no_raster_fallback'])
+            write_validation_log_fn(exhausted_validation_lines('insufficient_description_no_raster_fallback',params))
             return None
 
     if sample_svg and not description_driven_algorithm_available:

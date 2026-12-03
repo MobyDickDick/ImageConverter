@@ -64,7 +64,9 @@ def measure(image_path: Path, svg_path: Path) -> dict:
         raise ValueError(f'Unreadable input: {image_path}')
     height, width = image.shape[:2]
     svg = svg_path.read_text(encoding='utf-8')
-    rendered = render_svg_to_numpy_inprocess(svg, width, height, fitz_module=fitz, np_module=np, cv2_module=cv2)
+    # Measure the saved artifact without moving or scaling its painted content.
+    rendered = render_svg_to_numpy_inprocess(svg, width, height, fitz_module=fitz, np_module=np, cv2_module=cv2,
+                                            constrain_canvas=False)
     if rendered is None:
         raise ValueError(f'Unrenderable SVG: {svg_path}')
     root = ET.fromstring(svg)

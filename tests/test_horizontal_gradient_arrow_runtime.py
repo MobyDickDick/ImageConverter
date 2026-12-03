@@ -40,7 +40,10 @@ def fit(image, description=DESCRIPTION, error_fn=None, render_fn=render):
 @pytest.mark.parametrize('suffix', [f'{i}{size}' for i in range(1, 8) for size in ('M', 'S')])
 def test_all_catalog_colors_and_sizes(family, direction, suffix):
     variant = f'{family}_{suffix}'
-    image = cv2.imread(str(ROOT/f'artifacts/images_to_convert/{variant}.jpg'))
+    source = ROOT/f'artifacts/images_to_convert/{variant}.jpg'
+    if not source.is_file():
+        source = source.parent/'nonconvertable'/source.name
+    image = cv2.imread(str(source))
     snapshot = image.copy()
     result = fit(image, DESCRIPTION.replace('links', 'rechts') if direction == 'right' else DESCRIPTION)
     assert result is not None

@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 
 from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions, validate_svg_assertions
+from src.iCCModules.imageCompositeConverterAdaptiveSearch import pixel_quality
 from src.iCCModules.imageCompositeConverterHollowCrossPanel import fit_hollow_cross_panel, observe_hollow_cross
 from tools.run_plan_b_variations import render, measure_quality
 
@@ -149,13 +150,15 @@ def test_bad_renderer_and_error_are_rejected():
     assert fit_hollow_cross_panel(60,400,**kwargs,render_fn=render,error_fn=lambda a,b:float('nan')) is None
 
 
-def test_globally_passing_sample_requires_real_detail_repair_before_acceptance(tmp_path):
+def test_invalid_outline_and_diagonal_sample_requires_repair_before_acceptance(tmp_path):
     from src.imageConverterSample import refine
     source,sample,output = (tmp_path/name for name in ('source.png','old.svg','result.svg'))
     cv2.imwrite(str(source),render(drawing(),60,400))
     sample.write_text(drawing(diamond=False,slit=False),encoding='utf-8')
     report = refine(source,sample,output,DESCRIPTION,1.)
-    assert report['initial_quality']['passed']
+    # Global pixel metrics may tolerate missing small details. The structural
+    # gate must reject the incomplete model independently of that broad score.
+    assert report['initial_quality'] is None or not report['initial_quality']['passed']
     with pytest.raises(ValueError, match='hollow_cross_panel'):
         validate_svg_assertions(sample.read_text(), description_assertions(DESCRIPTION))
     if report['passed']:

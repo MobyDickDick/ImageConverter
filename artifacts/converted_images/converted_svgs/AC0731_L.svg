@@ -1,13 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="25" height="45" viewBox="0 0 25 45">
-  <defs>
-    <linearGradient id="panelGradient" gradientUnits="userSpaceOnUse" x1="1.460" y1="2.260" x2="23.540" y2="2.260">
-      <stop offset="2.620472%" stop-color="#f1f2f6" />
-      <stop offset="42.316615%" stop-color="#c8bac1" />
-      <stop offset="99.839512%" stop-color="#f1f2f6" />
-    </linearGradient>
-  <clipPath id="innerRect"><rect x="1.46" y="2.26" width="22.080000000000002" height="40.480000000000004" /></clipPath>
-  </defs>
-  <g transform="translate(-0.052255 2.453366) scale(1.016038)"><rect x="0" y="0" width="25" height="45" fill="#ffffff" stroke="none" />
-  <rect x="1.460" y="2.260" width="22.080" height="40.480" fill="url(#panelGradient)" stroke="none" />
-  <rect x="1.46" y="2.26" width="22.080000000000002" height="40.480000000000004" fill="none" stroke="#9ba9a0" stroke-width="1.300954" />
+<svg xmlns="http://www.w3.org/2000/svg" width="25" height="45" viewBox="0 0 25 45" preserveAspectRatio="xMidYMid meet" overflow="hidden">
+  <g transform="matrix(1.0000000000 0.0000000000 0.0000000000 1.0000000000 0.0000000000 0.0000000000)"><path id="upright_square_kelle_connector" d="M 12.5 27.25 L 12.5 45" stroke="#828282" stroke-width="2" fill="none" stroke-linecap="butt" />
+  <rect id="upright_square_kelle_body" x="1.5" y="4.75" width="22.5" height="22.5" fill="#f2f2f2" stroke="#a7a7a7" stroke-width="2" />
+  <text id="upright_square_kelle_label" x="12.25" y="22.5" fill="#616161" font-family="Arial, Helvetica, sans-serif" font-size="17.558" font-weight="600" text-anchor="middle" dominant-baseline="alphabetic">P</text>
 </g></svg>

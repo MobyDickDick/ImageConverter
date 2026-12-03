@@ -210,19 +210,97 @@ def fit_gradient_scene(width, height, *, description, image, render_fn, error_fn
                 min(width, int(np.ceil(o['geometry'][2]))+2), min(height, int(np.ceil(o['geometry'][3]))+2)) for o in objects]
 
     def qualities(raster):
-        return [_local_quality(pixels[y:Y, x:X], raster[y:Y, x:X]) for x, y, X, Y in regions]
+        checked=[_local_quality(pixels[y:Y,x:X],raster[y:Y,x:X]) for x,y,X,Y in regions]
+        for obj,quality in zip(objects,checked):
+            if obj['parent'] is not None and quality:
+                quality['passed']=quality['passed'] and quality['foreground_iou_binary']>=.85
+        return checked
+
+    # Fit each white child against its own surrounding edge pixels before the
+    # large parent's colors can dominate the complete-scene objective.
+    for i,obj in enumerate(objects):
+        if obj['parent'] is None:
+            continue
+        x,y,X,Y=regions[i]
+        seed=parameters.copy()
+        def embed(geometry):
+            trial=seed.copy()
+            trial[6*i:6*i+6]=geometry
+            return trial
+        def child_loss(reference,raster):
+            return float(np.mean(np.square(reference[y:Y,x:X].astype(float)-raster[y:Y,x:X].astype(float))))
+        child=_register(parameters[6*i:6*i+6],6,lambda g:build(embed(g)),lambda g:valid(embed(g)),
+            pixels,render_fn,child_loss,'primitive_gradient_child_v1',loss_fn=child_loss,
+            allow_portfolio=False,max_evaluations=128,reconsider_after=0,
+            refinement_steps=(.5,.25,.125,.0625))
+        if child is not None:
+            parameters[6*i:6*i+6]=child['parameters']
+
+    corner_regions = []
+    for obj in objects:
+        x, y, X, Y = obj['geometry'][:4]
+        span = max(6, min(16, int(min(X-x,Y-y)*.15)))
+        for cx, cy in ((x,y), (X,y), (x,Y), (X,Y)):
+            corner_regions.append((max(0,int(cx)-span), max(0,int(cy)-span),
+                                   min(width,int(cx)+span), min(height,int(cy)+span)))
+
+    def precise(p, measured):
+        # Corner errors occupy few pixels in a large filled rectangle. Keep
+        # fitting a radius after a broad pass, while retaining that fully
+        # validated pass if the caller's image deadline ends the refinement.
+        raster = measured[3]
+        return (float(abs(pixels.astype(float)-raster).mean()) <= .5
+                and all(float(np.mean((pixels[y:Y,x:X].astype(float)-raster[y:Y,x:X].astype(float))**2))/255**2 <= .0005
+                        for x,y,X,Y in corner_regions if x < X and y < Y))
 
     fitted = _register(parameters, 6*n, build, valid, pixels, render_fn, error_fn,
                        'primitive_gradient_scene_v1', preserve_initial_error=True,
+                       reconsider_after=0, eager_satisfactory=True,
+                       refinement_steps=(.5, .25, .125, .0625),
                        # A broad pixel pass can conceal a one-pixel shift in
                        # corner radius. Refine subpixel boundaries before an
                        # early exit; noisy originals can finish the schedule.
-                       satisfactory_fn=lambda p, m: (float(abs(pixels.astype(float)-m[3]).mean()) <= .5
-                                                    and all(q and q['passed'] for q in qualities(m[3]))))
+                       satisfactory_fn=lambda p, m: all(q and q['passed'] for q in qualities(m[3])),
+                       early_stop_fn=precise)
     if fitted is None:
         return None
     quality = _local_quality(pixels, fitted['rendered'])
     local = qualities(fitted['rendered'])
+    if quality and not quality['passed'] and contract['outlined']:
+        # At a clipped viewport edge, stroke width and rectangle extent move
+        # together. Pixel-only descent can prefer a thinner, inset border
+        # whose tiny residual nevertheless displaces most of the visible edge.
+        # Compare native boundary alternatives and refine their edge evidence.
+        seeds = []
+        for radius in (1., 2., 4., 8.):
+            for stroke_width in (1., 1.5, 2., 2.5):
+                candidate = np.array(fitted['parameters'], dtype=float)
+                for i, obj in enumerate(objects):
+                    box = obj['geometry']
+                    for axis, limit in ((0, width), (1, height)):
+                        if box[axis] <= 1.:
+                            candidate[6*i+axis] = 0.
+                        if box[axis+2] >= limit-1.:
+                            candidate[6*i+axis+2] = limit
+                    candidate[6*i+4:6*i+6] = radius, stroke_width
+                seeds.append(candidate)
+
+        def edge_loss(reference, output):
+            checked = _local_quality(reference, output)
+            return (float(np.mean((reference.astype(float)-output.astype(float))**2))
+                    + 20*(1-checked['edge_alignment']) if checked else float('inf'))
+
+        recovered = _register(fitted['parameters'], 6*n, build, valid, pixels, render_fn, error_fn,
+                              'primitive_gradient_scene_v1', loss_fn=edge_loss,
+                              initial_error_bound=fitted['initial_error'], preserve_initial_error=True,
+                              initial_candidates=seeds, refinement_steps=(.5, .25, .125, .0625),
+                              reconsider_after=0, eager_satisfactory=True, max_evaluations=512,
+                              satisfactory_fn=lambda p, m: all(q and q['passed'] for q in qualities(m[3])))
+        if recovered is not None:
+            recovered['evaluations'] += fitted['evaluations']
+            fitted = recovered
+            quality = _local_quality(pixels, fitted['rendered'])
+            local = qualities(fitted['rendered'])
     if not quality or not quality['passed'] or any(not q or not q['passed'] for q in local):
         return None
     fitted.update(object_kinds=['rectangle']*n, object_quality=local, neural_scene_selected=False,

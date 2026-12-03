@@ -15,6 +15,51 @@ MANIFEST=json.loads((EVIDENCE/'manifest.json').read_text(encoding='utf-8'))
 CASES=MANIFEST['cases']
 
 
+@pytest.mark.parametrize('case',CASES,ids=lambda c:c['case_id'])
+def test_declared_composition_starts_from_pixels_and_remains_an_unconfirmed_draft(case):
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions,validate_svg_assertions
+    from src.iCCModules.imageCompositeConverterFallbackComposition import observed_composition_draft
+    assertions=description_assertions(case['description'])
+    assert assertions.get('native_composition_draft'),assertions
+    validate_svg_assertions(case['svg'],assertions)
+    image=render(case['svg'],144,144)
+    session=ImageSearch(SearchPolicy(seconds=8,max_seconds=10))
+    session.bind_reference(image)
+    with image_search(session):
+        result=observed_composition_draft(image,case['description'],render,session)
+    assert result is not None
+    assert all(r['complete'] for r in review(image,result['svg'],case).values())
+    assert not session.validated and not result['model_confirmed']
+    from src.iCCModules.imageCompositeConverterCanvas import contain_svg
+    from tools.evaluate_fallback_cleanup import native_inventory_svg,verified
+    from tools.check_segment_scene import check_scene
+    annotation=next(row['annotation'] for row in verified()['cases'] if row['case_id']==case['case_id'])
+    delivered=contain_svg(result['svg'])
+    checked=check_scene(native_inventory_svg(delivered),annotation)
+    assert checked['complete'],checked
+    outside=ET.fromstring(delivered)
+    ET.SubElement(outside,'{http://www.w3.org/2000/svg}circle',cx='-20',cy='-20',r='5',fill='black')
+    hidden_extra=ET.tostring(outside,encoding='unicode')
+    assert ET.fromstring(native_inventory_svg(hidden_extra)).get('overflow')=='hidden'
+    assert not check_scene(native_inventory_svg(hidden_extra),annotation)['complete']
+    assert not description_assertions(case['description']+' Ein weiterer Kreis.').get('native_composition_draft')
+    damaged=ET.fromstring(result['svg'])
+    ET.SubElement(damaged,'{http://www.w3.org/2000/svg}line',x1='80',y1='90',x2='95',y2='105',stroke='gray')
+    with pytest.raises(ValueError):
+        validate_svg_assertions(ET.tostring(damaged,encoding='unicode'),assertions)
+    for damage in ('stylesheet','reversing_link'):
+        damaged=ET.fromstring(result['svg'])
+        if damage=='stylesheet':
+            ET.SubElement(damaged,'{http://www.w3.org/2000/svg}style').text='circle {fill:none;stroke:none}'
+        else:
+            first=next(node for node in damaged.iter() if node.get('data-part')=='link0')
+            second=next(node for node in damaged.iter() if node.get('data-part')=='link1')
+            for axis in ('x','y'):
+                first.set(axis+'1',str(2*float(second.get(axis+'2'))-float(second.get(axis+'1'))))
+        with pytest.raises(ValueError):
+            validate_svg_assertions(ET.tostring(damaged,encoding='unicode'),assertions)
+
+
 def fit(case, mode='combined', session=None, renderer=render, max_probes=32, assertions=None):
     image=render(case['svg'],144,144)
     session=session or ImageSearch(SearchPolicy(seconds=5,max_seconds=5))

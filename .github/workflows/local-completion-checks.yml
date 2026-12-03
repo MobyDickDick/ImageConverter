@@ -4,6 +4,7 @@ on:
   pull_request:
   push:
     branches:
+      - codex/main-green-cleanup
       - main
       - master
       - work
@@ -12,6 +13,11 @@ on:
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
+
+env:
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+  IMAGE_CONVERTER_ISOLATE_SVG_RENDER: '0'
 
 jobs:
   shared-search-context:
@@ -84,6 +90,7 @@ jobs:
         if: always()
         with:
           name: fallback-structure-cli
+          include-hidden-files: true
           path: |
             .tmp/fallback-cli/
             .tmp/fallback-composition*/
@@ -99,7 +106,7 @@ jobs:
 
   svg-text-baseline:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -111,7 +118,8 @@ jobs:
         run: |
           rsvg-convert --version
           fc-match Arial
-          python -m pytest -q tests/test_svg_text_baseline.py tests/test_satisfactory_archive.py
+          python -c "from pathlib import Path; Path('.tmp').mkdir(exist_ok=True)"
+          python -m pytest -q tests/test_svg_text_baseline.py tests/test_satisfactory_archive.py --basetemp .tmp/svg-text-diagnostics
       - name: Accept freshly saved CLI vectors with librsvg against original pixels
         run: |
           python -m tools.run_labeled_description_recheck artifacts/evaluation/labeled_t_square_recheck_v1/manifest.json --output-dir .tmp/svg-text-t-cli
@@ -121,11 +129,13 @@ jobs:
         with:
           name: svg-text-baseline
           path: .tmp/svg-text-*/
+          include-hidden-files: true
           retention-days: 7
 
   dot-panel-registration:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # Retain all 17 fixed-budget conversions plus native tests and setup.
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -146,9 +156,17 @@ jobs:
           description = ET.parse('artifacts/images_to_convert/Finale_Wurzelformen_V3.xml').find(
               ".//entry[@key='AR0030']/beschreibung").text
           report = run_battery(Path('artifacts/samples/AR0030.svg'), description,
-                               Path('.tmp/dot-panel-ci'), seed=113996966622973259)
+                               Path('.tmp/dot-panel-ci'), seed=113996966622973259,
+                               keep_debug_artifacts=True)
           raise SystemExit(0 if report['summary']['satisfactory'] else 1)
           PY
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dot-panel-registration-evidence
+          path: .tmp/dot-panel-ci
+          retention-days: 7
 
   same-paint-overlap:
     runs-on: ubuntu-latest
@@ -311,6 +329,7 @@ jobs:
         with:
           name: clipped-rectangular-parent-evidence
           path: .tmp/clipped-rectangle-*
+          include-hidden-files: true
           retention-days: 7
 
   rounded-svg-renderer:
@@ -861,6 +880,7 @@ jobs:
         run: python tools/check_no_new_image_id_hardcoding.py
 
   completion-profile:
+    needs: pytest-profile-matrix
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -872,6 +892,8 @@ jobs:
         with:
           python-version: '3.10'
 
+      - uses: ./.github/actions/setup-svg-renderer
+
       - name: Install test dependencies
         run: python -m pip install -r requirements-dev.txt
 
@@ -881,7 +903,7 @@ jobs:
           --name completion-profile
           --log artifacts/test-evidence/completion-profile.log
           --summary artifacts/test-evidence/completion-profile-summary.md
-          -- ./tools/run_local_completion_checks.sh
+          -- ./tools/run_local_completion_checks.sh --skip-pytest
 
       - name: Upload completion-profile test evidence
         if: always()
@@ -894,6 +916,7 @@ jobs:
           retention-days: 1
 
   batch-artifact-drift-gate:
+    needs: pytest-profile-matrix
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -904,6 +927,8 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.10'
+
+      - uses: ./.github/actions/setup-svg-renderer
 
       - name: Install test dependencies
         run: python -m pip install -r requirements-dev.txt
@@ -917,7 +942,7 @@ jobs:
           } > artifacts/converted_images/reports/chain_phase_telemetry_summary.txt
 
       - name: Run completion profile with mandatory drift summary
-        run: ./tools/run_local_completion_checks.sh --require-drift-summary
+        run: ./tools/run_local_completion_checks.sh --require-drift-summary --skip-pytest
 
 
   pytest-profile-matrix:
@@ -929,8 +954,40 @@ jobs:
         include:
           - profile: core-green
             timeout_minutes: 15
+            shard_index: 0
+            shard_count: 1
           - profile: extended
             timeout_minutes: 60
+            shard_index: 0
+            shard_count: 8
+          - profile: extended
+            timeout_minutes: 60
+            shard_index: 1
+            shard_count: 8
+          - profile: extended
+            timeout_minutes: 60
+            shard_index: 2
+            shard_count: 8
+          - profile: extended
+            timeout_minutes: 60
+            shard_index: 3
+            shard_count: 8
+          - profile: extended
+            timeout_minutes: 60
+            shard_index: 4
+            shard_count: 8
+          - profile: extended
+            timeout_minutes: 60
+            shard_index: 5
+            shard_count: 8
+          - profile: extended
+            timeout_minutes: 60
+            shard_index: 6
+            shard_count: 8
+          - profile: extended
+            timeout_minutes: 60
+            shard_index: 7
+            shard_count: 8
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -940,13 +997,27 @@ jobs:
         with:
           python-version: '3.10'
 
+      - uses: ./.github/actions/setup-svg-renderer
+
       - name: Install test dependencies
         run: python -m pip install -r requirements-dev.txt
 
       - name: Run pytest profile
-        run: python tools/run_pytest_profile.py ${{ matrix.profile }}
+        run: >-
+          python tools/run_pytest_profile.py
+          --shard-index ${{ matrix.shard_index }} --shard-count ${{ matrix.shard_count }}
+          ${{ matrix.profile }}
+          --basetemp ci-profile/${{ matrix.profile }}-${{ matrix.shard_index }}/temporary
+          --junitxml ci-profile/${{ matrix.profile }}-${{ matrix.shard_index }}/results.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pytest-${{ matrix.profile }}-${{ matrix.shard_index }}
+          path: ci-profile/
+          retention-days: 3
 
   safe-baseline:
+    needs: pytest-profile-matrix
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -957,6 +1028,8 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.10'
+
+      - uses: ./.github/actions/setup-svg-renderer
 
       - name: Install test dependencies
         run: python -m pip install -r requirements-dev.txt
@@ -967,6 +1040,7 @@ jobs:
         run: ./tools/run_safe_test_baseline.sh
 
   regression-checks:
+    needs: pytest-profile-matrix
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -977,6 +1051,8 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.10'
+
+      - uses: ./.github/actions/setup-svg-renderer
 
       - name: Install test dependencies
         run: python -m pip install -r requirements-dev.txt
@@ -988,6 +1064,7 @@ jobs:
 
 
   satisfactory-regression-battery:
+    needs: pytest-profile-matrix
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -998,6 +1075,8 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.10'
+
+      - uses: ./.github/actions/setup-svg-renderer
 
       - name: Install test dependencies
         run: python -m pip install -r requirements-dev.txt
@@ -1020,6 +1099,7 @@ jobs:
           retention-days: 1
 
   full-heavy-conversion-suite:
+    needs: pytest-profile-matrix
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
@@ -1031,6 +1111,8 @@ jobs:
         with:
           python-version: '3.10'
 
+      - uses: ./.github/actions/setup-svg-renderer
+
       - name: Install test dependencies
         run: python -m pip install -r requirements-dev.txt
 
@@ -1041,6 +1123,7 @@ jobs:
         run: python -m pytest -q -rs tests/test_image_composite_converter.py
 
   full-catalog-conversion:
+    needs: pytest-profile-matrix
     runs-on: ubuntu-latest
     timeout-minutes: 330
     strategy:
@@ -1055,6 +1138,8 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.10'
+
+      - uses: ./.github/actions/setup-svg-renderer
 
       - name: Install test dependencies
         run: python -m pip install -r requirements-dev.txt

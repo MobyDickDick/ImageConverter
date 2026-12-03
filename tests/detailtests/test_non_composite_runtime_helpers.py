@@ -6,6 +6,15 @@ import pytest
 from src.iCCModules import imageCompositeConverterNonCompositeRuntime as non_composite_runtime_helpers
 
 
+def _without_selection_report(result):
+    assert result is not None
+    params = dict(result[2])
+    report = params.pop('model_selection', None)
+    if report is not None:
+        assert isinstance(report['attempts'], list)
+    return (*result[:2], params, *result[3:])
+
+
 def test_structured_symbol_svg_can_fit_single_diagonal_top_left_plus() -> None:
     svg = non_composite_runtime_helpers._build_structured_symbol_svg(
         40,
@@ -1160,7 +1169,7 @@ def test_run_non_composite_iteration_impl_ac0100_size_variant_keeps_algorithmic_
         calculate_error_fn=lambda _target, rendered: 200.0 if rendered == "sample_rendered" else 100.0,
     )
 
-    assert result == ("AC0100_M", "Wie AC0010: Heizelement, graues Rechteck, Plus-Minus-Zeichen oben links, horizontaler Farbverlauf dunkel–hell–dunkel sowie graue Diagonale von oben rechts nach unten links.", {"mode": "non_composite"}, 1, 100.0)
+    assert _without_selection_report(result) == ("AC0100_M", "Wie AC0010: Heizelement, graues Rechteck, Plus-Minus-Zeichen oben links, horizontaler Farbverlauf dunkel–hell–dunkel sowie graue Diagonale von oben rechts nach unten links.", {"mode": "non_composite"}, 1, 100.0)
     assert logs[0][0] == "status=non_composite_description_geometry_ir"
     assert any("geometry_ir_element_1=HorizontalGradient" in line for line in logs[0])
     assert any("geometry_ir_element_3=DiagonalBand" in line for line in logs[0])
@@ -1204,7 +1213,7 @@ def test_run_non_composite_iteration_impl_ac0100_keeps_description_algorithm_eve
         calculate_error_fn=lambda _target, rendered: 10.0 if rendered == "sample_rendered" else 100.0,
     )
 
-    assert result == (
+    assert _without_selection_report(result) == (
         "AC0100_S",
         "Wie AC0010: Heizelement, graues Rechteck, Plus-Minus-Zeichen oben links, "
         "horizontaler Farbverlauf dunkel–hell–dunkel sowie graue Diagonale von oben rechts nach unten links.",
@@ -1257,7 +1266,7 @@ def test_description_driven_symbol_algorithm_skips_sample_svg_lookup_for_ac0100_
         calculate_error_fn=lambda _target, rendered: 1.0 if rendered == "sample_rendered" else 100.0,
     )
 
-    assert result == ("AC0100_S", description, {"mode": "non_composite"}, 1, 100.0)
+    assert _without_selection_report(result) == ("AC0100_S", description, {"mode": "non_composite"}, 1, 100.0)
     assert non_composite_runtime_helpers._has_description_driven_symbol_algorithm(description)
     assert any("description_driven_algorithm_available=1" in line for row in logs for line in row)
     assert any("sample_svg_lookup=skipped_description_driven_algorithm" in line for row in logs for line in row)
@@ -1308,7 +1317,7 @@ def test_description_driven_symbol_algorithm_skips_samples_for_all_ac0100_sizes(
             calculate_error_fn=lambda _target, rendered: 1.0 if rendered == "sample_rendered" else 100.0,
         )
 
-        assert result == (base_name, description, {"mode": "non_composite", "variant_name": base_name}, 1, 100.0)
+        assert _without_selection_report(result) == (base_name, description, {"mode": "non_composite", "variant_name": base_name}, 1, 100.0)
 
     assert non_composite_runtime_helpers._has_description_driven_symbol_algorithm(description)
     assert any("description_driven_algorithm_available=1" in line for row in logs for line in row)
@@ -1423,7 +1432,7 @@ def test_run_non_composite_iteration_impl_uses_description_geometry_ir_for_ac015
         calculate_error_fn=lambda _target, rendered: 0.42 if rendered == "geometry_rendered" else 99.0,
     )
 
-    assert result == ("AC0150_L", description, {"mode": "non_composite"}, 1, 0.42)
+    assert _without_selection_report(result) == ("AC0150_L", description, {"mode": "non_composite"}, 1, 0.42)
     assert logs[-1][:2] == ["status=non_composite_description_geometry_ir", "geometry_ir_element_count=4"]
     assert "horizontal_rule_set" in artifacts[0][0]
     assert "right_side_orthogonal_line" in artifacts[0][0]
@@ -1460,7 +1469,7 @@ def test_run_non_composite_iteration_impl_uses_description_geometry_ir_for_ac016
         calculate_error_fn=lambda _target, rendered: 0.16 if rendered == "geometry_rendered" else 99.0,
     )
 
-    assert result == ("AC0160_L", description, {"mode": "non_composite"}, 1, 0.16)
+    assert _without_selection_report(result) == ("AC0160_L", description, {"mode": "non_composite"}, 1, 0.16)
     assert logs[-1][:2] == ["status=non_composite_description_geometry_ir", "geometry_ir_element_count=3"]
     assert "half_double_rect_outer" in artifacts[0][0]
     assert "dp_label_text" in artifacts[0][0]
@@ -1494,7 +1503,7 @@ def test_run_non_composite_iteration_impl_uses_description_geometry_ir_for_ac020
         calculate_error_fn=lambda _target, rendered: 0.11 if rendered == "geometry_rendered" else 99.0,
     )
 
-    assert result == ("AC0201_2", description, {"mode": "non_composite"}, 1, 0.11)
+    assert _without_selection_report(result) == ("AC0201_2", description, {"mode": "non_composite"}, 1, 0.11)
     assert logs[-1][:2] == ["status=non_composite_description_geometry_ir", "geometry_ir_element_count=2"]
     assert "compressor_circle" in artifacts[0][0]
     assert "upward_compressor_right_line" in artifacts[0][0]
@@ -1530,7 +1539,7 @@ def test_run_non_composite_iteration_impl_uses_description_geometry_ir_for_ac020
         calculate_error_fn=lambda _target, rendered: 0.12 if rendered == "geometry_rendered" else 99.0,
     )
 
-    assert result == ("AC0202_2", description, {"mode": "non_composite"}, 1, 0.12)
+    assert _without_selection_report(result) == ("AC0202_2", description, {"mode": "non_composite"}, 1, 0.12)
     assert logs[-1][:2] == ["status=non_composite_description_geometry_ir", "geometry_ir_element_count=2"]
     assert "compressor_circle" in artifacts[0][0]
     assert "rightward_compressor_lower_line" in artifacts[0][0]
@@ -1566,7 +1575,7 @@ def test_run_non_composite_iteration_impl_uses_description_geometry_ir_for_ac020
         calculate_error_fn=lambda _target, rendered: 0.13 if rendered == "geometry_rendered" else 99.0,
     )
 
-    assert result == ("AC0203_1", description, {"mode": "non_composite"}, 1, 0.13)
+    assert _without_selection_report(result) == ("AC0203_1", description, {"mode": "non_composite"}, 1, 0.13)
     assert logs[-1][:2] == ["status=non_composite_description_geometry_ir", "geometry_ir_element_count=2"]
     assert "compressor_circle" in artifacts[0][0]
     assert "mirrored_compressor_right_line" in artifacts[0][0]
@@ -1603,7 +1612,7 @@ def test_run_non_composite_iteration_impl_uses_description_geometry_ir_for_ac020
         calculate_error_fn=lambda _target, rendered: 0.14 if rendered == "geometry_rendered" else 99.0,
     )
 
-    assert result == ("AC0204_S_sia", description, {"mode": "non_composite"}, 1, 0.14)
+    assert _without_selection_report(result) == ("AC0204_S_sia", description, {"mode": "non_composite"}, 1, 0.14)
     assert logs[-1][:2] == ["status=non_composite_description_geometry_ir", "geometry_ir_element_count=2"]
     assert "compressor_circle" in artifacts[0][0]
     assert "upward_compressor_right_line" in artifacts[0][0]
@@ -1640,7 +1649,7 @@ def test_run_non_composite_iteration_impl_uses_description_geometry_ir_for_ac021
         calculate_error_fn=lambda _target, rendered: 0.15 if rendered == "geometry_rendered" else 99.0,
     )
 
-    assert result == ("AC0211_S", description, {"mode": "non_composite"}, 1, 0.15)
+    assert _without_selection_report(result) == ("AC0211_S", description, {"mode": "non_composite"}, 1, 0.15)
     assert logs[-1][:2] == ["status=non_composite_description_geometry_ir", "geometry_ir_element_count=2"]
     assert "compressor_circle" in artifacts[0][0]
     assert "upward_compressor_left_line" in artifacts[0][0]
@@ -1679,7 +1688,7 @@ def test_run_non_composite_iteration_impl_uses_description_geometry_ir_for_ac022
         calculate_error_fn=lambda _target, rendered: 0.16 if rendered == "geometry_rendered" else 99.0,
     )
 
-    assert result == ("AC0222_S", description, {"mode": "non_composite"}, 1, 0.16)
+    assert _without_selection_report(result) == ("AC0222_S", description, {"mode": "non_composite"}, 1, 0.16)
     assert logs[-1][:2] == ["status=non_composite_description_geometry_ir", "geometry_ir_element_count=2"]
     assert "compressor_circle" in artifacts[0][0]
     assert "upward_compressor_right_line" in artifacts[0][0]
@@ -1719,7 +1728,7 @@ def test_run_non_composite_iteration_impl_uses_description_geometry_ir_for_ac022
         calculate_error_fn=lambda _target, rendered: 0.19 if rendered == "geometry_rendered" else 99.0,
     )
 
-    assert result == ("AC0221_S", description, {"mode": "non_composite"}, 1, 0.19)
+    assert _without_selection_report(result) == ("AC0221_S", description, {"mode": "non_composite"}, 1, 0.19)
     assert logs[-1][:2] == ["status=non_composite_description_geometry_ir", "geometry_ir_element_count=1"]
     assert "top_kelle_three_way_valve_body_1" in artifacts[0][0]
     assert "top_kelle_three_way_valve_label" not in artifacts[0][0]
@@ -1762,7 +1771,7 @@ def test_run_non_composite_iteration_impl_uses_description_geometry_ir_for_ac023
         calculate_error_fn=lambda _target, rendered: 0.21 if rendered == "geometry_rendered" else 99.0,
     )
 
-    assert result == ("AC0232_S", description, {"mode": "non_composite"}, 1, 0.21)
+    assert _without_selection_report(result) == ("AC0232_S", description, {"mode": "non_composite"}, 1, 0.21)
     assert logs[-1][:2] == ["status=non_composite_description_geometry_ir", "geometry_ir_element_count=1"]
     assert "left_rotated_top_kelle_three_way_valve_body_1" in artifacts[0][0]
     assert "left_rotated_top_kelle_three_way_valve_label" in artifacts[0][0]
@@ -1804,7 +1813,7 @@ def test_run_non_composite_iteration_impl_uses_description_geometry_ir_for_ac023
         calculate_error_fn=lambda _target, rendered: 0.21 if rendered == "geometry_rendered" else 99.0,
     )
 
-    assert result == ("AC0233_S", description, {"mode": "non_composite"}, 1, 0.21)
+    assert _without_selection_report(result) == ("AC0233_S", description, {"mode": "non_composite"}, 1, 0.21)
     assert logs[-1][:2] == ["status=non_composite_description_geometry_ir", "geometry_ir_element_count=1"]
     assert "rotated_180_top_kelle_three_way_valve_body_1" in artifacts[0][0]
     assert "rotated_180_top_kelle_three_way_valve_label" in artifacts[0][0]
@@ -1875,7 +1884,7 @@ def test_run_non_composite_iteration_impl_uses_description_geometry_ir_for_ac022
         calculate_error_fn=lambda _target, rendered: 0.20 if rendered == "geometry_rendered" else 99.0,
     )
 
-    assert result == ("AC0224_S", description, {"mode": "non_composite"}, 1, 0.20)
+    assert _without_selection_report(result) == ("AC0224_S", description, {"mode": "non_composite"}, 1, 0.20)
     assert logs[-1][:2] == ["status=non_composite_description_geometry_ir", "geometry_ir_element_count=1"]
     assert "right_rotated_top_kelle_three_way_valve_body_1" in artifacts[0][0]
     assert "right_rotated_top_kelle_three_way_valve_label" not in artifacts[0][0]
@@ -1916,7 +1925,7 @@ def test_run_non_composite_iteration_impl_uses_description_geometry_ir_for_ac021
         calculate_error_fn=lambda _target, rendered: 0.16 if rendered == "geometry_rendered" else 99.0,
     )
 
-    assert result == ("AC0212_L", description, {"mode": "non_composite"}, 1, 0.16)
+    assert _without_selection_report(result) == ("AC0212_L", description, {"mode": "non_composite"}, 1, 0.16)
     assert logs[-1][:2] == ["status=non_composite_description_geometry_ir", "geometry_ir_element_count=1"]
     assert "vertical_two_way_valve_motor_body" in artifacts[0][0]
     assert "vertical_two_way_valve_motor_label" in artifacts[0][0]
@@ -1958,7 +1967,7 @@ def test_run_non_composite_iteration_impl_uses_description_geometry_ir_for_ac021
         calculate_error_fn=lambda _target, rendered: 0.17 if rendered == "geometry_rendered" else 99.0,
     )
 
-    assert result == ("AC0213_L", description, {"mode": "non_composite"}, 1, 0.17)
+    assert _without_selection_report(result) == ("AC0213_L", description, {"mode": "non_composite"}, 1, 0.17)
     assert logs[-1][:2] == ["status=non_composite_description_geometry_ir", "geometry_ir_element_count=1"]
     assert "left_rotated_two_way_valve_motor_body" in artifacts[0][0]
     assert "left_rotated_two_way_valve_motor_label" in artifacts[0][0]
@@ -1999,7 +2008,7 @@ def test_run_non_composite_iteration_impl_uses_description_geometry_ir_for_ac021
         calculate_error_fn=lambda _target, rendered: 0.18 if rendered == "geometry_rendered" else 99.0,
     )
 
-    assert result == ("AC0214_S", description, {"mode": "non_composite"}, 1, 0.18)
+    assert _without_selection_report(result) == ("AC0214_S", description, {"mode": "non_composite"}, 1, 0.18)
     assert logs[-1][:2] == ["status=non_composite_description_geometry_ir", "geometry_ir_element_count=1"]
     assert "rotated_180_two_way_valve_motor_body" in artifacts[0][0]
     assert "rotated_180_two_way_valve_motor_label" in artifacts[0][0]
@@ -2051,7 +2060,7 @@ def test_ac0224_sia_prefers_semantic_geometry_and_uses_crossed_square(monkeypatc
         calculate_error_fn=lambda _target, rendered: 40.0 if rendered == "geometry_rendered" else 1.0,
     )
 
-    assert result == ("AC0224_M_sia", description, {"mode": "non_composite"}, 1, 40.0)
+    assert _without_selection_report(result) == ("AC0224_M_sia", description, {"mode": "non_composite"}, 1, 40.0)
     assert logs[-1][0] == "status=non_composite_description_geometry_ir"
     assert "description_driven_algorithm_available=1" in logs[-1]
     assert "geometry_ir_raster_registration=1" not in logs[-1]
@@ -2108,7 +2117,7 @@ def test_ac0010_rejects_deprecated_stripe_fit_even_when_pixel_error_is_lower(mon
         image_variant_name="AC0010",
     )
 
-    assert result == ("AC0010", description, {"mode": "non_composite"}, 1, 40.0)
+    assert _without_selection_report(result) == ("AC0010", description, {"mode": "non_composite"}, 1, 40.0)
     assert logs[-1][0] == "status=non_composite_description_geometry_ir"
     assert "description_driven_algorithm_available=1" in logs[-1]
     assert artifacts and artifacts[0][1] == "geometry_rendered"
@@ -2335,7 +2344,7 @@ def test_description_geometry_is_not_replaced_by_a_better_raster_fallback(monkey
         calculate_error_fn=lambda _target, rendered: 120.0 if rendered == "description_rendered" else 20.0,
     )
 
-    assert result == ("AC0010", description, {"mode": "non_composite", "variant_name": "AC0010"}, 1, 120.0)
+    assert _without_selection_report(result) == ("AC0010", description, {"mode": "non_composite", "variant_name": "AC0010"}, 1, 120.0)
     assert logs[0][0] == "status=non_composite_description_geometry_ir"
     assert artifacts and artifacts[0][1] == "description_rendered"
 
@@ -2373,7 +2382,7 @@ def test_description_geometry_keeps_its_inventory_despite_a_lower_raster_score()
         calculate_error_fn=lambda _target, rendered: 120.0 if rendered == "description_rendered" else 100.0,
     )
 
-    assert result == ("NEUTRAL_HEAT_EXCHANGER", description, {"mode": "non_composite"}, 1, 120.0)
+    assert _without_selection_report(result) == ("NEUTRAL_HEAT_EXCHANGER", description, {"mode": "non_composite"}, 1, 120.0)
     assert logs[0][0] == "status=non_composite_description_geometry_ir"
 
 
@@ -2522,6 +2531,7 @@ def _fit_dot_symbol_for_quality(svg, description, width, height):
 
 
 @pytest.mark.parametrize('seed,probe_index', [
+    (113996966622973259, 1),
     (113996966622973259, 6),
     (2870690750133000144, 7), (2870690750133000144, 11),
     (2870690750133000144, 14), (20261007, 11),

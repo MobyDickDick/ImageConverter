@@ -84,7 +84,7 @@ def runtime_convert(image, name, label, monkeypatch):
         render_svg_to_numpy_fn=render, record_render_failure_fn=lambda *args, **kwargs: None,
         write_attempt_artifacts_fn=lambda svg, raster: artifacts.append((svg, raster)),
         calculate_error_fn=lambda target, raster: calculateErrorImpl(target, raster, cv2_module=cv2, np_module=np))
-    assert result is not None and logs[-1] == ['status=non_composite_raster_labeled_square']
+    assert result is not None and logs[-1] == ['status=non_composite_raster_labeled_square', 'model_state=passed']
     assert params['labeled_square_registration']['source'] == 'raster_labeled_square_registration_v1'
     return artifacts[-1]
 

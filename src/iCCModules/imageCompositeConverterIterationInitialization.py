@@ -67,9 +67,17 @@ def prepareIterationRuntimeImpl(
         write_artifacts = artifact_callbacks['write_attempt_artifacts']
 
         def write_checked_artifacts(svg_content, *args, **kwargs):
+            import hashlib
+            from src.iCCModules.imageCompositeConverterSearchPortfolio import settings
             from src.iCCModules.imageCompositeConverterDescriptionLanguage import validate_svg_assertions
-            from src.iCCModules.imageCompositeConverterCanvas import contain_svg, within_canvas
-            bounded = contain_svg(svg_content, width, height)
+            from src.iCCModules.imageCompositeConverterCanvas import contain_reconstruction,contain_svg,within_canvas
+            draft = params.get('native_compatibility_draft') or {}
+            unconfirmed_compatibility = bool((settings() or {}).get('compatibility_drafts')
+                and draft.get('model_confirmed') is False
+                and draft.get('svg_sha256') == hashlib.sha256(svg_content.encode('utf-8')).hexdigest())
+            bounded = (contain_reconstruction(svg_content,target_img,
+                lambda svg:render_svg_to_numpy_fn(svg,width,height)) if hasattr(target_img,'shape')
+                else contain_svg(svg_content,width,height))
             if bounded != svg_content and not within_canvas(svg_content, width, height):
                 # Positional arguments are the supplied render and diff. They
                 # describe the old geometry and cannot certify the saved SVG.
@@ -80,8 +88,11 @@ def prepareIterationRuntimeImpl(
             svg_content = bounded
             # Failed files are deliverables too: no partial inventory and
             # no raster reconstruction after the description-based fit.
-            validate_svg_assertions(svg_content, assertions)
-            if params.get('stem_disk_registration'):
+            # Only the explicitly selected compatibility route can save its
+            # exact unconfirmed draft without a description certificate.
+            if not unconfirmed_compatibility:
+                validate_svg_assertions(svg_content, assertions)
+            if params.get('stem_disk_registration') and not unconfirmed_compatibility:
                 validate_svg_assertions(svg_content, dict(no_text=True, counts=[
                     dict(kind='circle', count=1), dict(kind='line', count=1)]))
             return write_artifacts(svg_content, *args, **kwargs)

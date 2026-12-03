@@ -92,12 +92,35 @@ def hypotheses(image, description, rng):
                 proposals['triangle'].append(row(*center, np.linalg.norm(direction),
                     np.linalg.norm(base[0]-base[1]), math.atan2(direction[1],direction[0])))
             elif len(polygon) == 4:
-                proposals['rect'].append(row(x+bw/2,y+bh/2,bw,bh))
+                candidate = row(x+bw/2,y+bh/2,bw,bh)
+                # Filled surfaces can dominate a global foreground percentile.
+                # Observe the rectangle's own rim rather than seeding it with
+                # the fill color or a separate, darker text glyph.
+                patch = image[y:y+bh,x:x+bw]
+                border = np.ones((bh,bw), dtype=bool)
+                band = max(1,min(4,min(bw,bh)//5))
+                border[band:-band,band:-band] = False
+                rim = patch[border].astype(float)
+                fill = candidate[6:9][::-1]*255
+                contrast = np.max(abs(rim-fill),axis=1)
+                if len(rim) and contrast.max() > 25:
+                    core = rim[contrast >= max(25.,float(np.percentile(contrast,75)))]
+                    candidate[9:12] = np.median(core,axis=0)[::-1]/255
+                proposals['rect'].append(candidate)
             if len(contour) >= 5:
                 (cx,cy),(sx,sy),angle = cv2.fitEllipse(contour)
                 if min(sx,sy) >= 3 and max(sx,sy) < max(w,h)*1.5:
                     kind = 'circle' if abs(sx-sy) < max(2., .15*max(sx,sy)) else 'ellipse'
-                    proposals[kind].append(row(cx,cy,sx,sy,math.radians(angle)))
+                    candidate = row(cx,cy,sx,sy,math.radians(angle))
+                    boundary = np.zeros((h,w), 'uint8')
+                    cv2.drawContours(boundary, [contour], -1, 1, 2)
+                    rim = image[boundary.astype(bool)].astype(float)
+                    fill = candidate[6:9][::-1]*255
+                    contrast = np.max(abs(rim-fill),axis=1)
+                    if len(rim) and contrast.max() > 25:
+                        core = rim[contrast >= max(25.,float(np.percentile(contrast,75)))]
+                        candidate[9:12] = np.median(core,axis=0)[::-1]/255
+                    proposals[kind].append(candidate)
     edges = cv2.Canny(image,40,120)
     lines = cv2.HoughLinesP(edges,1,np.pi/180,threshold=max(3,min(w,h)//5),
                             minLineLength=max(3,min(w,h)//6),maxLineGap=2)
@@ -755,6 +778,8 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
         if time.time() >= deadline or (session and session.reason()):
             break
         operators[operator] += 1
+        if operator == 'random_layout':
+            operators['restart'] += 1  # A full independent layout restarts the search too.
         if program is None:
             continue
         rank,p = measure_program(program,values,strategy,index)

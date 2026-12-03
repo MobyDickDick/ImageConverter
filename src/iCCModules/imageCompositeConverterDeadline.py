@@ -230,9 +230,9 @@ def conversion_worker(connection, payload):
             if values.get('event') in {'candidate_rendered', 'candidate_skipped'}:
                 connection.send(('search_snapshot', session.report()))
         session.emit = emit_search
-        # Also supervise legacy/fixed searches; their optimizers need no hooks.
-        if not portfolio.settings()['adaptive']:
-            session.on_validated = None
+        # A validated checkpoint belongs to the image, independently of the
+        # search policy. Fixed searches can also exhaust their render budget
+        # after proving a complete model and must retain that checked output.
         from src.iCCModules.imageCompositeConverterComponents import snapshot
         component_path = Path(spec['reports_out_dir'])/(Path(spec['filename']).stem+'_components.jsonl')
         # Flush the observed switches before any search. An interrupted worker
@@ -438,6 +438,16 @@ class ImageDeadline:
                 if not failed and row is not None:
                     self.best_row = row
                 self._publish(staged, spec)
+                if (checked is not None and self._valid_checkpoint(checked, self._source_hash(spec))
+                        and (row is None or failed or not row.get('search_satisfactory')
+                             or self._score(checked['row']) < self._score(row))):
+                    # Finishing the process is not evidence that its final
+                    # branch beat the already checked output. Budget exhaustion
+                    # can leave no row even after a complete validation.
+                    self._recover(checked, spec)
+                    if self.best_row is not None and self.best_row.get('search_satisfactory'):
+                        self.best_row['reference_access'] = dict(blocked_svg_reads=list(blocked_reads))
+                        return self._expired(spec, self.session.reason() or 'recovered_checkpoint')
                 # A completed worker can exhaust its render budget after a
                 # verified incumbent was saved. Its bound PNG is already in
                 # the checkpoint; publishing it needs no parent-side renderer.
@@ -459,6 +469,8 @@ class ImageDeadline:
                     shutil.copyfile(log, root/log.name)
             if checked is not None:
                 self._recover(checked, spec)
+                if self.best_row is not None:
+                    self.best_row['reference_access'] = dict(blocked_svg_reads=list(blocked_reads))
             return self._expired(spec, failure)
 
     @staticmethod
@@ -529,6 +541,7 @@ class ImageDeadline:
         row = dict(self.best_row) if self.best_row else None
         if row:
             row['search_control'] = control
+            row.setdefault('params', {})['adaptive_search'] = control
             row['elapsed_seconds'] = control['elapsed_seconds']
         failures = [] if row and row.get('search_satisfactory') else [dict(
             filename=spec['filename'], status='batch_error', reason='TimeoutError' if reason == 'time_limit' else 'WorkerError',

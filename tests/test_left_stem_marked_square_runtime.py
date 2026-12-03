@@ -41,7 +41,7 @@ def test_real_variants_retain_marks_and_pass_strict_pixels(case, monkeypatch):
     monkeypatch.setattr(helper, 'DESCRIPTION', DESCRIPTION)
     image = cv2.imread(str(ROOT/'artifacts/images_to_convert'/case['source']))
     (svg, raster), logs = helper._convert(image, 'anonymous_left_square', monkeypatch)
-    assert logs == ['status=non_composite_raster_square_stem']
+    assert logs == ['status=non_composite_raster_square_stem', 'model_state=passed']
     assert symbol_semantics(svg, 'left') == 1.
     assert measure_quality(image, svg)['satisfactory']
     assert '<text' not in svg and '<image' not in svg and 'transform=' not in svg

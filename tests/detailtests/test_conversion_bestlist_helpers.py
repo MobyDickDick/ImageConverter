@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+import pytest
 
 from src.iCCModules import imageCompositeConverterBestlist as bestlist_helpers
 
@@ -234,13 +235,13 @@ def test_repair_ac0223_bestlist_artifacts_removes_stale_snapshots(tmp_path: Path
     assert "AC0223_M;" in manifest
 
 
-def test_store_and_restore_sia_snapshot_uses_runtime_filename_casing(tmp_path: Path) -> None:
+@pytest.mark.parametrize('variant,runtime_stem', [
+    ('AC0224_M_SIA', 'AC0224_M_sia'), ('PROBE_01', 'probe_01'), ('MIXEDCASE', 'MixedCase')])
+def test_store_and_restore_snapshot_uses_runtime_filename_casing(tmp_path: Path, variant, runtime_stem) -> None:
     svg_out = tmp_path / "svg"
     reports = tmp_path / "reports"
     svg_out.mkdir()
     reports.mkdir()
-    variant = "AC0224_M_SIA"
-    runtime_stem = "AC0224_M_sia"
     row = {"variant": variant, "filename": f"{runtime_stem}.jpg", "status": "converted"}
 
     (svg_out / f"{runtime_stem}.svg").write_text("<svg>crossed-square</svg>", encoding="utf-8")
@@ -263,4 +264,5 @@ def test_store_and_restore_sia_snapshot_uses_runtime_filename_casing(tmp_path: P
     )
 
     assert (svg_out / f"{runtime_stem}.svg").read_text(encoding="utf-8") == "<svg>crossed-square</svg>"
+    assert len(list(svg_out.glob('*.svg'))) == 1
     assert restored == row

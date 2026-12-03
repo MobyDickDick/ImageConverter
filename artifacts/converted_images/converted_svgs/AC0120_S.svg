@@ -1,17 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="20" height="40" viewBox="0 0 20 40" overflow="hidden">
-  <defs>
-    <linearGradient id="panelGradient" gradientUnits="userSpaceOnUse" x1="0.500" y1="0.500" x2="19.500" y2="0.500">
-      <stop offset="2.625000%" stop-color="#cdcdcd" />
-      <stop offset="40.125000%" stop-color="#fcfcfc" />
-      <stop offset="95.467136%" stop-color="#cdcdcd" />
-    </linearGradient>
-  <clipPath id="innerRect"><rect x="0.5" y="0.5" width="19.0" height="39.0" /></clipPath>
-  </defs>
-  <g transform="matrix(0.9937498522 -0.0005420065 0.0005454154 0.9999998513 0.0515931708 0.0054230400)"><g transform="matrix(0.952380761905 0 0 0.952380761905 -0.714283571429 -1.42856514286)"><g transform="matrix(1.1018228807 0.0000000000 0.0000000000 1.0518228807 0.7541921134 1.4866082549)"><g transform="matrix(0.952380857143 0 0 0.952380857143 2e-06 0.952382857143)"><g transform="translate(0.100000 0.200000) scale(0.990000)"><g transform="translate(0.000000 -1.052632) scale(1.000000 1.052632)"><rect x="0" y="0" width="20" height="40" fill="#ffffff" stroke="none" />
-  <rect x="0.500" y="0.500" width="19.000" height="39.000" fill="url(#panelGradient)" stroke="none" />
-  <line x1="19.5" y1="0.5" x2="0.5" y2="39.5" stroke="#828282" stroke-width="1.825000" clip-path="url(#innerRect)" />
-  <line x1="0.5" y1="0.5" x2="19.5" y2="39.5" stroke="#828282" stroke-width="1.825000" clip-path="url(#innerRect)" />
-  <line x1="6.80" y1="6.40" x2="13.20" y2="6.40" stroke="#888b8e" stroke-width="1.600000" stroke-linecap="round" />
-  <line x1="10.00" y1="3.20" x2="10.00" y2="9.60" stroke="#888b8e" stroke-width="1.600000" stroke-linecap="round" />
-  <rect x="0.5" y="0.5" width="19.0" height="39.0" fill="none" stroke="#b1b1b1" stroke-width="1.150000" />
-</g></g></g></g></g></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="40" viewBox="0 0 40 80" overflow="hidden"><defs><linearGradient id="panelPaint" gradientUnits="userSpaceOnUse" x1="1.200000" x2="38.800000" y1="0" y2="0"><stop offset="0.0000000" stop-color="#c2c2c2" /><stop offset="0.3803191" stop-color="#fefefe" /><stop offset="1.0000000" stop-color="#c8c8c8" /></linearGradient><clipPath id="panelClip"><rect x="1.200000" y="1.200000" width="37.600000" height="77.600000" /></clipPath></defs><g transform="matrix(1.0000000000 0.0000000000 0.0000000000 1.0000000000 0.0000000000 0.0000000000)"><g transform="matrix(1.0000000000 0.0000000000 0.0000000000 1.0000000000 0.0000000000 0.0000000000)"><g transform="matrix(1.0000000000 0.0000000000 0.0000000000 1.0000000000 0.0000000000 0.0000000000)"><rect width="40" height="80" fill="#ebebeb" /><rect x="1.200000" y="1.200000" width="37.600000" height="77.600000" fill="url(#panelPaint)" /><g clip-path="url(#panelClip)"><polygon points="38.800000,78.800000 38.800000,77.441957 3.948465,1.200000 1.200000,1.200000 1.200000,2.403435 36.122209,78.800000" fill="#7c7c7c" /><polygon points="3.937824,78.800000 38.800000,2.538153 38.800000,1.200000 36.113118,1.200000 1.200000,77.573285 1.200000,78.800000" fill="#7c7c7c" /><rect x="15.000000" y="17.000000" width="10.000000" height="3.000000" fill="#7f7f7f" /><rect x="14.000000" y="9.500000" width="11.000000" height="3.000000" fill="#666666" /><rect x="18.000000" y="6.000000" width="3.000000" height="10.000000" fill="#666666" /></g><rect x="1.200000" y="1.200000" width="37.600000" height="77.600000" fill="none" stroke="#9d9d9d" stroke-width="1.200000" /></g></g></g></svg>

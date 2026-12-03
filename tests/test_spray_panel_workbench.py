@@ -42,6 +42,7 @@ def test_explicit_ray_dashes_are_checked_in_samples_and_recovery_too():
     description = DESCRIPTION.replace('fein gestrichelte graue Sprühstrahlen','graue gestricelte Linien')
     claims = description_assertions(description)
     assert claims['dashed_spray_rays'] == 15
+    assert claims['objects'] == dict(rect=2, bar=1, line=15, nozzle=5)
     svg = (FIXTURES/'spray_panel_workbench.svg').read_text(encoding='utf-8')
     validate_svg_assertions(svg,claims)
     root = ET.fromstring(svg)
@@ -98,6 +99,7 @@ def test_subpixel_variations_observe_all_five_nozzles_before_optimization(index)
                         render_fn=inspect_initial,error_fn=lambda a,b:0)
 
 
+@pytest.mark.per_test_timeout(180,fail_on_timeout=True)
 def test_shifted_workbench_variant_passes_every_component_and_saved_vector_gate():
     svg = (FIXTURES/'spray_panel_workbench.svg').read_text(encoding='utf-8')
     case = make_variations(svg,DESCRIPTION,3935970335737749794,expand_canvas=True)[0]
@@ -108,6 +110,8 @@ def test_shifted_workbench_variant_passes_every_component_and_saved_vector_gate(
     assert all(d['passed'] for d in fitted['details'])
     assert fitted['quality']['passed']
     assert measure_quality(image,fitted['svg'])['satisfactory']
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions, validate_svg_assertions
+    validate_svg_assertions(fitted['svg'], description_assertions(case['description']))
     root = ET.fromstring(fitted['svg'])
     assert len(root.findall('.//{*}polygon')) == 5
     rays = root.findall('.//{*}line')

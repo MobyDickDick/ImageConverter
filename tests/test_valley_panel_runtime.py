@@ -25,6 +25,22 @@ def drawing(width=100, height=60, color='#409951', peak=51, extra='', mark=True)
             + extra+'</svg>')
 
 
+@pytest.mark.parametrize('width',['100','99'])
+def test_independent_native_checker_accepts_only_an_exact_viewport_crop(width):
+    from tools.verify_valley_panel_acceptance import check_native
+    root=ET.fromstring(drawing())
+    definitions=ET.SubElement(root,'defs')
+    clip=ET.SubElement(definitions,'clipPath',id='viewport')
+    ET.SubElement(clip,'rect',x='0',y='0',width=width,height='60')
+    root.set('clip-path','url(#viewport)')
+    svg=ET.tostring(root,encoding='unicode')
+    if width=='100':
+        assert check_native(svg)
+    else:
+        with pytest.raises(AssertionError):
+            check_native(svg)
+
+
 def fit(image, description=DESCRIPTION, render_fn=render, error_fn=None):
     return fit_chevron_panel(image.shape[1], image.shape[0], description=description, image=image,
         render_fn=render_fn, error_fn=error_fn or (lambda a,b:float(cv2.absdiff(a,b).mean())))

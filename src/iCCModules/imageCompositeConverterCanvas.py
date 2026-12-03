@@ -145,17 +145,41 @@ def _measure(root, width, height):
     return bounds
 
 
+def _unclipped_intrinsic_viewport(svg, root, width, height):
+    """Return different bytes only when the native root clip proves containment."""
+    # Restrict this proof to an untransformed, uniquely referenced native clip
+    # with no stylesheet or inline CSS capable of overriding its geometry.
+    clip_id = root.get('clip-path', '')[5:-1]
+    plain_clip = (not root.get('transform')
+        and root.get('width') == f'{width:g}' and root.get('height') == f'{height:g}'
+        and not re.search(r'(?:clip(?:-path)?|transform|width|height)\s*:', root.get('style', ''), re.I)
+        and not any(node.tag.rsplit('}', 1)[-1] == 'style' for node in root.iter())
+        and bool(clip_id) and sum(node.get('id') == clip_id for node in root.iter()) == 1)
+    return without_redundant_viewport_crop(svg) if plain_clip else svg
+
+
 @lru_cache(maxsize=256)
 def painted_bounds(svg, width=None, height=None):
     """Return pre-viewport painted bounds in source pixels, including antialiasing."""
     root = ET.fromstring(svg)
     width, height, _ = _dimensions(root, width, height)
+    # Precise bounds still measure the visible intersection. Containment alone
+    # can use the stronger root-clip proof without rendering this geometry.
+    unclipped = _unclipped_intrinsic_viewport(svg,root,width,height)
+    if unclipped != svg:
+        bounds = painted_bounds(unclipped, width, height)
+        if bounds is None:
+            return None
+        clipped = max(0., bounds[0]), max(0., bounds[1]), min(width, bounds[2]), min(height, bounds[3])
+        return clipped if clipped[0] < clipped[2] and clipped[1] < clipped[3] else None
     return _measure(root, width, height)
 
 
 def within_canvas(svg, width=None, height=None):
     root = ET.fromstring(svg)
     width, height, _ = _dimensions(root, width, height)
+    if _unclipped_intrinsic_viewport(svg,root,width,height)!=svg:
+        return True
     try:
         bounds = painted_bounds(svg, width, height)
     except RuntimeError:
@@ -175,7 +199,8 @@ def contain_svg(svg, width=None, height=None):
     width, height, view = _dimensions(root, width, height)
     same_size = root.get('width') == f'{width:g}' and root.get('height') == f'{height:g}'
     try:
-        bounds = painted_bounds(svg, width, height)
+        bounds = ((0.,0.,width,height) if _unclipped_intrinsic_viewport(svg,root,width,height)!=svg
+                  else painted_bounds(svg, width, height))
     except (ValueError, RuntimeError):
         # Unsupported renderer features must not reintroduce a startup failure.
         # The final SVG viewport still enforces the visible boundary.
@@ -232,3 +257,70 @@ def contain_svg(svg, width=None, height=None):
     if re.search(r'(?:^|;)\s*(?:width|height)\s*:', root.get('style', ''), re.I):
         _style(root, width=f'{width:g}px', height=f'{height:g}px')
     return ET.tostring(root, encoding='unicode')
+
+
+def contain_observed_svg(svg, image):
+    """Retain raster-observed edge paint before containing a registered model."""
+    import numpy as np
+    height,width = image.shape[:2]
+    border = np.concatenate((image[0],image[-1],image[:,0],image[:,-1])).astype(float)
+    # A uniform painted contour can cover the whole border. Its median is
+    # foreground too, so contrast against that median alone misses the crop.
+    observed = bool(np.any(np.max(abs(border-255.),axis=1) > 5))
+    if observed and not within_canvas(svg,width,height):
+        svg = observed_viewport_crop(svg,width,height)
+    return contain_svg(svg,width,height)
+
+
+def contain_reconstruction(svg, image, render_fn):
+    """Save observed edge geometry, preferring an exactly matching alternative."""
+    import numpy as np
+    bounded = contain_observed_svg(svg,image)
+    contained = contain_svg(svg,image.shape[1],image.shape[0])
+    if contained != bounded:
+        rendered = render_fn(contained)
+        if rendered is not None and np.array_equal(rendered,image):
+            return contained
+    return bounded
+
+
+def observed_viewport_crop(svg, width, height):
+    """Express a raster-observed crop without changing any native geometry."""
+    root = ET.fromstring(svg)
+    identifier = 'observed_canvas_crop'
+    used = {node.get('id') for node in root.iter()}
+    while identifier in used:
+        identifier += '_'
+    definitions = ET.SubElement(root, f'{{{NS}}}defs')
+    clip = ET.SubElement(definitions, f'{{{NS}}}clipPath', id=identifier)
+    ET.SubElement(clip, f'{{{NS}}}rect', x='0', y='0', width=f'{width:g}', height=f'{height:g}')
+    root.set('clip-path', f'url(#{identifier})')
+    return ET.tostring(root, encoding='unicode')
+
+
+def without_redundant_viewport_crop(svg):
+    """The exact intrinsic viewport clip is redundant in the raster renderer."""
+    if 'clip-path' not in svg:
+        return svg
+    root = ET.fromstring(svg)
+    reference = root.get('clip-path', '')
+    if not reference.startswith('url(#') or not reference.endswith(')') or root.get('transform'):
+        return svg
+    identifier = reference[5:-1]
+    for definitions in root:
+        if definitions.tag.rsplit('}', 1)[-1] != 'defs':
+            continue
+        for clip in list(definitions):
+            if (clip.tag.rsplit('}', 1)[-1] != 'clipPath' or clip.get('id') != identifier
+                    or set(clip.attrib) != {'id'} or len(clip) != 1):
+                continue
+            rect = clip[0]
+            if (rect.tag.rsplit('}', 1)[-1] == 'rect' and not list(rect)
+                    and set(rect.attrib) == {'x', 'y', 'width', 'height'}
+                    and rect.get('x') == rect.get('y') == '0'
+                    and rect.get('width') == root.get('width') and rect.get('height') == root.get('height')
+                    and root.get('viewBox') in {None, '0 0 '+root.get('width', '')+' '+root.get('height', '')}):
+                root.attrib.pop('clip-path')
+                definitions.remove(clip)
+                return ET.tostring(root, encoding='unicode')
+    return svg

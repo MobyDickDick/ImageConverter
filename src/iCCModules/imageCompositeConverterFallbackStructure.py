@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from collections import Counter
 import copy
+from itertools import chain
 from xml.etree import ElementTree as ET
 
 import cv2
@@ -18,6 +19,58 @@ from src.iCCModules.imageCompositeConverterSearchPortfolio import progress
 from src.iCCModules.imageCompositeConverterAdaptiveSearch import pixel_quality
 
 NS = 'http://www.w3.org/2000/svg'
+
+
+def compatibility_draft(image, render_fn, session, *, mode='combined'):
+    """Offer bounded analytic geometry in the explicitly selected legacy mode.
+
+    This supplies no description/model certificate. The default semantic-only
+    converter never calls this path; an unresolved description stays unresolved.
+    """
+    if session is None or session.time_reason() or mode not in {'off','primitives','lines','combined','legacy_combined','groups'}:
+        return None
+    height,width=image.shape[:2]
+    pixels=image.astype(float)
+    background=np.median(np.concatenate((pixels[0],pixels[-1],pixels[:,0],pixels[:,-1])),axis=0)
+    contrast=np.max(abs(pixels-background),axis=2)>25
+    yy,xx=np.nonzero(contrast)
+    if not len(xx):
+        return None
+    root=ET.Element(f'{{{NS}}}svg',width=str(width),height=str(height),viewBox=f'0 0 {width} {height}')
+    ET.SubElement(root,f'{{{NS}}}rect',width=str(width),height=str(height),fill=_hex(background))
+    # An analytic ellipse is a draft start even when no complete region fits.
+    # Contours remain measurements and are never emitted as SVG paths.
+    ET.SubElement(root,f'{{{NS}}}ellipse',cx=str((xx.min()+xx.max()+1)/2),cy=str((yy.min()+yy.max()+1)/2),
+                  rx=str(max(.5,(xx.max()-xx.min()+1)/2)),ry=str(max(.5,(yy.max()-yy.min()+1)/2)),
+                  fill=_hex(np.median(pixels[contrast],axis=0)))
+    start=ET.tostring(root,encoding='unicode')
+    best=None
+    initial_error=None
+    count=session.evaluations
+
+    def ending():
+        return session.time_reason() or min(session.limit,session.policy.max_seconds)-session.elapsed<.4
+
+    for index,svg in enumerate(chain((start,),_primitive_scenes(image,session))):
+        if ending() or index>=13:
+            break
+        raster,new=session.render_candidate(image,svg,render_fn,width,height)
+        session.evaluations+=int(new)
+        if raster is None:
+            continue
+        error=float(np.square(pixels-raster.astype(float)).mean()/255**2)
+        if initial_error is None:
+            initial_error=error
+        if best is None or error<best['error']:
+            best=dict(svg=svg,rendered=raster,error=error,origin='analytic_draft')
+    if best is None:
+        return None
+    report=dict(mode=mode,model_confirmed=False,render_evaluations=session.evaluations-count,
+                selected_origin=best['origin'],stop_reason='initial_native_hypotheses')
+    if mode!='off' and not ending():
+        best,report=explore_structures(best['svg'],image,best['rendered'],render_fn,session,{},
+                                      mode=mode,max_probes=32,stop_fn=ending)
+    return dict(best,initial_error=initial_error,structure_search=report,model_confirmed=False)
 
 
 def inventory(svg):

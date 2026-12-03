@@ -16,7 +16,8 @@ from tools.evaluate_real_scene import make_cases
 def test_named_scene_is_grounded_in_raster_and_native_objects(case):
     image, result = fit(case)
     assert result is not None
-    assert check_objects(result['svg'], case['expected_objects'])['passed']
+    objects = check_objects(result['svg'], case['expected_objects'])
+    assert objects['passed'], (objects, case['expected_objects'], result['svg'])
     assert all(q['passed'] for q in local_checks(image, result['svg'], case['expected_objects']))
 
 

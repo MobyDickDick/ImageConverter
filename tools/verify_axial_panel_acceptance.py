@@ -49,7 +49,10 @@ def verify_run(root):
         assert r > g+20 and r > b+15
         assert profile[:2].mean(1).max() > profile[2:].mean(1).min()+8
         pink = profile[:, 2]-(profile[:, 0]+profile[:, 1])/2
-        assert pink[-1] > pink[-2]
+        # Compare pigment saturation: fractional edge coverage mixes the last
+        # row with white and can reduce raw chroma despite a real recovery.
+        pigment_pink = 255*pink/np.maximum(1., np.max(255-profile, axis=1))
+        assert pigment_pink[-1] >= pigment_pink[-2]+.5
         assert record['bounds']['width'] > 3*record['bounds']['height']
         deadline = json.loads((root/case['case_id']/'conversion/reports'/f'{case["case_id"]}_deadline.json').read_text())
         assert deadline['candidate_evaluations'] <= 5 and deadline['time_extensions'] == 0

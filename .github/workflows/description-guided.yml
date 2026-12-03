@@ -1,6 +1,8 @@
 name: Description guided conversion
 
 on:
+  push:
+    branches: ['codex/main-green-cleanup']
   pull_request:
     paths:
       - 'src/imageConverterGui.py'
@@ -57,7 +59,8 @@ jobs:
 
   gui-regression-comparison:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    # Both complete GUI suites need their full independent execution window.
+    timeout-minutes: 25
     env:
       OPENBLAS_NUM_THREADS: '1'
       IMAGE_CONVERTER_ISOLATE_SVG_RENDER: '0'

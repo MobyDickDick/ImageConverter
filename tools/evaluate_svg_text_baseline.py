@@ -59,18 +59,19 @@ def glyph_bounds(svg: str, render_fn=render, *, scale=8):
     """
     _, _, _, _, width, height = viewport(svg)
     root = ET.fromstring(svg)
-    root.set('width', str(width*scale))
-    root.set('height', str(height*scale))
-    if root.get('viewBox') is None:
-        root.set('viewBox', f'0 0 {width} {height}')
-    full = render_fn(ET.tostring(root, encoding='unicode'), width*scale, height*scale)
+    # Magnify the delivered viewport as a whole. Resizing its root changes
+    # root-level user-space clips in librsvg and can hide an intact glyph.
+    magnified = ET.Element('{http://www.w3.org/2000/svg}svg',
+        width=str(width*scale),height=str(height*scale),viewBox=f'0 0 {width} {height}')
+    magnified.append(root)
+    full = render_fn(ET.tostring(magnified, encoding='unicode'), width*scale, height*scale)
     bounds = []
     for element in root.iter():
         if element.tag.rsplit('}', 1)[-1] != 'text':
             continue
         previous = element.get('opacity')
         element.set('opacity', '0')
-        blank = render_fn(ET.tostring(root, encoding='unicode'), width*scale, height*scale)
+        blank = render_fn(ET.tostring(magnified, encoding='unicode'), width*scale, height*scale)
         if previous is None:
             del element.attrib['opacity']
         else:

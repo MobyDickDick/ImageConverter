@@ -12,6 +12,78 @@ from src.iCCModules.imageCompositeConverterFallbackGroups import NS, part_region
 DRAWABLE = {'rect', 'circle', 'ellipse', 'line', 'polygon', 'polyline', 'path', 'text'}
 
 
+def logical_composition_svg(svg):
+    """Count a proved collinear linkage behind its opaque joint as one line.
+
+    This private inventory copy does not change the delivered geometry. An
+    arbitrary extra line, effect or disconnected pair retains its full count.
+    """
+    from src.iCCModules.imageCompositeConverterFallbackGroups import check_relations
+    root=ET.fromstring(svg)
+    effects={'transform','style','opacity','stroke-opacity','fill-opacity','clip-path','mask','filter',
+             'display','visibility','stroke-dasharray'}
+    if any(node.tag.rsplit('}',1)[-1]=='style' or effects.intersection(node.attrib) for node in root.iter()):
+        return svg
+    for group in root.iter():
+        if group.get('data-fallback-group')!='crossed_panel_linkage':
+            continue
+        parts={node.get('data-part'):node for node in group}
+        if not {'link0','link1','joint'}<=parts.keys():
+            continue
+        if not all(row['passed'] for row in check_relations(ET.tostring(group,encoding='unicode'))):
+            continue
+        first,second,joint=(parts[key] for key in ('link0','link1','joint'))
+        if (first.tag.rsplit('}',1)[-1]!='line' or second.tag.rsplit('}',1)[-1]!='line'
+                or joint.tag.rsplit('}',1)[-1]!='circle' or joint.get('fill') not in {'white','#fff','#ffffff'}
+                or first.get('stroke')!=second.get('stroke')
+                or first.get('stroke-width','1')!=second.get('stroke-width','1')):
+            continue
+        a,b,c,d=[np.array([float(node.get('x'+end)),float(node.get('y'+end))])
+                   for node in (first,second) for end in ('1','2')]
+        center=np.array([float(joint.get('cx')),float(joint.get('cy'))])
+        radius=float(joint.get('r'))
+        axis=d-a
+        length=np.linalg.norm(axis)
+        if (not np.isfinite([*a,*b,*c,*d,*center,radius]).all() or length<=0 or radius<=0
+                or max(abs(axis[0]*(p-a)[1]-axis[1]*(p-a)[0])/length for p in (b,c,center))>1e-6
+                or any(np.dot(v,axis)<=0 for v in (b-a,c-b,d-c))
+                or max(np.linalg.norm(b-center),np.linalg.norm(c-center))>radius+1e-6
+                or np.dot(b-center,c-center)>=0):
+            continue
+        first.set('x2',str(d[0]));first.set('y2',str(d[1]))
+        group.remove(second)
+    return ET.tostring(root,encoding='unicode')
+
+
+def observed_composition_draft(image, description, render_fn, session):
+    """Complete explicitly named native groups without issuing a model proof."""
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import (
+        description_assertions, draft_assertions, validate_svg_assertions,
+    )
+    assertions=description_assertions(description)
+    if not assertions.get('native_composition_draft') or session is None or session.time_reason():
+        return None
+    from src.iCCModules.imageCompositeConverterFallbackStructure import explore_structures
+    from src.iCCModules.imageCompositeConverterFilledSymbols import _hex
+    height,width=image.shape[:2]
+    border=np.concatenate((image[0],image[-1],image[:,0],image[:,-1]))
+    root=ET.Element(f'{{{NS}}}svg',width=str(width),height=str(height),viewBox=f'0 0 {width} {height}')
+    ET.SubElement(root,f'{{{NS}}}rect',width=str(width),height=str(height),fill=_hex(np.median(border,axis=0)))
+    svg=ET.tostring(root,encoding='unicode')
+    initial=render_fn(svg,width,height)
+    if initial is None:
+        return None
+    fitted,report=explore_structures(svg,image,initial,render_fn,session,draft_assertions(assertions),
+                                    mode='combined',max_probes=32)
+    try:
+        validate_svg_assertions(fitted['svg'],assertions)
+    except ValueError:
+        return None
+    if fitted['svg']==svg:
+        return None
+    return dict(fitted,structure_search=report,model_confirmed=False)
+
+
 def residual_line_owner(svg, line):
     """Identify a proposed line retracing an existing native group edge.
 

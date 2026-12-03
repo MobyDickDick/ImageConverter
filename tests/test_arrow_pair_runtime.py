@@ -442,3 +442,18 @@ def test_translation_does_not_hide_contradictory_head_directions(side, direction
     description = WORKBENCH_DESCRIPTION + (contradiction + pose if before_pose else pose + contradiction)
     assert fit_arrow_pair(30, 110, description=description, image=render(WORKBENCH_SOURCE, 30, 110),
                           render_fn=render, error_fn=lambda a, b: normalized_mse(a, b)[0]) is None
+
+
+@pytest.mark.parametrize('index',[0,5])
+def test_frozen_issue_crop_preserves_triangle_slopes(index):
+    import json
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions, validate_svg_assertions
+    replay = json.loads((ROOT/'artifacts/evaluation/arrow_pair_issue_v1/manifest.json').read_text())['replays'][0]
+    source = (ROOT/replay['source_svg']).read_text(encoding='utf-8')
+    case = make_variations(source, replay['source_description'], replay['seed'])[index]
+    image = render(case['svg'], case['width'], case['height'])
+    fitted = fit_arrow_pair(case['width'], case['height'], description=case['description'], image=image,
+                            render_fn=render, error_fn=lambda a, b: normalized_mse(a, b)[0])
+    assert fitted is not None
+    validate_svg_assertions(fitted['svg'], description_assertions(case['description']))
+    assert measure_quality(image, fitted['svg'])['satisfactory']

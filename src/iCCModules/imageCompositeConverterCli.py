@@ -112,7 +112,7 @@ def parseArgsImpl(
             "semantic-only (Default)=erzeugt jede Ausgabe ausschließlich aus dem jeweiligen Bild "
             "und seiner sprachlichen Beschreibung (keine automatischen SVG-Donoren; "
             "die explizite freie Grundformensuche darf ihre Population speichern); standard=Kompatibilitätsmodus mit "
-            "vorhandenen Ergebnisartefakten."
+            "vorhandenen Ergebnisartefakten und ausdrücklich ungeprüften geometrischen Entwürfen."
         ),
     )
     parser.add_argument(
@@ -589,6 +589,7 @@ def runMainImpl(
         seed=getattr(args, 'search_seed', 0), budget=getattr(args, 'search_budget', 384),
         directory=Path(getattr(args, 'output_dir', None) or 'artifacts/converted_images')/'search',
         allow_memory=getattr(args, 'execution_mode', 'semantic-only') == 'standard',
+        compatibility_drafts=getattr(args, 'execution_mode', 'semantic-only') == 'standard',
         adaptive=getattr(args,'search_policy','fixed')=='adaptive',
         seconds=getattr(args,'search_seconds',60.),max_seconds=getattr(args,'search_max_seconds',120.),
         minimum_seconds=getattr(args,'search_min_seconds',30.),

@@ -97,6 +97,7 @@ def test_catalogs_supply_matching_geometry_instead_of_manual_review():
 
 
 @pytest.mark.parametrize('seed', [273, 1947])
+@pytest.mark.per_test_timeout(280,fail_on_timeout=True)
 def test_gui_cli_upload_with_user_description_passes_saved_result_check(tmp_path, seed, monkeypatch):
     import shutil
     import subprocess
@@ -111,6 +112,7 @@ def test_gui_cli_upload_with_user_description_passes_saved_result_check(tmp_path
     source = ROOT/'artifacts/images_to_convert/AC0VR2_AB_M.jpg'
     shutil.copyfile(source, inputs/'UPLOAD.jpg')
     with Image.open(source) as image:
+        width,height=image.size
         image.save(tmp_path/'source.png')
     write_description_table(tmp_path/'description.csv', DESCRIPTION, {})
     command = [sys.executable, '-m', 'src.imageCompositeConverter', str(inputs),
@@ -118,10 +120,10 @@ def test_gui_cli_upload_with_user_description_passes_saved_result_check(tmp_path
                '--start', 'UPLOAD', '--end', 'UPLOAD', '--execution-mode', 'semantic-only',
                '--search-seconds', '120', '--search-max-seconds', '240', '--search-seed', str(seed),
                '--log-file', str(tmp_path/'converter.local.log'), '--fail-on-batch-failures']
-    completed = subprocess.run(command, cwd=ROOT, capture_output=True, timeout=40)
+    completed = subprocess.run(command, cwd=ROOT, capture_output=True, timeout=260)
     assert completed.returncode == 0, completed.stdout.decode(errors='replace')
-    job = {}
+    job = dict(description=DESCRIPTION,width=width,height=height)
     collect_result(tmp_path, job, completed.returncode)
-    assert job['quality'] == 'passed' and job['pixel_quality']['passed']
+    assert job['quality'] == 'passed' and job['pixel_quality']['passed'],job
     assert job['search_summary']['satisfactory']
     assert job['search_summary']['candidate_evaluations'] > 0

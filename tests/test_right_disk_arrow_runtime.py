@@ -109,7 +109,7 @@ def test_runtime_uses_pixels_and_description_under_anonymous_names(monkeypatch):
             render_svg_to_numpy_fn=render, record_render_failure_fn=forbidden,
             write_attempt_artifacts_fn=lambda svg, raster: outputs.append(svg),
             calculate_error_fn=lambda a, b: normalized_mse(a, b)[0])
-        assert logs == [['status=non_composite_raster_disk_arrow']]
+        assert logs == [['status=non_composite_raster_disk_arrow', 'model_state=passed']]
     assert outputs[0] == outputs[1]
 
 

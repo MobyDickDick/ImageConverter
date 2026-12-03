@@ -16,6 +16,20 @@ from tools.run_plan_b_variations import measure_quality
 def check_native(svg):
     root=ET.fromstring(svg)
     tag=lambda e:e.tag.rsplit('}',1)[-1]
+    if root.get('clip-path'):
+        # An exact intrinsic viewport crop preserves the fitted native points.
+        # Prove its bounds independently before excluding the definition from
+        # the drawing inventory; arbitrary clipping is still rejected.
+        clips=[(parent,node) for parent in root for node in parent if tag(node)=='clipPath']
+        assert len(clips)==1
+        parent,clip=clips[0]
+        assert tag(parent)=='defs' and set(clip.attrib)=={'id'} and len(clip)==1
+        assert root.get('clip-path')=='url(#'+clip.get('id')+')'
+        assert tag(clip[0])=='rect' and not len(clip[0])
+        assert clip[0].attrib==dict(x='0',y='0',width=root.get('width'),height=root.get('height'))
+        parent.remove(clip)
+        if not len(parent):
+            root.remove(parent)
     assert sorted(tag(e) for e in root.iter()) == sorted(
         ['svg','defs','linearGradient','rect','polyline']+['stop']*len(root.findall('.//{*}stop')))
     assert not any(e.get('transform') for e in root.iter())
@@ -66,7 +80,11 @@ def check_case(root,case):
     result_map=json.loads((reports/'conversion_result_map.json').read_text(encoding='utf-8'))
     registration=result_map[case['case_id']+'.png']['params']['raster_chevron_panel_v1']
     assert registration['direction'] == 'down'
-    assert registration['evaluations'] == deadline['candidate_evaluations'] <= 1800
+    assert registration['evaluations'] == deadline['model_evaluations']
+    # Saved viewport normalization can require one additional full-scene
+    # rendering. Keep the unchanged total budget and account for that recheck.
+    assert registration['evaluations'] <= deadline['candidate_evaluations'] <= registration['evaluations']+1
+    assert deadline['candidate_evaluations'] <= 1800 and deadline['full_scene_validations']==1
     assert sum(a['evaluations'] for a in registration['hypotheses']) == registration['evaluations']
     assert deadline['time_extensions'] == 0
     record.update(case_id=case['case_id'],metrics=quality['metrics'],

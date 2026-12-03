@@ -156,7 +156,13 @@ def restoreConversionBestlistSnapshotImpl(
 ) -> dict[str, object] | None:
     paths = conversionBestlistSnapshotPathsImpl(reports_out_dir, variant)
     restored = False
-    runtime_stem = _runtime_variant_stem(variant)
+    payload = None
+    if paths['row'].exists():
+        try:
+            payload = json.loads(paths['row'].read_text(encoding='utf-8'))
+        except (OSError, json.JSONDecodeError):
+            pass
+    runtime_stem = _runtime_variant_stem(variant, payload)
     svg_path = Path(svg_out_dir) / f"{runtime_stem}.svg"
     if paths["svg"].exists():
         svg_path.parent.mkdir(parents=True, exist_ok=True)
@@ -168,13 +174,7 @@ def restoreConversionBestlistSnapshotImpl(
         log_path.write_text(paths["log"].read_text(encoding="utf-8"), encoding="utf-8")
         restored = True
 
-    if not restored or not paths["row"].exists():
-        return None
-    try:
-        payload = json.loads(paths["row"].read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        return None
-    return payload if isinstance(payload, dict) else None
+    return payload if restored and isinstance(payload, dict) else None
 
 
 def isConversionBestlistCandidateBetterImpl(

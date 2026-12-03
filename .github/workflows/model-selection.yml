@@ -1,6 +1,8 @@
 name: Model continuation
 
 on:
+  push:
+    branches: ['codex/main-green-cleanup']
   pull_request:
     paths:
       - 'src/iCCModules/imageCompositeConverterModelSelection.py'
@@ -51,7 +53,9 @@ jobs:
       matrix:
         os: [ubuntu-24.04, windows-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 12
+    # Two complete suites plus a second checkout need more than twelve
+    # minutes on Windows; each conversion retains its own deadline.
+    timeout-minutes: 20
     env:
       OPENBLAS_NUM_THREADS: '1'
       IMAGE_CONVERTER_ISOLATE_SVG_RENDER: '0'
@@ -68,13 +72,18 @@ jobs:
         run: python -m pytest -q -rA tests/test_plain_disk_runtime.py tests/test_stem_disk_runtime.py tests/test_partitioned_rhombus.py tests/test_symmetric_circle_lines_description.py tests/test_description_guided_conversion.py --junitxml=ci-evidence/regressions.xml
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.base.sha || 'codex/se0120-circle-letter' }}
+          ref: ${{ github.event.pull_request.base.sha || 'main' }}
           path: .tmp/model-baseline
       - name: Repeat the identical regression suite on the unchanged base
         id: baseline
         continue-on-error: true
         working-directory: .tmp/model-baseline
-        run: python -m pytest -q -rA tests/test_plain_disk_runtime.py tests/test_stem_disk_runtime.py tests/test_partitioned_rhombus.py tests/test_symmetric_circle_lines_description.py tests/test_description_guided_conversion.py --junitxml=../../ci-evidence/baseline.xml
+        shell: bash
+        run: |
+          for test in test_plain_disk_runtime.py test_stem_disk_runtime.py test_partitioned_rhombus.py test_symmetric_circle_lines_description.py test_description_guided_conversion.py; do
+            cp "../../tests/$test" "tests/$test"
+          done
+          python -m pytest -q -rA tests/test_plain_disk_runtime.py tests/test_stem_disk_runtime.py tests/test_partitioned_rhombus.py tests/test_symmetric_circle_lines_description.py tests/test_description_guided_conversion.py --junitxml=../../ci-evidence/baseline.xml
       - name: Require no additional failures and disclose inherited failures and timeouts
         shell: bash
         env:

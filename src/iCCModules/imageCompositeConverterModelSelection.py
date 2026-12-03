@@ -22,6 +22,20 @@ class ModelOutcome:
     reason: str | None = None
 
 
+def exhausted_validation_lines(status, params):
+    """Keep explicit semantic rejection evidence when no model was selected."""
+    lines = ['status='+status]
+    report = params.get('model_selection',{})
+    if report.get('selected_model') is None:
+        reasons = [attempt.get('reason','') for attempt in report.get('attempts',[])]
+        rejected = [reason for reason in reasons if reason.startswith((
+            'candidate_rejected:object_count:', 'candidate_rejected:logical_object_count:',
+            'candidate_rejected:conflicting_', 'candidate_rejected:missing_described_'))]
+        if rejected:
+            lines += ['status=description_rejected', *['reason='+r for r in rejected]]
+    return lines
+
+
 class ModelSelection:
     """All proposals keep their model checks; only a full image can pass.
 
@@ -68,9 +82,9 @@ class ModelSelection:
             if rejected:
                 raise ValueError(rejected)
             validate_svg_assertions(svg, self.assertions)
-            from src.iCCModules.imageCompositeConverterCanvas import contain_svg
+            from src.iCCModules.imageCompositeConverterCanvas import contain_observed_svg
             h, w = self.image.shape[:2]
-            svg = contain_svg(svg, w, h)
+            svg = contain_observed_svg(svg, self.image)
             validate_svg_assertions(svg, self.assertions)
             # Compare actual saved bytes against the source, never a model's
             # claimed error or its potentially masked/stale returned raster.
@@ -119,6 +133,8 @@ class ModelSelection:
         before = self.session.renderings if self.session is not None else 0
         try:
             candidate = fit()
+        except DescriptionRejected as exc:
+            return self.record(ModelOutcome('exhausted',model,reason='candidate_rejected:'+str(exc)))
         except TimeoutError:
             self.stop_reason = 'time_limit'
             return self.record(ModelOutcome('exhausted', model, reason='time_limit'))

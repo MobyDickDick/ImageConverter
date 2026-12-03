@@ -29,7 +29,7 @@ def fit(image, description=DESCRIPTION):
                                  render_fn=render, error_fn=production_error)
 
 
-def check(image, description=DESCRIPTION, *, strict=True):
+def check(image, description=DESCRIPTION):
     original = image.copy()
     result = fit(image, description)
     assert result is not None
@@ -39,20 +39,14 @@ def check(image, description=DESCRIPTION, *, strict=True):
     assert result['error'] <= result['initial_error']
     assert symbol_semantics(result['svg'], 'down') == 1
     quality = measure_quality(image, result['svg'])
-    if strict:
-        assert quality['satisfactory'], quality
-    else:
-        # This low-contrast JPG passes both regular gates but its highlight
-        # straddles the unchanged 25-level strict foreground threshold.
-        assert quality['failures'] == ['foreground_iou_outside_limit']
-        assert quality['metrics']['foreground_iou'] == pytest.approx(0.8490196078431372)
+    assert quality['satisfactory'], quality
     np.testing.assert_array_equal(result['rendered'], render(result['svg'], width, height))
     np.testing.assert_array_equal(image, original)
 
 
 @pytest.mark.parametrize('case', MANIFEST['cases'], ids=lambda c: c['source'])
 def test_catalog_color_size_holdouts(case):
-    check(cv2.imread(str(EVIDENCE/case['image'])), strict=case['source'] != 'GE9033_4M.jpg')
+    check(cv2.imread(str(EVIDENCE/case['image'])))
 
 
 @pytest.mark.parametrize('case', make_variations(INDEPENDENT, DESCRIPTION, 20261017), ids=lambda c: c['case_id'])
@@ -100,7 +94,5 @@ def test_both_catalogs_describe_the_complete_family():
 
 def test_saved_cli_evidence():
     report = evaluate(MANIFEST, EVIDENCE)
-    assert all(c['satisfactory'] and not c['regressed_metrics'] for c in report['satisfaction_gate']['cases'])
-    failed = {name for name, case in report['strict_pixel_gates'].items() if not case['satisfactory']}
-    assert failed == {'anonymous_down_junction_07'}
-    assert report['strict_pixel_gates']['anonymous_down_junction_07']['failures'] == ['foreground_iou_outside_limit']
+    assert all(c['satisfactory'] and not c['regressed_metrics'] for c in report['satisfaction_gate']['cases']), report['satisfaction_gate']['cases']
+    assert all(case['satisfactory'] for case in report['strict_pixel_gates'].values())

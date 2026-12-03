@@ -271,7 +271,7 @@ def test_runtime_is_rename_invariant_and_bypasses_sample_and_embedding(monkeypat
             record_render_failure_fn=forbidden, write_attempt_artifacts_fn=lambda svg, raster: outputs.append(svg),
             calculate_error_fn=lambda a, b: float(np.square(a.astype(float)-b).mean()))
         assert result is not None
-        assert logs == [['status=non_composite_raster_step_diagram']]
+        assert logs == [['status=non_composite_raster_step_diagram', 'model_state=passed']]
     assert outputs[0] == outputs[1]
 
 

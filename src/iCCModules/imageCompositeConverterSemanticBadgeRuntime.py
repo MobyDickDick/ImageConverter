@@ -152,16 +152,21 @@ def runSemanticBadgeIterationImpl(
     print_fn,
 ):
     original_description = params.get('effective_description') or ' '.join(str(f.get('text', '')) for f in params.get('description_fragments', []) if isinstance(f, dict)) or description
+    from src.iCCModules.imageCompositeConverterNonCompositeRuntime import scene_reconstruction_fitters
     from src.iCCModules.imageCompositeConverterModelSelection import ModelSelection
-    fitters = []
-    if params.get('similarity_references'):
-        fitters.append((fit_plain_disk, 'semantic_raster_plain_disk', 'plain_disk_registration'))
+    fitters = [(fit_plain_disk, 'semantic_raster_plain_disk', 'plain_disk_registration')]
     fitters.extend((
         (fit_stem_disk, 'semantic_raster_stem_disk', 'stem_disk_registration'),
         (fit_motor_valve, 'semantic_raster_motor_valve', 'labeled_disk_registration'),
         (fit_labeled_disk, 'semantic_raster_labeled_disk', 'labeled_disk_registration'),
         (fit_short_label_disk, 'semantic_raster_short_label_disk', 'labeled_disk_registration'),
     ))
+    # A coarse badge classification must not make the complete native scene
+    # portfolio unreachable. Every proposal shares the same source, budget and
+    # mandatory description/pixel checks before legacy badge synthesis begins.
+    existing = {fit for fit, _, _ in fitters}
+    fitters.extend((fit, name, name.removeprefix('non_composite_raster_')+'_registration')
+                   for fit, name in scene_reconstruction_fitters() if fit not in existing)
     selection = ModelSelection(perc_img, original_description, render_svg_to_numpy_fn,
         error_fn=calculate_error_fn,
         on_improvement=lambda fitted, name: write_attempt_artifacts_fn(fitted['svg'], fitted['rendered']))
@@ -170,6 +175,10 @@ def runSemanticBadgeIterationImpl(
             render_fn=render_svg_to_numpy_fn, error_fn=calculate_error_fn), None)
         for fit, name, key in fitters)
     params['model_selection'] = selection.report()
+    from src.iCCModules.imageCompositeConverterModelSelection import exhausted_validation_lines
+    rejection = exhausted_validation_lines('model_selection_exhausted',params)
+    if 'status=description_rejected' in rejection:
+        write_validation_log_fn(rejection)
     if selected.candidate is not None:
         fitted = selected.candidate
         key = next(key for fit, name, key in fitters if name == selected.model)
@@ -202,6 +211,8 @@ def runSemanticBadgeIterationImpl(
     badge_overrides = params.get("badge_overrides")
     if isinstance(badge_overrides, dict):
         badge_params.update(badge_overrides)
+    if params.get('co2_index_mode'):
+        badge_params['co2_index_mode'] = params['co2_index_mode']
 
     # Description exclusions outrank text defaults from a family or reference,
     # including the params used to render a failed draft.

@@ -116,7 +116,7 @@ def test_small_gray_runtime_bypasses_plain_panel_and_is_name_invariant(monkeypat
             render_svg_to_numpy_fn=render,record_render_failure_fn=lambda *a,**k:None,
             write_attempt_artifacts_fn=lambda svg,raster:artifacts.append(svg),
             calculate_error_fn=lambda a,b:calculateErrorImpl(a,b,cv2_module=cv2,np_module=np))
-        assert result is not None and logs[-1] == ['status=non_composite_raster_square_stem']
+        assert result is not None and logs[-1] == ['status=non_composite_raster_square_stem', 'model_state=passed']
         outputs.append(artifacts[-1])
     assert outputs[0] == outputs[1]
 

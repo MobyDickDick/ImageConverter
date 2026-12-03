@@ -1,5 +1,7 @@
 name: Sample and complete search history
 on:
+  push:
+    branches: ['codex/main-green-cleanup']
   pull_request:
     paths: ['src/**', 'web/**', 'tests/**', 'artifacts/samples/AC0204_S.svg', '.github/workflows/sample-history-contract.yml']
   workflow_dispatch:
@@ -79,7 +81,30 @@ jobs:
       - run: python -m pip install -r requirements-dev.txt
       - run: python -c "from pathlib import Path; Path('ci-evidence').mkdir(exist_ok=True)"
       - name: Compare the existing compound-cross sample failures on the unchanged PR base
+        id: baseline
+        continue-on-error: true
         run: python -m pytest -q -rA tests/test_current_svg_reuse.py -k real_sample_run_follows --basetemp=ci-evidence/baseline --junitxml=ci-evidence/baseline.xml
+      - name: Require complete evidence for the two historical baseline cases
+        if: ${{ !cancelled() }}
+        env:
+          BASELINE_OUTCOME: ${{ steps.baseline.outcome }}
+        run: |
+          python - <<'PY'
+          import os
+          from xml.etree import ElementTree as ET
+          root = ET.parse('ci-evidence/baseline.xml').getroot()
+          cases = root.findall('.//testcase')
+          expected = {'test_real_sample_run_follows_raster_and_next_attempt_reuses_saved_svg['+name+']'
+                      for name in ('faded.svg', 'without_template.svg')}
+          assert len(cases) == 2 and {case.get('name') for case in cases} == expected
+          assert not root.findall('.//error') and not root.findall('.//skipped')
+          failures = [case.get('name') for case in cases if case.find('failure') is not None]
+          assert os.environ['BASELINE_OUTCOME'] == ('failure' if failures else 'success')
+          summary = f'Unchanged historical baseline: {len(failures)} of 2 cases failed. Current-branch tests run separately.\n'
+          print(summary)
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as stream:
+              stream.write(summary)
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:

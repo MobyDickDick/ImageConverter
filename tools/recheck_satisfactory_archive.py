@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import json
 import math
 import os
@@ -45,7 +46,10 @@ def recheck(archive: Path, output: Path, *, extra_cli_args: tuple[str, ...] = ()
                 "; runpy.run_module('tools.recheck_satisfactory_archive',run_name='__main__')",'--_worker',mode,
                 str(conversion),str(inputs),'--descriptions-path',str(archive/'descriptions.xml'),
                 '--output-dir',str(conversion),'--execution-mode',mode,'--start','AC0000','--end','ZZ9999','--deterministic-order',*extra_cli_args],
-                cwd=ROOT,env=env,stdout=log,stderr=subprocess.STDOUT,timeout=900,check=False)
+                # The image policy permits 120 seconds per case. A constant
+                # batch timeout can kill a healthy complete family mid-run.
+                cwd=ROOT,env=env,stdout=log,stderr=subprocess.STDOUT,
+                timeout=max(900,125*len(cases)+60),check=False)
         if completed.returncode:
             raise RuntimeError(f'Archive conversion failed: {mode}; see {output/(mode+".log")}')
         if mode == 'semantic-only':
@@ -83,10 +87,13 @@ def recheck(archive: Path, output: Path, *, extra_cli_args: tuple[str, ...] = ()
     return report
 
 
-def recheck_partitioned(archive: Path, output: Path, max_cases: int, *, extra_cli_args: tuple[str, ...] = ()) -> dict:
+def recheck_partitioned(archive: Path, output: Path, max_cases: int, *, extra_cli_args: tuple[str, ...] = (),
+                        workers: int = 1) -> dict:
     """Bound lifetimes; retain semantic families and the compatibility cohort."""
     if max_cases < 1:
         raise ValueError('max_cases must be positive')
+    if workers < 1:
+        raise ValueError('workers must be positive')
     if output.exists():
         raise ValueError('Use a fresh recheck output directory')
     index = json.loads((archive/'index.json').read_text(encoding='utf-8'))
@@ -101,7 +108,13 @@ def recheck_partitioned(archive: Path, output: Path, max_cases: int, *, extra_cl
     for key in sorted(families):
         cases = families[key]
         if len(cases) > max_cases:
-            raise ValueError('A family or compatibility cohort exceeds --max-cases-per-worker; increase the limit')
+            if key[0] == 'standard':
+                if pending:
+                    partitions.append(pending)
+                    pending = []
+                partitions.append(cases)
+                continue  # Compatibility donors must retain their full cohort.
+            raise ValueError('A family exceeds --max-cases-per-worker; increase the limit')
         if len(pending)+len(cases) > max_cases:
             partitions.append(pending)
             pending = []
@@ -111,8 +124,10 @@ def recheck_partitioned(archive: Path, output: Path, max_cases: int, *, extra_cl
     if not partitions:
         raise ValueError('The satisfactory archive is empty')
     output.mkdir(parents=True)
-    results, drifts, workers = [], [], []
-    for number, cases in enumerate(partitions, 1):
+    results, drifts, worker_reports = [], [], []
+
+    def run_partition(item):
+        number, cases = item
         snapshot = output/f'archive_{number:02}'
         snapshot.mkdir()
         subset = {**index, 'case_count': len(cases), 'cases': [
@@ -122,18 +137,24 @@ def recheck_partitioned(archive: Path, output: Path, max_cases: int, *, extra_cl
         shutil.copyfile(archive/'descriptions.xml', snapshot/'descriptions.xml')
         worker = (recheck(snapshot, output/f'worker_{number:02}', extra_cli_args=extra_cli_args)
                   if extra_cli_args else recheck(snapshot, output/f'worker_{number:02}'))
-        results.extend(worker['cases'])
-        drifts.extend(worker['higher_mean_delta2'])
-        workers.append({'worker': number, 'case_count': worker['case_count'],
-                        'passed': worker['passed']})
         print(f"Archive worker {number}/{len(partitions)}: {worker['passed']}/{worker['case_count']}", flush=True)
+        return number, worker
+
+    # Each batch owns its subprocess, logs and source copy. Families and the
+    # full compatibility cohort stay together even when batches run in parallel.
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        for number, worker in pool.map(run_partition, enumerate(partitions, 1)):
+            results.extend(worker['cases'])
+            drifts.extend(worker['higher_mean_delta2'])
+            worker_reports.append({'worker': number, 'case_count': worker['case_count'],
+                                   'passed': worker['passed']})
     expected = sorted(case['variant'] for case in index['cases'])
     if sorted(case['variant'] for case in results) != expected:
         raise ValueError('Partitioned recheck lost or duplicated archive cases')
     report = dict(schema_version='satisfactory_archive_recheck_v1', case_count=len(results),
                   passed=sum(case['passed'] for case in results), cases=results,
                   threshold=DEFAULT_THRESHOLD, higher_mean_delta2=drifts,
-                  workers=workers, max_cases_per_worker=max_cases,
+                  workers=worker_reports, concurrent_workers=workers, max_cases_per_worker=max_cases,
                   reference_access={'blocked_svg_reads': []})
     (output/'report.json').write_text(json.dumps(report, indent=2, sort_keys=True)+'\n', encoding='utf-8')
     return report

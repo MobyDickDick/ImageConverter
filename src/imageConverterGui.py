@@ -657,8 +657,12 @@ class Jobs:
         # still enter the generator; only dominating candidates can replace
         # a description-conforming baseline at delivery/seed selection.
         from src.iCCModules.imageCompositeConverterAdaptiveSearch import vector_quality_improves
-        reference = next((option for origin in ('Vorhandenes SVG','Gespeichertes Projekt-SVG')
-                          for option in options if option[2]==origin and not option[0][0]),None)
+        references = [option for origin in ('Gespeichertes Projekt-SVG','Vorhandenes SVG')
+                      for option in options if option[2]==origin and not option[0][0]]
+        reference = next((option for option in references if option[3]['passed']), None)
+        if reference is None:
+            reference = next((option for option in references if option[2]=='Vorhandenes SVG'),
+                             references[0] if references else None)
         if reference is not None:
             eligible = [option for option in options if not option[0][0] and
                         (option is reference or vector_quality_improves(option[3],reference[3]))]
@@ -1162,6 +1166,11 @@ def retain_best_preview(folder: Path, job: dict) -> None:
                    description_error='',retained_start=True,
                    message='Keine Verbesserung aller Bildmerkmale gefunden. Die Startlösung bleibt erhalten.')
     for candidate in candidates:
+        # Preview observations carry no model certificate. Keep a result whose
+        # saved bytes have already passed both model and pixel validation.
+        if (previous and previous.get('passed') and not previous_error
+                and job.get('quality') == 'passed'):
+            break
         if not candidate.is_file():
             continue
         if result_inventory_error(candidate, job.get('description', '')):
@@ -1191,6 +1200,7 @@ def retain_best_preview(folder: Path, job: dict) -> None:
         job.pop('result_rejection',None)
         job.update(status='done', result=True, quality='warning', pixel_quality=quality,
                    description_error=error, retained_preview=True,
+                   geometric_draft=not bool(error),
                    description_validation_version=DESCRIPTION_VALIDATION_VERSION,
                    message='Bester vorhandener Vektorentwurf aus der Suche erhalten. '
                            'Die vollständige Modellprüfung ist noch offen; bitte den Entwurf prüfen.')
@@ -1504,6 +1514,7 @@ def collect_result(folder: Path, job: dict, returncode: int) -> None:
                   and quality is not None and quality['passed'] and not description_error)
         job.update(status="done", result=True, quality="passed" if passed else "warning",
                    description_error=description_error,
+                   geometric_draft=bool(not passed and not description_error),
                    description_validation_version=DESCRIPTION_VALIDATION_VERSION,
                    message=("SVG erstellt. Qualitätsprüfung bestanden." if passed else
                             "Entwurf erstellt. Die Qualitätsprüfung wurde nicht bestanden; bitte das Ergebnis prüfen."))
@@ -1512,7 +1523,7 @@ def collect_result(folder: Path, job: dict, returncode: int) -> None:
             job['search_summary'] = summary
             if passed and summary['satisfactory'] is False:
                 passed = False
-                job.update(quality='warning', message=(
+                job.update(quality='warning', geometric_draft=True, message=(
                     'SVG erstellt. Pixelprüfung bestanden; die vollständige Modell- und Beschreibungsprüfung '
                     'ist noch offen. Bitte den Entwurf prüfen.'))
             if not passed:

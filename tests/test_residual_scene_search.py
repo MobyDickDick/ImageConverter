@@ -112,11 +112,16 @@ def test_poor_first_structure_cannot_starve_a_complete_alternative(monkeypatch):
     sequential = ImageSearch(SearchPolicy(seconds=.4, max_seconds=.4), clock=lambda: now[0])
     with image_search(sequential):
         for proposal in (poor, objects):
-            assert drain(mixed._fit_instances_steps(
+            control = drain(mixed._fit_instances_steps(
                 case['width'], case['height'], pixels=image, contract=scene_contract(case['description']),
                 objects=deepcopy(proposal), render_fn=timed_render,
-                error_fn=lambda source, target: float(abs(source.astype(float)-target).mean()))) is None
-    assert sequential.time_reason() == 'time_limit'
+                error_fn=lambda source, target: float(abs(source.astype(float)-target).mean())))
+            if control is not None:
+                # Eager registration can now finish the serial control too.
+                assert check_objects(control['svg'], case['expected_objects'])['passed']
+                assert measure_quality(image, control['svg'])['satisfactory']
+                break
+    assert control is not None or sequential.time_reason() == 'time_limit'
     now[0] = 0.
     rendered.clear()
     with image_search(session):

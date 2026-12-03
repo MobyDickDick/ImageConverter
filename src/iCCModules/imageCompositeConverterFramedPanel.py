@@ -146,8 +146,18 @@ def fit_framed_panel(width, height, *, description, image, render_fn, error_fn):
         return None
     _, a, b, colors = min(models, key=lambda m: m[0])
     parameters = np.r_[geometry, stroke_width, a, b, colors.ravel(), stroke]
+    grayscale = bool(np.max(np.ptp(pixels,axis=2)) <= 3)
+    if grayscale:
+        # Neutral sources have one intensity per stop and contour. Searching
+        # three independent channels wastes the fixed budget and can introduce
+        # a tint while the important boundary/stop coordinates remain unfitted.
+        parameters = np.r_[parameters[:7], colors.mean(axis=1), stroke.mean()]
+
+    def unpack(p):
+        return np.r_[p[:7], np.repeat(p[7:11],3), np.repeat(p[11],3)] if grayscale else p
 
     def build(p):
+        p = unpack(p)
         left, top, right, bottom, sw, a, b = p[:7]
         lo, hi = (top, bottom) if axis else (left, right)
         coords = f'x1="0" x2="0" y1="{lo:.5f}" y2="{hi:.5f}"' if axis else (
@@ -160,6 +170,7 @@ def fit_framed_panel(width, height, *, description, image, render_fn, error_fn):
                 f'fill="url(#panelPaint)" stroke="{_hex(p[19:22])}" stroke-width="{sw:.5f}"/></svg>')
 
     def valid(p):
+        p = unpack(p)
         left, top, right, bottom, sw, a, b = p[:7]
         lo, hi = (top, bottom) if axis else (left, right)
         return (np.all(abs(p[:4]-geometry) <= max(2., min(width, height)*.12))
@@ -168,7 +179,8 @@ def fit_framed_panel(width, height, *, description, image, render_fn, error_fn):
                 and np.all((0 <= p[7:]) & (p[7:] <= 255)))
 
     result = _register(parameters, 7, build, valid, arr, render_fn, error_fn, 'framed_axial_panel',
-        preserve_initial_error=True, satisfactory_fn=lambda p, m:
+        preserve_initial_error=True, refinement_steps=(1., .5, .25, .125, .0625),
+        eager_satisfactory=True, reconsider_after=0, satisfactory_fn=lambda p, m:
             profile_quality(arr, m[3], axis, bounds, inset)['passed'] and m[0] <= 4)
     if result is None:
         return None
@@ -176,4 +188,6 @@ def fit_framed_panel(width, height, *, description, image, render_fn, error_fn):
     if not quality['passed'] or not pixel_quality(arr, result['rendered'])['passed']:
         return None
     result['profile_quality'] = quality
+    if grayscale:
+        result['parameters'] = unpack(np.asarray(result['parameters'])).tolist()
     return result

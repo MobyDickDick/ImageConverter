@@ -85,6 +85,17 @@ def description_object_limits(text):
     words = re.sub(r'\brechteckig[enrms]*\s+feld\b', 'rechteck', words)
     words = re.sub(r'\brechteckfl(?:ä|ae)che\b', 'ein rechteck', words)
     words = re.sub(r'\brechteckig[enrms]*\s+innenfl(?:ä|ae)che\b', 'ein rechteck', words)
+    words = re.sub(r'\brechteckig[enrms]*\s+(?:tür|tuer|fenster)\b', 'rechteck', words)
+    # Coordinated adjectives can share the final noun, e.g. the two window
+    # cross bars: "einem waagerechten und einem senkrechten Steg".
+    article=r'(ein(?:em|er|en|e)?)'
+    direction=r'((?:waagerecht|horizontal|senkrecht|vertikal)[enrms]*)'
+    words=re.sub(r'\b'+article+r'\s+'+direction+r'\s+und\s+'
+                 +article+r'\s+'+direction+r'\s+(steg|strich|linie)\b',
+                 r'\1 \2 \5 und \3 \4 \5',words)
+    words = re.sub(r'\bsteg\b', 'linie', words)
+    words = re.sub(r'\bdreieckig[enrms]*\s+spitze\b', 'dreieck', words)
+    words = re.sub(r'\brechteckig[enrms]*\s+(?:(?:horizontal|vertikal|waagerecht|senkrecht)[enrms]*\s+)?schaft\b', 'rechteck', words)
     square_head = bool(re.search(r'\bquadrat\s+(?:anstelle von|statt(?:\s+eines)?)\s+(?:dem\s+|einem\s+)?kreis(?:es)?\b', words))
     if square_head:
         words = re.sub(r'\b(?:anstelle von|statt(?:\s+eines)?)\s+(?:dem\s+|einem\s+)?kreis(?:es)?\b', '', words)
@@ -94,9 +105,11 @@ def description_object_limits(text):
     adjective = (r'(?:(?:gerad|horizontal|vertikal|waagerecht|waagrecht|senkrecht|diagonal|'
                  r'grau|dunkelgrau|hellgrau|rot|blau|grün|gelb|weiss|weiß|schwarz|'
                  r'durchgehend|gestrichelt|dünn|schmal|breit|klein|gross|groß|ungefüllt|gefüllt|'
-                 r'ganz|sehr|hochkantig|hoh|lang)[enrms]*[,\s]+|'
-                 r'[a-zäöüß-]+(?:en|er|es|em|e)[,\s]+){0,6}')
-    noun = r'(kreis(?:scheiben?|e[n]?)?|rechteck(?:e[n]?)?|quadrat(?:e[n]?)?|rauten?|ellipsen?|dreieck(?:e[n]?)?|geraden?|linien?|diagonalen?|striche?|griff(?:e[n]?)?)'
+                 r'ganz|sehr|fein|hochkant(?:ig)?|hoh|lang)[enrms]*[,\s]+|'
+                 r'(?!(?:liegen|stehen|sitzen|verlaufen|enthalten|haben|zeigen|tragen|berühren|'
+                 r'zwischen|neben|hinter|unter|über|oder|sowie|untereinander|nebeneinander)\b)'
+                 r'[a-zäöüß-]+(?:en|er|es|em|e)[,\s]+){0,6}?')
+    noun = r'(kreis(?:scheiben?|e[n]?)?|rechteck(?:e[n]?)?|quadrat(?:e[n]?)?|rauten?|ellipsen?|dreieck(?:e[n]?)?|geraden?|linien?|diagonalen?|querstriche?|striche?|balken|griff(?:e[n]?)?)'
     limits, covered = {}, []
     for match in re.finditer(r'\b'+count+r'\s+'+adjective+noun+r'\b', words):
         number, form = match.groups()
@@ -113,13 +126,13 @@ def description_object_limits(text):
         kind = ('circle' if form.startswith('kreis') else 'rect' if form.startswith('rechteck')
                 else 'square' if form.startswith('quadrat') else 'diagonal' if form.startswith('diagonale')
                 else 'ellipse' if form.startswith('ellipse') else 'triangle' if form.startswith('dreieck')
-                else 'rhombus' if form.startswith('raute') else 'line')
+                else 'rhombus' if form.startswith('raute') else 'bar' if form == 'balken' else 'line')
         value = int(number) if number.isdigit() else numbers[number]
         if number in {'beide', 'beiden'} or re.search(r'\b(?:die|diese|der|den|des|dieser|diesen)\s*$', words[:match.start()]):
             limits[kind] = max(limits.get(kind, 0), value)
         else:
             limits[kind] = limits.get(kind, 0)+value
-    bare = (r'\b(?:(?:horizontal|vertikal|waagerecht|senkrecht|grau|dunkelgrau|hellgrau|rot|blau|grün|gelb|'
+    bare = (r'\b(?:(?:hochkantig|horizontal|vertikal|waagerecht|senkrecht|grau|dunkelgrau|hellgrau|rot|blau|grün|gelb|'
             r'weiss|weiß|schwarz)[enrms]*\s+)+'+noun+r'\b')
     seen = set()
     for match in re.finditer(bare, words):
@@ -132,7 +145,7 @@ def description_object_limits(text):
         kind = ('circle' if form.startswith('kreis') else 'rect' if form.startswith('rechteck')
                 else 'square' if form.startswith('quadrat') else 'diagonal' if form.startswith('diagonale')
                 else 'ellipse' if form.startswith('ellipse') else 'triangle' if form.startswith('dreieck')
-                else 'rhombus' if form.startswith('raute') else 'line')
+                else 'rhombus' if form.startswith('raute') else 'bar' if form == 'balken' else 'line')
         if kind in limits and re.search(
                 r'\b(?:(?:die|der|das|diese[nrms]?)\s+(?:(?:link|recht|ober|unter|vertikal|horizontal)[enrms]*\s+)*|(?:link|recht|ober|unter)[enrms]+\s+)$',
                 words[:match.start()]):
@@ -144,7 +157,7 @@ def description_object_limits(text):
     # the same singular shape do not create additional objects.
     for form, kind in (('kreis', 'circle'), ('kreisscheibe', 'circle'), ('rechteck', 'rect'), ('quadrat', 'square'),
                        ('raute', 'rhombus'), ('ellipse', 'ellipse'), ('dreieck', 'triangle'),
-                       ('gerade', 'line'), ('linie', 'line'), ('griff', 'line')):
+                       ('gerade', 'line'), ('linie', 'line'), ('strich', 'line'), ('querstrich', 'line'), ('balken', 'bar'), ('griff', 'line')):
         for match in re.finditer(r'\b'+form+r'\b', words):
             if any(start <= match.start() < end for start, end in covered):
                 continue
@@ -155,6 +168,33 @@ def description_object_limits(text):
             limits.setdefault(kind, 1)
     if not limits and words.strip(' .\n') in {'gerade', 'linie', 'kreis', 'rechteck', 'ellipse', 'dreieck'}:
         limits[dict(gerade='line', linie='line', kreis='circle', rechteck='rect', ellipse='ellipse', dreieck='triangle')[words.strip(' .\n')]] = 1
+    if not square_head and re.search(r'\b(?:rand|symmetrieachse|mitte|mittelpunkt)\s+des\s+kreises\b', words):
+        limits.setdefault('circle', 1)
+    for match in re.finditer(r'\bzickzacklinie\b', words):
+        if not re.search(r'\b(?:ohne|kein[enrms]?)\s+'+adjective+r'$', words[:match.start()]):
+            limits['zigzag'] = 1
+    for pattern, kind in ((r'\b(?:checkbox|kästchen|kaestchen)\b', 'rect'),
+                          (r'\bhaken\b', 'checkmark')):
+        for match in re.finditer(pattern, words):
+            if not re.search(r'\b(?:ohne|kein[enrms]?)\s+'+adjective+r'$', words[:match.start()]):
+                limits.setdefault(kind, 1)
+    round_point = re.search(r'\brund[enrms]*\s+punkt\b', words)
+    if round_point and not re.search(r'\b(?:ohne|kein[enrms]?)\s+'+adjective+r'$', words[:round_point.start()]):
+        limits['circle'] = limits.get('circle', 0)+1
+    for point in re.finditer(r'\b'+count+r'\s+'+adjective+r'punkte?[n]?\b', words):
+        if re.search(r'\b(?:gemeinsam|gleich|selb)[enrms]*\s+punkt\b', point[0]):
+            continue  # Several shapes can share a vertex without another disk.
+        if re.fullmatch(r'einem\s+punkt', point[0]) and re.search(r'\b(?:in|an)\s*$', words[:point.start()]):
+            continue  # A shared contact point is a location, not another disk.
+        if re.search(r'\b(?:rund|quadratisch)[enrms]*\s+punkt', point[0]):
+            continue  # Explicit shape variants are counted separately.
+        if re.search(r'\b(?:ohne|nicht|kein[enrms]?)\s*$', words[:point.start()]):
+            continue
+        value = int(point[1]) if point[1].isdigit() else numbers[point[1]]
+        limits['circle'] = limits.get('circle', 0)+value
+    point = re.search(r'\bquadratisch[enrms]*\s+punkt\b', words)
+    if point and not re.search(r'\b(?:ohne|kein[enrms]?)\s+'+adjective+r'$', words[:point.start()]):
+        limits['square'] = limits.get('square', 0)+1
     # Rectangles and their special cases have two diagonals. "mit Diagonalen"
     # is a complete component claim even without spelling out "zwei".
     if any(limits.get(kind) for kind in ('rect', 'square', 'rhombus')) and 'diagonal' not in limits:
@@ -330,7 +370,12 @@ def crossed_strips(vertices):
 def _vertices(points, closed, epsilon=.01):
     if not np.isfinite(points).all():
         return points
-    return cv2.approxPolyDP(points.astype(np.float32).reshape(-1, 1, 2), epsilon, closed)[:, 0].astype(float)
+    rounded=points.astype(np.float32)
+    simplified=cv2.approxPolyDP(rounded.reshape(-1,1,2),epsilon,closed)[:,0]
+    # OpenCV selects existing vertices but returns float32 coordinates. Use
+    # their original serialized precision for parallelism and symmetry checks.
+    original={tuple(point):precise for point,precise in zip(rounded,points)}
+    return np.array([original[tuple(point)] for point in simplified],dtype=float)
 
 
 def logical_inventory(svg, limits, symbol_strokes=0, diagonal_rails=False):
@@ -365,6 +410,8 @@ def logical_inventory(svg, limits, symbol_strokes=0, diagonal_rails=False):
             except ValueError:
                 pass
     rectangles = {}
+    gradient_rectangles = set()
+    checkmark_paths = set()
     rails = []
     visible = list(drawing_nodes(root))
     substantial_rectangles = 0
@@ -378,6 +425,20 @@ def logical_inventory(svg, limits, symbol_strokes=0, diagonal_rails=False):
         and n.get('width') == root.get('width') and n.get('height') == root.get('height')) for _, n in visible)
     def stroke_kind(direction):
         return 'diagonal' if 'diagonal' in limits and min(abs(direction)) > 1e-6 else 'line'
+    def nozzle(points):
+        if not limits.get('nozzle') or points[:,0].min() > vx+vw*.15 or np.ptp(points[:,0]) > vw*.25:
+            return False
+        if len(points) == 2:
+            return abs(points[0,1]-points[1,1]) < 1e-6 and np.ptp(points[:,0]) > 0
+        if len(points) != 6:
+            return False
+        ordered = points[np.lexsort((points[:,1], points[:,0]))].reshape(3,2,2)
+        midpoints = ordered.mean(axis=1)
+        spans = np.ptp(ordered[:,:,1], axis=1)
+        return bool(np.max(abs(np.diff(ordered[:,:,0], axis=1))) < 1e-6
+                    and np.ptp(midpoints[:,1]) < 1e-6
+                    and np.all(np.diff(midpoints[:,0]) > 0)
+                    and spans[0] > spans[1] > 0 and abs(spans[1]-spans[2]) < 1e-6)
     def displayed_matrix(location, node):
         from src.iCCModules.imageCompositeConverterArrowAssertions import _compose, _transform
         parent, transforms = root, [root.get('transform', '')]
@@ -420,6 +481,11 @@ def logical_inventory(svg, limits, symbol_strokes=0, diagonal_rails=False):
                 direction = matrix @ direction
                 if not np.isfinite(direction).all() or np.linalg.norm(direction) <= 0:
                     continue
+                endpoints = np.array([[float(node.get('x1',0)),float(node.get('y1',0))],
+                                      [float(node.get('x2',0)),float(node.get('y2',0))]]) @ matrix.T+translation
+                if nozzle(endpoints):
+                    inventory['nozzle'] = inventory.get('nozzle',0)+1
+                    continue
                 if symbol_strokes and np.linalg.norm(direction) <= max(vw, vh)*.25:
                     symbol_strokes -= 1
                     continue
@@ -442,10 +508,12 @@ def logical_inventory(svg, limits, symbol_strokes=0, diagonal_rails=False):
                     continue
                 rectangle_key = (*corners[np.lexsort((corners[:, 1], corners[:, 0]))].ravel(), node.get('rx', '0'), node.get('ry', '0'))
                 outline = node.get('fill', 'black') == 'none'
+                if rectangle_key in gradient_rectangles and 'url(' in node.get('fill', ''):
+                    continue  # Independent gradient paints share one native field.
                 # The neutral full-canvas backing is not another described rectangle.
                 if ((node.get('fill', '').lower() in {'white', '#fff', '#ffffff'} or
                         ('rect' not in limits and 'square' not in limits) or
-                        substantial_rectangles > limits.get('rect', 0))
+                        (substantial_rectangles > limits.get('rect', 0) and 'url(' not in node.get('fill', '')))
                         and node.get('stroke', 'none') == 'none'
                         and np.all(corners.min(axis=0) <= np.array([vx, vy])+1e-6)
                         and np.all(corners.max(axis=0) >= np.array([vx+vw, vy+vh])-1e-6)):
@@ -454,8 +522,14 @@ def logical_inventory(svg, limits, symbol_strokes=0, diagonal_rails=False):
                        and max(abs(a-b) for a, b in zip(old[:8], rectangle_key[:8])) <= 1.01 for old in rectangles):
                     continue  # one field plus its independently layered border
                 rectangles[rectangle_key] = outline
-                if (node.get('stroke', 'none') == 'none' and node.get('fill', 'black') != 'none'
-                        and not (foreground_count == 1 and 'rect' in limits and 'line' not in limits)
+                if 'url(' in node.get('fill', ''):
+                    gradient_rectangles.add(rectangle_key)
+                if ('bar' in limits and node.get('fill', 'black') != 'none'
+                        and max(width, height) > 1.5*min(width, height)
+                        and ('rect' not in limits or min(width, height) <= max(narrow, min(vw, vh)*.2))):
+                    kind = 'bar'
+                elif (node.get('stroke', 'none') == 'none' and node.get('fill', 'black') != 'none'
+                        and ('line' in limits or 'diagonal' in limits)
                         and 'url(' not in node.get('fill', '') and (area <= 0 or width*height < area*.5)
                         and 0 < min(width, height) <= narrow
                         and max(width, height) > 3*min(width, height)):
@@ -490,7 +564,40 @@ def logical_inventory(svg, limits, symbol_strokes=0, diagonal_rails=False):
                 if not np.isfinite(points).all():
                     continue
                 vertices = _vertices(points, closed, epsilon=max(1e-7, float(np.ptp(points, axis=0).max())*1e-7))
+                if nozzle(vertices):
+                    inventory['nozzle'] = inventory.get('nozzle',0)+1
+                    continue
                 if not closed:
+                    if ('checkmark' in limits and len(vertices)==3
+                            and node.get('fill','none')=='none'
+                            and node.get('stroke','none')!='none'
+                            and float(node.get('stroke-width',0))>0):
+                        left,joint,right=vertices
+                        if (left[0]<joint[0]<right[0] and joint[1]>max(left[1],right[1])
+                                and np.linalg.norm(right-joint)>1.2*np.linalg.norm(left-joint)):
+                            # A wider contour and its coincident inner ink
+                            # paint one native two-leg checkmark. A shifted or
+                            # additional checkmark retains its own inventory.
+                            identity=tuple(vertices.ravel())
+                            if identity not in checkmark_paths:
+                                checkmark_paths.add(identity)
+                                inventory['checkmark']=inventory.get('checkmark',0)+1
+                            continue
+                    if 'zigzag' in limits and len(vertices) >= 5:
+                        deltas = np.diff(vertices, axis=0)
+                        # One continuous, monotone zigzag is a described curve,
+                        # rather than an arbitrary collection of straight lines.
+                        vertical = deltas[:, 1]
+                        horizontal = deltas[:, 0]
+                        if (np.all(vertical > 0) or np.all(vertical < 0)) and np.all(horizontal[:-1]*horizontal[1:] < 0):
+                            inventory['zigzag'] = inventory.get('zigzag', 0)+1
+                            continue
+                    if symbol_strokes and len(vertices) == 2:
+                        direction = vertices[1]-vertices[0]
+                        if (0 < np.linalg.norm(direction) <= max(vw, vh)*.25
+                                and min(abs(direction)) <= 1e-6):
+                            symbol_strokes -= 1
+                            continue
                     # A bent polyline cannot certify one straight object.
                     for a, b in zip(vertices, vertices[1:]):
                         kind = stroke_kind(b-a)
@@ -498,6 +605,40 @@ def logical_inventory(svg, limits, symbol_strokes=0, diagonal_rails=False):
                 elif len(vertices) == 3:
                     inventory['triangle'] = inventory.get('triangle', 0)+1
                 else:
+                    if 'mitred_shaft' in limits and len(vertices) == 5 and cv2.isContourConvex(vertices.astype(np.float32)):
+                        edges = np.roll(vertices, -1, axis=0)-vertices
+                        following = np.roll(edges, -1, axis=0)
+                        lengths = np.linalg.norm(edges, axis=1)
+                        right = abs(np.sum(edges*following, axis=1)) <= lengths*np.roll(lengths, -1)*FORM_TOLERANCE
+                        if min(lengths) > 0 and 2 <= sum(right) <= 3:
+                            inventory['mitred_shaft'] = inventory.get('mitred_shaft', 0)+1
+                            continue
+                    if len(vertices) == 7 and limits.get('triangle') and limits.get('rect'):
+                        edges = np.roll(vertices, -1, axis=0)-vertices
+                        following = np.roll(edges, -1, axis=0)
+                        turns = edges[:, 0]*following[:, 1]-edges[:, 1]*following[:, 0]
+                        lengths = np.linalg.norm(edges, axis=1)
+                        right_angles = abs(np.sum(edges*following, axis=1)) <= lengths*np.roll(lengths, -1)*FORM_TOLERANCE
+                        # A joined native arrow still has its declared rectangular
+                        # shaft and triangular head, with exactly two shoulders.
+                        if (sorted((int(sum(turns > 0)), int(sum(turns < 0)))) == [2, 5]
+                                and sum(right_angles) == 4 and min(lengths) > 0):
+                            inventory['rect'] = inventory.get('rect', 0)+1
+                            inventory['triangle'] = inventory.get('triangle', 0)+1
+                            continue
+                    if 'checkmark' in limits and len(vertices) == 6:
+                        edges = np.roll(vertices, -1, axis=0)-vertices
+                        following = np.roll(edges, -1, axis=0)
+                        turns = edges[:, 0]*following[:, 1]-edges[:, 1]*following[:, 0]
+                        if sorted((int(sum(turns > 0)), int(sum(turns < 0)))) == [1, 5]:
+                            concave = int(np.argmin(turns) if sum(turns > 0) == 5 else np.argmax(turns))
+                            joint = (concave+1) % 6
+                            left, right = sorted((vertices[(joint-1) % 6], vertices[(joint+1) % 6]), key=lambda p: p[0])
+                            middle = vertices[joint]
+                            if (left[0] < middle[0] < right[0] and middle[1] > max(left[1], right[1])
+                                    and np.linalg.norm(right-middle) > np.linalg.norm(left-middle)*1.2):
+                                inventory['checkmark'] = inventory.get('checkmark', 0)+1
+                                continue
                     crossed = crossed_strips(vertices) if node.get('fill', 'black') != 'none' and 'diagonal' in limits else None
                     if crossed is not None:
                         for direction in crossed:

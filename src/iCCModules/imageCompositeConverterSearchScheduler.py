@@ -25,11 +25,13 @@ class FairSelector:
         self.shares = {name: Share() for name in names}
         self.turn = 0
 
-    def choose(self, active):
+    def choose(self, active, *, fixed=False):
         unseen = [name for name in active if not self.shares[name].turns]
         if unseen:
             return unseen[0]
         oldest = min(active, key=lambda name: self.shares[name].last_turn)
+        if fixed:
+            return oldest
         # A productive hypothesis cannot starve slower or initially flat ones.
         if self.turn-self.shares[oldest].last_turn >= 2*len(active):
             return oldest
@@ -65,6 +67,9 @@ def schedule_models(jobs, session, *, source, emit, slice_seconds=.05, slice_ste
     Closing this iterator closes every suspended model, including on exceptions.
     """
     selector = FairSelector(jobs)
+    from src.iCCModules.imageCompositeConverterSearchPortfolio import settings
+    config = settings()
+    fixed = bool(config and config['mode']=='portfolio' and not config.get('adaptive'))
     active = dict(jobs)
     record = dict(source=source, slices=0, stop_reason=None, models={})
     session.scheduler_history.append(record)
@@ -74,7 +79,7 @@ def schedule_models(jobs, session, *, source, emit, slice_seconds=.05, slice_ste
             if reason:
                 record['stop_reason'] = reason
                 break
-            name = selector.choose(list(active))
+            name = selector.choose(list(active),fixed=fixed)
             share = selector.shares[name]
             before = after = share.best
             started = session.elapsed
@@ -95,7 +100,7 @@ def schedule_models(jobs, session, *, source, emit, slice_seconds=.05, slice_ste
                     if not math.isfinite(before):
                         before = float(loss)
                     after = min(after, float(loss))
-                if session.elapsed-started >= slice_seconds:
+                if not fixed and session.elapsed-started >= slice_seconds:
                     break
             selector.record(name, session.elapsed-started, before, after)
             record['slices'] += 1

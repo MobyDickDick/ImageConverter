@@ -383,7 +383,8 @@ def _refine(source: Path, sample: Path, output: Path, description: str, seconds:
                 seed=effective_seed,seconds=max(.001,hard_deadline-time.monotonic()),
                 initial_parameters=initial,color_order='RGB')
             if (fitted and fitted['valid'] and (baseline_pixels is None or
-                    baseline_error or vector_quality_improves(
+                    baseline_error or (fitted['quality']['passed'] and
+                        fitted['error'] <= pixel_quality(target,baseline_pixels)['normalized_mse']+1e-10) or vector_quality_improves(
                         vector_candidate_quality(target,fitted['rendered'],fitted['svg']),
                         vector_candidate_quality(target,baseline_pixels,prepared)))):
                 if fitted['quality']['passed']:

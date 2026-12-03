@@ -30,7 +30,7 @@ _SETTINGS = ContextVar('conversion_search_settings', default=None)
 def search_configuration(*, mode='legacy', seed=0, budget=384, directory=None, allow_memory=False,
                          adaptive=False, seconds=60., max_seconds=120., isolate=False,
                          disabled_bots=(), component_observation=True, neural_model=None, minimum_seconds=0.,
-                         handoff=None, primitive_exploration=False, primitive_memory=None):
+                         handoff=None, primitive_exploration=False, primitive_memory=None,compatibility_drafts=False):
     if mode not in {'legacy', 'portfolio'} or not 32 <= budget <= (1000000 if primitive_exploration else 10000):
         raise ValueError('Search mode or render budget is invalid')
     policy = SearchPolicy(seconds=seconds,max_seconds=max_seconds,minimum_seconds=min(minimum_seconds,seconds))
@@ -49,6 +49,7 @@ def search_configuration(*, mode='legacy', seed=0, budget=384, directory=None, a
                                neural_model=str(Path(neural_model).resolve()) if neural_model else None,
                                neural_observations=[], handoff=handoff,
                                primitive_exploration=bool(primitive_exploration),
+                               compatibility_drafts=bool(compatibility_drafts),
                                primitive_memory=Path(primitive_memory) if primitive_memory else None)
     token = _SETTINGS.set(config)
     try:
@@ -172,10 +173,10 @@ def validated_result(result, image, *, scope='full_scene'):
         session.measured(result['svg'], result.get('error', 0.), source=result.get('source', 'model'),
                          scope='intermediate')
         return False
-    from src.iCCModules.imageCompositeConverterCanvas import contain_svg, within_canvas
+    from src.iCCModules.imageCompositeConverterCanvas import contain_observed_svg, within_canvas
     original = result['svg']
     height, width = image.shape[:2]
-    result['svg'] = contain_svg(original, width, height)
+    result['svg'] = contain_observed_svg(original, image)
     if not within_canvas(original, width, height):
         # Most model renderers already enforce the boundary. Recheck an
         # adjusted model before binding a validation proof to the saved bytes.
