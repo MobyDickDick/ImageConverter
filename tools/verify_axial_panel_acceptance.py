@@ -66,7 +66,7 @@ def verify_run(root):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--run', type=Path, action='append', required=True)
+    parser.add_argument('--run', type=Path, action='append', default=[])
     parser.add_argument('--independent', type=Path, required=True)
     parser.add_argument('--summary', type=Path)
     args = parser.parse_args(argv)

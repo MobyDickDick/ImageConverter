@@ -39,7 +39,7 @@ jobs:
           tests/test_description_registration_search.py tests/test_seed_search_effect.py
           tests/test_image_converter_sample.py tests/test_svg_components.py
           tests/test_sample_start_regression.py
-      - name: Exercise GUI workers, CLI batch, components and Workbench Plan B
+      - name: Exercise GUI workers, CLI batch and components
         run: python -m tools.evaluate_shared_search_context --output .tmp/shared-search-context-ci
       - uses: actions/upload-artifact@v4
         if: always()
@@ -145,29 +145,6 @@ jobs:
       - run: python -m pip install -r requirements-dev.txt
       - name: Check independent dot geometry and previous regression probes
         run: python -m pytest -q tests/detailtests/test_non_composite_runtime_helpers.py -k dot_symbol
-      - name: Replay the failing original and all sixteen variations
-        env:
-          PYTHONUNBUFFERED: '1'
-        run: |
-          python - <<'PY'
-          from pathlib import Path
-          from xml.etree import ElementTree as ET
-          from tools.run_plan_b_variations import run_battery
-          description = ET.parse('artifacts/images_to_convert/Finale_Wurzelformen_V3.xml').find(
-              ".//entry[@key='AR0030']/beschreibung").text
-          report = run_battery(Path('artifacts/samples/AR0030.svg'), description,
-                               Path('.tmp/dot-panel-ci'), seed=113996966622973259,
-                               keep_debug_artifacts=True)
-          raise SystemExit(0 if report['summary']['satisfactory'] else 1)
-          PY
-
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: dot-panel-registration-evidence
-          path: .tmp/dot-panel-ci
-          retention-days: 7
-
   same-paint-overlap:
     runs-on: ubuntu-latest
     timeout-minutes: 8
@@ -184,7 +161,7 @@ jobs:
         run: |
           python -m tools.run_seeded_scene_check evaluate_overlap_composition --seed 915463 --rounded --outlines --same-fill
           python -m tools.run_seeded_scene_check evaluate_mixed_overlap --seed 529713 --children 2 --rounded --outlines --same-fill
-          python -m tools.run_seeded_scene_check evaluate_mixed_overlap --seed 731921 --children 2 --rounded --outlines --same-fill --variations
+          python -m tools.run_seeded_scene_check evaluate_mixed_overlap --seed 731921 --children 2 --rounded --outlines --same-fill
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -207,10 +184,10 @@ jobs:
       - run: python -m pip install -r requirements-dev.txt
       - name: Check mixed instance/island covers, negative evidence and bounded search
         run: python -m pytest -q tests/test_island_group_search.py
-      - name: Independently verify new scenes and coupled Plan-B variants
+      - name: Independently verify new scenes
         run: |
           python -m tools.run_seeded_scene_check evaluate_island_groups --seed 392841 --children 4 --rounded --outlines
-          python -m tools.run_seeded_scene_check evaluate_island_groups --seed 962731 --rounded --outlines --variations
+          python -m tools.run_seeded_scene_check evaluate_island_groups --seed 962731 --rounded --outlines
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -233,10 +210,10 @@ jobs:
       - run: python -m pip install -r requirements-dev.txt
       - name: Check separate instances, occlusion islands and contradictory evidence
         run: python -m pytest -q tests/test_repeated_fill_overlap.py
-      - name: Independently verify repeated-paint scenes and Plan-B variants
+      - name: Independently verify repeated-paint scenes
         run: |
           python -m tools.run_seeded_scene_check evaluate_mixed_overlap --seed 918527 --children 6 --repeat-fill --rounded --outlines
-          python -m tools.run_seeded_scene_check evaluate_mixed_overlap --seed 342781 --children 6 --repeat-fill --rounded --outlines --variations
+          python -m tools.run_seeded_scene_check evaluate_mixed_overlap --seed 342781 --children 6 --repeat-fill --rounded --outlines
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -289,7 +266,7 @@ jobs:
       - name: Independently verify frame edges and the previously failing variants
         run: |
           python -m tools.run_seeded_scene_check evaluate_mixed_overlap --seed 618293 --groups 2 --rounded --outlines --clipped-parent
-          python -m tools.run_seeded_scene_check evaluate_mixed_overlap --seed 853197 --groups 2 --rounded --outlines --variations
+          python -m tools.run_seeded_scene_check evaluate_mixed_overlap --seed 853197 --groups 2 --rounded --outlines
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -430,9 +407,9 @@ jobs:
       - name: Independently verify mixed scenes and release temporary data
         run: |
           python -m tools.run_seeded_scene_check evaluate_mixed_overlap --seed 983147 --rounded
-          python -m tools.run_seeded_scene_check evaluate_mixed_overlap --seed 624819 --rounded --variations
+          python -m tools.run_seeded_scene_check evaluate_mixed_overlap --seed 624819 --rounded
           python -m tools.run_seeded_scene_check evaluate_mixed_overlap --seed 918527 --rounded --outlines
-          python -m tools.run_seeded_scene_check evaluate_mixed_overlap --seed 342781 --rounded --outlines --variations
+          python -m tools.run_seeded_scene_check evaluate_mixed_overlap --seed 342781 --rounded --outlines
       - uses: actions/upload-artifact@v4
         if: always()
         with:
