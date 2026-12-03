@@ -97,6 +97,7 @@ def test_catalogs_supply_matching_geometry_instead_of_manual_review():
 
 
 @pytest.mark.parametrize('seed', [273, 1947])
+@pytest.mark.per_test_timeout(280,fail_on_timeout=True)
 def test_gui_cli_upload_with_user_description_passes_saved_result_check(tmp_path, seed, monkeypatch):
     import shutil
     import subprocess
@@ -118,7 +119,7 @@ def test_gui_cli_upload_with_user_description_passes_saved_result_check(tmp_path
                '--start', 'UPLOAD', '--end', 'UPLOAD', '--execution-mode', 'semantic-only',
                '--search-seconds', '120', '--search-max-seconds', '240', '--search-seed', str(seed),
                '--log-file', str(tmp_path/'converter.local.log'), '--fail-on-batch-failures']
-    completed = subprocess.run(command, cwd=ROOT, capture_output=True, timeout=40)
+    completed = subprocess.run(command, cwd=ROOT, capture_output=True, timeout=260)
     assert completed.returncode == 0, completed.stdout.decode(errors='replace')
     job = {}
     collect_result(tmp_path, job, completed.returncode)

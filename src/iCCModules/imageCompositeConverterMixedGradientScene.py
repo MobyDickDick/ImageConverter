@@ -1934,8 +1934,10 @@ def _fit_instances_steps(width, height, *, pixels, contract, objects, render_fn,
             # or resize opposite bounds together before individual coordinates:
             # moving just one bound also changes the gradient's color field and
             # can violate the original error bound despite fixing a local side.
-            for axis in range(2):
-                for shift in (-.03125, .03125, -.0078125, .0078125, -.0625, .0625):
+            # Interleave axes so a short image deadline reaches vertical
+            # boundary alternatives before exhausting horizontal ones.
+            for shift in (-.03125, .03125, -.0078125, .0078125, -.0625, .0625):
+                for axis in range(2):
                     candidate = parameters.copy()
                     candidate[[axis, axis+2]] += shift
                     yield candidate

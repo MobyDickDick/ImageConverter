@@ -315,7 +315,9 @@ def description_assertions(description: str) -> dict:
     # A crossed panel's joint owns a ring and two separate linkage segments;
     # the named connector and an arrow shaft/head are additional native parts.
     # Keep this draft route bounded to the complete declared composition.
-    if (objects == dict(square=1,diagonal=2,circle=1,line=1)
+    if ({key:value for key,value in objects.items() if key!='diagonal'} == dict(square=1,circle=1,line=1)
+            and objects.get('diagonal',0) in {0,2}
+            and re.search(r'\bmit\s+(?:hell\w*\s+)?diagonalen\b',words)
             and all(word in words for word in ('gelenkgestänge','anschluss','pfeil','schaft'))
             and re.search(r'\bdreieckig[enrms]*\s+kopf\b',words)
             and not re.search(r'\b(?:ohne|kein\w*)\s+(?:anschluss|gelenk|pfeil|schaft)',words)):
