@@ -22,7 +22,7 @@ def logical_composition_svg(svg):
     root=ET.fromstring(svg)
     effects={'transform','style','opacity','stroke-opacity','fill-opacity','clip-path','mask','filter',
              'display','visibility','stroke-dasharray'}
-    if any(effects.intersection(node.attrib) for node in root.iter()):
+    if any(node.tag.rsplit('}',1)[-1]=='style' or effects.intersection(node.attrib) for node in root.iter()):
         return svg
     for group in root.iter():
         if group.get('data-fallback-group')!='crossed_panel_linkage':
@@ -46,6 +46,7 @@ def logical_composition_svg(svg):
         length=np.linalg.norm(axis)
         if (not np.isfinite([*a,*b,*c,*d,*center,radius]).all() or length<=0 or radius<=0
                 or max(abs(axis[0]*(p-a)[1]-axis[1]*(p-a)[0])/length for p in (b,c,center))>1e-6
+                or any(np.dot(v,axis)<=0 for v in (b-a,c-b,d-c))
                 or max(np.linalg.norm(b-center),np.linalg.norm(c-center))>radius+1e-6
                 or np.dot(b-center,c-center)>=0):
             continue

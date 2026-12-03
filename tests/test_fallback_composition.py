@@ -47,6 +47,17 @@ def test_declared_composition_starts_from_pixels_and_remains_an_unconfirmed_draf
     ET.SubElement(damaged,'{http://www.w3.org/2000/svg}line',x1='80',y1='90',x2='95',y2='105',stroke='gray')
     with pytest.raises(ValueError):
         validate_svg_assertions(ET.tostring(damaged,encoding='unicode'),assertions)
+    for damage in ('stylesheet','reversing_link'):
+        damaged=ET.fromstring(result['svg'])
+        if damage=='stylesheet':
+            ET.SubElement(damaged,'{http://www.w3.org/2000/svg}style').text='circle {fill:none;stroke:none}'
+        else:
+            first=next(node for node in damaged.iter() if node.get('data-part')=='link0')
+            second=next(node for node in damaged.iter() if node.get('data-part')=='link1')
+            for axis in ('x','y'):
+                first.set(axis+'1',str(2*float(second.get(axis+'2'))-float(second.get(axis+'1'))))
+        with pytest.raises(ValueError):
+            validate_svg_assertions(ET.tostring(damaged,encoding='unicode'),assertions)
 
 
 def fit(case, mode='combined', session=None, renderer=render, max_probes=32, assertions=None):
