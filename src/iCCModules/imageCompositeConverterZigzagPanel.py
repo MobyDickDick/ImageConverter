@@ -348,6 +348,14 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
     if best is None:
         return None
     initial_error = best[3]
+
+    def diagnose(stage):
+        import os
+        if session and os.environ.get('ICC_REPEATED_DIAGNOSTICS') == '1':
+            session.record(event='repeated_panel_stage',stage=stage,evaluations=evaluations,
+                quality=pixel_quality(arr,best[2]),parameters=np.asarray(p).tolist(),svg=best[1])
+
+    diagnose('initial')
     for step in (1., .5, .25, .125):
         # A repeated scene still needs palette and coupled stroke refinement.
         # Repeating every coarse coordinate consumes that shared deadline even
@@ -360,6 +368,7 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
                     result = measure(candidate)
                     if result is not None and result[0] < best[0]-1e-9:
                         p, best = candidate, result
+    diagnose('coarse_registration')
     if repeated:
         # Refine the bounded gradient palette independently of the strokes.
         # A dark rail cannot be allowed to stand in for the hidden panel fill.
@@ -373,6 +382,7 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
                         best = result
                     else:
                         shades[index] = old
+        diagnose('palette')
         quality = pixel_quality(arr, best[2])
         if quality and not quality['passed']:
             # The measured palette belongs to observed image columns. A
@@ -389,6 +399,7 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
             if repair_seed is None:
                 return None
             best = repair_seed
+            diagnose('profile_space')
             # The top/bottom raster fringe can make the first rim estimate
             # pale. Compare the independently observed rail ink at native
             # boundary alternatives before refining dashed interior strokes.
@@ -422,6 +433,7 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
                             if result is not None and result[0] < best[0]-1e-9:
                                 p, best, chosen_style = candidate, result, dash_styles[group]
                 dash_styles[group] = chosen_style
+            diagnose('dash_hypotheses')
             for step in (2., 1., .5):
                 for index in range(len(shades)):
                     for sign in (-1, 1):
@@ -459,6 +471,7 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
                             result = measure(candidate)
                             if result is not None and result[0] < best[0]-1e-9:
                                 p, best = candidate, result
+                diagnose('fine_registration:'+str(step))
             if satisfactory is None:
                 # Period and phase move the whole observed repeated group.
                 # Probe them jointly around the best registration instead of

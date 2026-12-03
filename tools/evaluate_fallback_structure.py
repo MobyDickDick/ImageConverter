@@ -259,6 +259,14 @@ def evaluate_cli(inputs, output, seconds=8., max_seconds=10., modes=('off', 'com
                     result['native_certificate'] = dict(status=row.get('status'),
                         svg_sha256=row.get('svg_sha256'), source_file_sha256=row.get('source_file_sha256'),
                         full_scene_validations=(row.get('search_control') or {}).get('full_scene_validations', 0))
+                if result.get('output_svg') and not result.get('model_confirmed'):
+                    # Unknown frozen prose cannot certify a model. This legacy
+                    # ablation independently measures its explicitly unconfirmed
+                    # geometry; retain the strict description failure as evidence.
+                    result['description_quality'] = dict(satisfactory=result['satisfactory'],
+                        failures=result['failures'], semantic=result.get('semantic'))
+                    svg = (arm/result['output_svg']).read_text(encoding='utf-8')
+                    result.update(measure_quality(image, svg))
                 results.append(result)
                 print(case['audit_name'], mode, result['satisfactory'], result.get('failures'), flush=True)
                 (output / 'summary.json').write_text(json.dumps(dict(schema='fallback_structure_cli_v1',
