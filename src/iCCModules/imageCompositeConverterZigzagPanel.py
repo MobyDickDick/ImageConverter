@@ -458,11 +458,14 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
             # Rank coarse widths/phases first, then refine the winning native
             # pattern. Keep the exhaustive grid for an unresolved scene below.
             dash_groups=((2,21,14),(1,18,9),(0,15,4))
+            original_dash_widths={index:p[index] for _,_,index in dash_groups}
             def search_dashes(groups, *, coarse=True):
                 nonlocal p,best
                 all_factors=(.5,.75,1.,1.5,2.,3.)
                 for group,ink_index,width_index in groups:
                     baseline=p.copy()
+                    if not coarse:
+                        baseline[width_index]=original_dash_widths[width_index]
                     chosen_style=dash_styles[group]
                     choice=None
                     def probe_dash(factor,on,off,phase):
@@ -477,19 +480,13 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
                         if result is not None and result[0]<best[0]-1e-9:
                             p,best,chosen_style=candidate,result,dash_styles[group]
                             choice=factor,on,off,phase
-                    factors=(1.,.5,2.) if coarse else all_factors
+                    factors=all_factors
                     phases=(0.,.5) if coarse else (0.,.25,.5,.75)
                     for factor in factors:
                         for on,off in ((1.,1.),(3.,1.)):
                             for phase in phases:
                                 probe_dash(factor,on,off,phase)
                     if coarse and choice is not None:
-                        factor,on,off,phase=choice
-                        index=all_factors.index(factor)
-                        for neighbour in (index-1,index+1):
-                            if 0<=neighbour<len(all_factors) and all_factors[neighbour] not in factors:
-                                for offset in phases:
-                                    probe_dash(all_factors[neighbour],on,off,offset)
                         factor,on,off,phase=choice
                         for offset in ((phase-.25)%1,(phase+.25)%1):
                             probe_dash(factor,on,off,offset)
