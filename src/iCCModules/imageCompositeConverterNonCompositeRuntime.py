@@ -1577,6 +1577,14 @@ def runNonCompositeIterationImpl(
                 # exact winning bytes, including its final rendering.
                 write_validation_log_fn([f"status={status}", "model_state="+selected.state])
                 return base_name, description, params, 1, fitted['error']
+    if declared.get('native_composition_draft'):
+        from src.iCCModules.imageCompositeConverterFallbackComposition import observed_composition_draft
+        draft=observed_composition_draft(perc_img,original_description,render_svg_to_numpy_fn,session)
+        if draft is not None:
+            params['native_structure_draft']=draft['structure_search']
+            write_validation_log_fn(['status=native_composition_draft','model_confirmed=0'])
+            write_attempt_artifacts_fn(draft['svg'],draft['rendered'])
+            return base_name,description,params,1,calculate_error_fn(perc_img,draft['rendered'])
     if implicit_primitives:
         return primitive_reconstruction()
     # An unresolved description must remain unresolved. No template lookup,

@@ -12,6 +12,35 @@ from src.iCCModules.imageCompositeConverterFallbackGroups import NS, part_region
 DRAWABLE = {'rect', 'circle', 'ellipse', 'line', 'polygon', 'polyline', 'path', 'text'}
 
 
+def observed_composition_draft(image, description, render_fn, session):
+    """Complete explicitly named native groups without issuing a model proof."""
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import (
+        description_assertions, draft_assertions, validate_svg_assertions,
+    )
+    assertions=description_assertions(description)
+    if not assertions.get('native_composition_draft') or session is None or session.time_reason():
+        return None
+    from src.iCCModules.imageCompositeConverterFallbackStructure import explore_structures
+    from src.iCCModules.imageCompositeConverterFilledSymbols import _hex
+    height,width=image.shape[:2]
+    border=np.concatenate((image[0],image[-1],image[:,0],image[:,-1]))
+    root=ET.Element(f'{{{NS}}}svg',width=str(width),height=str(height),viewBox=f'0 0 {width} {height}')
+    ET.SubElement(root,f'{{{NS}}}rect',width=str(width),height=str(height),fill=_hex(np.median(border,axis=0)))
+    svg=ET.tostring(root,encoding='unicode')
+    initial=render_fn(svg,width,height)
+    if initial is None:
+        return None
+    fitted,report=explore_structures(svg,image,initial,render_fn,session,draft_assertions(assertions),
+                                    mode='combined',max_probes=32)
+    try:
+        validate_svg_assertions(fitted['svg'],assertions)
+    except ValueError:
+        return None
+    if fitted['svg']==svg:
+        return None
+    return dict(fitted,structure_search=report,model_confirmed=False)
+
+
 def residual_line_owner(svg, line):
     """Identify a proposed line retracing an existing native group edge.
 

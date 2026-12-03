@@ -283,9 +283,6 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
     render_cache = {}
     border = np.concatenate((pixels[0], pixels[-1], pixels[:, 0], pixels[:, -1]))
     observed_crop = bool(repeated and session and np.any(np.max(abs(border-255.),axis=1)>5))
-    # Cropped rims must not stretch the palette measured in source columns.
-    # Use that invariant map from the first probe, before fitting the rim.
-    profile_space = observed_crop
     background = np.median(border, axis=0)
     reference_contrast = np.max(np.abs(pixels-background), axis=2) > 25
     collect_satisfactory = bool(repeated and session and session.is_reference(arr))

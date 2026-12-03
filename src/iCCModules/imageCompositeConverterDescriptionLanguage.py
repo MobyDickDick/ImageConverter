@@ -312,6 +312,15 @@ def description_assertions(description: str) -> dict:
     if symmetric_lines:
         objects = dict(circle=1, line=2)
     from src.iCCModules.imageCompositeConverterSprayPanel import spray_contract
+    # A crossed panel's joint owns a ring and two separate linkage segments;
+    # the named connector and an arrow shaft/head are additional native parts.
+    # Keep this draft route bounded to the complete declared composition.
+    if (objects == dict(square=1,diagonal=2,circle=1,line=1)
+            and all(word in words for word in ('gelenkgestänge','anschluss','pfeil','schaft'))
+            and re.search(r'\bdreieckig[enrms]*\s+kopf\b',words)
+            and not re.search(r'\b(?:ohne|kein\w*)\s+(?:anschluss|gelenk|pfeil|schaft)',words)):
+        objects.update(circle=2,diagonal=4,line=3,triangle=1)
+        assertions['native_composition_draft'] = True
     spray_total = re.search(r'\binsgesamt\s+(\d+)\s+(?:sprüh)?strahlen\b', words)
     spray_groups = re.search(r'\b(?:insgesamt|die)\s+(drei|vier|fünf|[0-9]+)\s+sprühgruppen\b',words)
     if (spray_total or spray_groups) and spray_contract(normalized):

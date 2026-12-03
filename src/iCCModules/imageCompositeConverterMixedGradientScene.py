@@ -1957,6 +1957,7 @@ def _fit_instances_steps(width, height, *, pixels, contract, objects, render_fn,
                 yield candidate
 
     checkpoint_error = float('inf')
+    boundary_probes = 0
     border_pixels = np.concatenate((pixels[0], pixels[-1], pixels[:, 0], pixels[:, -1]))
     viewport_crop = clipped_rectangle or bool(np.any(np.min(border_pixels, axis=1) < 230))
 
@@ -1967,8 +1968,12 @@ def _fit_instances_steps(width, height, *, pixels, contract, objects, render_fn,
         return observed_viewport_crop(svg, width, height)
 
     def satisfactory(p, measured):
-        nonlocal checkpoint_error
+        nonlocal checkpoint_error,boundary_probes
         quality = qualities(measured[3])
+        if clipped_rectangle and boundary_probes<3:
+            progress('primitive_mixed_gradient_scene_v1',event='boundary_registration_probe',
+                     parameters=p[:5].tolist(),local_checks=quality,regions=regions)
+            boundary_probes+=1
         if not all(q and q['passed'] for q in quality):
             return False
         # Preserve a fully checked incumbent while the common minimum-effort
