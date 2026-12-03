@@ -404,17 +404,25 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
                 return None
             best = repair_seed
             diagnose('profile_space')
-            # A shared grey fill cannot cross a contrast threshold by moving
-            # one RGB channel while the other two keep the old maximum. Probe
-            # bounded neutral palette shifts together, with the same pixel gate.
+            # A darkened terminal stop can substitute for a displaced frame
+            # edge while painting an extra full-height foreground column.
+            # Compare the endpoint shade and right edge together; neither
+            # isolated move has to improve that coupled registration first.
             incumbent=p.copy()
-            for delta in (-8.,-4.,-2.,-1.,1.,2.,4.,8.):
-                candidate=incumbent.copy()
-                candidate[24:27]=(np.asarray(incumbent[24:27])+delta).tolist()
-                result=measure(candidate)
-                if result is not None and result[0]<best[0]-1e-9:
-                    p,best=candidate,result
-            diagnose('neutral_palette')
+            palette=shades.copy()
+            chosen_palette=palette.copy()
+            for edge_delta in (-1.,-.5,0.,.5,1.):
+                for shade_delta in (-8.,-4.,0.,4.,8.):
+                    shades[:]=palette
+                    shades[-1]=palette[-1]+shade_delta
+                    candidate=incumbent.copy()
+                    candidate[2]+=edge_delta
+                    result=measure(candidate)
+                    if result is not None and result[0]<best[0]-1e-9:
+                        p,best=candidate,result
+                        chosen_palette=shades.copy()
+            shades[:]=chosen_palette
+            diagnose('terminal_palette_and_frame')
             # The top/bottom raster fringe can make the first rim estimate
             # pale. Compare the independently observed rail ink at native
             # boundary alternatives before refining dashed interior strokes.
