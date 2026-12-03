@@ -316,6 +316,8 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
         error = float(error_fn(arr,raster))
         if not np.isfinite(error):
             return None
+        if session and session.is_reference(arr):
+            session.observe(error,evaluation=False)
         delta = np.square(pixels-raster.astype(float)).mean(axis=2)
         loss = float(delta[mask].mean() if mask is not None else delta.mean())
         return loss,error,content,raster
@@ -485,6 +487,17 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
                     # adjustments, scored on each original ray mask.
                     if not refine(name,ray_shifts[i][j],component_masks[name],[scale]*4,
                                   steps=(.25,.125),rounds=1):
+                        return None
+            # Endpoint registration changes each dash's pixel coverage. Refit
+            # paint/phase only for rays still outside the unchanged local gate.
+            for i,group in enumerate(ray_dashes):
+                for j,dashes in enumerate(group):
+                    name=f'spray_{i+1}_ray_{j+1}_dashes'
+                    measured=measure(component_masks[name])
+                    if measured is None:
+                        return None
+                    if measured[0]/255**2>.002 and not refine(name,dashes,component_masks[name],
+                            [scale,scale,scale,scale,8],steps=(.125,.0625),rounds=1):
                         return None
     final = measure()
     if final is None or final[1] >= initial[1]-1e-9:

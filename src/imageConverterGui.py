@@ -1200,6 +1200,7 @@ def retain_best_preview(folder: Path, job: dict) -> None:
         job.pop('result_rejection',None)
         job.update(status='done', result=True, quality='warning', pixel_quality=quality,
                    description_error=error, retained_preview=True,
+                   geometric_draft=not bool(error),
                    description_validation_version=DESCRIPTION_VALIDATION_VERSION,
                    message='Bester vorhandener Vektorentwurf aus der Suche erhalten. '
                            'Die vollständige Modellprüfung ist noch offen; bitte den Entwurf prüfen.')
@@ -1513,6 +1514,7 @@ def collect_result(folder: Path, job: dict, returncode: int) -> None:
                   and quality is not None and quality['passed'] and not description_error)
         job.update(status="done", result=True, quality="passed" if passed else "warning",
                    description_error=description_error,
+                   geometric_draft=bool(not passed and not description_error),
                    description_validation_version=DESCRIPTION_VALIDATION_VERSION,
                    message=("SVG erstellt. Qualitätsprüfung bestanden." if passed else
                             "Entwurf erstellt. Die Qualitätsprüfung wurde nicht bestanden; bitte das Ergebnis prüfen."))

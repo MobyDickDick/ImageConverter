@@ -1985,6 +1985,7 @@ def _fit_instances_steps(width, height, *, pixels, contract, objects, render_fn,
                        'primitive_mixed_gradient_scene_v1', preserve_initial_error=True,
                        loss_fn=loss, initial_candidates=corner_seeds(),
                        refinement_steps=(.125, .0625) if clipped_rectangle else (1., .5, .25, .125),
+                       reconsider_after=0 if clipped_rectangle else None,
                        eager_satisfactory=clipped_rectangle,
                        satisfactory_fn=satisfactory)
     if fitted is None:

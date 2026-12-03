@@ -242,4 +242,6 @@ def fit_flame_disk(width, height, *, description, image, render_fn, error_fn):
         return all(cv2.pointPolygonTest(outside, tuple(map(float, point)), False) > 0 for point in inside)
 
     return _register(p, geometry, build, valid, pixels.astype(np.uint8), render_fn, error_fn,
-                     'raster_flame_disk_registration')
+                     'raster_flame_disk_registration',preserve_initial_error=True,
+                     satisfactory_fn=lambda parameters,measured:valid(parameters),
+                     eager_satisfactory=True,reconsider_after=0)
