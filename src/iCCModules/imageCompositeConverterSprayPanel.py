@@ -422,6 +422,54 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
         ray_dashes[:]=[[[1.1*scale,.55*scale,0.,s[8],s[9]] for _ in range(3)] for s in sprays]
         ray_shifts[:]=[[[0.]*4 for _ in range(3)] for _ in sprays]
         dash_enabled=True
+        if session:
+            # One complete render measures all fifteen fixed observed masks.
+            # Their independent coarse proposals need not repaint the entire
+            # panel fifteen times. Combined winners are remeasured and refined
+            # individually below; no independent score grants acceptance.
+            records=[]
+            for i,(ax,cy,bx,upper,rise,lower,fall,gap,sw,shade) in enumerate(sprays):
+                base=float(np.mean(fill[max(0,int(ax-x)):int(bx-x)+1]))
+                for j,(a,b,c,d) in enumerate([(ax,cy-gap,ax+upper,cy-rise),(ax,cy,bx,cy),
+                                             (ax,cy+gap,ax+lower,cy+fall)]):
+                    length=np.hypot(c-a,d-b)
+                    along=((xx+.5-a)*(c-a)+(yy+.5-b)*(d-b))/length
+                    across=abs((xx+.5-a)*(d-b)-(yy+.5-b)*(c-a))/length
+                    mask=(along>=-.5)&(along<=length+.5)&(across<=1.25*scale)
+                    records.append((ray_dashes[i][j],mask,base,sw,shade))
+            measured=measure()
+            if measured is None:
+                return None
+            delta=np.square(pixels-measured[3].astype(float)).mean(axis=2)
+            losses=[float(delta[mask].mean()) for _,mask,*_ in records]
+            saved=[vector.copy() for vector,*_ in records]
+
+            def score_dash_batch():
+                measured=measure()
+                if measured is not None:
+                    delta=np.square(pixels-measured[3].astype(float)).mean(axis=2)
+                    for k,(vector,mask,*_) in enumerate(records):
+                        loss=float(delta[mask].mean())
+                        if loss<losses[k]-1e-8:
+                            losses[k],saved[k]=loss,vector.copy()
+                return not session.time_reason()
+
+            for period in np.linspace(1.25,3.5,7)*scale:
+                for duty in (.6,.8):
+                    for compensate in (True,False):
+                        for vector,mask,base,sw,shade in records:
+                            paint=float(np.clip(base-(base-shade)/duty,130,215)) if compensate else shade
+                            vector[:]=[period*duty,period*(1-duty),0.,sw,paint]
+                        if not score_dash_batch():
+                            return None
+            for phase in np.arange(6)/6:
+                for k,(vector,*_) in enumerate(records):
+                    vector[:]=saved[k]
+                    vector[2]=(vector[0]+vector[1])*phase
+                if not score_dash_batch():
+                    return None
+            for k,(vector,*_) in enumerate(records):
+                vector[:]=saved[k]
         for i,(ax,cy,bx,upper,rise,lower,fall,gap,sw,shade) in enumerate(sprays):
             ends=[(ax,cy-gap,ax+upper,cy-rise),(ax,cy,bx,cy),(ax,cy+gap,ax+lower,cy+fall)]
             base=float(np.mean(fill[max(0,int(ax-x)):int(bx-x)+1]))
@@ -440,7 +488,7 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
                 # The supervised image budget covers all fifteen rays. Use a
                 # coarse period/duty pass followed by phase registration,
                 # instead of a full Cartesian grid for every individual ray.
-                for period in np.linspace(1.25,3.5,7 if session else 19)*scale:
+                for period in (() if session else np.linspace(1.25,3.5,19)*scale):
                     for duty in ((.6,.8) if session else (.45,.6,.75)):
                         for phase in ((0.,) if session else np.arange(6)/6):
                             compensated=float(np.clip(base-(base-shade)/duty,130,215))
@@ -451,16 +499,6 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
                                     best,saved=candidate,vector.copy()
                                 if session and session.time_reason():
                                     return None
-                if session:
-                    period=saved[0]+saved[1]
-                    for phase in np.arange(6)/6:
-                        vector[:]=saved
-                        vector[2]=period*phase
-                        candidate=measure(mask)
-                        if candidate is not None and candidate[0]<best[0]:
-                            best,saved=candidate,vector.copy()
-                        if session.time_reason():
-                            return None
                 vector[:]=saved
                 if not refine(f'spray_{i+1}_ray_{j+1}_dashes',vector,mask,
                               [scale,scale,scale,scale,8],steps=((.0625,) if session else (.125,.0625,.03125)),

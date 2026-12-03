@@ -122,6 +122,6 @@ def test_gui_cli_upload_with_user_description_passes_saved_result_check(tmp_path
     assert completed.returncode == 0, completed.stdout.decode(errors='replace')
     job = {}
     collect_result(tmp_path, job, completed.returncode)
-    assert job['quality'] == 'passed' and job['pixel_quality']['passed']
+    assert job['quality'] == 'passed' and job['pixel_quality']['passed'],job
     assert job['search_summary']['satisfactory']
     assert job['search_summary']['candidate_evaluations'] > 0
