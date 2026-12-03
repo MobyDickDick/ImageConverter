@@ -256,6 +256,9 @@ def evaluate_cli(inputs, output, seconds=8., max_seconds=10., modes=('off', 'com
                     result['compatibility_draft'] = (row.get('params') or {}).get('native_compatibility_draft')
                     selection = (row.get('params') or {}).get('model_selection') or {}
                     result['model_selection'] = {k: selection.get(k) for k in ('state', 'selected_model')}
+                    result['native_certificate'] = dict(status=row.get('status'),
+                        svg_sha256=row.get('svg_sha256'), source_file_sha256=row.get('source_file_sha256'),
+                        full_scene_validations=(row.get('search_control') or {}).get('full_scene_validations', 0))
                 results.append(result)
                 print(case['audit_name'], mode, result['satisfactory'], result.get('failures'), flush=True)
                 (output / 'summary.json').write_text(json.dumps(dict(schema='fallback_structure_cli_v1',
@@ -290,8 +293,11 @@ def validate_cli_results(inputs, output, manifest, results):
         if row.get('model_confirmed'):
             # A fully certified native model can supersede a historical draft.
             # Its certificate and original source claims must both remain valid.
-            proof = row.get('model_selection') or {}
-            if proof.get('state') != 'passed' or not proof.get('selected_model'):
+            proof = row.get('native_certificate') or {}
+            source = output/'combined'/case['case_id']/'input'/(case['case_id']+'.png')
+            if (proof.get('status') != 'validated' or not proof.get('full_scene_validations')
+                    or proof.get('svg_sha256') != digest(path)
+                    or proof.get('source_file_sha256') != digest(source)):
                 raise AssertionError('Missing native model certificate: '+case['case_id'])
             description = (inputs/case['case_id']/'description.txt').read_text(encoding='utf-8')
             resolved = resolve_catalog_similarity_description(description, Path(__file__).resolve().parents[1])

@@ -64,6 +64,9 @@ jobs:
       - name: Replay the fixed repeated source and all sixteen recorded variations
         if: ${{ !cancelled() }}
         run: python -m tools.replay_plan_b_issue_batch --manifest artifacts/evaluation/repeated_panel_ci_v1/manifest.json --output-dir ci-suite/repeated
+      - name: Replay the additional repeated source cohort with the unchanged image deadline
+        if: ${{ !cancelled() }}
+        run: python -m tools.replay_plan_b_issue_batch --manifest artifacts/evaluation/repeated_panel_ci_v1/manifest.json --output-dir ci-suite/repeated-holdout --seed 20261025
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -349,7 +349,10 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
         return None
     initial_error = best[3]
     for step in (1., .5, .25, .125):
-        for _ in range(1 if observed_crop else 2):
+        # A repeated scene still needs palette and coupled stroke refinement.
+        # Repeating every coarse coordinate consumes that shared deadline even
+        # for a translated, white-bordered scene whose frame is not clipped.
+        for _ in range(1 if repeated else 2):
             for index in range(len(p)):
                 for sign in (-1, 1):
                     candidate = p.copy()

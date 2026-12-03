@@ -1592,6 +1592,8 @@ def runNonCompositeIterationImpl(
                                   mode=os.environ.get('ICC_FALLBACK_STRUCTURE_MODE','combined'))
         if draft is not None:
             params['native_compatibility_draft']=draft['structure_search']
+            import hashlib
+            params['native_compatibility_draft']['svg_sha256']=hashlib.sha256(draft['svg'].encode('utf-8')).hexdigest()
             write_validation_log_fn(['status=native_compatibility_draft','model_confirmed=0'])
             write_attempt_artifacts_fn(draft['svg'],draft['rendered'])
             return base_name,description,params,1,calculate_error_fn(perc_img,draft['rendered'])

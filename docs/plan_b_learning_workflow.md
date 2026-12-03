@@ -94,6 +94,15 @@ werden weiterhin geprüft. Es gibt noch keine gelernte neue Topologie oder
 übergreifende automatische Codeänderung. `semantic-only` liest diese Statistik
 nicht und verändert sie nicht.
 
+Im ausdrücklich gewählten Modus `standard` kann eine ungelöste Beschreibung
+zusätzlich einen begrenzten geometrischen Entwurf aus beobachteten primitiven
+Formen und Linien liefern. Dieser Entwurf erhält keine Modellbestätigung und
+keinen Eintrag unter `validated/`, auch wenn seine Pixelbewertung besteht.
+`semantic-only` aktiviert diese Kompatibilitätssuche nicht. Der eingefrorene
+CLI-Vergleich der Fallback-Strukturen wählt deshalb ausdrücklich `standard`;
+bereits vollständig geprüfte native Modelle müssen dort weiterhin ihre
+Beschreibung sowie die unveränderten Bild- und Detailprüfungen bestehen.
+
 ```powershell
 .venv/Scripts/python.exe -m src.imageCompositeConverter EINGABE --descriptions-path BESCHREIBUNGEN.xml --output-dir AUSGABE --start ERSTES --end LETZTES --search-mode portfolio --search-seed 42 --search-budget 384
 ```
