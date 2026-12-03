@@ -414,6 +414,23 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
                     result = measure(candidate)
                     if result is not None and result[0] < best[0]-1e-9:
                         p, best = candidate, result
+            # Moving a rectangle's origin alone moves both opposite edges.
+            # A translated crop may need only its left/top edge corrected;
+            # preserve the independently fitted opposite edge in that probe.
+            for axis in (0,1):
+                for edge in ('start','end'):
+                    incumbent = p.copy()
+                    for delta in (-1.,-.5,-.25,.25,.5,1.):
+                        candidate = incumbent.copy()
+                        if edge == 'start':
+                            candidate[axis] += delta
+                            candidate[axis+2] -= delta
+                        else:
+                            candidate[axis+2] += delta
+                        result = measure(candidate)
+                        if result is not None and result[0] < best[0]-1e-9:
+                            p,best = candidate,result
+            diagnose('independent_frame_edges')
             # A pale thin solid line can mimic the average energy of dashes.
             # Compare bounded native dash hypotheses only after the solid
             # registration fails; the image, not a catalog identity, selects.
