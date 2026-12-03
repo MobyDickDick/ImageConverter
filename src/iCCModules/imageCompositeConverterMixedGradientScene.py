@@ -1974,7 +1974,8 @@ def _fit_instances_steps(width, height, *, pixels, contract, objects, render_fn,
         quality = qualities(measured[3])
         if clipped_rectangle and boundary_probes<3:
             progress('primitive_mixed_gradient_scene_v1',event='boundary_registration_probe',
-                     parameters=p[:5].tolist(),local_checks=quality,regions=regions)
+                     parameters=p[:5].tolist(),local_checks=quality,
+                     regions=[[int(value) for value in region] for region in regions])
             boundary_probes+=1
         if not all(q and q['passed'] for q in quality):
             return False

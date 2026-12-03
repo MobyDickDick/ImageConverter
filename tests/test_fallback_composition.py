@@ -30,6 +30,18 @@ def test_declared_composition_starts_from_pixels_and_remains_an_unconfirmed_draf
     assert result is not None
     assert all(r['complete'] for r in review(image,result['svg'],case).values())
     assert not session.validated and not result['model_confirmed']
+    from src.iCCModules.imageCompositeConverterCanvas import contain_svg
+    from tools.evaluate_fallback_cleanup import native_inventory_svg,verified
+    from tools.check_segment_scene import check_scene
+    annotation=next(row['annotation'] for row in verified()['cases'] if row['case_id']==case['case_id'])
+    delivered=contain_svg(result['svg'])
+    checked=check_scene(native_inventory_svg(delivered),annotation)
+    assert checked['complete'],checked
+    outside=ET.fromstring(delivered)
+    ET.SubElement(outside,'{http://www.w3.org/2000/svg}circle',cx='-20',cy='-20',r='5',fill='black')
+    hidden_extra=ET.tostring(outside,encoding='unicode')
+    assert ET.fromstring(native_inventory_svg(hidden_extra)).get('overflow')=='hidden'
+    assert not check_scene(native_inventory_svg(hidden_extra),annotation)['complete']
     assert not description_assertions(case['description']+' Ein weiterer Kreis.').get('native_composition_draft')
     damaged=ET.fromstring(result['svg'])
     ET.SubElement(damaged,'{http://www.w3.org/2000/svg}line',x1='80',y1='90',x2='95',y2='105',stroke='gray')
