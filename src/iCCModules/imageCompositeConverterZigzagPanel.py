@@ -454,40 +454,61 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
                     result = measure(candidate)
                     if result is not None and result[0] < best[0]-1e-9:
                         p, best = candidate, result
-            # Stabilize the fill after moving its frame, before spending the
-            # remaining image budget on dashed ink. A displaced contrast column
-            # cannot be repaired by any stroke pattern on the opposite side.
-            for step in (2., 1., .5):
-                for index in range(len(shades)):
-                    for sign in (-1, 1):
-                        old = shades[index].copy()
-                        shades[index] = old+sign*step
-                        result = measure(p)
-                        if result is not None and result[0] < best[0]-1e-9:
-                            best = result
-                        else:
-                            shades[index] = old
-            diagnose('registered_frame_palette')
             # A pale thin solid line can mimic the average energy of dashes.
-            # Compare bounded native dash hypotheses only after the solid
-            # registration fails; the image, not a catalog identity, selects.
-            for group, ink_index, width_index in ((2,21,14), (1,18,9), (0,15,4)):
-                baseline, previous_style = p.copy(), dash_styles[group]
-                chosen_style = previous_style
-                for factor in (.5, .75, 1., 1.5, 2., 3.):
-                    for on, off in ((1.,1.), (3.,1.)):
-                        candidate = baseline.copy()
-                        candidate[width_index] *= factor
-                        candidate[ink_index:ink_index+3] = p[35:38]
-                        unit = candidate[width_index]
-                        for phase in (0., .25, .5, .75):
-                            dash_styles[group] = (f' stroke-dasharray="{unit*on:.6f} {unit*off:.6f}"'
-                                                  f' stroke-dashoffset="{phase*unit*(on+off):.6f}"')
-                            result = measure(candidate)
-                            if result is not None and result[0] < best[0]-1e-9:
-                                p, best, chosen_style = candidate, result, dash_styles[group]
-                dash_styles[group] = chosen_style
+            # Rank coarse widths/phases first, then refine the winning native
+            # pattern. Keep the exhaustive grid for an unresolved scene below.
+            dash_groups=((2,21,14),(1,18,9),(0,15,4))
+            def search_dashes(groups, *, coarse=True):
+                nonlocal p,best
+                all_factors=(.5,.75,1.,1.5,2.,3.)
+                for group,ink_index,width_index in groups:
+                    baseline=p.copy()
+                    chosen_style=dash_styles[group]
+                    choice=None
+                    def probe_dash(factor,on,off,phase):
+                        nonlocal p,best,chosen_style,choice
+                        candidate=baseline.copy()
+                        candidate[width_index]*=factor
+                        candidate[ink_index:ink_index+3]=baseline[35:38]
+                        unit=candidate[width_index]
+                        dash_styles[group]=(f' stroke-dasharray="{unit*on:.6f} {unit*off:.6f}"'
+                                            f' stroke-dashoffset="{phase*unit*(on+off):.6f}"')
+                        result=measure(candidate)
+                        if result is not None and result[0]<best[0]-1e-9:
+                            p,best,chosen_style=candidate,result,dash_styles[group]
+                            choice=factor,on,off,phase
+                    factors=(1.,.5,2.) if coarse else all_factors
+                    phases=(0.,.5) if coarse else (0.,.25,.5,.75)
+                    for factor in factors:
+                        for on,off in ((1.,1.),(3.,1.)):
+                            for phase in phases:
+                                probe_dash(factor,on,off,phase)
+                    if coarse and choice is not None:
+                        factor,on,off,phase=choice
+                        index=all_factors.index(factor)
+                        for neighbour in (index-1,index+1):
+                            if 0<=neighbour<len(all_factors) and all_factors[neighbour] not in factors:
+                                for offset in phases:
+                                    probe_dash(all_factors[neighbour],on,off,offset)
+                        factor,on,off,phase=choice
+                        for offset in ((phase-.25)%1,(phase+.25)%1):
+                            probe_dash(factor,on,off,offset)
+                    dash_styles[group]=chosen_style
+            # Interior ink owns the observed repetitions. A solid outer frame
+            # need not wait for every hypothetical dashed-frame variant.
+            search_dashes(dash_groups[:2])
             diagnose('dash_hypotheses')
+            for step in (2.,1.,.5):
+                for index in range(len(shades)):
+                    for sign in (-1,1):
+                        old=shades[index].copy()
+                        shades[index]=old+sign*step
+                        result=measure(p)
+                        if result is not None and result[0]<best[0]-1e-9:
+                            best=result
+                        else:
+                            shades[index]=old
+            search_dashes(dash_groups[2:])
             # Antialiasing admits a pale wide stroke and a dark thin stroke
             # with similar pixel energy. Single-coordinate refinement cannot
             # cross that valley. Compare coupled ink/width hypotheses against
@@ -525,6 +546,8 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
                         candidate[12] += delta_period
                         candidate[13] += delta_phase
                         measure(candidate)
+            if satisfactory is None:
+                search_dashes(dash_groups,coarse=False)
             if satisfactory is not None:
                 p, best = satisfactory
     if best[3] >= initial_error-1e-9:
