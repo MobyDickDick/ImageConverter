@@ -165,6 +165,8 @@ def test_frozen_ci_crop_runtime_retains_a_validated_result_within_the_image_dead
                         emit=lambda **values: print(json.dumps(values),flush=True))
     session.bind_reference(image)
     session.description_assertions=description_assertions(case['description'])
+    certified_at=[]
+    session.on_validated=lambda *args:certified_at.append(session.evaluations)
     with image_search(session):
         selection=ModelSelection(image,case['description'],production_render,
                                  error_fn=lambda a,b:normalized_mse(a,b)[0])
@@ -172,6 +174,7 @@ def test_frozen_ci_crop_runtime_retains_a_validated_result_within_the_image_dead
             description=case['description'],image=image,render_fn=production_render,
             error_fn=lambda a,b:normalized_mse(a,b)[0]),True)])
     assert outcome.state=='passed',dict(selection.report(),quality=(outcome.candidate or {}).get('selection_quality'))
+    assert certified_at and session.evaluations==certified_at[0]
     assert measure_quality(image,outcome.candidate['svg'])['satisfactory']
 
 
