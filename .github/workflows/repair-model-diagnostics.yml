@@ -27,6 +27,7 @@ jobs:
       - name: Check both recorded repeated scene deadline regressions
         run: python -m pytest -q -s tests/test_zigzag_panel_runtime.py -k frozen_ci_crop_runtime
   compatibility-cli:
+    needs: repeated-deadline
     runs-on: ubuntu-latest
     timeout-minutes: 12
     env:
@@ -51,6 +52,7 @@ jobs:
           path: ci-suite/
           retention-days: 7
   bounded-scenes:
+    needs: repeated-deadline
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -91,6 +93,7 @@ jobs:
           path: ci-suite/
           retention-days: 7
   publication-regressions:
+    needs: repeated-deadline
     runs-on: ubuntu-latest
     timeout-minutes: 12
     env:
@@ -117,6 +120,7 @@ jobs:
           path: ci-suite/
           retention-days: 7
   dashed-spray-production:
+    needs: repeated-deadline
     runs-on: ubuntu-latest
     timeout-minutes: 8
     env:
@@ -138,6 +142,7 @@ jobs:
           path: ci-suite/
           retention-days: 7
   remaining-models:
+    needs: repeated-deadline
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env:
