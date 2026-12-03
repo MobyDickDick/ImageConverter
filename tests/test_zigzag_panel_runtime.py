@@ -161,7 +161,8 @@ def test_frozen_ci_crop_runtime_retains_a_validated_result_within_the_image_dead
     image=render(case['svg'],case['width'],case['height'])
     def production_render(svg,width,height):
         return render(contain_svg(svg,width,height),width,height)
-    session=ImageSearch(SearchPolicy(seconds=33,max_seconds=33,minimum_seconds=30),render_budget=4096)
+    session=ImageSearch(SearchPolicy(seconds=33,max_seconds=33,minimum_seconds=30),render_budget=4096,
+                        emit=lambda **values: print(json.dumps(values),flush=True))
     session.bind_reference(image)
     session.description_assertions=description_assertions(case['description'])
     with image_search(session):
@@ -170,7 +171,7 @@ def test_frozen_ci_crop_runtime_retains_a_validated_result_within_the_image_dead
         outcome=selection.run([('repeated',lambda:fit_zigzag_panel(case['width'],case['height'],
             description=case['description'],image=image,render_fn=production_render,
             error_fn=lambda a,b:normalized_mse(a,b)[0]),True)])
-    assert outcome.state=='passed',selection.report()
+    assert outcome.state=='passed',dict(selection.report(),quality=(outcome.candidate or {}).get('selection_quality'))
     assert measure_quality(image,outcome.candidate['svg'])['satisfactory']
 
 
