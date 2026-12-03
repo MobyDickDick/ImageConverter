@@ -454,6 +454,20 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
                     result = measure(candidate)
                     if result is not None and result[0] < best[0]-1e-9:
                         p, best = candidate, result
+            # Stabilize the fill after moving its frame, before spending the
+            # remaining image budget on dashed ink. A displaced contrast column
+            # cannot be repaired by any stroke pattern on the opposite side.
+            for step in (2., 1., .5):
+                for index in range(len(shades)):
+                    for sign in (-1, 1):
+                        old = shades[index].copy()
+                        shades[index] = old+sign*step
+                        result = measure(p)
+                        if result is not None and result[0] < best[0]-1e-9:
+                            best = result
+                        else:
+                            shades[index] = old
+            diagnose('registered_frame_palette')
             # A pale thin solid line can mimic the average energy of dashes.
             # Compare bounded native dash hypotheses only after the solid
             # registration fails; the image, not a catalog identity, selects.
@@ -474,16 +488,6 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
                                 p, best, chosen_style = candidate, result, dash_styles[group]
                 dash_styles[group] = chosen_style
             diagnose('dash_hypotheses')
-            for step in (2., 1., .5):
-                for index in range(len(shades)):
-                    for sign in (-1, 1):
-                        old = shades[index].copy()
-                        shades[index] = old+sign*step
-                        result = measure(p)
-                        if result is not None and result[0] < best[0]-1e-9:
-                            best = result
-                        else:
-                            shades[index] = old
             # Antialiasing admits a pale wide stroke and a dark thin stroke
             # with similar pixel energy. Single-coordinate refinement cannot
             # cross that valley. Compare coupled ink/width hypotheses against
