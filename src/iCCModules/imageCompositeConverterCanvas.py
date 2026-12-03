@@ -145,14 +145,8 @@ def _measure(root, width, height):
     return bounds
 
 
-@lru_cache(maxsize=256)
-def painted_bounds(svg, width=None, height=None):
-    """Return pre-viewport painted bounds in source pixels, including antialiasing."""
-    root = ET.fromstring(svg)
-    width, height, _ = _dimensions(root, width, height)
-    # An exact intrinsic viewport clip has an analytic intersection. MuPDF
-    # ignores SVG clips, so measuring it directly would launch librsvg for
-    # every cropped fitting probe despite the already known clip rectangle.
+def _unclipped_intrinsic_viewport(svg, root, width, height):
+    """Return different bytes only when the native root clip proves containment."""
     # Restrict this proof to an untransformed, uniquely referenced native clip
     # with no stylesheet or inline CSS capable of overriding its geometry.
     clip_id = root.get('clip-path', '')[5:-1]
@@ -161,7 +155,17 @@ def painted_bounds(svg, width=None, height=None):
         and not re.search(r'(?:clip(?:-path)?|transform|width|height)\s*:', root.get('style', ''), re.I)
         and not any(node.tag.rsplit('}', 1)[-1] == 'style' for node in root.iter())
         and bool(clip_id) and sum(node.get('id') == clip_id for node in root.iter()) == 1)
-    unclipped = without_redundant_viewport_crop(svg) if plain_clip else svg
+    return without_redundant_viewport_crop(svg) if plain_clip else svg
+
+
+@lru_cache(maxsize=256)
+def painted_bounds(svg, width=None, height=None):
+    """Return pre-viewport painted bounds in source pixels, including antialiasing."""
+    root = ET.fromstring(svg)
+    width, height, _ = _dimensions(root, width, height)
+    # Precise bounds still measure the visible intersection. Containment alone
+    # can use the stronger root-clip proof without rendering this geometry.
+    unclipped = _unclipped_intrinsic_viewport(svg,root,width,height)
     if unclipped != svg:
         bounds = painted_bounds(unclipped, width, height)
         if bounds is None:
@@ -174,6 +178,8 @@ def painted_bounds(svg, width=None, height=None):
 def within_canvas(svg, width=None, height=None):
     root = ET.fromstring(svg)
     width, height, _ = _dimensions(root, width, height)
+    if _unclipped_intrinsic_viewport(svg,root,width,height)!=svg:
+        return True
     try:
         bounds = painted_bounds(svg, width, height)
     except RuntimeError:
@@ -193,7 +199,8 @@ def contain_svg(svg, width=None, height=None):
     width, height, view = _dimensions(root, width, height)
     same_size = root.get('width') == f'{width:g}' and root.get('height') == f'{height:g}'
     try:
-        bounds = painted_bounds(svg, width, height)
+        bounds = ((0.,0.,width,height) if _unclipped_intrinsic_viewport(svg,root,width,height)!=svg
+                  else painted_bounds(svg, width, height))
     except (ValueError, RuntimeError):
         # Unsupported renderer features must not reintroduce a startup failure.
         # The final SVG viewport still enforces the visible boundary.

@@ -73,6 +73,14 @@ def test_exact_observed_viewport_bounds_need_no_external_clip_measurement(monkey
     assert ET.fromstring(contain_svg(cropped)).find('{*}rect').get('x') == '-3'
 
 
+def test_proven_viewport_containment_needs_no_paint_measurement(monkeypatch):
+    from src.iCCModules import imageCompositeConverterCanvas as canvas
+    cropped=canvas.observed_viewport_crop(scene('<rect x="-4" y="6" width="11" height="9"/>'),31,31)
+    monkeypatch.setattr(canvas,'painted_bounds',lambda *a:pytest.fail('root clip already proves containment'))
+    assert within_canvas(cropped)
+    assert ET.fromstring(contain_svg(cropped)).find('{*}rect').get('x')=='-4'
+
+
 @pytest.mark.parametrize('damage',['smaller_clip','duplicate_id','css_override','root_transform'])
 def test_unproved_viewport_clips_still_use_the_full_bounds_measurement(monkeypatch,damage):
     from src.iCCModules import imageCompositeConverterCanvas as canvas
@@ -90,7 +98,9 @@ def test_unproved_viewport_clips_still_use_the_full_bounds_measurement(monkeypat
         measured.append(node.get('clip-path'))
         return (-3.,2.,3.,8.)
     monkeypatch.setattr(canvas,'_measure',measure)
-    assert painted_bounds(ET.tostring(root,encoding='unicode')) == (-3.,2.,3.,8.)
+    svg=ET.tostring(root,encoding='unicode')
+    assert painted_bounds(svg) == (-3.,2.,3.,8.)
+    assert not within_canvas(svg)
     assert measured == ['url(#observed_canvas_crop)']
 
 

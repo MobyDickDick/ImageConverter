@@ -499,6 +499,61 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
                     if measured[0]/255**2>.002 and not refine(name,dashes,component_masks[name],
                             [scale,scale,scale,scale,8],steps=(.125,.0625),rounds=1):
                         return None
+                    best=measure(component_masks[name])
+                    if best is None:
+                        return None
+                    if best[0]/255**2<=.002:
+                        continue
+                    # Thin antialiased dashes have coupled width/ink and
+                    # translation/phase valleys. A coordinate-only step can
+                    # worsen both neighbours of a better native line. Probe
+                    # these pairs together on the unchanged observed mask.
+                    begin,count=time.monotonic(),evaluations
+                    before=best[0]
+                    shift=ray_shifts[i][j]
+                    saved_dash,saved_shift=dashes.copy(),shift.copy()
+                    ax,cy,bx,upper,rise,lower,fall,gap,*_=sprays[i]
+                    base=float(np.mean(fill[max(0,int(ax-x)):int(bx-x)+1]))
+                    for factor in (.75,1.25,1.5):
+                        dashes[:]=saved_dash
+                        dashes[3]=saved_dash[3]*factor
+                        dashes[4]=float(np.clip(base-(base-saved_dash[4])/factor,130,215))
+                        candidate=measure(component_masks[name])
+                        if candidate is not None and candidate[0]<best[0]-1e-8:
+                            best=candidate
+                            saved_dash=dashes.copy()
+                        if session.time_reason():
+                            return None
+                    dashes[:]=saved_dash
+                    ends=[(ax,cy-gap,ax+upper,cy-rise),(ax,cy,bx,cy),(ax,cy+gap,ax+lower,cy+fall)]
+                    a,b,c,d=np.array(ends[j])+saved_shift
+                    direction=np.array([c-a,d-b])/np.hypot(c-a,d-b)
+                    for step in (.25,.125):
+                        origin_shift,origin_dash=saved_shift.copy(),saved_dash.copy()
+                        for dx in (-step,0.,step):
+                            for dy in (-step,0.,step):
+                                if dx==dy==0.:
+                                    continue
+                                translation=np.array([dx,dy])*scale
+                                for compensate in (False,True):
+                                    shift[:]=np.array(origin_shift)+np.tile(translation,2)
+                                    dashes[:]=origin_dash
+                                    if compensate:
+                                        dashes[2]+=float(translation@direction)
+                                    candidate=measure(component_masks[name])
+                                    if candidate is not None and candidate[0]<best[0]-1e-8:
+                                        best=candidate
+                                        saved_dash,saved_shift=dashes.copy(),list(shift)
+                                    if session.time_reason():
+                                        return None
+                        shift[:],dashes[:]=saved_shift,saved_dash
+                        if best[0]/255**2<=.0015:
+                            break
+                    record=dict(component=name,completed=True,evaluations=evaluations-count,
+                                seconds=round(time.monotonic()-begin,4),initial_local_mse=before,
+                                local_mse=best[0],coupled=True)
+                    stages.append(record)
+                    progress(SOURCE,event='component_fitted',**record)
     final = measure()
     if final is None or final[1] >= initial[1]-1e-9:
         return None
