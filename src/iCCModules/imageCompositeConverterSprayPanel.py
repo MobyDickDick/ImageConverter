@@ -752,6 +752,32 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
                                     if compensate:
                                         trial[12] += float(translation@direction)
                                     trials.append(trial)
+                        # Moving only a line's start changes both its length
+                        # and dash origin. Compare that pair explicitly, and
+                        # permit shared-base reanchoring with fixed endpoints
+                        # when a target's offset alone approaches its bound.
+                        for dx in (-.5, -.25, 0., .25, .5):
+                            for dy in (-.5, -.25, 0., .25, .5):
+                                if dx==dy==0.:
+                                    continue
+                                displacement = np.array([dx,dy])*scale
+                                for endpoint in (0,1,2):
+                                    for compensate in (False,True):
+                                        trial = anchor.copy()
+                                        if endpoint<2:
+                                            trial[15+2*endpoint:17+2*endpoint] += displacement
+                                        else:
+                                            trial[0] += displacement[0]
+                                            trial[3] -= displacement[0]
+                                            trial[5] -= displacement[0]
+                                            trial[1] += displacement[1]
+                                            trial[4] += displacement[1]
+                                            trial[6] -= displacement[1]
+                                            if j==1:
+                                                trial[18] -= displacement[1]
+                                        if compensate and endpoint!=1:
+                                            trial[12] += float(displacement@direction)
+                                        trials.append(trial)
                         for trial in trials:
                             if session.reason() or incumbent[0]/255**2 <= .00195:
                                 break
