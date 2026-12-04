@@ -688,9 +688,12 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
                     # native dash bank; every passing part remains protected.
                     anchor = coordinates.copy()
                     dash_probes = 0
-                    for period in np.linspace(1.25, 3.5, 10)*scale:
-                        for duty in (.45, .6, .75):
-                            for phase in (0., .25, .5, .75):
+                    periods = np.linspace(1.25, 3.5, 10 if repair_round==0 else 19)*scale
+                    duties = (.45, .6, .75) if repair_round==0 else (.45, .5, .6, .75)
+                    phases = (0., .25, .5, .75) if repair_round==0 else np.arange(8)/8
+                    for period in periods:
+                        for duty in duties:
+                            for phase in phases:
                                 if session.reason() or incumbent[0]/255**2 <= .00195:
                                     break
                                 trial = anchor.copy()
@@ -699,6 +702,41 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
                                 dash_probes += 1
                                 if candidate is not None and candidate[0] < incumbent[0]-1e-9:
                                     coordinates, incumbent = trial.copy(), candidate
+                    coupled_probes = 0
+                    if repair_round and incumbent[0]/255**2 > .00195:
+                        # Width/ink and along-line translation/phase can have
+                        # improving paired steps while both coordinate steps
+                        # lose. Probe those native pairs on the final masks.
+                        anchor = coordinates.copy()
+                        ax,cy,bx,upper,rise,lower,fall,gap = anchor[:8]
+                        background = float(np.mean(fill[max(0,int(ax-x)):int(bx-x)+1]))
+                        trials = []
+                        for factor in (.75, 1.25, 1.5):
+                            trial = anchor.copy()
+                            trial[13] *= factor
+                            trial[14] = np.clip(background-(background-anchor[14])/factor,130,215)
+                            trials.append(trial)
+                        ends = ((ax,cy-gap,ax+upper,cy-rise),(ax,cy,bx,cy),(ax,cy+gap,ax+lower,cy+fall))
+                        a,b,c,d = np.array(ends[j])+anchor[15:19]
+                        direction = np.array([c-a,d-b])/np.hypot(c-a,d-b)
+                        for dx in (-.25, 0., .25):
+                            for dy in (-.25, 0., .25):
+                                if dx==dy==0.:
+                                    continue
+                                translation = np.array([dx,dy])*scale
+                                for compensate in (False, True):
+                                    trial = anchor.copy()
+                                    trial[15:19] += np.tile(translation,2)
+                                    if compensate:
+                                        trial[12] += float(translation@direction)
+                                    trials.append(trial)
+                        for trial in trials:
+                            if session.reason() or incumbent[0]/255**2 <= .00195:
+                                break
+                            candidate = measure_ray(trial)
+                            coupled_probes += 1
+                            if candidate is not None and candidate[0] < incumbent[0]-1e-9:
+                                coordinates, incumbent = trial.copy(), candidate
                     sprays[i][:], ray_dashes[i][j][:], ray_shifts[i][j][:] = coordinates[:10], coordinates[10:15], coordinates[15:19]
                     fitted, _, adapter = register_native(coordinates,
                         incumbent, measure_ray,
@@ -716,7 +754,7 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
                     details = [dict(component=part,normalized_mse=float(delta[region].mean()),
                         passed=bool(delta[region].mean()<=.002)) for part,region in component_masks.items()]
                     stages.append(dict(component=name,completed=True,search_adapter=adapter,coupled=True,repair_round=repair_round+1,
-                                       dash_hypotheses=dash_probes))
+                                       dash_hypotheses=dash_probes,coupled_hypotheses=coupled_probes))
     if not all(d['passed'] for d in details):
         progress(SOURCE,event='component_quality_rejected',details=details,
                  parameters=dict(sprays=np.asarray(sprays).tolist(),ray_dashes=np.asarray(ray_dashes).tolist(),
