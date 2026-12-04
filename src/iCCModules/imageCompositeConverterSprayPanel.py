@@ -666,6 +666,11 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
         # A later repair of one ray can also move the shared three-ray
         # geometry. Revisit still-failing siblings, keeping every passing mask
         # protected, rather than accepting a one-pass traversal as convergence.
+        def ray_endpoints(v):
+            ax,cy,bx,upper,rise,lower,fall,gap = v[:8]
+            return np.array(((ax,cy-gap,ax+upper,cy-rise),(ax,cy,bx,cy),
+                             (ax,cy+gap,ax+lower,cy+fall)))
+
         for repair_round in range(3):
             if all(d['passed'] for d in details) or session.reason():
                 break
@@ -677,8 +682,18 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
                     protected = [component_masks[d['component']] for d in details if d['passed']]
                     mask = component_masks[name]
                     coordinates = np.r_[sprays[i], ray_dashes[i][j], ray_shifts[i][j]]
+                    sibling_endpoints = ray_endpoints(sprays[i])+np.asarray(ray_shifts[i])
+                    def apply_ray_parameters(v):
+                        sprays[i][:], ray_dashes[i][j][:] = v[:10], v[10:15]
+                        endpoints = ray_endpoints(v)
+                        for sibling in range(3):
+                            # Shared coordinates may move only the target ray.
+                            # Compensate siblings in native endpoint offsets;
+                            # the original offset bounds still apply in valid().
+                            ray_shifts[i][sibling][:] = (v[15:19] if sibling==j else
+                                np.round(sibling_endpoints[sibling]-endpoints[sibling],10))
                     def measure_ray(v):
-                        sprays[i][:], ray_dashes[i][j][:], ray_shifts[i][j][:] = v[:10], v[10:15], v[15:19]
+                        apply_ray_parameters(v)
                         measured = measure(mask)
                         if measured is None:
                             return None
@@ -744,7 +759,7 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
                             coupled_probes += 1
                             if candidate is not None and candidate[0] < incumbent[0]-1e-9:
                                 coordinates, incumbent = trial.copy(), candidate
-                    sprays[i][:], ray_dashes[i][j][:], ray_shifts[i][j][:] = coordinates[:10], coordinates[10:15], coordinates[15:19]
+                    apply_ray_parameters(coordinates)
                     fitted, _, adapter = register_native(coordinates,
                         incumbent, measure_ray,
                         image=arr, source='spray_panel_final_'+name+(f'_round_{repair_round+1}' if repair_round else ''),
@@ -753,7 +768,7 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
                                'start_dx','start_dy','end_dx','end_dy'),
                         steps=[.125*scale]*8+[.0625*scale,4.,.125*scale,.125*scale,.125*scale,.0625*scale,4.]+[.125*scale]*4,
                         proposals=256, satisfactory=lambda v:v[0]/255**2<=.00195, objective='masked_part')
-                    sprays[i][:], ray_dashes[i][j][:], ray_shifts[i][j][:] = fitted[:10], fitted[10:15], fitted[15:19]
+                    apply_ray_parameters(fitted)
                     final = measure()
                     if final is None:
                         return None
@@ -761,7 +776,8 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
                     details = [dict(component=part,normalized_mse=float(delta[region].mean()),
                         passed=bool(delta[region].mean()<=.002)) for part,region in component_masks.items()]
                     stages.append(dict(component=name,completed=True,search_adapter=adapter,coupled=True,repair_round=repair_round+1,
-                                       dash_hypotheses=dash_probes,coupled_hypotheses=coupled_probes))
+                                       dash_hypotheses=dash_probes,coupled_hypotheses=coupled_probes,
+                                       coupling='preserve_sibling_endpoints'))
     if not all(d['passed'] for d in details):
         progress(SOURCE,event='component_quality_rejected',details=details,
                  parameters=dict(sprays=np.asarray(sprays).tolist(),ray_dashes=np.asarray(ray_dashes).tolist(),
