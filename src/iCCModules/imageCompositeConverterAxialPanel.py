@@ -12,7 +12,9 @@ import re
 import numpy as np
 
 from src.iCCModules.imageCompositeConverterAdaptiveSearch import current_search, pixel_quality
-from src.iCCModules.imageCompositeConverterFilledSymbols import _hex
+from src.iCCModules.imageCompositeConverterFilledSymbols import _hex, _register_steps
+from src.iCCModules.imageCompositeConverterAxialPanelSearch import AxialPanelAdapter
+from src.iCCModules.imageCompositeConverterSearchScheduler import drain
 
 
 def panel_contract(description):
@@ -73,7 +75,8 @@ def _zones_match(profile):
 def fit_axial_panel(width, height, *, description, image, render_fn, error_fn):
     contract = panel_contract(description)
     arr = np.asarray(image)
-    if contract is None or arr.shape != (height, width, 3) or min(width, height) < 4:
+    if (contract is None or arr.shape != (height, width, 3) or min(width, height) < 4
+            or not np.isfinite(arr).all()):
         return None
     axis = contract['axis']
     pixels = arr.astype(float)
@@ -114,12 +117,17 @@ def fit_axial_panel(width, height, *, description, image, render_fn, error_fn):
         x0, x1 = a, b
     else:
         y0, y1 = a, b
-    low, high = (y0, y1) if axis else (x0, x1)
     t = (np.arange(len(profile))+.5)/len(profile)
     session = current_search()
     evaluations, attempts = 0, []
+    candidates = []
+    # A fixed model cap includes analytic probes and subsequent registration.
+    # The image's existing deadline/render budget can only reduce this cap.
+    render_limit = 512
 
-    def build(knots, colors):
+    def build(bounds, knots, colors):
+        x0, y0, x1, y1 = bounds
+        low, high = (y0, y1) if axis else (x0, x1)
         stops = ''.join(f'<stop offset="{offset:.8g}" stop-color="{_hex(rgb)}"/>'
                         for offset, rgb in zip(knots, colors))
         coords = f'x1="0" x2="0" y1="{low:.8g}" y2="{high:.8g}"' if axis else (
@@ -129,9 +137,22 @@ def fit_axial_panel(width, height, *, description, image, render_fn, error_fn):
                 f'<rect x="{x0:.8g}" y="{y0:.8g}" width="{x1-x0:.8g}" height="{y1-y0:.8g}" '
                 'fill="url(#axialPaint)" stroke="none"/></svg>')
 
+    def semantic_pass(rendered):
+        rendered_core = rendered[int(yy.min()):int(yy.max())+1, int(xx.min()):int(xx.max())+1]
+        return bool(_palette_matches(rendered_core, contract['paint']) and
+                    (not contract['zones'] or _zones_match(np.median(rendered_core, axis=axis))))
+
+    def accepted(svg, rendered, error, bounds, knots, colors, adapter):
+        return dict(svg=svg, rendered=rendered, error=error, initial_error=first_error,
+                    source='axial_panel', evaluations=evaluations, hypotheses=attempts,
+                    parameters=dict(bounds=list(map(float, bounds)),
+                                    knots=knots.tolist(), colors=colors.tolist()),
+                    search_adapter=adapter.report(),
+                    **({'search_control': session.report()} if session else {}))
+
     first_error = None
     for count in (2, 4):
-        if session and session.time_reason():
+        if session and session.reason():
             break
         models = []
         pairs = [()] if count == 2 else combinations(np.linspace(.1, .9, 9), 2)
@@ -145,26 +166,62 @@ def fit_axial_panel(width, height, *, description, image, render_fn, error_fn):
             models.append((score, knots, colors))
         # Only the best distinct bounded paint hypotheses need actual renders.
         for _, knots, colors in sorted(models, key=lambda item: item[0])[:4]:
-            if session and session.time_reason():
+            if session and session.reason():
                 break
-            svg = build(knots, colors)
-            rendered = render_fn(svg, width, height)
-            evaluations += 1
+            bounds = np.array([x0, y0, x1, y1], dtype=float)
+            adapter = AxialPanelAdapter(width, height, contract, count)
+            svg = build(bounds, knots, colors)
             if session:
-                session.evaluations += 1
+                rendered, fresh = session.render_candidate(arr, svg, render_fn, width, height)
+                session.evaluations += int(fresh)
+                evaluations += int(fresh)
+            else:
+                rendered = render_fn(svg, width, height)
+                evaluations += 1
             if rendered is None:
                 continue
             error = float(error_fn(arr, rendered))
+            if not np.isfinite(error):
+                continue
+            if session:
+                session.measured(svg, error, source='axial_panel')
             if first_error is None:
                 first_error = error
             quality = pixel_quality(arr, rendered)
-            rendered_core = rendered[int(yy.min()):int(yy.max())+1, int(xx.min()):int(xx.max())+1]
-            semantic_pass = bool(_palette_matches(rendered_core, contract['paint']) and
-                                 (not contract['zones'] or _zones_match(np.median(rendered_core, axis=axis))))
-            attempts.append(dict(stops=count, error=error, passed=quality['passed'] and semantic_pass))
-            if quality['passed'] and semantic_pass:
-                return dict(svg=svg, rendered=rendered, error=error, initial_error=first_error,
-                            source='axial_panel', evaluations=evaluations, hypotheses=attempts,
-                            parameters=dict(bounds=list(map(float, [x0, y0, x1, y1])),
-                                            knots=knots.tolist(), colors=colors.tolist()))
+            passed = bool(quality['passed'] and semantic_pass(rendered))
+            attempts.append(dict(stops=count, error=error, passed=passed, phase='analytic'))
+            if passed:
+                return accepted(svg, rendered, error, bounds, knots, colors, adapter)
+            candidates.append((error, adapter, adapter.pack(bounds, knots, colors)))
+
+    # Preserve the fast, already satisfactory analytic path. Poor starts get
+    # genuine geometry/knot/color alternatives through the common scheduler.
+    # Keep each paint model's best start; do not spend the entire cap on one.
+    for count in (4, 2):
+        choices = [row for row in candidates if row[1].count == count]
+        if not choices or (session and session.reason()) or evaluations >= render_limit:
+            continue
+        _, adapter, coordinates = min(choices, key=lambda row: row[0])
+        winner = None
+
+        def observe(p, measured):
+            nonlocal winner
+            _, error, svg, raster = measured
+            if (semantic_pass(raster) and pixel_quality(arr, raster)['passed']
+                    and (winner is None or error < winner[1][1])):
+                winner = p.copy(), measured
+
+        before = session.renderings if session else 0
+        result = drain(_register_steps(coordinates, len(coordinates),
+            lambda p: build(*adapter.unpack(p)), adapter.valid, arr, render_fn, error_fn,
+            'axial_panel', refinement_steps=(1., .5, .25, .125),
+            max_evaluations=min(256, render_limit-evaluations),
+            initial_candidates=adapter.starts(coordinates, arr), on_candidate=observe,
+            allow_portfolio=False, reconsider_after=0, coordinate_sweeps=1))
+        evaluations += session.renderings-before if session else (result or {}).get('evaluations', 0)
+        if winner is not None:
+            p, (_, error, svg, raster) = winner
+            bounds, knots, colors = adapter.unpack(p)
+            attempts.append(dict(stops=count, error=error, passed=True, phase='shared_registration'))
+            return accepted(svg, raster, error, bounds, knots, colors, adapter)
     return None

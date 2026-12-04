@@ -19,7 +19,7 @@ from src.iCCModules.imageCompositeConverterCheckmark import fit_checkmark_disk
 from src.iCCModules.imageCompositeConverterCheckboxCheckmark import fit_checkbox_checkmark
 from src.iCCModules.imageCompositeConverterZigzagPanel import fit_zigzag_panel
 from src.iCCModules.imageCompositeConverterSprayPanel import fit_spray_panel
-from src.iCCModules.imageCompositeConverterAlarmBell import fit_alarm_bell
+from src.iCCModules.imageCompositeConverterAlarmBell import fit_alarm_bell, supports_alarm_bell
 from src.iCCModules.imageCompositeConverterTriangleStem import fit_triangle_stem
 from src.iCCModules.imageCompositeConverterDotPanel import fit_dot_panel, fit_described_dot_panel
 from src.iCCModules.imageCompositeConverterGradientArrow import fit_gradient_arrow
@@ -48,7 +48,7 @@ from src.iCCModules.imageCompositeConverterPlainDisk import fit_plain_disk
 from src.iCCModules.imageCompositeConverterStemDisk import fit_stem_disk
 from src.iCCModules.imageCompositeConverterShortLabelDisk import fit_short_label_disk
 from src.iCCModules.imageCompositeConverterLabeledDisk import fit_labeled_disk
-from src.iCCModules.imageCompositeConverterAxialPanel import fit_axial_panel
+from src.iCCModules.imageCompositeConverterAxialPanel import fit_axial_panel, panel_contract as axial_panel_contract
 from src.iCCModules.imageCompositeConverterInsetPanel import fit_inset_panel, inset_panel_contract
 from src.iCCModules.imageCompositeConverterPiecewiseScene import (
     fit_piecewise_scene, piecewise_contract, load_piecewise_companions,
@@ -1495,7 +1495,10 @@ def runNonCompositeIterationImpl(
                         render_fn=render_svg_to_numpy_fn, error_fn=calculate_error_fn,
                         **({'companion_images': load_piecewise_companions(img_path)}
                            if fit_fn is fit_piecewise_scene and piecewise_contract(fit_description) else {}))
-                yield status, fit, True if (fit_fn, status) in preferred_fitters else None
+                supported = (supports_alarm_bell(fit_description) if fit_fn is fit_alarm_bell else
+                             axial_panel_contract(fit_description) is not None if fit_fn is fit_axial_panel else
+                             True if (fit_fn, status) in preferred_fitters else None)
+                yield status, fit, supported
         selection = ModelSelection(perc_img, original_description, render_svg_to_numpy_fn,
             error_fn=calculate_error_fn,
             on_improvement=lambda fitted, name: write_attempt_artifacts_fn(fitted['svg'], fitted['rendered']))
@@ -1569,6 +1572,9 @@ def runNonCompositeIterationImpl(
                         'initial_error': fitted['initial_error'], 'final_error': fitted['error'],
                         'parameters': fitted['parameters'], 'evaluations': fitted['evaluations'],
                     }
+                    for key in ('search_adapter', 'search_control'):
+                        if key in fitted:
+                            params[fitted['source']][key] = fitted[key]
                     if status == "non_composite_raster_chevron_panel":
                         params[fitted['source']].update({
                             key: fitted[key] for key in ('direction','hypotheses') if key in fitted

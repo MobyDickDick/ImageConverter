@@ -1,0 +1,31 @@
+{
+  "schema_version": "search_route_adapter_acceptance_v1",
+  "route": "src.iCCModules.imageCompositeConverterAxialPanel.fit_axial_panel",
+  "mechanism_before": "custom_fitter",
+  "adapter": "src.iCCModules.imageCompositeConverterAxialPanelSearch.AxialPanelAdapter",
+  "mechanism_after": "analytic_hypotheses_then_shared_registration",
+  "baseline_commit": "0f377f24d3548be1096b5caf077893c52c5ac038",
+  "historical_inventory": "artifacts/evaluation/search_routes_2026-11-21/manifest.json",
+  "behavior_tests": [
+    "tests/test_axial_panel_runtime.py",
+    "tests/test_axial_panel_search_adapter.py"
+  ],
+  "comparison_tool": "tools/evaluate_axial_panel_adapter.py",
+  "comparison": {
+    "positive_cases": 9,
+    "negative_cases": 6,
+    "seeds": ["17", "18", "18446744073709551615"],
+    "seconds": 60,
+    "image_render_budget": 600,
+    "model_render_cap": 512,
+    "model_registration_cap_per_paint": 256,
+    "require_unchanged_successful_analytic_svg_bytes": true
+  },
+  "behavior_verified": true,
+  "status": "behavior_verified_quality_controls_inherited_failures",
+  "implementation_commit": "6433ce45069402c88f7014307f4ad826897b4fe4",
+  "evidence": "summary.json",
+  "comparison_evidence": "comparison.json",
+  "remaining_custom_fitters": 17,
+  "scope_excludes": ["other_custom_fitters", "semantic_search", "composite_search", "svg_components"]
+}

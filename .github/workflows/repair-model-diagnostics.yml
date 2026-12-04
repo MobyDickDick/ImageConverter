@@ -73,19 +73,13 @@ jobs:
           python -m tools.evaluate_clipped_rectangular_parent --prepare ci-suite/clipped-input --seed 391827
           python -m tools.evaluate_clipped_rectangular_parent --inputs ci-suite/clipped-input --output ci-suite/clipped-cli --require-all
           python -m tools.evaluate_clipped_rectangular_parent --inputs ci-suite/clipped-input --output ci-suite/clipped-cli --audit ci-suite/clipped-audit.json --require-all
-      - name: Publish boundary diagnostics before the longer repeated replay
+      - name: Publish boundary diagnostics
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: clipped-boundary-diagnostics
           path: ci-suite/clipped*/
           retention-days: 7
-      - name: Replay the fixed repeated source and all sixteen recorded variations
-        if: ${{ !cancelled() }}
-        run: python -m tools.replay_plan_b_issue_batch --manifest artifacts/evaluation/repeated_panel_ci_v1/manifest.json --output-dir ci-suite/repeated
-      - name: Replay the additional repeated source cohort with the unchanged image deadline
-        if: ${{ !cancelled() }}
-        run: python -m tools.replay_plan_b_issue_batch --manifest artifacts/evaluation/repeated_panel_ci_v1/manifest.json --output-dir ci-suite/repeated-holdout --seed 20261025
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -1,0 +1,48 @@
+{
+  "schema_version": "search_route_behavior_acceptance_v1",
+  "route": "src.iCCModules.imageCompositeConverterAlarmBell.fit_alarm_bell",
+  "starting_commit": "5911df86670886a5d997d005ddcbd978e97ee645",
+  "historical_inventory": "artifacts/evaluation/search_routes_2026-11-21/manifest.json",
+  "migration": "shared_analytic_registration_with_model_parameter_adapter",
+  "behavior_tests": [
+    "tests/test_alarm_bell_search_adapter.py",
+    "tests/test_alarm_bell_runtime.py"
+  ],
+  "behavior_verified": true,
+  "scope": "Only the upright bell family, filled and neutral; other 18 custom fitters remain open.",
+  "parameter_count": 58,
+  "model_render_limit": 1746,
+  "image_render_budget": 1800,
+  "image_seconds": 60,
+  "seeds": [
+    "17",
+    "18",
+    "18446744073709551615"
+  ],
+  "summaries": {
+    "baseline": {
+      "model_candidates": 21,
+      "native_model_passes": 21,
+      "pixel_passes": 18,
+      "negative_rejections": 9,
+      "max_renderings": 1280
+    },
+    "current": {
+      "model_candidates": 21,
+      "native_model_passes": 21,
+      "pixel_passes": 18,
+      "negative_rejections": 9,
+      "max_renderings": 1555
+    }
+  },
+  "reports": {
+    "baseline": {
+      "path": "baseline.json",
+      "sha256": "b5f094bcd2bb028c34f81eca6da72ff73ef93982ee7786d9dd916b0f186ef0b9"
+    },
+    "current": {
+      "path": "current.json",
+      "sha256": "6e75ed5e39730f641c758e6851e81a9daf698a9fb8210cdfedcb2f5778404236"
+    }
+  }
+}
