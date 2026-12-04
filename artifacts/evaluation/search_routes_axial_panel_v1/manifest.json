@@ -21,8 +21,11 @@
     "model_registration_cap_per_paint": 256,
     "require_unchanged_successful_analytic_svg_bytes": true
   },
-  "behavior_verified": false,
-  "status": "awaiting_github_actions",
+  "behavior_verified": true,
+  "status": "behavior_verified_quality_controls_inherited_failures",
+  "implementation_commit": "6433ce45069402c88f7014307f4ad826897b4fe4",
+  "evidence": "summary.json",
+  "comparison_evidence": "comparison.json",
   "remaining_custom_fitters": 17,
   "scope_excludes": ["other_custom_fitters", "semantic_search", "composite_search", "svg_components"]
 }

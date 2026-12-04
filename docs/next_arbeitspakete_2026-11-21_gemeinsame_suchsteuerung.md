@@ -78,7 +78,7 @@ verbindlich.
 
 ## AP 3 · Modellspezifische Adapter
 
-**Kennung:** SEARCH-ROUTES-03. **Status:** Begonnen; Glockenadapter in PR 2106 zusammengeführt, zweiter Rechteckadapter in Arbeit, übriger Umfang offen. **Abhängigkeit:** AP 1 und AP 2.
+**Kennung:** SEARCH-ROUTES-03. **Status:** Begonnen; Glockenadapter in PR 2106 zusammengeführt, zweiter Rechteckadapter in PR 2107 umgesetzt und gezielt geprüft (geerbte Qualitätsfehler und breite CI offen), übriger Umfang offen. **Abhängigkeit:** AP 1 und AP 2.
 
 [Erster Einzelschritt, Vergleich und Prüfgrenzen](search_routes_alarm_bell_2026-12-04.md).
 [Zweiter Einzelschritt: axiales Verlaufsrechteck und Actions-Vergleich](search_routes_axial_panel_2026-12-04.md).

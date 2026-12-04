@@ -69,8 +69,50 @@ Dispatcher-/Reflexionstests sichern beide Achsen und die Adapterdiagnose ab.
 Die reguläre CI besteht im ersten Lauf 48 abgeschlossene Jobs; acht
 Katalog-Shards laufen in dieser Momentaufnahme noch.
 
-Ergebnisse des Korrekturlaufs werden nach Abschluss ergänzt. Es wurden keine
-lokalen Tests, Konvertierungen oder Benchmarks gestartet. Actions-Artefakte
-wurden lokal ausschliesslich als JSON, SVG-Text und Logs gelesen. Weitere
-Spezialfits und allgemeine Katalogqualität werden durch dieses Paket nicht
-freigegeben; die kleine Zusatzmarkierung bleibt eine offene Qualitätslücke.
+## Korrekturlauf und verbleibende Prüfungen
+
+Implementierungscommit: `6433ce45069402c88f7014307f4ad826897b4fe4`.
+Der [gezielte Korrekturlauf](https://github.com/MobyDickDick/ImageConverter/actions/runs/47325916344)
+ist vollständig abgeschlossen. Beide Jobs bleiben wegen derselben drei
+negativen `mark`-Kontrollen rot; es gibt keine neuen Vergleichsfehler und
+keine ausstehenden Jobs in diesem Workflow.
+
+| Prüfung | Ubuntu 24.04 | Windows |
+| --- | ---: | ---: |
+| Modell-, Dispatcher-, Seed- und Kontextverträge | 153 bestanden | 153 bestanden |
+| Explorative AP-1/2- und Galerieverträge | 41 bestanden | 41 bestanden |
+| Übersprungene Tests / Testfehler | 0 / 0 | 0 / 0 |
+| Positive Vergleichsläufe | 27/27 | 27/27 |
+| Korrekt abgelehnte Negativläufe | 15/18 | 15/18 |
+| Geerbte / zusätzliche Vergleichsfehler | 3 / 0 | 3 / 0 |
+| Unveränderte SVG-Hashes gegenüber der Baseline | 45/45 | 45/45 |
+
+Die [separate produktive CLI-Abnahme](https://github.com/MobyDickDick/ImageConverter/actions/runs/47325916285)
+ist grün: 189 bestehende Tests, acht von acht frischen Konvertierungen und
+die unabhängige Überprüfung aller acht gespeicherten Rechtecke, Farben,
+Stopps und Bildgates. Die Dispatcherregression aus dem ersten Lauf ist behoben.
+
+Die zusätzliche breite CI ist **noch nicht abgeschlossen**. Snapshot vom
+4.12.2026, 12:36:50 Uhr Europe/Zurich: Im
+[regulären Lauf](https://github.com/MobyDickDick/ImageConverter/actions/runs/47325915998)
+sind zehn Jobs erfolgreich, 16 laufen und 16 warten; kein Job ist bisher rot.
+Die später abhängigen Jobs einschliesslich Katalog-Shards sind damit noch
+nicht freigegeben. Auch `Variation and optimization audit`, `Model continuation`
+und `Stable conversion` laufen in diesem Snapshot noch. `Free search inventory`,
+`Supplied template preview incumbent` sowie `Sample and complete search history`
+sind erfolgreich abgeschlossen. Diese Momentaufnahme ist keine grüne Gesamt-CI.
+
+[Versionierte Lauf-/Jobliste, Artefakt- und Berichtshashes](../artifacts/evaluation/search_routes_axial_panel_v1/summary.json)
+und [sämtliche festen Vergleichsentscheidungen sowie die acht CLI-Ergebnisse](../artifacts/evaluation/search_routes_axial_panel_v1/comparison.json)
+bewahren den belegten Stand. Die Actions-Artefakte enthalten zusätzlich JUnit
+und vollständige Berichte. Der anschliessende reine Nachweis-/Dokumentationscommit
+verwendet `[skip ci]`: Runtime, Tests und Workflow sind identisch zum oben
+geprüften Implementierungscommit; für den Nachweiscommit wird kein eigener
+neuer Testlauf behauptet.
+
+Es wurden keine lokalen Tests, Konvertierungen oder Benchmarks gestartet.
+Actions-Artefakte wurden lokal ausschliesslich als JSON, JUnit, SVG-Text und
+Logs gelesen. Weitere Spezialfits und allgemeine Katalogqualität werden durch
+dieses Paket nicht freigegeben; die kleine Zusatzmarkierung bleibt als eigenes
+Qualitätsthema offen. Der nächste Migrationseintrag ist der danach folgende
+`custom_fitter` aus dem unveränderten historischen Inventar; AP 3 bleibt offen.
