@@ -116,6 +116,12 @@ def fit_pump_geometry(geometry_ir, *, image, description, render_fn, error_fn):
         verts = np.asarray(p[4:]).reshape(3, 2)
         if r <= 2 or sw < 0 or sw > r*.25 or np.any(np.linalg.norm(verts-[x,y], axis=1) > r*1.03):
             return None
+        if direction:
+            tip = int(np.argmax(sign*verts[:, axis]))
+            opposite = np.delete(verts, tip, axis=0)
+            if (abs(opposite[0,axis]-opposite[1,axis]) > r*.2 or
+                    sign*(verts[tip,axis]-opposite[:,axis].mean()) <= r*.2):
+                return None
         candidate = build(p, palette)
         rendered = render_fn(candidate)
         return None if rendered is None else (float(error_fn(rendered)), candidate, rendered)

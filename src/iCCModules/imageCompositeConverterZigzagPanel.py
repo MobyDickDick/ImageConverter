@@ -216,6 +216,11 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
     row = pixels[y:y+h, x+left+2:x+right-1].mean(axis=(1, 2))
     top = y+int(np.argmin(row[1:max(3, h//5)]))+1
     bottom = y+h-max(3, h//5)+int(np.argmin(row[-max(3, h//5):-1]))
+    if independent_mark_extent:
+        margin = max(3, int(round(min(w,h)*.06)))
+        top = y+margin+int(np.argmin(row[margin:max(margin+1,h//5)]))
+        lo, hi = h-max(3,h//5), h-margin
+        bottom = y+lo+int(np.argmin(row[lo:max(lo+1,hi)]))
     rim = np.median(np.concatenate((pixels[y, x:x+w], pixels[y+h-1, x:x+w])), axis=0)
     inner = (profile[left]+profile[right])/2
     mark = np.median(pixels[y+2:y+h-2, start:end][deviation > np.percentile(deviation, 85)], axis=0)
@@ -304,7 +309,7 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
     observed_crop = bool(repeated and session and np.any(np.max(abs(border-255.),axis=1)>5))
     background = np.median(border, axis=0)
     reference_contrast = np.max(np.abs(pixels-background), axis=2) > 25
-    collect_satisfactory = bool(repeated and session and session.is_reference(arr))
+    collect_satisfactory = bool((repeated or independent_mark_extent) and session and session.is_reference(arr))
     repair_objective = False
     satisfactory = None
     certified_satisfactory = False
@@ -335,7 +340,8 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
                     from src.iCCModules.imageCompositeConverterSearchPortfolio import validated_result
                     try:
                         certified_satisfactory = validated_result(dict(svg=result[1],rendered=result[2],error=result[3],
-                            source='raster_repeated_line_panel_v1',parameters=np.asarray(v).tolist()),arr)
+                            source='raster_repeated_line_panel_v1' if repeated else 'raster_zigzag_panel_v1',
+                            parameters=np.asarray(v).tolist()),arr)
                     except DescriptionRejected:
                         pass  # Keep searching; unproved geometry is never published.
         return result
@@ -381,6 +387,41 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
     if best is None:
         return None
     initial_error = best[3]
+    if independent_mark_extent:
+        # Regress the two alternating line extents and phase from contrast
+        # centroids. These are a small native triangle-wave model, never traced
+        # contour vertices. The real renderer decides whether the seed helps.
+        observed_rows, observed_x, weights = [], [], []
+        for index, signal in enumerate(deviation):
+            ink = np.maximum(0., signal-8.)
+            if ink.sum() > 12:
+                observed_rows.append(y+2+index+.5)
+                observed_x.append(float(np.average(np.arange(len(ink))+start+.5,weights=ink)))
+                weights.append(float(ink.sum()))
+        if len(observed_rows) >= 8:
+            rows_native = np.asarray(observed_rows)
+            x_native = np.asarray(observed_x)
+            weights_native = np.sqrt(np.asarray(weights))
+            models = []
+            for origin in np.linspace(y+2,y+2+period,49):
+                fraction = ((rows_native-origin)/period)%1
+                triangle = 1-abs(2*fraction-1)
+                design = np.column_stack((1-triangle,triangle))
+                edges = np.linalg.lstsq(design*weights_native[:,None],x_native*weights_native,rcond=None)[0]
+                score = float(np.mean((design@edges-x_native)**2))
+                models.append((score,origin,edges))
+            native_seed = p.copy()
+            for _, origin, edges in sorted(models,key=lambda item:item[0])[:3]:
+                candidate = native_seed.copy()
+                candidate[:4] = (np.asarray(candidate[:4])+[.5,.5,-1.,-1.]).tolist()
+                candidate[10:14] = [*edges,period,origin]
+                candidate[15:18] = np.clip(2*rim-255,0,255)
+                candidate[18:21] = np.clip(2*inner-(clean[left]+clean[right])/2,0,255)
+                candidate[21:24] = np.clip(2*mark-np.median(clean,axis=0),0,255)
+                if valid(candidate):
+                    measured = measure(candidate)
+                    if measured is not None and measured[0] < best[0]-1e-9:
+                        p,best=candidate,measured
 
     def diagnose(stage):
         import os

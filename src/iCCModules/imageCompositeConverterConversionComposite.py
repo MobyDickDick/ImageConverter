@@ -77,6 +77,9 @@ def runCompositeIterationImpl(
                 svg_content=svg_content,
                 params_snapshot=params,
             )
+            if session is not None and best_svg:
+                stop_reason = session.reason() or 'render_failed'
+                break
             return 0, float("inf")
 
         error = calculate_error_fn(target_img, svg_rendered)
@@ -128,7 +131,7 @@ def runCompositeIterationImpl(
             stop_reason = "stagnation"
             break
 
-    if session is not None and best_svg:
+    if session is not None and best_svg and stop_reason != 'render_failed':
         def measure_epsilon(values):
             content = generate_composite_svg_fn(width, height, params, folder_path, float(values[0]))
             try:

@@ -151,6 +151,7 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
     best = None
     attempts = []
     rejected_glyph_models = []
+    glyph_diagnostics = {}
 
     def prefer(candidate, incumbent):
         if incumbent is None:
@@ -168,6 +169,11 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
         overlap = np.count_nonzero(predicted&observed)/max(1,union)
         distance = cv2.distanceTransform((~observed).astype(np.uint8),cv2.DIST_L2,3)
         exposed = (radial<radius*.85)&~cv2.dilate(observed.astype(np.uint8),np.ones((3,3),np.uint8)).astype(bool)
+        glyph_diagnostics.clear()
+        glyph_diagnostics.update(overlap=float(overlap), minimum_overlap=float(max(.65,1-3/radius)),
+            maximum_distance=float(distance[predicted].max()) if predicted.any() else None,
+            exposed_error=float(np.percentile(np.max(np.abs(pixels[exposed]-fitted['rendered'][exposed]),axis=1),95))
+                if exposed.any() else None, characters=[])
         accepted = (predicted.any() and overlap>=max(.65,1-3/radius)
                     and distance[predicted].max()<=max(1.5,radius*.035) and exposed.any()
                     and np.percentile(np.max(np.abs(pixels[exposed]-fitted['rendered'][exposed]),axis=1),95)<=25)
@@ -175,15 +181,23 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
             # Global overlap can hide a capital replacing a lowercase letter.
             # Preserve the observed vertical extent of each individual glyph.
             boundaries = [-np.inf, *((positions[:-1]+positions[1:])/2), np.inf]
+            count, _, component_stats, _ = cv2.connectedComponentsWithStats(observed.astype(np.uint8))
+            boxes = sorted((row for row in component_stats[1:] if row[cv2.CC_STAT_AREA] >= 2), key=lambda row:row[0])
+            if len(boxes) == len(positions):
+                boundaries = [-np.inf, *((a[0]+a[2]+b[0])/2 for a,b in zip(boxes,boxes[1:])), np.inf]
             for left,right in zip(boundaries,boundaries[1:]):
                 region = (xx>=left)&(xx<right)
                 rows = [np.where(mask&region)[0] for mask in (observed,predicted)]
+                a, b = observed&region, predicted&region
+                character_overlap = np.count_nonzero(a&b)/max(1,np.count_nonzero(a|b))
+                glyph_diagnostics['characters'].append(dict(overlap=float(character_overlap),
+                    observed_rows=[int(rows[0].min()),int(rows[0].max())] if len(rows[0]) else None,
+                    rendered_rows=[int(rows[1].min()),int(rows[1].max())] if len(rows[1]) else None))
                 if (any(not len(row) for row in rows) or
                         max(abs(rows[0].min()-rows[1].min()),abs(rows[0].max()-rows[1].max()))>max(1,radius*.035)):
                     accepted = False
                     break
-                a, b = observed&region, predicted&region
-                if np.count_nonzero(a&b)/max(1,np.count_nonzero(a|b)) < max(.65,1-4/radius):
+                if character_overlap < max(.65,1-4/radius):
                     accepted = False
                     break
         return overlap, bool(accepted)
@@ -382,7 +396,8 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
                 fitted, blank = refined
                 overlap, accepted = validate_glyphs(fitted, blank,np.asarray(fitted['parameters'][4:4+len(labels[0])]))
                 model = f'glyph_offsets_{weight}'
-                attempts.append(dict(model=model,error=fitted['error'],glyph_iou=overlap,accepted=accepted))
+                attempts.append(dict(model=model,error=fitted['error'],glyph_iou=overlap,accepted=accepted,
+                                     glyph_checks=dict(glyph_diagnostics)))
                 progress('short_label_disk',event='model_finished',**attempts[-1])
                 if accepted:
                     store_validated_variant(fitted, image=image, description=text, model=('glyph_offsets',weight),

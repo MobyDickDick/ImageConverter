@@ -88,3 +88,25 @@ def test_composite_search_measures_other_contour_geometry_and_replays_it():
     assert len(set(calls)) > 4 and set(alternatives) != set(calls)
     assert params['composite_search_adapter']['scope'] == 'intermediate'
     assert session.renderings <= 64
+
+
+def test_later_composite_render_failure_retains_the_measured_incumbent():
+    target = render(disk(dict(cx=15.,cy=18.,r=9.)),40,40)
+    source = '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><path d="M 5 5 L 5 30 L 30 30 Z"/></svg>'
+    session = ImageSearch(SearchPolicy(seconds=30,max_seconds=30), seed=17, render_budget=32)
+    session.bind_reference(target)
+    calls, saved = [], []
+    def renderer(svg,w,h):
+        calls.append(svg)
+        return render(svg,w,h) if len(calls)==1 else None
+    with image_search(session):
+        iteration, error = runCompositeIterationImpl(max_iterations=4,width=40,height=40,
+            params=dict(effective_description='Ein Dreieck.'),folder_path='',target_img=target,np_module=np,
+            generate_composite_svg_fn=lambda w,h,p,folder,eps:source.replace('5 5',f'{5+eps} 5'),
+            render_svg_to_numpy_fn=renderer,
+            calculate_error_fn=lambda a,b:float(np.square(a.astype(float)-b).mean()),
+            create_diff_image_fn=lambda a,b:None,write_attempt_artifacts_fn=lambda svg,**kwargs:saved.append(svg),
+            write_validation_log_fn=lambda lines:None,record_render_failure_fn=lambda *args,**kwargs:None,
+            print_fn=lambda *args:None)
+    assert iteration==1 and np.isfinite(error) and saved==calls[:1]
+    assert session.renderings==2 and not session.validated
