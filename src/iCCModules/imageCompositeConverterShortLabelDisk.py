@@ -317,6 +317,9 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
 
         fitted = yield from _register_steps(p,geometry_count,build,valid,np.asarray(image),render_fn,error_fn,'short_label_disk_'+model,
                                            satisfactory_fn=satisfactory,eager_satisfactory=True,reconsider_after=0,
+                                           # Four font constructions must leave room for the
+                                           # independently localized glyph model below.
+                                           max_evaluations=font_render_limit,
                                            loss_fn=script_loss if script else None,standalone_satisfactory=bool(script))
         if fitted is None:
             return None
@@ -329,6 +332,8 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
     models = ranked_models(tuple((False,weight,seed) for seed in range(len(script_box_models))
         for weight in (400,700)) if script else ((False,400),(False,700),(True,400),(True,700)))
     session = current_search()
+    font_render_limit = (max(32, (session.render_budget-session.renderings)//8)
+                         if session and not bottom_stem and not script else None)
     finish_models_before = session.finish_model_searches if session else False
     schedule_start = len(session.scheduler_history) if session else 0
     if session:

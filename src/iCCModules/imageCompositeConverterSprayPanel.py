@@ -673,8 +673,26 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
                 initial_ray = measure(mask)
                 if initial_ray is None:
                     return None
+                incumbent = (initial_ray[0], initial_ray[2], initial_ray[3], initial_ray[1])
+                # Subpixel dash periods can alias to a longer, apparently
+                # continuous stroke. Only unresolved rays compare this small
+                # native dash bank; every passing part remains protected.
+                anchor = coordinates.copy()
+                dash_probes = 0
+                for period in np.linspace(1.25, 3.5, 10)*scale:
+                    for duty in (.45, .6, .75):
+                        for phase in (0., .25, .5, .75):
+                            if session.reason() or incumbent[0]/255**2 <= .0015:
+                                break
+                            trial = anchor.copy()
+                            trial[10:13] = period*duty, period*(1-duty), period*phase
+                            candidate = measure_ray(trial)
+                            dash_probes += 1
+                            if candidate is not None and candidate[0] < incumbent[0]-1e-9:
+                                coordinates, incumbent = trial.copy(), candidate
+                sprays[i][:], ray_dashes[i][j][:], ray_shifts[i][j][:] = coordinates[:10], coordinates[10:15], coordinates[15:19]
                 fitted, _, adapter = register_native(coordinates,
-                    (initial_ray[0], initial_ray[2], initial_ray[3], initial_ray[1]), measure_ray,
+                    incumbent, measure_ray,
                     image=arr, source='spray_panel_final_'+name,
                     names=('left','center_y','right','upper_length','upper_height','lower_length','lower_height',
                            'center_width','ray_stroke','ray_gray','dash','gap','phase','dash_stroke','dash_gray',
@@ -688,7 +706,8 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
                 delta = np.square(pixels-final[3].astype(float)).mean(axis=2)/255**2
                 details = [dict(component=part,normalized_mse=float(delta[region].mean()),
                     passed=bool(delta[region].mean()<=.002)) for part,region in component_masks.items()]
-                stages.append(dict(component=name,completed=True,search_adapter=adapter,coupled=True))
+                stages.append(dict(component=name,completed=True,search_adapter=adapter,coupled=True,
+                                   dash_hypotheses=dash_probes))
     if not all(d['passed'] for d in details):
         progress(SOURCE,event='component_quality_rejected',details=details,
                  parameters=dict(sprays=np.asarray(sprays).tolist(),ray_dashes=np.asarray(ray_dashes).tolist(),

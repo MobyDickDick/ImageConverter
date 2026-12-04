@@ -160,6 +160,9 @@ def test_each_native_model_really_measures_other_geometry_from_a_bad_start(model
         raise Checked
     monkeypatch.setattr(module, 'register_native', inspect)
     session = ImageSearch(SearchPolicy(seconds=180, max_seconds=180), seed=2**64-1, render_budget=16000)
-    session.bind_reference(image)
+    # This is an intermediate bad-start probe. A full-scene proof would
+    # correctly close some models' measurement callbacks before fault injection.
+    # The independent positive/comparison tests bind the real full reference.
     with image_search(session), pytest.raises(Checked):
         fit(image)
+    assert not session.validated
