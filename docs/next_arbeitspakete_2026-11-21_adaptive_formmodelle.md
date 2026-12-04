@@ -22,11 +22,11 @@ Ziel ist, mehr Katalogbilder bei gleicher oder kürzerer Laufzeit erfolgreich zu
 
 **Ergebnis** · Der Fitter vergleicht einen Verlauf mit zwei Farbstopps mit einem Verlauf mit zusätzlichem Mittelstopp. Beide werden aus Originalpixeln geschätzt; die Beschreibung verlangt einen Verlauf, deshalb ist eine flache Füllung hier kein zulässiger Kandidat. Anfangsproben und feste Verfeinerung teilen höchstens 417 tatsächliche Renderings beziehungsweise die kleinere konfigurierte Grenze und die bestehende Bilddeadline. Jeder Versuch protokolliert Modell, Phase, Renderings, Zeit, Fehler und Form-/Pixelprüfung. Nur ein semantisch gültiger Fit kann gewinnen; ein bereits bestandener Pixelvertrag wird bei der Auswahl erhalten. Die strengere bestehende Qualitätsmarke erlaubt einen frühen Abschluss, ein bloßer Pixelpass nicht.
 
-Der zusätzliche Verlauf gewinnt bei GE0037_S und GE0039_L im seriellen Vergleich sowie in einer unabhängigen synthetischen Gegenprobe. Die Kreis-Pfeil-Erfolgsquote bleibt bei 5/7; die zusätzliche Suche kostet derzeit mehr Zeit. Das ist eine funktionale Abnahme von AP 1, kein Nachweis für das Laufzeit-/Katalogziel von AP 4. Weitere Formfamilien sind noch nicht an den wiederverwendbaren Modellvergleich angeschlossen. AP 2 ist das nächste Umsetzungspaket.
+Der zusätzliche Verlauf gewinnt bei GE0037_S und GE0039_L im seriellen Vergleich sowie in einer unabhängigen synthetischen Gegenprobe. Die Kreis-Pfeil-Erfolgsquote bleibt bei 5/7; die zusätzliche Suche kostet in diesem historischen AP1-Vergleich mehr Zeit. Das ist eine funktionale Abnahme von AP 1, kein Nachweis für das Laufzeit-/Katalogziel von AP 4. Weitere Formfamilien sind noch nicht an den wiederverwendbaren Modellvergleich angeschlossen. AP2 ist inzwischen funktional abgenommen; AP3 ist das nächste Umsetzungspaket.
 
 ## AP 2 · Suchbudget nach Qualität und Fortschritt verteilen
 
-**Status** · Offen. Baut auf AP 1 auf.
+**Status** · Am 4.12.2026 in PR [2110](https://github.com/MobyDickDick/ImageConverter/pull/2110) funktional umgesetzt und auf Ubuntu/Windows gezielt abgenommen: je 120 bestandene Tests und drei gepaarte Wiederholungen der festen Vergleichsmenge. Alle fünf Kreis-Pfeil-Pässe bleiben erhalten; vier Pixelfehler sinken, einer bleibt gleich. Ubuntu im Median 8,15 → 8,03 Sekunden, Windows 7,31 → 7,92 Sekunden. Damit ist kein allgemeiner Laufzeitgewinn belegt. Breite CI und vollständige Adapterabnahme stehen zum Dokumentationsabschluss noch aus. [Umsetzung, Rohvergleiche und Prüfgrenzen](adaptive_form_budget_2026-12-04.md). Baut auf AP 1 auf.
 
 Im Formmodellvergleich des Kreis-Pfeil-Pfads wird die Auswahl jetzt durch die
 bereits gemessenen Versuche gesteuert. Suchstände und negative Messungen bleiben
