@@ -182,6 +182,10 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
                         max(abs(rows[0].min()-rows[1].min()),abs(rows[0].max()-rows[1].max()))>max(1,radius*.035)):
                     accepted = False
                     break
+                a, b = observed&region, predicted&region
+                if np.count_nonzero(a&b)/max(1,np.count_nonzero(a|b)) < max(.65,1-4/radius):
+                    accepted = False
+                    break
         return overlap, bool(accepted)
 
     def model_steps(separate, weight, script_seed=0):
@@ -367,7 +371,7 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
             rejected_glyph_models.sort(key=lambda item:item[1]['error'])
         refinements = {weight:_refine_glyphs_steps(candidate, width, height, labels[0], weight,
                                                  np.asarray(image), render_fn, error_fn,
-                                                 glyph_validator=validate_glyphs)
+                                                 glyph_validator=validate_glyphs, observed_mask=observed)
                        for weight,candidate in rejected_glyph_models}
         refined_models = (schedule_models(refinements, session, source='short_label_glyphs',emit=progress)
                           if session else ((weight,drain(job)) for weight,job in refinements.items()))
@@ -401,7 +405,7 @@ def _refine_glyphs(candidate, width, height, label, weight, image, render_fn, er
 
 
 def _refine_glyphs_steps(candidate, width, height, label, weight, image, render_fn, error_fn,
-                        *, glyph_validator=None):
+                        *, glyph_validator=None, observed_mask=None):
     """Refine bounded native glyph positions and stroke weight from a rejected fit."""
     root = ET.fromstring(candidate['svg'])
     texts = [e for e in root.iter() if e.tag.endswith('text')]
@@ -413,7 +417,7 @@ def _refine_glyphs_steps(candidate, width, height, label, weight, image, render_
     geometry_count = 7+n
     seed = np.r_[base[:4], positions, base[5:7], .2, base[8:]]
 
-    def build(p, blank=False):
+    def build(p, blank=False, only=None):
         p = np.asarray(p)
         cx,cy,r,sw = p[:4]
         ty,size,stroke = p[4+n:7+n]
@@ -421,7 +425,8 @@ def _refine_glyphs_steps(candidate, width, height, label, weight, image, render_
         glyphs = ''.join(f'<text x="{p[4+i]:.4f}" y="{ty:.4f}" font-family="Arial" '
                          f'font-weight="{weight}" font-size="{size:.4f}" text-anchor="middle" '
                          f'fill="{_hex(color)}" stroke="{_hex(color)}" stroke-width="{stroke:.4f}" '
-                         f'stroke-linejoin="round">{char}</text>' for i,char in enumerate(label))
+                         f'stroke-linejoin="round">{char}</text>' for i,char in enumerate(label)
+                         if only is None or only == i)
         return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}">'
                 f'<rect width="{width}" height="{height}" fill="#ffffff"/>'
                 f'<circle cx="{cx:.4f}" cy="{cy:.4f}" r="{r:.4f}" fill="{_hex(fill)}" '
@@ -435,7 +440,8 @@ def _refine_glyphs_steps(candidate, width, height, label, weight, image, render_
         return (np.isfinite(p).all() and r>4 and .15<=sw<=r*.25
                 and 0<=cx-r-sw/2 and cx+r+sw/2<=width and 0<=cy-r-sw/2 and cy+r+sw/2<=height
                 and cy<ty<cy+r*.9 and 3<=size<r*1.9 and 0<=stroke<=size*.08
-                and np.all(np.diff(xs)>.5) and np.all(np.abs(xs-positions)<=base[7]*.25)
+                and np.all(np.diff(xs)>.5) and np.all(np.abs(xs-positions)<=base[7]*.6)
+                and np.all(np.abs(xs-cx)<r*.9)
                 and np.all((p[geometry_count:]>=0)&(p[geometry_count:]<=255)))
 
     blank_cache = {}
@@ -453,10 +459,31 @@ def _refine_glyphs_steps(candidate, width, height, label, weight, image, render_
         return bool(blank is not None and glyph_validator is not None and
                     glyph_validator({'rendered': measured[3]}, blank, p[4:4+n])[1])
 
+    starts = []
+    if observed_mask is not None:
+        count, _, stats, _ = cv2.connectedComponentsWithStats(observed_mask.astype(np.uint8))
+        boxes = sorted((row for row in stats[1:] if row[cv2.CC_STAT_AREA] >= 2), key=lambda row: row[0])
+        if len(boxes) == n:
+            localized = seed.copy()
+            blank = blank_for(seed)
+            if blank is not None:
+                for i, (x, y, w, h, _) in enumerate(boxes):
+                    raster = render_fn(build(seed, only=i), width, height)
+                    yield None
+                    if raster is None:
+                        break
+                    yy, xx = np.where(np.max(abs(raster.astype(float)-blank.astype(float)), axis=2)>45)
+                    if not len(xx):
+                        break
+                    localized[4+i] += x+w/2-(xx.min()+xx.max()+1)/2
+                else:
+                    if valid(localized):
+                        starts.append(localized)
+
     fitted = yield from _register_steps(seed,geometry_count,build,valid,image,render_fn,error_fn,
         f'short_label_disk_glyph_offsets_{weight}', initial_error_bound=candidate['error'],
-        satisfactory_fn=satisfactory if glyph_validator is not None else None,
-        eager_satisfactory=True, standalone_satisfactory=True, reconsider_after=0)
+        satisfactory_fn=satisfactory if glyph_validator is not None and current_search() else None,
+        eager_satisfactory=bool(current_search()), initial_candidates=starts, reconsider_after=0)
     if fitted is None:
         return None
     blank = blank_for(fitted['parameters'])

@@ -385,7 +385,7 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
             (best[0], best[2], best[3], best[1]), native_measure, image=arr,
             source='spray_panel_'+name, names=roles,
             steps=factors, valid=lambda v: np.isfinite(v).all(), proposals=32,
-            satisfactory=lambda measured: measured[0]/255**2 <= .0015)
+            satisfactory=lambda measured: measured[0]/255**2 <= .0015, objective='masked_part')
         vector[:] = fitted
         best = native_best[0], native_best[3], native_best[1], native_best[2]
         record = dict(component=name,completed=True,evaluations=evaluations-count,search_adapter=adapter,

@@ -64,6 +64,32 @@ def test_automatic_placement_passes_independent_pixel_gates(library):
     assert count >= 2
 
 
+@pytest.mark.parametrize('explicit', [False, True])
+def test_ambiguous_equal_local_matches_are_compared_as_complete_assemblies(library, explicit):
+    from src.iCCModules.imageCompositeConverterAdaptiveSearch import vector_candidate_quality
+    from src.iCCModules.imageCompositeConverterSearchPortfolio import search_configuration, configured_image_search
+    folder = library/'artifacts/converted_images/converted_svgs'
+    donor = ('<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20">'
+             '<rect width="20" height="20" fill="#b02040"/></svg>')
+    for name in ('a', 'b'):
+        (folder/(name+'.svg')).write_text(donor, encoding='utf-8')
+    target = render_svg('<svg xmlns="http://www.w3.org/2000/svg" width="70" height="30">'
+        '<rect x="5" y="5" width="20" height="20" fill="#b02040"/>'
+        '<rect x="45" y="5" width="20" height="20" fill="#b02040"/></svg>', 70, 30)
+    description = 'SVG-Bauteil: a.svg\nSVG-Bauteil: b.svg'
+    if explicit:
+        description += ' bei 5 5 skaliert 1 vor a.svg'
+    with search_configuration(mode='portfolio', adaptive=True, seed=2**64-1, budget=384, seconds=10, max_seconds=10):
+        with configured_image_search('ambiguous_components') as session:
+            svg, refs, _ = components.compose_components(description, target, seconds=10.)
+    assert vector_candidate_quality(target, render_svg(svg, 70, 30), svg)['passed']
+    assert {tuple(ref['placement']) for ref in refs} == {(5.,5.,1.),(45.,5.,1.)}
+    if explicit:
+        assert refs[1]['placement'] == [5.,5.,1.] and refs[1]['layer'] > refs[0]['layer']
+    assert session.renderings <= 384 and not session.validated
+    assert any(row['event'] == 'component_joint_localization' for row in session.attempts)
+
+
 def test_automatic_placement_allows_empty_donor_margins_outside_canvas(library):
     from src.iCCModules.imageCompositeConverterAdaptiveSearch import vector_candidate_quality
     folder = library/'artifacts/converted_images/converted_svgs'

@@ -106,7 +106,7 @@ def test_native_model_has_an_independent_positive_and_impossible_negative(model,
     with image_search(session):
         result = fit(image)
     assert result is not None, model
-    reports = ([stage['search_adapter'] for stage in result['stages']] if model == 'SprayPanel'
+    reports = ([stage['search_adapter'] for stage in result['stages'] if 'search_adapter' in stage] if model == 'SprayPanel'
                else [result['search_adapter']])
     assert reports and all(report['parameter_names'] and report['scope'] == 'intermediate' for report in reports)
     assert any(row['event'] == 'native_model_registration' for row in session.attempts)
@@ -114,6 +114,13 @@ def test_native_model_has_an_independent_positive_and_impossible_negative(model,
     np.testing.assert_array_equal(image, original)
     assert fit(np.full_like(image, 255)) is None
     assert fit(image, 'Ein unbekanntes Objekt.') is None
+    from src.iCCModules.imageCompositeConverterModelSelection import ModelSelection
+    blank = np.full_like(image, 255)
+    supported = ModelSelection(blank, fit.__defaults__[0], render).attempt(model, lambda: fit(blank))
+    unsupported = ModelSelection(image, 'Ein unbekanntes Objekt.', render).attempt(
+        model, lambda: fit(image, 'Ein unbekanntes Objekt.'))
+    assert supported.state == 'exhausted' and supported.reason == 'analytic_fit_rejected'
+    assert unsupported.state == 'unsupported' and unsupported.reason == 'description_not_supported'
 
 
 @pytest.mark.parametrize('model', MODELS)
@@ -129,13 +136,17 @@ def test_each_native_model_really_measures_other_geometry_from_a_bad_start(model
         steps = np.asarray(kwargs['steps'], dtype=float)
         valid = kwargs.get('valid', lambda v: True)
         poor = None
-        for factor in (1.5, -1.5, 1., -1., .5, -.5):
-            candidate = p.copy()
-            candidate[:min(4,len(p))] += factor*steps[:min(4,len(p))]
-            if valid(candidate):
-                measured = measure(candidate)
-                if measured is not None and not pixel_quality(image, measured[2])['passed']:
-                    poor = candidate, measured
+        for factor in (3., -3., 1.5, -1.5, 1., -1., .5, -.5):
+            for pattern in ([1.,1.,1.,1.], [1.,1.,-1.,-1.]):
+                candidate = p.copy()
+                count = min(4,len(p))
+                candidate[:count] += factor*steps[:count]*pattern[:count]
+                if valid(candidate):
+                    measured = measure(candidate)
+                    if measured is not None and not pixel_quality(image, measured[2])['passed']:
+                        poor = candidate, measured
+                        break
+            if poor is not None:
                     break
         assert poor is not None, (model, 'independent bad start must fail the unchanged pixel gate')
         def recording(v):

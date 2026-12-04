@@ -185,7 +185,7 @@ def fit_three_way_valve(width, height, *, description, image, render_fn, error_f
                'right_x', 'right_top', 'right_bottom', 'top_left', 'top_right', 'top_y',
                'stem_x', 'stem_y', 'stem_width', 'stem_height', 'body_stroke', 'wing_stroke', 'cross_stroke',
                *(f'paint_{i}_{c}' for i in range((len(p)-18)//3) for c in 'bgr')),
-        steps=[1.]*18+[8.]*(len(p)-18), valid=valid)
+        steps=[1.]*18+[8.]*(len(p)-18), valid=lambda v: valid(v) and np.all((v[18:] >= 0) & (v[18:] <= 255)))
     # Reject unexplained foreground instead of deleting extra objects.
     ref_mask = np.max(abs(pixels-background), axis=2) > 35
     out_mask = np.max(abs(best[2].astype(float)-background), axis=2) > 35

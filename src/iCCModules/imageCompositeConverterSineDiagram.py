@@ -108,7 +108,7 @@ def fit_sine_diagram(width, height, *, description, image, render_fn, error_fn):
         names=('axis_x', 'axis_top', 'axis_bottom', 'axis_right', 'axis_stroke', 'curve_left',
                'curve_right', 'curve_center_y', 'amplitude', 'frequency', 'phase', 'curve_stroke',
                *(f'{role}_{c}' for role in ('curve', 'axis') for c in 'bgr')),
-        steps=[1.]*9+[.02, .08, 1.]+[8.]*6)
+        steps=[1.]*9+[.02, .08, 1.]+[8.]*6, valid=lambda v: np.all((v[12:] >= 0) & (v[12:] <= 255)))
     observed=np.min(arr,axis=2)<210
     covered=cv2.dilate((np.min(best[2],axis=2)<225).astype(np.uint8),np.ones((3,3),np.uint8))>0
     if np.count_nonzero(observed & ~covered)>max(2,.025*np.count_nonzero(observed)):

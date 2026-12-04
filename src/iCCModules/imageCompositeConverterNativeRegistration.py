@@ -67,7 +67,7 @@ def native_renderer(function, image):
 
 
 def register_native(parameters, incumbent, measure, *, image, source, names, steps,
-                    valid=None, proposals=128, satisfactory=None):
+                    valid=None, proposals=128, satisfactory=None, objective='full_image'):
     """Continue poor analytic fits with distinct coupled native hypotheses.
 
     ``measure`` returns (loss, native_payload, raster, ...), after the model's
@@ -77,12 +77,17 @@ def register_native(parameters, incumbent, measure, *, image, source, names, ste
     p = np.asarray(parameters, dtype=float).copy()
     as_list = isinstance(parameters, list)
     factors = np.asarray(steps, dtype=float)
-    if p.shape != factors.shape or len(names) != len(p) or np.any(factors < 0):
+    if (p.shape != factors.shape or len(names) != len(p) or not np.isfinite(p).all()
+            or not np.isfinite(factors).all() or np.any(factors < 0)
+            or type(proposals) is not int or proposals < 1):
         raise ValueError('Every native coordinate needs a declared name and step')
+    if objective not in {'full_image', 'masked_part'} or (objective == 'masked_part' and satisfactory is None):
+        raise ValueError('Masked native registration requires its own local stopping gate')
     session = current_search()
     report = dict(name=source+'_shared_native_v1', parameter_names=list(names),
                   parameter_steps=factors.tolist(), proposals=0, measured=0,
                   scope='intermediate', coupled_starts=0, stop_reason='analytic_only')
+    report['objective_scope'] = objective
     if session is None or incumbent is None:
         return p.tolist() if as_list else p, incumbent, report
     report['seed'] = str(session.search_seed)
@@ -95,6 +100,8 @@ def register_native(parameters, incumbent, measure, *, image, source, names, ste
         return p.tolist() if as_list else p, best, report
 
     def complete(candidate):
+        if objective == 'masked_part':
+            return bool(satisfactory(candidate))
         quality = pixel_quality(image, candidate[2])
         return bool(quality and quality['passed'] and
                     (satisfactory is None or satisfactory(candidate)))

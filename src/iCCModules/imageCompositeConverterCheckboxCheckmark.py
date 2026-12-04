@@ -162,7 +162,7 @@ def fit_checkbox_checkmark(width, height, *, description, image, render_fn, erro
         names=('left', 'top', 'width', 'height', 'frame_stroke', 'left_x', 'left_y',
                'join_x', 'join_y', 'right_x', 'right_y', 'left_width', 'right_width', 'mark_stroke',
                *(f'{role}_{c}' for role in ('frame', 'top', 'middle', 'bottom') for c in 'bgr')),
-        steps=[1.]*14+[12.]*12, valid=valid)
+        steps=[1.]*14+[12.]*12, valid=lambda v: valid(v) and np.all((v[14:] >= 0) & (v[14:] <= 255)))
     # A finite, constant objective supplies no evidence of successful fitting.
     if best[3] >= initial_error-1e-9:
         return None

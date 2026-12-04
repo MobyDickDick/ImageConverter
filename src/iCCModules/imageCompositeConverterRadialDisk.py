@@ -122,7 +122,7 @@ def fit_radial_disk(width, height, *, description, image, render_fn, error_fn):
     parameters, best, adapter = register_native(parameters, best, measure, image=image,
         source='radial_disk', names=('center_x', 'center_y', 'radius',
             *(f'stop_{i}_{c}' for i in range(len(offsets)) for c in 'bgr')),
-        steps=[1.]*3+[8.]*(3*len(offsets)))
+        steps=[1.]*3+[8.]*(3*len(offsets)), valid=lambda v: np.all((v[3:] >= 0) & (v[3:] <= 255)))
     if best[0] >= initial_error-1e-9:
         return None
     return {'svg': best[1], 'rendered': best[2], 'error': best[0], 'search_adapter': adapter,

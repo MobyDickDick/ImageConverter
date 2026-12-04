@@ -139,6 +139,13 @@ def _register_steps(parameters, geometry_count, build, valid, image, render_fn, 
         return measured
 
     parameters = np.asarray(parameters, dtype=float)
+    registration_contract = dict(model=source, validation_scope='intermediate_until_model_validation',
+        parameter_roles=['geometry' if i < geometry_count else 'paint' for i in range(len(parameters))],
+        coordinate_steps=[1. if i < geometry_count else 4. for i in range(len(parameters))],
+        model_domain=getattr(valid, '__qualname__', 'model_validity_callback'),
+        portfolio_enabled=bool(allow_portfolio), masked_loss=loss_fn is not None)
+    if session:
+        session.record(event='registration_contract', **registration_contract)
     if session and session.reason():
         progress(source,event='registration_skipped',stop_reason=session.reason())
         return None
@@ -299,6 +306,7 @@ def _register_steps(parameters, geometry_count, build, valid, image, render_fn, 
     control = dict(stop_reason=stop_reason or (search or {}).get('stop_reason','schedule_exhausted'),
                    **session.report()) if session else None
     return {'svg': best[2], 'rendered': best[3], 'error': best[1],
+            'registration_contract': registration_contract,
             'initial_error': initial_error, 'parameters': parameters.tolist(),
             'evaluations': evaluations, 'source': source, **({'search': search} if search else {}),
             **({'search_control':control} if control else {})}

@@ -6,6 +6,7 @@ on:
       - 'src/iCCModules/**'
       - 'tests/**'
       - 'tools/audit_search_routes.py'
+      - 'tools/evaluate_native_routes.py'
       - '.github/workflows/search-route-completion.yml'
   workflow_dispatch:
 
@@ -40,10 +41,25 @@ jobs:
           python-version: '3.10.11'
       - uses: ./.github/actions/setup-svg-renderer
       - run: python -m pip install -r requirements-dev.txt
+      - uses: actions/checkout@v4
+        with:
+          ref: b943fac955d9b2d24b960ff2110bc5aa81100d17
+          path: .tmp/native-baseline
+      - name: Observe the pinned baseline on identical inputs and image budgets
+        shell: bash
+        working-directory: .tmp/native-baseline
+        run: |
+          cp ../../tools/evaluate_native_routes.py tools/evaluate_native_routes.py
+          python -m tools.evaluate_native_routes --fixtures ../../tests/test_native_model_search_adapters.py --models '${{ matrix.group }}' --output ../../ci-evidence/baseline.json --record-baseline
       - name: Independent native models, impossible inputs and real bad-start geometry
         run: >-
           python -m pytest -q -rA tests/test_native_model_search_adapters.py
           -k '${{ matrix.group }}' --junitxml=ci-evidence/native.xml
+      - name: Compare native inputs, full pixel gates and successful analytic hashes
+        if: ${{ !cancelled() }}
+        run: >-
+          python -m tools.evaluate_native_routes --fixtures tests/test_native_model_search_adapters.py
+          --models '${{ matrix.group }}' --output ci-evidence/current.json --baseline ci-evidence/baseline.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -69,10 +85,15 @@ jobs:
       - name: Shared scopes, semantic parameters, composites and immutable components
         run: >-
           python -m pytest -q -rA tests/test_search_route_contracts.py
+          tests/test_native_registration_context.py
+          tests/test_search_family_adapters.py
           tests/test_svg_components.py tests/test_unified_search_context.py
           tests/detailtests/test_conversion_composite_helpers.py
           tests/detailtests/test_global_search_optimization_helpers.py
           --junitxml=ci-evidence/families.xml
+      - name: Export conservative route inventory and behavior-contract links
+        if: ${{ !cancelled() }}
+        run: python -m tools.audit_search_routes --output ci-evidence/routes.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

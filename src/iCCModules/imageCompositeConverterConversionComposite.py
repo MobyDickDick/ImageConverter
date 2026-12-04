@@ -138,10 +138,11 @@ def runCompositeIterationImpl(
             raster = render_svg_to_numpy_fn(content, width, height)
             return None if raster is None else (float(calculate_error_fn(target_img, raster)), content, raster)
 
-        _, measured, adapter = register_native([best_epsilon], (best_error, best_svg, best_raster),
+        coordinates, measured, adapter = register_native([best_epsilon], (best_error, best_svg, best_raster),
             measure_epsilon, image=target_img, source='composite_contour', names=('contour_epsilon',),
             steps=[.005], valid=lambda v: .0005 <= v[0] <= .05, proposals=max_iterations)
         best_error, best_svg, best_raster = measured
+        best_epsilon = coordinates[0]
         best_diff = create_diff_image_fn(target_img, best_raster)
         params['composite_search_adapter'] = adapter
         from src.iCCModules.imageCompositeConverterSearchPortfolio import validated_result
