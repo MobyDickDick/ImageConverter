@@ -1,5 +1,10 @@
 # Frühere Versuche im Formmodellvergleich
 
+**Aktualisierung vom 4.12.2026:** Dieser Bericht bewahrt den damaligen Messstand.
+Die spätere funktionale AP2-Abnahme mit Actions-Vergleich auf Ubuntu und Windows
+steht im [aktuellen Budgetbericht](adaptive_form_budget_2026-12-04.md).
+Ein allgemeiner Laufzeitgewinn und AP4 bleiben weiterhin unbestätigt.
+
 Der Kreis-Pfeil-Pfad wählt weitere Versuche jetzt anhand seiner bisherigen
 Messungen. Die erste Probe und die späteren Verfeinerungen setzen denselben
 Suchiterator fort. Damit bleiben geprüfte Parameter, schlechte Ergebnisse und

@@ -1,0 +1,1501 @@
+{
+  "schema_version": 1,
+  "ci_snapshot_utc": "2026-12-04T20:53:14Z",
+  "manifest": {
+    "path": "artifacts/evaluation/adaptive_form_models_v1/manifest.json",
+    "sha256": "e1a7c2966c6fe1897d8a67037a77b87fade551c5728a1c391675e49a172a22ec"
+  },
+  "ci_snapshot": [
+    {
+      "id": 47420645463,
+      "name": "Supplied template preview incumbent",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 47420645027,
+      "name": "Local completion checks",
+      "status": "queued",
+      "conclusion": null
+    },
+    {
+      "id": 47420644965,
+      "name": "Sample and complete search history",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 47420645091,
+      "name": "Search route completion",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 47420645088,
+      "name": "Variation and optimization audit",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 47420645115,
+      "name": "Stable conversion",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 47420645105,
+      "name": "Free search inventory",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 47420645037,
+      "name": "Panel and arrow regressions",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 47420645089,
+      "name": "Adaptive form budget",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "baseline_commit": "de007f5a29e0d4e8dc29bd74609bb6606f7289fc",
+  "implementation_commit": "6504ebd271a5c51898b98b0e7b915be4085f0ab9",
+  "run_id": 47420645089,
+  "platforms": {
+    "ubuntu": {
+      "job_id": 145347951925,
+      "tests_passed": 120,
+      "scope": "known development cohort; no unseen or catalogue-wide claim",
+      "pairs": [
+        {
+          "repeat": 0,
+          "before": {
+            "passed": 5,
+            "count": 7,
+            "seconds": 8.281262171000009,
+            "renderings": 2072
+          },
+          "after": {
+            "passed": 5,
+            "count": 7,
+            "seconds": 8.043124547000076,
+            "renderings": 2085
+          },
+          "cases": [
+            {
+              "name": "GE0022",
+              "family": "disk_arrow",
+              "before": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 1.9648914699999978,
+                "renderings": 417,
+                "error": 0.0010394777937004613
+              },
+              "after": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 1.8196924700000068,
+                "renderings": 417,
+                "error": 0.0010394777937004613
+              }
+            },
+            {
+              "name": "GE0037_S",
+              "family": "disk_arrow",
+              "before": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 1.50311935900001,
+                "renderings": 417,
+                "error": 0.000777042675893887
+              },
+              "after": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 1.468168200000008,
+                "renderings": 417,
+                "error": 0.0007724700756119442
+              }
+            },
+            {
+              "name": "GE0037_M",
+              "family": "disk_arrow",
+              "before": {
+                "passed": false,
+                "reason": "unsupported_description_or_evidence",
+                "seconds": 0.0002379069999847161,
+                "renderings": 0,
+                "error": null
+              },
+              "after": {
+                "passed": false,
+                "reason": "unsupported_description_or_evidence",
+                "seconds": 0.00021432299999446514,
+                "renderings": 0,
+                "error": null
+              }
+            },
+            {
+              "name": "GE0037_L",
+              "family": "disk_arrow",
+              "before": {
+                "passed": false,
+                "reason": "unsupported_description_or_evidence",
+                "seconds": 0.000164578999999776,
+                "renderings": 0,
+                "error": null
+              },
+              "after": {
+                "passed": false,
+                "reason": "unsupported_description_or_evidence",
+                "seconds": 0.00015246500001353525,
+                "renderings": 0,
+                "error": null
+              }
+            },
+            {
+              "name": "GE0039_S",
+              "family": "disk_arrow",
+              "before": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 1.4375361720000228,
+                "renderings": 404,
+                "error": 0.0009504221453287198
+              },
+              "after": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 1.4720783590000224,
+                "renderings": 417,
+                "error": 0.0009437108804306037
+              }
+            },
+            {
+              "name": "GE0039_M",
+              "family": "disk_arrow",
+              "before": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 1.6045587449999914,
+                "renderings": 417,
+                "error": 0.0011337889985333276
+              },
+              "after": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 1.5771935280000093,
+                "renderings": 417,
+                "error": 0.0011104674840161192
+              }
+            },
+            {
+              "name": "GE0039_L",
+              "family": "disk_arrow",
+              "before": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 1.7707539390000022,
+                "renderings": 417,
+                "error": 0.000888588638069607
+              },
+              "after": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 1.7056252020000215,
+                "renderings": 417,
+                "error": 0.0008784146338273872
+              }
+            },
+            {
+              "name": "AC0800_S",
+              "family": "plain_disk",
+              "before": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 0.03362255999999775,
+                "renderings": 28,
+                "error": 0.0025662608398479216
+              },
+              "after": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 0.03415587500001038,
+                "renderings": 28,
+                "error": 0.0025662608398479216
+              }
+            },
+            {
+              "name": "AC0800_M",
+              "family": "plain_disk",
+              "before": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 0.0284584089999953,
+                "renderings": 23,
+                "error": 0.003179930795847751
+              },
+              "after": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 0.027227441000007957,
+                "renderings": 23,
+                "error": 0.003179930795847751
+              }
+            },
+            {
+              "name": "AC0140_L",
+              "family": "hollow_cross_panel",
+              "before": {
+                "passed": false,
+                "reason": "unsupported_description_or_evidence",
+                "seconds": 0.495320745000015,
+                "renderings": 77,
+                "error": null
+              },
+              "after": {
+                "passed": false,
+                "reason": "unsupported_description_or_evidence",
+                "seconds": 0.49465372500000626,
+                "renderings": 77,
+                "error": null
+              }
+            },
+            {
+              "name": "AC0152_L",
+              "family": "component_composition",
+              "before": {
+                "passed": false,
+                "reason": "outside_analytic_fitter_scope",
+                "seconds": 0.00010496699999862358,
+                "renderings": 0,
+                "error": null
+              },
+              "after": {
+                "passed": false,
+                "reason": "outside_analytic_fitter_scope",
+                "seconds": 0.00010323500001163666,
+                "renderings": 0,
+                "error": null
+              }
+            }
+          ],
+          "before_sources": {
+            "src/iCCModules/imageCompositeConverterFormModels.py": "fed96381a968a0296da9b51cd35bd38143a443e4639cbed8c42129540832e793",
+            "src/iCCModules/imageCompositeConverterAdaptiveSearch.py": "a62011deb3407f43bd9d9a7a0415c47dca5ccfaefb53af0fc8f43b34b0697490",
+            "src/iCCModules/imageCompositeConverterDiskArrow.py": "b8caf278a4b5a0b65be8a79d802dba32604814543536fb2e6080a891a7f25cc2",
+            "src/iCCModules/imageCompositeConverterFilledSymbols.py": "e4f025b6a3012496dd26ad581dcda12d14f68de8ba16e31d69e99a0557632ef9",
+            "src/iCCModules/imageCompositeConverterDescriptionLanguage.py": "18da852746cde8072969a29323c8d44d4de2d2cba7f7dea91b88650ddad36df8",
+            "tools/run_plan_b_variations.py": "091015130f23deac3e0233401582d2f4f0cc0700e54e435afbb006ca9eb04600"
+          },
+          "after_sources": {
+            "src/iCCModules/imageCompositeConverterFormModels.py": "cbf62cfcd755dc13ee03ec110cbafff3ce02b24e33f67724c5e3565519ff195d",
+            "src/iCCModules/imageCompositeConverterAdaptiveSearch.py": "e21b1fcd420720c8c2c6727268646885c7fd42c6d449009840db1c5006eed2be",
+            "src/iCCModules/imageCompositeConverterDiskArrow.py": "b8caf278a4b5a0b65be8a79d802dba32604814543536fb2e6080a891a7f25cc2",
+            "src/iCCModules/imageCompositeConverterFilledSymbols.py": "e4f025b6a3012496dd26ad581dcda12d14f68de8ba16e31d69e99a0557632ef9",
+            "src/iCCModules/imageCompositeConverterDescriptionLanguage.py": "18da852746cde8072969a29323c8d44d4de2d2cba7f7dea91b88650ddad36df8",
+            "tools/run_plan_b_variations.py": "091015130f23deac3e0233401582d2f4f0cc0700e54e435afbb006ca9eb04600"
+          }
+        },
+        {
+          "repeat": 1,
+          "before": {
+            "passed": 5,
+            "count": 7,
+            "seconds": 8.149877508999964,
+            "renderings": 2072
+          },
+          "after": {
+            "passed": 5,
+            "count": 7,
+            "seconds": 7.963835944000039,
+            "renderings": 2085
+          },
+          "cases": [
+            {
+              "name": "GE0022",
+              "family": "disk_arrow",
+              "before": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 1.855539407000009,
+                "renderings": 417,
+                "error": 0.0010394777937004613
+              },
+              "after": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 1.80783831399998,
+                "renderings": 417,
+                "error": 0.0010394777937004613
+              }
+            },
+            {
+              "name": "GE0037_S",
+              "family": "disk_arrow",
+              "before": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 1.5112531409999974,
+                "renderings": 417,
+                "error": 0.000777042675893887
+              },
+              "after": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 1.445935124000016,
+                "renderings": 417,
+                "error": 0.0007724700756119442
+              }
+            },
+            {
+              "name": "GE0037_M",
+              "family": "disk_arrow",
+              "before": {
+                "passed": false,
+                "reason": "unsupported_description_or_evidence",
+                "seconds": 0.0002126969999949324,
+                "renderings": 0,
+                "error": null
+              },
+              "after": {
+                "passed": false,
+                "reason": "unsupported_description_or_evidence",
+                "seconds": 0.00024024600000416285,
+                "renderings": 0,
+                "error": null
+              }
+            },
+            {
+              "name": "GE0037_L",
+              "family": "disk_arrow",
+              "before": {
+                "passed": false,
+                "reason": "unsupported_description_or_evidence",
+                "seconds": 0.00018254899998737528,
+                "renderings": 0,
+                "error": null
+              },
+              "after": {
+                "passed": false,
+                "reason": "unsupported_description_or_evidence",
+                "seconds": 0.0001525850000234641,
+                "renderings": 0,
+                "error": null
+              }
+            },
+            {
+              "name": "GE0039_S",
+              "family": "disk_arrow",
+              "before": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 1.4484938239999963,
+                "renderings": 404,
+                "error": 0.0009504221453287198
+              },
+              "after": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 1.45664887800001,
+                "renderings": 417,
+                "error": 0.0009437108804306037
+              }
+            },
+            {
+              "name": "GE0039_M",
+              "family": "disk_arrow",
+              "before": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 1.6011380859999917,
+                "renderings": 417,
+                "error": 0.0011337889985333276
+              },
+              "after": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 1.5562041420000128,
+                "renderings": 417,
+                "error": 0.0011104674840161192
+              }
+            },
+            {
+              "name": "GE0039_L",
+              "family": "disk_arrow",
+              "before": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 1.7330578049999872,
+                "renderings": 417,
+                "error": 0.000888588638069607
+              },
+              "after": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 1.6968166549999921,
+                "renderings": 417,
+                "error": 0.0008784146338273872
+              }
+            },
+            {
+              "name": "AC0800_S",
+              "family": "plain_disk",
+              "before": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 0.03106664999998543,
+                "renderings": 28,
+                "error": 0.0025662608398479216
+              },
+              "after": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 0.03438474899999733,
+                "renderings": 28,
+                "error": 0.0025662608398479216
+              }
+            },
+            {
+              "name": "AC0800_M",
+              "family": "plain_disk",
+              "before": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 0.02661592300000848,
+                "renderings": 23,
+                "error": 0.003179930795847751
+              },
+              "after": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 0.028060289000023886,
+                "renderings": 23,
+                "error": 0.003179930795847751
+              }
+            },
+            {
+              "name": "AC0140_L",
+              "family": "hollow_cross_panel",
+              "before": {
+                "passed": false,
+                "reason": "unsupported_description_or_evidence",
+                "seconds": 0.4959972540000024,
+                "renderings": 78,
+                "error": null
+              },
+              "after": {
+                "passed": false,
+                "reason": "unsupported_description_or_evidence",
+                "seconds": 0.4962854059999984,
+                "renderings": 78,
+                "error": null
+              }
+            },
+            {
+              "name": "AC0152_L",
+              "family": "component_composition",
+              "before": {
+                "passed": false,
+                "reason": "outside_analytic_fitter_scope",
+                "seconds": 0.00010563999998680629,
+                "renderings": 0,
+                "error": null
+              },
+              "after": {
+                "passed": false,
+                "reason": "outside_analytic_fitter_scope",
+                "seconds": 0.00010192999999958374,
+                "renderings": 0,
+                "error": null
+              }
+            }
+          ],
+          "before_sources": {
+            "src/iCCModules/imageCompositeConverterFormModels.py": "fed96381a968a0296da9b51cd35bd38143a443e4639cbed8c42129540832e793",
+            "src/iCCModules/imageCompositeConverterAdaptiveSearch.py": "a62011deb3407f43bd9d9a7a0415c47dca5ccfaefb53af0fc8f43b34b0697490",
+            "src/iCCModules/imageCompositeConverterDiskArrow.py": "b8caf278a4b5a0b65be8a79d802dba32604814543536fb2e6080a891a7f25cc2",
+            "src/iCCModules/imageCompositeConverterFilledSymbols.py": "e4f025b6a3012496dd26ad581dcda12d14f68de8ba16e31d69e99a0557632ef9",
+            "src/iCCModules/imageCompositeConverterDescriptionLanguage.py": "18da852746cde8072969a29323c8d44d4de2d2cba7f7dea91b88650ddad36df8",
+            "tools/run_plan_b_variations.py": "091015130f23deac3e0233401582d2f4f0cc0700e54e435afbb006ca9eb04600"
+          },
+          "after_sources": {
+            "src/iCCModules/imageCompositeConverterFormModels.py": "cbf62cfcd755dc13ee03ec110cbafff3ce02b24e33f67724c5e3565519ff195d",
+            "src/iCCModules/imageCompositeConverterAdaptiveSearch.py": "e21b1fcd420720c8c2c6727268646885c7fd42c6d449009840db1c5006eed2be",
+            "src/iCCModules/imageCompositeConverterDiskArrow.py": "b8caf278a4b5a0b65be8a79d802dba32604814543536fb2e6080a891a7f25cc2",
+            "src/iCCModules/imageCompositeConverterFilledSymbols.py": "e4f025b6a3012496dd26ad581dcda12d14f68de8ba16e31d69e99a0557632ef9",
+            "src/iCCModules/imageCompositeConverterDescriptionLanguage.py": "18da852746cde8072969a29323c8d44d4de2d2cba7f7dea91b88650ddad36df8",
+            "tools/run_plan_b_variations.py": "091015130f23deac3e0233401582d2f4f0cc0700e54e435afbb006ca9eb04600"
+          }
+        },
+        {
+          "repeat": 2,
+          "before": {
+            "passed": 5,
+            "count": 7,
+            "seconds": 8.084755021999996,
+            "renderings": 2072
+          },
+          "after": {
+            "passed": 5,
+            "count": 7,
+            "seconds": 8.032139339999958,
+            "renderings": 2085
+          },
+          "cases": [
+            {
+              "name": "GE0022",
+              "family": "disk_arrow",
+              "before": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 1.8437778440000159,
+                "renderings": 417,
+                "error": 0.0010394777937004613
+              },
+              "after": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 1.8096226680000314,
+                "renderings": 417,
+                "error": 0.0010394777937004613
+              }
+            },
+            {
+              "name": "GE0037_S",
+              "family": "disk_arrow",
+              "before": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 1.4649420149999912,
+                "renderings": 417,
+                "error": 0.000777042675893887
+              },
+              "after": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 1.462868478999951,
+                "renderings": 417,
+                "error": 0.0007724700756119442
+              }
+            },
+            {
+              "name": "GE0037_M",
+              "family": "disk_arrow",
+              "before": {
+                "passed": false,
+                "reason": "unsupported_description_or_evidence",
+                "seconds": 0.00019984200000067176,
+                "renderings": 0,
+                "error": null
+              },
+              "after": {
+                "passed": false,
+                "reason": "unsupported_description_or_evidence",
+                "seconds": 0.00019011800003454482,
+                "renderings": 0,
+                "error": null
+              }
+            },
+            {
+              "name": "GE0037_L",
+              "family": "disk_arrow",
+              "before": {
+                "passed": false,
+                "reason": "unsupported_description_or_evidence",
+                "seconds": 0.0001392279999947732,
+                "renderings": 0,
+                "error": null
+              },
+              "after": {
+                "passed": false,
+                "reason": "unsupported_description_or_evidence",
+                "seconds": 0.00014181799997459166,
+                "renderings": 0,
+                "error": null
+              }
+            },
+            {
+              "name": "GE0039_S",
+              "family": "disk_arrow",
+              "before": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 1.4254539099999874,
+                "renderings": 404,
+                "error": 0.0009504221453287198
+              },
+              "after": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 1.4653219969999896,
+                "renderings": 417,
+                "error": 0.0009437108804306037
+              }
+            },
+            {
+              "name": "GE0039_M",
+              "family": "disk_arrow",
+              "before": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 1.6003057850000175,
+                "renderings": 417,
+                "error": 0.0011337889985333276
+              },
+              "after": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 1.5782952579999687,
+                "renderings": 417,
+                "error": 0.0011104674840161192
+              }
+            },
+            {
+              "name": "GE0039_L",
+              "family": "disk_arrow",
+              "before": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 1.7499363979999885,
+                "renderings": 417,
+                "error": 0.000888588638069607
+              },
+              "after": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 1.715699002000008,
+                "renderings": 417,
+                "error": 0.0008784146338273872
+              }
+            },
+            {
+              "name": "AC0800_S",
+              "family": "plain_disk",
+              "before": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 0.03271548099999677,
+                "renderings": 28,
+                "error": 0.0025662608398479216
+              },
+              "after": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 0.03458598100002064,
+                "renderings": 28,
+                "error": 0.0025662608398479216
+              }
+            },
+            {
+              "name": "AC0800_M",
+              "family": "plain_disk",
+              "before": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 0.02740316699998857,
+                "renderings": 23,
+                "error": 0.003179930795847751
+              },
+              "after": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 0.028766088999987005,
+                "renderings": 23,
+                "error": 0.003179930795847751
+              }
+            },
+            {
+              "name": "AC0140_L",
+              "family": "hollow_cross_panel",
+              "before": {
+                "passed": false,
+                "reason": "unsupported_description_or_evidence",
+                "seconds": 0.49807903500004613,
+                "renderings": 78,
+                "error": null
+              },
+              "after": {
+                "passed": false,
+                "reason": "unsupported_description_or_evidence",
+                "seconds": 0.49653671499999064,
+                "renderings": 76,
+                "error": null
+              }
+            },
+            {
+              "name": "AC0152_L",
+              "family": "component_composition",
+              "before": {
+                "passed": false,
+                "reason": "outside_analytic_fitter_scope",
+                "seconds": 0.00009757699996271185,
+                "renderings": 0,
+                "error": null
+              },
+              "after": {
+                "passed": false,
+                "reason": "outside_analytic_fitter_scope",
+                "seconds": 0.00011214800002790071,
+                "renderings": 0,
+                "error": null
+              }
+            }
+          ],
+          "before_sources": {
+            "src/iCCModules/imageCompositeConverterFormModels.py": "fed96381a968a0296da9b51cd35bd38143a443e4639cbed8c42129540832e793",
+            "src/iCCModules/imageCompositeConverterAdaptiveSearch.py": "a62011deb3407f43bd9d9a7a0415c47dca5ccfaefb53af0fc8f43b34b0697490",
+            "src/iCCModules/imageCompositeConverterDiskArrow.py": "b8caf278a4b5a0b65be8a79d802dba32604814543536fb2e6080a891a7f25cc2",
+            "src/iCCModules/imageCompositeConverterFilledSymbols.py": "e4f025b6a3012496dd26ad581dcda12d14f68de8ba16e31d69e99a0557632ef9",
+            "src/iCCModules/imageCompositeConverterDescriptionLanguage.py": "18da852746cde8072969a29323c8d44d4de2d2cba7f7dea91b88650ddad36df8",
+            "tools/run_plan_b_variations.py": "091015130f23deac3e0233401582d2f4f0cc0700e54e435afbb006ca9eb04600"
+          },
+          "after_sources": {
+            "src/iCCModules/imageCompositeConverterFormModels.py": "cbf62cfcd755dc13ee03ec110cbafff3ce02b24e33f67724c5e3565519ff195d",
+            "src/iCCModules/imageCompositeConverterAdaptiveSearch.py": "e21b1fcd420720c8c2c6727268646885c7fd42c6d449009840db1c5006eed2be",
+            "src/iCCModules/imageCompositeConverterDiskArrow.py": "b8caf278a4b5a0b65be8a79d802dba32604814543536fb2e6080a891a7f25cc2",
+            "src/iCCModules/imageCompositeConverterFilledSymbols.py": "e4f025b6a3012496dd26ad581dcda12d14f68de8ba16e31d69e99a0557632ef9",
+            "src/iCCModules/imageCompositeConverterDescriptionLanguage.py": "18da852746cde8072969a29323c8d44d4de2d2cba7f7dea91b88650ddad36df8",
+            "tools/run_plan_b_variations.py": "091015130f23deac3e0233401582d2f4f0cc0700e54e435afbb006ca9eb04600"
+          }
+        }
+      ],
+      "median": {
+        "before": {
+          "passed": 5,
+          "seconds": 8.149877508999964,
+          "renderings": 2072
+        },
+        "after": {
+          "passed": 5,
+          "seconds": 8.032139339999958,
+          "renderings": 2085
+        }
+      },
+      "regressions": [],
+      "faster_with_equal_success": true
+    },
+    "windows": {
+      "job_id": 145347952309,
+      "tests_passed": 120,
+      "scope": "known development cohort; no unseen or catalogue-wide claim",
+      "pairs": [
+        {
+          "repeat": 0,
+          "before": {
+            "passed": 5,
+            "count": 7,
+            "seconds": 7.454999999999984,
+            "renderings": 1827
+          },
+          "after": {
+            "passed": 5,
+            "count": 7,
+            "seconds": 7.920999999999992,
+            "renderings": 2085
+          },
+          "cases": [
+            {
+              "name": "GE0022",
+              "family": "disk_arrow",
+              "before": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 2.0790000000000077,
+                "renderings": 417,
+                "error": 0.0010361581029877049
+              },
+              "after": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 1.8129999999999882,
+                "renderings": 417,
+                "error": 0.0010361581029877049
+              }
+            },
+            {
+              "name": "GE0037_S",
+              "family": "disk_arrow",
+              "before": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 1.468999999999994,
+                "renderings": 417,
+                "error": 0.0008056245033961297
+              },
+              "after": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 1.468999999999994,
+                "renderings": 417,
+                "error": 0.0008005003203895938
+              }
+            },
+            {
+              "name": "GE0037_M",
+              "family": "disk_arrow",
+              "before": {
+                "passed": false,
+                "reason": "unsupported_description_or_evidence",
+                "seconds": 0,
+                "renderings": 0,
+                "error": null
+              },
+              "after": {
+                "passed": false,
+                "reason": "unsupported_description_or_evidence",
+                "seconds": 0,
+                "renderings": 0,
+                "error": null
+              }
+            },
+            {
+              "name": "GE0037_L",
+              "family": "disk_arrow",
+              "before": {
+                "passed": false,
+                "reason": "unsupported_description_or_evidence",
+                "seconds": 0,
+                "renderings": 0,
+                "error": null
+              },
+              "after": {
+                "passed": false,
+                "reason": "unsupported_description_or_evidence",
+                "seconds": 0,
+                "renderings": 0,
+                "error": null
+              }
+            },
+            {
+              "name": "GE0039_S",
+              "family": "disk_arrow",
+              "before": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 1.4529999999999745,
+                "renderings": 417,
+                "error": 0.0008596898628732539
+              },
+              "after": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 1.4370000000000118,
+                "renderings": 417,
+                "error": 0.0007845269768037934
+              }
+            },
+            {
+              "name": "GE0039_M",
+              "family": "disk_arrow",
+              "before": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 0.9379999999999882,
+                "renderings": 216,
+                "error": 0.0013367679097782905
+              },
+              "after": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 1.531000000000006,
+                "renderings": 417,
+                "error": 0.0011082959545473962
+              }
+            },
+            {
+              "name": "GE0039_L",
+              "family": "disk_arrow",
+              "before": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 1.5160000000000196,
+                "renderings": 360,
+                "error": 0.0008580059474770301
+              },
+              "after": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 1.6709999999999923,
+                "renderings": 417,
+                "error": 0.0007149735711277974
+              }
+            },
+            {
+              "name": "AC0800_S",
+              "family": "plain_disk",
+              "before": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 0.03100000000000591,
+                "renderings": 28,
+                "error": 0.0025662608398479216
+              },
+              "after": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 0.03100000000000591,
+                "renderings": 28,
+                "error": 0.0025662608398479216
+              }
+            },
+            {
+              "name": "AC0800_M",
+              "family": "plain_disk",
+              "before": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 0.03100000000000591,
+                "renderings": 23,
+                "error": 0.003179930795847751
+              },
+              "after": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 0.031999999999982265,
+                "renderings": 23,
+                "error": 0.003179930795847751
+              }
+            },
+            {
+              "name": "AC0140_L",
+              "family": "hollow_cross_panel",
+              "before": {
+                "passed": false,
+                "reason": "unsupported_description_or_evidence",
+                "seconds": 0.5,
+                "renderings": 65,
+                "error": null
+              },
+              "after": {
+                "passed": false,
+                "reason": "unsupported_description_or_evidence",
+                "seconds": 0.46800000000001774,
+                "renderings": 61,
+                "error": null
+              }
+            },
+            {
+              "name": "AC0152_L",
+              "family": "component_composition",
+              "before": {
+                "passed": false,
+                "reason": "outside_analytic_fitter_scope",
+                "seconds": 0,
+                "renderings": 0,
+                "error": null
+              },
+              "after": {
+                "passed": false,
+                "reason": "outside_analytic_fitter_scope",
+                "seconds": 0,
+                "renderings": 0,
+                "error": null
+              }
+            }
+          ],
+          "before_sources": {
+            "src/iCCModules/imageCompositeConverterFormModels.py": "fed96381a968a0296da9b51cd35bd38143a443e4639cbed8c42129540832e793",
+            "src/iCCModules/imageCompositeConverterAdaptiveSearch.py": "a62011deb3407f43bd9d9a7a0415c47dca5ccfaefb53af0fc8f43b34b0697490",
+            "src/iCCModules/imageCompositeConverterDiskArrow.py": "b8caf278a4b5a0b65be8a79d802dba32604814543536fb2e6080a891a7f25cc2",
+            "src/iCCModules/imageCompositeConverterFilledSymbols.py": "e4f025b6a3012496dd26ad581dcda12d14f68de8ba16e31d69e99a0557632ef9",
+            "src/iCCModules/imageCompositeConverterDescriptionLanguage.py": "18da852746cde8072969a29323c8d44d4de2d2cba7f7dea91b88650ddad36df8",
+            "tools/run_plan_b_variations.py": "091015130f23deac3e0233401582d2f4f0cc0700e54e435afbb006ca9eb04600"
+          },
+          "after_sources": {
+            "src/iCCModules/imageCompositeConverterFormModels.py": "cbf62cfcd755dc13ee03ec110cbafff3ce02b24e33f67724c5e3565519ff195d",
+            "src/iCCModules/imageCompositeConverterAdaptiveSearch.py": "e21b1fcd420720c8c2c6727268646885c7fd42c6d449009840db1c5006eed2be",
+            "src/iCCModules/imageCompositeConverterDiskArrow.py": "b8caf278a4b5a0b65be8a79d802dba32604814543536fb2e6080a891a7f25cc2",
+            "src/iCCModules/imageCompositeConverterFilledSymbols.py": "e4f025b6a3012496dd26ad581dcda12d14f68de8ba16e31d69e99a0557632ef9",
+            "src/iCCModules/imageCompositeConverterDescriptionLanguage.py": "18da852746cde8072969a29323c8d44d4de2d2cba7f7dea91b88650ddad36df8",
+            "tools/run_plan_b_variations.py": "091015130f23deac3e0233401582d2f4f0cc0700e54e435afbb006ca9eb04600"
+          }
+        },
+        {
+          "repeat": 1,
+          "before": {
+            "passed": 5,
+            "count": 7,
+            "seconds": 7.3139999999999645,
+            "renderings": 1827
+          },
+          "after": {
+            "passed": 5,
+            "count": 7,
+            "seconds": 7.969000000000051,
+            "renderings": 2085
+          },
+          "cases": [
+            {
+              "name": "GE0022",
+              "family": "disk_arrow",
+              "before": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 1.875,
+                "renderings": 417,
+                "error": 0.0010361581029877049
+              },
+              "after": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 1.8280000000000314,
+                "renderings": 417,
+                "error": 0.0010361581029877049
+              }
+            },
+            {
+              "name": "GE0037_S",
+              "family": "disk_arrow",
+              "before": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 1.3909999999999627,
+                "renderings": 417,
+                "error": 0.0008056245033961297
+              },
+              "after": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 1.4370000000000118,
+                "renderings": 417,
+                "error": 0.0008005003203895938
+              }
+            },
+            {
+              "name": "GE0037_M",
+              "family": "disk_arrow",
+              "before": {
+                "passed": false,
+                "reason": "unsupported_description_or_evidence",
+                "seconds": 0,
+                "renderings": 0,
+                "error": null
+              },
+              "after": {
+                "passed": false,
+                "reason": "unsupported_description_or_evidence",
+                "seconds": 0,
+                "renderings": 0,
+                "error": null
+              }
+            },
+            {
+              "name": "GE0037_L",
+              "family": "disk_arrow",
+              "before": {
+                "passed": false,
+                "reason": "unsupported_description_or_evidence",
+                "seconds": 0,
+                "renderings": 0,
+                "error": null
+              },
+              "after": {
+                "passed": false,
+                "reason": "unsupported_description_or_evidence",
+                "seconds": 0,
+                "renderings": 0,
+                "error": null
+              }
+            },
+            {
+              "name": "GE0039_S",
+              "family": "disk_arrow",
+              "before": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 1.5629999999999882,
+                "renderings": 417,
+                "error": 0.0008596898628732539
+              },
+              "after": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 1.4379999999999882,
+                "renderings": 417,
+                "error": 0.0007845269768037934
+              }
+            },
+            {
+              "name": "GE0039_M",
+              "family": "disk_arrow",
+              "before": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 0.9540000000000077,
+                "renderings": 216,
+                "error": 0.0013367679097782905
+              },
+              "after": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 1.5780000000000314,
+                "renderings": 417,
+                "error": 0.0011082959545473962
+              }
+            },
+            {
+              "name": "GE0039_L",
+              "family": "disk_arrow",
+              "before": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 1.531000000000006,
+                "renderings": 360,
+                "error": 0.0008580059474770301
+              },
+              "after": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 1.6879999999999882,
+                "renderings": 417,
+                "error": 0.0007149735711277974
+              }
+            },
+            {
+              "name": "AC0800_S",
+              "family": "plain_disk",
+              "before": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 0.03100000000000591,
+                "renderings": 28,
+                "error": 0.0025662608398479216
+              },
+              "after": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 0.047000000000025466,
+                "renderings": 28,
+                "error": 0.0025662608398479216
+              }
+            },
+            {
+              "name": "AC0800_M",
+              "family": "plain_disk",
+              "before": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 0.03100000000000591,
+                "renderings": 23,
+                "error": 0.003179930795847751
+              },
+              "after": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 0.031999999999982265,
+                "renderings": 23,
+                "error": 0.003179930795847751
+              }
+            },
+            {
+              "name": "AC0140_L",
+              "family": "hollow_cross_panel",
+              "before": {
+                "passed": false,
+                "reason": "unsupported_description_or_evidence",
+                "seconds": 0.5160000000000196,
+                "renderings": 65,
+                "error": null
+              },
+              "after": {
+                "passed": false,
+                "reason": "unsupported_description_or_evidence",
+                "seconds": 0.5,
+                "renderings": 62,
+                "error": null
+              }
+            },
+            {
+              "name": "AC0152_L",
+              "family": "component_composition",
+              "before": {
+                "passed": false,
+                "reason": "outside_analytic_fitter_scope",
+                "seconds": 0,
+                "renderings": 0,
+                "error": null
+              },
+              "after": {
+                "passed": false,
+                "reason": "outside_analytic_fitter_scope",
+                "seconds": 0,
+                "renderings": 0,
+                "error": null
+              }
+            }
+          ],
+          "before_sources": {
+            "src/iCCModules/imageCompositeConverterFormModels.py": "fed96381a968a0296da9b51cd35bd38143a443e4639cbed8c42129540832e793",
+            "src/iCCModules/imageCompositeConverterAdaptiveSearch.py": "a62011deb3407f43bd9d9a7a0415c47dca5ccfaefb53af0fc8f43b34b0697490",
+            "src/iCCModules/imageCompositeConverterDiskArrow.py": "b8caf278a4b5a0b65be8a79d802dba32604814543536fb2e6080a891a7f25cc2",
+            "src/iCCModules/imageCompositeConverterFilledSymbols.py": "e4f025b6a3012496dd26ad581dcda12d14f68de8ba16e31d69e99a0557632ef9",
+            "src/iCCModules/imageCompositeConverterDescriptionLanguage.py": "18da852746cde8072969a29323c8d44d4de2d2cba7f7dea91b88650ddad36df8",
+            "tools/run_plan_b_variations.py": "091015130f23deac3e0233401582d2f4f0cc0700e54e435afbb006ca9eb04600"
+          },
+          "after_sources": {
+            "src/iCCModules/imageCompositeConverterFormModels.py": "cbf62cfcd755dc13ee03ec110cbafff3ce02b24e33f67724c5e3565519ff195d",
+            "src/iCCModules/imageCompositeConverterAdaptiveSearch.py": "e21b1fcd420720c8c2c6727268646885c7fd42c6d449009840db1c5006eed2be",
+            "src/iCCModules/imageCompositeConverterDiskArrow.py": "b8caf278a4b5a0b65be8a79d802dba32604814543536fb2e6080a891a7f25cc2",
+            "src/iCCModules/imageCompositeConverterFilledSymbols.py": "e4f025b6a3012496dd26ad581dcda12d14f68de8ba16e31d69e99a0557632ef9",
+            "src/iCCModules/imageCompositeConverterDescriptionLanguage.py": "18da852746cde8072969a29323c8d44d4de2d2cba7f7dea91b88650ddad36df8",
+            "tools/run_plan_b_variations.py": "091015130f23deac3e0233401582d2f4f0cc0700e54e435afbb006ca9eb04600"
+          }
+        },
+        {
+          "repeat": 2,
+          "before": {
+            "passed": 5,
+            "count": 7,
+            "seconds": 7.1889999999999645,
+            "renderings": 1827
+          },
+          "after": {
+            "passed": 5,
+            "count": 7,
+            "seconds": 7.484000000000094,
+            "renderings": 2085
+          },
+          "cases": [
+            {
+              "name": "GE0022",
+              "family": "disk_arrow",
+              "before": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 1.9849999999999568,
+                "renderings": 417,
+                "error": 0.0010361581029877049
+              },
+              "after": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 1.75,
+                "renderings": 417,
+                "error": 0.0010361581029877049
+              }
+            },
+            {
+              "name": "GE0037_S",
+              "family": "disk_arrow",
+              "before": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 1.4529999999999745,
+                "renderings": 417,
+                "error": 0.0008056245033961297
+              },
+              "after": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 1.375,
+                "renderings": 417,
+                "error": 0.0008005003203895938
+              }
+            },
+            {
+              "name": "GE0037_M",
+              "family": "disk_arrow",
+              "before": {
+                "passed": false,
+                "reason": "unsupported_description_or_evidence",
+                "seconds": 0,
+                "renderings": 0,
+                "error": null
+              },
+              "after": {
+                "passed": false,
+                "reason": "unsupported_description_or_evidence",
+                "seconds": 0,
+                "renderings": 0,
+                "error": null
+              }
+            },
+            {
+              "name": "GE0037_L",
+              "family": "disk_arrow",
+              "before": {
+                "passed": false,
+                "reason": "unsupported_description_or_evidence",
+                "seconds": 0,
+                "renderings": 0,
+                "error": null
+              },
+              "after": {
+                "passed": false,
+                "reason": "unsupported_description_or_evidence",
+                "seconds": 0,
+                "renderings": 0,
+                "error": null
+              }
+            },
+            {
+              "name": "GE0039_S",
+              "family": "disk_arrow",
+              "before": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 1.468999999999994,
+                "renderings": 417,
+                "error": 0.0008596898628732539
+              },
+              "after": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 1.3590000000000373,
+                "renderings": 417,
+                "error": 0.0007845269768037934
+              }
+            },
+            {
+              "name": "GE0039_M",
+              "family": "disk_arrow",
+              "before": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 0.8290000000000077,
+                "renderings": 216,
+                "error": 0.0013367679097782905
+              },
+              "after": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 1.4530000000000314,
+                "renderings": 417,
+                "error": 0.0011082959545473962
+              }
+            },
+            {
+              "name": "GE0039_L",
+              "family": "disk_arrow",
+              "before": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 1.4530000000000314,
+                "renderings": 360,
+                "error": 0.0008580059474770301
+              },
+              "after": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 1.5470000000000255,
+                "renderings": 417,
+                "error": 0.0007149735711277974
+              }
+            },
+            {
+              "name": "AC0800_S",
+              "family": "plain_disk",
+              "before": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 0.03100000000000591,
+                "renderings": 28,
+                "error": 0.0025662608398479216
+              },
+              "after": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 0.03100000000000591,
+                "renderings": 28,
+                "error": 0.0025662608398479216
+              }
+            },
+            {
+              "name": "AC0800_M",
+              "family": "plain_disk",
+              "before": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 0.014999999999986358,
+                "renderings": 23,
+                "error": 0.003179930795847751
+              },
+              "after": {
+                "passed": true,
+                "reason": "passed",
+                "seconds": 0.031999999999982265,
+                "renderings": 23,
+                "error": 0.003179930795847751
+              }
+            },
+            {
+              "name": "AC0140_L",
+              "family": "hollow_cross_panel",
+              "before": {
+                "passed": false,
+                "reason": "unsupported_description_or_evidence",
+                "seconds": 0.45299999999997453,
+                "renderings": 63,
+                "error": null
+              },
+              "after": {
+                "passed": false,
+                "reason": "unsupported_description_or_evidence",
+                "seconds": 0.45299999999997453,
+                "renderings": 65,
+                "error": null
+              }
+            },
+            {
+              "name": "AC0152_L",
+              "family": "component_composition",
+              "before": {
+                "passed": false,
+                "reason": "outside_analytic_fitter_scope",
+                "seconds": 0,
+                "renderings": 0,
+                "error": null
+              },
+              "after": {
+                "passed": false,
+                "reason": "outside_analytic_fitter_scope",
+                "seconds": 0,
+                "renderings": 0,
+                "error": null
+              }
+            }
+          ],
+          "before_sources": {
+            "src/iCCModules/imageCompositeConverterFormModels.py": "fed96381a968a0296da9b51cd35bd38143a443e4639cbed8c42129540832e793",
+            "src/iCCModules/imageCompositeConverterAdaptiveSearch.py": "a62011deb3407f43bd9d9a7a0415c47dca5ccfaefb53af0fc8f43b34b0697490",
+            "src/iCCModules/imageCompositeConverterDiskArrow.py": "b8caf278a4b5a0b65be8a79d802dba32604814543536fb2e6080a891a7f25cc2",
+            "src/iCCModules/imageCompositeConverterFilledSymbols.py": "e4f025b6a3012496dd26ad581dcda12d14f68de8ba16e31d69e99a0557632ef9",
+            "src/iCCModules/imageCompositeConverterDescriptionLanguage.py": "18da852746cde8072969a29323c8d44d4de2d2cba7f7dea91b88650ddad36df8",
+            "tools/run_plan_b_variations.py": "091015130f23deac3e0233401582d2f4f0cc0700e54e435afbb006ca9eb04600"
+          },
+          "after_sources": {
+            "src/iCCModules/imageCompositeConverterFormModels.py": "cbf62cfcd755dc13ee03ec110cbafff3ce02b24e33f67724c5e3565519ff195d",
+            "src/iCCModules/imageCompositeConverterAdaptiveSearch.py": "e21b1fcd420720c8c2c6727268646885c7fd42c6d449009840db1c5006eed2be",
+            "src/iCCModules/imageCompositeConverterDiskArrow.py": "b8caf278a4b5a0b65be8a79d802dba32604814543536fb2e6080a891a7f25cc2",
+            "src/iCCModules/imageCompositeConverterFilledSymbols.py": "e4f025b6a3012496dd26ad581dcda12d14f68de8ba16e31d69e99a0557632ef9",
+            "src/iCCModules/imageCompositeConverterDescriptionLanguage.py": "18da852746cde8072969a29323c8d44d4de2d2cba7f7dea91b88650ddad36df8",
+            "tools/run_plan_b_variations.py": "091015130f23deac3e0233401582d2f4f0cc0700e54e435afbb006ca9eb04600"
+          }
+        }
+      ],
+      "median": {
+        "before": {
+          "passed": 5,
+          "seconds": 7.3139999999999645,
+          "renderings": 1827
+        },
+        "after": {
+          "passed": 5,
+          "seconds": 7.920999999999992,
+          "renderings": 2085
+        }
+      },
+      "regressions": [],
+      "faster_with_equal_success": false,
+      "artifact": {
+        "id": 15887712414,
+        "sha256": "52f01b7c9e3f93abba6eec72446729be3c057c166ddc145f34102f7adac038f4"
+      }
+    }
+  }
+}
