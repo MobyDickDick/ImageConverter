@@ -1,8 +1,6 @@
 name: Axial panel search adapter
 
 on:
-  push:
-    branches: ['codex/axial-panel-search-adapter']
   pull_request:
     paths:
       - 'src/iCCModules/imageCompositeConverterAxialPanel*.py'
@@ -15,7 +13,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: axial-panel-adapter-${{ github.ref }}
+  group: axial-panel-adapter-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true
 
 jobs:

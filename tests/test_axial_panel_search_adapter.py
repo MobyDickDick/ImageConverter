@@ -121,6 +121,29 @@ def test_supported_impossible_and_unsupported_contracts_are_distinct():
     assert session.renderings == 0
 
 
+@pytest.mark.parametrize('case', [list(independent_cases())[2], list(independent_cases())[5]])
+def test_production_dispatcher_uses_the_axial_contract_and_preserves_adapter_diagnostics(case, monkeypatch):
+    from src.iCCModules import imageCompositeConverterNonCompositeRuntime as runtime
+    from src.iCCModules.imageCompositeConverterPerceptionReflection import Reflection
+    monkeypatch.setattr(runtime, '_try_load_sample_svg', lambda **kwargs: pytest.fail('reference read'))
+    image = render(case['svg'], case['width'], case['height'])
+    name = 'anonymous_panel'
+    description, params = Reflection({name: case['description']}).parseDescription(name, name+'.png')
+    logs, outputs = [], []
+    result = runtime.runNonCompositeIterationImpl(mode='auto', params=params, stripe_strategy=None,
+        semantic_mode_visual_override=False, width=case['width'], height=case['height'],
+        base_name=name, description=description, perc_img=image, img_path=name+'.png',
+        print_fn=lambda *a: None, render_embedded_raster_svg_fn=lambda *a: pytest.fail('embedded raster'),
+        build_gradient_stripe_svg_fn=lambda *a, **k: None,
+        build_gradient_stripe_validation_log_lines_fn=lambda **k: [], write_validation_log_fn=logs.append,
+        render_svg_to_numpy_fn=render, record_render_failure_fn=lambda *a, **k: None,
+        write_attempt_artifacts_fn=lambda svg, raster: outputs.append((svg, raster)), calculate_error_fn=error)
+    assert result is not None
+    assert logs[-1] == ['status=non_composite_raster_axial_panel', 'model_state=passed']
+    assert params['axial_panel_registration']['search_adapter']['name'] == 'axial_panel_shared_v1'
+    assert outputs and pixel_quality(image, outputs[-1][1])['passed']
+
+
 @pytest.mark.parametrize('damage', ['nan', 'outside', 'crossed_knots', 'color', 'orientation'])
 def test_domain_rejects_invalid_and_coupled_parameters(damage):
     contract = dict(axis=1, orientation='waagerechtes', paint='blaue', zones=False)

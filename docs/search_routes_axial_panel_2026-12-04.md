@@ -47,7 +47,30 @@ unmöglichen Eingaben und verbotenen Parameterkombinationen. Bestehende
 Rechteck-, Glocken-, Dispatcher-, Kontext- und explorative Tests laufen mit.
 JUnit und beide Vergleichsberichte werden 30 Tage als Artefakte aufbewahrt.
 
-CI-Ergebnisse werden nach Abschluss hier ergänzt. Bis dahin ist dieses Paket
-nicht als abgenommen zu lesen. Es wurden keine lokalen Tests, Konvertierungen
-oder Benchmarks gestartet. Weitere Spezialfits und allgemeine Katalogqualität
-werden durch diese begrenzte Abnahme nicht freigegeben.
+## Erste Prüfung und Korrektur
+
+Der [erste PR-Lauf](https://github.com/MobyDickDick/ImageConverter/actions/runs/47311002560)
+besteht auf beiden Plattformen jeweils 151 Modell-/Kontexttests und 41
+explorative Tests. Der feste Vergleich bleibt rot: alle 27 positiven Läufe
+bestehen, aber nur 15 von 18 Negativläufen werden abgelehnt. Ein kleiner
+schwarzer Zusatzstrich (`mark`) wird bereits vom unveränderten Ausgangsstand
+bei allen drei Seeds akzeptiert. Die 95%-Quantilprüfung der orthogonalen
+Farbabweichung erfasst diese kleine Störung nicht. Die Kontrollen bleiben
+unverändert negativ erwartet; dieser Befund wird nicht durch gelockerte Gates
+oder geänderte Testbilder verborgen. Berichtsfelder trennen geerbte und
+zusätzliche Fehler, der Prozess bleibt bei jedem Qualitätsfehler erfolglos.
+
+Die separate [CLI-Abnahme](https://github.com/MobyDickDick/ImageConverter/actions/runs/47311002623)
+entdeckte eine neue Dispatcherregression: der Import von `panel_contract`
+wurde durch den gleichnamigen Vertrag des Rahmenmodells überschrieben.
+Die explizite Unterstützungskontrolle wies deshalb alle acht Rechteckfälle
+ab. Der axiale Vertrag erhält einen eigenen Importnamen; zwei echte
+Dispatcher-/Reflexionstests sichern beide Achsen und die Adapterdiagnose ab.
+Die reguläre CI besteht im ersten Lauf 48 abgeschlossene Jobs; acht
+Katalog-Shards laufen in dieser Momentaufnahme noch.
+
+Ergebnisse des Korrekturlaufs werden nach Abschluss ergänzt. Es wurden keine
+lokalen Tests, Konvertierungen oder Benchmarks gestartet. Actions-Artefakte
+wurden lokal ausschliesslich als JSON, SVG-Text und Logs gelesen. Weitere
+Spezialfits und allgemeine Katalogqualität werden durch dieses Paket nicht
+freigegeben; die kleine Zusatzmarkierung bleibt eine offene Qualitätslücke.

@@ -77,6 +77,7 @@ def main():
                 failures.append([name, str(seed), 'render_cap'])
             rows.append(row)
             print(name, seed, 'candidate='+str(row['candidate']), 'renders='+str(row['renderings']), flush=True)
+    inherited_failures, added_failures = [], failures.copy()
     if args.baseline:
         baseline = json.loads(args.baseline.read_text(encoding='utf-8'))
         if baseline['seconds'] != 60 or baseline['render_budget'] != 600 or len(baseline['cases']) != len(rows):
@@ -90,8 +91,14 @@ def main():
                 failures.append([after['case'], after['seed'], 'lost_pixel_pass'])
             if before.get('svg_sha256') != after.get('svg_sha256'):
                 failures.append([after['case'], after['seed'], 'changed_satisfactory_analytic_bytes'])
+        inherited_failures = [failure for failure in failures if failure in baseline['failures']]
+        added_failures = [failure for failure in failures if failure not in baseline['failures']]
     args.output.write_text(json.dumps(dict(seconds=60, render_budget=600,
-        status='failed' if failures else 'passed', failures=failures, cases=rows), indent=2)+'\n', encoding='utf-8')
+        status='failed' if failures else 'passed', failures=failures,
+        inherited_failures=inherited_failures, added_failures=added_failures,
+        cases=rows), indent=2)+'\n', encoding='utf-8')
+    print(json.dumps(dict(failures=failures, inherited_failures=inherited_failures,
+                         added_failures=added_failures), indent=2), flush=True)
     return int(bool(failures))
 
 

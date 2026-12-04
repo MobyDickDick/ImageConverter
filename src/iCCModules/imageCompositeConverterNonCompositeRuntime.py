@@ -48,7 +48,7 @@ from src.iCCModules.imageCompositeConverterPlainDisk import fit_plain_disk
 from src.iCCModules.imageCompositeConverterStemDisk import fit_stem_disk
 from src.iCCModules.imageCompositeConverterShortLabelDisk import fit_short_label_disk
 from src.iCCModules.imageCompositeConverterLabeledDisk import fit_labeled_disk
-from src.iCCModules.imageCompositeConverterAxialPanel import fit_axial_panel, panel_contract
+from src.iCCModules.imageCompositeConverterAxialPanel import fit_axial_panel, panel_contract as axial_panel_contract
 from src.iCCModules.imageCompositeConverterInsetPanel import fit_inset_panel, inset_panel_contract
 from src.iCCModules.imageCompositeConverterPiecewiseScene import (
     fit_piecewise_scene, piecewise_contract, load_piecewise_companions,
@@ -1496,7 +1496,7 @@ def runNonCompositeIterationImpl(
                         **({'companion_images': load_piecewise_companions(img_path)}
                            if fit_fn is fit_piecewise_scene and piecewise_contract(fit_description) else {}))
                 supported = (supports_alarm_bell(fit_description) if fit_fn is fit_alarm_bell else
-                             panel_contract(fit_description) is not None if fit_fn is fit_axial_panel else
+                             axial_panel_contract(fit_description) is not None if fit_fn is fit_axial_panel else
                              True if (fit_fn, status) in preferred_fitters else None)
                 yield status, fit, supported
         selection = ModelSelection(perc_img, original_description, render_svg_to_numpy_fn,
