@@ -74,6 +74,27 @@ def test_glyph_refinement_rejects_wrong_three_character_label(label):
         assert fit(image, DESCRIPTION.replace('rF', label)) is None
 
 
+@pytest.mark.parametrize('seed', [0, 17, 18, 2**64-1])
+def test_three_character_label_keeps_a_semantically_valid_iterate_in_the_shared_context(seed):
+    from src.iCCModules.imageCompositeConverterSearchPortfolio import configured_image_search
+    from src.iCCModules.imageCompositeConverterAdaptiveSearch import tracked_renderer, pixel_quality
+    root = Path(__file__).resolve().parents[1]
+    image = cv2.imread(str(root/'artifacts/images_to_convert/AC0910_L.jpg'))
+    with search_configuration(mode='portfolio', adaptive=True, seed=seed, budget=4096,
+                              seconds=60, max_seconds=120, minimum_seconds=30):
+        with configured_image_search('anonymous_three_character_label') as session:
+            session.bind_reference(image)
+            h, w = image.shape[:2]
+            result = fit_short_label_disk(w, h, description=DESCRIPTION.replace('rF', 'Lux'),
+                image=image, render_fn=tracked_renderer(render),
+                error_fn=lambda a, b: float(np.mean(np.abs(a.astype(float)-b))))
+    assert result is not None
+    assert pixel_quality(image, result['rendered'])['passed']
+    assert ''.join(node.text for node in ET.fromstring(result['svg']).iter()
+                   if node.tag.endswith('text')) == 'Lux'
+    assert session.renderings <= 4096
+
+
 @pytest.mark.parametrize('size', ['L', 'M', 'S'])
 def test_plain_circle_description_uses_raster_colors_and_font(size):
     # No magic words such as "einfarbig", "Kreisscheibe" or "serifenlos".

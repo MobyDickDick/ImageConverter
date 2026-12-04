@@ -366,7 +366,8 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
             # measured glyph hypothesis first, rather than the fastest loser.
             rejected_glyph_models.sort(key=lambda item:item[1]['error'])
         refinements = {weight:_refine_glyphs_steps(candidate, width, height, labels[0], weight,
-                                                 np.asarray(image), render_fn, error_fn)
+                                                 np.asarray(image), render_fn, error_fn,
+                                                 glyph_validator=validate_glyphs)
                        for weight,candidate in rejected_glyph_models}
         refined_models = (schedule_models(refinements, session, source='short_label_glyphs',emit=progress)
                           if session else ((weight,drain(job)) for weight,job in refinements.items()))
@@ -399,7 +400,8 @@ def _refine_glyphs(candidate, width, height, label, weight, image, render_fn, er
     return drain(_refine_glyphs_steps(candidate,width,height,label,weight,image,render_fn,error_fn))
 
 
-def _refine_glyphs_steps(candidate, width, height, label, weight, image, render_fn, error_fn):
+def _refine_glyphs_steps(candidate, width, height, label, weight, image, render_fn, error_fn,
+                        *, glyph_validator=None):
     """Refine bounded native glyph positions and stroke weight from a rejected fit."""
     root = ET.fromstring(candidate['svg'])
     texts = [e for e in root.iter() if e.tag.endswith('text')]
@@ -436,9 +438,26 @@ def _refine_glyphs_steps(candidate, width, height, label, weight, image, render_
                 and np.all(np.diff(xs)>.5) and np.all(np.abs(xs-positions)<=base[7]*.25)
                 and np.all((p[geometry_count:]>=0)&(p[geometry_count:]<=255)))
 
+    blank_cache = {}
+
+    def blank_for(p):
+        content = build(p, True)
+        if content not in blank_cache:
+            if len(blank_cache) >= 128:
+                blank_cache.clear()
+            blank_cache[content] = render_fn(content, width, height)
+        return blank_cache[content]
+
+    def satisfactory(p, measured):
+        blank = blank_for(p)
+        return bool(blank is not None and glyph_validator is not None and
+                    glyph_validator({'rendered': measured[3]}, blank, p[4:4+n])[1])
+
     fitted = yield from _register_steps(seed,geometry_count,build,valid,image,render_fn,error_fn,
-                                       f'short_label_disk_glyph_offsets_{weight}',initial_error_bound=candidate['error'])
+        f'short_label_disk_glyph_offsets_{weight}', initial_error_bound=candidate['error'],
+        satisfactory_fn=satisfactory if glyph_validator is not None else None,
+        eager_satisfactory=True, standalone_satisfactory=True, reconsider_after=0)
     if fitted is None:
         return None
-    blank = render_fn(build(fitted['parameters'], True),width,height)
+    blank = blank_for(fitted['parameters'])
     return None if blank is None else (fitted,blank)

@@ -46,7 +46,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--baseline', type=Path)
+    parser.add_argument('--record-baseline', action='store_true',
+                        help='Record exactly the three known mark failures of the pinned historical baseline')
     args = parser.parse_args()
+    if args.record_baseline and args.baseline:
+        parser.error('--record-baseline cannot compare a current implementation')
     args.output.parent.mkdir(parents=True, exist_ok=True)
     rows, failures = [], []
     renderer = tracked_renderer(render)
@@ -103,6 +107,11 @@ def main():
         cases=rows), indent=2)+'\n', encoding='utf-8')
     print(json.dumps(dict(failures=failures, inherited_failures=inherited_failures,
                          added_failures=added_failures), indent=2), flush=True)
+    if args.record_baseline:
+        expected = [['mark', str(seed), 'acceptance'] for seed in (17, 18, 2**64-1)]
+        # Historical failures remain visible in baseline.json. Only this exact
+        # pinned defect is expected; setup errors or other regressions stay red.
+        return int(failures != expected)
     return int(bool(failures))
 
 
