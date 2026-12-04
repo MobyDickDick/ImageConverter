@@ -186,6 +186,11 @@ def optimizeGlobalParameterVectorSamplingImpl(
                 # Snapping must not move a fractional bound outside its domain.
                 clipped = float(clip_scalar_fn(clipped, low, high))
             data[key] = clipped
+        if params.get('stem_enabled') and 'stem_bottom' in active_key_set and 'stem_bottom' in data:
+            top = float(data.get('stem_top', float(data['cy'])+float(data['r'])))
+            low, high, _, _ = bounds['stem_bottom']
+            if float(data['stem_bottom']) <= top:
+                data['stem_bottom'] = float(clip_scalar_fn(top+.5, low, high))
         return global_parameter_vector_cls(**data)
 
     def evalVector(candidate) -> float:

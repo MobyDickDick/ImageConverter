@@ -97,6 +97,17 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
     if len(xs) < 50:
         return None
     x, y, w, h = cv2.boundingRect(np.column_stack((xs, ys)).astype(np.int32))
+    independent_mark_extent = False
+    mark_extent = None
+    if not repeated:
+        # The left stroke may visibly continue beyond the frame into the
+        # viewport crop. Observe the frame from its right half independently;
+        # an extra stroke row must not stretch the rectangular housing.
+        frame_rows = np.flatnonzero((np.min(arr[:, x+w//2:x+w], axis=2) < 240).any(axis=1))
+        if len(frame_rows) and (frame_rows[0] > y or frame_rows[-1]+1 < y+h):
+            mark_extent = (float(y), float(y+h))
+            y, h = int(frame_rows[0]), int(frame_rows[-1]-frame_rows[0]+1)
+            independent_mark_extent = True
     if h <= w or min(w, h) < 16:
         return None
     profile = np.median(pixels[y+2:y+h-2, x:x+w], axis=0)
@@ -223,6 +234,8 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
         p.extend([rail_x, float(observed_y.min()), rail_width, float(observed_y.max()-observed_y.min()+1),
                   period*.12, period*.4, 0., float(start)-rail_x-rail_width,
                   *np.median(pixels[observed_y, int(rail_x+rail_width/2)], axis=0)])
+    elif independent_mark_extent:
+        p.extend(mark_extent)
 
     def color(v):
         return '#' + ''.join(f'{int(round(c)):02x}' for c in np.clip(v[::-1], 0, 255))
@@ -230,6 +243,8 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
     def points(v):
         ax, bx, cycle, origin = v[10:14]
         low, high = v[1], v[1]+v[3]
+        if independent_mark_extent:
+            low, high = v[27:29]
         first = int(np.floor((low-origin)/(cycle/2)))+1
         last = int(np.ceil((high-origin)/(cycle/2)))
         def at(t):
@@ -242,6 +257,7 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
         ox, oy, ow, oh, bw, ix, iy, iw, ih, sw = v[:10]
         ax, bx, cycle, _, zw = v[10:15]
         return (np.isfinite(v).all() and min(ow, oh, iw, ih) > 3 and oh > ow
+                and (not independent_mark_extent or 0 <= v[27] < v[28] <= height)
                 and ox < ax < bx < ix < ix+iw < ox+ow and oy < iy < iy+ih < oy+oh
                 and 4 <= cycle <= oh/3 and .1 <= min(bw, sw, zw) and max(bw, sw, zw) < ow*.2
                 and (not repeated or (ox-1 <= v[27] < v[27]+v[29] < ax and v[29] > .2
@@ -565,6 +581,8 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
         'period', 'phase', 'zigzag_stroke', *(f'{role}_{c}' for role in ('outer', 'inner', 'mark', 'fill_shift') for c in 'bgr'),
         'rail_x', 'rail_y', 'rail_width', 'rail_height', 'dash', 'gap', 'dash_phase', 'rail_gap',
         'rail_b', 'rail_g', 'rail_r')
+    if independent_mark_extent:
+        native_names = native_names[:27]+('zigzag_top', 'zigzag_bottom')
     independent, best, adapter = register_native(native_base[coordinates], best, native_measure,
         image=arr, source='zigzag_panel', names=tuple(native_names[i] for i in coordinates),
         steps=[8. if 15 <= i < 27 or i >= 35 else 1. for i in coordinates])
