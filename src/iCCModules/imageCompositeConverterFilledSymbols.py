@@ -15,20 +15,23 @@ def _hex(bgr):
 def _register(parameters, geometry_count, build, valid, image, render_fn, error_fn, source,
               *, preserve_initial_error=False, loss_fn=None, initial_error_bound=None, satisfactory_fn=None,
               refinement_steps=(1., .5, .25, .125), allow_portfolio=True, reconsider_after=None,
-              max_evaluations=None, initial_candidates=(), eager_satisfactory=False, early_stop_fn=None):
+              max_evaluations=None, initial_candidates=(), eager_satisfactory=False, early_stop_fn=None,
+              coordinate_sweeps=2, seeded_order=True):
     return drain(_register_steps(parameters, geometry_count, build, valid, image, render_fn, error_fn, source,
         preserve_initial_error=preserve_initial_error, loss_fn=loss_fn,
         initial_error_bound=initial_error_bound, satisfactory_fn=satisfactory_fn,
         refinement_steps=refinement_steps, allow_portfolio=allow_portfolio, reconsider_after=reconsider_after,
         max_evaluations=max_evaluations, initial_candidates=initial_candidates,
-        eager_satisfactory=eager_satisfactory, early_stop_fn=early_stop_fn))
+        eager_satisfactory=eager_satisfactory, early_stop_fn=early_stop_fn,
+        coordinate_sweeps=coordinate_sweeps, seeded_order=seeded_order))
 
 
 def _register_steps(parameters, geometry_count, build, valid, image, render_fn, error_fn, source,
               *, preserve_initial_error=False, loss_fn=None, initial_error_bound=None, satisfactory_fn=None,
               refinement_steps=(1., .5, .25, .125), initial_candidates=(), eager_satisfactory=False,
               allow_portfolio=True, reconsider_after=None, max_evaluations=None,
-              on_candidate=None, early_stop_fn=None,standalone_satisfactory=False):
+              on_candidate=None, early_stop_fn=None,standalone_satisfactory=False,
+              coordinate_sweeps=2, seeded_order=True):
     """Bounded coordinate descent; optionally retain the best admissible iterate.
 
     A custom search loss does not override the caller's initial error bound.
@@ -39,7 +42,12 @@ def _register_steps(parameters, geometry_count, build, valid, image, render_fn, 
     cannot satisfy the complete scene's quality contract yet.
     ``on_candidate`` observes newly measured finite candidates without changing
     the registration objective; a model comparison can retain its own checks.
+    Model adapters may preserve their analytic coordinate schedule with one
+    sweep and fixed order, then compare seeded starts in the remaining budget.
+    Existing callers keep two sweeps and their seeded ordering.
     """
+    if type(coordinate_sweeps) is not int or coordinate_sweeps < 1:
+        raise ValueError('Positive coordinate sweep count required')
     height, width = image.shape[:2]
     evaluations = 0
     if max_evaluations is not None and max_evaluations < 1:
@@ -148,7 +156,7 @@ def _register_steps(parameters, geometry_count, build, valid, image, render_fn, 
     rng = proposal_rng('registration_order', [source, candidate_identity(best[2]), parameters.tolist()])
     coordinate_order = list(range(len(parameters)))
     signs = [-1., 1.]
-    if rng is not None:
+    if rng is not None and seeded_order:
         rng.shuffle(coordinate_order)
         rng.shuffle(signs)
     satisfactory_cache = {}
@@ -218,7 +226,7 @@ def _register_steps(parameters, geometry_count, build, valid, image, render_fn, 
     for step in refinement_steps:
         if stop_reason:
             break
-        for _ in range(2):
+        for _ in range(coordinate_sweeps):
             if stop_reason:
                 break
             improved = False
