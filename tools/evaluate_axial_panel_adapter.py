@@ -85,6 +85,10 @@ def main():
         for before, after in zip(baseline['cases'], rows):
             if any(before[key] != after[key] for key in ('case', 'seed', 'expected', 'source_sha256', 'description_sha256')):
                 raise ValueError('Frozen comparison inputs changed')
+            # Preserve successful positive fits. Rejecting a formerly accepted
+            # negative control is a correction, not a lost satisfactory model.
+            if not after['expected']:
+                continue
             if before['candidate'] and not after['candidate']:
                 failures.append([after['case'], after['seed'], 'lost_candidate'])
             if before.get('quality', {}).get('passed') and not after.get('quality', {}).get('passed'):
