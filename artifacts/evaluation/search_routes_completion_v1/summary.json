@@ -1,0 +1,1544 @@
+{
+  "schema_version": "search_routes_completion_evidence_v1",
+  "implementation_commit": "0280bff6f235cce198c0a9aa29887f3550a64c1e",
+  "pull_request": "https://github.com/MobyDickDick/ImageConverter/pull/2108",
+  "execution": "GitHub Actions only; local processing reads existing ZIP/JSON/JUnit bytes.",
+  "targeted_run": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486708",
+  "axial_run": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486664",
+  "broad_run": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720",
+  "status": "passed",
+  "workflow_runs": [
+    {
+      "id": 47398486634,
+      "name": "Free search inventory",
+      "head_sha": "0280bff6f235cce198c0a9aa29887f3550a64c1e",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486634"
+    },
+    {
+      "id": 47398486664,
+      "name": "Axial panel search adapter",
+      "head_sha": "0280bff6f235cce198c0a9aa29887f3550a64c1e",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486664"
+    },
+    {
+      "id": 47398486771,
+      "name": "Sample and complete search history",
+      "head_sha": "0280bff6f235cce198c0a9aa29887f3550a64c1e",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486771"
+    },
+    {
+      "id": 47398486773,
+      "name": "Model continuation",
+      "head_sha": "0280bff6f235cce198c0a9aa29887f3550a64c1e",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486773"
+    },
+    {
+      "id": 47398486709,
+      "name": "Stable conversion",
+      "head_sha": "0280bff6f235cce198c0a9aa29887f3550a64c1e",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486709"
+    },
+    {
+      "id": 47398486732,
+      "name": "Raster and axial panel regressions",
+      "head_sha": "0280bff6f235cce198c0a9aa29887f3550a64c1e",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486732"
+    },
+    {
+      "id": 47398486710,
+      "name": "Supplied template preview incumbent",
+      "head_sha": "0280bff6f235cce198c0a9aa29887f3550a64c1e",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486710"
+    },
+    {
+      "id": 47398486708,
+      "name": "Search route completion",
+      "head_sha": "0280bff6f235cce198c0a9aa29887f3550a64c1e",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486708"
+    },
+    {
+      "id": 47398486701,
+      "name": "Variation and optimization audit",
+      "head_sha": "0280bff6f235cce198c0a9aa29887f3550a64c1e",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486701"
+    },
+    {
+      "id": 47398486795,
+      "name": "Panel and arrow regressions",
+      "head_sha": "0280bff6f235cce198c0a9aa29887f3550a64c1e",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486795"
+    },
+    {
+      "id": 47398486720,
+      "name": "Local completion checks",
+      "head_sha": "0280bff6f235cce198c0a9aa29887f3550a64c1e",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720"
+    }
+  ],
+  "targeted_junit_totals": {
+    "tests": 649,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "suites": [
+    {
+      "artifact": "axial-panel-adapter-ubuntu-24.04",
+      "report": "contracts.xml",
+      "tests": 159,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "artifact": "axial-panel-adapter-ubuntu-24.04",
+      "report": "exploratory.xml",
+      "tests": 41,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "artifact": "axial-panel-adapter-windows-latest",
+      "report": "contracts.xml",
+      "tests": 159,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "artifact": "axial-panel-adapter-windows-latest",
+      "report": "exploratory.xml",
+      "tests": 41,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "artifact": "native-ubuntu-24.04-0",
+      "report": "ci-evidence/native.xml",
+      "tests": 18,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "artifact": "native-ubuntu-24.04-1",
+      "report": "ci-evidence/native.xml",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "artifact": "native-ubuntu-24.04-2",
+      "report": "ci-evidence/native.xml",
+      "tests": 21,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "artifact": "native-ubuntu-24.04-3",
+      "report": "ci-evidence/native.xml",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "artifact": "native-windows-latest-4",
+      "report": "ci-evidence/native.xml",
+      "tests": 18,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "artifact": "native-windows-latest-5",
+      "report": "ci-evidence/native.xml",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "artifact": "native-windows-latest-6",
+      "report": "ci-evidence/native.xml",
+      "tests": 21,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "artifact": "native-windows-latest-7",
+      "report": "ci-evidence/native.xml",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "artifact": "search-families",
+      "report": "families.xml",
+      "tests": 83,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "artifact": "search-route-labels-ubuntu-24.04",
+      "report": "short-label.xml",
+      "tests": 29,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "artifact": "search-route-labels-windows-latest",
+      "report": "short-label.xml",
+      "tests": 29,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 15874393022,
+      "name": "axial-panel-adapter-ubuntu-24.04",
+      "digest": "sha256:38061e16b786947e164a6d01f390c10129fd355cf936dc6869185ff687a8112c",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486664/artifacts/15874393022",
+      "zip_sha256": "38061e16b786947e164a6d01f390c10129fd355cf936dc6869185ff687a8112c",
+      "reports": {
+        "baseline.json": "c1171fe817a0d64451977a4c5c333765969b28e577ef0769814f377a0aa7e6f7",
+        "contracts.xml": "9b05f4d2d20a9586d7fd770d23cbfde0ec2a914ce63ef206029f60d35c54e9eb",
+        "current.json": "45e4af243f0a0995f05f5921231bed2fccc5125a813b6227c597899b5f932331",
+        "exploratory.xml": "daaee4465714821646f30b81c204232a02253f6843f24a7b85de030c53b04779"
+      }
+    },
+    {
+      "id": 15873624141,
+      "name": "axial-panel-adapter-windows-latest",
+      "digest": "sha256:02c44354b1176fd8ba0f627b87d9aac139de9aefc52e7b5bd4bf1d94051e022d",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486664/artifacts/15873624141",
+      "zip_sha256": "02c44354b1176fd8ba0f627b87d9aac139de9aefc52e7b5bd4bf1d94051e022d",
+      "reports": {
+        "baseline.json": "0b7068f3eb98ad0962c3d28a7144a0f7a75c01aaaa9589832de98af80b33f0a3",
+        "current.json": "9fe16cdbd329b14b42796d5ef6ca29475276081bd1ccbf9802e0045e9304c49c",
+        "contracts.xml": "020631902aa3b889339b9a72560926e79baceb53f34363ab604948f8c7290185",
+        "exploratory.xml": "6ca31f9022eb630459059023e1155cd52e9c8f0dae020ecebcec9f6429eb33aa"
+      }
+    },
+    {
+      "id": 15874637849,
+      "name": "native-ubuntu-24.04-0",
+      "digest": "sha256:a7071861877b101157cafbf08d69498849d7197678378c19d6e8910e3bf04883",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486708/artifacts/15874637849",
+      "zip_sha256": "a7071861877b101157cafbf08d69498849d7197678378c19d6e8910e3bf04883",
+      "reports": {
+        "ci-evidence/baseline.json": "acc6c630c90c914a9635d698a09311ab51d0303cf648e67576fe6fb3ebe5bc68",
+        "ci-evidence/current.json": "c60d3311feb8b17e9bf30e49beb4f2a443bc2d79b6abf8e3ccd18196061b2b99",
+        "ci-evidence/native.xml": "021fa5d28f5488b2ef1a1f3990e98c754facedd18b5ee9f967291fec884a201f"
+      }
+    },
+    {
+      "id": 15876572845,
+      "name": "native-ubuntu-24.04-1",
+      "digest": "sha256:53b043967ae9e3a8f69a1af4a8de9f0cdc3274837ea0c529dc473b81b0623a2a",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486708/artifacts/15876572845",
+      "zip_sha256": "53b043967ae9e3a8f69a1af4a8de9f0cdc3274837ea0c529dc473b81b0623a2a",
+      "reports": {
+        "ci-evidence/baseline.json": "f6475b196df640b852f0075e9f747878cebf957d66893249524ee9b8d94936ad",
+        "ci-evidence/current.json": "7ba6070c229a4f2e097b7328b5df06eed38a70589b862a8fc4fb5fc1655a08d9",
+        "ci-evidence/native.xml": "b07a136d1106da0c694708f1610a757be85e6065857c63b1e827aee80450bae1"
+      }
+    },
+    {
+      "id": 15873962967,
+      "name": "native-ubuntu-24.04-2",
+      "digest": "sha256:6f9237b3a2f525b3a769f5fd795d2297fa03df2c0d549474432074e115cc7cfd",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486708/artifacts/15873962967",
+      "zip_sha256": "6f9237b3a2f525b3a769f5fd795d2297fa03df2c0d549474432074e115cc7cfd",
+      "reports": {
+        "ci-evidence/baseline.json": "3ad5595f099ad1b207ad283050b17cf72437a7171ee9c0e4f25b7b0195b4d3ba",
+        "ci-evidence/current.json": "345a059595f18458cd47b540bb58519c51d15039e0e2c53658531d6fb0e1de8d",
+        "ci-evidence/native.xml": "385c3408eacbe616c76cd2ffca47157bc3a333915e6405b60d23e4b0d34da65b"
+      }
+    },
+    {
+      "id": 15876261970,
+      "name": "native-ubuntu-24.04-3",
+      "digest": "sha256:149f4e45eeb430c6eb4bd060a435e8a82eadd7227dd620be5fd7d9bd86568c09",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486708/artifacts/15876261970",
+      "zip_sha256": "149f4e45eeb430c6eb4bd060a435e8a82eadd7227dd620be5fd7d9bd86568c09",
+      "reports": {
+        "ci-evidence/baseline.json": "28c6d0b0aa05fdb459e6deee593aa24cd0f4913aabdce706eb5c9ab2092d81ba",
+        "ci-evidence/current.json": "9a39bfd63ce17cd4c7a83c48e5c84d9544593ae2d4b9f892242833af958ca868",
+        "ci-evidence/native.xml": "7f71eb64c807c0becf57d24a143180be1c4c9e2b02f955b1fe4e6117031349f7"
+      }
+    },
+    {
+      "id": 15876368129,
+      "name": "native-windows-latest-4",
+      "digest": "sha256:4e862e76f98b484665a0840f37d68fd83f0601abf0dccb4f526d0e0ccee7c9d4",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486708/artifacts/15876368129",
+      "zip_sha256": "4e862e76f98b484665a0840f37d68fd83f0601abf0dccb4f526d0e0ccee7c9d4",
+      "reports": {
+        "ci-evidence/baseline.json": "e90ac2e008d278723305f273b618128a0b934adb4892dbafbe18c9ce739495b8",
+        "ci-evidence/current.json": "88c048d0e391de7a8775c26eb813695a41844452b5d70f3dbebbbdc3a6345a45",
+        "ci-evidence/native.xml": "e42d07856582c2ccd3d7ce1e68a5ea92dde7a1c9216f4b36fc62eb4d66c7ae32"
+      }
+    },
+    {
+      "id": 15874183461,
+      "name": "native-windows-latest-5",
+      "digest": "sha256:42de3dc9a17262ae05c6bd2096fd4088d34bc5155197afd37b645937128ac18a",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486708/artifacts/15874183461",
+      "zip_sha256": "42de3dc9a17262ae05c6bd2096fd4088d34bc5155197afd37b645937128ac18a",
+      "reports": {
+        "ci-evidence/baseline.json": "c887f413a9b4ef9775da29464ae9ca04beda6878fbd135516b5dac9216f6c9e4",
+        "ci-evidence/current.json": "ce1cf4cddd93ea75a1c74d374732ef8627faf205898f616325c301f60d10bce4",
+        "ci-evidence/native.xml": "404010b8df4d75a996a975eb36cf0dcdc5cc9d4da38e0845f5a9e51443136476"
+      }
+    },
+    {
+      "id": 15874143069,
+      "name": "native-windows-latest-6",
+      "digest": "sha256:f1117f625e21554459caf15f59ca08503e22e63e201cc7ba4fb42cdb8f1d1db2",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486708/artifacts/15874143069",
+      "zip_sha256": "f1117f625e21554459caf15f59ca08503e22e63e201cc7ba4fb42cdb8f1d1db2",
+      "reports": {
+        "ci-evidence/baseline.json": "e933cb8fea130e879838e32dd9abc6fbdd647e8c0f74028e3f52b279c769220e",
+        "ci-evidence/native.xml": "c136bbfbb575efc4a8e61374b4f9abd8b9d9c15844276f37a248372953d3e6b8",
+        "ci-evidence/current.json": "db945498f9f98c952e9dd0fccc0e318601534486a62de99862e6df004f19506a"
+      }
+    },
+    {
+      "id": 15876093982,
+      "name": "native-windows-latest-7",
+      "digest": "sha256:790e1e74e0338c5ffe6ee47f6a0828f0ce4ec6d0fc1ee2263df7c3867f7a37a4",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486708/artifacts/15876093982",
+      "zip_sha256": "790e1e74e0338c5ffe6ee47f6a0828f0ce4ec6d0fc1ee2263df7c3867f7a37a4",
+      "reports": {
+        "ci-evidence/baseline.json": "2718bc8cb113d20fe2c7dbb745e878aa76bccea12484dbd8c4c84027199388a8",
+        "ci-evidence/current.json": "b72ffd7dae0c4abdffd677b3712f2b39f6f6f1e7f21574e844666a988154644d",
+        "ci-evidence/native.xml": "19f51e8ee7309159798647b045333d1cf1eccd0d0bc8ca060a2b47a6cc520493"
+      }
+    },
+    {
+      "id": 15873708329,
+      "name": "search-families",
+      "digest": "sha256:aeba22d6df7c3d8093ab9f40bc774325777e35d97d285f31a2f64dff6ed65d5f",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486708/artifacts/15873708329",
+      "zip_sha256": "aeba22d6df7c3d8093ab9f40bc774325777e35d97d285f31a2f64dff6ed65d5f",
+      "reports": {
+        "families.xml": "521db4247d5203e9f5e494c6eb15b996e214321c070ee7e2164b232c808a91ca",
+        "routes.json": "9591a0ba126c8bc3dff275fa92deadd43f6853bc5e146efe7984de53a9fb6f66"
+      }
+    },
+    {
+      "id": 15873489117,
+      "name": "search-route-labels-ubuntu-24.04",
+      "digest": "sha256:2b3267a3f1dfb642da9651d123ee545edfda4ba4f413096b4c67bbf666173dc3",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486708/artifacts/15873489117",
+      "zip_sha256": "2b3267a3f1dfb642da9651d123ee545edfda4ba4f413096b4c67bbf666173dc3",
+      "reports": {
+        "short-label.xml": "544f284006b79d61f01ea3beb1111243e64da604c2db2bcea7d9a1aeb5bba383"
+      }
+    },
+    {
+      "id": 15877127193,
+      "name": "search-route-labels-windows-latest",
+      "digest": "sha256:c5dae16ababf882811e0ecf408a2c084e2c58a3619bb80631da5aebe3f578a74",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486708/artifacts/15877127193",
+      "zip_sha256": "c5dae16ababf882811e0ecf408a2c084e2c58a3619bb80631da5aebe3f578a74",
+      "reports": {
+        "short-label.xml": "e553707aa1d2dffd8880ebf07a1fe66a47839f00fbb12ac1b69538573d0cc899"
+      }
+    }
+  ],
+  "native_per_platform": {
+    "models": 17,
+    "comparison_cases": 51,
+    "baseline_passes": 45,
+    "current_passes": 51,
+    "preserved_successful_svg_hashes": 45,
+    "repaired_models": [
+      "ZigzagPanel",
+      "SprayPanel"
+    ]
+  },
+  "axial_per_platform": {
+    "comparison_cases": 45,
+    "positive_cases": 27,
+    "negative_cases": 18,
+    "preserved_positive_svg_hashes": 27,
+    "repaired_negative_cases": [
+      "mark/17",
+      "mark/18",
+      "mark/18446744073709551615"
+    ]
+  },
+  "static_inventory": {
+    "route_count": 66,
+    "method": "Static function/import references; callback resolution and branch execution are not proven.",
+    "behavior_contracts": [
+      {
+        "symbol": "src.iCCModules.imageCompositeConverterAlarmBell.fit_alarm_bell",
+        "contract": {
+          "adapter": "alarm_bell",
+          "tests": [
+            "tests/test_alarm_bell_search_adapter.py"
+          ]
+        }
+      },
+      {
+        "symbol": "src.iCCModules.imageCompositeConverterAxialPanel.fit_axial_panel",
+        "contract": {
+          "adapter": "axial_panel",
+          "tests": [
+            "tests/test_axial_panel_search_adapter.py"
+          ]
+        }
+      },
+      {
+        "symbol": "src.iCCModules.imageCompositeConverterCheckboxCheckmark.fit_checkbox_checkmark",
+        "contract": {
+          "adapter": "shared_native_model",
+          "model": "CheckboxCheckmark",
+          "tests": [
+            "tests/test_native_model_search_adapters.py::test_native_model_has_an_independent_positive_and_impossible_negative",
+            "tests/test_native_model_search_adapters.py::test_each_native_model_really_measures_other_geometry_from_a_bad_start"
+          ],
+          "context_tests": "tests/test_native_registration_context.py"
+        }
+      },
+      {
+        "symbol": "src.iCCModules.imageCompositeConverterCheckmark.fit_checkmark_disk",
+        "contract": {
+          "adapter": "shared_native_model",
+          "model": "Checkmark",
+          "tests": [
+            "tests/test_native_model_search_adapters.py::test_native_model_has_an_independent_positive_and_impossible_negative",
+            "tests/test_native_model_search_adapters.py::test_each_native_model_really_measures_other_geometry_from_a_bad_start"
+          ],
+          "context_tests": "tests/test_native_registration_context.py"
+        }
+      },
+      {
+        "symbol": "src.iCCModules.imageCompositeConverterChevronPanel.fit_chevron_panel",
+        "contract": {
+          "adapter": "shared_native_model",
+          "model": "ChevronPanel",
+          "tests": [
+            "tests/test_native_model_search_adapters.py::test_native_model_has_an_independent_positive_and_impossible_negative",
+            "tests/test_native_model_search_adapters.py::test_each_native_model_really_measures_other_geometry_from_a_bad_start"
+          ],
+          "context_tests": "tests/test_native_registration_context.py"
+        }
+      },
+      {
+        "symbol": "src.iCCModules.imageCompositeConverterConversionComposite.runCompositeIterationImpl",
+        "contract": {
+          "adapter": "bounded_composite_contours",
+          "tests": [
+            "tests/detailtests/test_conversion_composite_helpers.py"
+          ]
+        }
+      },
+      {
+        "symbol": "src.iCCModules.imageCompositeConverterGradientArrow.fit_gradient_arrow",
+        "contract": {
+          "adapter": "shared_native_model",
+          "model": "GradientArrow",
+          "tests": [
+            "tests/test_native_model_search_adapters.py::test_native_model_has_an_independent_positive_and_impossible_negative",
+            "tests/test_native_model_search_adapters.py::test_each_native_model_really_measures_other_geometry_from_a_bad_start"
+          ],
+          "context_tests": "tests/test_native_registration_context.py"
+        }
+      },
+      {
+        "symbol": "src.iCCModules.imageCompositeConverterGradientTube.fit_gradient_tube",
+        "contract": {
+          "adapter": "shared_native_model",
+          "model": "GradientTube",
+          "tests": [
+            "tests/test_native_model_search_adapters.py::test_native_model_has_an_independent_positive_and_impossible_negative",
+            "tests/test_native_model_search_adapters.py::test_each_native_model_really_measures_other_geometry_from_a_bad_start"
+          ],
+          "context_tests": "tests/test_native_registration_context.py"
+        }
+      },
+      {
+        "symbol": "src.iCCModules.imageCompositeConverterInteriorMark.fit_rectilinear_interior_mark",
+        "contract": {
+          "adapter": "shared_native_model",
+          "model": "InteriorMark",
+          "tests": [
+            "tests/test_native_model_search_adapters.py::test_native_model_has_an_independent_positive_and_impossible_negative",
+            "tests/test_native_model_search_adapters.py::test_each_native_model_really_measures_other_geometry_from_a_bad_start"
+          ],
+          "context_tests": "tests/test_native_registration_context.py"
+        }
+      },
+      {
+        "symbol": "src.iCCModules.imageCompositeConverterLabeledSquare.fit_labeled_square",
+        "contract": {
+          "adapter": "shared_native_model",
+          "model": "LabeledSquare",
+          "tests": [
+            "tests/test_native_model_search_adapters.py::test_native_model_has_an_independent_positive_and_impossible_negative",
+            "tests/test_native_model_search_adapters.py::test_each_native_model_really_measures_other_geometry_from_a_bad_start"
+          ],
+          "context_tests": "tests/test_native_registration_context.py"
+        }
+      },
+      {
+        "symbol": "src.iCCModules.imageCompositeConverterNestedPanel.fit_nested_panel",
+        "contract": {
+          "adapter": "shared_native_model",
+          "model": "NestedPanel",
+          "tests": [
+            "tests/test_native_model_search_adapters.py::test_native_model_has_an_independent_positive_and_impossible_negative",
+            "tests/test_native_model_search_adapters.py::test_each_native_model_really_measures_other_geometry_from_a_bad_start"
+          ],
+          "context_tests": "tests/test_native_registration_context.py"
+        }
+      },
+      {
+        "symbol": "src.iCCModules.imageCompositeConverterOptimizationGlobalSearch.optimizeGlobalParameterVectorSamplingImpl",
+        "contract": {
+          "adapter": "bounded_semantic_parameters",
+          "tests": [
+            "tests/detailtests/test_global_search_optimization_helpers.py"
+          ]
+        }
+      },
+      {
+        "symbol": "src.iCCModules.imageCompositeConverterPump.fit_pump_geometry",
+        "contract": {
+          "adapter": "shared_native_model",
+          "model": "Pump",
+          "tests": [
+            "tests/test_native_model_search_adapters.py::test_native_model_has_an_independent_positive_and_impossible_negative",
+            "tests/test_native_model_search_adapters.py::test_each_native_model_really_measures_other_geometry_from_a_bad_start"
+          ],
+          "context_tests": "tests/test_native_registration_context.py"
+        }
+      },
+      {
+        "symbol": "src.iCCModules.imageCompositeConverterRadialDisk.fit_radial_disk",
+        "contract": {
+          "adapter": "shared_native_model",
+          "model": "RadialDisk",
+          "tests": [
+            "tests/test_native_model_search_adapters.py::test_native_model_has_an_independent_positive_and_impossible_negative",
+            "tests/test_native_model_search_adapters.py::test_each_native_model_really_measures_other_geometry_from_a_bad_start"
+          ],
+          "context_tests": "tests/test_native_registration_context.py"
+        }
+      },
+      {
+        "symbol": "src.iCCModules.imageCompositeConverterSineDiagram.fit_sine_diagram",
+        "contract": {
+          "adapter": "shared_native_model",
+          "model": "SineDiagram",
+          "tests": [
+            "tests/test_native_model_search_adapters.py::test_native_model_has_an_independent_positive_and_impossible_negative",
+            "tests/test_native_model_search_adapters.py::test_each_native_model_really_measures_other_geometry_from_a_bad_start"
+          ],
+          "context_tests": "tests/test_native_registration_context.py"
+        }
+      },
+      {
+        "symbol": "src.iCCModules.imageCompositeConverterSprayPanel.fit_spray_panel",
+        "contract": {
+          "adapter": "shared_native_model",
+          "model": "SprayPanel",
+          "tests": [
+            "tests/test_native_model_search_adapters.py::test_native_model_has_an_independent_positive_and_impossible_negative",
+            "tests/test_native_model_search_adapters.py::test_each_native_model_really_measures_other_geometry_from_a_bad_start"
+          ],
+          "context_tests": "tests/test_native_registration_context.py"
+        }
+      },
+      {
+        "symbol": "src.iCCModules.imageCompositeConverterSquareStem.fit_square_stem",
+        "contract": {
+          "adapter": "shared_native_model",
+          "model": "SquareStem",
+          "tests": [
+            "tests/test_native_model_search_adapters.py::test_native_model_has_an_independent_positive_and_impossible_negative",
+            "tests/test_native_model_search_adapters.py::test_each_native_model_really_measures_other_geometry_from_a_bad_start"
+          ],
+          "context_tests": "tests/test_native_registration_context.py"
+        }
+      },
+      {
+        "symbol": "src.iCCModules.imageCompositeConverterStepDiagram.fit_step_diagram",
+        "contract": {
+          "adapter": "shared_native_model",
+          "model": "StepDiagram",
+          "tests": [
+            "tests/test_native_model_search_adapters.py::test_native_model_has_an_independent_positive_and_impossible_negative",
+            "tests/test_native_model_search_adapters.py::test_each_native_model_really_measures_other_geometry_from_a_bad_start"
+          ],
+          "context_tests": "tests/test_native_registration_context.py"
+        }
+      },
+      {
+        "symbol": "src.iCCModules.imageCompositeConverterSvgComponents.compose_components",
+        "contract": {
+          "adapter": "joint_component_localization",
+          "tests": [
+            "tests/test_svg_components.py"
+          ]
+        }
+      },
+      {
+        "symbol": "src.iCCModules.imageCompositeConverterThreeWayValve.fit_three_way_valve",
+        "contract": {
+          "adapter": "shared_native_model",
+          "model": "ThreeWayValve",
+          "tests": [
+            "tests/test_native_model_search_adapters.py::test_native_model_has_an_independent_positive_and_impossible_negative",
+            "tests/test_native_model_search_adapters.py::test_each_native_model_really_measures_other_geometry_from_a_bad_start"
+          ],
+          "context_tests": "tests/test_native_registration_context.py"
+        }
+      },
+      {
+        "symbol": "src.iCCModules.imageCompositeConverterTriangleStem.fit_triangle_stem",
+        "contract": {
+          "adapter": "shared_native_model",
+          "model": "TriangleStem",
+          "tests": [
+            "tests/test_native_model_search_adapters.py::test_native_model_has_an_independent_positive_and_impossible_negative",
+            "tests/test_native_model_search_adapters.py::test_each_native_model_really_measures_other_geometry_from_a_bad_start"
+          ],
+          "context_tests": "tests/test_native_registration_context.py"
+        }
+      },
+      {
+        "symbol": "src.iCCModules.imageCompositeConverterZigzagPanel.fit_zigzag_panel",
+        "contract": {
+          "adapter": "shared_native_model",
+          "model": "ZigzagPanel",
+          "tests": [
+            "tests/test_native_model_search_adapters.py::test_native_model_has_an_independent_positive_and_impossible_negative",
+            "tests/test_native_model_search_adapters.py::test_each_native_model_really_measures_other_geometry_from_a_bad_start"
+          ],
+          "context_tests": "tests/test_native_registration_context.py"
+        }
+      }
+    ],
+    "note": "Static reachability remains conservative. The linked passing JUnit/real-render comparisons are the acceptance evidence."
+  },
+  "production_cli_artifact": {
+    "id": 15875759514,
+    "name": "fallback-structure-cli",
+    "digest": "sha256:e557fb22eab573979a3d031551636f7bf5c9018c7dbd3122ce7b96e5a9c557e3",
+    "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/artifacts/15875759514",
+    "zip_sha256": "e557fb22eab573979a3d031551636f7bf5c9018c7dbd3122ce7b96e5a9c557e3"
+  },
+  "production_cli": [
+    {
+      "report": "spray-panel-ci/summary.json",
+      "svg_sha256": "5a6d9d3620ac47bc99910526600367fce021fde5a15f75dfe8791983ad07ea39",
+      "elapsed_seconds": 32.434,
+      "satisfactory": true,
+      "independent_review_complete": true,
+      "renderers": {
+        "MuPDF": true,
+        "librsvg": true
+      },
+      "rejected_controls": 29
+    },
+    {
+      "report": "spray-dashed-ci/summary.json",
+      "svg_sha256": "f70e9a844af876acdeafeb92bf11766cbdb008535399986b26a1c37eb9bfe2bc",
+      "elapsed_seconds": 82.451,
+      "satisfactory": true,
+      "independent_review_complete": true,
+      "renderers": {
+        "MuPDF": true,
+        "librsvg": true
+      },
+      "rejected_controls": 48
+    }
+  ],
+  "extended_profiles": {
+    "counts": {
+      "passed": 8546,
+      "skipped": 9,
+      "xfailed": 32,
+      "deselected": 21
+    },
+    "profiles": [
+      {
+        "id": 145270672789,
+        "name": "pytest-profile-matrix (extended, 60, 3, 8)",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145270672789",
+        "summary": "1364 passed, 3 skipped, 18 deselected in 637.12s (0:10:37)"
+      },
+      {
+        "id": 145270673029,
+        "name": "pytest-profile-matrix (extended, 60, 5, 8)",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145270673029",
+        "summary": "1191 passed, 3 xfailed in 942.80s (0:15:42)"
+      },
+      {
+        "id": 145270673120,
+        "name": "pytest-profile-matrix (extended, 60, 1, 8)",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145270673120",
+        "summary": "1144 passed, 1 xfailed in 817.37s (0:13:37)"
+      },
+      {
+        "id": 145270673170,
+        "name": "pytest-profile-matrix (extended, 60, 0, 8)",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145270673170",
+        "summary": "1166 passed, 2 deselected, 6 xfailed in 632.15s (0:10:32)"
+      },
+      {
+        "id": 145270673308,
+        "name": "pytest-profile-matrix (extended, 60, 4, 8)",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145270673308",
+        "summary": "1054 passed, 6 xfailed in 1101.69s (0:18:21)"
+      },
+      {
+        "id": 145270673358,
+        "name": "pytest-profile-matrix (extended, 60, 2, 8)",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145270673358",
+        "summary": "897 passed, 5 skipped in 430.39s (0:07:10)"
+      },
+      {
+        "id": 145270673370,
+        "name": "pytest-profile-matrix (extended, 60, 6, 8)",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145270673370",
+        "summary": "820 passed, 14 xfailed in 810.75s (0:13:30)"
+      },
+      {
+        "id": 145270673209,
+        "name": "pytest-profile-matrix (extended, 60, 7, 8)",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145270673209",
+        "summary": "910 passed, 1 skipped, 1 deselected, 2 xfailed in 2132.92s (0:35:32)"
+      }
+    ]
+  },
+  "satisfactory_regression": {
+    "job_url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145298431689",
+    "artifact_id": 15880385385,
+    "zip_sha256": "09803473b3f4258f9c52014f969aba7333ea9d2ea1889d344eb9c9b190eb8ca5",
+    "report": "test_all_satisfactory_successful_variants_reconversion_keeps_or_improves_quality.jsonl",
+    "report_sha256": "3a68da2c2558848be170a7b8196a3abf80de34f13dbea87713ccefbb43ee78ba",
+    "checked": 31,
+    "regression_count": 0,
+    "duration_seconds": "40.352"
+  },
+  "broad_ci_limits": {
+    "optional_checkpoint_gates": [
+      {
+        "job": "completion-profile",
+        "result": "SKIP",
+        "reason": "missing artifacts/converted_images/reports/conversion_checkpoint.json"
+      },
+      {
+        "job": "batch-artifact-drift-gate",
+        "result": "SKIP",
+        "reason": "missing artifacts/converted_images/reports/conversion_checkpoint.json"
+      }
+    ],
+    "full_heavy_suite": {
+      "passed": 406,
+      "skipped": 3,
+      "skip_reason": "missing AC0811/AC08 anchor fixtures"
+    },
+    "catalog_scope": "Process exit status; not a guarantee that every image passes pixel/description quality gates."
+  },
+  "broad_jobs": {
+    "observed_at_utc": "2026-12-04 20:14:31 UTC",
+    "jobs": [
+      {
+        "id": 145270672257,
+        "name": "named-scene-references",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145270672257",
+        "started_at": "2026-12-04T18:32:27Z",
+        "completed_at": "2026-12-04T18:33:41Z"
+      },
+      {
+        "id": 145270672581,
+        "name": "shared-search-context",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145270672581",
+        "started_at": "2026-12-04T18:33:57Z",
+        "completed_at": "2026-12-04T18:39:06Z"
+      },
+      {
+        "id": 145270672611,
+        "name": "fallback-structure",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145270672611",
+        "started_at": "2026-12-04T18:33:25Z",
+        "completed_at": "2026-12-04T18:39:01Z"
+      },
+      {
+        "id": 145270672648,
+        "name": "repeated-fill-overlap",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145270672648",
+        "started_at": "2026-12-04T18:35:06Z",
+        "completed_at": "2026-12-04T18:37:53Z"
+      },
+      {
+        "id": 145270672650,
+        "name": "layered-primitive-scenes",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145270672650",
+        "started_at": "2026-12-04T18:35:22Z",
+        "completed_at": "2026-12-04T18:36:19Z"
+      },
+      {
+        "id": 145270672707,
+        "name": "conversion-persistence (ubuntu-latest)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145270672707",
+        "started_at": "2026-12-04T18:34:33Z",
+        "completed_at": "2026-12-04T18:36:11Z"
+      },
+      {
+        "id": 145270672725,
+        "name": "visible-primitive-scenes",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145270672725",
+        "started_at": "2026-12-04T18:33:54Z",
+        "completed_at": "2026-12-04T18:34:55Z"
+      },
+      {
+        "id": 145270672730,
+        "name": "rectangular-gradient-parent",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145270672730",
+        "started_at": "2026-12-04T18:36:13Z",
+        "completed_at": "2026-12-04T18:38:27Z"
+      },
+      {
+        "id": 145270672738,
+        "name": "conversion-power (windows-latest)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145270672738",
+        "started_at": "2026-12-04T18:35:31Z",
+        "completed_at": "2026-12-04T18:37:57Z"
+      },
+      {
+        "id": 145270672743,
+        "name": "conversion-persistence (windows-latest)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145270672743",
+        "started_at": "2026-12-04T18:36:36Z",
+        "completed_at": "2026-12-04T18:41:11Z"
+      },
+      {
+        "id": 145270672744,
+        "name": "image-id-hardcoding-ratchet",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145270672744",
+        "started_at": "2026-12-04T18:34:48Z",
+        "completed_at": "2026-12-04T18:35:10Z"
+      },
+      {
+        "id": 145270672774,
+        "name": "neural-elements-experiment",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145270672774",
+        "started_at": "2026-12-04T18:36:20Z",
+        "completed_at": "2026-12-04T18:37:08Z"
+      },
+      {
+        "id": 145270672782,
+        "name": "rounded-svg-renderer",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145270672782",
+        "started_at": "2026-12-04T18:35:12Z",
+        "completed_at": "2026-12-04T18:36:34Z"
+      },
+      {
+        "id": 145270672789,
+        "name": "pytest-profile-matrix (extended, 60, 3, 8)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145270672789",
+        "started_at": "2026-12-04T18:37:04Z",
+        "completed_at": "2026-12-04T18:48:30Z"
+      },
+      {
+        "id": 145270672792,
+        "name": "neural-real-regions-experiment",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145270672792",
+        "started_at": "2026-12-04T18:38:23Z",
+        "completed_at": "2026-12-04T18:39:31Z"
+      },
+      {
+        "id": 145270672806,
+        "name": "conversion-power (ubuntu-latest)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145270672806",
+        "started_at": "2026-12-04T18:36:02Z",
+        "completed_at": "2026-12-04T18:36:47Z"
+      },
+      {
+        "id": 145270672811,
+        "name": "component-value",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145270672811",
+        "started_at": "2026-12-04T18:37:26Z",
+        "completed_at": "2026-12-04T18:45:18Z"
+      },
+      {
+        "id": 145270672813,
+        "name": "mixed-overlap-composition",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145270672813",
+        "started_at": "2026-12-04T18:34:57Z",
+        "completed_at": "2026-12-04T18:38:26Z"
+      },
+      {
+        "id": 145270672834,
+        "name": "fused-primitive-scenes",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145270672834",
+        "started_at": "2026-12-04T18:37:30Z",
+        "completed_at": "2026-12-04T18:38:24Z"
+      },
+      {
+        "id": 145270672836,
+        "name": "dot-panel-registration",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145270672836",
+        "started_at": "2026-12-04T18:37:20Z",
+        "completed_at": "2026-12-04T18:38:22Z"
+      },
+      {
+        "id": 145270672864,
+        "name": "clipped-rectangular-gradient-parent",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145270672864",
+        "started_at": "2026-12-04T18:36:45Z",
+        "completed_at": "2026-12-04T18:42:31Z"
+      },
+      {
+        "id": 145270672894,
+        "name": "island-group-search",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145270672894",
+        "started_at": "2026-12-04T18:35:15Z",
+        "completed_at": "2026-12-04T18:37:02Z"
+      },
+      {
+        "id": 145270672929,
+        "name": "same-paint-overlap",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145270672929",
+        "started_at": "2026-12-04T18:36:15Z",
+        "completed_at": "2026-12-04T18:38:37Z"
+      },
+      {
+        "id": 145270672945,
+        "name": "rounded-composition",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145270672945",
+        "started_at": "2026-12-04T18:38:28Z",
+        "completed_at": "2026-12-04T18:39:52Z"
+      },
+      {
+        "id": 145270672947,
+        "name": "rounded-outlines",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145270672947",
+        "started_at": "2026-12-04T18:37:59Z",
+        "completed_at": "2026-12-04T18:39:22Z"
+      },
+      {
+        "id": 145270672975,
+        "name": "semantic-wording-robustness",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145270672975",
+        "started_at": "2026-12-04T18:37:55Z",
+        "completed_at": "2026-12-04T18:40:50Z"
+      },
+      {
+        "id": 145270672982,
+        "name": "rounded-gradient-scenes",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145270672982",
+        "started_at": "2026-12-04T18:36:49Z",
+        "completed_at": "2026-12-04T18:39:18Z"
+      },
+      {
+        "id": 145270673005,
+        "name": "disconnected-overlap-groups",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145270673005",
+        "started_at": "2026-12-04T18:37:53Z",
+        "completed_at": "2026-12-04T18:42:18Z"
+      },
+      {
+        "id": 145270673007,
+        "name": "component-splits",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145270673007",
+        "started_at": "2026-12-04T18:39:54Z",
+        "completed_at": "2026-12-04T18:41:45Z"
+      },
+      {
+        "id": 145270673029,
+        "name": "pytest-profile-matrix (extended, 60, 5, 8)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145270673029",
+        "started_at": "2026-12-04T18:37:10Z",
+        "completed_at": "2026-12-04T18:53:42Z"
+      },
+      {
+        "id": 145270673036,
+        "name": "clipped-gradient-parent",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145270673036",
+        "started_at": "2026-12-04T18:38:25Z",
+        "completed_at": "2026-12-04T18:40:21Z"
+      },
+      {
+        "id": 145270673049,
+        "name": "rounded-gradient-parent",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145270673049",
+        "started_at": "2026-12-04T18:38:39Z",
+        "completed_at": "2026-12-04T18:40:46Z"
+      },
+      {
+        "id": 145270673070,
+        "name": "mixed-gradient-scenes",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145270673070",
+        "started_at": "2026-12-04T18:38:29Z",
+        "completed_at": "2026-12-04T18:40:36Z"
+      },
+      {
+        "id": 145270673120,
+        "name": "pytest-profile-matrix (extended, 60, 1, 8)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145270673120",
+        "started_at": "2026-12-04T18:36:50Z",
+        "completed_at": "2026-12-04T18:51:18Z"
+      },
+      {
+        "id": 145270673130,
+        "name": "overlap-composition",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145270673130",
+        "started_at": "2026-12-04T18:38:55Z",
+        "completed_at": "2026-12-04T18:44:15Z"
+      },
+      {
+        "id": 145270673147,
+        "name": "pytest-profile-matrix (core-green, 15, 0, 1)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145270673147",
+        "started_at": "2026-12-04T18:39:20Z",
+        "completed_at": "2026-12-04T18:40:18Z"
+      },
+      {
+        "id": 145270673170,
+        "name": "pytest-profile-matrix (extended, 60, 0, 8)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145270673170",
+        "started_at": "2026-12-04T18:39:02Z",
+        "completed_at": "2026-12-04T18:50:24Z"
+      },
+      {
+        "id": 145270673209,
+        "name": "pytest-profile-matrix (extended, 60, 7, 8)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145270673209",
+        "started_at": "2026-12-04T18:39:35Z",
+        "completed_at": "2026-12-04T19:16:12Z"
+      },
+      {
+        "id": 145270673292,
+        "name": "svg-text-baseline",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145270673292",
+        "started_at": "2026-12-04T18:40:19Z",
+        "completed_at": "2026-12-04T18:44:20Z"
+      },
+      {
+        "id": 145270673308,
+        "name": "pytest-profile-matrix (extended, 60, 4, 8)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145270673308",
+        "started_at": "2026-12-04T18:39:23Z",
+        "completed_at": "2026-12-04T18:58:24Z"
+      },
+      {
+        "id": 145270673358,
+        "name": "pytest-profile-matrix (extended, 60, 2, 8)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145270673358",
+        "started_at": "2026-12-04T18:39:08Z",
+        "completed_at": "2026-12-04T18:47:26Z"
+      },
+      {
+        "id": 145270673370,
+        "name": "pytest-profile-matrix (extended, 60, 6, 8)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145270673370",
+        "started_at": "2026-12-04T18:39:33Z",
+        "completed_at": "2026-12-04T18:54:02Z"
+      },
+      {
+        "id": 145298431581,
+        "name": "regression-checks",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145298431581",
+        "started_at": "2026-12-04T19:16:14Z",
+        "completed_at": "2026-12-04T19:17:33Z"
+      },
+      {
+        "id": 145298431588,
+        "name": "completion-profile",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145298431588",
+        "started_at": "2026-12-04T19:16:14Z",
+        "completed_at": "2026-12-04T19:16:59Z"
+      },
+      {
+        "id": 145298431594,
+        "name": "batch-artifact-drift-gate",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145298431594",
+        "started_at": "2026-12-04T19:16:14Z",
+        "completed_at": "2026-12-04T19:16:56Z"
+      },
+      {
+        "id": 145298431634,
+        "name": "safe-baseline",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145298431634",
+        "started_at": "2026-12-04T19:16:14Z",
+        "completed_at": "2026-12-04T19:16:58Z"
+      },
+      {
+        "id": 145298431675,
+        "name": "full-heavy-conversion-suite",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145298431675",
+        "started_at": "2026-12-04T19:16:14Z",
+        "completed_at": "2026-12-04T19:17:01Z"
+      },
+      {
+        "id": 145298431689,
+        "name": "satisfactory-regression-battery",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145298431689",
+        "started_at": "2026-12-04T19:16:14Z",
+        "completed_at": "2026-12-04T19:17:47Z"
+      },
+      {
+        "id": 145298432078,
+        "name": "full-catalog-conversion (0)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145298432078",
+        "started_at": "2026-12-04T19:16:14Z",
+        "completed_at": "2026-12-04T20:01:52Z"
+      },
+      {
+        "id": 145298432092,
+        "name": "full-catalog-conversion (2)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145298432092",
+        "started_at": "2026-12-04T19:16:14Z",
+        "completed_at": "2026-12-04T20:04:35Z"
+      },
+      {
+        "id": 145298432093,
+        "name": "full-catalog-conversion (1)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145298432093",
+        "started_at": "2026-12-04T19:16:14Z",
+        "completed_at": "2026-12-04T20:14:10Z"
+      },
+      {
+        "id": 145298432096,
+        "name": "full-catalog-conversion (7)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145298432096",
+        "started_at": "2026-12-04T19:16:14Z",
+        "completed_at": "2026-12-04T20:01:45Z"
+      },
+      {
+        "id": 145298432112,
+        "name": "full-catalog-conversion (5)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145298432112",
+        "started_at": "2026-12-04T19:16:14Z",
+        "completed_at": "2026-12-04T19:53:27Z"
+      },
+      {
+        "id": 145298432113,
+        "name": "full-catalog-conversion (4)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145298432113",
+        "started_at": "2026-12-04T19:16:14Z",
+        "completed_at": "2026-12-04T19:51:43Z"
+      },
+      {
+        "id": 145298432150,
+        "name": "full-catalog-conversion (3)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145298432150",
+        "started_at": "2026-12-04T19:16:14Z",
+        "completed_at": "2026-12-04T19:58:49Z"
+      },
+      {
+        "id": 145298432220,
+        "name": "full-catalog-conversion (6)",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/job/145298432220",
+        "started_at": "2026-12-04T19:16:15Z",
+        "completed_at": "2026-12-04T20:11:06Z"
+      }
+    ]
+  },
+  "baselines": {
+    "native": "b943fac955d9b2d24b960ff2110bc5aa81100d17",
+    "axial": "0f377f24d3548be1096b5caf077893c52c5ac038"
+  },
+  "catalog": {
+    "shards": 8,
+    "processes": 1783,
+    "unique_filenames": 1783,
+    "process_failures": 0,
+    "filenames_sha256": "56773256f4a6a61906760a318727d456e0ff44f91dbf38c49b51890087f32999",
+    "reports": [
+      {
+        "id": 15883511435,
+        "name": "catalog-conversion-shard-0",
+        "digest": "sha256:b627a0357f9d9e53bacbfd29aa6099c25ab222343110c21c506e523fc5338a49",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/artifacts/15883511435",
+        "shard": 0,
+        "zip_sha256": "b627a0357f9d9e53bacbfd29aa6099c25ab222343110c21c506e523fc5338a49",
+        "process_report": "shard-00-of-08/catalog_results.csv",
+        "process_report_sha256": "a3a06644ba56e81eb275711bfd0cb2438e4ebdb4267a5a7d3222bcb575b7a7aa",
+        "processes": 223,
+        "status_counts": {
+          "completed": 223
+        },
+        "returncode_counts": {
+          "0": 223
+        },
+        "filenames_sha256": "e5f264dbf99553338dfbeba4516b53aacc7b3948e553642f87569e8a332d207d",
+        "process_failures": [],
+        "available_quality_index": {
+          "report": "shard-00-of-08/reports/conversion_bestlist.csv",
+          "report_sha256": "33b1239b5b6513a1d018a5c19c2f7f87213eab03d12245a5422ba56c3edaefa9",
+          "rows": 112,
+          "status_counts": {
+            "validated": 52,
+            "draft": 60
+          },
+          "scope": "Available index rows only; not a complete quality evaluation of all process rows."
+        }
+      },
+      {
+        "id": 15884927680,
+        "name": "catalog-conversion-shard-1",
+        "digest": "sha256:4c57456adfe7b87d1a9ca626d1d478ba8e5d3ba0e3b54951587aa13330a5acbb",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/artifacts/15884927680",
+        "shard": 1,
+        "zip_sha256": "4c57456adfe7b87d1a9ca626d1d478ba8e5d3ba0e3b54951587aa13330a5acbb",
+        "process_report": "shard-01-of-08/catalog_results.csv",
+        "process_report_sha256": "66d230842e1fa02fec6fc0083b678c5b9d5c5093af689e426fff3a28f002bbef",
+        "processes": 223,
+        "status_counts": {
+          "completed": 223
+        },
+        "returncode_counts": {
+          "0": 223
+        },
+        "filenames_sha256": "e1fe481287376bf6dacef9b59779d4baf488a5c54af8544c1bd3f6e3c8809a28",
+        "process_failures": [],
+        "available_quality_index": {
+          "report": "shard-01-of-08/reports/conversion_bestlist.csv",
+          "report_sha256": "142b3346c015c983114a64b23f4a9429cc7a8798838e57c0d26fd3f70de7c406",
+          "rows": 95,
+          "status_counts": {
+            "validated": 43,
+            "draft": 52
+          },
+          "scope": "Available index rows only; not a complete quality evaluation of all process rows."
+        }
+      },
+      {
+        "id": 15883915734,
+        "name": "catalog-conversion-shard-2",
+        "digest": "sha256:26ae05908f3a167169560648c35346a3fba7ffff2dc4ffb95c9410cb459ef72b",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/artifacts/15883915734",
+        "shard": 2,
+        "zip_sha256": "26ae05908f3a167169560648c35346a3fba7ffff2dc4ffb95c9410cb459ef72b",
+        "process_report": "shard-02-of-08/catalog_results.csv",
+        "process_report_sha256": "dc58bf30ce5632d52ebb9135b0988d398b97af91701a39c2907de9fe5e1c0653",
+        "processes": 223,
+        "status_counts": {
+          "completed": 223
+        },
+        "returncode_counts": {
+          "0": 223
+        },
+        "filenames_sha256": "1166bc80864dcb792e7b9aca7447b23fcaf90b1ce65228b54144404efeae95b0",
+        "process_failures": [],
+        "available_quality_index": {
+          "report": "shard-02-of-08/reports/conversion_bestlist.csv",
+          "report_sha256": "482a8a814d298a361edf1505970b70ad88b2c9e51c4da5ea01892e3021a3e22d",
+          "rows": 110,
+          "status_counts": {
+            "validated": 56,
+            "draft": 54
+          },
+          "scope": "Available index rows only; not a complete quality evaluation of all process rows."
+        }
+      },
+      {
+        "id": 15881179581,
+        "name": "catalog-conversion-shard-3",
+        "digest": "sha256:42cdf21b7f9c717d333317c25294cfcce2a72cdbabc0cffafebf48b77de72988",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/artifacts/15881179581",
+        "shard": 3,
+        "zip_sha256": "42cdf21b7f9c717d333317c25294cfcce2a72cdbabc0cffafebf48b77de72988",
+        "process_report": "shard-03-of-08/catalog_results.csv",
+        "process_report_sha256": "6f8f50b3f64896f6b6f60a20a3fa92ede5063cf37875202203e121f62aa10b52",
+        "processes": 223,
+        "status_counts": {
+          "completed": 223
+        },
+        "returncode_counts": {
+          "0": 223
+        },
+        "filenames_sha256": "68325cdf52fa1f5e470b1cfcab223d07951b6d6907a7967208bd257eee5d5c3e",
+        "process_failures": [],
+        "available_quality_index": {
+          "report": "shard-03-of-08/reports/conversion_bestlist.csv",
+          "report_sha256": "ee63b6525fa01f275f584d749abed89f713eed14bff75515b27dfc3d9392a25d",
+          "rows": 105,
+          "status_counts": {
+            "validated": 59,
+            "draft": 46
+          },
+          "scope": "Available index rows only; not a complete quality evaluation of all process rows."
+        }
+      },
+      {
+        "id": 15883256503,
+        "name": "catalog-conversion-shard-4",
+        "digest": "sha256:16c0f6a5a8df01461f53a087ace1f806b81f1fcc69c354e6626f83e9115e080f",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/artifacts/15883256503",
+        "shard": 4,
+        "zip_sha256": "16c0f6a5a8df01461f53a087ace1f806b81f1fcc69c354e6626f83e9115e080f",
+        "process_report": "shard-04-of-08/catalog_results.csv",
+        "process_report_sha256": "0695f0fe597074dcf80a1e31581de909ce7dd3fa7e9d6463487ceae8a89b47c0",
+        "processes": 223,
+        "status_counts": {
+          "completed": 223
+        },
+        "returncode_counts": {
+          "0": 223
+        },
+        "filenames_sha256": "6ed810268770fa4bbbdf5da6abcb0a7bb1f34b3b9d9872dce5f7c80b74a6d644",
+        "process_failures": [],
+        "available_quality_index": {
+          "report": "shard-04-of-08/reports/conversion_bestlist.csv",
+          "report_sha256": "03ea80125f0b663453d12ac35a403cbddc3e755b7e07b2c4f212b0857cdb17e5",
+          "rows": 100,
+          "status_counts": {
+            "validated": 64,
+            "draft": 36
+          },
+          "scope": "Available index rows only; not a complete quality evaluation of all process rows."
+        }
+      },
+      {
+        "id": 15882513545,
+        "name": "catalog-conversion-shard-5",
+        "digest": "sha256:88c497cf9ec565c64581489436cd1a1b3022a79b37fd12ed46cdb66d2bd7d50d",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/artifacts/15882513545",
+        "shard": 5,
+        "zip_sha256": "88c497cf9ec565c64581489436cd1a1b3022a79b37fd12ed46cdb66d2bd7d50d",
+        "process_report": "shard-05-of-08/catalog_results.csv",
+        "process_report_sha256": "29f247b895e49017be301609ef660b78e6141ac998f8af1b6b1bff6596050ccd",
+        "processes": 223,
+        "status_counts": {
+          "completed": 223
+        },
+        "returncode_counts": {
+          "0": 223
+        },
+        "filenames_sha256": "dbc38008d03e6c4843d053eecab165f911595aa3574106243121fb75867e3f0d",
+        "process_failures": [],
+        "available_quality_index": {
+          "report": "shard-05-of-08/reports/conversion_bestlist.csv",
+          "report_sha256": "463c598b5dd97ba2ff1bb8cb9926bc50e8ee6ac375f70c69d65f7a2fb8327e54",
+          "rows": 99,
+          "status_counts": {
+            "validated": 59,
+            "draft": 40
+          },
+          "scope": "Available index rows only; not a complete quality evaluation of all process rows."
+        }
+      },
+      {
+        "id": 15884675901,
+        "name": "catalog-conversion-shard-6",
+        "digest": "sha256:04e2e138a161350a96cdd3350472a0dc1feafa6db64cb1dbd48aecd66e5f82da",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/artifacts/15884675901",
+        "shard": 6,
+        "zip_sha256": "04e2e138a161350a96cdd3350472a0dc1feafa6db64cb1dbd48aecd66e5f82da",
+        "process_report": "shard-06-of-08/catalog_results.csv",
+        "process_report_sha256": "f4b0d8e95fa9602a7eb15803eac3cdb80b7c201b051d8db0bf56d23a2f2561b3",
+        "processes": 223,
+        "status_counts": {
+          "completed": 223
+        },
+        "returncode_counts": {
+          "0": 223
+        },
+        "filenames_sha256": "5cffe65c6596442d6cdcb95aa9f6aea8ead662848e5b678f78646291547e0e59",
+        "process_failures": [],
+        "available_quality_index": {
+          "report": "shard-06-of-08/reports/conversion_bestlist.csv",
+          "report_sha256": "d81d2467c8d69e2347f4b38213e19e3d314bbeccfeedeea63708c3e0a7147acc",
+          "rows": 110,
+          "status_counts": {
+            "validated": 61,
+            "draft": 49
+          },
+          "scope": "Available index rows only; not a complete quality evaluation of all process rows."
+        }
+      },
+      {
+        "id": 15882654186,
+        "name": "catalog-conversion-shard-7",
+        "digest": "sha256:eb859e087641add53dbe5e256f3689cc251334ca31d61690dcd2ab05612cf826",
+        "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720/artifacts/15882654186",
+        "shard": 7,
+        "zip_sha256": "eb859e087641add53dbe5e256f3689cc251334ca31d61690dcd2ab05612cf826",
+        "process_report": "shard-07-of-08/catalog_results.csv",
+        "process_report_sha256": "ba1d14af20b6353c6aeb985848e534160331db8b1fc64fd4eb8a97de5c0ef2fd",
+        "processes": 222,
+        "status_counts": {
+          "completed": 222
+        },
+        "returncode_counts": {
+          "0": 222
+        },
+        "filenames_sha256": "33eefa9218e0f3bf832eac5ce5b22170ea73117215f41dbc4c11dd785cf275c9",
+        "process_failures": [],
+        "available_quality_index": {
+          "report": "shard-07-of-08/reports/conversion_bestlist.csv",
+          "report_sha256": "287fe24d12faac5bfa191973fb075d76a4040f2cb9a67ba80170ee5f13cd321f",
+          "rows": 98,
+          "status_counts": {
+            "validated": 55,
+            "draft": 43
+          },
+          "scope": "Available index rows only; not a complete quality evaluation of all process rows."
+        }
+      }
+    ]
+  }
+}

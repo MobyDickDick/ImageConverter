@@ -7,7 +7,9 @@ gesamte Paket: die verbleibenden 17 Spezialfits des historischen Inventars,
 analytische Registrierung, semantische Parameter, Composite-Konturen und
 gemeinsame Lokalisierung unveränderlicher SVG-Bauteile. Glocke und axiales
 Verlaufsrechteck bleiben mit ihren bereits vorhandenen Modelladaptern angebunden.
-Der Abschluss bleibt bis zur vollständigen Actions-Abnahme offen.
+SEARCH-ROUTES-03 ist nach der definierten Adapterabnahme abgeschlossen.
+Alle elf Actions-Workflows des geprüften Implementierungsstands sind grün;
+die Prüfgrenzen der breiten CI stehen ausdrücklich im letzten Abschnitt.
 
 ## Native Modellverträge
 
@@ -44,6 +46,25 @@ keine Erfolgsnachweise. Eine unterstützte Beschreibung mit früher analytischer
 Ablehnung wird ausdrücklich als `exhausted` statt `unsupported` protokolliert.
 Die vorhandenen öffentlichen Ergebniszustände und Ablehnungsgründe bleiben
 kompatibel.
+
+Die festen Gegenproben haben drei zusätzliche Registrierungsfehler sichtbar
+gemacht: kleine axiale Zusatzstriche verschwanden in einer Perzentilprüfung,
+aus dem Rahmen ragende Zickzackstriche streckten fälschlich den Rahmen, und
+kurze Beschriftungen konnten ihr Budget vor dem Vergleich einzelner nativer
+Zeichen verbrauchen. Die Korrekturen erhalten die beobachtete Markierung,
+trennen Rahmen- und Strichgrenzen und reservieren Zeichenverfeinerung im
+bestehenden Gesamtbudget. Einzelzeichen müssen weiterhin ihre gemessene
+Silhouette, Gross-/Kleinschreibung und vertikale Ausdehnung erhalten.
+
+Sprühstrahlen werden nach Anpassung ihrer gemeinsamen Geometrie nochmals
+einzeln geprüft. Nur verbleibende Fehler erhalten zusätzliche native
+Strichelungs-, Phasen- und Endpunkthypothesen. Bereits bestandene Teilmasken
+werden dabei geschützt. Ändert sich die gemeinsame Basis einer Dreiergruppe,
+kompensieren gekoppelte Offsetwerte die Endpunkte der benachbarten Strahlen.
+Start-/Endpunkt und Dash-Phase erhalten gemeinsame Hypothesen. Die bisherigen
+Offsetgrenzen bleiben erhalten. Frühe Zwischenstufen haben kleinere Zusatzkontingente,
+damit auch die produktive CLI ihre vollständige Endprüfung innerhalb derselben
+Bilddeadline erreicht; die lokale Endgrenze von 0,002 bleibt verbindlich.
 
 ## Weitere Suchfamilien
 
@@ -88,8 +109,77 @@ gelockert oder alte Negativkontrollen umklassifiziert.
 Das konservative statische Inventar verlinkt die zugehörigen Verhaltenstests.
 Es setzt `behavior_verified` weiterhin nicht allein aufgrund statischer
 Erreichbarkeit. JUnit, Vergleichsberichte, Kandidaten und Diagnosen werden als
-Actions-Artefakte gespeichert. Der endgültige CI-Stand wird nach Abschluss
-der laufenden Prüfungen hier und im PR ergänzt.
+Actions-Artefakte gespeichert. Der abgeschlossene CI-Stand und die
+hashgebundenen Vergleichsmetadaten stehen nachfolgend und im PR.
 
 Es wurden keine lokalen Tests, Testkonvertierungen oder Benchmarks gestartet.
 Heruntergeladene Actions-Artefakte wurden ausschliesslich gelesen.
+
+## Nachweis des Implementierungsstands
+
+Geprüfter Runtime-/Test-/Workflow-Commit:
+`0280bff6f235cce198c0a9aa29887f3550a64c1e`.
+Die [vollständige Adapterabnahme](https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486708)
+und die [axiale Abnahme](https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486664)
+sind grün. Die folgenden Zahlen zählen Testausführungen je Plattform; ein
+Checkbox-Modelltest liegt in zwei Matrixgruppen.
+
+| Prüfung | Ubuntu | Windows |
+| --- | ---: | ---: |
+| Neue native Modelladapter | 54 | 54 |
+| Beschriftungsverträge einschliesslich vier Bildseeds | 29 | 29 |
+| Axiale, Glocken-, Dispatcher- und Kontextverträge | 159 | 159 |
+| Explorative AP-1/2- und Galerieverträge | 41 | 41 |
+| Gemeinsame Suchfamilien und Kontextverträge | 83 | – |
+| Testfehler / übersprungene Tests | 0 / 0 | 0 / 0 |
+| Feste native Vergleiche | 51/51 | 51/51 |
+| Unveränderte vorher erfolgreiche native SVGs | 45/45 | 45/45 |
+| Axiale positive SVGs / korrekte Negativentscheidungen | 27/27 / 18/18 | 27/27 / 18/18 |
+
+Damit sind 649 gezielte Testausführungen erfolgreich. Der produktive
+CLI-Teilvertrag im
+[breiten Lauf](https://github.com/MobyDickDick/ImageConverter/actions/runs/47398486720)
+ist ebenfalls grün: 32,434 Sekunden für den bisherigen Sprühnebelvertrag mit
+29 abgelehnten Gegenproben sowie 82,451 Sekunden für fein gestrichelte Strahlen
+mit 48 abgelehnten Gegenproben. Beide Renderer bestehen jeweils die unabhängige
+Gesamt- und Teilprüfung. Dies sind gemessene CI-Läufe, kein allgemeiner
+Laufzeitbenchmark. Die breite CI ist ebenfalls vollständig abgeschlossen:
+56/56 Jobs sind erfolgreich, darunter alle acht Katalog-Shards mit zusammen
+1.783 unterschiedlichen Dateien und 1.783 Prozessabschlüssen ohne Prozessfehler.
+Es gibt auf diesem Implementierungsstand keine fehlgeschlagenen oder noch
+laufenden Workflow-Prüfungen. Optionale Skip-Grenzen bleiben unten offengelegt.
+
+[Versionierte Lauf-, JUnit- und Artefakthashes](../artifacts/evaluation/search_routes_completion_v1/summary.json)
+und [feste Eingaben, SVG-Vergleichshashes und CLI-Gegenproben](../artifacts/evaluation/search_routes_completion_v1/checks.json)
+halten den Nachweis fest. Die historischen Baseline-Fehler bleiben in den
+Vergleichsmetadaten ausdrücklich erhalten.
+
+## Prüfgrenzen der breiten CI
+
+Die acht erweiterten Test-Shards bestehen mit 8.546 erfolgreichen Tests.
+Zusätzlich melden sie 9 Skip-, 32 Xfail- und 21 abgewählte Fälle unter den
+vorhandenen Testprofilregeln. Diese Fälle zählen nicht zu den bestandenen Tests.
+Die 649 gezielten Adapter-/Familientest-Ausführungen haben dagegen weder
+Fehler noch übersprungene Tests. Der zuvor betroffene breite SprayPanel-Shard
+wechselt von 818 bestanden, 2 fehlgeschlagen und 14 Xfail auf 820 bestanden,
+0 fehlgeschlagen und dieselben 14 Xfail; die beiden Adapterfehler wurden also
+behoben und nicht in erwartete Fehlschläge umgewandelt.
+
+`completion-profile` und `batch-artifact-drift-gate` beenden sich entsprechend
+ihrem bestehenden optionalen Vertrag mit `SKIP`, weil im frischen Checkout
+`artifacts/converted_images/reports/conversion_checkpoint.json` fehlt. Sie
+belegen in diesem Lauf keine vollständige Checkpoint-/Artefaktdriftprüfung.
+Die schwere Konvertierungssuite meldet 406 bestandene und 3 übersprungene Tests
+wegen fehlender AC0811-/AC08-Ankerfixtures. Die separate Satisfactory-Batterie
+vergleicht tatsächlich 31 Varianten und meldet keine Qualitätsregression.
+
+Die Katalog-Shards prüfen den Abschluss ihrer CLI-Prozesse. Ein Rückgabecode 0
+ist keine Zusage, dass jede Darstellung die Bild-/Beschreibungsprüfung besteht.
+Die Berichte enthalten weiterhin Entwürfe und nicht ausreichend beschriebene
+Fälle. Solche Eingaben werden durch den Adapterabschluss weder als hochwertige
+Konvertierungen umklassifiziert noch durch unbeschriebene Rasterteile ergänzt.
+
+Der anschliessende reine Nachweis-/Dokumentationscommit verwendet entsprechend
+dem bisherigen Nachweisverfahren `[skip ci]`. Runtime, Tests und Workflows sind
+identisch zum oben geprüften Implementierungscommit. Für den Nachweiscommit
+wird kein eigener neuer Testlauf behauptet.

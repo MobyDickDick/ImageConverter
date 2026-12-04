@@ -1,5 +1,11 @@
 # SEARCH-ROUTES-03 · Zweiter Modelladapter: axiales Verlaufsrechteck
 
+> Historischer Teilstand. Die drei hier dokumentierten Negativfehler sind
+> inzwischen behoben, die breite CI ist grün und SEARCH-ROUTES-03 ist im
+> definierten Adapterumfang abgeschlossen. Siehe [Gesamtabnahme und Prüfgrenzen](search_routes_completion_2026-12-04.md).
+> Die aktuelle Byteerhaltung betrifft 27 positive SVGs je Plattform;
+> die damalige Zahl 45 umfasst auch leere Hashfelder der Negativfälle.
+
 Stand: 4. Dezember 2026. Dieses begrenzte Paket setzt nach dem zusammengeführten
 Glockenadapter (PR 2106) den nächsten `custom_fitter` im dokumentierten Inventar
 um. AP 3 bleibt insgesamt offen; weitere 17 Spezialfits und die übrigen
@@ -85,7 +91,7 @@ keine ausstehenden Jobs in diesem Workflow.
 | Positive Vergleichsläufe | 27/27 | 27/27 |
 | Korrekt abgelehnte Negativläufe | 15/18 | 15/18 |
 | Geerbte / zusätzliche Vergleichsfehler | 3 / 0 | 3 / 0 |
-| Unveränderte SVG-Hashes gegenüber der Baseline | 45/45 | 45/45 |
+| Unveränderte SVG-Hashfelder einschliesslich Nullwerten | 45/45 | 45/45 |
 
 Die [separate produktive CLI-Abnahme](https://github.com/MobyDickDick/ImageConverter/actions/runs/47325916285)
 ist grün: 189 bestehende Tests, acht von acht frischen Konvertierungen und
