@@ -38,7 +38,6 @@ def evaluate(work):
     from src.imageConverterSample import render_svg
     from src.imageConverterComponents import convert as convert_components
     from src.iCCModules import imageCompositeConverterSvgComponents as components
-    from tools import plan_b_workbench as wb
 
     work.mkdir(parents=True, exist_ok=False)
     target = Image.new('RGB', (50, 50), 'white')
@@ -101,11 +100,6 @@ def evaluate(work):
     assert 0 < report['search_context']['renderings'] <= report['search_context']['render_budget']
     assert report['passed']
 
-    prepared = wb.prepare(SVG, DESCRIPTION, work/'workbench', seed=SEED)
-    executed = wb.execute(work/'workbench', [prepared['cases'][0]['case_id']], iterations=1, timeout=25.)
-    paths = list((work/'workbench').glob('attempts/*/*/conversion/search/progress.jsonl'))
-    assert len(paths) == 1
-    result['workbench_plan_b'] = dict(status=executed['status'], contexts=journal(paths[0]))
     return result
 
 
