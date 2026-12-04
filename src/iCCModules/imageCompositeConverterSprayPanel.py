@@ -338,7 +338,9 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
         if best is None:
             return False
         before = best[0]
-        component_satisfactory = bool(session and '_ray_' in name and best[0]/255**2<=.0015)
+        ray_stage = '_ray_' in name
+        local_target = .00195 if ray_stage else .0015
+        component_satisfactory = bool(session and ray_stage and best[0]/255**2<=local_target)
         for step in (() if component_satisfactory else steps):
             for _ in range(rounds):
                 improved = False
@@ -357,10 +359,15 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
                         if session and session.time_reason():
                             stages.append(dict(component=name,completed=False,evaluations=evaluations-count))
                             return False
+                        if session and ray_stage and best[0]/255**2 <= local_target:
+                            component_satisfactory = True
+                            break
+                    if component_satisfactory:
+                        break
                 # Leave time for the remaining native parts once this part
                 # already has a margin below the unchanged .002 local gate.
                 # Standalone registrations retain their full refinement.
-                component_satisfactory = bool(session and name!='left_rail' and best[0]/255**2 <= .0015)
+                component_satisfactory = bool(session and name!='left_rail' and best[0]/255**2 <= local_target)
                 if not improved or component_satisfactory:
                     break
             if component_satisfactory:
@@ -387,7 +394,7 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
             # These stages are revisited after their dependent geometry is
             # fitted. Spend the larger coupled search on unresolved final rays,
             # and preserve a part that already passes its actual local gate.
-            steps=factors, valid=lambda v: np.isfinite(v).all(), proposals=8,
+            steps=factors, valid=lambda v: np.isfinite(v).all(), proposals=4 if ray_stage else 8,
             satisfactory=lambda measured: measured[0]/255**2 <= .002, objective='masked_part')
         vector[:] = fitted
         best = native_best[0], native_best[3], native_best[1], native_best[2]
@@ -622,7 +629,7 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
                                     if session.time_reason():
                                         return None
                         shift[:],dashes[:]=saved_shift,saved_dash
-                        if best[0]/255**2<=.0015:
+                        if best[0]/255**2<=.00195:
                             break
                     record=dict(component=name,completed=True,evaluations=evaluations-count,
                                 seconds=round(time.monotonic()-begin,4),initial_local_mse=before,
