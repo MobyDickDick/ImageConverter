@@ -116,6 +116,13 @@ def evaluate(directory, label):
             comparison=result.get('model_comparison') if result else None))
         print(case['name'], reason, calls, round(elapsed, 3), flush=True)
     report = dict(manifest_sha256=digest(manifest_path.read_bytes()), label=label, cases=records,
+                  sources={path: digest((ROOT/path).read_bytes()) for path in (
+                      'src/iCCModules/imageCompositeConverterFormModels.py',
+                      'src/iCCModules/imageCompositeConverterAdaptiveSearch.py',
+                      'src/iCCModules/imageCompositeConverterDiskArrow.py',
+                      'src/iCCModules/imageCompositeConverterFilledSymbols.py',
+                      'src/iCCModules/imageCompositeConverterDescriptionLanguage.py',
+                      'tools/run_plan_b_variations.py')},
                   passed=sum(c['passed'] for c in records), count=len(records),
                   seconds=sum(c['seconds'] for c in records), renderings=sum(c['renderings'] for c in records))
     with destination.open('x', encoding='utf-8') as handle:

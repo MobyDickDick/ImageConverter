@@ -90,6 +90,51 @@ def test_equivalent_models_share_render_evidence_even_without_a_session():
     assert result['evaluations'] == len(calls)
 
 
+def test_small_budget_reserves_a_probe_for_the_later_better_model():
+    target = np.full((16, 16, 3), 100, np.uint8)
+    calls = []
+    def render_probe(svg, *_):
+        calls.append(svg)
+        return np.full_like(target, float(svg.split(':')[1]))
+    result = compare_form_models([model('early', 220), model('late', 100)],
+        image=target, render_fn=render_probe,
+        error_fn=lambda a, b: float(np.square(a.astype(float)-b).mean()),
+        validate_fn=lambda svg: True, source='reserved_probe', render_budget=4)
+    assert result['model'] == 'late'
+    assert result['model_comparison']['satisfactory']
+    assert len(calls) <= 4
+    assert [row['phase'] for row in result['model_comparison']['attempts']] == ['probe', 'probe']
+
+
+def test_measured_progress_changes_refinement_allowance():
+    result, _ = compare([model('one', 220), model('two', 150)], budget=40)
+    rows = result['model_comparison']['attempts']
+    assert any(row['phase'] == 'refine' and row['allocated_renderings'] > 2 for row in rows)
+    assert all(row['renderings'] <= row['allocated_renderings'] for row in rows)
+
+
+def test_reference_edges_are_analysed_once_and_isolated_from_input_mutations(monkeypatch):
+    import cv2
+    from src.iCCModules.imageCompositeConverterAdaptiveSearch import prepare_pixel_quality
+    original = cv2.Canny
+    calls = []
+    def counted(image, *args):
+        calls.append(image.copy())
+        return original(image, *args)
+    monkeypatch.setattr(cv2, 'Canny', counted)
+    reference = np.full((32, 32, 3), 255, np.uint8)
+    reference[8:24, 8:24] = 0
+    saved = reference.copy()
+    measure = prepare_pixel_quality(reference)
+    reference[:] = 0
+    assert measure(saved)['passed']
+    damaged = saved.copy()
+    damaged[8:24, 8:24] = 255
+    assert not measure(damaged)['passed']
+    assert len(calls) == 3  # one reference analysis and two independent outputs
+    assert measure(np.zeros((2, 2, 3), np.uint8)) is None
+
+
 def test_deadline_during_a_probe_starts_no_further_rendering():
     now = [0.]
     session = ImageSearch(SearchPolicy(seconds=1, max_seconds=1), clock=lambda: now[0])

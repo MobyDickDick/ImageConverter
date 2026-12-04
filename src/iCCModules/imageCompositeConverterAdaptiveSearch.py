@@ -422,35 +422,49 @@ def pixel_quality(reference, output):
     inputs whose border median is not pure white. Never infer success from a
     low global mean alone.
     """
+    return prepare_pixel_quality(reference)(output)
+
+
+def prepare_pixel_quality(reference):
+    """Reuse reference analysis within one comparison, with identical gates."""
     import cv2
     import numpy as np
     from src.iCCModules.imageCompositeConverterRasterQuality import foreground_overlap
-    reference,output = np.asarray(reference,dtype=np.uint8),np.asarray(output,dtype=np.uint8)
-    if reference.shape!=output.shape or reference.ndim!=3 or reference.shape[2]!=3:
-        return None
-    a,b = reference.astype(np.float32),output.astype(np.float32)
+    reference = np.array(reference, dtype=np.uint8, copy=True)
+    if reference.ndim != 3 or reference.shape[2] != 3:
+        return lambda output: None
+    a = reference.astype(np.float32)
     border = np.concatenate((a[0],a[-1],a[:,0],a[:,-1]))
     background = np.median(border,axis=0)
     observed_contrast = np.max(abs(a-background),axis=2)
-    predicted_contrast = np.max(abs(b-background),axis=2)
     observed = observed_contrast>25
-    predicted = predicted_contrast>25
-    union = observed|predicted
-    error = np.square(a-b).mean(axis=2)/255**2
-    foreground = float(error[union].mean()) if union.any() else float(error.mean())
-    ae,be = cv2.Canny(reference,50,140)>0,cv2.Canny(output,50,140)>0
-    if ae.any() and be.any():
-        da = cv2.distanceTransform((~ae).astype(np.uint8),cv2.DIST_L2,3)
-        db = cv2.distanceTransform((~be).astype(np.uint8),cv2.DIST_L2,3)
-        edge = float((np.exp(-db[ae]).mean()+np.exp(-da[be]).mean())/2)
-    else:
-        edge = float(not ae.any() and not be.any())
-    mse = float(error.mean())
-    iou, binary_iou = foreground_overlap(observed_contrast, predicted_contrast,
-        normalized_mse=mse, foreground_mse=foreground, edge_alignment=edge)
-    return dict(normalized_mse=mse,foreground_mse=foreground,foreground_iou=iou,
-                foreground_iou_binary=binary_iou,edge_alignment=edge,
-                passed=bool(mse<=.01 and foreground<=.04 and iou>=.85 and edge>=.72))
+    ae = cv2.Canny(reference,50,140)>0
+    da = cv2.distanceTransform((~ae).astype(np.uint8),cv2.DIST_L2,3) if ae.any() else None
+
+    def measure(output):
+        output = np.asarray(output,dtype=np.uint8)
+        if reference.shape != output.shape:
+            return None
+        b = output.astype(np.float32)
+        predicted_contrast = np.max(abs(b-background),axis=2)
+        predicted = predicted_contrast>25
+        union = observed|predicted
+        error = np.square(a-b).mean(axis=2)/255**2
+        foreground = float(error[union].mean()) if union.any() else float(error.mean())
+        be = cv2.Canny(output,50,140)>0
+        if ae.any() and be.any():
+            db = cv2.distanceTransform((~be).astype(np.uint8),cv2.DIST_L2,3)
+            edge = float((np.exp(-db[ae]).mean()+np.exp(-da[be]).mean())/2)
+        else:
+            edge = float(not ae.any() and not be.any())
+        mse = float(error.mean())
+        iou, binary_iou = foreground_overlap(observed_contrast, predicted_contrast,
+            normalized_mse=mse, foreground_mse=foreground, edge_alignment=edge)
+        return dict(normalized_mse=mse,foreground_mse=foreground,foreground_iou=iou,
+                    foreground_iou_binary=binary_iou,edge_alignment=edge,
+                    passed=bool(mse<=.01 and foreground<=.04 and iou>=.85 and edge>=.72))
+
+    return measure
 
 
 def preferred_quality(quality):

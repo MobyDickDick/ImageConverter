@@ -10,7 +10,7 @@ import math
 import time
 
 from src.iCCModules.imageCompositeConverterAdaptiveSearch import (
-    candidate_identity, current_search, pixel_quality, preferred_quality, raster_identity,
+    candidate_identity, current_search, prepare_pixel_quality, preferred_quality, raster_identity,
     vector_quality_score,
 )
 from src.iCCModules.imageCompositeConverterFilledSymbols import _register_steps
@@ -38,6 +38,7 @@ def compare_form_models(models, *, image, render_fn, error_fn, validate_fn,
     best_quality = None
     stop = 'models_exhausted'
     turn = 0
+    measure_quality = prepare_pixel_quality(image)
 
     def expired():
         return session is not None and session.reason() is not None
@@ -69,7 +70,7 @@ def compare_form_models(models, *, image, render_fn, error_fn, validate_fn,
                 return
             pixels_key = raster_identity(raster)
             if pixels_key not in qualities:
-                qualities[pixels_key] = pixel_quality(image, raster)
+                qualities[pixels_key] = measure_quality(raster)
             quality = qualities[pixels_key]
             if quality is None or not math.isfinite(error):
                 return
@@ -117,6 +118,7 @@ def compare_form_models(models, *, image, render_fn, error_fn, validate_fn,
         before = rendered
         began = time.monotonic()
         previous = vector_quality_score(state['quality']) if state['quality'] else None
+        previous_error = state['best']['error'] if state['best'] else None
         # Cache hits and invalid probes must not monopolize a scheduling turn.
         steps = 0
         while rendered-before < allowance and rendered < render_budget and not expired():
@@ -143,6 +145,11 @@ def compare_form_models(models, *, image, render_fn, error_fn, validate_fn,
             previous = state['initial_score']
         gain = (max(0., previous-score)/max(abs(previous), 1e-9)
                 if previous is not None and score is not None else 0.)
+        if previous_error is None:
+            previous_error = state['initial_error']
+        pixel_gain = (max(0., previous_error-state['best']['error'])/max(abs(previous_error), 1e-9)
+                      if previous_error is not None and state['best'] else 0.)
+        gain = max(gain, pixel_gain)
         state['gain'] = gain
         state['stale'] = state['stale']+1 if previous is not None and gain < .01 else 0
         if quality and quality['passed'] and state['stale'] >= 2:
@@ -151,7 +158,7 @@ def compare_form_models(models, *, image, render_fn, error_fn, validate_fn,
         state['turns'] += 1
         state['last_turn'] = turn
         turn += 1
-        record = dict(model=name, phase=phase, renderings=rendered-before,
+        record = dict(model=name, phase=phase, allocated_renderings=allowance, renderings=rendered-before,
             seconds=time.monotonic()-began, semantic_passed=state['best'] is not None,
             pixel_passed=bool(quality and quality['passed']),
             error=state['best']['error'] if state['best'] else None,
@@ -180,10 +187,13 @@ def compare_form_models(models, *, image, render_fn, error_fn, validate_fn,
         for model in models:
             name = model['name']
             jobs[name] = make_job(model)
-        for model in models:
+        for index, model in enumerate(models):
             if expired() or rendered >= render_budget:
                 break
-            attempt(model['name'], 'probe', min(probe_renderings, render_budget-rendered))
+            # Reserve a real probe for every remaining alternative, even when
+            # the configured image budget is smaller than the usual probes.
+            allowance = min(probe_renderings, max(1, (render_budget-rendered)//(len(models)-index)))
+            attempt(model['name'], 'probe', allowance)
             if best_quality and preferred_quality(best_quality):
                 stop = 'satisfactory'
                 break
@@ -192,7 +202,14 @@ def compare_form_models(models, *, image, render_fn, error_fn, validate_fn,
                 active = [name for name, state in states.items() if not state['exhausted']]
                 if not active:
                     break
-                attempt(choose(active), 'refine', min(probe_renderings, render_budget-rendered))
+                name = choose(active)
+                state = states[name]
+                # Reward measured progress; recheck plateaus in shorter turns
+                # so another model can use the remaining shared budget.
+                factor = 2 if state['gain'] >= .01 else .5 if state['stale'] else 1
+                allowance = max(1, int(probe_renderings*factor))
+                allowance = min(allowance, max(1, (render_budget-rendered)//len(active)))
+                attempt(name, 'refine', min(allowance, render_budget-rendered))
                 if best_quality and preferred_quality(best_quality):
                     stop = 'satisfactory'
                     break
