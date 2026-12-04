@@ -656,61 +656,67 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
         # part that already passed. Geometry, dash phase and translation need
         # joint alternatives at subpixel boundaries; changing list order cannot
         # cross that local minimum.
-        for i in range(len(sprays)):
-            for j in range(3):
-                name = f'spray_{i+1}_ray_{j+1}_dashes'
-                if name not in component_masks or next(d for d in details if d['component']==name)['passed']:
-                    continue
-                protected = [component_masks[d['component']] for d in details if d['passed']]
-                mask = component_masks[name]
-                coordinates = np.r_[sprays[i], ray_dashes[i][j], ray_shifts[i][j]]
-                def measure_ray(v):
-                    sprays[i][:], ray_dashes[i][j][:], ray_shifts[i][j][:] = v[:10], v[10:15], v[15:19]
-                    measured = measure(mask)
-                    if measured is None:
+        # A later repair of one ray can also move the shared three-ray
+        # geometry. Revisit still-failing siblings, keeping every passing mask
+        # protected, rather than accepting a one-pass traversal as convergence.
+        for repair_round in range(3):
+            if all(d['passed'] for d in details) or session.reason():
+                break
+            for i in range(len(sprays)):
+                for j in range(3):
+                    name = f'spray_{i+1}_ray_{j+1}_dashes'
+                    if name not in component_masks or next(d for d in details if d['component']==name)['passed']:
+                        continue
+                    protected = [component_masks[d['component']] for d in details if d['passed']]
+                    mask = component_masks[name]
+                    coordinates = np.r_[sprays[i], ray_dashes[i][j], ray_shifts[i][j]]
+                    def measure_ray(v):
+                        sprays[i][:], ray_dashes[i][j][:], ray_shifts[i][j][:] = v[:10], v[10:15], v[15:19]
+                        measured = measure(mask)
+                        if measured is None:
+                            return None
+                        delta = np.square(pixels-measured[3].astype(float)).mean(axis=2)/255**2
+                        if any(delta[part].mean() > .002 for part in protected):
+                            return None
+                        return measured[0], measured[2], measured[3], measured[1]
+                    initial_ray = measure(mask)
+                    if initial_ray is None:
                         return None
-                    delta = np.square(pixels-measured[3].astype(float)).mean(axis=2)/255**2
-                    if any(delta[part].mean() > .002 for part in protected):
+                    incumbent = (initial_ray[0], initial_ray[2], initial_ray[3], initial_ray[1])
+                    # Subpixel dash periods can alias to a longer, apparently
+                    # continuous stroke. Only unresolved rays compare this small
+                    # native dash bank; every passing part remains protected.
+                    anchor = coordinates.copy()
+                    dash_probes = 0
+                    for period in np.linspace(1.25, 3.5, 10)*scale:
+                        for duty in (.45, .6, .75):
+                            for phase in (0., .25, .5, .75):
+                                if session.reason() or incumbent[0]/255**2 <= .00195:
+                                    break
+                                trial = anchor.copy()
+                                trial[10:13] = period*duty, period*(1-duty), period*phase
+                                candidate = measure_ray(trial)
+                                dash_probes += 1
+                                if candidate is not None and candidate[0] < incumbent[0]-1e-9:
+                                    coordinates, incumbent = trial.copy(), candidate
+                    sprays[i][:], ray_dashes[i][j][:], ray_shifts[i][j][:] = coordinates[:10], coordinates[10:15], coordinates[15:19]
+                    fitted, _, adapter = register_native(coordinates,
+                        incumbent, measure_ray,
+                        image=arr, source='spray_panel_final_'+name+(f'_round_{repair_round+1}' if repair_round else ''),
+                        names=('left','center_y','right','upper_length','upper_height','lower_length','lower_height',
+                               'center_width','ray_stroke','ray_gray','dash','gap','phase','dash_stroke','dash_gray',
+                               'start_dx','start_dy','end_dx','end_dy'),
+                        steps=[.125*scale]*8+[.0625*scale,4.,.125*scale,.125*scale,.125*scale,.0625*scale,4.]+[.125*scale]*4,
+                        proposals=256, satisfactory=lambda v:v[0]/255**2<=.00195, objective='masked_part')
+                    sprays[i][:], ray_dashes[i][j][:], ray_shifts[i][j][:] = fitted[:10], fitted[10:15], fitted[15:19]
+                    final = measure()
+                    if final is None:
                         return None
-                    return measured[0], measured[2], measured[3], measured[1]
-                initial_ray = measure(mask)
-                if initial_ray is None:
-                    return None
-                incumbent = (initial_ray[0], initial_ray[2], initial_ray[3], initial_ray[1])
-                # Subpixel dash periods can alias to a longer, apparently
-                # continuous stroke. Only unresolved rays compare this small
-                # native dash bank; every passing part remains protected.
-                anchor = coordinates.copy()
-                dash_probes = 0
-                for period in np.linspace(1.25, 3.5, 10)*scale:
-                    for duty in (.45, .6, .75):
-                        for phase in (0., .25, .5, .75):
-                            if session.reason() or incumbent[0]/255**2 <= .00195:
-                                break
-                            trial = anchor.copy()
-                            trial[10:13] = period*duty, period*(1-duty), period*phase
-                            candidate = measure_ray(trial)
-                            dash_probes += 1
-                            if candidate is not None and candidate[0] < incumbent[0]-1e-9:
-                                coordinates, incumbent = trial.copy(), candidate
-                sprays[i][:], ray_dashes[i][j][:], ray_shifts[i][j][:] = coordinates[:10], coordinates[10:15], coordinates[15:19]
-                fitted, _, adapter = register_native(coordinates,
-                    incumbent, measure_ray,
-                    image=arr, source='spray_panel_final_'+name,
-                    names=('left','center_y','right','upper_length','upper_height','lower_length','lower_height',
-                           'center_width','ray_stroke','ray_gray','dash','gap','phase','dash_stroke','dash_gray',
-                           'start_dx','start_dy','end_dx','end_dy'),
-                    steps=[.125*scale]*8+[.0625*scale,4.,.125*scale,.125*scale,.125*scale,.0625*scale,4.]+[.125*scale]*4,
-                    proposals=256, satisfactory=lambda v:v[0]/255**2<=.00195, objective='masked_part')
-                sprays[i][:], ray_dashes[i][j][:], ray_shifts[i][j][:] = fitted[:10], fitted[10:15], fitted[15:19]
-                final = measure()
-                if final is None:
-                    return None
-                delta = np.square(pixels-final[3].astype(float)).mean(axis=2)/255**2
-                details = [dict(component=part,normalized_mse=float(delta[region].mean()),
-                    passed=bool(delta[region].mean()<=.002)) for part,region in component_masks.items()]
-                stages.append(dict(component=name,completed=True,search_adapter=adapter,coupled=True,
-                                   dash_hypotheses=dash_probes))
+                    delta = np.square(pixels-final[3].astype(float)).mean(axis=2)/255**2
+                    details = [dict(component=part,normalized_mse=float(delta[region].mean()),
+                        passed=bool(delta[region].mean()<=.002)) for part,region in component_masks.items()]
+                    stages.append(dict(component=name,completed=True,search_adapter=adapter,coupled=True,repair_round=repair_round+1,
+                                       dash_hypotheses=dash_probes))
     if not all(d['passed'] for d in details):
         progress(SOURCE,event='component_quality_rejected',details=details,
                  parameters=dict(sprays=np.asarray(sprays).tolist(),ray_dashes=np.asarray(ray_dashes).tolist(),
