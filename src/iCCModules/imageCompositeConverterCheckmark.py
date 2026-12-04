@@ -1,5 +1,6 @@
 """Register a described green checkmark over a neutral disk from the current raster."""
 from __future__ import annotations
+from src.iCCModules.imageCompositeConverterNativeRegistration import native_renderer, register_native, description_supported
 
 import copy
 import math
@@ -19,11 +20,13 @@ def fit_checkmark_disk(geometry_ir, *, image, render_fn, error_fn):
     joint. The largest neutral component supplies the occluded disk bounds.
     No contour is exported, and no filename or reference artifact is consulted.
     """
+    render_fn = native_renderer(render_fn, image)
     if ([e.get('role') for e in geometry_ir] != [None, 'checkmark_disk', 'checkmark_shadow', 'checkmark']
             or [e.get('kind') for e in geometry_ir] != ['ColorPatch', 'CircleBackground', 'PolygonPath', 'PolygonPath']):
         return None
     if not isinstance(geometry_ir[1].get('radial_gradient'), dict) or len(geometry_ir[1]['radial_gradient'].get('stops', [])) != 3:
         return None
+    description_supported()
     arr = np.asarray(image)
     if arr.ndim != 3 or arr.shape[2] != 3 or min(arr.shape[:2]) < 12:
         return None
@@ -153,7 +156,27 @@ def fit_checkmark_disk(geometry_ir, *, image, render_fn, error_fn):
                             best, changed = measured, True
             if not changed:
                 break
+    native_base = copy.deepcopy(best[1])
+    disk, shadow, stroke = native_base[1:]
+    box = disk['bbox']
+    coordinates = np.r_[box[0]*w, box[1]*h, box[2]*w,
+        disk['stroke_width']*scale, shadow['stroke_width']*scale, stroke['stroke_width']*scale,
+        np.asarray(stroke['points']).ravel()*np.tile([w, h], 3)]
+
+    def native_measure(v):
+        ir = copy.deepcopy(native_base)
+        ir[1]['bbox'] = [v[0]/w, v[1]/h, v[2]/w, v[2]/h]
+        for i, value in zip((1, 2, 3), v[3:6]):
+            ir[i]['stroke_width'] = value/scale
+        ir[3]['points'] = (v[6:].reshape(3, 2)/[w, h]).tolist()
+        return measure(ir)
+
+    _, best, adapter = register_native(coordinates, best, native_measure, image=image,
+        source='checkmark_disk', names=('disk_x', 'disk_y', 'diameter', 'disk_stroke',
+            'shadow_stroke', 'mark_stroke', *(f'mark_{i}_{axis}' for i in range(3) for axis in ('x', 'y'))),
+        steps=[1.]*12)
     if best[0] >= initial_error-1e-9:
         return None
     return {'geometry_ir': best[1], 'rendered': best[2], 'initial_error': initial_error,
-            'final_error': best[0], 'evaluations': evaluations, 'source': 'raster_checkmark_disk_registration_v1'}
+            'final_error': best[0], 'evaluations': evaluations, 'source': 'raster_checkmark_disk_registration_v1',
+            'search_adapter': adapter}

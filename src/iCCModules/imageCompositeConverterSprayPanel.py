@@ -5,6 +5,7 @@ sprays retain separate parameters and local search objectives. No filename,
 catalogue coordinates or stored SVG participates in detection or fitting.
 """
 from __future__ import annotations
+from src.iCCModules.imageCompositeConverterNativeRegistration import native_renderer, register_native, description_supported
 
 import time
 import re
@@ -104,12 +105,14 @@ def _nozzle_groups(signal):
 
 
 def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
+    render_fn = native_renderer(render_fn, image)
     if not spray_contract(description):
         return None
     dashed_rays = _dashed_spray_rays(description)
     dash_enabled=False
     ray_dashes=[]
     ray_shifts=[]
+    description_supported()
     arr = np.asarray(image)
     if (arr.shape != (height,width,3) or min(width,height) < 20 or max(width,height) > 512
             or not np.isfinite(arr).all() or np.max(np.ptp(arr.astype(float),axis=2)) > 12):
@@ -362,7 +365,30 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
                     break
             if component_satisfactory:
                 break
-        record = dict(component=name,completed=True,evaluations=evaluations-count,
+        def native_measure(v):
+            vector[:] = v
+            measured = measure(fit_mask)
+            return None if measured is None else (measured[0], measured[2], measured[3], measured[1])
+
+        # The part loss remains intermediate. The complete panel and every
+        # local part gate below still decide whether this construction passes.
+        roles = (('left', 'top', 'width', 'height', 'stroke', 'rim_gray', 'left_gray', 'peak_gray',
+                  'right_gray', 'peak_x', 'shade_width') if vector is bg else
+                 ('left', 'top', 'width', 'height', 'gray') if vector is rail_p else
+                 ('left', 'top', 'width', 'height', 'stroke', 'gray', 'dash', 'gap', 'phase') if vector is frame else
+                 ('center_y', 'length', 'stroke', 'height', 'gray') if any(vector is v for v in nozzles) else
+                 ('left', 'center_y', 'right', 'upper_length', 'upper_height', 'lower_length',
+                  'lower_height', 'center_width', 'stroke', 'gray') if any(vector is v for v in sprays) else
+                 ('dash', 'gap', 'phase', 'stroke', 'gray') if len(vector) == 5 else
+                 ('start_dx', 'start_dy', 'end_dx', 'end_dy'))
+        fitted, native_best, adapter = register_native(vector,
+            (best[0], best[2], best[3], best[1]), native_measure, image=arr,
+            source='spray_panel_'+name, names=roles,
+            steps=factors, valid=lambda v: np.isfinite(v).all(), proposals=32,
+            satisfactory=lambda measured: measured[0]/255**2 <= .0015)
+        vector[:] = fitted
+        best = native_best[0], native_best[3], native_best[1], native_best[2]
+        record = dict(component=name,completed=True,evaluations=evaluations-count,search_adapter=adapter,
                       seconds=round(time.monotonic()-begin,4),initial_local_mse=before,local_mse=best[0])
         stages.append(record)
         progress(SOURCE,event='component_fitted',**record)

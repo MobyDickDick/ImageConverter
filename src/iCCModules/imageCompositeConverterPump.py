@@ -1,5 +1,6 @@
 """Register a circular pump body and one filled triangle from raster evidence."""
 from __future__ import annotations
+from src.iCCModules.imageCompositeConverterNativeRegistration import native_renderer, register_native, description_supported
 
 import copy
 import re
@@ -19,12 +20,14 @@ def fit_pump_geometry(geometry_ir, *, image, description, render_fn, error_fn):
     and a single, contrasting, approximately triangular region. Text, extra
     objects, and explicit directional contradictions cannot be fitted away.
     """
+    render_fn = native_renderer(render_fn, image)
     kinds = [e.get('kind') for e in geometry_ir]
     if kinds != ['CircleBackground', 'PumpTriangleGlyph']:
         return None
     text = str(description).casefold()
     if any(word in text for word in ('text', 'beschrift', 'buchstab', 'griff', 'anschluss', 'verlauf')):
         return None
+    description_supported()
     arr = np.asarray(image)
     if arr.ndim != 3 or arr.shape[2] != 3 or min(arr.shape[:2]) < 12:
         return None
@@ -138,5 +141,12 @@ def fit_pump_geometry(geometry_ir, *, image, description, render_fn, error_fn):
                     measured = measure(params, palette)
                     if measured is not None and measured[0] < best[0]-1e-9:
                         colors, best = palette, measured
+    coordinates = np.r_[params, np.asarray(colors).ravel()]
+    coordinates, best, adapter = register_native(coordinates, best,
+        lambda v: measure(v[:10], v[10:].reshape(3, 3)), image=image, source='pump',
+        names=('circle_x', 'circle_y', 'radius', 'stroke',
+               *(f'triangle_{i}_{axis}' for i in range(3) for axis in ('x', 'y')),
+               *(f'{role}_{c}' for role in ('body', 'rim', 'triangle') for c in 'bgr')),
+        steps=[1.]*10+[8.]*9, valid=lambda v: np.all((v[10:] >= 0) & (v[10:] <= 255)))
     return {'geometry_ir': best[1], 'rendered': best[2], 'final_error': best[0],
-            'initial_error': initial_error, 'source': 'raster_circle_triangle_v1'}
+            'initial_error': initial_error, 'source': 'raster_circle_triangle_v1', 'search_adapter': adapter}

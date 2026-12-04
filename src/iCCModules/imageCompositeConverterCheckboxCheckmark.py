@@ -1,17 +1,20 @@
 """Fit a framed checkbox and a filled two-leg checkmark from observed pixels."""
 from __future__ import annotations
+from src.iCCModules.imageCompositeConverterNativeRegistration import native_renderer, register_native, description_supported
 
 import cv2
 import numpy as np
 
 
 def fit_checkbox_checkmark(width, height, *, description, image, render_fn, error_fn):
+    render_fn = native_renderer(render_fn, image)
     text = str(description or '').casefold()
     if not ('haken' in text and any(t in text for t in ('checkbox','kästchen','kaestchen'))
             and 'verlauf' in text and 'rand' in text):
         return None
     if any(t in text for t in ('kreis','text','beschrift','zusätzlich','weitere','nach links oben','horizontal')):
         return None
+    description_supported()
     arr = np.asarray(image)
     if arr.shape != (height,width,3) or min(width,height) < 12:
         return None
@@ -155,6 +158,11 @@ def fit_checkbox_checkmark(width, height, *, description, image, render_fn, erro
                     measured = measure(trial)
                     if measured is not None and measured[0] < best[0]-1e-9:
                         p,best = trial,measured
+    p, best, adapter = register_native(p, best, measure, image=image, source='checkbox_checkmark',
+        names=('left', 'top', 'width', 'height', 'frame_stroke', 'left_x', 'left_y',
+               'join_x', 'join_y', 'right_x', 'right_y', 'left_width', 'right_width', 'mark_stroke',
+               *(f'{role}_{c}' for role in ('frame', 'top', 'middle', 'bottom') for c in 'bgr')),
+        steps=[1.]*14+[12.]*12, valid=valid)
     # A finite, constant objective supplies no evidence of successful fitting.
     if best[3] >= initial_error-1e-9:
         return None
@@ -172,5 +180,5 @@ def fit_checkbox_checkmark(width, height, *, description, image, render_fn, erro
         # observed geometry and express that crop in the saved vector.
         from src.iCCModules.imageCompositeConverterCanvas import observed_viewport_crop
         content = observed_viewport_crop(content, width, height)
-    return {'svg':content,'rendered':best[2],'error':best[3],'initial_error':initial_error,
+    return {'svg':content,'rendered':best[2],'error':best[3],'initial_error':initial_error, 'search_adapter':adapter,
             'parameters':p,'evaluations':evaluations,'source':'raster_checkbox_checkmark_v1'}

@@ -1,5 +1,6 @@
 """Register a square, centered handle and optional slash/dot from pixels."""
 from __future__ import annotations
+from src.iCCModules.imageCompositeConverterNativeRegistration import native_renderer, register_native, description_supported
 
 import copy
 import math
@@ -143,6 +144,11 @@ def _fit_left_stem_square(geometry_ir, *, image, render_fn, error_fn, descriptio
 
 def fit_square_stem(geometry_ir, *, image, render_fn, error_fn, description='', _marks_in_original=False,
                     _exact_square=True):
+    render_fn = native_renderer(render_fn, image)
+    if len(geometry_ir) == 1 and geometry_ir[0].get('kind') in {
+            'LeftRotatedSquareKelleTGlyph', 'Rotated180SquareKelleGlyph', 'UprightSquareKelleGlyph',
+            'RightStemSquareKelleGlyph', 'MainDiagonalMirroredSquareKelleGlyph'}:
+        description_supported()
     desc = description.casefold()
     marked = ('punkt' in desc and any(word in desc for word in ('schräg', 'schraeg', 'diagonal'))
               and not any(word in desc for word in ('ohne markierung', 'ohne innenmarkierung', 'ohne punkt')))
@@ -336,9 +342,22 @@ def fit_square_stem(geometry_ir, *, image, render_fn, error_fn, description='', 
                         p,best = probe,result
             if marks is not None and best[0] == previous_score:
                 break
+    native_names = ('body_x', 'body_y', 'body_width', 'body_height', 'connector_y',
+                    'connector_end', 'body_stroke', 'connector_stroke',
+                    *(f'{role}_{c}' for role in ('body', 'rim', 'connector') for c in 'bgr'))
+    if marks is not None:
+        native_names += ('slash_top_x', 'slash_top_y', 'slash_bottom_x', 'slash_bottom_y', 'slash_width',
+                         'dot_x', 'dot_y', 'dot_width', 'dot_height', 'mark_b', 'mark_g', 'mark_r')
+    native_steps = [1. if i < 8 or 17 <= i < 26 else 6. for i in range(len(p))]
+    if _exact_square:
+        for i in (3, 4, 25):
+            if i < len(p):
+                native_steps[i] = 0.
+    p, best, adapter = register_native(p, best, evaluate, image=image, source='square_stem',
+        names=native_names, steps=native_steps)
     final = float(error_fn(best[2]))
     if not math.isfinite(final) or final >= initial-1e-9:
         return None
     return {'geometry_ir':best[1],'rendered':best[2],'initial_error':initial,
             'final_error':final,'evaluations':evaluations,'source':'square_and_handle_raster_profiles_v1',
-            'exact_square':_exact_square}
+            'exact_square':_exact_square, 'search_adapter':adapter}

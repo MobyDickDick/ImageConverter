@@ -302,6 +302,10 @@ def validateBadgeByElementsImpl(
         optimize_element_color_bracket_fn = optimization_hooks.optimize_element_color_bracket_fn
 
     h, w = img_orig.shape[:2]
+    from src.iCCModules.imageCompositeConverterAdaptiveSearch import current_search
+    from src.iCCModules.imageCompositeConverterNativeRegistration import native_renderer
+    session = current_search()
+    render_svg_to_numpy_fn = native_renderer(render_svg_to_numpy_fn, img_orig)
     logs: list[str] = []
     validation_started_at = float(time_module.monotonic())
     current_test_id = str(os_module.environ.get("PYTEST_CURRENT_TEST", ""))
@@ -416,6 +420,8 @@ def validateBadgeByElementsImpl(
         )
 
     def _time_budget_exceeded() -> bool:
+        if session is not None and session.reason():
+            return True
         if configured_budget <= 0.0:
             return False
         return (float(time_module.monotonic()) - validation_started_at) >= variant_budget_sec
@@ -433,6 +439,11 @@ def validateBadgeByElementsImpl(
         )
 
     def _remaining_budget_seconds() -> float:
+        if session is not None:
+            remaining = max(0., min(session.limit, session.policy.max_seconds)-session.elapsed)
+            if configured_budget > 0.0:
+                remaining = min(remaining, variant_budget_sec-(float(time_module.monotonic())-validation_started_at))
+            return max(0., remaining)
         if configured_budget <= 0.0:
             return float("inf")
         return max(0.0, variant_budget_sec - (float(time_module.monotonic()) - validation_started_at))

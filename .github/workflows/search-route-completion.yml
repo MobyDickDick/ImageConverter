@@ -3,8 +3,9 @@ name: Search route completion
 on:
   pull_request:
     paths:
-      - 'src/iCCModules/imageCompositeConverterShortLabelDisk.py'
-      - 'tests/test_short_label_disk_runtime.py'
+      - 'src/iCCModules/**'
+      - 'tests/**'
+      - 'tools/audit_search_routes.py'
       - '.github/workflows/search-route-completion.yml'
   workflow_dispatch:
 
@@ -16,6 +17,70 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  native-models:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+        group:
+          - 'NestedPanel or RadialDisk or CheckboxCheckmark or ChevronPanel or GradientArrow or SineDiagram'
+          - 'StepDiagram or GradientTube or ZigzagPanel or ThreeWayValve'
+          - 'Pump or Checkmark or InteriorMark or LabeledSquare or SquareStem or TriangleStem'
+          - 'SprayPanel'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      IMAGE_CONVERTER_ISOLATE_SVG_RENDER: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10.11'
+      - uses: ./.github/actions/setup-svg-renderer
+      - run: python -m pip install -r requirements-dev.txt
+      - name: Independent native models, impossible inputs and real bad-start geometry
+        run: >-
+          python -m pytest -q -rA tests/test_native_model_search_adapters.py
+          -k '${{ matrix.group }}' --junitxml=ci-evidence/native.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-${{ matrix.os }}-${{ strategy.job-index }}
+          path: ci-evidence/
+          if-no-files-found: error
+          retention-days: 30
+
+  families:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      IMAGE_CONVERTER_ISOLATE_SVG_RENDER: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10.11'
+      - uses: ./.github/actions/setup-svg-renderer
+      - run: python -m pip install -r requirements-dev.txt
+      - name: Shared scopes, semantic parameters, composites and immutable components
+        run: >-
+          python -m pytest -q -rA tests/test_search_route_contracts.py
+          tests/test_svg_components.py tests/test_unified_search_context.py
+          tests/detailtests/test_conversion_composite_helpers.py
+          tests/detailtests/test_global_search_optimization_helpers.py
+          --junitxml=ci-evidence/families.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: search-families
+          path: ci-evidence/
+          if-no-files-found: error
+          retention-days: 30
+
   label-contracts:
     strategy:
       fail-fast: false

@@ -1,5 +1,6 @@
 """Register an axis-aligned triangle and a detached rectangular gradient shaft."""
 from __future__ import annotations
+from src.iCCModules.imageCompositeConverterNativeRegistration import native_renderer, register_native, description_supported
 
 import cv2
 import numpy as np
@@ -15,6 +16,7 @@ def _fit_upward_gradient_arrow(width, height, *, description, image, render_fn, 
     if any(token in text for token in ('text', 'beschrift', 'kreis', 'unten gerichtet', 'nach unten',
                                       'zwei pfeil', 'zusätzlich', 'weitere', 'streifen')):
         return None
+    description_supported()
     arr = np.asarray(image)
     if arr.shape != (height, width, 3) or min(width, height) < 7:
         return None
@@ -139,11 +141,21 @@ def _fit_upward_gradient_arrow(width, height, *, description, image, render_fn, 
                 evaluations += 1
                 if measured is not None and measured[0] < initial_error-1e-9 and measured[3] < best[3]-1e-9:
                     parameters, best = candidate, measured
+    def native_valid(v):
+        tx, ty, x1, x2, by, x, y, w, h = v[:9]
+        return (0 <= tx <= width and -.5 <= ty < by < y < height
+                and -.5 <= x1 < tx < x2 <= width+.5
+                and x1 <= x < x+w <= x2 and w > 0 and h > 0 and y+h <= height)
+    parameters, best, adapter = register_native(parameters, best, measure, image=image,
+        source='gradient_arrow', names=('tip_x', 'tip_y', 'base_left', 'base_right', 'base_y',
+            'shaft_x', 'shaft_y', 'shaft_width', 'shaft_height', 'shift_b', 'shift_g', 'shift_r'),
+        steps=[1.]*9+[8.]*3, valid=native_valid,
+        satisfactory=lambda candidate: quality_fn is None or candidate[3] <= best[3]+1e-9)
     if best[0] >= initial_error-1e-9:
         return None
     return {'svg': best[1], 'rendered': best[2], 'error': best[0],
             'initial_error': initial_error, 'parameters': parameters,
-            'evaluations': evaluations, 'source': 'raster_gradient_arrow_v1'}
+            'evaluations': evaluations, 'source': 'raster_gradient_arrow_v1', 'search_adapter': adapter}
 
 
 def _fit_horizontal_gradient_arrow(width, height, *, description, image, render_fn, error_fn, direction):
@@ -221,6 +233,7 @@ def _fit_horizontal_gradient_arrow(width, height, *, description, image, render_
 
 
 def fit_gradient_arrow(width, height, *, description, image, render_fn, error_fn):
+    render_fn = native_renderer(render_fn, image)
     """Normalize explicitly declared directions without adding catalog knowledge."""
     text = str(description or '').casefold()
     # Whole-drawing placement instructions do not change the arrow's direction.

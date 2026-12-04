@@ -1,5 +1,6 @@
 """Fit a horizontal gradient panel, repeated zigzag and open inner frame."""
 from __future__ import annotations
+from src.iCCModules.imageCompositeConverterNativeRegistration import native_renderer, register_native, description_supported
 
 import cv2
 import numpy as np
@@ -78,6 +79,7 @@ def validate_repeated_line_panel(svg):
 
 
 def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
+    render_fn = native_renderer(render_fn, image)
     text = str(description or '').casefold()
     repeated = 'liniengruppe' in text and 'balken' in text
     if not all(t in text for t in ('rechteck', 'rahm', 'horizontal', 'verlauf', 'link', 'recht', 'ungefüllt')):
@@ -86,6 +88,7 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
         return None
     if any(t in text for t in ('kreis', 'andreaskreuz', 'diagonal', 'griff', 'zusätzlich', 'vertikaler verlauf')):
         return None
+    description_supported()
     arr = np.asarray(image)
     if arr.shape != (height, width, 3) or min(width, height) < 16:
         return None
@@ -547,10 +550,31 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
                 search_dashes(dash_groups,coarse=False)
             if satisfactory is not None:
                 p, best = satisfactory
+    # Existing model-specific perturbations retain achromatic channel coupling.
+    # Register only their independent coordinates; no donor/element changes.
+    native_base = np.asarray(p, dtype=float).copy()
+
+    def native_measure(v):
+        trial = native_base.copy()
+        for index, value in zip(coordinates, v):
+            trial = perturb(trial, index, value-trial[index])
+        return measure(trial)
+
+    native_names = ('outer_x', 'outer_y', 'outer_width', 'outer_height', 'outer_stroke',
+        'inner_x', 'inner_y', 'inner_width', 'inner_height', 'inner_stroke', 'zigzag_left', 'zigzag_right',
+        'period', 'phase', 'zigzag_stroke', *(f'{role}_{c}' for role in ('outer', 'inner', 'mark', 'fill_shift') for c in 'bgr'),
+        'rail_x', 'rail_y', 'rail_width', 'rail_height', 'dash', 'gap', 'dash_phase', 'rail_gap',
+        'rail_b', 'rail_g', 'rail_r')
+    independent, best, adapter = register_native(native_base[coordinates], best, native_measure,
+        image=arr, source='zigzag_panel', names=tuple(native_names[i] for i in coordinates),
+        steps=[8. if 15 <= i < 27 or i >= 35 else 1. for i in coordinates])
+    for index, value in zip(coordinates, independent):
+        p = perturb(p, index, value-p[index])
     if best[3] >= initial_error-1e-9:
         return None
     if (np.max(np.abs(pixels-best[2].astype(float)), axis=2) > 65).mean() > .04:
         return None
     return {'svg': best[1], 'rendered': best[2], 'error': best[3], 'initial_error': initial_error,
             'parameters': p, 'evaluations': evaluations,
-            'source': 'raster_repeated_line_panel_v1' if repeated else 'raster_zigzag_panel_v1'}
+            'source': 'raster_repeated_line_panel_v1' if repeated else 'raster_zigzag_panel_v1',
+            'search_adapter': adapter}

@@ -1,5 +1,6 @@
 """Fit a described, isolated shaded disk using raster geometry and radial colors."""
 from __future__ import annotations
+from src.iCCModules.imageCompositeConverterNativeRegistration import native_renderer, register_native, description_supported
 
 import re
 
@@ -8,6 +9,7 @@ import numpy as np
 
 
 def fit_radial_disk(width, height, *, description, image, render_fn, error_fn):
+    render_fn = native_renderer(render_fn, image)
     text = str(description or '').casefold()
     if not ('kreis' in text and 'radial' in text and 'verlauf' in text
             and 'hell' in text and 'dunk' in text):
@@ -21,6 +23,7 @@ def fit_radial_disk(width, height, *, description, image, render_fn, error_fn):
     if any(word in text for word in ('text', 'beschrift', 'haken', 'griff', 'dreieck',
                                      'quadrat', 'loch', 'zwei', 'zusätzlich', 'streifen')):
         return None
+    description_supported()
     arr = np.asarray(image)
     if arr.shape != (height, width, 3) or min(width, height) < 10:
         return None
@@ -116,8 +119,12 @@ def fit_radial_disk(width, height, *, description, image, render_fn, error_fn):
                 candidate = measure(trial)
                 if candidate is not None and candidate[0] < best[0]-1e-9:
                     parameters, best = trial, candidate
+    parameters, best, adapter = register_native(parameters, best, measure, image=image,
+        source='radial_disk', names=('center_x', 'center_y', 'radius',
+            *(f'stop_{i}_{c}' for i in range(len(offsets)) for c in 'bgr')),
+        steps=[1.]*3+[8.]*(3*len(offsets)))
     if best[0] >= initial_error-1e-9:
         return None
-    return {'svg': best[1], 'rendered': best[2], 'error': best[0],
+    return {'svg': best[1], 'rendered': best[2], 'error': best[0], 'search_adapter': adapter,
             'initial_error': initial_error, 'evaluations': evaluations,
             'parameters': parameters.tolist(), 'source': 'raster_radial_disk_v1'}

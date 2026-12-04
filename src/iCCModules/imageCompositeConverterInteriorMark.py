@@ -1,5 +1,6 @@
 """Infer a simple bar-and-stem interior mark from contrast and occupancy."""
 from __future__ import annotations
+from src.iCCModules.imageCompositeConverterNativeRegistration import native_renderer, register_native, description_supported
 
 import copy
 
@@ -13,10 +14,12 @@ def fit_rectilinear_interior_mark(geometry_ir, *, image, description, render_fn,
     This is a geometric observation, not OCR. It does not assert a letter or
     import outlines, sample vectors, dimensions, or colors from another case.
     """
+    render_fn = native_renderer(render_fn, image)
     if len(geometry_ir) != 1 or geometry_ir[0].get('kind') != 'MainDiagonalMirroredSquareKelleGlyph':
         return None
     if any(word in description.casefold() for word in ('ohne text', 'ohne beschriftung', 'ohne markierung', 'ohne buchstabe', 'kein buchstabe')):
         return None
+    description_supported()
     arr = np.asarray(image)
     if arr.ndim != 3 or arr.shape[2] != 3 or arr.size == 0:
         return None
@@ -94,7 +97,10 @@ def fit_rectilinear_interior_mark(geometry_ir, *, image, description, render_fn,
                 measured = candidate(probe)
                 if measured is not None and measured[0] < best[0]-1e-9:
                     parameters, best = probe, measured
+    parameters, best, adapter = register_native(parameters, best, candidate, image=image,
+        source='interior_mark', names=('left', 'top', 'width', 'height', 'bar_height', 'stem_left', 'stem_right'),
+        steps=[1.]*7)
     if best[0] >= initial_error-1e-9:
         return None
     return {'geometry_ir': best[1], 'rendered': best[2], 'initial_error': initial_error,
-            'final_error': best[0], 'source': 'raster_bar_and_stem_occupancy_v1'}
+            'final_error': best[0], 'source': 'raster_bar_and_stem_occupancy_v1', 'search_adapter': adapter}

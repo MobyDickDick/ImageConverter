@@ -55,11 +55,13 @@ def optimizeGlobalParameterVectorSamplingImpl(
         return False
 
     deadline = float(params.get("_optimization_deadline_monotonic", 0.0) or 0.0)
+    from src.iCCModules.imageCompositeConverterAdaptiveSearch import current_search
+    session = current_search()
     budget_exhausted_logged = False
 
     def budgetExhausted() -> bool:
         nonlocal budget_exhausted_logged
-        exhausted = deadline > 0.0 and time.monotonic() >= deadline
+        exhausted = bool((session and session.reason()) or (deadline > 0.0 and time.monotonic() >= deadline))
         if exhausted and not budget_exhausted_logged:
             logs.append("global-search: abgebrochen (Validierungszeitbudget ausgeschöpft)")
             budget_exhausted_logged = True
@@ -216,6 +218,10 @@ def optimizeGlobalParameterVectorSamplingImpl(
             eval_hits += 1
             return cached
         err = float(full_badge_error_for_params_fn(img_orig, probe))
+        if session is not None and math.isfinite(err):
+            session.record(event='semantic_parameter_candidate',
+                parameters={key: probe.get(key) for key in active_keys},
+                error=err, validation_scope='intermediate')
         eval_cache[cache_key] = err
         try:
             image_ref = weakref.ref(img_orig)
@@ -238,6 +244,17 @@ def optimizeGlobalParameterVectorSamplingImpl(
 
     seed = 4099 + int(stochastic_run_seed) + int(stochastic_seed_offset)
     rng = make_rng_fn(seed)
+    if session is not None:
+        import numpy as np
+        from src.iCCModules.imageCompositeConverterSearchPortfolio import proposal_rng
+        stream = proposal_rng('semantic_global_registration', [active_keys, seed])
+        if stream is not None:
+            seed = stream.getrandbits(64)
+            rng = np.random.default_rng(seed)
+        session.record(event='semantic_parameter_adapter', parameter_names=active_keys,
+            bounds={key: list(bounds[key][:3]) for key in active_keys},
+            seed=str(session.search_seed), model_checks=('hard_bounds', 'locked_parameters',
+                'arm_reanchoring', 'stem_center_coupling', 'final_semantic_validation'))
     start_vector = clampVector(vector)
     start_err = evalVector(start_vector)
     if not math.isfinite(start_err):
@@ -567,6 +584,8 @@ def fullBadgeErrorForParamsImpl(
     calculate_error_fn,
 ) -> float:
     """Evaluate full-image error for an already prepared badge parameter dict."""
+    from src.iCCModules.imageCompositeConverterNativeRegistration import native_renderer
+    render_svg_to_numpy_fn = native_renderer(render_svg_to_numpy_fn, img_orig)
     h, w = img_orig.shape[:2]
     deadline = float(params.get("_optimization_deadline_monotonic", 0.0) or 0.0)
     remaining = max(0.01, deadline - time.monotonic()) if deadline > 0.0 else None

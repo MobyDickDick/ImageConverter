@@ -23,10 +23,22 @@ def runCompositeIterationImpl(
     record_render_failure_fn: Callable[..., None],
     print_fn: Callable[[str], None],
 ) -> tuple[int, float]:
+    from src.iCCModules.imageCompositeConverterAdaptiveSearch import current_search
+    from src.iCCModules.imageCompositeConverterNativeRegistration import native_renderer, register_native
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import (
+        description_assertions, validate_svg_assertions, DescriptionRejected,
+    )
+    session = current_search()
+    render_svg_to_numpy_fn = native_renderer(render_svg_to_numpy_fn, target_img)
+    description = params.get('effective_description') or ' '.join(
+        str(fragment.get('text', '')) for fragment in params.get('description_fragments', [])
+        if isinstance(fragment, dict))
+    assertions = description_assertions(description) if session is not None else None
     best_error = float("inf")
     best_svg = ""
     best_diff = None
     best_iter = 0
+    best_raster, best_epsilon = None, .05
 
     epsilon_factors = np_module.linspace(0.05, 0.0005, max_iterations)
     plateau_tolerance = 1e-6
@@ -47,8 +59,16 @@ def runCompositeIterationImpl(
     iterations_since_meaningful_improvement = 0
 
     for i, eps in enumerate(epsilon_factors):
+        if session is not None and session.reason():
+            stop_reason = session.reason()
+            break
         actual_iterations = i + 1
         svg_content = generate_composite_svg_fn(width, height, params, folder_path, float(eps))
+        if session is not None:
+            try:
+                validate_svg_assertions(svg_content, assertions)
+            except DescriptionRejected:
+                continue
 
         svg_rendered = render_svg_to_numpy_fn(svg_content, width, height)
         if svg_rendered is None:
@@ -84,6 +104,7 @@ def runCompositeIterationImpl(
 
         if improved:
             best_error, best_svg, best_iter = error, svg_content, i + 1
+            best_raster, best_epsilon = svg_rendered, float(eps)
             best_diff = create_diff_image_fn(target_img, svg_rendered)
 
         previous_error = error
@@ -106,6 +127,26 @@ def runCompositeIterationImpl(
             )
             stop_reason = "stagnation"
             break
+
+    if session is not None and best_svg:
+        def measure_epsilon(values):
+            content = generate_composite_svg_fn(width, height, params, folder_path, float(values[0]))
+            try:
+                validate_svg_assertions(content, assertions)
+            except DescriptionRejected:
+                return None
+            raster = render_svg_to_numpy_fn(content, width, height)
+            return None if raster is None else (float(calculate_error_fn(target_img, raster)), content, raster)
+
+        _, measured, adapter = register_native([best_epsilon], (best_error, best_svg, best_raster),
+            measure_epsilon, image=target_img, source='composite_contour', names=('contour_epsilon',),
+            steps=[.005], valid=lambda v: .0005 <= v[0] <= .05, proposals=max_iterations)
+        best_error, best_svg, best_raster = measured
+        best_diff = create_diff_image_fn(target_img, best_raster)
+        params['composite_search_adapter'] = adapter
+        from src.iCCModules.imageCompositeConverterSearchPortfolio import validated_result
+        validated_result(dict(svg=best_svg, rendered=best_raster, error=best_error,
+                              source='composite', parameters={'epsilon': best_epsilon}), target_img)
 
     print_fn(f"-> Bester Match in Iteration {best_iter} (Fehler auf {best_error:.2f} reduziert)")
     if stop_reason in {"plateau", "stagnation"}:

@@ -75,6 +75,7 @@ def test_glyph_refinement_rejects_wrong_three_character_label(label):
 
 
 @pytest.mark.parametrize('seed', [0, 17, 18, 2**64-1])
+@pytest.mark.per_test_timeout(150, fail_on_timeout=True)
 def test_three_character_label_keeps_a_semantically_valid_iterate_in_the_shared_context(seed):
     from src.iCCModules.imageCompositeConverterSearchPortfolio import configured_image_search
     from src.iCCModules.imageCompositeConverterAdaptiveSearch import tracked_renderer, pixel_quality

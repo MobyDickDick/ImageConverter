@@ -4,18 +4,21 @@ Only raster measurements initialize the primitives. Bounded coordinate search
 then registers their geometry and colors against the supplied rendering error.
 """
 from __future__ import annotations
+from src.iCCModules.imageCompositeConverterNativeRegistration import native_renderer, register_native, description_supported
 
 import cv2
 import numpy as np
 
 
 def fit_step_diagram(width, height, *, description, image, render_fn, error_fn):
+    render_fn = native_renderer(render_fn, image)
     text = str(description or '').casefold()
     if not all(token in text for token in ('kreis', 'diagramm', 'stufen', 'verbindung', 'diagonal', 'horizontal', 'rahm')):
         return None
     if any(token in text for token in ('text', 'beschrift', 'kreuz', 'zusätzlich', 'weitere',
                                       'links oben nach rechts unten', 'nach links zu')):
         return None
+    description_supported()
     arr = np.asarray(image)
     if arr.shape != (height, width, 3) or min(width, height) < 12:
         return None
@@ -147,6 +150,19 @@ def fit_step_diagram(width, height, *, description, image, render_fn, error_fn):
                     evaluations += 1
                     if measured is not None and measured[0] < best[0]-1e-9:
                         p, best = candidate, measured
+    def native_valid(v):
+        fx, fy, fw, fh, bw, ax, ay, bx, by, dw, cx, cy, r, cw, hw = v[:15]
+        return bool(min(fw, fh, bw, dw, r, cw, hw, v[23]) > .1
+            and ax < bx < fx and ay > by and cx < fx and v[15] > v[19]
+            and fy < v[16] < v[18] < v[22] < fy+fh and v[16] < v[20] < v[22]
+            and np.all((v[24:] >= 0) & (v[24:] <= 255)))
+    p, best, adapter = register_native(p, best, measure, image=image, source='step_diagram',
+        names=('field_x', 'field_y', 'field_width', 'field_height', 'field_stroke',
+               'diagonal_x1', 'diagonal_y1', 'diagonal_x2', 'diagonal_y2', 'diagonal_stroke',
+               'circle_x', 'circle_y', 'circle_radius', 'circle_stroke', 'connector_stroke',
+               *(f'trace_{i}_{axis}' for i in range(4) for axis in ('x', 'y')), 'trace_stroke',
+               *(f'{role}_{c}' for role in ('field', 'rim', 'disk') for c in 'bgr')),
+        steps=[1.]*24+[8.]*9, valid=native_valid)
     if best[0] >= initial_error-1e-9:
         return None
     # An unsupported extra object must not silently disappear into this model.
@@ -157,4 +173,4 @@ def fit_step_diagram(width, height, *, description, image, render_fn, error_fn):
         return None
     return {'svg': best[1], 'rendered': best[2], 'error': best[0],
             'initial_error': initial_error, 'parameters': p, 'evaluations': evaluations,
-            'source': 'raster_step_diagram_v1'}
+            'source': 'raster_step_diagram_v1', 'search_adapter': adapter}
