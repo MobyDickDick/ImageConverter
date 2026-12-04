@@ -1,5 +1,6 @@
 """Register a framed vertical gradient and an open chevron from pixels."""
 from __future__ import annotations
+from src.iCCModules.imageCompositeConverterNativeRegistration import native_renderer, register_native, description_supported
 
 from itertools import product
 import re
@@ -24,6 +25,7 @@ def downward_panel_contract(description):
 
 
 def fit_chevron_panel(width, height, *, description, image, render_fn, error_fn):
+    render_fn = native_renderer(render_fn, image)
     evaluations, render_cache = 0, {}
     session = current_search()
     downward = downward_panel_contract(description) is not None
@@ -89,6 +91,7 @@ def _fit_chevron_panel(width, height, *, description, image, render_fn, error_fn
         if any(token in text for token in ('kreis', 'griff', 'text', 'beschrift', 'zusätzlich',
                                           'weitere', 'horizontaler verlauf', 'spitze unten')):
             return None
+    description_supported()
     arr = np.asarray(image)
     if arr.shape != (height, width, 3) or min(width, height) < 10:
         return None
@@ -337,6 +340,11 @@ def _fit_chevron_panel(width, height, *, description, image, render_fn, error_fn
                     measured = measure(candidate)
                     if measured is not None and measured[0] < best[0]-1e-9:
                         p, best = candidate, measured
+    p, best, adapter = register_native(p, best, measure, image=arr, source='chevron_panel',
+        names=('left', 'top', 'width_or_right', 'height_or_bottom', 'frame_stroke',
+               'left_x', 'left_y', 'join_x', 'join_y', 'right_x', 'right_y', 'mark_stroke',
+               *(f'{role}_{c}' for role in ('frame', 'mark', 'gradient_shift') for c in 'bgr')),
+        steps=[1.]*12+[8.]*9, valid=valid)
     if best[3] > initial_error or not valid(p):
         return None
     residual = np.max(np.abs(pixels-best[2].astype(float)), axis=2) > 65
@@ -351,4 +359,5 @@ def _fit_chevron_panel(width, height, *, description, image, render_fn, error_fn
             reported_parameters[index] = height-reported_parameters[index]
     return {'svg': best[1], 'rendered': np.flip(best[2], axis=0) if downward else best[2],
             'error': best[3], 'initial_error': initial_error,
-            'parameters': reported_parameters, 'evaluations': evaluations, 'source': 'raster_chevron_panel_v1'}
+            'parameters': reported_parameters, 'evaluations': evaluations, 'source': 'raster_chevron_panel_v1',
+            'search_adapter': adapter}

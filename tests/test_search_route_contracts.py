@@ -106,5 +106,12 @@ def test_route_inventory_covers_every_registered_scene_fitter():
     for fitter,_ in scene_reconstruction_fitters():
         assert fitter.__module__+'.'+fitter.__name__ in rows
     assert all(row['behavior_verified'] is False for row in rows.values())
-    assert rows['src.iCCModules.imageCompositeConverterSquareStem.fit_square_stem']['mechanism']==['custom_fitter']
+    square = rows['src.iCCModules.imageCompositeConverterSquareStem.fit_square_stem']
+    assert square['mechanism']==['native_model_registration']
+    assert square['behavior_contract']['model'] == 'SquareStem'
+    from tools.audit_search_routes import NATIVE_MODELS
+    for model, function in NATIVE_MODELS.items():
+        row = rows['src.iCCModules.imageCompositeConverter'+model+'.'+function]
+        assert 'native_model_registration' in row['mechanism']
+        assert row['behavior_contract']['tests']
     assert rows['src.iCCModules.imageCompositeConverterTwoWayValve.fit_two_way_valve']['mechanism']==['analytic_registration']

@@ -1,5 +1,6 @@
 """Register an explicitly labeled square and its stem from raster evidence."""
 from __future__ import annotations
+from src.iCCModules.imageCompositeConverterNativeRegistration import native_renderer, register_native, description_supported
 
 import copy
 import math
@@ -147,10 +148,12 @@ def fit_labeled_square(geometry_ir, *, image, render_fn, error_fn, _refine_conto
     single horizontal contrast label. It does not identify text from image IDs,
     access reference vectors, or turn arbitrary raster contours into paths.
     """
+    render_fn = native_renderer(render_fn, image)
     if (len(geometry_ir) != 1 or geometry_ir[0].get('kind') not in {
             'UprightSquareKelleGlyph', 'RightStemSquareKelleGlyph', 'LeftRotatedSquareKelleTGlyph'}
             or len(str(geometry_ir[0].get('label', ''))) != 1):
         return None
+    description_supported()
     arr = np.asarray(image)
     if arr.ndim != 3 or arr.shape[2] != 3 or min(arr.shape[:2]) < 8 or not np.isfinite(arr).all():
         return None
@@ -408,8 +411,24 @@ def fit_labeled_square(geometry_ir, *, image, render_fn, error_fn, _refine_conto
                         and after_metrics[2] >= before_metrics[2]-1e-9
                         and label_iou(measured[2]) > label_iou(best[2])):
                     best = measured
+    native_base = copy.deepcopy(best[1])
+    coordinates = np.r_[np.asarray(native_base['body_bbox'])*[width, height, width, height],
+        native_base['body_stroke_width']*scale, native_base['connector_width']*scale,
+        np.asarray(native_base['label_center'])*[width, height], native_base['font_size']*scale]
+
+    def native_measure(v):
+        candidate = copy.deepcopy(native_base)
+        candidate['body_bbox'] = (v[:4]/[width, height, width, height]).tolist()
+        candidate['body_stroke_width'], candidate['connector_width'] = v[4:6]/scale
+        candidate['label_center'] = (v[6:8]/[width, height]).tolist()
+        candidate['font_size'] = v[8]/scale
+        return measure(candidate)
+
+    _, best, adapter = register_native(coordinates, best, native_measure, image=image,
+        source='labeled_square', names=('body_x', 'body_y', 'body_width', 'body_height',
+            'body_stroke', 'connector_stroke', 'label_x', 'label_y', 'font_size'), steps=[1.]*9)
     if best[0] >= initial_error-1e-9:
         return None
     return {'geometry_ir': [best[1]], 'rendered': best[2], 'initial_error': initial_error,
             'final_error': best[0], 'evaluations': evaluations,
-            'source': 'raster_labeled_square_registration_v1'}
+            'source': 'raster_labeled_square_registration_v1', 'search_adapter': adapter}

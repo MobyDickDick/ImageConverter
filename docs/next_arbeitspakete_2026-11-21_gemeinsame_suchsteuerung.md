@@ -2,7 +2,7 @@
 
 Stand: 21. November 2026. Die drei folgenden Umbauten erweitern die Korrektur der
 wiederholten roten Rechtecke auf die übrigen produktiven Suchfamilien. Der
-gemeinsame Kontext ist mit AP 1 umgesetzt; AP 2 ist mit begrenzter Dispatcherabnahme vom 28.11.2026 umgesetzt. AP 3 ist offen.
+gemeinsame Kontext ist mit AP 1 umgesetzt; AP 2 ist mit begrenzter Dispatcherabnahme vom 28.11.2026 umgesetzt. AP 3 ist mit der dokumentierten Gesamtabnahme vom 4.12.2026 abgeschlossen.
 Bereits korrigierte Seed-Verbindungen und die erweiterte
 Vorlagenausrichtung sind im
 [Untersuchungsbericht](../artifacts/evaluation/search_routes_2026-11-21/README.md)
@@ -78,7 +78,11 @@ verbindlich.
 
 ## AP 3 · Modellspezifische Adapter
 
-**Kennung:** SEARCH-ROUTES-03. **Status:** Begonnen; Glockenadapter in PR 2106 zusammengeführt, zweiter Rechteckadapter in PR 2107 umgesetzt und gezielt geprüft (geerbte Qualitätsfehler und breite CI offen), übriger Umfang offen. **Abhängigkeit:** AP 1 und AP 2.
+**Kennung:** SEARCH-ROUTES-03. **Status:** Abgeschlossen im definierten Adapterumfang, 4.12.2026. Alle 19 Spezialfits und die weiteren Suchfamilien sind angebunden; elf Actions-Workflows einschliesslich aller 56 breiten CI-Jobs sind grün. Historische axiale Negativfehler sind behoben. **Abhängigkeit:** AP 1 und AP 2.
+
+[Gesamtabnahme, Parameterverträge, feste Vergleiche und ausdrückliche Prüfgrenzen](search_routes_completion_2026-12-04.md).
+
+Die folgenden Einzelschritte dokumentieren ihre damaligen Prüfsnapshots:
 
 [Erster Einzelschritt, Vergleich und Prüfgrenzen](search_routes_alarm_bell_2026-12-04.md).
 [Zweiter Einzelschritt: axiales Verlaufsrechteck und Actions-Vergleich](search_routes_axial_panel_2026-12-04.md).

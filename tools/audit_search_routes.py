@@ -24,7 +24,41 @@ BOUNDARIES = {
     PREFIX+'ElementValidation.validateBadgeByElementsImpl': 'semantic_element_validation',
     PREFIX+'OptimizationGlobalSearch.optimizeGlobalParameterVectorSamplingImpl': 'semantic_parameter_sampling',
     PREFIX+'TemplateTransfer.tryTemplateTransferImpl': 'legacy_template_transfer',
+    PREFIX+'NativeRegistration.register_native': 'native_model_registration',
 }
+
+NATIVE_MODELS = {
+    'CheckboxCheckmark': 'fit_checkbox_checkmark', 'Checkmark': 'fit_checkmark_disk',
+    'ChevronPanel': 'fit_chevron_panel', 'GradientArrow': 'fit_gradient_arrow',
+    'GradientTube': 'fit_gradient_tube', 'InteriorMark': 'fit_rectilinear_interior_mark',
+    'LabeledSquare': 'fit_labeled_square', 'NestedPanel': 'fit_nested_panel',
+    'Pump': 'fit_pump_geometry', 'RadialDisk': 'fit_radial_disk', 'SineDiagram': 'fit_sine_diagram',
+    'SprayPanel': 'fit_spray_panel', 'SquareStem': 'fit_square_stem', 'StepDiagram': 'fit_step_diagram',
+    'ThreeWayValve': 'fit_three_way_valve', 'TriangleStem': 'fit_triangle_stem', 'ZigzagPanel': 'fit_zigzag_panel',
+}
+
+
+def behavior_contracts(symbol):
+    for model, function in NATIVE_MODELS.items():
+        if symbol == PREFIX+model+'.'+function:
+            return dict(adapter='shared_native_model', model=model,
+                tests=['tests/test_native_model_search_adapters.py::'+name for name in (
+                    'test_native_model_has_an_independent_positive_and_impossible_negative',
+                    'test_each_native_model_really_measures_other_geometry_from_a_bad_start')],
+                context_tests='tests/test_native_registration_context.py')
+    known = {
+        PREFIX+'AlarmBell.fit_alarm_bell': ('alarm_bell', 'tests/test_alarm_bell_search_adapter.py'),
+        PREFIX+'AxialPanel.fit_axial_panel': ('axial_panel', 'tests/test_axial_panel_search_adapter.py'),
+        PREFIX+'SvgComponents.compose_components': ('joint_component_localization', 'tests/test_svg_components.py'),
+        PREFIX+'OptimizationGlobalSearch.optimizeGlobalParameterVectorSamplingImpl': (
+            'bounded_semantic_parameters', 'tests/detailtests/test_global_search_optimization_helpers.py'),
+        PREFIX+'ConversionComposite.runCompositeIterationImpl': ('bounded_composite_contours',
+            'tests/detailtests/test_conversion_composite_helpers.py'),
+    }
+    if symbol in known:
+        adapter, tests = known[symbol]
+        return dict(adapter=adapter, tests=[tests])
+    return None
 
 
 def inventory(root=ROOT):
@@ -145,7 +179,7 @@ def inventory(root=ROOT):
             direct_render_tracking='render_candidate' in own,
             portfolio_disabled='allow_portfolio=False' in own,
             reference_closure_size=len(visited),
-            behavior_verified=False))
+            behavior_verified=False, behavior_contract=behavior_contracts(symbol)))
     return dict(schema_version='search_route_audit_v1',
         method='Static function/import references; callback resolution and branch execution are not proven.',
         entry_points=['GUI jobs/CLI/batch via IterationDispatch','GUI uploaded/current SVG via imageConverterSample.refine',

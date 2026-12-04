@@ -1,5 +1,6 @@
 """Fit a horizontal gradient panel, repeated zigzag and open inner frame."""
 from __future__ import annotations
+from src.iCCModules.imageCompositeConverterNativeRegistration import native_renderer, register_native, description_supported
 
 import cv2
 import numpy as np
@@ -78,6 +79,7 @@ def validate_repeated_line_panel(svg):
 
 
 def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
+    render_fn = native_renderer(render_fn, image)
     text = str(description or '').casefold()
     repeated = 'liniengruppe' in text and 'balken' in text
     if not all(t in text for t in ('rechteck', 'rahm', 'horizontal', 'verlauf', 'link', 'recht', 'ungefüllt')):
@@ -86,6 +88,7 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
         return None
     if any(t in text for t in ('kreis', 'andreaskreuz', 'diagonal', 'griff', 'zusätzlich', 'vertikaler verlauf')):
         return None
+    description_supported()
     arr = np.asarray(image)
     if arr.shape != (height, width, 3) or min(width, height) < 16:
         return None
@@ -94,6 +97,17 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
     if len(xs) < 50:
         return None
     x, y, w, h = cv2.boundingRect(np.column_stack((xs, ys)).astype(np.int32))
+    independent_mark_extent = False
+    mark_extent = None
+    if not repeated:
+        # The left stroke may visibly continue beyond the frame into the
+        # viewport crop. Observe the frame from its right half independently;
+        # an extra stroke row must not stretch the rectangular housing.
+        frame_rows = np.flatnonzero((np.min(arr[:, x+w//2:x+w], axis=2) < 240).any(axis=1))
+        if len(frame_rows) and (frame_rows[0] > y or frame_rows[-1]+1 < y+h):
+            mark_extent = (float(y), float(y+h))
+            y, h = int(frame_rows[0]), int(frame_rows[-1]-frame_rows[0]+1)
+            independent_mark_extent = True
     if h <= w or min(w, h) < 16:
         return None
     profile = np.median(pixels[y+2:y+h-2, x:x+w], axis=0)
@@ -202,6 +216,11 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
     row = pixels[y:y+h, x+left+2:x+right-1].mean(axis=(1, 2))
     top = y+int(np.argmin(row[1:max(3, h//5)]))+1
     bottom = y+h-max(3, h//5)+int(np.argmin(row[-max(3, h//5):-1]))
+    if independent_mark_extent:
+        margin = max(3, int(round(min(w,h)*.06)))
+        top = y+margin+int(np.argmin(row[margin:max(margin+1,h//5)]))
+        lo, hi = h-max(3,h//5), h-margin
+        bottom = y+lo+int(np.argmin(row[lo:max(lo+1,hi)]))
     rim = np.median(np.concatenate((pixels[y, x:x+w], pixels[y+h-1, x:x+w])), axis=0)
     inner = (profile[left]+profile[right])/2
     mark = np.median(pixels[y+2:y+h-2, start:end][deviation > np.percentile(deviation, 85)], axis=0)
@@ -220,6 +239,8 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
         p.extend([rail_x, float(observed_y.min()), rail_width, float(observed_y.max()-observed_y.min()+1),
                   period*.12, period*.4, 0., float(start)-rail_x-rail_width,
                   *np.median(pixels[observed_y, int(rail_x+rail_width/2)], axis=0)])
+    elif independent_mark_extent:
+        p.extend(mark_extent)
 
     def color(v):
         return '#' + ''.join(f'{int(round(c)):02x}' for c in np.clip(v[::-1], 0, 255))
@@ -227,6 +248,8 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
     def points(v):
         ax, bx, cycle, origin = v[10:14]
         low, high = v[1], v[1]+v[3]
+        if independent_mark_extent:
+            low, high = v[27:29]
         first = int(np.floor((low-origin)/(cycle/2)))+1
         last = int(np.ceil((high-origin)/(cycle/2)))
         def at(t):
@@ -239,6 +262,7 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
         ox, oy, ow, oh, bw, ix, iy, iw, ih, sw = v[:10]
         ax, bx, cycle, _, zw = v[10:15]
         return (np.isfinite(v).all() and min(ow, oh, iw, ih) > 3 and oh > ow
+                and (not independent_mark_extent or 0 <= v[27] < v[28] <= height)
                 and ox < ax < bx < ix < ix+iw < ox+ow and oy < iy < iy+ih < oy+oh
                 and 4 <= cycle <= oh/3 and .1 <= min(bw, sw, zw) and max(bw, sw, zw) < ow*.2
                 and (not repeated or (ox-1 <= v[27] < v[27]+v[29] < ax and v[29] > .2
@@ -285,7 +309,7 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
     observed_crop = bool(repeated and session and np.any(np.max(abs(border-255.),axis=1)>5))
     background = np.median(border, axis=0)
     reference_contrast = np.max(np.abs(pixels-background), axis=2) > 25
-    collect_satisfactory = bool(repeated and session and session.is_reference(arr))
+    collect_satisfactory = bool((repeated or independent_mark_extent) and session and session.is_reference(arr))
     repair_objective = False
     satisfactory = None
     certified_satisfactory = False
@@ -316,7 +340,8 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
                     from src.iCCModules.imageCompositeConverterSearchPortfolio import validated_result
                     try:
                         certified_satisfactory = validated_result(dict(svg=result[1],rendered=result[2],error=result[3],
-                            source='raster_repeated_line_panel_v1',parameters=np.asarray(v).tolist()),arr)
+                            source='raster_repeated_line_panel_v1' if repeated else 'raster_zigzag_panel_v1',
+                            parameters=np.asarray(v).tolist()),arr)
                     except DescriptionRejected:
                         pass  # Keep searching; unproved geometry is never published.
         return result
@@ -362,6 +387,41 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
     if best is None:
         return None
     initial_error = best[3]
+    if independent_mark_extent:
+        # Regress the two alternating line extents and phase from contrast
+        # centroids. These are a small native triangle-wave model, never traced
+        # contour vertices. The real renderer decides whether the seed helps.
+        observed_rows, observed_x, weights = [], [], []
+        for index, signal in enumerate(deviation):
+            ink = np.maximum(0., signal-8.)
+            if ink.sum() > 12:
+                observed_rows.append(y+2+index+.5)
+                observed_x.append(float(np.average(np.arange(len(ink))+start+.5,weights=ink)))
+                weights.append(float(ink.sum()))
+        if len(observed_rows) >= 8:
+            rows_native = np.asarray(observed_rows)
+            x_native = np.asarray(observed_x)
+            weights_native = np.sqrt(np.asarray(weights))
+            models = []
+            for origin in np.linspace(y+2,y+2+period,49):
+                fraction = ((rows_native-origin)/period)%1
+                triangle = 1-abs(2*fraction-1)
+                design = np.column_stack((1-triangle,triangle))
+                edges = np.linalg.lstsq(design*weights_native[:,None],x_native*weights_native,rcond=None)[0]
+                score = float(np.mean((design@edges-x_native)**2))
+                models.append((score,origin,edges))
+            native_seed = p.copy()
+            for _, origin, edges in sorted(models,key=lambda item:item[0])[:3]:
+                candidate = native_seed.copy()
+                candidate[:4] = (np.asarray(candidate[:4])+[.5,.5,-1.,-1.]).tolist()
+                candidate[10:14] = [*edges,period,origin]
+                candidate[15:18] = np.clip(2*rim-255,0,255)
+                candidate[18:21] = np.clip(2*inner-(clean[left]+clean[right])/2,0,255)
+                candidate[21:24] = np.clip(2*mark-np.median(clean,axis=0),0,255)
+                if valid(candidate):
+                    measured = measure(candidate)
+                    if measured is not None and measured[0] < best[0]-1e-9:
+                        p,best=candidate,measured
 
     def diagnose(stage):
         import os
@@ -547,10 +607,33 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
                 search_dashes(dash_groups,coarse=False)
             if satisfactory is not None:
                 p, best = satisfactory
+    # Existing model-specific perturbations retain achromatic channel coupling.
+    # Register only their independent coordinates; no donor/element changes.
+    native_base = np.asarray(p, dtype=float).copy()
+
+    def native_measure(v):
+        trial = native_base.copy()
+        for index, value in zip(coordinates, v):
+            trial = perturb(trial, index, value-trial[index])
+        return measure(trial)
+
+    native_names = ('outer_x', 'outer_y', 'outer_width', 'outer_height', 'outer_stroke',
+        'inner_x', 'inner_y', 'inner_width', 'inner_height', 'inner_stroke', 'zigzag_left', 'zigzag_right',
+        'period', 'phase', 'zigzag_stroke', *(f'{role}_{c}' for role in ('outer', 'inner', 'mark', 'fill_shift') for c in 'bgr'),
+        'rail_x', 'rail_y', 'rail_width', 'rail_height', 'dash', 'gap', 'dash_phase', 'rail_gap',
+        'rail_b', 'rail_g', 'rail_r')
+    if independent_mark_extent:
+        native_names = native_names[:27]+('zigzag_top', 'zigzag_bottom')
+    independent, best, adapter = register_native(native_base[coordinates], best, native_measure,
+        image=arr, source='zigzag_panel', names=tuple(native_names[i] for i in coordinates),
+        steps=[8. if 15 <= i < 27 or i >= 35 else 1. for i in coordinates])
+    for index, value in zip(coordinates, independent):
+        p = perturb(p, index, value-p[index])
     if best[3] >= initial_error-1e-9:
         return None
     if (np.max(np.abs(pixels-best[2].astype(float)), axis=2) > 65).mean() > .04:
         return None
     return {'svg': best[1], 'rendered': best[2], 'error': best[3], 'initial_error': initial_error,
             'parameters': p, 'evaluations': evaluations,
-            'source': 'raster_repeated_line_panel_v1' if repeated else 'raster_zigzag_panel_v1'}
+            'source': 'raster_repeated_line_panel_v1' if repeated else 'raster_zigzag_panel_v1',
+            'search_adapter': adapter}

@@ -5,6 +5,7 @@ sprays retain separate parameters and local search objectives. No filename,
 catalogue coordinates or stored SVG participates in detection or fitting.
 """
 from __future__ import annotations
+from src.iCCModules.imageCompositeConverterNativeRegistration import native_renderer, register_native, description_supported
 
 import time
 import re
@@ -104,12 +105,14 @@ def _nozzle_groups(signal):
 
 
 def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
+    render_fn = native_renderer(render_fn, image)
     if not spray_contract(description):
         return None
     dashed_rays = _dashed_spray_rays(description)
     dash_enabled=False
     ray_dashes=[]
     ray_shifts=[]
+    description_supported()
     arr = np.asarray(image)
     if (arr.shape != (height,width,3) or min(width,height) < 20 or max(width,height) > 512
             or not np.isfinite(arr).all() or np.max(np.ptp(arr.astype(float),axis=2)) > 12):
@@ -335,7 +338,9 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
         if best is None:
             return False
         before = best[0]
-        component_satisfactory = bool(session and '_ray_' in name and best[0]/255**2<=.0015)
+        ray_stage = '_ray_' in name
+        local_target = .00195 if ray_stage else .0015
+        component_satisfactory = bool(session and ray_stage and best[0]/255**2<=local_target)
         for step in (() if component_satisfactory else steps):
             for _ in range(rounds):
                 improved = False
@@ -354,15 +359,46 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
                         if session and session.time_reason():
                             stages.append(dict(component=name,completed=False,evaluations=evaluations-count))
                             return False
+                        if session and ray_stage and best[0]/255**2 <= local_target:
+                            component_satisfactory = True
+                            break
+                    if component_satisfactory:
+                        break
                 # Leave time for the remaining native parts once this part
                 # already has a margin below the unchanged .002 local gate.
                 # Standalone registrations retain their full refinement.
-                component_satisfactory = bool(session and name!='left_rail' and best[0]/255**2 <= .0015)
+                component_satisfactory = bool(session and name!='left_rail' and best[0]/255**2 <= local_target)
                 if not improved or component_satisfactory:
                     break
             if component_satisfactory:
                 break
-        record = dict(component=name,completed=True,evaluations=evaluations-count,
+        def native_measure(v):
+            vector[:] = v
+            measured = measure(fit_mask)
+            return None if measured is None else (measured[0], measured[2], measured[3], measured[1])
+
+        # The part loss remains intermediate. The complete panel and every
+        # local part gate below still decide whether this construction passes.
+        roles = (('left', 'top', 'width', 'height', 'stroke', 'rim_gray', 'left_gray', 'peak_gray',
+                  'right_gray', 'peak_x', 'shade_width') if vector is bg else
+                 ('left', 'top', 'width', 'height', 'gray') if vector is rail_p else
+                 ('left', 'top', 'width', 'height', 'stroke', 'gray', 'dash', 'gap', 'phase') if vector is frame else
+                 ('center_y', 'length', 'stroke', 'height', 'gray') if any(vector is v for v in nozzles) else
+                 ('left', 'center_y', 'right', 'upper_length', 'upper_height', 'lower_length',
+                  'lower_height', 'center_width', 'stroke', 'gray') if any(vector is v for v in sprays) else
+                 ('dash', 'gap', 'phase', 'stroke', 'gray') if len(vector) == 5 else
+                 ('start_dx', 'start_dy', 'end_dx', 'end_dy'))
+        fitted, native_best, adapter = register_native(vector,
+            (best[0], best[2], best[3], best[1]), native_measure, image=arr,
+            source='spray_panel_'+name, names=roles,
+            # These stages are revisited after their dependent geometry is
+            # fitted. Spend the larger coupled search on unresolved final rays,
+            # and preserve a part that already passes its actual local gate.
+            steps=factors, valid=lambda v: np.isfinite(v).all(), proposals=4 if ray_stage else 8,
+            satisfactory=lambda measured: measured[0]/255**2 <= .002, objective='masked_part')
+        vector[:] = fitted
+        best = native_best[0], native_best[3], native_best[1], native_best[2]
+        record = dict(component=name,completed=True,evaluations=evaluations-count,search_adapter=adapter,
                       seconds=round(time.monotonic()-begin,4),initial_local_mse=before,local_mse=best[0])
         stages.append(record)
         progress(SOURCE,event='component_fitted',**record)
@@ -593,7 +629,7 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
                                     if session.time_reason():
                                         return None
                         shift[:],dashes[:]=saved_shift,saved_dash
-                        if best[0]/255**2<=.0015:
+                        if best[0]/255**2<=.00195:
                             break
                     record=dict(component=name,completed=True,evaluations=evaluations-count,
                                 seconds=round(time.monotonic()-begin,4),initial_local_mse=before,
@@ -622,6 +658,152 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
         delta = np.square(pixels-final[3].astype(float)).mean(axis=2)/255**2
         details = [dict(component=name,normalized_mse=float(delta[mask].mean()),
                         passed=bool(delta[mask].mean() <= .002)) for name,mask in component_masks.items()]
+    if session and dashed_rays and not all(d['passed'] for d in details):
+        # Judge a late ray repair against the final panel, preserving every
+        # part that already passed. Geometry, dash phase and translation need
+        # joint alternatives at subpixel boundaries; changing list order cannot
+        # cross that local minimum.
+        # A later repair of one ray can also move the shared three-ray
+        # geometry. Revisit still-failing siblings, keeping every passing mask
+        # protected, rather than accepting a one-pass traversal as convergence.
+        def ray_endpoints(v):
+            ax,cy,bx,upper,rise,lower,fall,gap = v[:8]
+            return np.array(((ax,cy-gap,ax+upper,cy-rise),(ax,cy,bx,cy),
+                             (ax,cy+gap,ax+lower,cy+fall)))
+
+        for repair_round in range(3):
+            if all(d['passed'] for d in details) or session.reason():
+                break
+            for i in range(len(sprays)):
+                for j in range(3):
+                    name = f'spray_{i+1}_ray_{j+1}_dashes'
+                    if name not in component_masks or next(d for d in details if d['component']==name)['passed']:
+                        continue
+                    protected = [component_masks[d['component']] for d in details if d['passed']]
+                    mask = component_masks[name]
+                    coordinates = np.r_[sprays[i], ray_dashes[i][j], ray_shifts[i][j]]
+                    sibling_endpoints = ray_endpoints(sprays[i])+np.asarray(ray_shifts[i])
+                    def apply_ray_parameters(v):
+                        sprays[i][:], ray_dashes[i][j][:] = v[:10], v[10:15]
+                        endpoints = ray_endpoints(v)
+                        for sibling in range(3):
+                            # Shared coordinates may move only the target ray.
+                            # Compensate siblings in native endpoint offsets;
+                            # the original offset bounds still apply in valid().
+                            ray_shifts[i][sibling][:] = (v[15:19] if sibling==j else
+                                np.round(sibling_endpoints[sibling]-endpoints[sibling],10))
+                    def measure_ray(v):
+                        apply_ray_parameters(v)
+                        measured = measure(mask)
+                        if measured is None:
+                            return None
+                        delta = np.square(pixels-measured[3].astype(float)).mean(axis=2)/255**2
+                        if any(delta[part].mean() > .002 for part in protected):
+                            return None
+                        return measured[0], measured[2], measured[3], measured[1]
+                    initial_ray = measure(mask)
+                    if initial_ray is None:
+                        return None
+                    incumbent = (initial_ray[0], initial_ray[2], initial_ray[3], initial_ray[1])
+                    # Subpixel dash periods can alias to a longer, apparently
+                    # continuous stroke. Only unresolved rays compare this small
+                    # native dash bank; every passing part remains protected.
+                    anchor = coordinates.copy()
+                    dash_probes = 0
+                    periods = np.linspace(1.25, 3.5, 10 if repair_round==0 else 19)*scale
+                    duties = (.45, .6, .75) if repair_round==0 else (.45, .5, .6, .75)
+                    phases = (0., .25, .5, .75) if repair_round==0 else np.arange(8)/8
+                    for period in periods:
+                        for duty in duties:
+                            for phase in phases:
+                                if session.reason() or incumbent[0]/255**2 <= .00195:
+                                    break
+                                trial = anchor.copy()
+                                trial[10:13] = period*duty, period*(1-duty), period*phase
+                                candidate = measure_ray(trial)
+                                dash_probes += 1
+                                if candidate is not None and candidate[0] < incumbent[0]-1e-9:
+                                    coordinates, incumbent = trial.copy(), candidate
+                    coupled_probes = 0
+                    if repair_round and incumbent[0]/255**2 > .00195:
+                        # Width/ink and along-line translation/phase can have
+                        # improving paired steps while both coordinate steps
+                        # lose. Probe those native pairs on the final masks.
+                        anchor = coordinates.copy()
+                        ax,cy,bx,upper,rise,lower,fall,gap = anchor[:8]
+                        background = float(np.mean(fill[max(0,int(ax-x)):int(bx-x)+1]))
+                        trials = []
+                        for factor in (.75, 1.25, 1.5):
+                            trial = anchor.copy()
+                            trial[13] *= factor
+                            trial[14] = np.clip(background-(background-anchor[14])/factor,130,215)
+                            trials.append(trial)
+                        ends = ((ax,cy-gap,ax+upper,cy-rise),(ax,cy,bx,cy),(ax,cy+gap,ax+lower,cy+fall))
+                        a,b,c,d = np.array(ends[j])+anchor[15:19]
+                        direction = np.array([c-a,d-b])/np.hypot(c-a,d-b)
+                        for dx in (-.25, 0., .25):
+                            for dy in (-.25, 0., .25):
+                                if dx==dy==0.:
+                                    continue
+                                translation = np.array([dx,dy])*scale
+                                for compensate in (False, True):
+                                    trial = anchor.copy()
+                                    trial[15:19] += np.tile(translation,2)
+                                    if compensate:
+                                        trial[12] += float(translation@direction)
+                                    trials.append(trial)
+                        # Moving only a line's start changes both its length
+                        # and dash origin. Compare that pair explicitly, and
+                        # permit shared-base reanchoring with fixed endpoints
+                        # when a target's offset alone approaches its bound.
+                        for dx in (-.5, -.25, 0., .25, .5):
+                            for dy in (-.5, -.25, 0., .25, .5):
+                                if dx==dy==0.:
+                                    continue
+                                displacement = np.array([dx,dy])*scale
+                                for endpoint in (0,1,2):
+                                    for compensate in (False,True):
+                                        trial = anchor.copy()
+                                        if endpoint<2:
+                                            trial[15+2*endpoint:17+2*endpoint] += displacement
+                                        else:
+                                            trial[0] += displacement[0]
+                                            trial[3] -= displacement[0]
+                                            trial[5] -= displacement[0]
+                                            trial[1] += displacement[1]
+                                            trial[4] += displacement[1]
+                                            trial[6] -= displacement[1]
+                                            if j==1:
+                                                trial[18] -= displacement[1]
+                                        if compensate and endpoint!=1:
+                                            trial[12] += float(displacement@direction)
+                                        trials.append(trial)
+                        for trial in trials:
+                            if session.reason() or incumbent[0]/255**2 <= .00195:
+                                break
+                            candidate = measure_ray(trial)
+                            coupled_probes += 1
+                            if candidate is not None and candidate[0] < incumbent[0]-1e-9:
+                                coordinates, incumbent = trial.copy(), candidate
+                    apply_ray_parameters(coordinates)
+                    fitted, _, adapter = register_native(coordinates,
+                        incumbent, measure_ray,
+                        image=arr, source='spray_panel_final_'+name+(f'_round_{repair_round+1}' if repair_round else ''),
+                        names=('left','center_y','right','upper_length','upper_height','lower_length','lower_height',
+                               'center_width','ray_stroke','ray_gray','dash','gap','phase','dash_stroke','dash_gray',
+                               'start_dx','start_dy','end_dx','end_dy'),
+                        steps=[.125*scale]*8+[.0625*scale,4.,.125*scale,.125*scale,.125*scale,.0625*scale,4.]+[.125*scale]*4,
+                        proposals=256, satisfactory=lambda v:v[0]/255**2<=.00195, objective='masked_part')
+                    apply_ray_parameters(fitted)
+                    final = measure()
+                    if final is None:
+                        return None
+                    delta = np.square(pixels-final[3].astype(float)).mean(axis=2)/255**2
+                    details = [dict(component=part,normalized_mse=float(delta[region].mean()),
+                        passed=bool(delta[region].mean()<=.002)) for part,region in component_masks.items()]
+                    stages.append(dict(component=name,completed=True,search_adapter=adapter,coupled=True,repair_round=repair_round+1,
+                                       dash_hypotheses=dash_probes,coupled_hypotheses=coupled_probes,
+                                       coupling='preserve_sibling_endpoints'))
     if not all(d['passed'] for d in details):
         progress(SOURCE,event='component_quality_rejected',details=details,
                  parameters=dict(sprays=np.asarray(sprays).tolist(),ray_dashes=np.asarray(ray_dashes).tolist(),

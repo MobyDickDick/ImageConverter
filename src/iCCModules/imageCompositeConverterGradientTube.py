@@ -5,6 +5,7 @@ sheen and two four-stop cap paints. All geometry and paint come from the input
 raster; no reference SVG or catalogue identity participates in the fit.
 """
 from __future__ import annotations
+from src.iCCModules.imageCompositeConverterNativeRegistration import native_renderer, register_native, description_supported
 
 from itertools import combinations
 import re
@@ -95,9 +96,13 @@ def validate_tube_refinement(result, image, registration):
 
 
 def fit_gradient_tube(width, height, *, description, image, render_fn, error_fn):
+    render_fn = native_renderer(render_fn, image)
+    if not tube_contract(description):
+        return None
+    description_supported()
     arr = np.asarray(image)
     session = current_search()
-    if (not tube_contract(description) or arr.shape != (height, width, 3)
+    if (arr.shape != (height, width, 3)
             or min(width, height) < 12 or not np.isfinite(arr).all()
             or (session and session.time_reason())):
         return None
@@ -246,12 +251,33 @@ def fit_gradient_tube(width, height, *, description, image, render_fn, error_fn)
                             improved = True
                 if not improved:
                     break
+    native_origin = np.array([x, y, X, Y, top_edge, bottom_edge], dtype=float)
+
+    def native_valid(v):
+        left, upper, right, lower, cap_top, cap_bottom = v
+        return (np.max(abs(v-native_origin)) <= 1.5 and 0 <= left < right <= width
+                and 0 <= upper < cap_top < cap_bottom < lower <= height)
+
+    def native_measure(v):
+        nonlocal evaluations
+        content = build(v)
+        raster = render_fn(content, width, height)
+        evaluations += 1
+        if raster is None:
+            return None
+        return float(np.mean((pixels-raster)**2)), content, raster, float(error_fn(arr, raster))
+
+    geometry, measured, adapter = register_native(geometry,
+        (loss, svg, rendered, float(error_fn(arr, rendered))), native_measure,
+        image=image, source='gradient_tube', names=('left', 'top', 'right', 'bottom', 'upper_cap_end', 'lower_cap_start'),
+        steps=[.5]*6, valid=native_valid)
+    _, svg, rendered, _ = measured
     quality = pixel_quality(arr, rendered)
     details = tube_details(arr, rendered, [x, y, X, Y], [top, bottom])
     if not quality['passed'] or not details['passed']:
         return None
     error = float(error_fn(arr, rendered))
     return dict(svg=svg, rendered=rendered, error=error, initial_error=initial_error,
-                source='gradient_tube', evaluations=evaluations, quality=quality, details=details,
+                source='gradient_tube', evaluations=evaluations, quality=quality, details=details, search_adapter=adapter,
                 parameters=dict(bounds=geometry[:4].tolist(), caps=geometry[4:].tolist(),
                                 shade_knots=knots.tolist(), shade=values.tolist(), colors=colors.tolist()))

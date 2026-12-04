@@ -1,5 +1,6 @@
 """Detect and register two flat nested rectangles from raster evidence."""
 from __future__ import annotations
+from src.iCCModules.imageCompositeConverterNativeRegistration import native_renderer, register_native, description_supported
 
 import cv2
 import numpy as np
@@ -8,12 +9,14 @@ from src.iCCModules.imageCompositeConverterDescriptionLanguage import normalize_
 
 
 def fit_nested_panel(width, height, *, description, image, render_fn, error_fn):
+    render_fn = native_renderer(render_fn, image)
     text = normalize_description(description).casefold()
     if not any(word in text for word in ('quadrat', 'rechteck', 'panel', 'fläche', 'flaeche')):
         return None
     # A panel fit must not erase explicitly described foreground objects.
     if any(word in text for word in ('kreis', 'kelle', 'text', 'beschrift', 'linie', 'streifen', 'diagonal', 'kreuz', 'plus', 'minus', 'pfeil', 'verlauf')):
         return None
+    description_supported()
     arr = np.asarray(image)
     if arr.ndim != 3 or arr.shape != (height, width, 3) or min(width, height) < 7:
         return None
@@ -76,6 +79,10 @@ def fit_nested_panel(width, height, *, description, image, render_fn, error_fn):
     parameters = [float(x), float(y), float(w), float(h), 0., 0.]
 
     def measure(p):
+        px, py, pw, ph, radius, outer_radius = p
+        if (min(px, py, pw, ph) <= 0 or px+pw >= width or py+ph >= height
+                or not (0 <= radius <= min(pw, ph)/4 and 0 <= outer_radius <= min(width, height)/4)):
+            return None
         content = svg(p)
         rendered = render_fn(content, width, height)
         return None if rendered is None else (float(error_fn(image, rendered)), content, rendered)
@@ -98,6 +105,9 @@ def fit_nested_panel(width, height, *, description, image, render_fn, error_fn):
                 measured = measure(candidate)
                 if measured is not None and measured[0] < best[0] - 1e-9:
                     parameters, best = candidate, measured
-    return {'svg': best[1], 'rendered': best[2], 'error': best[0],
+    parameters, best, adapter = register_native(parameters, best, measure, image=image,
+        source='nested_panel', names=('left', 'top', 'width', 'height', 'inner_radius', 'outer_radius'),
+        steps=[1.]*6)
+    return {'svg': best[1], 'rendered': best[2], 'error': best[0], 'search_adapter': adapter,
             'initial_error': initial_error, 'parameters': parameters,
             'kind': 'nested', 'source': 'raster_nested_rectangles_v1'}

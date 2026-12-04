@@ -1,5 +1,6 @@
 """Fit an upward filled triangle over a separated rectangular gradient stem."""
 from __future__ import annotations
+from src.iCCModules.imageCompositeConverterNativeRegistration import native_renderer, register_native, description_supported
 
 import copy
 import cv2
@@ -14,8 +15,10 @@ def _hex(bgr):
 
 def fit_triangle_stem(geometry_ir, *, image, render_fn, error_fn):
     """Register analytic geometry only, with a bounded improving render search."""
+    render_fn = native_renderer(render_fn, image)
     if len(geometry_ir) != 1 or geometry_ir[0].get('kind') != 'TriangleStemGlyph':
         return None
+    description_supported()
     arr = np.asarray(image)
     if arr.ndim != 3 or arr.shape[2] != 3 or min(arr.shape[:2]) < 8:
         return None
@@ -149,6 +152,7 @@ def fit_triangle_stem(geometry_ir, *, image, render_fn, error_fn):
              ([center, max(-.5, tip_y), half, base_y, .3, sx, sy, stem_w, stem_h],
               [fill, border, *full_stops])]
     global_best = None
+    global_state = None
     for params, palette in seeds:
         best = measure(params, palette)
         if best is None:
@@ -173,10 +177,17 @@ def fit_triangle_stem(geometry_ir, *, image, render_fn, error_fn):
                                 palette, best = colors, measured
         if global_best is None or best[0] < global_best[0]:
             global_best = best
+            global_state = np.r_[params, np.asarray(palette).ravel()]
     if global_best is None:
         return None
     best = global_best
+    _, best, adapter = register_native(global_state, best,
+        lambda v: measure(v[:9], v[9:].reshape(5, 3)), image=image, source='triangle_stem',
+        names=('center_x', 'tip_y', 'half_width', 'base_y', 'triangle_stroke',
+               'stem_x', 'stem_y', 'stem_width', 'stem_height',
+               *(f'{role}_{c}' for role in ('triangle', 'rim', 'left', 'middle', 'right') for c in 'bgr')),
+        steps=[1.]*9+[4.]*15, valid=lambda v: np.all((v[9:] >= 0) & (v[9:] <= 255)))
     if best[0] >= initial_error-1e-9:
         return None
     return {'geometry_ir': best[1], 'rendered': best[2], 'initial_error': initial_error,
-            'final_error': best[0], 'evaluations': evaluations, 'source': SOURCE}
+            'final_error': best[0], 'evaluations': evaluations, 'source': SOURCE, 'search_adapter': adapter}

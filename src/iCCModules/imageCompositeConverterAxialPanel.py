@@ -99,7 +99,9 @@ def fit_axial_panel(width, height, *, description, image, render_fn, error_fn):
     profile = np.median(core, axis=axis)
     expanded = profile[:, None, :] if axis else profile[None, :, :]
     interior = abs(core-expanded)
-    if np.percentile(interior[1:-1, 1:-1], 95) > 5 or np.ptp(profile, axis=0).max() < 8:
+    # Every interior sample belongs to the same axial paint. A percentile can
+    # hide a small extra object even though most of the rectangle is clean.
+    if np.max(interior[1:-1, 1:-1]) > 5 or np.ptp(profile, axis=0).max() < 8:
         return None
     if contract['zones']:
         if axis != 1 or not _zones_match(profile):

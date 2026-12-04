@@ -103,6 +103,25 @@ def test_good_analytic_result_is_cached_across_reentry():
     assert session.render_cache_hits > 0
 
 
+@pytest.mark.parametrize('axis', [0, 1])
+@pytest.mark.parametrize('seed', [17, 18, 2**64-1])
+def test_small_interior_mark_is_not_hidden_by_a_clean_majority(axis, seed):
+    case = list(independent_cases())[6]
+    image = render(case['svg'], case['width'], case['height'])
+    image[4:7, 5:15] = 0
+    if axis == 0:
+        image = image.transpose(1, 0, 2).copy()
+        case = dict(case, width=case['height'], height=case['width'],
+                    description=case['description'].replace('vertikalen', 'horizontalen'))
+    session = ImageSearch(SearchPolicy(), seed=seed, render_budget=600)
+    session.bind_reference(image)
+    with image_search(session):
+        result = panel.fit_axial_panel(case['width'], case['height'], description=case['description'],
+            image=image, render_fn=render, error_fn=error)
+    assert result is None
+    assert session.renderings == 0
+
+
 def test_supported_impossible_and_unsupported_contracts_are_distinct():
     case = next(independent_cases())
     image = np.full((case['height'], case['width'], 3), 255, np.uint8)

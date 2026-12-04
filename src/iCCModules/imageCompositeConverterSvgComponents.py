@@ -324,7 +324,7 @@ def validate_components(svg, description, root=None):
         raise ValueError('Die vorgegebene Reihenfolge „vor/hinter“ der SVG-Bauteile wurde verletzt.')
 
 
-def locate_component(component, target, deadline):
+def locate_component(component, target, deadline, *, candidate_limit=1):
     """Bounded multiscale template matching; no raster geometry is generated."""
     import cv2
     import numpy as np
@@ -339,6 +339,7 @@ def locate_component(component, target, deadline):
                              20, 60) > 0).astype(np.float32)
     target_near_edges = cv2.dilate(target_edges, np.ones((3, 3), np.uint8))
     best = None
+    candidates = []
     evaluations = 0
     seen = set()
 
@@ -375,12 +376,20 @@ def locate_component(component, target, deadline):
             edge_error = 1-.5*np.clip(recall, 0, 1)-.5*np.clip(precision, 0, 1)
             error += .15*np.minimum(1, error/.01)*edge_error
         error = np.nan_to_num(error, nan=np.inf, posinf=np.inf, neginf=np.inf)
-        minimum, _, (x, y), _ = cv2.minMaxLoc(error)
-        score = minimum
         evaluations += 1
-        candidate = (score, x-bx0*scale, y-by0*scale, scale)
-        if best is None or candidate[0] < best[0]:
-            best = candidate
+        remaining = error.copy()
+        for _ in range(candidate_limit):
+            minimum, _, (x, y), _ = cv2.minMaxLoc(remaining)
+            if not math.isfinite(minimum):
+                break
+            candidate = (minimum, x-bx0*scale, y-by0*scale, scale)
+            candidates.append(candidate)
+            if best is None or candidate[0] < best[0]:
+                best = candidate
+            # Preserve distinct plausible locations, including equal local
+            # matches on different objects. Never fabricate donor geometry.
+            dx, dy = max(2, w//4), max(2, h//4)
+            remaining[max(0,y-dy):y+dy+1, max(0,x-dx):x+dx+1] = np.inf
 
     scales = sorted(set([min(1., max_scale), max_scale, *np.geomspace(
         max(.1, max_scale/24), max_scale, 48)]), key=lambda s: abs(math.log(max(s, 1e-9))))
@@ -393,7 +402,17 @@ def locate_component(component, target, deadline):
             measure(scale)
     if best is None:
         raise ValueError('Zeitlimit vor der Bauteilplatzierung erreicht.')
-    return best[1:], evaluations
+    if candidate_limit == 1:
+        return best[1:], evaluations
+    selected = []
+    for candidate in sorted(candidates):
+        placement = candidate[1:]
+        if all(sum((a-b)**2 for a,b in zip(placement[:2], old[:2])) > 1.
+               or abs(math.log(placement[2]/old[2])) > .04 for old in selected):
+            selected.append(placement)
+        if len(selected) == candidate_limit:
+            break
+    return selected, evaluations
 
 
 def compose_components(description, target, *, seconds=30., root=None):
@@ -406,6 +425,7 @@ def compose_components(description, target, *, seconds=30., root=None):
 def _compose_components(description, target, *, seconds=30., root=None):
     import hashlib
     from src.iCCModules.imageCompositeConverterAdaptiveSearch import vector_candidate_quality, vector_quality_score
+    from src.iCCModules.imageCompositeConverterAdaptiveSearch import current_search
     root = ROOT if root is None else root
     specs = parse_components(description)
     if not specs:
@@ -414,7 +434,10 @@ def _compose_components(description, target, *, seconds=30., root=None):
     assembly = ET.Element(f'{{{NS}}}svg', width=str(width), height=str(height),
                           viewBox=f'0 0 {width} {height}', overflow='hidden')
     deadline = time.monotonic()+seconds
-    placement_deadline = time.monotonic()+seconds*.65
+    session = current_search()
+    if session is not None:
+        deadline = min(deadline, time.monotonic()+max(0., min(session.limit, session.policy.max_seconds)-session.elapsed))
+    placement_deadline = time.monotonic()+max(0., deadline-time.monotonic())*.65
     references, evaluations = [], 0
     components = []
     for index, spec in enumerate(specs):
@@ -423,12 +446,16 @@ def _compose_components(description, target, *, seconds=30., root=None):
         placement = spec['placement']
         if placement is None:
             share = time.monotonic()+max(0., placement_deadline-time.monotonic())/(len(specs)-index)
-            placement, count = locate_component(component, target, share)
+            placements, count = locate_component(component, target, share, candidate_limit=4)
+            placement = placements[0]
             evaluations += count
+        else:
+            placements = [placement]
         assembly.append(placed_component(component, *placement))
         references.append(dict(name=spec['name'], source=str(component[3].relative_to(root)),
                                sha256=hashlib.sha256(component[3].read_bytes()).hexdigest(),
-                               placement=list(placement), automatic=spec['placement'] is None))
+                               placement=list(placement), automatic=spec['placement'] is None,
+                               placement_candidates=[list(p) for p in placements]))
     ET.register_namespace('', NS)
     layer_order = _ordered_indices(specs)
 
@@ -441,12 +468,43 @@ def _compose_components(description, target, *, seconds=30., root=None):
     def rank():
         nonlocal evaluations
         svg = ET.tostring(assembly, encoding='unicode')
-        quality = vector_candidate_quality(target, render_components(svg, width, height), svg)
+        raster = render_components(svg, width, height)
+        if raster is None:
+            return True, float('inf')
+        quality = vector_candidate_quality(target, raster, svg)
         evaluations += 1
         return not quality['passed'], vector_quality_score(quality)+quality['overlap_mse']
 
     if time.monotonic() < deadline:
         best = rank()
+        # Bounded beam comparison judges local alternatives in their complete
+        # layered assembly. Explicit positions and donor bytes remain fixed.
+        beam = [(best, [list(ref['placement']) for ref in references])]
+        for index, ref in enumerate(references):
+            if not ref['automatic']:
+                continue
+            expanded = []
+            for _, state in beam:
+                for placement in ref['placement_candidates']:
+                    if time.monotonic() >= deadline or (session and session.reason()):
+                        break
+                    trial = copy.deepcopy(state)
+                    trial[index] = list(placement)
+                    for item, value in zip(references, trial):
+                        item['placement'] = value
+                    rebuild()
+                    score = rank()
+                    expanded.append((score, trial))
+            if expanded:
+                beam = sorted([*beam, *expanded], key=lambda item:item[0])[:4]
+            best, state = beam[0]
+            for item, value in zip(references, state):
+                item['placement'] = list(value)
+            rebuild()
+        if session:
+            session.record(event='component_joint_localization', beam_width=4,
+                alternatives=[len(ref['placement_candidates']) for ref in references],
+                validation_scope='intermediate')
         # Compare permitted layer orders before accepting even a globally passing fit.
         # Donor geometry and explicit placement remain unchanged.
         for sweep in range(len(specs)):

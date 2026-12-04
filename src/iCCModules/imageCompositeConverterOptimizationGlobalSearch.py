@@ -55,11 +55,13 @@ def optimizeGlobalParameterVectorSamplingImpl(
         return False
 
     deadline = float(params.get("_optimization_deadline_monotonic", 0.0) or 0.0)
+    from src.iCCModules.imageCompositeConverterAdaptiveSearch import current_search
+    session = current_search()
     budget_exhausted_logged = False
 
     def budgetExhausted() -> bool:
         nonlocal budget_exhausted_logged
-        exhausted = deadline > 0.0 and time.monotonic() >= deadline
+        exhausted = bool((session and session.reason()) or (deadline > 0.0 and time.monotonic() >= deadline))
         if exhausted and not budget_exhausted_logged:
             logs.append("global-search: abgebrochen (Validierungszeitbudget ausgeschöpft)")
             budget_exhausted_logged = True
@@ -181,7 +183,14 @@ def optimizeGlobalParameterVectorSamplingImpl(
             clipped = float(clip_scalar_fn(current_value, low, high))
             if key in {"cx", "cy", "r", "stem_x", "stem_width", "text_x", "text_y"}:
                 clipped = float(snap_half_fn(clipped))
+                # Snapping must not move a fractional bound outside its domain.
+                clipped = float(clip_scalar_fn(clipped, low, high))
             data[key] = clipped
+        if params.get('stem_enabled') and 'stem_bottom' in active_key_set and 'stem_bottom' in data:
+            top = float(data.get('stem_top', float(data['cy'])+float(data['r'])))
+            low, high, _, _ = bounds['stem_bottom']
+            if float(data['stem_bottom']) <= top:
+                data['stem_bottom'] = float(clip_scalar_fn(top+.5, low, high))
         return global_parameter_vector_cls(**data)
 
     def evalVector(candidate) -> float:
@@ -200,6 +209,9 @@ def optimizeGlobalParameterVectorSamplingImpl(
                 probe["stem_x"] = snap_half_fn(
                     max(0.0, min(float(w) - stem_w, float(probe.get("cx", 0.0)) - (stem_w / 2.0)))
                 )
+            if (float(probe.get('stem_width', 1.)) <= 0 or
+                    float(probe.get('stem_bottom', h)) <= float(probe.get('stem_top', 0.))):
+                return float('inf')
         cache_key = _probe_cache_key(probe)
         cross_round_key = (id(img_orig), cache_key)
         cross_round_cached = _CROSS_ROUND_EVAL_CACHE.get(cross_round_key)
@@ -216,6 +228,10 @@ def optimizeGlobalParameterVectorSamplingImpl(
             eval_hits += 1
             return cached
         err = float(full_badge_error_for_params_fn(img_orig, probe))
+        if session is not None and math.isfinite(err):
+            session.record(event='semantic_parameter_candidate',
+                parameters={key: probe.get(key) for key in active_keys},
+                error=err, validation_scope='intermediate')
         eval_cache[cache_key] = err
         try:
             image_ref = weakref.ref(img_orig)
@@ -236,8 +252,16 @@ def optimizeGlobalParameterVectorSamplingImpl(
                 return False, f"{key}={value:.3f} außerhalb [{low:.3f}, {high:.3f}]"
         return True, "ok"
 
-    seed = 4099 + int(stochastic_run_seed) + int(stochastic_seed_offset)
+    # Preserve the established kernel for the selected seed while making the
+    # shared image's full unsigned seed authoritative for direct callers too.
+    selected_seed = session.search_seed if session is not None and session.search_seed is not None else stochastic_run_seed
+    seed = 4099 + int(selected_seed) + int(stochastic_seed_offset)
     rng = make_rng_fn(seed)
+    if session is not None:
+        session.record(event='semantic_parameter_adapter', parameter_names=active_keys,
+            bounds={key: list(bounds[key][:3]) for key in active_keys},
+            seed=str(session.search_seed), model_checks=('hard_bounds', 'locked_parameters',
+                'arm_reanchoring', 'stem_center_coupling', 'final_semantic_validation'))
     start_vector = clampVector(vector)
     start_err = evalVector(start_vector)
     if not math.isfinite(start_err):
@@ -567,6 +591,8 @@ def fullBadgeErrorForParamsImpl(
     calculate_error_fn,
 ) -> float:
     """Evaluate full-image error for an already prepared badge parameter dict."""
+    from src.iCCModules.imageCompositeConverterNativeRegistration import native_renderer
+    render_svg_to_numpy_fn = native_renderer(render_svg_to_numpy_fn, img_orig)
     h, w = img_orig.shape[:2]
     deadline = float(params.get("_optimization_deadline_monotonic", 0.0) or 0.0)
     remaining = max(0.01, deadline - time.monotonic()) if deadline > 0.0 else None

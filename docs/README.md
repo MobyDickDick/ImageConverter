@@ -1,5 +1,7 @@
 # Dokumentationsindex
 
+- [SEARCH-ROUTES-03: vollständige Adapterimplementierung und laufende Gesamtabnahme (2026-12-04)](search_routes_completion_2026-12-04.md)
+
 - [SEARCH-ROUTES-03: zweiter Modelladapter für axiale Verlaufsrechtecke und kontrollierter Actions-Vergleich (2026-12-04)](search_routes_axial_panel_2026-12-04.md)
 
 - [SEARCH-ROUTES-02: weitere Modelle nach schlechten Entwürfen und Erhalt des besten gültigen Standes (2026-11-28)](model_continuation_2026-11-28.md)

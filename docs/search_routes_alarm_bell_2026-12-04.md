@@ -1,5 +1,8 @@
 # SEARCH-ROUTES-03 · Erster Modelladapter: Alarmglocke
 
+> Historischer Teilstand. SEARCH-ROUTES-03 ist inzwischen im definierten
+> Adapterumfang vollständig abgenommen; siehe [Gesamtabnahme und Prüfgrenzen](search_routes_completion_2026-12-04.md).
+
 Stand: 4. Dezember 2026. Einzelschritt des ausdrücklich schrittweisen AP 3;
 die übrigen 18 Spezialfits sowie semantische, Composite- und Bauteilsuchen
 bleiben offen. Die historische Bestandsaufnahme wurde nicht überschrieben.

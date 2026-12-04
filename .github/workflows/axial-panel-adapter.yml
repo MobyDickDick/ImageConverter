@@ -45,7 +45,7 @@ jobs:
         working-directory: .tmp/axial-baseline
         run: |
           cp ../../tools/evaluate_axial_panel_adapter.py tools/evaluate_axial_panel_adapter.py
-          python -m tools.evaluate_axial_panel_adapter --output ../../ci-evidence/baseline.json
+          python -m tools.evaluate_axial_panel_adapter --output ../../ci-evidence/baseline.json --record-baseline
       - name: Check model domains, real render search, replay, budgets and negative controls
         if: ${{ !cancelled() }}
         run: python -m pytest -q -rA tests/test_axial_panel_runtime.py tests/test_axial_panel_search_adapter.py tests/test_alarm_bell_runtime.py tests/test_alarm_bell_search_adapter.py tests/test_model_selection.py tests/test_unified_search_context.py tests/test_search_route_contracts.py --junitxml=ci-evidence/contracts.xml

@@ -4,18 +4,21 @@ The input raster supplies every coordinate and color. Description constraints
 select the topology; bounded render comparisons register its native primitives.
 """
 from __future__ import annotations
+from src.iCCModules.imageCompositeConverterNativeRegistration import native_renderer, register_native, description_supported
 
 import cv2
 import numpy as np
 
 
 def fit_three_way_valve(width, height, *, description, image, render_fn, error_fn):
+    render_fn = native_renderer(render_fn, image)
     text = str(description or '').casefold().replace('-', ' ')
     if not (('3 wege ventil' in text or 'drei' in text and 'ventil' in text)
             and all(token in text for token in ('oben', 'griff', 'unten', 'quadrat', 'diagonalen'))):
         return None
     if any(token in text for token in ('90°', '180°', 'zusätzlich', 'vier flügel', 'beschriftung m')):
         return None
+    description_supported()
     arr = np.asarray(image)
     if arr.shape != (height, width, 3) or min(width, height) < 16:
         return None
@@ -177,6 +180,12 @@ def fit_three_way_valve(width, height, *, description, image, render_fn, error_f
                     measured = measure(candidate)
                     if measured is not None and measured[0] < best[0]-1e-9:
                         p, best = candidate, measured
+    p, best, adapter = register_native(p, best, measure, image=image, source='three_way_valve',
+        names=('center_x', 'center_y', 'left_x', 'left_top', 'left_bottom',
+               'right_x', 'right_top', 'right_bottom', 'top_left', 'top_right', 'top_y',
+               'stem_x', 'stem_y', 'stem_width', 'stem_height', 'body_stroke', 'wing_stroke', 'cross_stroke',
+               *(f'paint_{i}_{c}' for i in range((len(p)-18)//3) for c in 'bgr')),
+        steps=[1.]*18+[8.]*(len(p)-18), valid=lambda v: valid(v) and np.all((v[18:] >= 0) & (v[18:] <= 255)))
     # Reject unexplained foreground instead of deleting extra objects.
     ref_mask = np.max(abs(pixels-background), axis=2) > 35
     out_mask = np.max(abs(best[2].astype(float)-background), axis=2) > 35
@@ -184,4 +193,5 @@ def fit_three_way_valve(width, height, *, description, image, render_fn, error_f
     if np.count_nonzero(ref_mask & ~cover) > max(3, ref_mask.sum()*.03):
         return None
     return {'svg': best[1], 'rendered': best[2], 'error': best[0], 'initial_error': initial_error,
-            'parameters': p, 'evaluations': evaluations, 'source': 'raster_three_way_valve_v1'}
+            'parameters': p, 'evaluations': evaluations, 'source': 'raster_three_way_valve_v1',
+            'search_adapter': adapter}

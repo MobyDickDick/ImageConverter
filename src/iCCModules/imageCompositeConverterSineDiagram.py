@@ -1,5 +1,6 @@
 """Register perpendicular axes and an analytic sinusoid from raster evidence."""
 from __future__ import annotations
+from src.iCCModules.imageCompositeConverterNativeRegistration import native_renderer, register_native, description_supported
 
 from src.iCCModules.imageCompositeConverterDescriptionLanguage import normalize_description
 
@@ -8,11 +9,13 @@ import numpy as np
 
 
 def fit_sine_diagram(width, height, *, description, image, render_fn, error_fn):
+    render_fn = native_renderer(render_fn, image)
     text = normalize_description(description, orientations=True).casefold()
     if not all(word in text for word in ('sinus', 'achse', 'diagramm')):
         return None
     if any(word in text for word in ('zusätzlich', 'weitere kurve', 'pfeilspitzen vorhanden')):
         return None
+    description_supported()
     arr = np.asarray(image)
     if arr.shape != (height, width, 3) or min(width, height) < 12 or not np.isfinite(arr).all():
         return None
@@ -101,9 +104,15 @@ def fit_sine_diagram(width, height, *, description, image, render_fn, error_fn):
                     measured=measure(candidate);evaluations+=1
                     if measured is not None and measured[0]<best[0]-1e-9:
                         p,best=candidate,measured
+    p, best, adapter = register_native(p, best, measure, image=image, source='sine_diagram',
+        names=('axis_x', 'axis_top', 'axis_bottom', 'axis_right', 'axis_stroke', 'curve_left',
+               'curve_right', 'curve_center_y', 'amplitude', 'frequency', 'phase', 'curve_stroke',
+               *(f'{role}_{c}' for role in ('curve', 'axis') for c in 'bgr')),
+        steps=[1.]*9+[.02, .08, 1.]+[8.]*6, valid=lambda v: np.all((v[12:] >= 0) & (v[12:] <= 255)))
     observed=np.min(arr,axis=2)<210
     covered=cv2.dilate((np.min(best[2],axis=2)<225).astype(np.uint8),np.ones((3,3),np.uint8))>0
     if np.count_nonzero(observed & ~covered)>max(2,.025*np.count_nonzero(observed)):
         return None
     return dict(svg=best[1],rendered=best[2],error=best[0],initial_error=initial_error,
-                initial_svg=initial_svg,parameters=p,evaluations=evaluations,source='raster_sine_diagram_v1')
+                initial_svg=initial_svg,parameters=p,evaluations=evaluations,source='raster_sine_diagram_v1',
+                search_adapter=adapter)

@@ -132,7 +132,11 @@ class ModelSelection:
             return self.record(ModelOutcome('unsupported', model, reason='description_not_supported'))
         before = self.session.renderings if self.session is not None else 0
         try:
-            candidate = fit()
+            from src.iCCModules.imageCompositeConverterNativeRegistration import support_probe
+            with support_probe() as contract:
+                candidate = fit()
+            if supported is None and contract['supported'] is not None:
+                supported = contract['supported']
         except DescriptionRejected as exc:
             return self.record(ModelOutcome('exhausted',model,reason='candidate_rejected:'+str(exc)))
         except TimeoutError:
@@ -146,7 +150,8 @@ class ModelSelection:
             rendered = self.session is not None and self.session.renderings > before
             reason = self.stopped()
             state = 'exhausted' if supported or rendered or reason else 'unsupported'
-            return self.record(ModelOutcome(state, model, reason=reason or 'no_candidate'))
+            return self.record(ModelOutcome(state, model, reason=reason or (
+                'description_not_supported' if supported is False else 'no_candidate')))
         try:
             return self.record(self.consider(model, candidate))
         except DescriptionRejected as exc:
