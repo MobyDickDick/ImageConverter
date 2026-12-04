@@ -41,7 +41,7 @@ jobs:
         run: >-
           python -m pytest -q -rA tests/test_form_model_comparison.py
           tests/test_disk_arrow_runtime.py tests/test_right_disk_arrow_runtime.py
-          tests/test_adaptive_conversion_search.py tests/test_search_scheduler.py
+          tests/test_adaptive_conversion_search.py tests/test_conversion_search_scheduler.py
           tests/test_search_minimum_effort.py
           --junitxml=ci-evidence/budget.xml
       - uses: actions/checkout@v4
