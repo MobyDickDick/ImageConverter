@@ -78,7 +78,9 @@ verbindlich.
 
 ## AP 3 · Modellspezifische Adapter
 
-**Kennung:** SEARCH-ROUTES-03. **Status:** Offen. **Abhängigkeit:** AP 1 und AP 2.
+**Kennung:** SEARCH-ROUTES-03. **Status:** Begonnen; erster Glockenadapter im Review, übriger Umfang offen. **Abhängigkeit:** AP 1 und AP 2.
+
+[Erster Einzelschritt, Vergleich und Prüfgrenzen](search_routes_alarm_bell_2026-12-04.md).
 
 Die Adapter unterscheiden auch nicht unterstützte Beschreibungen von frühen analytischen Fit-Ablehnungen ausdrücklich. Die Legacy-`None`-Grenze des AP-2-Dispatchers ist im [Nachweis](model_continuation_2026-11-28.md) offengelegt.
 

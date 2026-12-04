@@ -19,7 +19,7 @@ from src.iCCModules.imageCompositeConverterCheckmark import fit_checkmark_disk
 from src.iCCModules.imageCompositeConverterCheckboxCheckmark import fit_checkbox_checkmark
 from src.iCCModules.imageCompositeConverterZigzagPanel import fit_zigzag_panel
 from src.iCCModules.imageCompositeConverterSprayPanel import fit_spray_panel
-from src.iCCModules.imageCompositeConverterAlarmBell import fit_alarm_bell
+from src.iCCModules.imageCompositeConverterAlarmBell import fit_alarm_bell, supports_alarm_bell
 from src.iCCModules.imageCompositeConverterTriangleStem import fit_triangle_stem
 from src.iCCModules.imageCompositeConverterDotPanel import fit_dot_panel, fit_described_dot_panel
 from src.iCCModules.imageCompositeConverterGradientArrow import fit_gradient_arrow
@@ -1495,7 +1495,9 @@ def runNonCompositeIterationImpl(
                         render_fn=render_svg_to_numpy_fn, error_fn=calculate_error_fn,
                         **({'companion_images': load_piecewise_companions(img_path)}
                            if fit_fn is fit_piecewise_scene and piecewise_contract(fit_description) else {}))
-                yield status, fit, True if (fit_fn, status) in preferred_fitters else None
+                supported = (supports_alarm_bell(fit_description) if fit_fn is fit_alarm_bell else
+                             True if (fit_fn, status) in preferred_fitters else None)
+                yield status, fit, supported
         selection = ModelSelection(perc_img, original_description, render_svg_to_numpy_fn,
             error_fn=calculate_error_fn,
             on_improvement=lambda fitted, name: write_attempt_artifacts_fn(fitted['svg'], fitted['rendered']))
@@ -1569,6 +1571,9 @@ def runNonCompositeIterationImpl(
                         'initial_error': fitted['initial_error'], 'final_error': fitted['error'],
                         'parameters': fitted['parameters'], 'evaluations': fitted['evaluations'],
                     }
+                    for key in ('search_adapter', 'search_control'):
+                        if key in fitted:
+                            params[fitted['source']][key] = fitted[key]
                     if status == "non_composite_raster_chevron_panel":
                         params[fitted['source']].update({
                             key: fitted[key] for key in ('direction','hypotheses') if key in fitted

@@ -91,17 +91,24 @@ def _color(color):
     return '#'+''.join(f'{int(v):02x}' for v in np.clip(np.rint(color), 0, 255)[::-1])
 
 
-def fit_alarm_bell(width, height, *, description, image, render_fn, error_fn):
+def supports_alarm_bell(description):
     text = str(description or '').casefold()
     if not all(t in text for t in ('glocke', 'klöppel', 'schall', 'zwei', 'oval', 'aufrecht')):
-        return None
+        return False
     if any(t in text for t in ('drei', 'zusätzlich', 'schriftzug', 'horizontaler verlauf', 'umgekehrt', 'dreieck', 'quadrat')):
-        return None
+        return False
     if re.search(r'(?:ohne|kein\w*)\s+(?:klöppel|schall|glocke)', text):
-        return None
+        return False
     neutral = 'ungefüllt' in text
     if not neutral and not ('vertikal' in text and 'verlauf' in text):
+        return False
+    return True
+
+
+def fit_alarm_bell(width, height, *, description, image, render_fn, error_fn):
+    if not supports_alarm_bell(description):
         return None
+    neutral = 'ungefüllt' in str(description).casefold()
     arr = np.asarray(image)
     if arr.shape != (height, width, 3) or min(width, height)<16 or not np.isfinite(arr).all():
         return None
@@ -168,65 +175,103 @@ def fit_alarm_bell(width, height, *, description, image, render_fn, error_fn):
     p = np.r_[cx, top, top+(mid-top)*.7, radius, mid, radius, lip_y, lip_rx, lip_ry,
               max(.4,width*.035), kx,ky,krx,kry,shades,contour,wave_color,
               max(.5,width*.045), [235.]*3, .25, arcs]
+    from src.iCCModules.imageCompositeConverterAdaptiveSearch import current_search, pixel_quality
+    from src.iCCModules.imageCompositeConverterAlarmBellSearch import BellParameterAdapter
+    from src.iCCModules.imageCompositeConverterFilledSymbols import _register
+
+    adapter = BellParameterAdapter(width, height, neutral=neutral)
+    session = current_search()
     evaluations = 0
 
-    def measure(parameters, omit=None):
-        nonlocal evaluations
-        if not (0<=parameters[1]<parameters[2]<parameters[4]<parameters[6]<height
-                and parameters[3]>1 and parameters[5]>1 and parameters[7]>parameters[3]
-                and 0<parameters[8]<height*.2 and .15<parameters[9]<width*.12
-                and parameters[0]-parameters[7]>=-.5 and parameters[0]+parameters[7]<=width+.5
-                and parameters[6]+parameters[8]<=height+.5
-                and parameters[0]-parameters[7]<parameters[10]<parameters[0]
-                and parameters[6]-parameters[8]*1.6<parameters[11]<parameters[6]+parameters[8]
-                and .4<parameters[12]<parameters[7]*.4 and .4<parameters[13]<parameters[8]*1.4
-                and .15<parameters[29]<width*.12 and 0<=parameters[33]<width*.08):
-            return None
-        if not neutral and np.mean(parameters[14:17])<np.mean(parameters[20:23])+5:
-            return None
-        content = bell_svg(width,height,parameters,neutral=neutral,omit=omit)
-        evaluations += 1
-        raster = render_fn(content,width,height)
-        if raster is None:
-            return None
-        error = float(error_fn(image,raster))
-        # Thin neutral outlines need a foreground term: global RGB error alone
-        # can favor a faint, displaced contour on mostly white rasters.
-        ref_mask, out_mask = signal>45, np.min(raster,axis=2)<210
+    def remaining():
+        # Preserve five real part-removal probes inside both the model and
+        # the existing image budget; never allocate a second image deadline.
+        available = 1746-evaluations
+        if session is not None:
+            available = min(available, session.render_budget-session.renderings)
+        return max(0, available-5)
+
+    def loss(reference, raster):
+        error = float(error_fn(reference, raster))
+        if not neutral:
+            return error
+        ref_mask, out_mask = signal>45, np.min(raster, axis=2)<210
         union = (ref_mask|out_mask).sum()
         iou = float((ref_mask&out_mask).sum()/union) if union else 1.
-        score = error*(1+2*(1-iou)) if neutral else error
-        return (error,content,raster,score) if np.isfinite(error) else None
+        return error*(1+2*(1-iou))
 
-    best = measure(p)
-    if best is None:
-        return None
-    initial_error = best[0]
-    # Bounded coordinate search: at most 1746 probes, independent of file names.
-    steps = (1.,.5,.25,.125,.0625)*3 if neutral else (1.,.5,.25,.125)
-    for step in steps:
-        for index in range(len(p)):
-            if neutral and 14<=index<23:
-                continue
-            delta = step*(8 if 14<=index<29 or 30<=index<33 else max(1,width/30))
-            for sign in (-1,1):
-                trial = p.copy()
-                trial[index] += sign*delta
-                candidate = measure(trial)
-                if candidate is not None and candidate[3]<best[3]-1e-9:
-                    p,best = trial,candidate
-    if best[0]>=initial_error-1e-9:
-        return None
-    # Extra isolated objects cannot be silently explained by the bell contract.
-    support = cv2.dilate((np.min(best[2],axis=2)<210).astype(np.uint8),np.ones((3,3),np.uint8))>0
-    unexplained = (signal>65) & ~support
-    if unexplained.sum()>max(3,(signal>65).sum()*.03):
-        return None
-    # Each claimed mark must have independent image evidence: removing it must
-    # worsen the same objective used by the actual converter.
-    for role in ('clapper','wave_0','wave_1','wave_2','wave_3'):
-        ablated = measure(p,omit=role)
-        if ablated is None or ablated[0]<=best[0]+max(1e-9,abs(best[0])*.005):
+    def register(parameters, steps, *, seeded, initial_error=None):
+        nonlocal evaluations
+        limit = remaining()
+        if not limit:
             return None
-    return {'svg':best[1],'rendered':best[2],'error':best[0],'initial_error':initial_error,
-            'evaluations':evaluations,'parameters':p.tolist(),'source':'raster_alarm_bell_v1'}
+        before = session.renderings if session is not None else 0
+        result = _register(adapter.encode(parameters), len(parameters),
+            lambda q: bell_svg(width, height, adapter.decode(q), neutral=neutral),
+            adapter.valid, image, render_fn, error_fn, 'raster_alarm_bell_v1',
+            preserve_initial_error=True, loss_fn=loss, initial_error_bound=initial_error,
+            refinement_steps=steps, allow_portfolio=False, reconsider_after=0,
+            max_evaluations=limit, coordinate_sweeps=1, seeded_order=seeded,
+            initial_candidates=adapter.starts(parameters, image) if seeded else ())
+        if session is not None:
+            evaluations += session.renderings-before
+        elif result is not None:
+            evaluations += result['evaluations']
+        return result
+
+    def measure(parameters, omit):
+        nonlocal evaluations
+        content = bell_svg(width, height, parameters, neutral=neutral, omit=omit)
+        if session is not None:
+            raster, fresh = session.render_candidate(image, content, render_fn, width, height)
+            evaluations += int(fresh)
+            session.evaluations += int(fresh)
+        else:
+            evaluations += 1
+            raster = render_fn(content, width, height)
+        if raster is None:
+            return None
+        error = float(error_fn(image, raster))
+        if session is not None and np.isfinite(error):
+            session.measured(content, error, source='raster_alarm_bell_v1')
+        return error if np.isfinite(error) else None
+
+    def checked(result):
+        if result is None or result['error'] >= result['initial_error']-1e-9:
+            return None
+        parameters = adapter.decode(result['parameters'])
+        # Keep the existing unexplained-object and all five independent part
+        # checks. A lower pixel loss cannot replace a model-valid incumbent.
+        support = cv2.dilate((np.min(result['rendered'],axis=2)<210).astype(np.uint8),
+                             np.ones((3,3),np.uint8))>0
+        unexplained = (signal>65) & ~support
+        if unexplained.sum()>max(3,(signal>65).sum()*.03):
+            return None
+        for role in ('clapper','wave_0','wave_1','wave_2','wave_3'):
+            ablated = measure(parameters, role)
+            if ablated is None or ablated <= result['error']+max(1e-9,abs(result['error'])*.005):
+                return None
+        return dict(result, parameters=parameters.tolist())
+
+    steps = (1., .5, .25, .125, .0625)*3 if neutral else (1., .5, .25, .125)
+    analytic = register(p, steps, seeded=False)
+    if analytic is None:
+        return None
+    incumbent = checked(analytic)
+    if session is not None and not session.reason() and remaining():
+        # First validate the analytic registration. Seeded alternatives then
+        # share its render cache and remaining budget and must pass the very
+        # same model checks before replacing it.
+        alternative = register(adapter.decode(analytic['parameters']), (.5, .25, .125),
+                               seeded=True, initial_error=analytic['initial_error'])
+        alternative = checked(alternative)
+        def rank(candidate):
+            return (not pixel_quality(image, candidate['rendered'])['passed'],
+                    loss(image, candidate['rendered']))
+        if alternative is not None and (incumbent is None or rank(alternative) < rank(incumbent)):
+            incumbent = alternative
+    if incumbent is None:
+        return None
+    if session is not None:
+        incumbent['search_control'] = dict(incumbent.get('search_control') or {}, **session.report())
+    return dict(incumbent, evaluations=evaluations, search_adapter=adapter.report())

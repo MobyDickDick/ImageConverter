@@ -125,6 +125,7 @@ def test_runtime_and_reflection_use_raster_and_description_with_neutral_names(mo
             write_attempt_artifacts_fn=lambda s,r:outputs.append((s,r)),calculate_error_fn=error)
         assert result is not None and logs[-1]==['status=non_composite_raster_alarm_bell', 'model_state=passed']
         assert params['raster_alarm_bell_v1']['evaluations']<=1746
+        assert params['raster_alarm_bell_v1']['search_adapter']['name']=='alarm_bell_shared_v1'
     assert outputs[0][0]==outputs[1][0]
     np.testing.assert_array_equal(outputs[0][1],outputs[1][1])
 
