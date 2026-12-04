@@ -1,0 +1,77 @@
+name: Adaptive form budget
+
+on:
+  pull_request:
+    paths:
+      - 'src/iCCModules/imageCompositeConverterFormModels.py'
+      - 'src/iCCModules/imageCompositeConverterAdaptiveSearch.py'
+      - 'tests/test_form_model_comparison.py'
+      - 'tools/evaluate_adaptive_form_models.py'
+      - 'tools/compare_adaptive_form_budget.py'
+      - '.github/workflows/adaptive-form-budget.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: adaptive-form-budget-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  budget:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      IMAGE_CONVERTER_ISOLATE_SVG_RENDER: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10.11'
+      - uses: ./.github/actions/setup-svg-renderer
+      - run: python -m pip install -r requirements-dev.txt
+      - name: Model selection, preserved gates, later winners and shared hard limits
+        run: >-
+          python -m pytest -q -rA tests/test_form_model_comparison.py
+          tests/test_disk_arrow_runtime.py tests/test_right_disk_arrow_runtime.py
+          tests/test_adaptive_conversion_search.py tests/test_conversion_search_scheduler.py
+          tests/test_search_minimum_effort.py
+          --junitxml=ci-evidence/budget.xml
+      - uses: actions/checkout@v4
+        with:
+          ref: de007f5a29e0d4e8dc29bd74609bb6606f7289fc
+          path: .tmp/ap2-baseline
+      - name: Repeat the frozen eleven inputs with identical seed and three-second image budgets
+        shell: bash
+        run: |
+          cp tools/evaluate_adaptive_form_models.py .tmp/ap2-baseline/tools/evaluate_adaptive_form_models.py
+          mkdir -p .tmp/ap2-replay
+          cp artifacts/evaluation/adaptive_form_models_v1/manifest.json .tmp/ap2-replay/manifest.json
+          evidence="$PWD/.tmp/ap2-replay"
+          for repeat in 0 1 2; do
+            if [ "$repeat" = 1 ]; then
+              python -m tools.evaluate_adaptive_form_models --directory "$evidence" --label "proposed-$repeat"
+              (cd .tmp/ap2-baseline && python -m tools.evaluate_adaptive_form_models --directory "$evidence" --label "baseline-$repeat")
+            else
+              (cd .tmp/ap2-baseline && python -m tools.evaluate_adaptive_form_models --directory "$evidence" --label "baseline-$repeat")
+              python -m tools.evaluate_adaptive_form_models --directory "$evidence" --label "proposed-$repeat"
+            fi
+          done
+          python -m tools.compare_adaptive_form_budget --directory "$evidence"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: adaptive-form-budget-${{ matrix.os }}
+          path: |
+            ci-evidence/
+            .tmp/ap2-replay/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30
