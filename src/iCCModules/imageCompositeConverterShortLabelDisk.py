@@ -480,8 +480,15 @@ def _refine_glyphs_steps(candidate, width, height, label, weight, image, render_
                     if valid(localized):
                         starts.append(localized)
 
+    # A rejected glyph silhouette is not a valid incumbent. Compare alternative
+    # native lettering against the measured unlabelled body; the full pixel
+    # and per-glyph gates remain mandatory for every accepted result.
+    blank_seed = blank_for(seed)
+    error_bound = candidate['error']
+    if current_search() and blank_seed is not None:
+        error_bound = max(error_bound, float(error_fn(image, blank_seed)))
     fitted = yield from _register_steps(seed,geometry_count,build,valid,image,render_fn,error_fn,
-        f'short_label_disk_glyph_offsets_{weight}', initial_error_bound=candidate['error'],
+        f'short_label_disk_glyph_offsets_{weight}', initial_error_bound=error_bound,
         satisfactory_fn=satisfactory if glyph_validator is not None and current_search() else None,
         eager_satisfactory=bool(current_search()), initial_candidates=starts, reconsider_after=0)
     if fitted is None:

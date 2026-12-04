@@ -43,7 +43,11 @@ def native_renderer(function, image):
     report = _SUPPORT.get()
     if report is not None and report['supported'] is None:
         report['supported'] = False
-    namespace = getattr(function, 'search_renderer', function.__module__+'.'+function.__qualname__)
+    if not callable(function):
+        return function
+    namespace = (getattr(function, 'search_renderer', None) or
+                 getattr(function, '__module__', type(function).__module__)+'.'+
+                 getattr(function, '__qualname__', type(function).__name__))
 
     @wraps(function)
     def render(payload, *args, **kwargs):

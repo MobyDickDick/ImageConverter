@@ -119,7 +119,7 @@ def test_native_model_has_an_independent_positive_and_impossible_negative(model,
     supported = ModelSelection(blank, fit.__defaults__[0], render).attempt(model, lambda: fit(blank))
     unsupported = ModelSelection(image, 'Ein unbekanntes Objekt.', render).attempt(
         model, lambda: fit(image, 'Ein unbekanntes Objekt.'))
-    assert supported.state == 'exhausted' and supported.reason == 'analytic_fit_rejected'
+    assert supported.state == 'exhausted' and supported.reason == 'no_candidate'
     assert unsupported.state == 'unsupported' and unsupported.reason == 'description_not_supported'
 
 
@@ -147,7 +147,7 @@ def test_each_native_model_really_measures_other_geometry_from_a_bad_start(model
                         poor = candidate, measured
                         break
             if poor is not None:
-                    break
+                break
         assert poor is not None, (model, 'independent bad start must fail the unchanged pixel gate')
         def recording(v):
             measured = measure(v)

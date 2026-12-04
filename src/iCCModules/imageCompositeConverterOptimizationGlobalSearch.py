@@ -183,6 +183,8 @@ def optimizeGlobalParameterVectorSamplingImpl(
             clipped = float(clip_scalar_fn(current_value, low, high))
             if key in {"cx", "cy", "r", "stem_x", "stem_width", "text_x", "text_y"}:
                 clipped = float(snap_half_fn(clipped))
+                # Snapping must not move a fractional bound outside its domain.
+                clipped = float(clip_scalar_fn(clipped, low, high))
             data[key] = clipped
         return global_parameter_vector_cls(**data)
 
@@ -202,6 +204,9 @@ def optimizeGlobalParameterVectorSamplingImpl(
                 probe["stem_x"] = snap_half_fn(
                     max(0.0, min(float(w) - stem_w, float(probe.get("cx", 0.0)) - (stem_w / 2.0)))
                 )
+            if (float(probe.get('stem_width', 1.)) <= 0 or
+                    float(probe.get('stem_bottom', h)) <= float(probe.get('stem_top', 0.))):
+                return float('inf')
         cache_key = _probe_cache_key(probe)
         cross_round_key = (id(img_orig), cache_key)
         cross_round_cached = _CROSS_ROUND_EVAL_CACHE.get(cross_round_key)
@@ -242,15 +247,12 @@ def optimizeGlobalParameterVectorSamplingImpl(
                 return False, f"{key}={value:.3f} außerhalb [{low:.3f}, {high:.3f}]"
         return True, "ok"
 
-    seed = 4099 + int(stochastic_run_seed) + int(stochastic_seed_offset)
+    # Preserve the established kernel for the selected seed while making the
+    # shared image's full unsigned seed authoritative for direct callers too.
+    selected_seed = session.search_seed if session is not None and session.search_seed is not None else stochastic_run_seed
+    seed = 4099 + int(selected_seed) + int(stochastic_seed_offset)
     rng = make_rng_fn(seed)
     if session is not None:
-        import numpy as np
-        from src.iCCModules.imageCompositeConverterSearchPortfolio import proposal_rng
-        stream = proposal_rng('semantic_global_registration', [active_keys, seed])
-        if stream is not None:
-            seed = stream.getrandbits(64)
-            rng = np.random.default_rng(seed)
         session.record(event='semantic_parameter_adapter', parameter_names=active_keys,
             bounds={key: list(bounds[key][:3]) for key in active_keys},
             seed=str(session.search_seed), model_checks=('hard_bounds', 'locked_parameters',

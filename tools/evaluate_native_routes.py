@@ -50,6 +50,9 @@ def main():
                     content = fixtures['geometry'].renderGeometryIrToSvgImpl(
                         image.shape[1], image.shape[0], result['geometry_ir'])
                 row['svg_sha256'] = hashlib.sha256(content.encode()).hexdigest()
+                directory = args.output.parent/'candidates'
+                directory.mkdir(parents=True, exist_ok=True)
+                (directory/(model+'-'+str(seed)+'.svg')).write_text(content, encoding='utf-8')
             if not quality or not quality['passed']:
                 failures.append([model, str(seed), 'positive_quality'])
             if session.renderings > 16000:

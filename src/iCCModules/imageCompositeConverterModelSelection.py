@@ -151,7 +151,6 @@ class ModelSelection:
             reason = self.stopped()
             state = 'exhausted' if supported or rendered or reason else 'unsupported'
             return self.record(ModelOutcome(state, model, reason=reason or (
-                'analytic_fit_rejected' if supported else
                 'description_not_supported' if supported is False else 'no_candidate')))
         try:
             return self.record(self.consider(model, candidate))

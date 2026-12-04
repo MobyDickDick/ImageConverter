@@ -60,11 +60,18 @@ jobs:
         run: >-
           python -m tools.evaluate_native_routes --fixtures tests/test_native_model_search_adapters.py
           --models '${{ matrix.group }}' --output ci-evidence/current.json --baseline ci-evidence/baseline.json
+      - name: Diagnose rejected native geometry without changing the acceptance result
+        if: ${{ failure() }}
+        run: >-
+          python -m tools.trace_fit_failures tests/test_native_model_search_adapters.py
+          -k '${{ matrix.group }}' --junitxml=ci-evidence/diagnostic.xml
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: native-${{ matrix.os }}-${{ strategy.job-index }}
-          path: ci-evidence/
+          path: |
+            ci-evidence/
+            ci-suite/
           if-no-files-found: error
           retention-days: 30
 
