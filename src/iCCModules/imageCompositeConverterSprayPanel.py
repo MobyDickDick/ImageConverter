@@ -384,8 +384,11 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
         fitted, native_best, adapter = register_native(vector,
             (best[0], best[2], best[3], best[1]), native_measure, image=arr,
             source='spray_panel_'+name, names=roles,
-            steps=factors, valid=lambda v: np.isfinite(v).all(), proposals=32,
-            satisfactory=lambda measured: measured[0]/255**2 <= .0015, objective='masked_part')
+            # These stages are revisited after their dependent geometry is
+            # fitted. Spend the larger coupled search on unresolved final rays,
+            # and preserve a part that already passes its actual local gate.
+            steps=factors, valid=lambda v: np.isfinite(v).all(), proposals=8,
+            satisfactory=lambda measured: measured[0]/255**2 <= .002, objective='masked_part')
         vector[:] = fitted
         best = native_best[0], native_best[3], native_best[1], native_best[2]
         record = dict(component=name,completed=True,evaluations=evaluations-count,search_adapter=adapter,
@@ -682,7 +685,7 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
                 for period in np.linspace(1.25, 3.5, 10)*scale:
                     for duty in (.45, .6, .75):
                         for phase in (0., .25, .5, .75):
-                            if session.reason() or incumbent[0]/255**2 <= .0015:
+                            if session.reason() or incumbent[0]/255**2 <= .00195:
                                 break
                             trial = anchor.copy()
                             trial[10:13] = period*duty, period*(1-duty), period*phase
@@ -698,7 +701,7 @@ def fit_spray_panel(width, height, *, description, image, render_fn, error_fn):
                            'center_width','ray_stroke','ray_gray','dash','gap','phase','dash_stroke','dash_gray',
                            'start_dx','start_dy','end_dx','end_dy'),
                     steps=[.125*scale]*8+[.0625*scale,4.,.125*scale,.125*scale,.125*scale,.0625*scale,4.]+[.125*scale]*4,
-                    proposals=256, satisfactory=lambda v:v[0]/255**2<=.0015, objective='masked_part')
+                    proposals=256, satisfactory=lambda v:v[0]/255**2<=.00195, objective='masked_part')
                 sprays[i][:], ray_dashes[i][j][:], ray_shifts[i][j][:] = fitted[:10], fitted[10:15], fitted[15:19]
                 final = measure()
                 if final is None:
