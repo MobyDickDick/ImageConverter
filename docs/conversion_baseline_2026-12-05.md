@@ -45,7 +45,7 @@ unter identischer gemeinsamer Rendergrenze. Ein externer 100-Sekunden-Abbruch
 schützt die Messung vor hängenden Prozessen; er ist keine zusätzliche Suchzeit.
 
 Auf Ubuntu und Windows entstehen jeweils 135 Einzelmessungen, insgesamt 270.
-Pro Plattform und Shard werden 47 Protokoll-/Prüfertests ausgeführt. Der
+Pro Plattform und Shard werden 51 Protokoll-/Prüfertests ausgeführt. Der
 Abschluss verlangt sechs vollständige Messshards und zwei Gesamtauswertungen.
 Die breite bestehende Projekt-CI wird zusätzlich durch den Pull Request gestartet.
 

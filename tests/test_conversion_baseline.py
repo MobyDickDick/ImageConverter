@@ -238,8 +238,10 @@ def test_measurements_cannot_relabel_frozen_families_or_splits(field):
         compare(reports, manifest)
 
 
+@pytest.mark.parametrize('encoding', ['line', 'path'])
 @pytest.mark.parametrize('attribute', ['visibility="hidden"', 'stroke-opacity="0"',
                                       'style="clip-path:url(#hidden)"', 'stroke-width="0"'])
-def test_hidden_or_unverified_paint_cannot_prove_the_visible_stem(attribute):
-    result = check(svg(HEAD+STEM.replace('/>', ' '+attribute+'/>')), (100, 100), EXPECTED)
+def test_hidden_or_unverified_paint_cannot_prove_the_visible_stem(attribute, encoding):
+    stem = STEM if encoding == 'line' else '<path d="M 50 50 L 50 85" stroke="gray"/>'
+    result = check(svg(HEAD+stem.replace('/>', ' '+attribute+'/>')), (100, 100), EXPECTED)
     assert not result['passed'] and result['status'] == 'unverified'

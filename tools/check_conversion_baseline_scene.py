@@ -127,8 +127,6 @@ def extract_geometry(svg, size):
         if points is not None:
             if style.get('fill', 'black') == 'none' and style.get('stroke', 'none') == 'none':
                 raise ValueError('Invisible geometry cannot prove a required object')
-            if tag == 'line' and (style.get('stroke', 'none') == 'none' or scalar(style.get('stroke-width', '1')) <= 0):
-                raise ValueError('Invisible line cannot prove a required object')
             if radius is None:
                 if not closed and len(points) == 2:
                     kind = 'line'
@@ -142,6 +140,10 @@ def extract_geometry(svg, size):
                     kind = 'square' if np.allclose(lengths, lengths[0], rtol=1e-4, atol=1e-4) else 'rect'
                 else:
                     raise ValueError('Segmented or unsupported native object')
+            if kind == 'line' and (style.get('stroke', 'none') == 'none'
+                    or scalar(style.get('stroke-width', '1')) <= 0
+                    or np.linalg.norm(points[1]-points[0]) <= 1e-9):
+                raise ValueError('Invisible line cannot prove a required object')
             if kind in {'rect', 'square'} and style.get('stroke', 'none') == 'none' and np.allclose(
                     [*points.min(axis=0), *points.max(axis=0)], [0, 0, width, height], atol=1e-4):
                 pass  # Explicit full-canvas background, not an inferred object.
