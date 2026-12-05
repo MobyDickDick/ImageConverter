@@ -1,5 +1,11 @@
 # Plan-B-Kandidatenliste (SVG nachzeichnen)
 
+Fortschreibung 5.12.2026: Vorrang haben die
+[allgemeinen Konvertierungspakete](docs/open_tasks.md#vorrangige-konvertierungsstrategie-2026-12-05)
+aus der [aktuellen Roadmap](docs/product_roadmap.md). Die folgende Rotation
+bleibt erhalten; sie beauftragt vor diesen Paketen keinen weiteren
+Einzelbildpatch. Ältere Nächster-Schritt-Angaben darunter sind historisch.
+
 Ziel: maximal **5** aktive JPG-Kandidaten, die derzeit noch nicht zufriedenstellend konvertieren, aber voraussichtlich nicht "hoffnungslos komplex" sind.
 
 Fortschreibung 13.11.2026: Maßgeblich sind die aktuelle Ausführungsreihenfolge
