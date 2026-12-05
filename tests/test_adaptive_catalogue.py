@@ -29,6 +29,7 @@ def test_frozen_real_inputs_and_entire_visual_families_stay_separate():
     assert sum(c['split'] == 'regression' for c in manifest['cases']) == 11
     assert {c['historical_status'] for c in manifest['cases']} >= {'pixel_pass', 'pixel_fail', 'no_svg'}
     assert {c['shard'] for c in manifest['cases']} == {0, 1, 2}
+    assert next(c['image'] for c in manifest['cases'] if c['name'] == 'BackColorPopUp').endswith('.JPG')
 
 
 @pytest.mark.parametrize('damage', ['missing', 'duplicate', 'description', 'pixels'])

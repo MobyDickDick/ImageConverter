@@ -61,8 +61,12 @@ def freeze(path):
                 ('ap4-frozen-v1:'+r['filename']).encode()).hexdigest())
             cases.append(dict(name=Path(row['filename']).stem, family=family, split='holdout',
                               historical_status=row['status']))
+    tracked = subprocess.check_output(['git', 'ls-files', 'artifacts/images_to_convert'],
+                                      cwd=ROOT, text=True).splitlines()
+    paths = {p.casefold(): p for p in tracked}
     for index, case in enumerate(cases):
-        source = Path('artifacts/images_to_convert')/(case['name']+'.jpg')
+        requested = 'artifacts/images_to_convert/'+case['name']+'.jpg'
+        source = Path(paths[requested.casefold()])
         case.update(image=source.as_posix(), image_sha256=sha(ROOT/source), shard=index % 3,
                     catalogue_description=by_name[case['name']]['description'])
     write(path, dict(schema='adaptive-catalogue-v1', baseline_commit=BASELINE,
@@ -110,7 +114,8 @@ def run_case(case, arm, checkout, destination, memory, manifest):
     destination.mkdir(parents=True, exist_ok=False)
     inputs = destination/'input'
     inputs.mkdir()
-    shutil.copyfile(ROOT/case['image'], inputs/(case['name']+'.jpg'))
+    filename = Path(case['image']).name
+    shutil.copyfile(ROOT/case['image'], inputs/filename)
     output = destination/'output'
     command = [sys.executable, '-u', '-m', 'src.imageCompositeConverter', str(inputs),
         '--descriptions-path', str(ROOT/manifest['descriptions']), '--output-dir', str(output),
@@ -138,7 +143,7 @@ def run_case(case, arm, checkout, destination, memory, manifest):
     comparisons = [e for e in events if e.get('event') == 'form_model_comparison_finished']
     mapping = loadDescriptionMappingImpl(str(ROOT/manifest['descriptions']),
                                         get_base_name_from_file_fn=getBaseNameFromFileImpl)
-    description, _ = Reflection(mapping).parseDescription(case['name'].split('_')[0], case['name']+'.jpg')
+    description, _ = Reflection(mapping).parseDescription(getBaseNameFromFileImpl(filename), filename)
     certification_started = time.monotonic()
     quality, independent, semantics, semantic_failure, svg_hash = None, None, False, None, None
     vectors = list((output/'converted_svgs').glob('*.svg'))
