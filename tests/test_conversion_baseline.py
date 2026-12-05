@@ -14,7 +14,7 @@ from tools.evaluate_conversion_baseline import (
 
 def test_real_freeze_preserves_runtime_sources_whole_families_and_ap4():
     manifest = json.loads(MANIFEST.read_text(encoding='utf-8'))
-    validate_manifest(manifest)
+    validate_manifest(manifest, check_runtime=False)
     assert len([c for c in manifest['cases'] if c['split'] == 'development']) == 6
     assert len([c for c in manifest['cases'] if c['split'] == 'regression']) == 33
     assert len([f for f in manifest['families'] if f['split'] == 'reserved']) == 3
@@ -38,12 +38,12 @@ def test_local_conversion_entry_points_are_prohibited(monkeypatch):
 
 
 def fixture():
-    cases = [dict(name=f'f{i}', split='development', paths=['cli', 'gui'],
+    cases = [dict(name=f'f{i}', family=f'family{i}', split='development', paths=['cli', 'gui'],
                   shard=i, sha256=f'pixels{i}') for i in range(3)]
     manifest = dict(cases=cases, repeats=3, shards=3, seed=42, annotation_limitations='bounded')
     reports = []
     for i, case in enumerate(cases):
-        rows = [dict(name=case['name'], path=p, repeat=n, split='development',
+        rows = [dict(name=case['name'], family=case['family'], path=p, repeat=n, split='development',
             source_sha256=case['sha256'], description='text',
             description_sha256=hashlib.sha256(b'text').hexdigest(), seed=42,
             process_timeout=False, returncode=0, evidence_errors=[], complete_pass=False,
@@ -220,3 +220,19 @@ def test_rejected_description_is_preserved_for_real_entry_point_measurement():
     resolved = resolve_case(case, {'ZZ0001': text})
     assert text in resolved
     assert compile_diagnostic(resolved, case)['error']
+
+
+def test_historical_inputs_remain_verifiable_but_measurement_rejects_runtime_drift():
+    manifest = json.loads(MANIFEST.read_text(encoding='utf-8'))
+    manifest['runtime_sha256']['src/unmeasured_extra_module.py'] = 'changed'
+    validate_manifest(manifest, check_runtime=False)
+    with pytest.raises(ValueError, match='Runtime differs'):
+        validate_manifest(manifest)
+
+
+@pytest.mark.parametrize('field', ['split', 'family'])
+def test_measurements_cannot_relabel_frozen_families_or_splits(field):
+    manifest, reports = fixture()
+    reports[0]['records'][0][field] = 'different'
+    with pytest.raises(ValueError, match='split/family'):
+        compare(reports, manifest)

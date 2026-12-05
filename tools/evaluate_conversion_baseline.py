@@ -52,7 +52,7 @@ def require_executable(case):
         raise ValueError('Reserved family cannot be compiled, fitted or converted')
 
 
-def validate_manifest(manifest, root=ROOT):
+def validate_manifest(manifest, root=ROOT, *, check_runtime=True):
     if manifest['schema'] != 'conversion-baseline-v1' or manifest['repeats'] != 3:
         raise ValueError('Unknown or incomplete protocol')
     if len({c['name'] for c in manifest['cases']}) != len(manifest['cases']):
@@ -78,7 +78,8 @@ def validate_manifest(manifest, root=ROOT):
         if case['split'] == 'reserved':
             if case['paths'] or case['shard'] is not None:
                 raise ValueError('Reserve entered execution inventory')
-        elif case['path'] in reserved_paths or not case['paths'] or case['shard'] not in range(manifest['shards']):
+        elif (case['path'] in reserved_paths or seen.get(case['sha256']) == 'reserved'
+              or not case['paths'] or case['shard'] not in range(manifest['shards'])):
             raise ValueError('Reserve leakage or invalid shard')
         if case['expected']:
             for region in case['expected']['regions']:
@@ -87,9 +88,10 @@ def validate_manifest(manifest, root=ROOT):
                     raise ValueError('Invalid frozen region')
     if sha(root/manifest['descriptions']) != manifest['descriptions_sha256']:
         raise ValueError('Changed frozen description table')
-    actual = {p.relative_to(root).as_posix(): sha(p) for p in (root/'src').rglob('*.py')}
-    if actual != manifest['runtime_sha256']:
-        raise ValueError('Runtime differs from the frozen pre-development baseline')
+    if check_runtime:
+        actual = {p.relative_to(root).as_posix(): sha(p) for p in (root/'src').rglob('*.py')}
+        if actual != manifest['runtime_sha256']:
+            raise ValueError('Runtime differs from the frozen pre-development baseline')
 
 
 def journal(path):
@@ -402,6 +404,8 @@ def compare(reports, manifest, *, manifest_digest=None, revision=None):
     by_name = {c['name']: c for c in executable_cases(manifest)}
     descriptions = {}
     for row in rows:
+        if (row['split'], row['family']) != (by_name[row['name']]['split'], by_name[row['name']]['family']):
+            raise ValueError('Recorded split/family differs from frozen membership')
         if row['source_sha256'] != by_name[row['name']]['sha256'] or row['seed'] != manifest['seed']:
             raise ValueError('Input/seed binding changed')
         if row['name'] in descriptions and descriptions[row['name']] != row['description_sha256']:
@@ -442,15 +446,17 @@ def compare(reports, manifest, *, manifest_digest=None, revision=None):
     return dict(schema='conversion-baseline-result-v1', revision=reports[0]['revision'],
         manifest_sha256=reports[0]['manifest_sha256'], records=rows, totals=totals,
         initialization_seconds=sum(r['initialization_seconds'] for r in reports),
+        summed_shard_wall_seconds=sum(r.get('measurement_wall_seconds', 0.) for r in reports),
         reserved_trials=0, measurement_complete=True, quality_improvement_claim=None,
         population_success_estimate=None, annotation_limitations=manifest['annotation_limitations'])
 
 
 def evaluate(args, manifest):
     actions_only()
+    measurement_started = time.monotonic()
+    initialization = measurement_started
     validate_manifest(manifest)
     args.output.mkdir(parents=True, exist_ok=False)
-    initialization = time.monotonic()
     mapping = description_mapping(manifest)
     initialization_seconds = time.monotonic()-initialization
     records = []
@@ -463,7 +469,9 @@ def evaluate(args, manifest):
     validate_manifest(manifest)
     report = dict(shard=args.shard, revision=subprocess.check_output(['git', 'rev-parse', 'HEAD'],
         cwd=ROOT, text=True).strip(), manifest_sha256=sha(MANIFEST), records=records,
-        initialization_seconds=initialization_seconds, platform=platform.platform(), python=sys.version)
+        initialization_seconds=initialization_seconds,
+        measurement_wall_seconds=time.monotonic()-measurement_started,
+        platform=platform.platform(), python=sys.version)
     write(args.output/'summary.json', report)
     if any(r['process_timeout'] or r['returncode'] != 0 or r['evidence_errors'] for r in records):
         raise SystemExit('Execution errors: all completed records retained')
@@ -498,7 +506,10 @@ def main():
             if row.get('certification'):
                 row['certification'] = {k: v for k, v in row['certification'].items()
                     if k in {'sha256', 'native', 'metrics', 'regional_normalized_mse'}}
-        print('BASELINE_COMPACT_JSON='+json.dumps(compact, ensure_ascii=False), flush=True)
+        rows = compact.pop('records')
+        print('BASELINE_TOTALS_JSON='+json.dumps(compact, ensure_ascii=False), flush=True)
+        for row in rows:
+            print('BASELINE_RECORD_JSON='+json.dumps(row, ensure_ascii=False), flush=True)
     else:
         evaluate(args, manifest)
 
