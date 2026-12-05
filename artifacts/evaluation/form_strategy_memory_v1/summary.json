@@ -1,0 +1,2624 @@
+{
+  "schema": "form-strategy-memory-evidence-v1",
+  "tested_revision": "3a498bc11a5cfaf0853e8b87fef36290481a8dfd",
+  "scope": "Four training and six previously untested procedural geometries within disk_arrow:left/right; independent MuPDF/librsvg output checks; no real-catalogue or other-family claim.",
+  "platforms": {
+    "ubuntu-24.04": {
+      "run_id": 47498807072,
+      "job_id": 145607986220,
+      "manifest_sha256": "a240f2dffa5a63e81546b8d952194f8f08d32265b1528898b8beec4855092133",
+      "training_sha256": "b33e810944e1467d95c006e10ff409a6ca629c7489cd35bd77a63f6d3552f38d",
+      "sources": {
+        "/home/runner/work/ImageConverter/ImageConverter/tools/evaluate_form_strategy_memory.py": "012d42e76060aa55d8aa90927ee90965be934b643a00e0cfbbd4307f5a0d054c",
+        "src/iCCModules/imageCompositeConverterFormsSymmetricChords.py": "9a05843e4a02ac95fe981ee56390dca455dfa8199e168653377293fee79f6596",
+        "src/iCCModules/imageCompositeConverterFormMemory.py": "855ca84e00215f4da55a007b7cd7fe63521f5c74e70b3c2bec86eaf9e82d1c9b",
+        "src/iCCModules/imageCompositeConverterForms.py": "ff9309dd4120aafa8bee74a661417928eaaa6c54c0527da7254a4bacd1dc135d",
+        "src/iCCModules/imageCompositeConverterFormModels.py": "2e93250aa3b1d32dfa5cb43afd2ebfe89bc79782afa098c37861429fb8f435c5"
+      },
+      "totals": {
+        "fixed": {
+          "passed": [
+            6,
+            6,
+            6
+          ],
+          "seconds": 1.8723908719999258,
+          "renderings": 387
+        },
+        "learned": {
+          "passed": [
+            6,
+            6,
+            6
+          ],
+          "seconds": 1.319119919000002,
+          "renderings": 267
+        }
+      },
+      "training_seconds": 1.6323760510000511,
+      "no_success_regression": true,
+      "procedural_benefit_observed": true,
+      "real_catalogue_acceptance": false,
+      "quality_limits": {
+        "max_normalized_mse": 0.01,
+        "max_foreground_mse": 0.04,
+        "min_edge_alignment": 0.72,
+        "min_foreground_iou": 0.85,
+        "max_svg_elements": 80,
+        "max_path_commands": 160
+      },
+      "training": [
+        {
+          "name": "train-r1",
+          "policy": "learned",
+          "repeat": null,
+          "passed": true,
+          "seconds": 0.9402290340000263,
+          "renderings": 210,
+          "source_sha256": "2b32514390986f7c194647867fb7cf02b47ae29ca8c50e43ee96b53cc9adf9e9",
+          "description_sha256": "3769b9a0cfd634ebe02067f059796b33a36ada88e6dc60cb3aecbf981339474d",
+          "selected_model": "three_stop",
+          "model_order": [
+            "two_stop",
+            "three_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.00033655320294201374,
+            "foreground_mse": 0.0007185611175373197,
+            "edge_alignment": 0.9222400188446045,
+            "foreground_iou": 0.999082448304167,
+            "foreground_iou_binary": 0.9950158586316267
+          },
+          "independent_quality": {
+            "normalized_mse": 0.0003276594216004014,
+            "foreground_mse": 0.000693085603415966,
+            "edge_alignment": 0.9350113272666931,
+            "foreground_iou": 0.9983870663199855,
+            "foreground_iou_binary": 0.9950158586316267
+          },
+          "history_binding": "2ec60027501953eeefb49fca996f64f4c371a0a9da3a3cb6e3471b25ea30e831",
+          "history_version": "968345646d6526d282b49458ed99afc5865ee464ab1a0d26d91e44e6bd90daa5"
+        },
+        {
+          "name": "train-r2",
+          "policy": "learned",
+          "repeat": null,
+          "passed": true,
+          "seconds": 0.1012334040000269,
+          "renderings": 17,
+          "source_sha256": "4c97e9f09cfbb0038b96f6f713f31befda8bf0299ca2fe4eefb92313de0027b8",
+          "description_sha256": "3769b9a0cfd634ebe02067f059796b33a36ada88e6dc60cb3aecbf981339474d",
+          "selected_model": "three_stop",
+          "model_order": [
+            "three_stop",
+            "two_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.00037904849159531295,
+            "foreground_mse": 0.0007799116428941488,
+            "edge_alignment": 0.9087804555892944,
+            "foreground_iou": 0.9948978662061008,
+            "foreground_iou_binary": 0.9919093851132686
+          },
+          "independent_quality": {
+            "normalized_mse": 0.0003884581965394318,
+            "foreground_mse": 0.000791257421951741,
+            "edge_alignment": 0.9008183479309082,
+            "foreground_iou": 0.9935876434383584,
+            "foreground_iou_binary": 0.9909385113268608
+          },
+          "history_binding": "143362ba4c24bba5e965ceb0c4e76985aadde322373cfaf4dba7710d1b969050",
+          "history_version": "968345646d6526d282b49458ed99afc5865ee464ab1a0d26d91e44e6bd90daa5"
+        },
+        {
+          "name": "train-l1",
+          "policy": "learned",
+          "repeat": null,
+          "passed": true,
+          "seconds": 0.20536267400001407,
+          "renderings": 42,
+          "source_sha256": "64b61a9b6a56de9b82672afb92e3e4db06143895b92adafb95705c6579b471db",
+          "description_sha256": "400e80b91fcaa9040cd3750a3c9d7de97a36977ea4caf173a799db1164747800",
+          "selected_model": "three_stop",
+          "model_order": [
+            "two_stop",
+            "three_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.00026250441442243755,
+            "foreground_mse": 0.0005131561774760485,
+            "edge_alignment": 0.9207180738449097,
+            "foreground_iou": 0.9994560829893996,
+            "foreground_iou_binary": 0.9983125210934863
+          },
+          "independent_quality": {
+            "normalized_mse": 0.00025591961457394063,
+            "foreground_mse": 0.0004923234228044748,
+            "edge_alignment": 0.9237833023071289,
+            "foreground_iou": 0.998910803698846,
+            "foreground_iou_binary": 0.998650016874789
+          },
+          "history_binding": "2572f9f7e2f8196919a71324a7af99973c19e49eb6b5a014a583e03c4c66505d",
+          "history_version": "968345646d6526d282b49458ed99afc5865ee464ab1a0d26d91e44e6bd90daa5"
+        },
+        {
+          "name": "train-l2",
+          "policy": "learned",
+          "repeat": null,
+          "passed": true,
+          "seconds": 0.3855509389999838,
+          "renderings": 86,
+          "source_sha256": "7dcba9373f0b4339a090d60710b46f03d99a016c89adbbb4e75d5a79f944b536",
+          "description_sha256": "400e80b91fcaa9040cd3750a3c9d7de97a36977ea4caf173a799db1164747800",
+          "selected_model": "three_stop",
+          "model_order": [
+            "three_stop",
+            "two_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.0002753951121121645,
+            "foreground_mse": 0.000522731919772923,
+            "edge_alignment": 0.9052570462226868,
+            "foreground_iou": 0.9975736222227692,
+            "foreground_iou_binary": 0.991869918699187
+          },
+          "independent_quality": {
+            "normalized_mse": 0.0002503775467630476,
+            "foreground_mse": 0.00046826645848341286,
+            "edge_alignment": 0.9115500450134277,
+            "foreground_iou": 0.9966169525142513,
+            "foreground_iou_binary": 0.9901277584204413
+          },
+          "history_binding": "bdde214e7ca994939b7a0db974a1c4e198f3b2358e2bb78a2cba7492a110b996",
+          "history_version": "968345646d6526d282b49458ed99afc5865ee464ab1a0d26d91e44e6bd90daa5"
+        }
+      ],
+      "cases": [
+        {
+          "name": "holdout-r1",
+          "policy": "fixed",
+          "repeat": 0,
+          "passed": true,
+          "seconds": 0.1441556730000002,
+          "renderings": 26,
+          "source_sha256": "225c28e58b5d8e0004faa002bf947c7c01e9081b13b40180e23e3bc09ae934f1",
+          "description_sha256": "3769b9a0cfd634ebe02067f059796b33a36ada88e6dc60cb3aecbf981339474d",
+          "selected_model": "three_stop",
+          "model_order": [
+            "two_stop",
+            "three_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.00039786589331924915,
+            "foreground_mse": 0.0008349608397111297,
+            "edge_alignment": 0.9045304656028748,
+            "foreground_iou": 0.9989467257994143,
+            "foreground_iou_binary": 0.9970657276995305
+          },
+          "independent_quality": {
+            "normalized_mse": 0.0003686794952955097,
+            "foreground_mse": 0.0007660582778044045,
+            "edge_alignment": 0.9220412969589233,
+            "foreground_iou": 0.998098732958585,
+            "foreground_iou_binary": 0.9929577464788732
+          }
+        },
+        {
+          "name": "holdout-r1",
+          "policy": "learned",
+          "repeat": 0,
+          "passed": true,
+          "seconds": 0.023730183999987275,
+          "renderings": 2,
+          "source_sha256": "225c28e58b5d8e0004faa002bf947c7c01e9081b13b40180e23e3bc09ae934f1",
+          "description_sha256": "3769b9a0cfd634ebe02067f059796b33a36ada88e6dc60cb3aecbf981339474d",
+          "selected_model": "three_stop",
+          "model_order": [
+            "three_stop",
+            "two_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.00039786589331924915,
+            "foreground_mse": 0.0008349608397111297,
+            "edge_alignment": 0.9045304656028748,
+            "foreground_iou": 0.9989467257994143,
+            "foreground_iou_binary": 0.9970657276995305
+          },
+          "independent_quality": {
+            "normalized_mse": 0.0003686794952955097,
+            "foreground_mse": 0.0007660582778044045,
+            "edge_alignment": 0.9220412969589233,
+            "foreground_iou": 0.998098732958585,
+            "foreground_iou_binary": 0.9929577464788732
+          },
+          "history_binding": "16aa1a9c97802ac74ad8d6424961d7b27b6d005c1967de0534d5dfc967867b8d",
+          "history_version": "968345646d6526d282b49458ed99afc5865ee464ab1a0d26d91e44e6bd90daa5"
+        },
+        {
+          "name": "holdout-r2",
+          "policy": "learned",
+          "repeat": 0,
+          "passed": true,
+          "seconds": 0.04402084299999842,
+          "renderings": 5,
+          "source_sha256": "13e8d1759d4c730f69b91d88d695bf02f1a45ab118211b4d29371a1409d1f56c",
+          "description_sha256": "3769b9a0cfd634ebe02067f059796b33a36ada88e6dc60cb3aecbf981339474d",
+          "selected_model": "three_stop",
+          "model_order": [
+            "three_stop",
+            "two_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.00037876510759815574,
+            "foreground_mse": 0.0008301383932121098,
+            "edge_alignment": 0.9180504679679871,
+            "foreground_iou": 0.9977847875215036,
+            "foreground_iou_binary": 0.9936849925705795
+          },
+          "independent_quality": {
+            "normalized_mse": 0.00039054895751178265,
+            "foreground_mse": 0.0008493713103234768,
+            "edge_alignment": 0.9308303594589233,
+            "foreground_iou": 0.9970889145216987,
+            "foreground_iou_binary": 0.9934992570579495
+          },
+          "history_binding": "986cfafe3d81de4ddd1f0e5d09f3d455dc756d1db9c10e824a519854a87cf2d1",
+          "history_version": "968345646d6526d282b49458ed99afc5865ee464ab1a0d26d91e44e6bd90daa5"
+        },
+        {
+          "name": "holdout-r2",
+          "policy": "fixed",
+          "repeat": 0,
+          "passed": true,
+          "seconds": 0.15171132599999737,
+          "renderings": 29,
+          "source_sha256": "13e8d1759d4c730f69b91d88d695bf02f1a45ab118211b4d29371a1409d1f56c",
+          "description_sha256": "3769b9a0cfd634ebe02067f059796b33a36ada88e6dc60cb3aecbf981339474d",
+          "selected_model": "three_stop",
+          "model_order": [
+            "two_stop",
+            "three_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.00037876510759815574,
+            "foreground_mse": 0.0008301383932121098,
+            "edge_alignment": 0.9180504679679871,
+            "foreground_iou": 0.9977847875215036,
+            "foreground_iou_binary": 0.9936849925705795
+          },
+          "independent_quality": {
+            "normalized_mse": 0.00039054895751178265,
+            "foreground_mse": 0.0008493713103234768,
+            "edge_alignment": 0.9308303594589233,
+            "foreground_iou": 0.9970889145216987,
+            "foreground_iou_binary": 0.9934992570579495
+          }
+        },
+        {
+          "name": "holdout-r3",
+          "policy": "fixed",
+          "repeat": 0,
+          "passed": true,
+          "seconds": 0.23571341199999551,
+          "renderings": 50,
+          "source_sha256": "5c97028ccd84d9891d2a398fe0dc5b8e35d1a56db9e92b44d9475effa6997849",
+          "description_sha256": "3769b9a0cfd634ebe02067f059796b33a36ada88e6dc60cb3aecbf981339474d",
+          "selected_model": "two_stop",
+          "model_order": [
+            "two_stop",
+            "three_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.0003347235615365207,
+            "foreground_mse": 0.000707545259501785,
+            "edge_alignment": 0.9004895091056824,
+            "foreground_iou": 0.9986920352696003,
+            "foreground_iou_binary": 0.9979508196721312
+          },
+          "independent_quality": {
+            "normalized_mse": 0.00031012695399113,
+            "foreground_mse": 0.0006458046264015138,
+            "edge_alignment": 0.9054144620895386,
+            "foreground_iou": 0.9981090090979409,
+            "foreground_iou_binary": 0.9967213114754099
+          }
+        },
+        {
+          "name": "holdout-r3",
+          "policy": "learned",
+          "repeat": 0,
+          "passed": true,
+          "seconds": 0.23841385100001844,
+          "renderings": 50,
+          "source_sha256": "5c97028ccd84d9891d2a398fe0dc5b8e35d1a56db9e92b44d9475effa6997849",
+          "description_sha256": "3769b9a0cfd634ebe02067f059796b33a36ada88e6dc60cb3aecbf981339474d",
+          "selected_model": "two_stop",
+          "model_order": [
+            "three_stop",
+            "two_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.0003347235615365207,
+            "foreground_mse": 0.000707545259501785,
+            "edge_alignment": 0.9004895091056824,
+            "foreground_iou": 0.9986920352696003,
+            "foreground_iou_binary": 0.9979508196721312
+          },
+          "independent_quality": {
+            "normalized_mse": 0.00031012695399113,
+            "foreground_mse": 0.0006458046264015138,
+            "edge_alignment": 0.9054144620895386,
+            "foreground_iou": 0.9981090090979409,
+            "foreground_iou_binary": 0.9967213114754099
+          },
+          "history_binding": "d3937bbc96d484b1217644f23020fc9c2d5a821906ede0780996e1bb06e62b13",
+          "history_version": "968345646d6526d282b49458ed99afc5865ee464ab1a0d26d91e44e6bd90daa5"
+        },
+        {
+          "name": "holdout-l1",
+          "policy": "learned",
+          "repeat": 0,
+          "passed": true,
+          "seconds": 0.018871181999998043,
+          "renderings": 1,
+          "source_sha256": "ca558636996a3dbbd924eb9f33f9dbbe012e21b9c2aed9aaa799672f615a8d93",
+          "description_sha256": "400e80b91fcaa9040cd3750a3c9d7de97a36977ea4caf173a799db1164747800",
+          "selected_model": "three_stop",
+          "model_order": [
+            "three_stop",
+            "two_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.0004444775404408574,
+            "foreground_mse": 0.0008506789454258978,
+            "edge_alignment": 0.9099357724189758,
+            "foreground_iou": 0.9991010397278917,
+            "foreground_iou_binary": 0.994036816178377
+          },
+          "independent_quality": {
+            "normalized_mse": 0.0004369046073406935,
+            "foreground_mse": 0.0008318240870721638,
+            "edge_alignment": 0.9160752296447754,
+            "foreground_iou": 0.9983280090464769,
+            "foreground_iou_binary": 0.9941664506092818
+          },
+          "history_binding": "b73c45b82b199b3614c92ca92c8e7e0cf9cb06d5ca33a09f23d5cdef5d0f66cc",
+          "history_version": "968345646d6526d282b49458ed99afc5865ee464ab1a0d26d91e44e6bd90daa5"
+        },
+        {
+          "name": "holdout-l1",
+          "policy": "fixed",
+          "repeat": 0,
+          "passed": true,
+          "seconds": 0.14392521399997804,
+          "renderings": 25,
+          "source_sha256": "ca558636996a3dbbd924eb9f33f9dbbe012e21b9c2aed9aaa799672f615a8d93",
+          "description_sha256": "400e80b91fcaa9040cd3750a3c9d7de97a36977ea4caf173a799db1164747800",
+          "selected_model": "three_stop",
+          "model_order": [
+            "two_stop",
+            "three_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.0004444775404408574,
+            "foreground_mse": 0.0008506789454258978,
+            "edge_alignment": 0.9099357724189758,
+            "foreground_iou": 0.9991010397278917,
+            "foreground_iou_binary": 0.994036816178377
+          },
+          "independent_quality": {
+            "normalized_mse": 0.0004369046073406935,
+            "foreground_mse": 0.0008318240870721638,
+            "edge_alignment": 0.9160752296447754,
+            "foreground_iou": 0.9983280090464769,
+            "foreground_iou_binary": 0.9941664506092818
+          }
+        },
+        {
+          "name": "holdout-l2",
+          "policy": "fixed",
+          "repeat": 0,
+          "passed": true,
+          "seconds": 0.3341937650000091,
+          "renderings": 63,
+          "source_sha256": "f0f29503e2aeaaa88f957b1970742ea9ecd6e9798d557f377d6725cee5e8f697",
+          "description_sha256": "400e80b91fcaa9040cd3750a3c9d7de97a36977ea4caf173a799db1164747800",
+          "selected_model": "two_stop",
+          "model_order": [
+            "two_stop",
+            "three_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.0004341216990724206,
+            "foreground_mse": 0.0009140190668404102,
+            "edge_alignment": 0.9211419224739075,
+            "foreground_iou": 0.9951472502869364,
+            "foreground_iou_binary": 0.9918946301925026
+          },
+          "independent_quality": {
+            "normalized_mse": 0.00041511512245051563,
+            "foreground_mse": 0.0008658072329126298,
+            "edge_alignment": 0.9161174297332764,
+            "foreground_iou": 0.9940002045535751,
+            "foreground_iou_binary": 0.9896994258696387
+          }
+        },
+        {
+          "name": "holdout-l2",
+          "policy": "learned",
+          "repeat": 0,
+          "passed": true,
+          "seconds": 0.3236046039999678,
+          "renderings": 63,
+          "source_sha256": "f0f29503e2aeaaa88f957b1970742ea9ecd6e9798d557f377d6725cee5e8f697",
+          "description_sha256": "400e80b91fcaa9040cd3750a3c9d7de97a36977ea4caf173a799db1164747800",
+          "selected_model": "two_stop",
+          "model_order": [
+            "three_stop",
+            "two_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.0004341216990724206,
+            "foreground_mse": 0.0009140190668404102,
+            "edge_alignment": 0.9211419224739075,
+            "foreground_iou": 0.9951472502869364,
+            "foreground_iou_binary": 0.9918946301925026
+          },
+          "independent_quality": {
+            "normalized_mse": 0.00041511512245051563,
+            "foreground_mse": 0.0008658072329126298,
+            "edge_alignment": 0.9161174297332764,
+            "foreground_iou": 0.9940002045535751,
+            "foreground_iou_binary": 0.9896994258696387
+          },
+          "history_binding": "9ded7c1020ab053df341389cb943b2e23dce8c88d6021f54634afd649b104d31",
+          "history_version": "968345646d6526d282b49458ed99afc5865ee464ab1a0d26d91e44e6bd90daa5"
+        },
+        {
+          "name": "holdout-l3",
+          "policy": "learned",
+          "repeat": 0,
+          "passed": true,
+          "seconds": 0.6650879279999913,
+          "renderings": 146,
+          "source_sha256": "a1e8a78f5d874e51ecc0ecb3953636d468a094034315c555b62a318c05189e35",
+          "description_sha256": "400e80b91fcaa9040cd3750a3c9d7de97a36977ea4caf173a799db1164747800",
+          "selected_model": "three_stop",
+          "model_order": [
+            "three_stop",
+            "two_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.0003179303021170199,
+            "foreground_mse": 0.0006563615170307457,
+            "edge_alignment": 0.9454737901687622,
+            "foreground_iou": 0.9970662512812255,
+            "foreground_iou_binary": 0.992601246105919
+          },
+          "independent_quality": {
+            "normalized_mse": 0.00033114844700321555,
+            "foreground_mse": 0.0006784464349038899,
+            "edge_alignment": 0.947124183177948,
+            "foreground_iou": 0.9961760530593865,
+            "foreground_iou_binary": 0.991822429906542
+          },
+          "history_binding": "ea39aa15eb13ddb185fa3146c2b315f65f360cd9afe148bd824753942321e7ff",
+          "history_version": "968345646d6526d282b49458ed99afc5865ee464ab1a0d26d91e44e6bd90daa5"
+        },
+        {
+          "name": "holdout-l3",
+          "policy": "fixed",
+          "repeat": 0,
+          "passed": true,
+          "seconds": 0.8835814479999726,
+          "renderings": 194,
+          "source_sha256": "a1e8a78f5d874e51ecc0ecb3953636d468a094034315c555b62a318c05189e35",
+          "description_sha256": "400e80b91fcaa9040cd3750a3c9d7de97a36977ea4caf173a799db1164747800",
+          "selected_model": "three_stop",
+          "model_order": [
+            "two_stop",
+            "three_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.0003179303021170199,
+            "foreground_mse": 0.0006563615170307457,
+            "edge_alignment": 0.9454737901687622,
+            "foreground_iou": 0.9970662512812255,
+            "foreground_iou_binary": 0.992601246105919
+          },
+          "independent_quality": {
+            "normalized_mse": 0.00033114844700321555,
+            "foreground_mse": 0.0006784464349038899,
+            "edge_alignment": 0.947124183177948,
+            "foreground_iou": 0.9961760530593865,
+            "foreground_iou_binary": 0.991822429906542
+          }
+        },
+        {
+          "name": "holdout-r1",
+          "policy": "learned",
+          "repeat": 1,
+          "passed": true,
+          "seconds": 0.02410626900001489,
+          "renderings": 2,
+          "source_sha256": "225c28e58b5d8e0004faa002bf947c7c01e9081b13b40180e23e3bc09ae934f1",
+          "description_sha256": "3769b9a0cfd634ebe02067f059796b33a36ada88e6dc60cb3aecbf981339474d",
+          "selected_model": "three_stop",
+          "model_order": [
+            "three_stop",
+            "two_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.00039786589331924915,
+            "foreground_mse": 0.0008349608397111297,
+            "edge_alignment": 0.9045304656028748,
+            "foreground_iou": 0.9989467257994143,
+            "foreground_iou_binary": 0.9970657276995305
+          },
+          "independent_quality": {
+            "normalized_mse": 0.0003686794952955097,
+            "foreground_mse": 0.0007660582778044045,
+            "edge_alignment": 0.9220412969589233,
+            "foreground_iou": 0.998098732958585,
+            "foreground_iou_binary": 0.9929577464788732
+          },
+          "history_binding": "16aa1a9c97802ac74ad8d6424961d7b27b6d005c1967de0534d5dfc967867b8d",
+          "history_version": "968345646d6526d282b49458ed99afc5865ee464ab1a0d26d91e44e6bd90daa5"
+        },
+        {
+          "name": "holdout-r1",
+          "policy": "fixed",
+          "repeat": 1,
+          "passed": true,
+          "seconds": 0.14310647799999288,
+          "renderings": 26,
+          "source_sha256": "225c28e58b5d8e0004faa002bf947c7c01e9081b13b40180e23e3bc09ae934f1",
+          "description_sha256": "3769b9a0cfd634ebe02067f059796b33a36ada88e6dc60cb3aecbf981339474d",
+          "selected_model": "three_stop",
+          "model_order": [
+            "two_stop",
+            "three_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.00039786589331924915,
+            "foreground_mse": 0.0008349608397111297,
+            "edge_alignment": 0.9045304656028748,
+            "foreground_iou": 0.9989467257994143,
+            "foreground_iou_binary": 0.9970657276995305
+          },
+          "independent_quality": {
+            "normalized_mse": 0.0003686794952955097,
+            "foreground_mse": 0.0007660582778044045,
+            "edge_alignment": 0.9220412969589233,
+            "foreground_iou": 0.998098732958585,
+            "foreground_iou_binary": 0.9929577464788732
+          }
+        },
+        {
+          "name": "holdout-r2",
+          "policy": "fixed",
+          "repeat": 1,
+          "passed": true,
+          "seconds": 0.1598793750000027,
+          "renderings": 29,
+          "source_sha256": "13e8d1759d4c730f69b91d88d695bf02f1a45ab118211b4d29371a1409d1f56c",
+          "description_sha256": "3769b9a0cfd634ebe02067f059796b33a36ada88e6dc60cb3aecbf981339474d",
+          "selected_model": "three_stop",
+          "model_order": [
+            "two_stop",
+            "three_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.00037876510759815574,
+            "foreground_mse": 0.0008301383932121098,
+            "edge_alignment": 0.9180504679679871,
+            "foreground_iou": 0.9977847875215036,
+            "foreground_iou_binary": 0.9936849925705795
+          },
+          "independent_quality": {
+            "normalized_mse": 0.00039054895751178265,
+            "foreground_mse": 0.0008493713103234768,
+            "edge_alignment": 0.9308303594589233,
+            "foreground_iou": 0.9970889145216987,
+            "foreground_iou_binary": 0.9934992570579495
+          }
+        },
+        {
+          "name": "holdout-r2",
+          "policy": "learned",
+          "repeat": 1,
+          "passed": true,
+          "seconds": 0.03503425100001323,
+          "renderings": 5,
+          "source_sha256": "13e8d1759d4c730f69b91d88d695bf02f1a45ab118211b4d29371a1409d1f56c",
+          "description_sha256": "3769b9a0cfd634ebe02067f059796b33a36ada88e6dc60cb3aecbf981339474d",
+          "selected_model": "three_stop",
+          "model_order": [
+            "three_stop",
+            "two_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.00037876510759815574,
+            "foreground_mse": 0.0008301383932121098,
+            "edge_alignment": 0.9180504679679871,
+            "foreground_iou": 0.9977847875215036,
+            "foreground_iou_binary": 0.9936849925705795
+          },
+          "independent_quality": {
+            "normalized_mse": 0.00039054895751178265,
+            "foreground_mse": 0.0008493713103234768,
+            "edge_alignment": 0.9308303594589233,
+            "foreground_iou": 0.9970889145216987,
+            "foreground_iou_binary": 0.9934992570579495
+          },
+          "history_binding": "986cfafe3d81de4ddd1f0e5d09f3d455dc756d1db9c10e824a519854a87cf2d1",
+          "history_version": "968345646d6526d282b49458ed99afc5865ee464ab1a0d26d91e44e6bd90daa5"
+        },
+        {
+          "name": "holdout-r3",
+          "policy": "learned",
+          "repeat": 1,
+          "passed": true,
+          "seconds": 0.2380684500000143,
+          "renderings": 50,
+          "source_sha256": "5c97028ccd84d9891d2a398fe0dc5b8e35d1a56db9e92b44d9475effa6997849",
+          "description_sha256": "3769b9a0cfd634ebe02067f059796b33a36ada88e6dc60cb3aecbf981339474d",
+          "selected_model": "two_stop",
+          "model_order": [
+            "three_stop",
+            "two_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.0003347235615365207,
+            "foreground_mse": 0.000707545259501785,
+            "edge_alignment": 0.9004895091056824,
+            "foreground_iou": 0.9986920352696003,
+            "foreground_iou_binary": 0.9979508196721312
+          },
+          "independent_quality": {
+            "normalized_mse": 0.00031012695399113,
+            "foreground_mse": 0.0006458046264015138,
+            "edge_alignment": 0.9054144620895386,
+            "foreground_iou": 0.9981090090979409,
+            "foreground_iou_binary": 0.9967213114754099
+          },
+          "history_binding": "d3937bbc96d484b1217644f23020fc9c2d5a821906ede0780996e1bb06e62b13",
+          "history_version": "968345646d6526d282b49458ed99afc5865ee464ab1a0d26d91e44e6bd90daa5"
+        },
+        {
+          "name": "holdout-r3",
+          "policy": "fixed",
+          "repeat": 1,
+          "passed": true,
+          "seconds": 0.23426895599999398,
+          "renderings": 50,
+          "source_sha256": "5c97028ccd84d9891d2a398fe0dc5b8e35d1a56db9e92b44d9475effa6997849",
+          "description_sha256": "3769b9a0cfd634ebe02067f059796b33a36ada88e6dc60cb3aecbf981339474d",
+          "selected_model": "two_stop",
+          "model_order": [
+            "two_stop",
+            "three_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.0003347235615365207,
+            "foreground_mse": 0.000707545259501785,
+            "edge_alignment": 0.9004895091056824,
+            "foreground_iou": 0.9986920352696003,
+            "foreground_iou_binary": 0.9979508196721312
+          },
+          "independent_quality": {
+            "normalized_mse": 0.00031012695399113,
+            "foreground_mse": 0.0006458046264015138,
+            "edge_alignment": 0.9054144620895386,
+            "foreground_iou": 0.9981090090979409,
+            "foreground_iou_binary": 0.9967213114754099
+          }
+        },
+        {
+          "name": "holdout-l1",
+          "policy": "fixed",
+          "repeat": 1,
+          "passed": true,
+          "seconds": 0.1430254069999819,
+          "renderings": 25,
+          "source_sha256": "ca558636996a3dbbd924eb9f33f9dbbe012e21b9c2aed9aaa799672f615a8d93",
+          "description_sha256": "400e80b91fcaa9040cd3750a3c9d7de97a36977ea4caf173a799db1164747800",
+          "selected_model": "three_stop",
+          "model_order": [
+            "two_stop",
+            "three_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.0004444775404408574,
+            "foreground_mse": 0.0008506789454258978,
+            "edge_alignment": 0.9099357724189758,
+            "foreground_iou": 0.9991010397278917,
+            "foreground_iou_binary": 0.994036816178377
+          },
+          "independent_quality": {
+            "normalized_mse": 0.0004369046073406935,
+            "foreground_mse": 0.0008318240870721638,
+            "edge_alignment": 0.9160752296447754,
+            "foreground_iou": 0.9983280090464769,
+            "foreground_iou_binary": 0.9941664506092818
+          }
+        },
+        {
+          "name": "holdout-l1",
+          "policy": "learned",
+          "repeat": 1,
+          "passed": true,
+          "seconds": 0.018106518000024607,
+          "renderings": 1,
+          "source_sha256": "ca558636996a3dbbd924eb9f33f9dbbe012e21b9c2aed9aaa799672f615a8d93",
+          "description_sha256": "400e80b91fcaa9040cd3750a3c9d7de97a36977ea4caf173a799db1164747800",
+          "selected_model": "three_stop",
+          "model_order": [
+            "three_stop",
+            "two_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.0004444775404408574,
+            "foreground_mse": 0.0008506789454258978,
+            "edge_alignment": 0.9099357724189758,
+            "foreground_iou": 0.9991010397278917,
+            "foreground_iou_binary": 0.994036816178377
+          },
+          "independent_quality": {
+            "normalized_mse": 0.0004369046073406935,
+            "foreground_mse": 0.0008318240870721638,
+            "edge_alignment": 0.9160752296447754,
+            "foreground_iou": 0.9983280090464769,
+            "foreground_iou_binary": 0.9941664506092818
+          },
+          "history_binding": "b73c45b82b199b3614c92ca92c8e7e0cf9cb06d5ca33a09f23d5cdef5d0f66cc",
+          "history_version": "968345646d6526d282b49458ed99afc5865ee464ab1a0d26d91e44e6bd90daa5"
+        },
+        {
+          "name": "holdout-l2",
+          "policy": "learned",
+          "repeat": 1,
+          "passed": true,
+          "seconds": 0.3351988839999649,
+          "renderings": 63,
+          "source_sha256": "f0f29503e2aeaaa88f957b1970742ea9ecd6e9798d557f377d6725cee5e8f697",
+          "description_sha256": "400e80b91fcaa9040cd3750a3c9d7de97a36977ea4caf173a799db1164747800",
+          "selected_model": "two_stop",
+          "model_order": [
+            "three_stop",
+            "two_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.0004341216990724206,
+            "foreground_mse": 0.0009140190668404102,
+            "edge_alignment": 0.9211419224739075,
+            "foreground_iou": 0.9951472502869364,
+            "foreground_iou_binary": 0.9918946301925026
+          },
+          "independent_quality": {
+            "normalized_mse": 0.00041511512245051563,
+            "foreground_mse": 0.0008658072329126298,
+            "edge_alignment": 0.9161174297332764,
+            "foreground_iou": 0.9940002045535751,
+            "foreground_iou_binary": 0.9896994258696387
+          },
+          "history_binding": "9ded7c1020ab053df341389cb943b2e23dce8c88d6021f54634afd649b104d31",
+          "history_version": "968345646d6526d282b49458ed99afc5865ee464ab1a0d26d91e44e6bd90daa5"
+        },
+        {
+          "name": "holdout-l2",
+          "policy": "fixed",
+          "repeat": 1,
+          "passed": true,
+          "seconds": 0.32372822899998255,
+          "renderings": 63,
+          "source_sha256": "f0f29503e2aeaaa88f957b1970742ea9ecd6e9798d557f377d6725cee5e8f697",
+          "description_sha256": "400e80b91fcaa9040cd3750a3c9d7de97a36977ea4caf173a799db1164747800",
+          "selected_model": "two_stop",
+          "model_order": [
+            "two_stop",
+            "three_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.0004341216990724206,
+            "foreground_mse": 0.0009140190668404102,
+            "edge_alignment": 0.9211419224739075,
+            "foreground_iou": 0.9951472502869364,
+            "foreground_iou_binary": 0.9918946301925026
+          },
+          "independent_quality": {
+            "normalized_mse": 0.00041511512245051563,
+            "foreground_mse": 0.0008658072329126298,
+            "edge_alignment": 0.9161174297332764,
+            "foreground_iou": 0.9940002045535751,
+            "foreground_iou_binary": 0.9896994258696387
+          }
+        },
+        {
+          "name": "holdout-l3",
+          "policy": "fixed",
+          "repeat": 1,
+          "passed": true,
+          "seconds": 0.8683824269999718,
+          "renderings": 194,
+          "source_sha256": "a1e8a78f5d874e51ecc0ecb3953636d468a094034315c555b62a318c05189e35",
+          "description_sha256": "400e80b91fcaa9040cd3750a3c9d7de97a36977ea4caf173a799db1164747800",
+          "selected_model": "three_stop",
+          "model_order": [
+            "two_stop",
+            "three_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.0003179303021170199,
+            "foreground_mse": 0.0006563615170307457,
+            "edge_alignment": 0.9454737901687622,
+            "foreground_iou": 0.9970662512812255,
+            "foreground_iou_binary": 0.992601246105919
+          },
+          "independent_quality": {
+            "normalized_mse": 0.00033114844700321555,
+            "foreground_mse": 0.0006784464349038899,
+            "edge_alignment": 0.947124183177948,
+            "foreground_iou": 0.9961760530593865,
+            "foreground_iou_binary": 0.991822429906542
+          }
+        },
+        {
+          "name": "holdout-l3",
+          "policy": "learned",
+          "repeat": 1,
+          "passed": true,
+          "seconds": 0.6686055469999701,
+          "renderings": 146,
+          "source_sha256": "a1e8a78f5d874e51ecc0ecb3953636d468a094034315c555b62a318c05189e35",
+          "description_sha256": "400e80b91fcaa9040cd3750a3c9d7de97a36977ea4caf173a799db1164747800",
+          "selected_model": "three_stop",
+          "model_order": [
+            "three_stop",
+            "two_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.0003179303021170199,
+            "foreground_mse": 0.0006563615170307457,
+            "edge_alignment": 0.9454737901687622,
+            "foreground_iou": 0.9970662512812255,
+            "foreground_iou_binary": 0.992601246105919
+          },
+          "independent_quality": {
+            "normalized_mse": 0.00033114844700321555,
+            "foreground_mse": 0.0006784464349038899,
+            "edge_alignment": 0.947124183177948,
+            "foreground_iou": 0.9961760530593865,
+            "foreground_iou_binary": 0.991822429906542
+          },
+          "history_binding": "ea39aa15eb13ddb185fa3146c2b315f65f360cd9afe148bd824753942321e7ff",
+          "history_version": "968345646d6526d282b49458ed99afc5865ee464ab1a0d26d91e44e6bd90daa5"
+        },
+        {
+          "name": "holdout-r1",
+          "policy": "fixed",
+          "repeat": 2,
+          "passed": true,
+          "seconds": 0.14422626499998614,
+          "renderings": 26,
+          "source_sha256": "225c28e58b5d8e0004faa002bf947c7c01e9081b13b40180e23e3bc09ae934f1",
+          "description_sha256": "3769b9a0cfd634ebe02067f059796b33a36ada88e6dc60cb3aecbf981339474d",
+          "selected_model": "three_stop",
+          "model_order": [
+            "two_stop",
+            "three_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.00039786589331924915,
+            "foreground_mse": 0.0008349608397111297,
+            "edge_alignment": 0.9045304656028748,
+            "foreground_iou": 0.9989467257994143,
+            "foreground_iou_binary": 0.9970657276995305
+          },
+          "independent_quality": {
+            "normalized_mse": 0.0003686794952955097,
+            "foreground_mse": 0.0007660582778044045,
+            "edge_alignment": 0.9220412969589233,
+            "foreground_iou": 0.998098732958585,
+            "foreground_iou_binary": 0.9929577464788732
+          }
+        },
+        {
+          "name": "holdout-r1",
+          "policy": "learned",
+          "repeat": 2,
+          "passed": true,
+          "seconds": 0.03427948899997091,
+          "renderings": 2,
+          "source_sha256": "225c28e58b5d8e0004faa002bf947c7c01e9081b13b40180e23e3bc09ae934f1",
+          "description_sha256": "3769b9a0cfd634ebe02067f059796b33a36ada88e6dc60cb3aecbf981339474d",
+          "selected_model": "three_stop",
+          "model_order": [
+            "three_stop",
+            "two_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.00039786589331924915,
+            "foreground_mse": 0.0008349608397111297,
+            "edge_alignment": 0.9045304656028748,
+            "foreground_iou": 0.9989467257994143,
+            "foreground_iou_binary": 0.9970657276995305
+          },
+          "independent_quality": {
+            "normalized_mse": 0.0003686794952955097,
+            "foreground_mse": 0.0007660582778044045,
+            "edge_alignment": 0.9220412969589233,
+            "foreground_iou": 0.998098732958585,
+            "foreground_iou_binary": 0.9929577464788732
+          },
+          "history_binding": "16aa1a9c97802ac74ad8d6424961d7b27b6d005c1967de0534d5dfc967867b8d",
+          "history_version": "968345646d6526d282b49458ed99afc5865ee464ab1a0d26d91e44e6bd90daa5"
+        },
+        {
+          "name": "holdout-r2",
+          "policy": "learned",
+          "repeat": 2,
+          "passed": true,
+          "seconds": 0.03572306800003844,
+          "renderings": 5,
+          "source_sha256": "13e8d1759d4c730f69b91d88d695bf02f1a45ab118211b4d29371a1409d1f56c",
+          "description_sha256": "3769b9a0cfd634ebe02067f059796b33a36ada88e6dc60cb3aecbf981339474d",
+          "selected_model": "three_stop",
+          "model_order": [
+            "three_stop",
+            "two_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.00037876510759815574,
+            "foreground_mse": 0.0008301383932121098,
+            "edge_alignment": 0.9180504679679871,
+            "foreground_iou": 0.9977847875215036,
+            "foreground_iou_binary": 0.9936849925705795
+          },
+          "independent_quality": {
+            "normalized_mse": 0.00039054895751178265,
+            "foreground_mse": 0.0008493713103234768,
+            "edge_alignment": 0.9308303594589233,
+            "foreground_iou": 0.9970889145216987,
+            "foreground_iou_binary": 0.9934992570579495
+          },
+          "history_binding": "986cfafe3d81de4ddd1f0e5d09f3d455dc756d1db9c10e824a519854a87cf2d1",
+          "history_version": "968345646d6526d282b49458ed99afc5865ee464ab1a0d26d91e44e6bd90daa5"
+        },
+        {
+          "name": "holdout-r2",
+          "policy": "fixed",
+          "repeat": 2,
+          "passed": true,
+          "seconds": 0.15188246700000718,
+          "renderings": 29,
+          "source_sha256": "13e8d1759d4c730f69b91d88d695bf02f1a45ab118211b4d29371a1409d1f56c",
+          "description_sha256": "3769b9a0cfd634ebe02067f059796b33a36ada88e6dc60cb3aecbf981339474d",
+          "selected_model": "three_stop",
+          "model_order": [
+            "two_stop",
+            "three_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.00037876510759815574,
+            "foreground_mse": 0.0008301383932121098,
+            "edge_alignment": 0.9180504679679871,
+            "foreground_iou": 0.9977847875215036,
+            "foreground_iou_binary": 0.9936849925705795
+          },
+          "independent_quality": {
+            "normalized_mse": 0.00039054895751178265,
+            "foreground_mse": 0.0008493713103234768,
+            "edge_alignment": 0.9308303594589233,
+            "foreground_iou": 0.9970889145216987,
+            "foreground_iou_binary": 0.9934992570579495
+          }
+        },
+        {
+          "name": "holdout-r3",
+          "policy": "fixed",
+          "repeat": 2,
+          "passed": true,
+          "seconds": 0.23421944300002906,
+          "renderings": 50,
+          "source_sha256": "5c97028ccd84d9891d2a398fe0dc5b8e35d1a56db9e92b44d9475effa6997849",
+          "description_sha256": "3769b9a0cfd634ebe02067f059796b33a36ada88e6dc60cb3aecbf981339474d",
+          "selected_model": "two_stop",
+          "model_order": [
+            "two_stop",
+            "three_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.0003347235615365207,
+            "foreground_mse": 0.000707545259501785,
+            "edge_alignment": 0.9004895091056824,
+            "foreground_iou": 0.9986920352696003,
+            "foreground_iou_binary": 0.9979508196721312
+          },
+          "independent_quality": {
+            "normalized_mse": 0.00031012695399113,
+            "foreground_mse": 0.0006458046264015138,
+            "edge_alignment": 0.9054144620895386,
+            "foreground_iou": 0.9981090090979409,
+            "foreground_iou_binary": 0.9967213114754099
+          }
+        },
+        {
+          "name": "holdout-r3",
+          "policy": "learned",
+          "repeat": 2,
+          "passed": true,
+          "seconds": 0.2357670879999887,
+          "renderings": 50,
+          "source_sha256": "5c97028ccd84d9891d2a398fe0dc5b8e35d1a56db9e92b44d9475effa6997849",
+          "description_sha256": "3769b9a0cfd634ebe02067f059796b33a36ada88e6dc60cb3aecbf981339474d",
+          "selected_model": "two_stop",
+          "model_order": [
+            "three_stop",
+            "two_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.0003347235615365207,
+            "foreground_mse": 0.000707545259501785,
+            "edge_alignment": 0.9004895091056824,
+            "foreground_iou": 0.9986920352696003,
+            "foreground_iou_binary": 0.9979508196721312
+          },
+          "independent_quality": {
+            "normalized_mse": 0.00031012695399113,
+            "foreground_mse": 0.0006458046264015138,
+            "edge_alignment": 0.9054144620895386,
+            "foreground_iou": 0.9981090090979409,
+            "foreground_iou_binary": 0.9967213114754099
+          },
+          "history_binding": "d3937bbc96d484b1217644f23020fc9c2d5a821906ede0780996e1bb06e62b13",
+          "history_version": "968345646d6526d282b49458ed99afc5865ee464ab1a0d26d91e44e6bd90daa5"
+        },
+        {
+          "name": "holdout-l1",
+          "policy": "learned",
+          "repeat": 2,
+          "passed": true,
+          "seconds": 0.01817064799996615,
+          "renderings": 1,
+          "source_sha256": "ca558636996a3dbbd924eb9f33f9dbbe012e21b9c2aed9aaa799672f615a8d93",
+          "description_sha256": "400e80b91fcaa9040cd3750a3c9d7de97a36977ea4caf173a799db1164747800",
+          "selected_model": "three_stop",
+          "model_order": [
+            "three_stop",
+            "two_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.0004444775404408574,
+            "foreground_mse": 0.0008506789454258978,
+            "edge_alignment": 0.9099357724189758,
+            "foreground_iou": 0.9991010397278917,
+            "foreground_iou_binary": 0.994036816178377
+          },
+          "independent_quality": {
+            "normalized_mse": 0.0004369046073406935,
+            "foreground_mse": 0.0008318240870721638,
+            "edge_alignment": 0.9160752296447754,
+            "foreground_iou": 0.9983280090464769,
+            "foreground_iou_binary": 0.9941664506092818
+          },
+          "history_binding": "b73c45b82b199b3614c92ca92c8e7e0cf9cb06d5ca33a09f23d5cdef5d0f66cc",
+          "history_version": "968345646d6526d282b49458ed99afc5865ee464ab1a0d26d91e44e6bd90daa5"
+        },
+        {
+          "name": "holdout-l1",
+          "policy": "fixed",
+          "repeat": 2,
+          "passed": true,
+          "seconds": 0.14246583799996415,
+          "renderings": 25,
+          "source_sha256": "ca558636996a3dbbd924eb9f33f9dbbe012e21b9c2aed9aaa799672f615a8d93",
+          "description_sha256": "400e80b91fcaa9040cd3750a3c9d7de97a36977ea4caf173a799db1164747800",
+          "selected_model": "three_stop",
+          "model_order": [
+            "two_stop",
+            "three_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.0004444775404408574,
+            "foreground_mse": 0.0008506789454258978,
+            "edge_alignment": 0.9099357724189758,
+            "foreground_iou": 0.9991010397278917,
+            "foreground_iou_binary": 0.994036816178377
+          },
+          "independent_quality": {
+            "normalized_mse": 0.0004369046073406935,
+            "foreground_mse": 0.0008318240870721638,
+            "edge_alignment": 0.9160752296447754,
+            "foreground_iou": 0.9983280090464769,
+            "foreground_iou_binary": 0.9941664506092818
+          }
+        },
+        {
+          "name": "holdout-l2",
+          "policy": "fixed",
+          "repeat": 2,
+          "passed": true,
+          "seconds": 0.3288653330000102,
+          "renderings": 63,
+          "source_sha256": "f0f29503e2aeaaa88f957b1970742ea9ecd6e9798d557f377d6725cee5e8f697",
+          "description_sha256": "400e80b91fcaa9040cd3750a3c9d7de97a36977ea4caf173a799db1164747800",
+          "selected_model": "two_stop",
+          "model_order": [
+            "two_stop",
+            "three_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.0004341216990724206,
+            "foreground_mse": 0.0009140190668404102,
+            "edge_alignment": 0.9211419224739075,
+            "foreground_iou": 0.9951472502869364,
+            "foreground_iou_binary": 0.9918946301925026
+          },
+          "independent_quality": {
+            "normalized_mse": 0.00041511512245051563,
+            "foreground_mse": 0.0008658072329126298,
+            "edge_alignment": 0.9161174297332764,
+            "foreground_iou": 0.9940002045535751,
+            "foreground_iou_binary": 0.9896994258696387
+          }
+        },
+        {
+          "name": "holdout-l2",
+          "policy": "learned",
+          "repeat": 2,
+          "passed": true,
+          "seconds": 0.32898867899996276,
+          "renderings": 63,
+          "source_sha256": "f0f29503e2aeaaa88f957b1970742ea9ecd6e9798d557f377d6725cee5e8f697",
+          "description_sha256": "400e80b91fcaa9040cd3750a3c9d7de97a36977ea4caf173a799db1164747800",
+          "selected_model": "two_stop",
+          "model_order": [
+            "three_stop",
+            "two_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.0004341216990724206,
+            "foreground_mse": 0.0009140190668404102,
+            "edge_alignment": 0.9211419224739075,
+            "foreground_iou": 0.9951472502869364,
+            "foreground_iou_binary": 0.9918946301925026
+          },
+          "independent_quality": {
+            "normalized_mse": 0.00041511512245051563,
+            "foreground_mse": 0.0008658072329126298,
+            "edge_alignment": 0.9161174297332764,
+            "foreground_iou": 0.9940002045535751,
+            "foreground_iou_binary": 0.9896994258696387
+          },
+          "history_binding": "9ded7c1020ab053df341389cb943b2e23dce8c88d6021f54634afd649b104d31",
+          "history_version": "968345646d6526d282b49458ed99afc5865ee464ab1a0d26d91e44e6bd90daa5"
+        },
+        {
+          "name": "holdout-l3",
+          "policy": "learned",
+          "repeat": 2,
+          "passed": true,
+          "seconds": 0.6754234090000182,
+          "renderings": 146,
+          "source_sha256": "a1e8a78f5d874e51ecc0ecb3953636d468a094034315c555b62a318c05189e35",
+          "description_sha256": "400e80b91fcaa9040cd3750a3c9d7de97a36977ea4caf173a799db1164747800",
+          "selected_model": "three_stop",
+          "model_order": [
+            "three_stop",
+            "two_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.0003179303021170199,
+            "foreground_mse": 0.0006563615170307457,
+            "edge_alignment": 0.9454737901687622,
+            "foreground_iou": 0.9970662512812255,
+            "foreground_iou_binary": 0.992601246105919
+          },
+          "independent_quality": {
+            "normalized_mse": 0.00033114844700321555,
+            "foreground_mse": 0.0006784464349038899,
+            "edge_alignment": 0.947124183177948,
+            "foreground_iou": 0.9961760530593865,
+            "foreground_iou_binary": 0.991822429906542
+          },
+          "history_binding": "ea39aa15eb13ddb185fa3146c2b315f65f360cd9afe148bd824753942321e7ff",
+          "history_version": "968345646d6526d282b49458ed99afc5865ee464ab1a0d26d91e44e6bd90daa5"
+        },
+        {
+          "name": "holdout-l3",
+          "policy": "fixed",
+          "repeat": 2,
+          "passed": true,
+          "seconds": 0.8626792789999627,
+          "renderings": 194,
+          "source_sha256": "a1e8a78f5d874e51ecc0ecb3953636d468a094034315c555b62a318c05189e35",
+          "description_sha256": "400e80b91fcaa9040cd3750a3c9d7de97a36977ea4caf173a799db1164747800",
+          "selected_model": "three_stop",
+          "model_order": [
+            "two_stop",
+            "three_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.0003179303021170199,
+            "foreground_mse": 0.0006563615170307457,
+            "edge_alignment": 0.9454737901687622,
+            "foreground_iou": 0.9970662512812255,
+            "foreground_iou_binary": 0.992601246105919
+          },
+          "independent_quality": {
+            "normalized_mse": 0.00033114844700321555,
+            "foreground_mse": 0.0006784464349038899,
+            "edge_alignment": 0.947124183177948,
+            "foreground_iou": 0.9961760530593865,
+            "foreground_iou_binary": 0.991822429906542
+          }
+        }
+      ]
+    },
+    "windows-latest": {
+      "run_id": 47498807072,
+      "job_id": 145607986489,
+      "manifest_sha256": "bfa3b95e61d6164d42b6a9171f2e1ce5c92339d70bddc8e8a1f9a6daf15b0c9d",
+      "training_sha256": "209eea3651835e2f6b761965889bba5245a963f13d903f816ec052ea66ad4e5c",
+      "sources": {
+        "D:\\a\\ImageConverter\\ImageConverter\\tools\\evaluate_form_strategy_memory.py": "012d42e76060aa55d8aa90927ee90965be934b643a00e0cfbbd4307f5a0d054c",
+        "src\\iCCModules\\imageCompositeConverterFormMemory.py": "855ca84e00215f4da55a007b7cd7fe63521f5c74e70b3c2bec86eaf9e82d1c9b",
+        "src\\iCCModules\\imageCompositeConverterFormModels.py": "2e93250aa3b1d32dfa5cb43afd2ebfe89bc79782afa098c37861429fb8f435c5",
+        "src\\iCCModules\\imageCompositeConverterForms.py": "ff9309dd4120aafa8bee74a661417928eaaa6c54c0527da7254a4bacd1dc135d",
+        "src\\iCCModules\\imageCompositeConverterFormsSymmetricChords.py": "9a05843e4a02ac95fe981ee56390dca455dfa8199e168653377293fee79f6596"
+      },
+      "totals": {
+        "fixed": {
+          "passed": [
+            6,
+            6,
+            6
+          ],
+          "seconds": 1.7030000000000314,
+          "renderings": 288
+        },
+        "learned": {
+          "passed": [
+            6,
+            6,
+            6
+          ],
+          "seconds": 1.4230000000000587,
+          "renderings": 240
+        }
+      },
+      "training_seconds": 3.1410000000000764,
+      "no_success_regression": true,
+      "procedural_benefit_observed": true,
+      "real_catalogue_acceptance": false,
+      "quality_limits": {
+        "max_normalized_mse": 0.01,
+        "max_foreground_mse": 0.04,
+        "min_edge_alignment": 0.72,
+        "min_foreground_iou": 0.85,
+        "max_svg_elements": 80,
+        "max_path_commands": 160
+      },
+      "training": [
+        {
+          "name": "train-r1",
+          "policy": "learned",
+          "repeat": null,
+          "passed": true,
+          "seconds": 0.2340000000000373,
+          "renderings": 34,
+          "source_sha256": "2b32514390986f7c194647867fb7cf02b47ae29ca8c50e43ee96b53cc9adf9e9",
+          "description_sha256": "3769b9a0cfd634ebe02067f059796b33a36ada88e6dc60cb3aecbf981339474d",
+          "selected_model": "three_stop",
+          "model_order": [
+            "two_stop",
+            "three_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.0003699246153701097,
+            "foreground_mse": 0.0007914493326097727,
+            "edge_alignment": 0.9129375219345093,
+            "foreground_iou": 0.9994386468036274,
+            "foreground_iou_binary": 0.9968297101449275
+          },
+          "independent_quality": {
+            "normalized_mse": 0.0003558751486707479,
+            "foreground_mse": 0.0007554063922725618,
+            "edge_alignment": 0.9218826293945312,
+            "foreground_iou": 0.9988481895124623,
+            "foreground_iou_binary": 0.9950158586316267
+          },
+          "history_binding": "0a9c71593c76fce9ebb2b66693b24affad7e88c54de6f7e491056058f04d0504",
+          "history_version": "a54d2fa7905e81a3a7c0e7447d15d6653ccf72e0918b3adc97c67956d54b3042"
+        },
+        {
+          "name": "train-r2",
+          "policy": "learned",
+          "repeat": null,
+          "passed": true,
+          "seconds": 2.1410000000000196,
+          "renderings": 360,
+          "source_sha256": "4c97e9f09cfbb0038b96f6f713f31befda8bf0299ca2fe4eefb92313de0027b8",
+          "description_sha256": "3769b9a0cfd634ebe02067f059796b33a36ada88e6dc60cb3aecbf981339474d",
+          "selected_model": "three_stop",
+          "model_order": [
+            "three_stop",
+            "two_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.00019750445790123194,
+            "foreground_mse": 0.00039543499588035047,
+            "edge_alignment": 0.9160277843475342,
+            "foreground_iou": 0.996006482534342,
+            "foreground_iou_binary": 0.9933656957928803
+          },
+          "independent_quality": {
+            "normalized_mse": 0.00020565243903547525,
+            "foreground_mse": 0.0004038186452817172,
+            "edge_alignment": 0.9261102676391602,
+            "foreground_iou": 0.9947392375198525,
+            "foreground_iou_binary": 0.9922330097087378
+          },
+          "history_binding": "8cda62fd7f6a361dc39461ab1d555b67bb37bc49049b12949c52be273cfb7dc0",
+          "history_version": "a54d2fa7905e81a3a7c0e7447d15d6653ccf72e0918b3adc97c67956d54b3042"
+        },
+        {
+          "name": "train-l1",
+          "policy": "learned",
+          "repeat": null,
+          "passed": true,
+          "seconds": 0.10900000000003729,
+          "renderings": 17,
+          "source_sha256": "64b61a9b6a56de9b82672afb92e3e4db06143895b92adafb95705c6579b471db",
+          "description_sha256": "400e80b91fcaa9040cd3750a3c9d7de97a36977ea4caf173a799db1164747800",
+          "selected_model": "two_stop",
+          "model_order": [
+            "two_stop",
+            "three_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.0004886899841949344,
+            "foreground_mse": 0.0009659904753789306,
+            "edge_alignment": 0.9055637121200562,
+            "foreground_iou": 0.9992116739570601,
+            "foreground_iou_binary": 0.9983125210934863
+          },
+          "independent_quality": {
+            "normalized_mse": 0.00048725082888267934,
+            "foreground_mse": 0.0009556722943671048,
+            "edge_alignment": 0.9100596904754639,
+            "foreground_iou": 0.998650016874789,
+            "foreground_iou_binary": 0.998650016874789
+          },
+          "history_binding": "4fa7f5968da1e82c61dc2933d26e487a63d68730241fc37ce117f25048369fec",
+          "history_version": "a54d2fa7905e81a3a7c0e7447d15d6653ccf72e0918b3adc97c67956d54b3042"
+        },
+        {
+          "name": "train-l2",
+          "policy": "learned",
+          "repeat": null,
+          "passed": true,
+          "seconds": 0.6569999999999823,
+          "renderings": 120,
+          "source_sha256": "7dcba9373f0b4339a090d60710b46f03d99a016c89adbbb4e75d5a79f944b536",
+          "description_sha256": "400e80b91fcaa9040cd3750a3c9d7de97a36977ea4caf173a799db1164747800",
+          "selected_model": "two_stop",
+          "model_order": [
+            "two_stop",
+            "three_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.0003853430680464953,
+            "foreground_mse": 0.0007366693462245166,
+            "edge_alignment": 0.9350734949111938,
+            "foreground_iou": 0.9975402024528016,
+            "foreground_iou_binary": 0.991869918699187
+          },
+          "independent_quality": {
+            "normalized_mse": 0.00038517953362315893,
+            "foreground_mse": 0.0007304108585231006,
+            "edge_alignment": 0.9375366568565369,
+            "foreground_iou": 0.9965578234797505,
+            "foreground_iou_binary": 0.9901277584204413
+          },
+          "history_binding": "1bef2a4d4467b2cfc9ced0057975f9bd8bb357786616be92566cf06638397435",
+          "history_version": "a54d2fa7905e81a3a7c0e7447d15d6653ccf72e0918b3adc97c67956d54b3042"
+        }
+      ],
+      "cases": [
+        {
+          "name": "holdout-r1",
+          "policy": "fixed",
+          "repeat": 0,
+          "passed": true,
+          "seconds": 0.23399999999998045,
+          "renderings": 37,
+          "source_sha256": "225c28e58b5d8e0004faa002bf947c7c01e9081b13b40180e23e3bc09ae934f1",
+          "description_sha256": "3769b9a0cfd634ebe02067f059796b33a36ada88e6dc60cb3aecbf981339474d",
+          "selected_model": "three_stop",
+          "model_order": [
+            "two_stop",
+            "three_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.0003914615954272449,
+            "foreground_mse": 0.0008212502580136061,
+            "edge_alignment": 0.9029780626296997,
+            "foreground_iou": 0.9989467257994143,
+            "foreground_iou_binary": 0.9970657276995305
+          },
+          "independent_quality": {
+            "normalized_mse": 0.00036235887091606855,
+            "foreground_mse": 0.0007525266846641898,
+            "edge_alignment": 0.9212788343429565,
+            "foreground_iou": 0.998098732958585,
+            "foreground_iou_binary": 0.9929577464788732
+          }
+        },
+        {
+          "name": "holdout-r1",
+          "policy": "learned",
+          "repeat": 0,
+          "passed": true,
+          "seconds": 0.07799999999997453,
+          "renderings": 13,
+          "source_sha256": "225c28e58b5d8e0004faa002bf947c7c01e9081b13b40180e23e3bc09ae934f1",
+          "description_sha256": "3769b9a0cfd634ebe02067f059796b33a36ada88e6dc60cb3aecbf981339474d",
+          "selected_model": "three_stop",
+          "model_order": [
+            "three_stop",
+            "two_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.0003914615954272449,
+            "foreground_mse": 0.0008212502580136061,
+            "edge_alignment": 0.9029780626296997,
+            "foreground_iou": 0.9989467257994143,
+            "foreground_iou_binary": 0.9970657276995305
+          },
+          "independent_quality": {
+            "normalized_mse": 0.00036235887091606855,
+            "foreground_mse": 0.0007525266846641898,
+            "edge_alignment": 0.9212788343429565,
+            "foreground_iou": 0.998098732958585,
+            "foreground_iou_binary": 0.9929577464788732
+          },
+          "history_binding": "08ccfc6e02fcc0b100ce69e8eb525a7aa2c96187708f9f965aaad71d23d5d3e6",
+          "history_version": "a54d2fa7905e81a3a7c0e7447d15d6653ccf72e0918b3adc97c67956d54b3042"
+        },
+        {
+          "name": "holdout-r2",
+          "policy": "learned",
+          "repeat": 0,
+          "passed": true,
+          "seconds": 0.07799999999997453,
+          "renderings": 11,
+          "source_sha256": "13e8d1759d4c730f69b91d88d695bf02f1a45ab118211b4d29371a1409d1f56c",
+          "description_sha256": "3769b9a0cfd634ebe02067f059796b33a36ada88e6dc60cb3aecbf981339474d",
+          "selected_model": "three_stop",
+          "model_order": [
+            "three_stop",
+            "two_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.0003666667325887829,
+            "foreground_mse": 0.000803029746748507,
+            "edge_alignment": 0.9180504679679871,
+            "foreground_iou": 0.9977847875215036,
+            "foreground_iou_binary": 0.9936849925705795
+          },
+          "independent_quality": {
+            "normalized_mse": 0.00037920442991890013,
+            "foreground_mse": 0.0008239515591412783,
+            "edge_alignment": 0.9308303594589233,
+            "foreground_iou": 0.9970889145216987,
+            "foreground_iou_binary": 0.9934992570579495
+          },
+          "history_binding": "97cb410fb639164546de6a7a9934ed809ab683aa2d8bd646bd9fc0bd3b9fa619",
+          "history_version": "a54d2fa7905e81a3a7c0e7447d15d6653ccf72e0918b3adc97c67956d54b3042"
+        },
+        {
+          "name": "holdout-r2",
+          "policy": "fixed",
+          "repeat": 0,
+          "passed": true,
+          "seconds": 0.20299999999997453,
+          "renderings": 35,
+          "source_sha256": "13e8d1759d4c730f69b91d88d695bf02f1a45ab118211b4d29371a1409d1f56c",
+          "description_sha256": "3769b9a0cfd634ebe02067f059796b33a36ada88e6dc60cb3aecbf981339474d",
+          "selected_model": "three_stop",
+          "model_order": [
+            "two_stop",
+            "three_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.0003666667325887829,
+            "foreground_mse": 0.000803029746748507,
+            "edge_alignment": 0.9180504679679871,
+            "foreground_iou": 0.9977847875215036,
+            "foreground_iou_binary": 0.9936849925705795
+          },
+          "independent_quality": {
+            "normalized_mse": 0.00037920442991890013,
+            "foreground_mse": 0.0008239515591412783,
+            "edge_alignment": 0.9308303594589233,
+            "foreground_iou": 0.9970889145216987,
+            "foreground_iou_binary": 0.9934992570579495
+          }
+        },
+        {
+          "name": "holdout-r3",
+          "policy": "fixed",
+          "repeat": 0,
+          "passed": true,
+          "seconds": 0.375,
+          "renderings": 68,
+          "source_sha256": "5c97028ccd84d9891d2a398fe0dc5b8e35d1a56db9e92b44d9475effa6997849",
+          "description_sha256": "3769b9a0cfd634ebe02067f059796b33a36ada88e6dc60cb3aecbf981339474d",
+          "selected_model": "two_stop",
+          "model_order": [
+            "two_stop",
+            "three_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.0002402132231509313,
+            "foreground_mse": 0.0005019642994739115,
+            "edge_alignment": 0.9013670682907104,
+            "foreground_iou": 0.9986920352696003,
+            "foreground_iou_binary": 0.9979508196721312
+          },
+          "independent_quality": {
+            "normalized_mse": 0.00023271518875844777,
+            "foreground_mse": 0.00047710214857943356,
+            "edge_alignment": 0.906777024269104,
+            "foreground_iou": 0.9981090090979409,
+            "foreground_iou_binary": 0.9967213114754099
+          }
+        },
+        {
+          "name": "holdout-r3",
+          "policy": "learned",
+          "repeat": 0,
+          "passed": true,
+          "seconds": 0.375,
+          "renderings": 68,
+          "source_sha256": "5c97028ccd84d9891d2a398fe0dc5b8e35d1a56db9e92b44d9475effa6997849",
+          "description_sha256": "3769b9a0cfd634ebe02067f059796b33a36ada88e6dc60cb3aecbf981339474d",
+          "selected_model": "two_stop",
+          "model_order": [
+            "three_stop",
+            "two_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.0002402132231509313,
+            "foreground_mse": 0.0005019642994739115,
+            "edge_alignment": 0.9013670682907104,
+            "foreground_iou": 0.9986920352696003,
+            "foreground_iou_binary": 0.9979508196721312
+          },
+          "independent_quality": {
+            "normalized_mse": 0.00023271518875844777,
+            "foreground_mse": 0.00047710214857943356,
+            "edge_alignment": 0.906777024269104,
+            "foreground_iou": 0.9981090090979409,
+            "foreground_iou_binary": 0.9967213114754099
+          },
+          "history_binding": "2059b49b0c4715fa7db9ecbf32ed6819244f3e1bd59f46d8fda0f8d1dfe79186",
+          "history_version": "a54d2fa7905e81a3a7c0e7447d15d6653ccf72e0918b3adc97c67956d54b3042"
+        },
+        {
+          "name": "holdout-l1",
+          "policy": "learned",
+          "repeat": 0,
+          "passed": true,
+          "seconds": 0.17200000000002547,
+          "renderings": 25,
+          "source_sha256": "ca558636996a3dbbd924eb9f33f9dbbe012e21b9c2aed9aaa799672f615a8d93",
+          "description_sha256": "400e80b91fcaa9040cd3750a3c9d7de97a36977ea4caf173a799db1164747800",
+          "selected_model": "three_stop",
+          "model_order": [
+            "two_stop",
+            "three_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.0004444775404408574,
+            "foreground_mse": 0.0008506789454258978,
+            "edge_alignment": 0.9099357724189758,
+            "foreground_iou": 0.9991010397278917,
+            "foreground_iou_binary": 0.994036816178377
+          },
+          "independent_quality": {
+            "normalized_mse": 0.0004369046073406935,
+            "foreground_mse": 0.0008318240870721638,
+            "edge_alignment": 0.9160752296447754,
+            "foreground_iou": 0.9983280090464769,
+            "foreground_iou_binary": 0.9941664506092818
+          },
+          "history_binding": "b28fa6b7175c6b296f2fe6a6939856fb5ca5fe4a2a68e9cabee667d10d752a6c",
+          "history_version": "a54d2fa7905e81a3a7c0e7447d15d6653ccf72e0918b3adc97c67956d54b3042"
+        },
+        {
+          "name": "holdout-l1",
+          "policy": "fixed",
+          "repeat": 0,
+          "passed": true,
+          "seconds": 0.17199999999996862,
+          "renderings": 25,
+          "source_sha256": "ca558636996a3dbbd924eb9f33f9dbbe012e21b9c2aed9aaa799672f615a8d93",
+          "description_sha256": "400e80b91fcaa9040cd3750a3c9d7de97a36977ea4caf173a799db1164747800",
+          "selected_model": "three_stop",
+          "model_order": [
+            "two_stop",
+            "three_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.0004444775404408574,
+            "foreground_mse": 0.0008506789454258978,
+            "edge_alignment": 0.9099357724189758,
+            "foreground_iou": 0.9991010397278917,
+            "foreground_iou_binary": 0.994036816178377
+          },
+          "independent_quality": {
+            "normalized_mse": 0.0004369046073406935,
+            "foreground_mse": 0.0008318240870721638,
+            "edge_alignment": 0.9160752296447754,
+            "foreground_iou": 0.9983280090464769,
+            "foreground_iou_binary": 0.9941664506092818
+          }
+        },
+        {
+          "name": "holdout-l2",
+          "policy": "fixed",
+          "repeat": 0,
+          "passed": true,
+          "seconds": 0.20299999999997453,
+          "renderings": 34,
+          "source_sha256": "f0f29503e2aeaaa88f957b1970742ea9ecd6e9798d557f377d6725cee5e8f697",
+          "description_sha256": "400e80b91fcaa9040cd3750a3c9d7de97a36977ea4caf173a799db1164747800",
+          "selected_model": "three_stop",
+          "model_order": [
+            "two_stop",
+            "three_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.00038066183333285153,
+            "foreground_mse": 0.0007987229619175196,
+            "edge_alignment": 0.9039561748504639,
+            "foreground_iou": 0.9965768053927033,
+            "foreground_iou_binary": 0.9929078014184397
+          },
+          "independent_quality": {
+            "normalized_mse": 0.00040517235174775124,
+            "foreground_mse": 0.0008441942045465112,
+            "edge_alignment": 0.8930864334106445,
+            "foreground_iou": 0.9920634920634921,
+            "foreground_iou_binary": 0.9920634920634921
+          }
+        },
+        {
+          "name": "holdout-l2",
+          "policy": "learned",
+          "repeat": 0,
+          "passed": true,
+          "seconds": 0.2189999999999941,
+          "renderings": 34,
+          "source_sha256": "f0f29503e2aeaaa88f957b1970742ea9ecd6e9798d557f377d6725cee5e8f697",
+          "description_sha256": "400e80b91fcaa9040cd3750a3c9d7de97a36977ea4caf173a799db1164747800",
+          "selected_model": "three_stop",
+          "model_order": [
+            "two_stop",
+            "three_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.00038066183333285153,
+            "foreground_mse": 0.0007987229619175196,
+            "edge_alignment": 0.9039561748504639,
+            "foreground_iou": 0.9965768053927033,
+            "foreground_iou_binary": 0.9929078014184397
+          },
+          "independent_quality": {
+            "normalized_mse": 0.00040517235174775124,
+            "foreground_mse": 0.0008441942045465112,
+            "edge_alignment": 0.8930864334106445,
+            "foreground_iou": 0.9920634920634921,
+            "foreground_iou_binary": 0.9920634920634921
+          },
+          "history_binding": "4bbe432bd504cd47a9c5095c1121af73cb8d2072e7642c000ab80c0c48298b37",
+          "history_version": "a54d2fa7905e81a3a7c0e7447d15d6653ccf72e0918b3adc97c67956d54b3042"
+        },
+        {
+          "name": "holdout-l3",
+          "policy": "learned",
+          "repeat": 0,
+          "passed": true,
+          "seconds": 0.48399999999998045,
+          "renderings": 89,
+          "source_sha256": "a1e8a78f5d874e51ecc0ecb3953636d468a094034315c555b62a318c05189e35",
+          "description_sha256": "400e80b91fcaa9040cd3750a3c9d7de97a36977ea4caf173a799db1164747800",
+          "selected_model": "two_stop",
+          "model_order": [
+            "two_stop",
+            "three_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.0004934914759360254,
+            "foreground_mse": 0.001025942387059331,
+            "edge_alignment": 0.9242898225784302,
+            "foreground_iou": 0.9970662512812255,
+            "foreground_iou_binary": 0.992601246105919
+          },
+          "independent_quality": {
+            "normalized_mse": 0.0004916357574984431,
+            "foreground_mse": 0.0010162948165088892,
+            "edge_alignment": 0.9262996912002563,
+            "foreground_iou": 0.9961760530593865,
+            "foreground_iou_binary": 0.991822429906542
+          },
+          "history_binding": "d2a5f0f07d447f06fe961e6ab9705bddf4129e854b5659c97c086afabc8a0751",
+          "history_version": "a54d2fa7905e81a3a7c0e7447d15d6653ccf72e0918b3adc97c67956d54b3042"
+        },
+        {
+          "name": "holdout-l3",
+          "policy": "fixed",
+          "repeat": 0,
+          "passed": true,
+          "seconds": 0.4849999999999568,
+          "renderings": 89,
+          "source_sha256": "a1e8a78f5d874e51ecc0ecb3953636d468a094034315c555b62a318c05189e35",
+          "description_sha256": "400e80b91fcaa9040cd3750a3c9d7de97a36977ea4caf173a799db1164747800",
+          "selected_model": "two_stop",
+          "model_order": [
+            "two_stop",
+            "three_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.0004934914759360254,
+            "foreground_mse": 0.001025942387059331,
+            "edge_alignment": 0.9242898225784302,
+            "foreground_iou": 0.9970662512812255,
+            "foreground_iou_binary": 0.992601246105919
+          },
+          "independent_quality": {
+            "normalized_mse": 0.0004916357574984431,
+            "foreground_mse": 0.0010162948165088892,
+            "edge_alignment": 0.9262996912002563,
+            "foreground_iou": 0.9961760530593865,
+            "foreground_iou_binary": 0.991822429906542
+          }
+        },
+        {
+          "name": "holdout-r1",
+          "policy": "learned",
+          "repeat": 1,
+          "passed": true,
+          "seconds": 0.09300000000001774,
+          "renderings": 13,
+          "source_sha256": "225c28e58b5d8e0004faa002bf947c7c01e9081b13b40180e23e3bc09ae934f1",
+          "description_sha256": "3769b9a0cfd634ebe02067f059796b33a36ada88e6dc60cb3aecbf981339474d",
+          "selected_model": "three_stop",
+          "model_order": [
+            "three_stop",
+            "two_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.0003914615954272449,
+            "foreground_mse": 0.0008212502580136061,
+            "edge_alignment": 0.9029780626296997,
+            "foreground_iou": 0.9989467257994143,
+            "foreground_iou_binary": 0.9970657276995305
+          },
+          "independent_quality": {
+            "normalized_mse": 0.00036235887091606855,
+            "foreground_mse": 0.0007525266846641898,
+            "edge_alignment": 0.9212788343429565,
+            "foreground_iou": 0.998098732958585,
+            "foreground_iou_binary": 0.9929577464788732
+          },
+          "history_binding": "08ccfc6e02fcc0b100ce69e8eb525a7aa2c96187708f9f965aaad71d23d5d3e6",
+          "history_version": "a54d2fa7905e81a3a7c0e7447d15d6653ccf72e0918b3adc97c67956d54b3042"
+        },
+        {
+          "name": "holdout-r1",
+          "policy": "fixed",
+          "repeat": 1,
+          "passed": true,
+          "seconds": 0.23399999999998045,
+          "renderings": 37,
+          "source_sha256": "225c28e58b5d8e0004faa002bf947c7c01e9081b13b40180e23e3bc09ae934f1",
+          "description_sha256": "3769b9a0cfd634ebe02067f059796b33a36ada88e6dc60cb3aecbf981339474d",
+          "selected_model": "three_stop",
+          "model_order": [
+            "two_stop",
+            "three_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.0003914615954272449,
+            "foreground_mse": 0.0008212502580136061,
+            "edge_alignment": 0.9029780626296997,
+            "foreground_iou": 0.9989467257994143,
+            "foreground_iou_binary": 0.9970657276995305
+          },
+          "independent_quality": {
+            "normalized_mse": 0.00036235887091606855,
+            "foreground_mse": 0.0007525266846641898,
+            "edge_alignment": 0.9212788343429565,
+            "foreground_iou": 0.998098732958585,
+            "foreground_iou_binary": 0.9929577464788732
+          }
+        },
+        {
+          "name": "holdout-r2",
+          "policy": "fixed",
+          "repeat": 1,
+          "passed": true,
+          "seconds": 0.2189999999999941,
+          "renderings": 35,
+          "source_sha256": "13e8d1759d4c730f69b91d88d695bf02f1a45ab118211b4d29371a1409d1f56c",
+          "description_sha256": "3769b9a0cfd634ebe02067f059796b33a36ada88e6dc60cb3aecbf981339474d",
+          "selected_model": "three_stop",
+          "model_order": [
+            "two_stop",
+            "three_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.0003666667325887829,
+            "foreground_mse": 0.000803029746748507,
+            "edge_alignment": 0.9180504679679871,
+            "foreground_iou": 0.9977847875215036,
+            "foreground_iou_binary": 0.9936849925705795
+          },
+          "independent_quality": {
+            "normalized_mse": 0.00037920442991890013,
+            "foreground_mse": 0.0008239515591412783,
+            "edge_alignment": 0.9308303594589233,
+            "foreground_iou": 0.9970889145216987,
+            "foreground_iou_binary": 0.9934992570579495
+          }
+        },
+        {
+          "name": "holdout-r2",
+          "policy": "learned",
+          "repeat": 1,
+          "passed": true,
+          "seconds": 0.06200000000001182,
+          "renderings": 11,
+          "source_sha256": "13e8d1759d4c730f69b91d88d695bf02f1a45ab118211b4d29371a1409d1f56c",
+          "description_sha256": "3769b9a0cfd634ebe02067f059796b33a36ada88e6dc60cb3aecbf981339474d",
+          "selected_model": "three_stop",
+          "model_order": [
+            "three_stop",
+            "two_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.0003666667325887829,
+            "foreground_mse": 0.000803029746748507,
+            "edge_alignment": 0.9180504679679871,
+            "foreground_iou": 0.9977847875215036,
+            "foreground_iou_binary": 0.9936849925705795
+          },
+          "independent_quality": {
+            "normalized_mse": 0.00037920442991890013,
+            "foreground_mse": 0.0008239515591412783,
+            "edge_alignment": 0.9308303594589233,
+            "foreground_iou": 0.9970889145216987,
+            "foreground_iou_binary": 0.9934992570579495
+          },
+          "history_binding": "97cb410fb639164546de6a7a9934ed809ab683aa2d8bd646bd9fc0bd3b9fa619",
+          "history_version": "a54d2fa7905e81a3a7c0e7447d15d6653ccf72e0918b3adc97c67956d54b3042"
+        },
+        {
+          "name": "holdout-r3",
+          "policy": "learned",
+          "repeat": 1,
+          "passed": true,
+          "seconds": 0.375,
+          "renderings": 68,
+          "source_sha256": "5c97028ccd84d9891d2a398fe0dc5b8e35d1a56db9e92b44d9475effa6997849",
+          "description_sha256": "3769b9a0cfd634ebe02067f059796b33a36ada88e6dc60cb3aecbf981339474d",
+          "selected_model": "two_stop",
+          "model_order": [
+            "three_stop",
+            "two_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.0002402132231509313,
+            "foreground_mse": 0.0005019642994739115,
+            "edge_alignment": 0.9013670682907104,
+            "foreground_iou": 0.9986920352696003,
+            "foreground_iou_binary": 0.9979508196721312
+          },
+          "independent_quality": {
+            "normalized_mse": 0.00023271518875844777,
+            "foreground_mse": 0.00047710214857943356,
+            "edge_alignment": 0.906777024269104,
+            "foreground_iou": 0.9981090090979409,
+            "foreground_iou_binary": 0.9967213114754099
+          },
+          "history_binding": "2059b49b0c4715fa7db9ecbf32ed6819244f3e1bd59f46d8fda0f8d1dfe79186",
+          "history_version": "a54d2fa7905e81a3a7c0e7447d15d6653ccf72e0918b3adc97c67956d54b3042"
+        },
+        {
+          "name": "holdout-r3",
+          "policy": "fixed",
+          "repeat": 1,
+          "passed": true,
+          "seconds": 0.375,
+          "renderings": 68,
+          "source_sha256": "5c97028ccd84d9891d2a398fe0dc5b8e35d1a56db9e92b44d9475effa6997849",
+          "description_sha256": "3769b9a0cfd634ebe02067f059796b33a36ada88e6dc60cb3aecbf981339474d",
+          "selected_model": "two_stop",
+          "model_order": [
+            "two_stop",
+            "three_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.0002402132231509313,
+            "foreground_mse": 0.0005019642994739115,
+            "edge_alignment": 0.9013670682907104,
+            "foreground_iou": 0.9986920352696003,
+            "foreground_iou_binary": 0.9979508196721312
+          },
+          "independent_quality": {
+            "normalized_mse": 0.00023271518875844777,
+            "foreground_mse": 0.00047710214857943356,
+            "edge_alignment": 0.906777024269104,
+            "foreground_iou": 0.9981090090979409,
+            "foreground_iou_binary": 0.9967213114754099
+          }
+        },
+        {
+          "name": "holdout-l1",
+          "policy": "fixed",
+          "repeat": 1,
+          "passed": true,
+          "seconds": 0.17200000000002547,
+          "renderings": 25,
+          "source_sha256": "ca558636996a3dbbd924eb9f33f9dbbe012e21b9c2aed9aaa799672f615a8d93",
+          "description_sha256": "400e80b91fcaa9040cd3750a3c9d7de97a36977ea4caf173a799db1164747800",
+          "selected_model": "three_stop",
+          "model_order": [
+            "two_stop",
+            "three_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.0004444775404408574,
+            "foreground_mse": 0.0008506789454258978,
+            "edge_alignment": 0.9099357724189758,
+            "foreground_iou": 0.9991010397278917,
+            "foreground_iou_binary": 0.994036816178377
+          },
+          "independent_quality": {
+            "normalized_mse": 0.0004369046073406935,
+            "foreground_mse": 0.0008318240870721638,
+            "edge_alignment": 0.9160752296447754,
+            "foreground_iou": 0.9983280090464769,
+            "foreground_iou_binary": 0.9941664506092818
+          }
+        },
+        {
+          "name": "holdout-l1",
+          "policy": "learned",
+          "repeat": 1,
+          "passed": true,
+          "seconds": 0.18799999999998818,
+          "renderings": 25,
+          "source_sha256": "ca558636996a3dbbd924eb9f33f9dbbe012e21b9c2aed9aaa799672f615a8d93",
+          "description_sha256": "400e80b91fcaa9040cd3750a3c9d7de97a36977ea4caf173a799db1164747800",
+          "selected_model": "three_stop",
+          "model_order": [
+            "two_stop",
+            "three_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.0004444775404408574,
+            "foreground_mse": 0.0008506789454258978,
+            "edge_alignment": 0.9099357724189758,
+            "foreground_iou": 0.9991010397278917,
+            "foreground_iou_binary": 0.994036816178377
+          },
+          "independent_quality": {
+            "normalized_mse": 0.0004369046073406935,
+            "foreground_mse": 0.0008318240870721638,
+            "edge_alignment": 0.9160752296447754,
+            "foreground_iou": 0.9983280090464769,
+            "foreground_iou_binary": 0.9941664506092818
+          },
+          "history_binding": "b28fa6b7175c6b296f2fe6a6939856fb5ca5fe4a2a68e9cabee667d10d752a6c",
+          "history_version": "a54d2fa7905e81a3a7c0e7447d15d6653ccf72e0918b3adc97c67956d54b3042"
+        },
+        {
+          "name": "holdout-l2",
+          "policy": "learned",
+          "repeat": 1,
+          "passed": true,
+          "seconds": 0.23500000000001364,
+          "renderings": 34,
+          "source_sha256": "f0f29503e2aeaaa88f957b1970742ea9ecd6e9798d557f377d6725cee5e8f697",
+          "description_sha256": "400e80b91fcaa9040cd3750a3c9d7de97a36977ea4caf173a799db1164747800",
+          "selected_model": "three_stop",
+          "model_order": [
+            "two_stop",
+            "three_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.00038066183333285153,
+            "foreground_mse": 0.0007987229619175196,
+            "edge_alignment": 0.9039561748504639,
+            "foreground_iou": 0.9965768053927033,
+            "foreground_iou_binary": 0.9929078014184397
+          },
+          "independent_quality": {
+            "normalized_mse": 0.00040517235174775124,
+            "foreground_mse": 0.0008441942045465112,
+            "edge_alignment": 0.8930864334106445,
+            "foreground_iou": 0.9920634920634921,
+            "foreground_iou_binary": 0.9920634920634921
+          },
+          "history_binding": "4bbe432bd504cd47a9c5095c1121af73cb8d2072e7642c000ab80c0c48298b37",
+          "history_version": "a54d2fa7905e81a3a7c0e7447d15d6653ccf72e0918b3adc97c67956d54b3042"
+        },
+        {
+          "name": "holdout-l2",
+          "policy": "fixed",
+          "repeat": 1,
+          "passed": true,
+          "seconds": 0.23500000000001364,
+          "renderings": 34,
+          "source_sha256": "f0f29503e2aeaaa88f957b1970742ea9ecd6e9798d557f377d6725cee5e8f697",
+          "description_sha256": "400e80b91fcaa9040cd3750a3c9d7de97a36977ea4caf173a799db1164747800",
+          "selected_model": "three_stop",
+          "model_order": [
+            "two_stop",
+            "three_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.00038066183333285153,
+            "foreground_mse": 0.0007987229619175196,
+            "edge_alignment": 0.9039561748504639,
+            "foreground_iou": 0.9965768053927033,
+            "foreground_iou_binary": 0.9929078014184397
+          },
+          "independent_quality": {
+            "normalized_mse": 0.00040517235174775124,
+            "foreground_mse": 0.0008441942045465112,
+            "edge_alignment": 0.8930864334106445,
+            "foreground_iou": 0.9920634920634921,
+            "foreground_iou_binary": 0.9920634920634921
+          }
+        },
+        {
+          "name": "holdout-l3",
+          "policy": "fixed",
+          "repeat": 1,
+          "passed": true,
+          "seconds": 0.5,
+          "renderings": 89,
+          "source_sha256": "a1e8a78f5d874e51ecc0ecb3953636d468a094034315c555b62a318c05189e35",
+          "description_sha256": "400e80b91fcaa9040cd3750a3c9d7de97a36977ea4caf173a799db1164747800",
+          "selected_model": "two_stop",
+          "model_order": [
+            "two_stop",
+            "three_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.0004934914759360254,
+            "foreground_mse": 0.001025942387059331,
+            "edge_alignment": 0.9242898225784302,
+            "foreground_iou": 0.9970662512812255,
+            "foreground_iou_binary": 0.992601246105919
+          },
+          "independent_quality": {
+            "normalized_mse": 0.0004916357574984431,
+            "foreground_mse": 0.0010162948165088892,
+            "edge_alignment": 0.9262996912002563,
+            "foreground_iou": 0.9961760530593865,
+            "foreground_iou_binary": 0.991822429906542
+          }
+        },
+        {
+          "name": "holdout-l3",
+          "policy": "learned",
+          "repeat": 1,
+          "passed": true,
+          "seconds": 0.4849999999999568,
+          "renderings": 89,
+          "source_sha256": "a1e8a78f5d874e51ecc0ecb3953636d468a094034315c555b62a318c05189e35",
+          "description_sha256": "400e80b91fcaa9040cd3750a3c9d7de97a36977ea4caf173a799db1164747800",
+          "selected_model": "two_stop",
+          "model_order": [
+            "two_stop",
+            "three_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.0004934914759360254,
+            "foreground_mse": 0.001025942387059331,
+            "edge_alignment": 0.9242898225784302,
+            "foreground_iou": 0.9970662512812255,
+            "foreground_iou_binary": 0.992601246105919
+          },
+          "independent_quality": {
+            "normalized_mse": 0.0004916357574984431,
+            "foreground_mse": 0.0010162948165088892,
+            "edge_alignment": 0.9262996912002563,
+            "foreground_iou": 0.9961760530593865,
+            "foreground_iou_binary": 0.991822429906542
+          },
+          "history_binding": "d2a5f0f07d447f06fe961e6ab9705bddf4129e854b5659c97c086afabc8a0751",
+          "history_version": "a54d2fa7905e81a3a7c0e7447d15d6653ccf72e0918b3adc97c67956d54b3042"
+        },
+        {
+          "name": "holdout-r1",
+          "policy": "fixed",
+          "repeat": 2,
+          "passed": true,
+          "seconds": 0.23399999999998045,
+          "renderings": 37,
+          "source_sha256": "225c28e58b5d8e0004faa002bf947c7c01e9081b13b40180e23e3bc09ae934f1",
+          "description_sha256": "3769b9a0cfd634ebe02067f059796b33a36ada88e6dc60cb3aecbf981339474d",
+          "selected_model": "three_stop",
+          "model_order": [
+            "two_stop",
+            "three_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.0003914615954272449,
+            "foreground_mse": 0.0008212502580136061,
+            "edge_alignment": 0.9029780626296997,
+            "foreground_iou": 0.9989467257994143,
+            "foreground_iou_binary": 0.9970657276995305
+          },
+          "independent_quality": {
+            "normalized_mse": 0.00036235887091606855,
+            "foreground_mse": 0.0007525266846641898,
+            "edge_alignment": 0.9212788343429565,
+            "foreground_iou": 0.998098732958585,
+            "foreground_iou_binary": 0.9929577464788732
+          }
+        },
+        {
+          "name": "holdout-r1",
+          "policy": "learned",
+          "repeat": 2,
+          "passed": true,
+          "seconds": 0.09399999999999409,
+          "renderings": 13,
+          "source_sha256": "225c28e58b5d8e0004faa002bf947c7c01e9081b13b40180e23e3bc09ae934f1",
+          "description_sha256": "3769b9a0cfd634ebe02067f059796b33a36ada88e6dc60cb3aecbf981339474d",
+          "selected_model": "three_stop",
+          "model_order": [
+            "three_stop",
+            "two_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.0003914615954272449,
+            "foreground_mse": 0.0008212502580136061,
+            "edge_alignment": 0.9029780626296997,
+            "foreground_iou": 0.9989467257994143,
+            "foreground_iou_binary": 0.9970657276995305
+          },
+          "independent_quality": {
+            "normalized_mse": 0.00036235887091606855,
+            "foreground_mse": 0.0007525266846641898,
+            "edge_alignment": 0.9212788343429565,
+            "foreground_iou": 0.998098732958585,
+            "foreground_iou_binary": 0.9929577464788732
+          },
+          "history_binding": "08ccfc6e02fcc0b100ce69e8eb525a7aa2c96187708f9f965aaad71d23d5d3e6",
+          "history_version": "a54d2fa7905e81a3a7c0e7447d15d6653ccf72e0918b3adc97c67956d54b3042"
+        },
+        {
+          "name": "holdout-r2",
+          "policy": "learned",
+          "repeat": 2,
+          "passed": true,
+          "seconds": 0.07800000000003138,
+          "renderings": 11,
+          "source_sha256": "13e8d1759d4c730f69b91d88d695bf02f1a45ab118211b4d29371a1409d1f56c",
+          "description_sha256": "3769b9a0cfd634ebe02067f059796b33a36ada88e6dc60cb3aecbf981339474d",
+          "selected_model": "three_stop",
+          "model_order": [
+            "three_stop",
+            "two_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.0003666667325887829,
+            "foreground_mse": 0.000803029746748507,
+            "edge_alignment": 0.9180504679679871,
+            "foreground_iou": 0.9977847875215036,
+            "foreground_iou_binary": 0.9936849925705795
+          },
+          "independent_quality": {
+            "normalized_mse": 0.00037920442991890013,
+            "foreground_mse": 0.0008239515591412783,
+            "edge_alignment": 0.9308303594589233,
+            "foreground_iou": 0.9970889145216987,
+            "foreground_iou_binary": 0.9934992570579495
+          },
+          "history_binding": "97cb410fb639164546de6a7a9934ed809ab683aa2d8bd646bd9fc0bd3b9fa619",
+          "history_version": "a54d2fa7905e81a3a7c0e7447d15d6653ccf72e0918b3adc97c67956d54b3042"
+        },
+        {
+          "name": "holdout-r2",
+          "policy": "fixed",
+          "repeat": 2,
+          "passed": true,
+          "seconds": 0.2189999999999941,
+          "renderings": 35,
+          "source_sha256": "13e8d1759d4c730f69b91d88d695bf02f1a45ab118211b4d29371a1409d1f56c",
+          "description_sha256": "3769b9a0cfd634ebe02067f059796b33a36ada88e6dc60cb3aecbf981339474d",
+          "selected_model": "three_stop",
+          "model_order": [
+            "two_stop",
+            "three_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.0003666667325887829,
+            "foreground_mse": 0.000803029746748507,
+            "edge_alignment": 0.9180504679679871,
+            "foreground_iou": 0.9977847875215036,
+            "foreground_iou_binary": 0.9936849925705795
+          },
+          "independent_quality": {
+            "normalized_mse": 0.00037920442991890013,
+            "foreground_mse": 0.0008239515591412783,
+            "edge_alignment": 0.9308303594589233,
+            "foreground_iou": 0.9970889145216987,
+            "foreground_iou_binary": 0.9934992570579495
+          }
+        },
+        {
+          "name": "holdout-r3",
+          "policy": "fixed",
+          "repeat": 2,
+          "passed": true,
+          "seconds": 0.36000000000001364,
+          "renderings": 68,
+          "source_sha256": "5c97028ccd84d9891d2a398fe0dc5b8e35d1a56db9e92b44d9475effa6997849",
+          "description_sha256": "3769b9a0cfd634ebe02067f059796b33a36ada88e6dc60cb3aecbf981339474d",
+          "selected_model": "two_stop",
+          "model_order": [
+            "two_stop",
+            "three_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.0002402132231509313,
+            "foreground_mse": 0.0005019642994739115,
+            "edge_alignment": 0.9013670682907104,
+            "foreground_iou": 0.9986920352696003,
+            "foreground_iou_binary": 0.9979508196721312
+          },
+          "independent_quality": {
+            "normalized_mse": 0.00023271518875844777,
+            "foreground_mse": 0.00047710214857943356,
+            "edge_alignment": 0.906777024269104,
+            "foreground_iou": 0.9981090090979409,
+            "foreground_iou_binary": 0.9967213114754099
+          }
+        },
+        {
+          "name": "holdout-r3",
+          "policy": "learned",
+          "repeat": 2,
+          "passed": true,
+          "seconds": 0.36000000000001364,
+          "renderings": 68,
+          "source_sha256": "5c97028ccd84d9891d2a398fe0dc5b8e35d1a56db9e92b44d9475effa6997849",
+          "description_sha256": "3769b9a0cfd634ebe02067f059796b33a36ada88e6dc60cb3aecbf981339474d",
+          "selected_model": "two_stop",
+          "model_order": [
+            "three_stop",
+            "two_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.0002402132231509313,
+            "foreground_mse": 0.0005019642994739115,
+            "edge_alignment": 0.9013670682907104,
+            "foreground_iou": 0.9986920352696003,
+            "foreground_iou_binary": 0.9979508196721312
+          },
+          "independent_quality": {
+            "normalized_mse": 0.00023271518875844777,
+            "foreground_mse": 0.00047710214857943356,
+            "edge_alignment": 0.906777024269104,
+            "foreground_iou": 0.9981090090979409,
+            "foreground_iou_binary": 0.9967213114754099
+          },
+          "history_binding": "2059b49b0c4715fa7db9ecbf32ed6819244f3e1bd59f46d8fda0f8d1dfe79186",
+          "history_version": "a54d2fa7905e81a3a7c0e7447d15d6653ccf72e0918b3adc97c67956d54b3042"
+        },
+        {
+          "name": "holdout-l1",
+          "policy": "learned",
+          "repeat": 2,
+          "passed": true,
+          "seconds": 0.17200000000002547,
+          "renderings": 25,
+          "source_sha256": "ca558636996a3dbbd924eb9f33f9dbbe012e21b9c2aed9aaa799672f615a8d93",
+          "description_sha256": "400e80b91fcaa9040cd3750a3c9d7de97a36977ea4caf173a799db1164747800",
+          "selected_model": "three_stop",
+          "model_order": [
+            "two_stop",
+            "three_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.0004444775404408574,
+            "foreground_mse": 0.0008506789454258978,
+            "edge_alignment": 0.9099357724189758,
+            "foreground_iou": 0.9991010397278917,
+            "foreground_iou_binary": 0.994036816178377
+          },
+          "independent_quality": {
+            "normalized_mse": 0.0004369046073406935,
+            "foreground_mse": 0.0008318240870721638,
+            "edge_alignment": 0.9160752296447754,
+            "foreground_iou": 0.9983280090464769,
+            "foreground_iou_binary": 0.9941664506092818
+          },
+          "history_binding": "b28fa6b7175c6b296f2fe6a6939856fb5ca5fe4a2a68e9cabee667d10d752a6c",
+          "history_version": "a54d2fa7905e81a3a7c0e7447d15d6653ccf72e0918b3adc97c67956d54b3042"
+        },
+        {
+          "name": "holdout-l1",
+          "policy": "fixed",
+          "repeat": 2,
+          "passed": true,
+          "seconds": 0.17200000000002547,
+          "renderings": 25,
+          "source_sha256": "ca558636996a3dbbd924eb9f33f9dbbe012e21b9c2aed9aaa799672f615a8d93",
+          "description_sha256": "400e80b91fcaa9040cd3750a3c9d7de97a36977ea4caf173a799db1164747800",
+          "selected_model": "three_stop",
+          "model_order": [
+            "two_stop",
+            "three_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.0004444775404408574,
+            "foreground_mse": 0.0008506789454258978,
+            "edge_alignment": 0.9099357724189758,
+            "foreground_iou": 0.9991010397278917,
+            "foreground_iou_binary": 0.994036816178377
+          },
+          "independent_quality": {
+            "normalized_mse": 0.0004369046073406935,
+            "foreground_mse": 0.0008318240870721638,
+            "edge_alignment": 0.9160752296447754,
+            "foreground_iou": 0.9983280090464769,
+            "foreground_iou_binary": 0.9941664506092818
+          }
+        },
+        {
+          "name": "holdout-l2",
+          "policy": "fixed",
+          "repeat": 2,
+          "passed": true,
+          "seconds": 0.21800000000001774,
+          "renderings": 34,
+          "source_sha256": "f0f29503e2aeaaa88f957b1970742ea9ecd6e9798d557f377d6725cee5e8f697",
+          "description_sha256": "400e80b91fcaa9040cd3750a3c9d7de97a36977ea4caf173a799db1164747800",
+          "selected_model": "three_stop",
+          "model_order": [
+            "two_stop",
+            "three_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.00038066183333285153,
+            "foreground_mse": 0.0007987229619175196,
+            "edge_alignment": 0.9039561748504639,
+            "foreground_iou": 0.9965768053927033,
+            "foreground_iou_binary": 0.9929078014184397
+          },
+          "independent_quality": {
+            "normalized_mse": 0.00040517235174775124,
+            "foreground_mse": 0.0008441942045465112,
+            "edge_alignment": 0.8930864334106445,
+            "foreground_iou": 0.9920634920634921,
+            "foreground_iou_binary": 0.9920634920634921
+          }
+        },
+        {
+          "name": "holdout-l2",
+          "policy": "learned",
+          "repeat": 2,
+          "passed": true,
+          "seconds": 0.2189999999999941,
+          "renderings": 34,
+          "source_sha256": "f0f29503e2aeaaa88f957b1970742ea9ecd6e9798d557f377d6725cee5e8f697",
+          "description_sha256": "400e80b91fcaa9040cd3750a3c9d7de97a36977ea4caf173a799db1164747800",
+          "selected_model": "three_stop",
+          "model_order": [
+            "two_stop",
+            "three_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.00038066183333285153,
+            "foreground_mse": 0.0007987229619175196,
+            "edge_alignment": 0.9039561748504639,
+            "foreground_iou": 0.9965768053927033,
+            "foreground_iou_binary": 0.9929078014184397
+          },
+          "independent_quality": {
+            "normalized_mse": 0.00040517235174775124,
+            "foreground_mse": 0.0008441942045465112,
+            "edge_alignment": 0.8930864334106445,
+            "foreground_iou": 0.9920634920634921,
+            "foreground_iou_binary": 0.9920634920634921
+          },
+          "history_binding": "4bbe432bd504cd47a9c5095c1121af73cb8d2072e7642c000ab80c0c48298b37",
+          "history_version": "a54d2fa7905e81a3a7c0e7447d15d6653ccf72e0918b3adc97c67956d54b3042"
+        },
+        {
+          "name": "holdout-l3",
+          "policy": "learned",
+          "repeat": 2,
+          "passed": true,
+          "seconds": 0.5,
+          "renderings": 89,
+          "source_sha256": "a1e8a78f5d874e51ecc0ecb3953636d468a094034315c555b62a318c05189e35",
+          "description_sha256": "400e80b91fcaa9040cd3750a3c9d7de97a36977ea4caf173a799db1164747800",
+          "selected_model": "two_stop",
+          "model_order": [
+            "two_stop",
+            "three_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.0004934914759360254,
+            "foreground_mse": 0.001025942387059331,
+            "edge_alignment": 0.9242898225784302,
+            "foreground_iou": 0.9970662512812255,
+            "foreground_iou_binary": 0.992601246105919
+          },
+          "independent_quality": {
+            "normalized_mse": 0.0004916357574984431,
+            "foreground_mse": 0.0010162948165088892,
+            "edge_alignment": 0.9262996912002563,
+            "foreground_iou": 0.9961760530593865,
+            "foreground_iou_binary": 0.991822429906542
+          },
+          "history_binding": "d2a5f0f07d447f06fe961e6ab9705bddf4129e854b5659c97c086afabc8a0751",
+          "history_version": "a54d2fa7905e81a3a7c0e7447d15d6653ccf72e0918b3adc97c67956d54b3042"
+        },
+        {
+          "name": "holdout-l3",
+          "policy": "fixed",
+          "repeat": 2,
+          "passed": true,
+          "seconds": 0.5,
+          "renderings": 89,
+          "source_sha256": "a1e8a78f5d874e51ecc0ecb3953636d468a094034315c555b62a318c05189e35",
+          "description_sha256": "400e80b91fcaa9040cd3750a3c9d7de97a36977ea4caf173a799db1164747800",
+          "selected_model": "two_stop",
+          "model_order": [
+            "two_stop",
+            "three_stop"
+          ],
+          "stop_reason": "satisfactory",
+          "quality": {
+            "normalized_mse": 0.0004934914759360254,
+            "foreground_mse": 0.001025942387059331,
+            "edge_alignment": 0.9242898225784302,
+            "foreground_iou": 0.9970662512812255,
+            "foreground_iou_binary": 0.992601246105919
+          },
+          "independent_quality": {
+            "normalized_mse": 0.0004916357574984431,
+            "foreground_mse": 0.0010162948165088892,
+            "edge_alignment": 0.9262996912002563,
+            "foreground_iou": 0.9961760530593865,
+            "foreground_iou_binary": 0.991822429906542
+          }
+        }
+      ]
+    }
+  },
+  "supplemental_windows_repeat": {
+    "run_id": 47498807072,
+    "attempt": 2,
+    "job_id": 145610202086,
+    "tests": {
+      "passed": 116,
+      "failed": 1,
+      "failure": "Existing containment timing test: 1.094 seconds observed after sleep(1.1); deadline remained enforced."
+    },
+    "totals": {
+      "fixed": {
+        "passed": [
+          6,
+          6,
+          6
+        ],
+        "seconds": 3.1579999999999586,
+        "renderings": 428
+      },
+      "learned": {
+        "passed": [
+          6,
+          6,
+          6
+        ],
+        "seconds": 2.8920000000000528,
+        "renderings": 386
+      }
+    },
+    "procedural_benefit_observed": true
+  }
+}

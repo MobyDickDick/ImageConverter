@@ -276,7 +276,10 @@ def test_expired_containment_never_releases_worker(spec, monkeypatch):
     class SlowContainment(original):
         def __init__(self, process):
             super().__init__(process)
-            time.sleep(1.1)
+            # Leave margin for Windows' coarse monotonic clock: sleeping for
+            # exactly the asserted gap can report a few milliseconds less.
+            # The one-second deadline and all release/gap checks stay strict.
+            time.sleep(1.2)
 
     monkeypatch.setattr(supervision, 'ProcessTree', SlowContainment)
     deadline = ImageDeadline(SearchPolicy(seconds=1., max_seconds=1.))
