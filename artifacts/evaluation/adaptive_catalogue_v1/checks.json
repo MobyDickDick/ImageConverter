@@ -1,0 +1,97 @@
+{
+  "schema": "adaptive-catalogue-checks-v1",
+  "measured_revision": "e9af2838db5ca93ddceba28612c4241da44bfccb",
+  "measurement_run_url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47533121478",
+  "jobs": [
+    {
+      "name": "catalogue (ubuntu-24.04, 1)",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47533121478/job/145714612736",
+      "conclusion": "success"
+    },
+    {
+      "name": "catalogue (ubuntu-24.04, 0)",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47533121478/job/145714612838",
+      "conclusion": "success"
+    },
+    {
+      "name": "catalogue (windows-latest, 2)",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47533121478/job/145714612851",
+      "conclusion": "success"
+    },
+    {
+      "name": "catalogue (windows-latest, 0)",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47533121478/job/145714612870",
+      "conclusion": "success"
+    },
+    {
+      "name": "catalogue (ubuntu-24.04, 2)",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47533121478/job/145714612898",
+      "conclusion": "success"
+    },
+    {
+      "name": "catalogue (windows-latest, 1)",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47533121478/job/145714612968",
+      "conclusion": "success"
+    },
+    {
+      "name": "comparison (ubuntu-24.04)",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47533121478/job/145718917913",
+      "conclusion": "success"
+    },
+    {
+      "name": "comparison (windows-latest)",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47533121478/job/145718917939",
+      "conclusion": "success"
+    }
+  ],
+  "protocol_tests": {
+    "per_shard": 8,
+    "skip": 0,
+    "xfail": 0
+  },
+  "artifacts": [
+    {
+      "name": "adaptive-catalogue-ubuntu-24.04-0",
+      "id": 15938905609,
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47533121478/artifacts/15938905609"
+    },
+    {
+      "name": "adaptive-catalogue-comparison-ubuntu-24.04",
+      "id": 15938671366,
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47533121478/artifacts/15938671366"
+    },
+    {
+      "name": "adaptive-catalogue-ubuntu-24.04-2",
+      "id": 15938552556,
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47533121478/artifacts/15938552556"
+    },
+    {
+      "name": "adaptive-catalogue-windows-latest-1",
+      "id": 15938492020,
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47533121478/artifacts/15938492020"
+    },
+    {
+      "name": "adaptive-catalogue-ubuntu-24.04-1",
+      "id": 15938194922,
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47533121478/artifacts/15938194922"
+    },
+    {
+      "name": "adaptive-catalogue-comparison-windows-latest",
+      "id": 15937779941,
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47533121478/artifacts/15937779941"
+    },
+    {
+      "name": "adaptive-catalogue-windows-latest-0",
+      "id": 15937639464,
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47533121478/artifacts/15937639464"
+    },
+    {
+      "name": "adaptive-catalogue-windows-latest-2",
+      "id": 15937539810,
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47533121478/artifacts/15937539810"
+    }
+  ],
+  "ap4_quality_target_met": false,
+  "broad_ci_at_measurement_close": "36 jobs passed; six extended profiles still running; PR-head checks are authoritative",
+  "pr_checks_url": "https://github.com/MobyDickDick/ImageConverter/pull/2113/checks"
+}

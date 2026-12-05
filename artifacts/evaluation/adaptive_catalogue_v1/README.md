@@ -57,4 +57,11 @@ Workflow-Artefakten. Kompakte Abschlusszahlen werden nach der Prüfung hier
 versioniert. Der Anteil von etwa einem Drittel am gesamten Katalog kann aus
 dieser geschichteten Auswahl nicht statistisch bestätigt werden.
 
-Status: Eingaben eingefroren, Implementierung zur Actions-Abnahme bereit.
+Status: Alle acht Jobs der [Actions-Messung](https://github.com/MobyDickDick/ImageConverter/actions/runs/47533121478)
+sind grün. Drei Wiederholungen auf beiden Plattformen: jeweils 8/22 zusätzliche
+Prüffälle und 8/11 bekannte Regressionen bestanden, in allen drei Armen gleich.
+Keine verlorenen Einzelpässe, keine Zeitlimits oder Rendergrenzenverletzungen.
+Das AP4-Qualitätsziel ist nicht erreicht: keine zusätzlichen Erfolge und kein
+allgemeiner Zeitgewinn. [Einzelwerte](summary.json) und
+[vollständiger Abnahmebericht](../../../docs/adaptive_catalogue_2026-12-05.md)
+halten auch Trainingskosten, verbleibende Fehler und CI-Grenzen fest.
