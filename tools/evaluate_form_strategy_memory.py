@@ -92,6 +92,8 @@ def main():
                 result = fit_disk_arrow(w,h,description=description,image=image,render_fn=counted,
                     error_fn=lambda a,b: float(np.square(a.astype(float)-b.astype(float)).mean()/255**2))
         seconds = time.monotonic()-started
+        if calls > frozen['render_budget']:
+            raise AssertionError('Comparison exceeded the shared image render budget')
         semantics = bool(result and symbol_semantics(result['svg'], direction) == 1)
         quality = measure_quality(image, result['svg']) if result else None
         independent_quality = (measure_quality(image, result['svg'], render_fn=render_librsvg)
@@ -139,7 +141,7 @@ def main():
     no_regression = all(a >= b for a,b in zip(learned['passed'], baseline['passed']))
     benefit = no_regression and (sum(learned['passed']) > sum(baseline['passed'])
         or learned['seconds'] < baseline['seconds'])
-    report = dict(manifest_sha256=hashlib.sha256(manifest.encode()).hexdigest(),
+    report = dict(manifest_sha256=hashlib.sha256((out/'manifest.json').read_bytes()).hexdigest(),
         training_sha256=frozen_training, training=training, cases=records, totals=totals,
         no_success_regression=no_regression, procedural_benefit_observed=benefit,
         real_catalogue_acceptance=False,

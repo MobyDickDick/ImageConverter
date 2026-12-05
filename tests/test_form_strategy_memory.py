@@ -184,6 +184,19 @@ def test_independent_worker_updates_are_transactional(tmp_path):
     assert len(snapshot(path)) == 8
 
 
+def test_simultaneous_identical_failed_starts_add_only_one_observation(tmp_path):
+    path = tmp_path/'history.sqlite3'
+    memory(path)
+    def store(_):
+        worker = memory(path)
+        worker.save({'early': observation()}, {'early': [([180.], thumbnail(IMAGE+80))]})
+        return worker.status
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        states = list(pool.map(store, range(8)))
+    assert set(states) == {'ready'}
+    assert snapshot(path)[0][4] == 1
+
+
 def test_cli_restarts_share_form_history_through_supervised_workers(tmp_path):
     import cv2
     from tests.test_right_disk_arrow_runtime import DESCRIPTION, INDEPENDENT
@@ -215,8 +228,10 @@ def test_cli_restarts_share_form_history_through_supervised_workers(tmp_path):
             completed = subprocess.run(command, cwd=Path(__file__).resolve().parents[1],
                 stdout=stream, stderr=subprocess.STDOUT, timeout=90)
         assert completed.returncode == 0, log.read_text(encoding='utf-8', errors='replace')[-6000:]
-        events = [json.loads(line.split('[Search] ', 1)[1]) for line in
-                  log.read_text(encoding='utf-8').splitlines() if '[Search] {' in line]
+        # Workers persist their events directly. Their stdout need not pass
+        # through the supervising interpreter's optional console tee.
+        events = [json.loads(line) for line in
+                  (out/'search/progress.jsonl').read_text(encoding='utf-8').splitlines()]
         report = next(row for row in events if row.get('event') == 'form_model_comparison_finished')
         reports.append(report)
         assert report['history_policy'] == 'learned'
