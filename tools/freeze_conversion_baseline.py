@@ -103,7 +103,7 @@ def freeze():
         descriptions='artifacts/evaluation/conversion_baseline_v1/descriptions.xml',
         descriptions_sha256=digest(xml), families=families, cases=cases,
         repeats=3, seed=42, shards=3,
-        budgets=dict(cli_seconds=35., cli_max_seconds=45., cli_renderings=1000000,
+        budgets=dict(cli_seconds=35., cli_max_seconds=45., cli_renderings=10000,
                      gui_profile='quick', gui_seconds=35., gui_max_seconds=45.,
                      gui_model_renderings=4096, gui_draft_renderings=1000000,
                      process_timeout_seconds=100.),

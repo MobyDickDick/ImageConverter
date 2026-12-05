@@ -37,7 +37,7 @@ durch ergebnisabhängige Neuauswahl korrigiert.
 Die native GUI verwendet das unveränderte Profil `quick` (35/45 Sekunden),
 die CLI dieselben Suchzeitangaben und Seed 42. Beide Pfade starten pro Fall
 und Wiederholung mit leerer Historie und neutralem Dateinamen. Die CLI erhält
-eine Million Renderings als Obergrenze. Die GUI behält ihre produktiven
+10.000 Renderings als zulässige Obergrenze des regulären Suchwegs. Die GUI behält ihre produktiven
 Teilbudgets von 4096 Renderings für die Modellphase und einer Million für
 den separaten Entwurfsweg. Das sind zwei getrennte Baseline-Schichten mit
 gleicher maximaler Suchzeit, kein Vergleich gleichartiger Suchalgorithmen
@@ -45,7 +45,7 @@ unter identischer gemeinsamer Rendergrenze. Ein externer 100-Sekunden-Abbruch
 schützt die Messung vor hängenden Prozessen; er ist keine zusätzliche Suchzeit.
 
 Auf Ubuntu und Windows entstehen jeweils 135 Einzelmessungen, insgesamt 270.
-Pro Plattform und Shard werden 24 Protokoll-/Prüfertests ausgeführt. Der
+Pro Plattform und Shard werden 40 Protokoll-/Prüfertests ausgeführt. Der
 Abschluss verlangt sechs vollständige Messshards und zwei Gesamtauswertungen.
 Die breite bestehende Projekt-CI wird zusätzlich durch den Pull Request gestartet.
 
@@ -88,3 +88,14 @@ vollständige Projekt-CI stehen vor dem ersten Lauf noch aus. Das Paket bleibt
 bis zur geprüften vollständigen Bilanz offen. Ergebnisse und direkte Links
 werden nach der GitHub-Abnahme ergänzt; lokale Tests, Konvertierungen,
 Renderings und Benchmarks wurden nicht ausgeführt.
+
+Der [erste unvollständige Messlauf](https://github.com/MobyDickDick/ImageConverter/actions/runs/47552490916)
+bestand die ursprünglichen 24 Protokolltests, war aber keine Abnahme: Die CLI
+wies die nur für freie Grundformensuche erlaubte Million Renderings bereits
+bei der Argumentprüfung zurück. Vor der vollständigen Messung wurde deshalb
+für alle regulären CLI-Läufe die zulässige Grenze von 10.000 festgelegt;
+es wurde kein anderer Suchalgorithmus aktiviert. Eingaben und Annotationen
+bleiben unverändert. Ausserdem bleiben abgelehnte Beschreibungen jetzt als
+Eingabebefund erhalten und brechen den Messharness nicht vorzeitig ab. Zusätzliche
+Negativkontrollen sichern alle drei Relationsverträge, Gegenbelege zu behaupteten
+Erfolgen, ungültige Zeiten und die Bindung des Gesamtergebnisses an Manifest/Commit.

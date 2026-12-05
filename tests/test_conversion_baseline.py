@@ -1,5 +1,6 @@
 """Integrity, fail-closed evidence and externally annotated geometry controls."""
 import copy
+import hashlib
 import json
 
 import pytest
@@ -43,9 +44,13 @@ def fixture():
     reports = []
     for i, case in enumerate(cases):
         rows = [dict(name=case['name'], path=p, repeat=n, split='development',
-            source_sha256=case['sha256'], description_sha256='text', seed=42,
+            source_sha256=case['sha256'], description='text',
+            description_sha256=hashlib.sha256(b'text').hexdigest(), seed=42,
             process_timeout=False, returncode=0, evidence_errors=[], complete_pass=False,
-            runtime_raster_pass=True, total_seconds=1.+n, exported=True,
+            runtime_raster_pass=True, total_seconds=1.+n, preparation_seconds=.1,
+            conversion_seconds=.7, certification_seconds=.2, exported=True,
+            certification=dict(metrics=dict(mupdf=dict(satisfactory=True), librsvg=dict(satisfactory=True)),
+                               native=dict(passed=False)),
             first_complete_success_seconds_upper_bound=None,
             earliest_evidenced_failure='annotation_or_oracle_gap')
             for n in range(3) for p in case['paths']]
@@ -142,3 +147,76 @@ def test_text_inventory_is_earliest_evidenced_violation_even_with_later_budget_e
 def test_no_external_annotation_cannot_certify_complete_success():
     result = check(svg(HEAD+STEM), (100, 100), None)
     assert result['status'] == 'unverified' and not result['passed']
+
+
+VALVE = ('<rect x="10" y="30" width="20" height="20" stroke="gray"/>'
+    '<polygon points="60,40 50,10 70,10"/><polygon points="60,40 50,70 70,70"/>'
+    '<line x1="30" y1="40" x2="60" y2="40" stroke="gray"/>'
+    '<line x1="10" y1="30" x2="30" y2="50" stroke="gray"/>'
+    '<line x1="10" y1="50" x2="30" y2="30" stroke="gray"/>')
+VALVE_EXPECTED = dict(inventory=dict(square=1, triangle=2, line=3), relations=[
+    'two_triangles_share_vertex', 'head_stem_to_shared_vertex', 'square_diagonals'])
+CIRCLE = ('<circle cx="50" cy="50" r="40"/>'
+    '<line x1="30" y1="15" x2="30" y2="85" stroke="gray"/>'
+    '<line x1="70" y1="15" x2="70" y2="85" stroke="gray"/>'
+    '<line x1="35" y1="70" x2="65" y2="70" stroke="gray"/>'
+    '<line x1="50" y1="70" x2="50" y2="40" stroke="gray"/>')
+CIRCLE_EXPECTED = dict(inventory=dict(circle=1, line=4), relations=['two_chords_on_circle', 'inner_tee'])
+
+
+@pytest.mark.parametrize('content,expected', [(VALVE, VALVE_EXPECTED), (CIRCLE, CIRCLE_EXPECTED)])
+def test_other_frozen_relation_contracts_have_independent_positive_controls(content, expected):
+    assert check(svg(content), (100, 100), expected)['passed']
+
+
+@pytest.mark.parametrize('original,replacement', [('60,40 50,70', '60,47 50,70'),
+    ('x2="60" y2="40"', 'x2="53" y2="40"'), ('x2="30" y2="50"', 'x2="30" y2="44"')])
+def test_each_valve_relation_detects_damage(original, replacement):
+    assert not check(svg(VALVE.replace(original, replacement)), (100, 100), VALVE_EXPECTED)['passed']
+
+
+@pytest.mark.parametrize('original,replacement', [('x1="30" y1="15"', 'x1="30" y1="30"'),
+                                               ('x1="50" y1="70"', 'x1="50" y1="60"')])
+def test_circle_rim_and_tee_damage_are_independently_rejected(original, replacement):
+    assert not check(svg(CIRCLE.replace(original, replacement)), (100, 100), CIRCLE_EXPECTED)['passed']
+
+
+@pytest.mark.parametrize('fault', ['nan', 'negative', 'paint_renderer_missing', 'false_complete',
+                                 'missing_certificate', 'false_first_success', 'fingerprint'])
+def test_contradictory_certification_or_timing_is_rejected(fault):
+    manifest, reports = fixture()
+    row = reports[0]['records'][0]
+    if fault == 'nan':
+        row['total_seconds'] = float('nan')
+    elif fault == 'negative':
+        row['certification_seconds'] = -1
+    elif fault == 'paint_renderer_missing':
+        del row['certification']['metrics']['librsvg']
+    elif fault == 'false_complete':
+        row['complete_pass'] = True
+    elif fault == 'missing_certificate':
+        row['certification'] = None
+    elif fault == 'false_first_success':
+        row['first_complete_success_seconds_upper_bound'] = .1
+    else:
+        row['description'] = 'Unbound text'
+    with pytest.raises(ValueError):
+        compare(reports, manifest)
+
+
+def test_manifest_and_measurement_revision_are_bound_to_the_aggregating_checkout():
+    manifest, reports = fixture()
+    with pytest.raises(ValueError, match='frozen manifest'):
+        compare(reports, manifest, manifest_digest='another')
+    with pytest.raises(ValueError, match='measured checkout'):
+        compare(reports, manifest, revision='another')
+
+
+def test_rejected_description_is_preserved_for_real_entry_point_measurement():
+    from tools.evaluate_conversion_baseline import resolve_case, compile_diagnostic
+    case = dict(path='artifacts/images_to_convert/ZZ0001.jpg', split='development',
+                paths=['cli', 'gui'], expected=None)
+    text = 'SVG-Bauteil: a.svg und freier Zusatztext'
+    resolved = resolve_case(case, {'ZZ0001': text})
+    assert text in resolved
+    assert compile_diagnostic(resolved, case)['error']

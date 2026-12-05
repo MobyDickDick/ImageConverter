@@ -7,7 +7,8 @@ on:
       - 'tools/freeze_conversion_baseline.py'
       - 'tools/check_conversion_baseline_scene.py'
       - 'tests/test_conversion_baseline.py'
-      - 'artifacts/evaluation/conversion_baseline_v1/**'
+      - 'artifacts/evaluation/conversion_baseline_v1/manifest.json'
+      - 'artifacts/evaluation/conversion_baseline_v1/descriptions.xml'
       - '.github/workflows/conversion-baseline.yml'
   workflow_dispatch:
 

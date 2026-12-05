@@ -20,6 +20,7 @@ import subprocess
 import sys
 import time
 from unittest.mock import patch
+from xml.etree import ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT/'artifacts/evaluation/conversion_baseline_v1/manifest.json'
@@ -107,8 +108,21 @@ def description_mapping(manifest):
 def resolve_case(case, mapping):
     require_executable(case)
     from src.iCCModules.imageCompositeConverterNaming import getBaseNameFromFileImpl
-    from src.iCCModules.imageCompositeConverterPerceptionReflection import Reflection
-    text, _ = Reflection(mapping).parseDescription(getBaseNameFromFileImpl(case['path']), Path(case['path']).name)
+    from src.iCCModules.imageCompositeConverterPerceptionReflection import Reflection, _collect_description_fragments
+    from src.iCCModules.imageCompositeConverterSimilarity import resolve_similarity_description
+    filename = Path(case['path']).name
+    base = getBaseNameFromFileImpl(filename)
+    try:
+        text, _ = Reflection(mapping).parseDescription(base, filename)
+    except ValueError:
+        # A rejected description is an input finding, not a reason to drop its
+        # measurement. Preserve exactly the text production tries to validate.
+        fragments = _collect_description_fragments(mapping, base, filename)
+        text = ' '.join(f['text'] for f in fragments)
+        try:
+            text = resolve_similarity_description(text, mapping, base_name=getBaseNameFromFileImpl).text
+        except ValueError:
+            pass  # Keep the unresolved input; real entry points report rejection.
     if not text:
         raise ValueError('Missing resolved description: '+case['name'])
     return text
@@ -149,8 +163,13 @@ def gui_worker(case, manifest, destination):
         manager.project_directory = destination/'project'
         try:
             upload = manager.upload('BASELINE_SOURCE.jpg', (ROOT/case['path']).read_bytes())
-            started = manager.start(upload['id'], description, manifest['budgets']['gui_profile'],
-                                    seed=manifest['seed'], use_current_svg=False)
+            try:
+                started = manager.start(upload['id'], description, manifest['budgets']['gui_profile'],
+                                        seed=manifest['seed'], use_current_svg=False)
+            except (gui.RequestError, ValueError) as exc:
+                write(destination/'gui.json', dict(status='request_rejected',
+                    entrypoint_rejection=str(exc), exception_type=type(exc).__name__))
+                return
             manager.threads[-1].join(timeout=manifest['budgets']['process_timeout_seconds']-10)
             result = manager.snapshot(started['id'])
             write(destination/'gui.json', result)
@@ -177,8 +196,9 @@ def observe_exports(destination, started, seen, exports):
     for path in candidates:
         try:
             content = path.read_bytes()
+            ET.fromstring(content)  # Never snapshot a partially written export.
             identity = hashlib.sha256(content).hexdigest()
-        except OSError:
+        except (OSError, ET.ParseError):
             continue
         if identity in seen:
             continue
@@ -251,15 +271,15 @@ def run_case(case, path, repeat, destination, manifest, mapping):
     if path == 'cli':
         inputs = destination/'input'
         inputs.mkdir()
-        shutil.copyfile(ROOT/case['path'], inputs/'BASELINE_SOURCE.jpg')
+        shutil.copyfile(ROOT/case['path'], inputs/'UPLOAD.jpg')
         table = destination/'description.csv'
         with table.open('w', encoding='utf-8', newline='') as stream:
             writer = csv.writer(stream)
             writer.writerow(['Wurzelform', 'Beschreibung'])
-            writer.writerow(['BASELINE_SOURCE', description])
+            writer.writerow(['UPLOAD', description])
         command = [sys.executable, '-u', '-m', 'src.imageCompositeConverter', str(inputs),
             '--descriptions-path', str(table), '--output-dir', str(destination/'output'),
-            '--start', 'BASELINE_SOURCE', '--end', 'BASELINE_SOURCE', '--execution-mode', 'semantic-only',
+            '--start', 'UPLOAD', '--end', 'UPLOAD', '--execution-mode', 'semantic-only',
             '--search-seed', str(manifest['seed']), '--search-seconds', str(b['cli_seconds']),
             '--search-max-seconds', str(b['cli_max_seconds']), '--search-min-seconds', '0',
             '--search-budget', str(b['cli_renderings']), '--form-history', 'fixed',
@@ -304,7 +324,7 @@ def run_case(case, path, repeat, destination, manifest, mapping):
             with failure.open(encoding='utf-8-sig', newline='') as stream:
                 worker_failures += list(csv.DictReader(stream, delimiter=';'))
     contexts = [e for e in events if e.get('event') in {'image_search_context_finished', 'supervisor_deadline'}]
-    final = destination/'output/converted_svgs/BASELINE_SOURCE.svg' if path == 'cli' else next(
+    final = destination/'output/converted_svgs/UPLOAD.svg' if path == 'cli' else next(
         iter((destination/'jobs').glob('*/result.svg')), None)
     certificate_started = time.monotonic()
     certifications = []
@@ -321,9 +341,10 @@ def run_case(case, path, repeat, destination, manifest, mapping):
     budget_stopped = any(e.get('stop_reason') in {'time_limit', 'render_budget'} for e in contexts) or any(
         d.get('stop_reason') == 'time_limit' for d in drafts)
     evidence_errors = []
-    if not contexts:
+    rejected_at_entry = bool(gui and gui.get('entrypoint_rejection'))
+    if not contexts and not rejected_at_entry:
         evidence_errors.append('missing_search_context')
-    if path == 'gui' and (gui is None or gui['status'] not in {'done', 'error'}):
+    if path == 'gui' and (gui is None or gui['status'] not in {'done', 'error', 'request_rejected'}):
         evidence_errors.append('missing_terminal_gui_state')
     for folder in folders:
         if folder.is_dir():
@@ -345,7 +366,7 @@ def run_case(case, path, repeat, destination, manifest, mapping):
         renderings=sum(e.get('event') == 'candidate_rendered' and not e.get('cached', False) for e in events)
                    + sum(d.get('evaluations', 0) for d in drafts),
         rendering_scope='Initial CLI journal renders plus each separate GUI draft context report; independent certification renders excluded and timed separately.',
-        certification=certification, exported=final_sha is not None,
+        certification=certification, export_history=certifications, exported=final_sha is not None,
         runtime_raster_pass=bool(certification and certification['runtime_raster_pass']),
         complete_pass=bool(certification and certification['complete_pass']),
         budget_stopped=budget_stopped)
@@ -362,7 +383,7 @@ def percentile(values, fraction):
     return sorted(values)[max(0, math.ceil(len(values)*fraction)-1)] if values else None
 
 
-def compare(reports, manifest):
+def compare(reports, manifest, *, manifest_digest=None, revision=None):
     import statistics
     expected = {(c['name'], path, repeat) for c in executable_cases(manifest)
                 for path in c['paths'] for repeat in range(manifest['repeats'])}
@@ -374,6 +395,10 @@ def compare(reports, manifest):
         raise ValueError('Missing or duplicate shard')
     if len({r['revision'] for r in reports}) != 1 or len({r['manifest_sha256'] for r in reports}) != 1:
         raise ValueError('Mixed measurement revisions or manifests')
+    if manifest_digest is not None and reports[0]['manifest_sha256'] != manifest_digest:
+        raise ValueError('Reports do not match frozen manifest')
+    if revision is not None and reports[0]['revision'] != revision:
+        raise ValueError('Reports do not match measured checkout')
     by_name = {c['name']: c for c in executable_cases(manifest)}
     descriptions = {}
     for row in rows:
@@ -381,9 +406,26 @@ def compare(reports, manifest):
             raise ValueError('Input/seed binding changed')
         if row['name'] in descriptions and descriptions[row['name']] != row['description_sha256']:
             raise ValueError('Paired descriptions differ')
+        if hashlib.sha256(row['description'].encode()).hexdigest() != row['description_sha256']:
+            raise ValueError('Description fingerprint does not match recorded text')
         descriptions[row['name']] = row['description_sha256']
         if row['process_timeout'] or row['returncode'] != 0 or row['evidence_errors']:
             raise ValueError('Execution error/timeout; measurements retained, protocol incomplete')
+        for key in ('preparation_seconds', 'conversion_seconds', 'certification_seconds', 'total_seconds'):
+            if not math.isfinite(row[key]) or row[key] < 0:
+                raise ValueError('Invalid measured duration')
+        certificate = row.get('certification')
+        if row['exported'] != bool(certificate):
+            raise ValueError('Export has no matching final certificate')
+        raster_pass = bool(certificate and all(m['satisfactory'] for m in certificate['metrics'].values())
+                           and set(certificate['metrics']) == {'mupdf', 'librsvg'})
+        complete = bool(raster_pass and certificate['native']['passed'])
+        if row['runtime_raster_pass'] != raster_pass or row['complete_pass'] != complete:
+            raise ValueError('Pass flags contradict independent certificates')
+        first = row['first_complete_success_seconds_upper_bound']
+        if first is not None and (not math.isfinite(first) or first < 0 or
+                not any(e['complete_pass'] for e in row.get('export_history', []))):
+            raise ValueError('First-success time has no certified exported witness')
     totals = {}
     for split, path in sorted({(r['split'], r['path']) for r in rows}):
         group = [r for r in rows if r['split'] == split and r['path'] == path]
@@ -440,7 +482,9 @@ def main():
         case = next(c for c in manifest['cases'] if c['name'] == args.gui_worker)
         gui_worker(case, manifest, args.output)
     elif args.compare:
-        result = compare([json.loads(p.read_text(encoding='utf-8')) for p in args.compare], manifest)
+        revision = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
+        result = compare([json.loads(p.read_text(encoding='utf-8')) for p in args.compare], manifest,
+                         manifest_digest=sha(MANIFEST), revision=revision)
         write(args.output, result)
         print(json.dumps(result['totals'], ensure_ascii=False, indent=2))
         compact = {k: v for k, v in result.items() if k != 'records'}

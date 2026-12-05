@@ -1730,7 +1730,7 @@
   "budgets": {
     "cli_seconds": 35.0,
     "cli_max_seconds": 45.0,
-    "cli_renderings": 1000000,
+    "cli_renderings": 10000,
     "gui_profile": "quick",
     "gui_seconds": 35.0,
     "gui_max_seconds": 45.0,
@@ -1738,6 +1738,8 @@
     "gui_draft_renderings": 1000000,
     "process_timeout_seconds": 100.0
   },
+  "initial_incomplete_run": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47552490916",
+  "budget_correction": "The initial CLI pilot rejected 1000000 renderings at argument validation before conversion. Freeze the regular CLI maximum 10000 for all complete measurements; keep the native algorithm, all inputs and annotations unchanged.",
   "budget_scope": "Equal 45s search caps; native GUI model/draft slices retained. Paths are separate strata, not equal-render-budget competing algorithms.",
   "reserve_policy": "No conversion, fitting, description compilation or result-based selection for reserved families in this package. Historically exposed catalogue; prospective reserve, not blind holdout.",
   "prior_reserves": "Existing sealed families including HC0010 and Rail remain untouched.",
