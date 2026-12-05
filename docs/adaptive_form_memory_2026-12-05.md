@@ -56,8 +56,13 @@ SQLite-Transaktionen koordinieren parallele Prozesse. Eine gesperrte,
 beschädigte oder nicht beschreibbare Datenbank wird im Versuchsbericht als
 `unavailable` beziehungsweise `write_unavailable` ausgewiesen; die aktuelle
 Suche bleibt nutzbar. SQLite verwendet bei Sperrkonflikten ein Wartezeitlimit
-von 50 Millisekunden. Die Statistik selbst hat noch keine globale Aufbewahrungs-
-oder Löschregel. Löschen beziehungsweise ein neuer Pfad setzt die Historie zurück.
+von 50 Millisekunden. Parallele Schreiber können dieses Limit unter Last
+erreichen; ihre dann ausdrücklich abgewiesenen Statistikupdates werden nicht
+nachträglich erneut geschrieben. Bestätigte Transaktionen bleiben vollständig
+und zählen gleiche Evidenz nur einmal. Das Gedächtnis ist damit kein lückenloses
+Auditprotokoll aller Konvertierungen. Die Statistik selbst hat noch keine
+globale Aufbewahrungs- oder Löschregel. Löschen beziehungsweise ein neuer Pfad
+setzt die Historie zurück.
 
 ## Reproduzierbare GitHub-Abnahme
 
