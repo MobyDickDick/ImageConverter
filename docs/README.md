@@ -1,5 +1,7 @@
 # Dokumentationsindex
 
+- [CONVERSION-BASELINE-01: reale GUI-/CLI-Ausgangsmessung und getrennte Reserven (2026-12-05)](conversion_baseline_2026-12-05.md)
+
 - [Konvertierungsstrategie: Ursache bei AC0204_M_sia, allgemeine Prioritäten und Abnahme (2026-12-05)](conversion_strategy_2026-12-05.md)
 
 - [Adaptive Formmodelle AP4: eingefrorener realer CLI-Katalogvergleich (2026-12-05)](adaptive_catalogue_2026-12-05.md)
