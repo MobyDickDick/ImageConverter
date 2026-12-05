@@ -19,11 +19,16 @@ Läufe sind kein ausreichender nächster Entwicklungsschritt.
    widersprüchliche und unverstandene Angaben sichtbar behandeln. Dieselben
    Verpflichtungen für Modellauswahl, allgemeine Suche und Endprüfung verwenden.
 3. **Symmetrie allgemein und verbindlich erhalten (SYMMETRY-CONTRACT-01).**
-   Beschriebene horizontale und vertikale Symmetrie an die gesamte betroffene
-   Geometrie binden. Achsenlage und Geltungsbereich explizit führen;
-   Selbstspiegelung oder Partner konstruktiv ableiten. Jeder Suchoperator und
-   jede Vorlagenänderung muss die Beziehung erhalten. Gleichbedeutende
-   Formulierungen und unabhängige asymmetrische Gegenproben prüfen.
+   Formsymmetrie an die betroffene Geometrie binden; Farben, Verläufe und
+   Transparenz unabhängig davon rekonstruieren. Ein asymmetrischer Verlauf
+   braucht keine Ausnahme von der Formsymmetrie. Mehrere horizontale,
+   vertikale oder schräge Achsen gleichzeitig mit Lage, Richtung und
+   Geltungsbereich führen; zusammengehörige Punkte/Objekte konstruktiv ableiten.
+   Jeder Suchoperator und jede Vorlagenänderung muss alle geltenden Achsen
+   erhalten. Farbsymmetrie nur bei ausdrücklicher eigener Aussage verlangen.
+   Ein-, Zwei-, Drei- und Vierachsigkeit sowie analytische Kreissymmetrie auch
+   mit asymmetrischen Verläufen prüfen; geometrische und farbliche
+   Gegenproben getrennt beurteilen.
 4. **Gültige Konstruktionen mit belegter Positionsabdeckung anpassen
    (RELATION-FIT-01, POSITION-COVERAGE-01).**
    Vorhandene Rastervorschläge für native Primitive wiederverwenden. Erst

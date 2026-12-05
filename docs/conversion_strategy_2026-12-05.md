@@ -123,7 +123,7 @@ abdecken und die verbleibenden Lücken offenlegen**. Eine zufällige Wolke oder
 ein Parameter-Rundlauf darf nicht als vollständige Suche bezeichnet werden.
 Unzureichende Abdeckung ist auch kein Beweis, dass keine passende Lösung existiert.
 
-## Ergänzende Prüfung: horizontale Symmetrie als allgemeiner Vertrag
+## Ergänzende Prüfung: Formsymmetrie unabhängig von Farbe und Achsenzahl
 
 Die Angabe «die Form ist bezüglich einer horizontalen Symmetrieachse
 symmetrisch» ist bisher keine allgemein durchgesetzte Szeneneigenschaft.
@@ -148,8 +148,58 @@ Diese Beziehungen müssen bereits Startvorschläge, gemeinsame Verschiebungen,
 lokale Optimierung und Vorlagenänderungen erhalten. Eine zulässige Hälfte
 beziehungsweise die unabhängigen Parameter werden optimiert, die abhängigen
 Punkte daraus abgeleitet. Die ausgegebene native Geometrie wird unabhängig
-auf Spiegelung geprüft. «Form» bindet die Geometrie; Farbsymmetrie oder eine
-Ausnahme für den Verlauf müssen ihrem beschriebenen Geltungsbereich folgen.
+auf Spiegelung geprüft.
+
+**Formsymmetrie verpflichtet ausschliesslich die beschriebene Geometrie.**
+Füllfarben, Verlaufsrichtung, Farbstopps und Transparenz werden separat aus
+Beschreibung und Raster bestimmt. Ein asymmetrischer Verlauf braucht keine
+zusätzliche Ausnahme von der Formsymmetrie. Beispielsweise kann ein Quadrat
+vier geometrische Spiegelachsen besitzen und trotzdem einen Verlauf von
+dunkel oben links zu hell unten rechts tragen. Die Form muss spiegelgleich
+bleiben, das farbige Renderbild muss es dabei nicht sein. Farbsymmetrie wird
+nur bei einer entsprechenden ausdrücklichen Aussage als eigene Beziehung
+verbindlich; mehrdeutige Aussagen werden sichtbar behandelt.
+
+Die IR führt deshalb geometrische Symmetrie und Farb-/Verlaufsbedingungen
+getrennt. Eine Spiegelung der Geometrie darf Verlauf, Farbstopps und deren
+Koordinatensystem nicht automatisch mitspiegeln oder durch symmetrische Farben
+ersetzen. Je nach beobachteter beziehungsweise beschriebener Farbgestaltung
+bleiben ein gemeinsamer durchgehender Verlauf oder getrennte Objektverläufe
+erhalten. Ein blosses Spiegeln einer komplett eingefärbten SVG-Gruppe wäre
+dafür kein allgemeiner Konstruktionsmechanismus. Die Symmetrieprüfung bewertet
+native Konturen, Positionen und die betroffenen geometrischen Beziehungen;
+Farbe und Verlauf behalten ihre eigene Raster-/Stilprüfung. Ein Spiegelvergleich
+des vollständigen Farbrasters darf einen geometrisch symmetrischen Fall mit
+korrektem asymmetrischem Verlauf nicht als Formfehler zurückweisen.
+
+**Mehrere genannte Achsen gelten gleichzeitig.** Die vorhandenen begrenzten
+Wege verwenden dagegen einen einzelnen `axis`-/`symmetry`-Wert. Im
+[Rechteck-Relationsparser](../src/iCCModules/imageCompositeConverterRelations.py)
+wählt ein `if`/`elif` zwischen horizontal und vertikal; eine zweite erkannte
+Richtung wird dadurch nicht zu einer zweiten gleichzeitig geltenden Achse.
+Auch der [Kreis-/Linienvertrag](../src/iCCModules/imageCompositeConverterSymmetricCircleLines.py)
+beschreibt nur eine Achse. Das ist keine allgemeine Mehrfachsymmetrie.
+
+Der gemeinsame Vertrag braucht eine Menge von Achsen je betroffener Form
+oder Gruppe, jede mit Lage und Richtung. Horizontale, vertikale und schräge
+Achsen sind zulässig. Für dieselbe begrenzte Form müssen die Achsen und alle
+daraus folgenden Spiegelungen gemeinsam geometrisch konsistent sein. Eine
+Änderung muss die gesamte Beziehung erhalten, statt abwechselnd eine Achse zu
+reparieren und dabei die andere zu verletzen. Bei mehreren Achsen derselben
+begrenzten Form wird ihr gemeinsamer Mittelpunkt mitgeführt; verschiedene
+Teilformen können jeweils eigene Achsen und Mittelpunkte besitzen.
+
+Zwei senkrechte Achsen erzeugen vier zusammengehörige Punktlagen; ein Punkt
+auf einer Achse oder im Schnittpunkt wird dabei nicht mehrfach angelegt.
+Bei mehr Achsen werden die durch wiederholte Spiegelungen zusammengehörigen
+Punkte beziehungsweise Objekte als gemeinsame Gruppe behandelt. Daraus
+entsteht keine Erlaubnis, zusätzliche beschriebene Objekte zu erfinden.
+Die Beschreibung von zwei Achsen verlangt deren Einhaltung, nicht das Fehlen
+weiterer Achsen. Ein Kreis besitzt sogar unendlich viele geometrische
+Spiegelachsen; das wird über seine analytische Form ausgedrückt und nicht
+durch endloses Aufzählen von Spiegelungen. Widersprüchliche oder noch nicht
+unterstützte Achsenkombinationen werden ausdrücklich ausgewiesen.
+
 Bei fehlender Unterstützung oder unklarer Zuordnung wird das ausdrücklich
 gemeldet. Die Symmetrie darf weder still verschwinden noch als beliebig
 überstimmbarer Pixelbonus behandelt werden. Diese Einschränkung reduziert
@@ -186,7 +236,7 @@ ausschliesslich auf GitHub Actions.
 | --- | --- | --- |
 | 1 | **CONVERSION-BASELINE-01** | Vor Runtimeänderungen mindestens drei unterschiedliche reale Entwicklungsfamilien und mindestens drei andere reale Prüffamilien mit allen verwandten Varianten trennen. Originale, Beschreibungen, erwartete Inventare/Beziehungen, Ausgangscommit und Budgets einfrieren. GUI und CLI getrennt bis zum Export messen. Jeden Fehler der frühesten belegten Stufe zuordnen: Text/Inventar, Beziehungen, Startgeometrie, Optimierung, Endprüfung oder Budget. Annotationslücken sichtbar lassen. |
 | 2 | **DESCRIPTION-SCENE-01** | Die vorhandene Geometry-IR als gemeinsamen Vertrag verwenden: jede verstandene Aussage mit Textbeleg, Objektidentität, Anzahl, Zugehörigkeit, Stil und Relation. Adjektiv-/Genitivformen, bestimmte Wiederverweise und widersprüchliche Mengen allgemein behandeln. Fehlende Unterstützung und Mehrdeutigkeit dürfen keine vollständige Freigabe ergeben. Modellauswahl, GUI-/CLI-Suche und Endprüfung verbrauchen denselben Vertrag. Unabhängig annotierte äquivalente Formulierungen und widersprüchliche Gegenproben prüfen; kein weiterer AC0204-Wortlautpatch als Abschluss. |
-| 2a, vor freier Positionsoptimierung | **SYMMETRY-CONTRACT-01** | Horizontale und vertikale Symmetrie als allgemeine IR-Beziehung an beliebige unterstützte native Inventare binden. Achsenlage, Selbstspiegelung/Partner, Geltungsbereich und Farb-/Verlaufsausnahmen explizit führen. Alle Suchoperatoren und Vorlagenänderungen erhalten die Beziehung konstruktiv; unabhängige native Endprüfung. Gleichbedeutende Sätze, verschobene Achsen, gedrehte/gemischte Formen und absichtlich asymmetrische Gegenproben an mehreren Familien prüfen. |
+| 2a, vor freier Positionsoptimierung | **SYMMETRY-CONTRACT-01** | Formsymmetrie als allgemeine IR-Beziehung an beliebige unterstützte native Inventare binden, unabhängig von Füllfarben, Verlauf und Transparenz; Farbsymmetrie nur bei ausdrücklicher eigener Aussage. Eine Menge gleichzeitig geltender horizontaler, vertikaler oder schräger Achsen mit Lage, Richtung, Geltungsbereich und zusammengehörigen Punkten/Objekten führen. Alle Suchoperatoren und Vorlagenänderungen erhalten sämtliche Achsen konstruktiv; unabhängige native Endprüfung, separate Farb-/Verlaufsprüfung. Gleichbedeutende Sätze, verschobene/gedrehte Achsen, ein Rechteck mit zwei Achsen, ein gleichseitiges Dreieck mit drei, ein Quadrat mit vier und analytische Kreissymmetrie prüfen, jeweils auch mit asymmetrischen Verläufen. Geometrische Gegenproben müssen jeweils gezielt eine der mehreren Achsen verletzen; andere Kontrollen müssen unzulässig gespiegelte oder symmetrisierte Verläufe erkennen. Teilform-/Gesamtformbezug, redundante Achsen und widersprüchliche Angaben an mehreren Familien prüfen. |
 | 3a, begleitet RELATION-FIT-01 | **POSITION-COVERAGE-01** | Den aus Beziehungen verbleibenden zulässigen Parameterraum mit Grenzen und Auflösung ausweisen. Deterministische grobe Raum-/Winkelzellen vor gezielter Verfeinerung abdecken, mehrere räumlich verschiedene vielversprechende Zweige und gekoppelte Gruppenbewegungen erhalten. Randlagen einschliessen, soweit der Vertrag sie erlaubt. Vorgeschlagene, vorab verworfene, tatsächlich gerenderte und rasteridentische Versuche getrennt zählen; besuchte Zellen, offene Lücken und budgetbedingten Abbruch protokollieren. Begrenzte kleine Raster vollständig gegen eine unabhängige Aufzählung prüfen; bei grossen Räumen nur die tatsächlich nachgewiesene Abdeckung behaupten. |
 | 3 | **RELATION-FIT-01** | Bestehende Rastervorschläge an diese IR anschliessen. Kontaktpunkte, Diagonalen, Parallelität, Symmetrie und Gruppenzugehörigkeit konstruktiv erhalten, soweit tatsächlich beschrieben. Erst Struktur und Anordnung, dann gekoppelte Geometrie, lokale Linien und schliesslich Farbe/Verlauf anpassen. Fehlende Strukturen über begrenzte zulässige Hypothesen untersuchen. Nachweis auf mindestens drei Entwicklungsfamilien; abgelehnte beschädigte Objekte und Beziehungen schützen vollständige native Ausgaben. |
 | 4 | **SEARCH-YIELD-01** | Fortschritt je Fehlerregion, Strukturhypothese und Suchweg messen. Bei Plateau begründete alternative Struktur, Startgeometrie oder Parameterskala wählen. Automatische Wiederholungen brauchen einen neuen Ansatz und ein gemeinsames Gesamtbudget. Wenn kein produktiver Zweig bleibt, Erschöpfung beziehungsweise fehlende Fähigkeit offen melden. Profildeadline, Rendergrenzen, Abbruch und der beste vollständig geprüfte Stand bleiben verbindlich; keine versteckte Budgetverkürzung. Nutzen des vorhandenen Gedächtnisses durch einen Kontrollarm isolieren, einschliesslich Lade-/Schreibkosten. |
