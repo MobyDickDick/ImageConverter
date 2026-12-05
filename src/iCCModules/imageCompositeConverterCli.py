@@ -87,6 +87,10 @@ def parseArgsImpl(
                         help='Freie Population aus beschriebenen Grundformen statt vorbereiteten Motivmodellen suchen')
     parser.add_argument('--primitive-memory', type=Path,
                         help='Suchpopulation und Lösungen hier speichern; gleicher Seed setzt dieselbe Bild-/Beschreibungssuche fort')
+    parser.add_argument('--form-memory', type=Path,
+                        help='Dauerhaftes Formmodellgedächtnis (Default: Ausgabeverzeichnis/search/form-history.sqlite3)')
+    parser.add_argument('--form-history', choices=('learned', 'fixed'), default='learned',
+                        help='learned: Strategiereihenfolge lernen und erfolglose Bereiche merken; fixed: feste Reihenfolge ohne Historie')
     from src.iCCModules.imageCompositeConverterComponents import BOT_NAMES
     parser.add_argument('--disable-search-bot', action='append', default=[], choices=BOT_NAMES,
                         help='Komponentenvergleich: Bot in der adaptiven Parametersuche abschalten; wiederholbar')
@@ -600,6 +604,9 @@ def runMainImpl(
         handoff=getattr(args, 'search_context', None),
         primitive_exploration=getattr(args, 'primitive_exploration', False),
         primitive_memory=getattr(args, 'primitive_memory', None),
+        form_memory=getattr(args, 'form_memory', None) or
+            Path(getattr(args, 'output_dir', None) or 'artifacts/converted_images')/'search/form-history.sqlite3',
+        form_history=getattr(args, 'form_history', 'learned'),
     ):
         try:
             if args.ac08_regression_set:

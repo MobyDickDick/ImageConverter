@@ -2,7 +2,7 @@
 
 Each model keeps one resumable registration, including unsuccessful trials.
 Quality and recent progress allocate bounded turns; every model gets a probe.
-The evidence belongs to this comparison, never to a different input image.
+Optional family history changes model order; failed regions are input-bound.
 """
 from __future__ import annotations
 
@@ -14,11 +14,12 @@ from src.iCCModules.imageCompositeConverterAdaptiveSearch import (
     vector_quality_score,
 )
 from src.iCCModules.imageCompositeConverterFilledSymbols import _register_steps
-from src.iCCModules.imageCompositeConverterSearchPortfolio import progress
+from src.iCCModules.imageCompositeConverterSearchPortfolio import progress, settings
 
 
 def compare_form_models(models, *, image, render_fn, error_fn, validate_fn,
-                        source, render_budget=448, probe_renderings=24):
+                        source, render_budget=448, probe_renderings=24,
+                        family=None, description=None):
     """Return the best semantically valid fit within one shared render budget.
 
     Probes and refinements resume the same iterator. Failed coordinates and
@@ -32,6 +33,14 @@ def compare_form_models(models, *, image, render_fn, error_fn, validate_fn,
         raise ValueError('Models require unique names')
     session = current_search()
     start = time.monotonic()
+    config = settings() or {}
+    fixed = config.get('form_history') == 'fixed'
+    memory = None
+    if (not fixed and config.get('form_memory') and family and description is not None):
+        from src.iCCModules.imageCompositeConverterFormMemory import FormMemory
+        memory = FormMemory(config['form_memory'], family=family, image=image, description=description)
+        models = memory.ordered(models)
+    failures = {}
     attempts, states, jobs, rasters, qualities = [], {}, {}, {}, {}
     rendered = cache_hits = 0
     best = None
@@ -53,6 +62,12 @@ def compare_form_models(models, *, image, render_fn, error_fn, validate_fn,
             exhausted=False, stop_reason=None, shape_anchor=None, error_anchor=None,
             initial_score=None, stale_trials=0,
             patience=max(8, 2*len(model['parameters'])+1))
+        failures[name] = []
+
+        def failed(parameters, raster):
+            if memory is not None and len(failures[name]) < 512:
+                from src.iCCModules.imageCompositeConverterFormMemory import thumbnail
+                failures[name].append((parameters.tolist(), thumbnail(raster)))
 
         def observed(parameters, measured):
             nonlocal best, best_quality
@@ -67,6 +82,7 @@ def compare_form_models(models, *, image, render_fn, error_fn, validate_fn,
             # Semantics remain mandatory even for a pixel-perfect alternative.
             if not validate_fn(svg):
                 state['rejected'] += 1
+                failed(parameters, raster)
                 return
             pixels_key = raster_identity(raster)
             if pixels_key not in qualities:
@@ -74,6 +90,8 @@ def compare_form_models(models, *, image, render_fn, error_fn, validate_fn,
             quality = qualities[pixels_key]
             if quality is None or not math.isfinite(error):
                 return
+            if not quality['passed']:
+                failed(parameters, raster)
             score = vector_quality_score(quality)
             if state['initial_score'] is None:
                 state['initial_score'] = score
@@ -110,7 +128,8 @@ def compare_form_models(models, *, image, render_fn, error_fn, validate_fn,
         return _register_steps(model['parameters'], model['geometry_count'],
             model['build'], model['valid'], image, counted, error_fn, source+'_'+name,
             max_evaluations=render_budget, allow_portfolio=False, on_candidate=observed,
-            reconsider_after=0)
+            reconsider_after=0,
+            avoid_candidate=(lambda p: memory.avoids(name, p, model['geometry_count'])) if memory else None)
 
     def attempt(name, phase, allowance):
         nonlocal turn
@@ -227,6 +246,20 @@ def compare_form_models(models, *, image, render_fn, error_fn, validate_fn,
         selection_policy='quality_progress_with_exploration',
         remembered_trials=sum(state['trials'] for state in states.values()),
         duplicate_renderings_avoided=cache_hits)
+    if memory is not None:
+        observations = {}
+        for name, state in states.items():
+            rows = [row for row in attempts if row['model'] == name]
+            if not rows or not state['trials']:
+                continue
+            observations[name] = dict(passed=bool(state['quality'] and state['quality']['passed']),
+                preferred=preferred_quality(state['quality']),
+                renderings=sum(row['renderings'] for row in rows),
+                seconds=sum(row['seconds'] for row in rows))
+        memory.save(observations, failures)
+        report['history'] = memory.report()
+    report['history_policy'] = 'fixed' if fixed else 'learned' if memory else 'disabled'
+    report['model_order'] = [model['name'] for model in models]
     progress(source, event='form_model_comparison_finished', **report)
     if best is not None:
         best['model_comparison'] = report

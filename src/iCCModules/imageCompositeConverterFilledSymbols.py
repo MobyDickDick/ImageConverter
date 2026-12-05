@@ -16,14 +16,14 @@ def _register(parameters, geometry_count, build, valid, image, render_fn, error_
               *, preserve_initial_error=False, loss_fn=None, initial_error_bound=None, satisfactory_fn=None,
               refinement_steps=(1., .5, .25, .125), allow_portfolio=True, reconsider_after=None,
               max_evaluations=None, initial_candidates=(), eager_satisfactory=False, early_stop_fn=None,
-              coordinate_sweeps=2, seeded_order=True):
+              coordinate_sweeps=2, seeded_order=True, avoid_candidate=None):
     return drain(_register_steps(parameters, geometry_count, build, valid, image, render_fn, error_fn, source,
         preserve_initial_error=preserve_initial_error, loss_fn=loss_fn,
         initial_error_bound=initial_error_bound, satisfactory_fn=satisfactory_fn,
         refinement_steps=refinement_steps, allow_portfolio=allow_portfolio, reconsider_after=reconsider_after,
         max_evaluations=max_evaluations, initial_candidates=initial_candidates,
         eager_satisfactory=eager_satisfactory, early_stop_fn=early_stop_fn,
-        coordinate_sweeps=coordinate_sweeps, seeded_order=seeded_order))
+        coordinate_sweeps=coordinate_sweeps, seeded_order=seeded_order, avoid_candidate=avoid_candidate))
 
 
 def _register_steps(parameters, geometry_count, build, valid, image, render_fn, error_fn, source,
@@ -31,7 +31,7 @@ def _register_steps(parameters, geometry_count, build, valid, image, render_fn, 
               refinement_steps=(1., .5, .25, .125), initial_candidates=(), eager_satisfactory=False,
               allow_portfolio=True, reconsider_after=None, max_evaluations=None,
               on_candidate=None, early_stop_fn=None,standalone_satisfactory=False,
-              coordinate_sweeps=2, seeded_order=True):
+              coordinate_sweeps=2, seeded_order=True, avoid_candidate=None):
     """Bounded coordinate descent; optionally retain the best admissible iterate.
 
     A custom search loss does not override the caller's initial error bound.
@@ -92,6 +92,11 @@ def _register_steps(parameters, geometry_count, build, valid, image, render_fn, 
         svg = build(p)
         if svg in render_cache:
             return render_cache[svg]
+        # Always remeasure the original registration. Historical failed regions
+        # may avoid later proposals, but never supply a loss, raster or winner.
+        if render_cache and avoid_candidate is not None and avoid_candidate(p):
+            render_cache[svg] = None
+            return None
         if max_evaluations is not None and evaluations >= max_evaluations:
             return None
         measured_started = session.elapsed if session else 0.

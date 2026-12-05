@@ -731,6 +731,7 @@ class Jobs:
                        "--start", "UPLOAD", "--end", "UPLOAD", "--execution-mode", "semantic-only",
                        "--search-seconds", str(seconds), "--search-max-seconds", str(maximum),
                        "--search-seed", str(job["search_seed"]),
+                       "--form-memory", str(self.directory / 'form-history.sqlite3'),
                        "--fail-on-batch-failures", "--log-file", str(folder / "converter.local.log")]
             exploring = job['profile'] in {'explore5', 'explore10'}
             from src.iCCModules.imageCompositeConverterSceneProgram import scene_program
