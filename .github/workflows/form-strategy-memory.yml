@@ -29,6 +29,7 @@ jobs:
       OPENBLAS_NUM_THREADS: '1'
       OMP_NUM_THREADS: '1'
       IMAGE_CONVERTER_ISOLATE_SVG_RENDER: '0'
+      PYTEST_PER_TEST_TIMEOUT_SECONDS: '90'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

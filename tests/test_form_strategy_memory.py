@@ -16,6 +16,11 @@ from src.iCCModules.imageCompositeConverterFormModels import compare_form_models
 from tests.test_form_model_comparison import model
 
 
+# Two genuine supervised CLI starts include imports, export and independent
+# rechecks. An acceptance timeout must fail instead of becoming an A5 xfail.
+pytestmark = pytest.mark.per_test_timeout(90, fail_on_timeout=True)
+
+
 IMAGE = np.full((16, 16, 3), 100, np.uint8)
 
 
