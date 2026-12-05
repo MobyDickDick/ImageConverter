@@ -36,6 +36,18 @@ def write(path, value):
         stream.write('\n')
 
 
+def freeze_description_table(directory):
+    """Keep all catalogue references, exact bytes and line endings with the study."""
+    source = ROOT/'artifacts/images_to_convert/Finale_Wurzelformen_V3.xml'
+    snapshot = directory/'descriptions.xml'
+    relative = snapshot.resolve().relative_to(ROOT).as_posix()
+    content = source.read_bytes()
+    snapshot.parent.mkdir(parents=True, exist_ok=True)
+    with snapshot.open('xb') as stream:
+        stream.write(content)
+    return relative, hashlib.sha256(content).hexdigest()
+
+
 def freeze(path):
     """Read files only: no imports of fitters, rendering or test execution."""
     previous = json.loads((ROOT/'artifacts/evaluation/adaptive_form_models_v1/manifest.json').read_text())
@@ -69,13 +81,13 @@ def freeze(path):
         source = Path(paths[requested.casefold()])
         case.update(image=source.as_posix(), image_sha256=sha(ROOT/source), shard=index % 3,
                     catalogue_description=by_name[case['name']]['description'])
+    descriptions, descriptions_sha256 = freeze_description_table(path.parent)
     write(path, dict(schema='adaptive-catalogue-v1', baseline_commit=BASELINE,
         current_commit=subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
         scope='stratified real catalogue CLI cross-section; previously exposed inputs, no blind or population claim',
         selection='SHA256(ap4-frozen-v1:filename) minimum per broad family and historical pass/non-pass stratum',
         seconds=20., render_budget=448, seed=42, repeats=3, shards=3,
-        descriptions='artifacts/images_to_convert/Finale_Wurzelformen_V3.xml',
-        descriptions_sha256=sha(ROOT/'artifacts/images_to_convert/Finale_Wurzelformen_V3.xml'),
+        descriptions=descriptions, descriptions_sha256=descriptions_sha256,
         inventory_sha256=sha(inventory), excluded_holdout_families=sorted(excluded),
         training_names=[c['name'] for c in cases if c['name'] in
                         {'GE0022', 'GE0037_S', 'GE0039_S', 'GE0039_M', 'GE0039_L'}], cases=cases))
