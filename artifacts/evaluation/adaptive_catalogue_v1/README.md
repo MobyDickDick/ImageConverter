@@ -12,9 +12,16 @@ Drei echte CLI-Arme vergleichen die AP1-Ausgangsversion
 `de007f5a29e0d4e8dc29bd74609bb6606f7289fc`, die aktuelle AP2-/AP3-Suche ohne
 Gedächtnis (`fixed`) und mit Gedächtnis (`learned`). Alle verwenden dieselben
 Originalbytes, die hashgebundene vollständige aktuelle Beschreibungstabelle,
-Seed 42, höchstens 448 Renderings und fünf Sekunden Such-/Maximalbudget.
+Seed 42, höchstens 448 Renderings und 20 Sekunden Such-/Maximalbudget.
 Die Ausgangsversion enthält AP1 und die vollständigen Suchadapter; der Vergleich
 isoliert damit AP2/AP3, nicht sämtliche historischen Änderungen seit AP0.
+
+Die erste unvollständige Diagnose verwendete fünf Sekunden; die reale CLI
+beendete damit bekannte Kreis-Pfeil-Worker vor Modellabschluss und Export.
+Vor der vollständigen Messung wurde deshalb für sämtliche Arme das bereits
+in CLI-Abnahmen verwendete 20-Sekundenbudget festgelegt. Der alte Lauf und die
+Protokollrevision bleiben im Manifest verlinkt. Auswahl, Originale, Seed,
+Rendergrenze, Runtime und Qualitätsgates bleiben erhalten.
 
 Fünf bekannte Kreis-Pfeil-Regressionen trainieren die aktuelle Historie einmal
 pro Plattform/Shard. Jeder Prüfversuch erhält eine eigene Kopie dieser Datenbank.
@@ -39,7 +46,9 @@ AP4-Qualitätsziel. Ein korrekt gemessener negativer Befund darf technisch grün
 sein. Verlorene Einzelpässe, unvollständige Paarinventare, fehlende Journale,
 Prozessfehler und überschrittene Rendergrenzen machen den Workflow rot.
 Suchdeadlines bleiben kooperativ; der echte CLI beaufsichtigt seine Worker.
-Die äussere Messaufsicht beendet einen einzelnen CLI nach 45 Sekunden und
+Worker-Zeitlimits bleiben als Konvertierungsfehler einschliesslich ihrer vom
+Aufsichtsprozess gesicherten Zeit-/Renderzähler sichtbar. Die äussere
+Messaufsicht beendet einen einzelnen CLI nach 45 Sekunden und
 protokolliert ihn als Ausführungsfehler, ohne ihn aus dem Vergleich zu entfernen.
 
 Reproduktion ausschliesslich in GitHub Actions: `adaptive-catalogue.yml`.

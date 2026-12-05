@@ -73,7 +73,7 @@ def freeze(path):
         current_commit=subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
         scope='stratified real catalogue CLI cross-section; previously exposed inputs, no blind or population claim',
         selection='SHA256(ap4-frozen-v1:filename) minimum per broad family and historical pass/non-pass stratum',
-        seconds=5., render_budget=448, seed=42, repeats=3, shards=3,
+        seconds=20., render_budget=448, seed=42, repeats=3, shards=3,
         descriptions='artifacts/images_to_convert/Finale_Wurzelformen_V3.xml',
         descriptions_sha256=sha(ROOT/'artifacts/images_to_convert/Finale_Wurzelformen_V3.xml'),
         inventory_sha256=sha(inventory), excluded_holdout_families=sorted(excluded),
@@ -137,6 +137,14 @@ def run_case(case, arm, checkout, destination, memory, manifest):
     total_seconds = time.monotonic()-started
     events = journal(output/'search/progress.jsonl')
     contexts = [e for e in events if e.get('event') == 'image_search_context_finished']
+    # The supervisor persists a complete counter snapshot when it terminates a
+    # worker. Its journal legitimately has no normal context-finished event.
+    deadlines = [json.loads(p.read_text(encoding='utf-8'))
+                 for p in (output/'reports').glob('*_deadline.json')]
+    contexts += deadlines
+    failure_table = output/'reports/batch_failure_summary.csv'
+    with failure_table.open(encoding='utf-8-sig', newline='') if failure_table.exists() else open(os.devnull) as stream:
+        worker_failures = list(csv.DictReader(stream, delimiter=';'))
     renderings = max([e.get('renderings', 0) for e in contexts]+
                      [sum(e.get('event') == 'candidate_rendered' for e in events)])
     search_seconds = max([e.get('elapsed_seconds', 0.) for e in contexts]+[0.])
@@ -180,13 +188,18 @@ def run_case(case, arm, checkout, destination, memory, manifest):
         reasons.append('render_budget_exceeded')
     if not contexts:
         reasons.append('missing_search_evidence')
+    if any(d.get('stop_reason') == 'time_limit' for d in deadlines):
+        reasons.append('worker_time_limit')
+    if any(d.get('blocked_svg_reads') for p in (output/'reports').glob('*_reference_access.json')
+           for d in [json.loads(p.read_text(encoding='utf-8'))]):
+        reasons.append('forbidden_reference_access')
     record = dict(name=case['name'], family=case['family'], split=case['split'], arm=arm,
         passed=not reasons, failures=reasons, returncode=returncode, process_timeout=timed_out,
         total_seconds=total_seconds, search_seconds=search_seconds, renderings=renderings,
         certification_seconds=time.monotonic()-certification_started,
         semantics=semantics, semantic_failure=semantic_failure, quality=quality,
         independent_quality=independent, svg_sha256=svg_hash, contexts=contexts,
-        comparisons=comparisons, failed_model_attempts=sum(
+        worker_failures=worker_failures, comparisons=comparisons, failed_model_attempts=sum(
             e.get('event') == 'form_model_attempt' and not e.get('pixel_passed', False) for e in events),
         image_sha256=case['image_sha256'], description=description,
         description_sha256=hashlib.sha256(description.encode()).hexdigest(), command=command)
@@ -212,6 +225,9 @@ def evaluate(args):
         if case['name'] in manifest['training_names']:
             training.append(run_case(case, 'learned', ROOT, args.output/'training'/case['name'], memory, manifest))
     training_hash = sha(memory) if memory.exists() else None
+    if training_hash is None:
+        write(args.output/'training-failure.json', dict(training=training))
+        raise RuntimeError('No completed form-memory training; comparison would be untrained')
     records = []
     for repeat in range(manifest['repeats']):
         for index, case in enumerate(manifest['cases']):
@@ -233,7 +249,7 @@ def evaluate(args):
         revision=subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
         baseline_commit=actual, training_sha256=training_hash, training=training, cases=records)
     write(args.output/'summary.json', report)
-    if any(r['process_timeout'] or r['returncode'] != 0 or
+    if any(r['process_timeout'] or r['returncode'] != 0 or 'forbidden_reference_access' in r['failures'] or
            'missing_search_evidence' in r['failures'] or 'render_budget_exceeded' in r['failures'] for r in records+training):
         raise SystemExit('Execution/evidence/budget failure; all measurements retained')
 

@@ -25,7 +25,7 @@ jobs:
         os: [ubuntu-24.04, windows-latest]
         shard: [0, 1, 2]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 35
+    timeout-minutes: 45
     env:
       OPENBLAS_NUM_THREADS: '1'
       OMP_NUM_THREADS: '1'
