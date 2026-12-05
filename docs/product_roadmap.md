@@ -1,6 +1,66 @@
 # Roadmap: Konvertierungsqualität, danach Produkt (2026-10-09)
 
-Aktuelle Gewichtung vom 23.10.2026: [Struktursuche und Komposition zuerst](weakness_review_2026-10-23.md).
+## Verbindliche Prioritäten ab 5.12.2026
+
+Die [Strategieprüfung vom 5.12.2026](conversion_strategy_2026-12-05.md)
+ersetzt die älteren Nächster-Schritt-Hinweise dieser Roadmap. Anlass ist die
+stockende Konvertierung von `AC0204_M_sia.jpg`; Ziel ist die Verbesserung über
+verschiedene Bilder hinweg. Ein weiterer Bildadapter, mehr Seeds oder längere
+Läufe sind kein ausreichender nächster Entwicklungsschritt.
+
+1. **Fehlerstufen und Ausgangsleistung belegen (CONVERSION-BASELINE-01).**
+   Vor Runtimeänderungen eine begrenzte, geschichtete reale Entwicklungsmenge
+   und davon getrennte neue Prüffamilien festlegen. GUI und CLI unterscheiden;
+   Übersetzung, Forminventar, Beziehungen, Startgeometrie, Optimierung und
+   Endprüfung getrennt ausweisen. Bekannte Fehler bleiben Regressionen.
+2. **Vollständige gemeinsame Szenenbeschreibung herstellen
+   (DESCRIPTION-SCENE-01).** Form, Anzahl, Bauteilzugehörigkeit und Beziehungen
+   mit Herkunft im Text in die vorhandene Geometry-IR übertragen. Mehrdeutige,
+   widersprüchliche und unverstandene Angaben sichtbar behandeln. Dieselben
+   Verpflichtungen für Modellauswahl, allgemeine Suche und Endprüfung verwenden.
+3. **Gültige Konstruktionen gezielt anpassen (RELATION-FIT-01).**
+   Vorhandene Rastervorschläge für native Primitive wiederverwenden. Erst
+   Anordnung und gekoppelte Geometrie, dann lokale Details und Farbe optimieren.
+   Gemeinsame Kontaktpunkte, Diagonalen und andere verstandene Beziehungen
+   konstruktiv erhalten; fehlende Strukturen durch begrenzte Alternativen suchen.
+4. **Suchzeit nach belegtem Nutzen verteilen (SEARCH-YIELD-01).**
+   Plateau, unverändertes Inventar und wiederholte Fehler erkennen. Zeit auf
+   passende Struktur-/Teilbildhypothesen umverteilen. Das bestehende Gedächtnis
+   nach Suchpfad und Fehlerursache nutzen; automatische Seed-Wiederholungen
+   benötigen einen begründeten neuen Ansatz und ein gemeinsames Gesamtbudget.
+5. **Jedes Paket am realen Nutzen abnehmen (CATALOGUE-BENEFIT-01).**
+   Ab dem ersten Paket dieselben Eingaben, Budgets und drei gepaarten
+   Wiederholungen auf GitHub Actions vergleichen. Mehr vollständig bestandene
+   Bilder bei höchstens gleicher Gesamtzeit, einschliesslich Lern-/Ladekosten,
+   und keine verlorenen bisherigen Erfolge sind das gemeinsame Ziel. Zeit bis
+   zum ersten vollständigen Erfolg sowie Median und p95 separat berichten.
+   Noch unbekannte reale Familien entscheiden über die Übertragbarkeit.
+
+Die Abnahme läuft begleitend zu 1–4; sie wird nicht erst nach dem Ausbau
+begonnen. Eine reine Beschleunigung oder synthetische Funktionsabnahme wird
+als Teilfortschritt ausgewiesen und schliesst das gemeinsame Qualitätsziel
+nicht ab. Vollständigkeit bedeutet alle beschriebenen Objekte und Beziehungen
+pro freigegebenem Bild. Die Katalogabdeckung bleibt ein getrenntes Mass.
+Die bestehenden Qualitätsgrenzen und die unabhängige Rendererprüfung bleiben
+verbindlich. Fehlende Fähigkeiten ausdrücklich benennen, keine Details für
+einen besseren globalen Pixelwert auslassen.
+
+AP4 hat keine zusätzliche erfolgreiche reale Konvertierung und keinen
+allgemeinen Laufzeitgewinn nachgewiesen. Der bisher vorgesehene unmittelbare
+Ausbau des Kreis-Pfeil-Formmodellvergleichs auf weitere Familien ist deshalb
+nachgeordnet: zuerst die Ursache auf der tatsächlich benutzten Pipeline-Stufe
+belegen. Eine neue Modellfamilie benötigt den Nachweis einer gemeinsamen
+Fähigkeitslücke und die oben genannte Abnahme. Die untenstehenden historischen
+Familienabschlüsse und Zahlen sind keine aktuelle Katalogbilanz.
+
+Die konkreten nächsten Pakete und ihre Abschlusskriterien stehen im
+[Strategiebericht](conversion_strategy_2026-12-05.md#arbeitspakete-und-abnahme)
+und in [open_tasks.md](open_tasks.md). Die bisherige Plan-B-Rotation bleibt
+sichtbar, bestimmt aber vor diesen Paketen keinen weiteren Einzelbildpatch.
+
+## Historische Gewichtung und bisherige Familienpakete
+
+Damals geltende Gewichtung vom 23.10.2026: [Struktursuche und Komposition zuerst](weakness_review_2026-10-23.md).
 SEARCH-STRUCTURE-01 ist mit alternativen Restbildzerlegungen im bestehenden
 Verlaufsszenenweg begonnen. Add/Remove/Replace und die
 [Aufteilung verbundener Komponenten](next_arbeitspaket_2026-10-23_component_splits.md)
