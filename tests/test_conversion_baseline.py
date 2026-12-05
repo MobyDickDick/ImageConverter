@@ -245,3 +245,48 @@ def test_hidden_or_unverified_paint_cannot_prove_the_visible_stem(attribute, enc
     stem = STEM if encoding == 'line' else '<path d="M 50 50 L 50 85" stroke="gray"/>'
     result = check(svg(HEAD+stem.replace('/>', ' '+attribute+'/>')), (100, 100), EXPECTED)
     assert not result['passed'] and result['status'] == 'unverified'
+
+
+@pytest.mark.parametrize('fault', ['valid', 'cli', 'missing_stop', 'not_running',
+    'zero_exit', 'wrong_command', 'gui_error', 'not_deadline', 'no_renders', 'no_draft'])
+def test_native_gui_deadline_requires_observed_cancellation_and_retains_journal_gap(fault):
+    from tools.evaluate_conversion_baseline import witnessed_gui_model_deadline
+    path = 'gui'
+    stop = dict(was_running=True, returncode=1, command=['python', '-m', 'src.imageCompositeConverter'])
+    gui = dict(status='done', search_stop_reason='time_limit', baseline_native_process_stops=[stop])
+    events, drafts = [dict(event='candidate_rendered')], [dict(evaluations=12)]
+    if fault == 'cli': path = 'cli'
+    elif fault == 'missing_stop': gui['baseline_native_process_stops'] = []
+    elif fault == 'not_running': stop['was_running'] = False
+    elif fault == 'zero_exit': stop['returncode'] = 0
+    elif fault == 'wrong_command': stop['command'] = ['python', '-m', 'src.imageConverterDraft']
+    elif fault == 'gui_error': gui['status'] = 'error'
+    elif fault == 'not_deadline': gui['search_stop_reason'] = 'cancelled'
+    elif fault == 'no_renders': events = []
+    elif fault == 'no_draft': drafts = []
+    assert witnessed_gui_model_deadline(path, gui, events, drafts) is (fault == 'valid')
+
+
+@pytest.mark.parametrize('raises', [False, True])
+def test_stop_observer_preserves_native_call_return_and_exception(raises):
+    from tools.evaluate_conversion_baseline import observe_native_stop
+    from types import SimpleNamespace
+    process = SimpleNamespace(pid=123, args=['native'], returncode=None)
+    process.poll = lambda: process.returncode
+    calls, observations = [], []
+    def native_stop(actual):
+        calls.append(actual)
+        process.returncode = -9
+        if raises:
+            raise RuntimeError('native failure')
+        return 'native result'
+    observed = observe_native_stop(native_stop, observations, 0.)
+    if raises:
+        with pytest.raises(RuntimeError, match='native failure'):
+            observed(process)
+    else:
+        assert observed(process) == 'native result'
+    assert calls == [process]
+    assert observations[0]['was_running'] is True
+    assert observations[0]['returncode'] == -9
+    assert observations[0]['pid'] == 123 and observations[0]['command'] == ['native']

@@ -158,9 +158,11 @@ def gui_worker(case, manifest, destination):
     from src import imageConverterGui as gui
     mapping = description_mapping(manifest)
     description = (destination/'description.txt').read_text(encoding='utf-8')
-    # Real Jobs.upload/start/run and real subprocesses; only the data destination
-    # and the immutable catalogue table differ from the normal GUI session.
-    with patch.object(gui, 'catalog_descriptions', return_value=mapping):
+    # Observe native cancellation without changing its implementation or budgets.
+    stops = []
+    stop = observe_native_stop(gui.stop_process_tree, stops, time.monotonic())
+    with patch.object(gui, 'catalog_descriptions', return_value=mapping), \
+            patch.object(gui, 'stop_process_tree', side_effect=stop):
         manager = gui.Jobs(destination/'jobs')
         manager.project_directory = destination/'project'
         try:
@@ -174,6 +176,7 @@ def gui_worker(case, manifest, destination):
                 return
             manager.threads[-1].join(timeout=manifest['budgets']['process_timeout_seconds']-10)
             result = manager.snapshot(started['id'])
+            result['baseline_native_process_stops'] = stops
             write(destination/'gui.json', result)
             if result['status'] not in {'done', 'error'}:
                 raise RuntimeError('GUI worker did not finish')
@@ -181,6 +184,33 @@ def gui_worker(case, manifest, destination):
                 raise RuntimeError('Cold GUI baseline unexpectedly reused a reference SVG')
         finally:
             manager.close()
+
+
+def observe_native_stop(native_stop, observations, started):
+    def observed(process):
+        running = process.poll() is None
+        try:
+            return native_stop(process)
+        finally:
+            observations.append(dict(pid=process.pid, command=process.args,
+                was_running=running, returncode=process.poll(),
+                observed_seconds=time.monotonic()-started))
+    return observed
+
+
+def witnessed_gui_model_deadline(path, gui, events, drafts):
+    """A native GUI kill can prevent the model worker's terminal journal flush.
+
+    Do not fabricate that event or a complete rendering count. Require the
+    observed native process-tree stop, actual model renders, completed draft
+    report and terminal GUI time-limit state instead of just a log phrase.
+    """
+    return bool(path == 'gui' and gui and gui.get('status') == 'done'
+        and gui.get('search_stop_reason') == 'time_limit' and drafts
+        and any(e.get('event') == 'candidate_rendered' for e in events)
+        and any(s.get('was_running') is True and s.get('returncode') not in (None, 0)
+            and 'src.imageCompositeConverter' in s.get('command', [])
+            for s in gui.get('baseline_native_process_stops', [])))
 
 
 def stop_process(process):
@@ -344,7 +374,8 @@ def run_case(case, path, repeat, destination, manifest, mapping):
         d.get('stop_reason') == 'time_limit' for d in drafts)
     evidence_errors = []
     rejected_at_entry = bool(gui and gui.get('entrypoint_rejection'))
-    if not contexts and not rejected_at_entry:
+    native_gui_deadline = not contexts and witnessed_gui_model_deadline(path, gui, events, drafts)
+    if not contexts and not rejected_at_entry and not native_gui_deadline:
         evidence_errors.append('missing_search_context')
     if path == 'gui' and (gui is None or gui['status'] not in {'done', 'error', 'request_rejected'}):
         evidence_errors.append('missing_terminal_gui_state')
@@ -363,11 +394,13 @@ def run_case(case, path, repeat, destination, manifest, mapping):
         first_complete_success_seconds_upper_bound=min(first) if first else None,
         first_success_scope='First observed exported hash retrospectively certified; 0.2s polling upper bound. No estimate for unexported/internal candidates.',
         contexts=contexts, worker_failures=worker_failures,
+        observability_gaps=['native_GUI_model_deadline_prevented_terminal_context_flush']
+            if native_gui_deadline else [],
         model_outcomes=[e for e in events if e.get('event') == 'model_outcome'],
         draft_reports=[{k: v for k, v in d.items() if k not in {'improvement_history'}} for d in drafts],
         renderings=sum(e.get('event') == 'candidate_rendered' and not e.get('cached', False) for e in events)
                    + sum(d.get('evaluations', 0) for d in drafts),
-        rendering_scope='Initial CLI journal renders plus each separate GUI draft context report; independent certification renders excluded and timed separately.',
+        rendering_scope='Observed lower bound: initial CLI journal renders plus each separate GUI draft context report. Native cancellation can interrupt terminal context flush; no unobserved renders inferred. Independent certification renders excluded and timed separately.',
         certification=certification, export_history=certifications, exported=final_sha is not None,
         runtime_raster_pass=bool(certification and certification['runtime_raster_pass']),
         complete_pass=bool(certification and certification['complete_pass']),
@@ -441,6 +474,7 @@ def compare(reports, manifest, *, manifest_digest=None, revision=None):
             total_seconds_by_repeat=[sum(r['total_seconds'] for r in group if r['repeat'] == n) for n in range(3)],
             failures=dict(Counter(r['earliest_evidenced_failure'] for r in group)),
             missing_export=sum(not r['exported'] for r in group),
+            terminal_context_gaps=sum(bool(r.get('observability_gaps')) for r in group),
             first_success_bounds=[dict(name=r['name'], repeat=r['repeat'],
                 seconds=r['first_complete_success_seconds_upper_bound']) for r in group])
     return dict(schema='conversion-baseline-result-v1', revision=reports[0]['revision'],
@@ -501,7 +535,7 @@ def main():
             'returncode', 'process_timeout', 'evidence_errors', 'preparation_seconds', 'conversion_seconds',
             'certification_seconds', 'total_seconds', 'first_complete_success_seconds_upper_bound',
             'renderings', 'exported', 'runtime_raster_pass', 'complete_pass', 'earliest_evidenced_failure',
-            'certification'}} for row in result['records']]
+            'certification', 'observability_gaps', 'rendering_scope'}} for row in result['records']]
         for row in compact['records']:
             if row.get('certification'):
                 row['certification'] = {k: v for k, v in row['certification'].items()
