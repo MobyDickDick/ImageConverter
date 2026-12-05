@@ -1,5 +1,14 @@
 # ImageConverter
 
+Der Kreis-Pfeil-Modellvergleich nutzt jetzt ein dauerhaftes Versuchsgedächtnis:
+Erfolgreiche Strategien können früher starten, identische bildgebundene
+Fehlbereiche werden bei neuen Seeds erkannt. CLI und Webworker teilen den
+Speicher über Neustarts; `--form-history fixed` ermöglicht einen Vergleich ohne
+Historie. Sechs neue synthetische Prüfbilder bleiben vollständig bestanden und
+werden auf Ubuntu/Windows schneller angepasst. Die allgemeine reale
+Katalogwirkung bleibt offen.
+[Bedienung, GitHub-Messungen und Grenzen](docs/adaptive_form_memory_2026-12-05.md).
+
 Die manuelle Webkonvertierung behält geometrische SVG-Entwürfe auch bei offener
 Beschreibungsprüfung. Unbekannte Formulierungen blockieren den Start nicht.
 Der Ausweichpfad prüft geometrische Modelle; er erzeugt keine Pixelstreifen oder

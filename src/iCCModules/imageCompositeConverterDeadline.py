@@ -219,7 +219,8 @@ def conversion_worker(connection, payload):
                     component_observation=config.get('component_observation', True),
                     neural_model=config.get('neural_model'),
                     primitive_exploration=config.get('primitive_exploration', False),
-                    primitive_memory=config.get('primitive_memory'))
+                    primitive_memory=config.get('primitive_memory'),
+                    form_memory=config.get('form_memory'), form_history=config.get('form_history', 'learned'))
     failures = []
     log_path = Path(spec['reports_out_dir'])/(Path(spec['filename']).stem+'_worker.log')
     with app._optionalLogCapture(str(log_path)), portfolio.search_configuration(**settings):

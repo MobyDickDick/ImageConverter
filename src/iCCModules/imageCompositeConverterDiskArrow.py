@@ -266,4 +266,5 @@ def fit_disk_arrow(width, height, *, description, image, render_fn, error_fn):
     config = settings()
     return compare_form_models(models, image=image, render_fn=render_fn, error_fn=error_fn,
         validate_fn=validate, source='raster_disk_arrow_v1',
+        family='disk_arrow:'+direction, description=description,
         render_budget=min(417, config['budget']) if config else 417)

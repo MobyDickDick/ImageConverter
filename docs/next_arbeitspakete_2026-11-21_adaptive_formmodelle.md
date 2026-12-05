@@ -22,7 +22,7 @@ Ziel ist, mehr Katalogbilder bei gleicher oder kürzerer Laufzeit erfolgreich zu
 
 **Ergebnis** · Der Fitter vergleicht einen Verlauf mit zwei Farbstopps mit einem Verlauf mit zusätzlichem Mittelstopp. Beide werden aus Originalpixeln geschätzt; die Beschreibung verlangt einen Verlauf, deshalb ist eine flache Füllung hier kein zulässiger Kandidat. Anfangsproben und feste Verfeinerung teilen höchstens 417 tatsächliche Renderings beziehungsweise die kleinere konfigurierte Grenze und die bestehende Bilddeadline. Jeder Versuch protokolliert Modell, Phase, Renderings, Zeit, Fehler und Form-/Pixelprüfung. Nur ein semantisch gültiger Fit kann gewinnen; ein bereits bestandener Pixelvertrag wird bei der Auswahl erhalten. Die strengere bestehende Qualitätsmarke erlaubt einen frühen Abschluss, ein bloßer Pixelpass nicht.
 
-Der zusätzliche Verlauf gewinnt bei GE0037_S und GE0039_L im seriellen Vergleich sowie in einer unabhängigen synthetischen Gegenprobe. Die Kreis-Pfeil-Erfolgsquote bleibt bei 5/7; die zusätzliche Suche kostet in diesem historischen AP1-Vergleich mehr Zeit. Das ist eine funktionale Abnahme von AP 1, kein Nachweis für das Laufzeit-/Katalogziel von AP 4. Weitere Formfamilien sind noch nicht an den wiederverwendbaren Modellvergleich angeschlossen. AP2 ist inzwischen funktional abgenommen; AP3 ist das nächste Umsetzungspaket.
+Der zusätzliche Verlauf gewinnt bei GE0037_S und GE0039_L im seriellen Vergleich sowie in einer unabhängigen synthetischen Gegenprobe. Die Kreis-Pfeil-Erfolgsquote bleibt bei 5/7; die zusätzliche Suche kostet in diesem historischen AP1-Vergleich mehr Zeit. Das ist eine funktionale Abnahme von AP 1, kein Nachweis für das Laufzeit-/Katalogziel von AP 4. Weitere Formfamilien sind noch nicht an den wiederverwendbaren Modellvergleich angeschlossen. AP2 und AP3 sind inzwischen innerhalb dieses Modellvergleichs funktional abgenommen; als nächstes folgt die reale Wirkungsmessung in AP4.
 
 ## AP 2 · Suchbudget nach Qualität und Fortschritt verteilen
 
@@ -41,11 +41,11 @@ verlassen. Die allgemeine Wirkung auf weitere Formfamilien bleibt offen.
 
 ## AP 3 · Suchreihenfolge aus verifizierten Läufen lernen
 
-**Status** · Offen. Baut auf AP 1 und AP 2 auf.
+**Status** · Am 5.12.2026 in PR [2112](https://github.com/MobyDickDick/ImageConverter/pull/2112) funktional für den Kreis-Pfeil-Modellvergleich umgesetzt. Dauerhafter transaktionaler Speicher, bild-/text-/versionsgebundene Fehlbereiche und feste Modellreihenfolge ohne Historie als Kontrolle. Sechs vorab definierte neue synthetische Geometrien bestehen auf Ubuntu/Windows dreimal mit beiden Renderern; die Median-Suchzeit sinkt bei gleicher Erfolgsquote von 1,872 auf 1,319 beziehungsweise 1,703 auf 1,423 Sekunden. Die reale Katalogwirkung und weitere Formfamilien bleiben offen. [Nachweise, CI-Status und Grenzen](adaptive_form_memory_2026-12-05.md). Baut auf AP 1 und AP 2 auf. Als nächstes folgt AP4.
 
 - Je Formfamilie und Strategie die Zahl der Versuche, die bestandenen Prüfungen und den Aufwand speichern. Beim nächsten ähnlichen Bild wirksame Strategien früher ausprobieren und einen kleinen Teil des Budgets für Alternativen reservieren.
 - Das Gedächtnis steuert die Reihenfolge. Geometrie und Farben stammen bei jedem Lauf aus dem jeweiligen Original. Für Vergleichsläufe eine feste Suchreihenfolge ohne Historie vorsehen.
-- Auch Fehlversuche berücksichtigen: Bei unveränderten Bildpixeln und unveränderter Beschreibung sollen spätere Konvertierungsstarts bereits erfolglose Suchbereiche erkennen. Identische und lediglich geringfügig veränderte Fehlversuche dürfen nicht durch einen neuen Seed als neue Erkenntnis zählen. Dieses dauerhafte Gedächtnis ist noch nicht umgesetzt; der aktuelle Formmodellvergleich merkt sich Versuche innerhalb eines Vergleichslaufs.
+- Auch Fehlversuche berücksichtigen: Bei unveränderten Bildpixeln und unveränderter Beschreibung sollen spätere Konvertierungsstarts bereits erfolglose Suchbereiche erkennen. Identische und lediglich geringfügig veränderte Fehlversuche dürfen nicht durch einen neuen Seed als neue Erkenntnis zählen. Im Kreis-Pfeil-Modellvergleich ist dieses dauerhafte Gedächtnis jetzt zusätzlich zum lokalen Vergleichscache umgesetzt.
 - **Abnahme** · Auf zuvor ungesehenen Bildern erreicht die gelernte Reihenfolge bei gleichem Budget mehr bestandene Konvertierungen oder benötigt bei mindestens gleicher Erfolgsquote weniger Zeit.
 
 ## AP 4 · Wirkung auf den Katalog messen

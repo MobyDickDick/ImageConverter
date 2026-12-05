@@ -1,5 +1,7 @@
 # Dokumentationsindex
 
+- [Adaptive Formmodelle AP3: dauerhaftes Versuchsgedächtnis und Actions-Abnahme (2026-12-05)](adaptive_form_memory_2026-12-05.md)
+
 - [Adaptive Formmodelle AP2: fortschrittsabhängige Renderkontingente und gepaarte Actions-Abnahme (2026-12-04)](adaptive_form_budget_2026-12-04.md)
 
 - [SEARCH-ROUTES-03: vollständige Adapterimplementierung und laufende Gesamtabnahme (2026-12-04)](search_routes_completion_2026-12-04.md)
