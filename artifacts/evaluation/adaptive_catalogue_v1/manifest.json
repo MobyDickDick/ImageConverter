@@ -1,0 +1,364 @@
+{
+  "schema": "adaptive-catalogue-v1",
+  "baseline_commit": "de007f5a29e0d4e8dc29bd74609bb6606f7289fc",
+  "current_commit": "bfe7dbfddf548b085939b7c37a252da3dffef8a1",
+  "scope": "stratified real catalogue CLI cross-section; previously exposed inputs, no blind or population claim",
+  "selection": "SHA256(ap4-frozen-v1:filename) minimum per broad family and historical pass/non-pass stratum",
+  "seconds": 20.0,
+  "initial_diagnostic_seconds": 5.0,
+  "budget_revision_reason": "The initial incomplete five-second full-CLI pilot terminated known regression workers before model completion/export; use the existing CLI acceptance's twenty-second budget for all arms. Inputs and render budget unchanged; no runtime/gate tuning.",
+  "initial_diagnostic_run": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47532406440",
+  "render_budget": 448,
+  "seed": 42,
+  "repeats": 3,
+  "shards": 3,
+  "descriptions": "artifacts/images_to_convert/Finale_Wurzelformen_V3.xml",
+  "descriptions_sha256": "00b2ef519877855a8e6a9bf86644ce65bf2665b469983a4db67586f0a3b1c1ec",
+  "inventory_sha256": "a3d3a714ca795026b40c397d5bee789c6f8e85dc52f86e4c376e9c01883a3cc0",
+  "excluded_holdout_families": [
+    "disk_marks",
+    "disk_plain",
+    "geometric_scene",
+    "panel_marks",
+    "reserved"
+  ],
+  "training_names": [
+    "GE0022",
+    "GE0037_S",
+    "GE0039_S",
+    "GE0039_M",
+    "GE0039_L"
+  ],
+  "cases": [
+    {
+      "name": "GE0022",
+      "family": "disk_marks",
+      "split": "regression",
+      "historical_status": "pixel_pass",
+      "image": "artifacts/images_to_convert/GE0022.jpg",
+      "image_sha256": "c7bc67075e52b305b157aba28d4730d9696f03d9ff77f153b2f3abd17fc05280",
+      "shard": 0,
+      "catalogue_description": "Eine gefüllte Kreisscheibe mit hellem Rand und waagerechtem Farbverlauf, links dunkler und rechts heller. Mittig liegt ein dunkler gefüllter Pfeil nach rechts: ein waagerechter rechteckiger Schaft geht ohne Lücke in eine breitere dreieckige Spitze über. Der Pfeil hat eine helle Randkontur und liegt vollständig innerhalb des Kreises. Weißer Hintergrund, keine Schriftzeichen. Lage, Abmessungen und Farben ergeben sich aus dem Bild."
+    },
+    {
+      "name": "GE0037_S",
+      "family": "disk_marks",
+      "split": "regression",
+      "historical_status": "pixel_fail",
+      "image": "artifacts/images_to_convert/GE0037_S.jpg",
+      "image_sha256": "0db597188ace07dbbe8efc57b14f0551b3d4c8a12b15a9d893575741a7c19745",
+      "shard": 1,
+      "catalogue_description": "Wie GE0028, aber ohne Hintergrund Abweichung: horizontal gespiegelt"
+    },
+    {
+      "name": "GE0037_M",
+      "family": "disk_marks",
+      "split": "regression",
+      "historical_status": "pixel_fail",
+      "image": "artifacts/images_to_convert/GE0037_M.jpg",
+      "image_sha256": "ed9a6d6656490a89616b3fdd59d54e715921774c15ae7880fd820d9cc63ed598",
+      "shard": 2,
+      "catalogue_description": "Wie GE0028, aber ohne Hintergrund Abweichung: horizontal gespiegelt"
+    },
+    {
+      "name": "GE0037_L",
+      "family": "disk_marks",
+      "split": "regression",
+      "historical_status": "pixel_fail",
+      "image": "artifacts/images_to_convert/GE0037_L.jpg",
+      "image_sha256": "920ad4d21b42a51c6a322992cbdc184334bbe670f4bb64013246a349c8b58872",
+      "shard": 0,
+      "catalogue_description": "Wie GE0028, aber ohne Hintergrund Abweichung: horizontal gespiegelt"
+    },
+    {
+      "name": "GE0039_S",
+      "family": "disk_marks",
+      "split": "regression",
+      "historical_status": "pixel_pass",
+      "image": "artifacts/images_to_convert/GE0039_S.jpg",
+      "image_sha256": "df6b3897046d591af6a6301b0fa398c7693986e586e9cc1cfd9acee530f18a96",
+      "shard": 1,
+      "catalogue_description": "Eine gefüllte Kreisscheibe mit hellem Rand und waagerechtem Farbverlauf, links heller und rechts dunkler. Mittig liegt ein dunkler gefüllter Pfeil nach links: ein waagerechter rechteckiger Schaft geht ohne Lücke in eine breitere dreieckige Spitze über. Der Pfeil hat eine helle Randkontur und liegt vollständig innerhalb des Kreises. Weißer Hintergrund, keine Schriftzeichen. Lage, Abmessungen und Farben ergeben sich aus dem Bild."
+    },
+    {
+      "name": "GE0039_M",
+      "family": "disk_marks",
+      "split": "regression",
+      "historical_status": "pixel_pass",
+      "image": "artifacts/images_to_convert/GE0039_M.jpg",
+      "image_sha256": "4920835127f819b5784f75fee1d6f3607326fc7c8444b3cb21e505d2086958ac",
+      "shard": 2,
+      "catalogue_description": "Eine gefüllte Kreisscheibe mit hellem Rand und waagerechtem Farbverlauf, links heller und rechts dunkler. Mittig liegt ein dunkler gefüllter Pfeil nach links: ein waagerechter rechteckiger Schaft geht ohne Lücke in eine breitere dreieckige Spitze über. Der Pfeil hat eine helle Randkontur und liegt vollständig innerhalb des Kreises. Weißer Hintergrund, keine Schriftzeichen. Lage, Abmessungen und Farben ergeben sich aus dem Bild."
+    },
+    {
+      "name": "GE0039_L",
+      "family": "disk_marks",
+      "split": "regression",
+      "historical_status": "pixel_pass",
+      "image": "artifacts/images_to_convert/GE0039_L.jpg",
+      "image_sha256": "e8a21e05cf1ba218fcd8ed53fd2d5e495e881853157a2b0a9ff9aa17ba563022",
+      "shard": 0,
+      "catalogue_description": "Eine gefüllte Kreisscheibe mit hellem Rand und waagerechtem Farbverlauf, links heller und rechts dunkler. Mittig liegt ein dunkler gefüllter Pfeil nach links: ein waagerechter rechteckiger Schaft geht ohne Lücke in eine breitere dreieckige Spitze über. Der Pfeil hat eine helle Randkontur und liegt vollständig innerhalb des Kreises. Weißer Hintergrund, keine Schriftzeichen. Lage, Abmessungen und Farben ergeben sich aus dem Bild."
+    },
+    {
+      "name": "AC0800_S",
+      "family": "disk_plain",
+      "split": "regression",
+      "historical_status": "pixel_fail",
+      "image": "artifacts/images_to_convert/AC0800_S.jpg",
+      "image_sha256": "440062acb856fb9b0e4162fe7efcb032570d308c530fd12a006777d938260142",
+      "shard": 1,
+      "catalogue_description": "Grauer Kreis mit grauem Rand und hellgrauem Hintergrund"
+    },
+    {
+      "name": "AC0800_M",
+      "family": "disk_plain",
+      "split": "regression",
+      "historical_status": "pixel_pass",
+      "image": "artifacts/images_to_convert/AC0800_M.jpg",
+      "image_sha256": "87e678f9eba18756dccfb9e992990fd8335b43f729f323a1d960ba5f47dcb735",
+      "shard": 2,
+      "catalogue_description": "Grauer Kreis mit grauem Rand und hellgrauem Hintergrund"
+    },
+    {
+      "name": "AC0140_L",
+      "family": "panel_marks",
+      "split": "regression",
+      "historical_status": "pixel_fail",
+      "image": "artifacts/images_to_convert/AC0140_L.jpg",
+      "image_sha256": "7e6de60dfea0a172c6b5b6d8ed73f91a252f4df3dc2bd2d60650d1a8b2db8238",
+      "shard": 0,
+      "catalogue_description": "Ähnlich AC0140_S"
+    },
+    {
+      "name": "AC0152_L",
+      "family": "geometric_scene",
+      "split": "regression",
+      "historical_status": "pixel_fail",
+      "image": "artifacts/images_to_convert/AC0152_L.jpg",
+      "image_sha256": "ac849f87db062ee1b35920a0b74bdb233e04cbe24ac1175d63343c5ada41698f",
+      "shard": 1,
+      "catalogue_description": "Wie AC0151_L, aber rechts mit grauer Kelle und dem Buchstaben „M“. Der Griff liegt auf einer Symmetrieachse des Kreises."
+    },
+    {
+      "name": "GE9013_5M",
+      "family": "arrows_lines",
+      "split": "holdout",
+      "historical_status": "pixel_pass",
+      "image": "artifacts/images_to_convert/GE9013_5M.jpg",
+      "image_sha256": "6a77bde1223298eabc0e05db2588e379502953aa31b46c7724c78f719bde40e2",
+      "shard": 2,
+      "catalogue_description": "Nach unten gerichteter Pfeil: gefüllte dreieckige Spitze unter einem schmaleren rechteckigen vertikalen Schaft. Zwischen Spitze und Schaft liegt ein weißer Abstand. Schaft mit horizontalem Farbverlauf, in der Mitte hell und zu beiden Seiten dunkler. Weißer Hintergrund."
+    },
+    {
+      "name": "z_304",
+      "family": "arrows_lines",
+      "split": "holdout",
+      "historical_status": "pixel_fail",
+      "image": "artifacts/images_to_convert/z_304.jpg",
+      "image_sha256": "e5d6340f329735f6de6bc7a51a536d13aec8a69220fe3f1719733392e6a99ad5",
+      "shard": 0,
+      "catalogue_description": "z_-Dateien sind Rohr-Symbole mit Verzierungen; enthalten sind gerade Rohre, gebogene Rohre und T-Stücke."
+    },
+    {
+      "name": "PCD",
+      "family": "complex_photo",
+      "split": "holdout",
+      "historical_status": "no_svg",
+      "image": "artifacts/images_to_convert/PCD.jpg",
+      "image_sha256": "fed511763f484c2747dc527e30b20537114aca28fd5bd7e13c930aad176376d2",
+      "shard": 1,
+      "catalogue_description": "sehr komplexe Form, wahrscheinlich sehr schwierig zum nachzeichnen. Symbol einer PCD3 von Saia Burgess grefragt"
+    },
+    {
+      "name": "GE1411_S",
+      "family": "diagram",
+      "split": "holdout",
+      "historical_status": "pixel_pass",
+      "image": "artifacts/images_to_convert/GE1411_S.jpg",
+      "image_sha256": "420ae5a1de75d5112698f9ed00a334ad3c825b4669efb2e62ea0caa0e9149072",
+      "shard": 2,
+      "catalogue_description": "Ein Achsendiagramm auf weißem Hintergrund: eine dunkle senkrechte y-Achse links und eine dunkle waagerechte x-Achse unten treffen sich rechtwinklig. Darüber verläuft eine dünne farbige Sinuskurve mit einem Tal und einem Berg von links nach rechts. Keine Pfeilspitzen und keine Schriftzeichen. Lage, Amplitude, Wellenlänge, Strichbreiten und Farben ergeben sich aus dem Bild."
+    },
+    {
+      "name": "GE0013_S",
+      "family": "diagram",
+      "split": "holdout",
+      "historical_status": "pixel_fail",
+      "image": "artifacts/images_to_convert/GE0013_S.jpg",
+      "image_sha256": "3d3bd54e9d758ab465a1230939a70f9a78d13e390c255610d1c9da6a97d10d8e",
+      "shard": 0,
+      "catalogue_description": "Wie GE0012, aber heller"
+    },
+    {
+      "name": "AC0921_L",
+      "family": "disk_label",
+      "split": "holdout",
+      "historical_status": "pixel_pass",
+      "image": "artifacts/images_to_convert/AC0921_L.jpg",
+      "image_sha256": "38eb6b31544ba80a8561839e3cd1438f601871dcfe713e61b14d9f03f340905c",
+      "shard": 1,
+      "catalogue_description": "Eine einfarbig gefüllte Kreisscheibe mit dünner dunkler Randkontur. Am unteren Rand schließt mittig ein gerader senkrechter dunkler Griff nach unten an. Im Inneren steht mittig der einzelne dunkle Großbuchstabe \"Q\" in fetter serifenloser Schrift. Weißer Hintergrund. Keine weiteren Objekte. Lage, Radius, Konturbreite, Grifflänge, Griffbreite, Schriftgröße und Farben ergeben sich aus dem Bild."
+    },
+    {
+      "name": "AC0882_S",
+      "family": "disk_label",
+      "split": "holdout",
+      "historical_status": "pixel_fail",
+      "image": "artifacts/images_to_convert/AC0882_S.jpg",
+      "image_sha256": "bab02adf2ac3124c5ee35888099d346e5dd7981dcb5012ba660cdc1a77502ae4",
+      "shard": 2,
+      "catalogue_description": "Grauer Kreis mit grauem Rand und hellgrauem Hintergrund Abweichung: mit Text \"T\" (Temperatur) Abweichung: mit Griff (dunkelgraue Linie nach unten) Abweichung: nach rechts gedreht, Text immer noch horizontal. Der Griff liegt auf einer Symmetrieachse des Kreises."
+    },
+    {
+      "name": "GE0281",
+      "family": "disk_radial",
+      "split": "holdout",
+      "historical_status": "pixel_pass",
+      "image": "artifacts/images_to_convert/GE0281.jpg",
+      "image_sha256": "d5074a3efc66849601fd053bd6204b77d15711a6671aab635a962003c08f29b1",
+      "shard": 0,
+      "catalogue_description": "Kugelform: ein gefüllter Kreis mit radialem Farbverlauf, innen hell und außen dunkler, auf weißem Hintergrund."
+    },
+    {
+      "name": "GE1202_L",
+      "family": "disk_radial",
+      "split": "holdout",
+      "historical_status": "pixel_fail",
+      "image": "artifacts/images_to_convert/GE1202_L.jpg",
+      "image_sha256": "2ba41bdb17336d7a119963b1f323d874c737c87adecb1685a230544ca30f60af",
+      "shard": 1,
+      "catalogue_description": "Ähnlich GE1002, jedoch heller und mit einem zusätzlichen hellgrauen Rand. Abweichung: rote Farbe innen (grauer Rand ist gleich)"
+    },
+    {
+      "name": "AC0424_2_S",
+      "family": "disk_spiral",
+      "split": "holdout",
+      "historical_status": "pixel_pass",
+      "image": "artifacts/images_to_convert/AC0424_2_S.jpg",
+      "image_sha256": "697911b96ec11dcfa7c5ae131ead85719a1cb7c8bab3c4483b5b52641bede3ca",
+      "shard": 2,
+      "catalogue_description": "Eine gefüllte Kreisscheibe mit dünnem Rand auf hellem Hintergrund. Zwei schräge Linien durchqueren den Kreis von nahe dem linken Rand zu den rechten oberen und unteren Randbereichen und laufen nach links aufeinander zu. Im Kreisinneren liegt eine offene Spirale mit nach innen abnehmendem Radius, die vom linken Bereich gegen den Uhrzeigersinn nach innen läuft. Keine Schriftzeichen und kein Griff. Lage, Abmessungen, Strichstärken und Farben ergeben sich aus dem Bild."
+    },
+    {
+      "name": "AC0422_1_L",
+      "family": "disk_spiral",
+      "split": "holdout",
+      "historical_status": "pixel_fail",
+      "image": "artifacts/images_to_convert/AC0422_1_L.jpg",
+      "image_sha256": "e814279ae1ea737a3791f5e3381ebe17b0cdcca1dcf034868cddaff7ef420a3f",
+      "shard": 0,
+      "catalogue_description": "Unzugeordnete Wurzelform aus der Serie AC0422_1. Dokumentiert ist die große Variante (L) als Einzelbild ohne finale Familienzuordnung. Geometrie-Hinweis: Grundform und Anbauteile sollten analog zu den bereits detaillierten Kreis-/Kellen-Familien beschrieben werden (zuerst Grundkörper wie Kreis/Ellipse/Rechteck/Polygon, danach Leitungen/Griffe/Dreiecke, anschließend vorhandene Zeichenkette im Symbol). Konverter-Hinweis: Bis zur fachlichen Zuordnung als \"manuell prüfen\" behandeln; automatische Nachzeichnung ist nur nach expliziter Geometrie- und Textklassifizierung belastbar. Der Griff liegt auf einer Symmetrieachse des Kreises."
+    },
+    {
+      "name": "AC0404_M_sia",
+      "family": "disk_triangle",
+      "split": "holdout",
+      "historical_status": "pixel_pass",
+      "image": "artifacts/images_to_convert/AC0404_M_sia.jpg",
+      "image_sha256": "571e8a97703512e8d8565ad69055dca127da447d59ca804f684afcff0a9728bd",
+      "shard": 1,
+      "catalogue_description": "Pumpensymbol: Kreis mit einem gefüllten Dreieck, dessen Spitze nach links zeigt. Weißer Hintergrund."
+    },
+    {
+      "name": "AC0401_1_S",
+      "family": "disk_triangle",
+      "split": "holdout",
+      "historical_status": "pixel_fail",
+      "image": "artifacts/images_to_convert/AC0401_1_S.jpg",
+      "image_sha256": "0d624880805480d3dd4b70dfbe27170cc5b0cc32a556f021e0aff0841923e810",
+      "shard": 2,
+      "catalogue_description": "Pumpensymbol grau: grauer Kreis, hellgrauer Hintergund. Im Kreis ist ein dunkelgraues dreieck, Symmetrisch zu senkrechter Linie, nicht ganz gleichseitig (waagrechte Line unten ist ein weig kürzer) Abweichung: Hintergrund Kreis ein wenig dunkler."
+    },
+    {
+      "name": "GE0204_L",
+      "family": "icon_curved",
+      "split": "holdout",
+      "historical_status": "pixel_pass",
+      "image": "artifacts/images_to_convert/GE0204_L.jpg",
+      "image_sha256": "511752b42b7a826ccad8806a625313c8a382cb590a45c7b187296a4a149fad67",
+      "shard": 0,
+      "catalogue_description": "Eine gefüllte Kreisscheibe mit hellem Rand und vertikalem Farbverlauf. Innerhalb des Kreises steht eine aufrechte gefüllte Flamme mit mehreren asymmetrischen spitzen Zungen und rundem Bauch. Eine kleinere helle gefüllte Flamme mit mehreren spitzen Zungen liegt vollständig im unteren Inneren der äußeren Flamme. Heller Hintergrund, keine Schriftzeichen. Lage, Abmessungen und Farben ergeben sich aus dem Bild."
+    },
+    {
+      "name": "GE1101_S",
+      "family": "icon_curved",
+      "split": "holdout",
+      "historical_status": "pixel_fail",
+      "image": "artifacts/images_to_convert/GE1101_S.jpg",
+      "image_sha256": "5b9cedfb0e416575870fcdf7fd5beb89853b15ae9f4aa13d88ac876aca1ad7cb",
+      "shard": 1,
+      "catalogue_description": "Wie BackBottom: hellgraues Quadrat. . Geometrische Variante: identisch zur Referenz."
+    },
+    {
+      "name": "GE1003_M",
+      "family": "icon_geometric",
+      "split": "holdout",
+      "historical_status": "pixel_pass",
+      "image": "artifacts/images_to_convert/GE1003_M.jpg",
+      "image_sha256": "12bb609eb681ed60484ffdb0d988bf99b2f9cf8ebbc43fcf74e5c22cf6d38dd7",
+      "shard": 2,
+      "catalogue_description": "Grüner Haken aus zwei dicken schrägen Liniensegmenten mit kurzem linken und langem rechten Schenkel. Dahinter liegt unten eine graue Kreisscheibe mit grauem Rand und radialem Helligkeitsverlauf, innen hell und außen dunkler. Weißer Hintergrund."
+    },
+    {
+      "name": "btn_electro",
+      "family": "icon_geometric",
+      "split": "holdout",
+      "historical_status": "pixel_fail",
+      "image": "artifacts/images_to_convert/btn_electro.jpg",
+      "image_sha256": "5f4387b7b4a1015a1f9ef60a1f8caa685429a19ef251490455ad709d85f55edd",
+      "shard": 0,
+      "catalogue_description": "Unzugeordnete Wurzelform aus der Serie btn_electro. Das Symbol liegt derzeit nur als einzelnes, noch nicht fachlich klassifiziertes Bildobjekt vor. Dokumentiert ist die dokumentierte Variante (electro). Bitte einer finalen Wurzelform-Kategorie zuordnen."
+    },
+    {
+      "name": "GE9043_1S",
+      "family": "panel_curves",
+      "split": "holdout",
+      "historical_status": "pixel_fail",
+      "image": "artifacts/images_to_convert/GE9043_1S.jpg",
+      "image_sha256": "bb76bee32154de18fa708609106f66ef3f28dd3fd85bbe7027e350d3c5712b94",
+      "shard": 1,
+      "catalogue_description": "Wie BackBottom: hellgraues Quadrat. . Geometrische Variante: identisch zur Referenz."
+    },
+    {
+      "name": "BackColorPopUp",
+      "family": "panel_plain",
+      "split": "holdout",
+      "historical_status": "pixel_pass",
+      "image": "artifacts/images_to_convert/BackColorPopUp.JPG",
+      "image_sha256": "4dd7d0bf58949f74b9b7ac7a201e30b84f6563a6d688fe7ed5a8f2fbbabaf54b",
+      "shard": 2,
+      "catalogue_description": "Unzugeordnete Wurzelform aus der Serie BackColorPopUp. Das Symbol liegt derzeit nur als einzelnes, noch nicht fachlich klassifiziertes Bildobjekt vor. Dokumentiert ist die dokumentierte Variante (—). Bitte einer finalen Wurzelform-Kategorie zuordnen."
+    },
+    {
+      "name": "z_203",
+      "family": "panel_plain",
+      "split": "holdout",
+      "historical_status": "pixel_fail",
+      "image": "artifacts/images_to_convert/z_203.jpg",
+      "image_sha256": "bc5ad7a73b29b04967c7fcb8b120aad03de11fb7598d3acf67d6064d155812a8",
+      "shard": 0,
+      "catalogue_description": "z_-Dateien sind Rohr-Symbole mit Verzierungen; enthalten sind gerade Rohre, gebogene Rohre und T-Stücke."
+    },
+    {
+      "name": "AC0224_S_sia",
+      "family": "valve",
+      "split": "holdout",
+      "historical_status": "pixel_pass",
+      "image": "artifacts/images_to_convert/AC0224_S_sia.jpg",
+      "image_sha256": "aa0809dc9f3cffcbc49f074f5c27ab654637fe5152a4ddd690a4630add212dc2",
+      "shard": 1,
+      "catalogue_description": "Wie AC0221: Wie AC0231, jedoch ohne \"M\" in der Kelle oben. Geometrische Variante: 90° nach rechts gedreht. Der Griff liegt auf einer Symmetrieachse des Kreises."
+    },
+    {
+      "name": "AC0201_L_sia",
+      "family": "valve",
+      "split": "holdout",
+      "historical_status": "pixel_fail",
+      "image": "artifacts/images_to_convert/AC0201_L_sia.jpg",
+      "image_sha256": "7d5e404e71d497747d3d7910d77f8f068e88825a14173790fbb758378af60254",
+      "shard": 2,
+      "catalogue_description": "Es ist ein motorgetriebenes Zweiwegventil. Die beiden Ventile sind horizontal angeordnet. Der Motor ist als Kelle mit einem Griff nach unten realisiert. Bei den Ventilen werden die beiden Formen zusammengehängt und ein Farbübergang gezeichnet."
+    }
+  ]
+}

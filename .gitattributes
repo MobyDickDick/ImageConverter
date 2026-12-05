@@ -2,3 +2,5 @@
 *.yml text eol=lf
 # Independent evidence uses byte hashes, including the historical line endings.
 artifacts/evaluation/** -text whitespace=cr-at-eol
+# Paired catalogue measurements bind the complete original description bytes.
+artifacts/images_to_convert/Finale_Wurzelformen_V3.xml -text
