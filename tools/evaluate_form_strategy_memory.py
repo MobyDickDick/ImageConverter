@@ -19,6 +19,7 @@ import numpy as np
 from src.iCCModules.imageCompositeConverterDiskArrow import fit_disk_arrow
 from src.iCCModules.imageCompositeConverterSearchPortfolio import search_configuration, configured_image_search
 from tools.evaluate_disk_arrow_recheck import symbol_semantics
+from tools.evaluate_svg_text_baseline import render_librsvg
 from tools.run_plan_b_variations import render, measure_quality
 
 
@@ -93,17 +94,22 @@ def main():
         seconds = time.monotonic()-started
         semantics = bool(result and symbol_semantics(result['svg'], direction) == 1)
         quality = measure_quality(image, result['svg']) if result else None
+        independent_quality = (measure_quality(image, result['svg'], render_fn=render_librsvg)
+                               if result else None)
         target = out/label
         target.mkdir(exist_ok=True)
         (target/(name+'-original.svg')).write_text(svg, encoding='utf-8')
         if result:
             (target/(name+'.svg')).write_text(result['svg'], encoding='utf-8')
-        record = dict(name=name, policy=policy, passed=bool(semantics and quality and quality['satisfactory']),
+        record = dict(name=name, policy=policy, passed=bool(semantics and quality and quality['satisfactory']
+            and independent_quality and independent_quality['satisfactory']),
             semantics=semantics, seconds=seconds, renderings=calls, quality=quality,
+            independent_quality=independent_quality,
             comparison=result.get('model_comparison') if result else None,
             source_sha256=hashlib.sha256(svg.encode()).hexdigest(),
             description_sha256=hashlib.sha256(description.encode()).hexdigest())
-        print(json.dumps({k:v for k,v in record.items() if k not in {'comparison','quality'}), flush=True)
+        print(json.dumps({k:v for k,v in record.items()
+                          if k not in {'comparison','quality','independent_quality'}}), flush=True)
         return record
 
     training_path = out/'training.sqlite3'

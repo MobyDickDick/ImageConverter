@@ -86,6 +86,15 @@ Kurztextregistrierung vergleicht außerdem normale/fette Schrift und gemeinsame/
 einzeln positionierte Zeichen. `--search-mode legacy` deaktiviert die zusätzlichen
 Parametersuchen für eine Ablation.
 
+Der Kreis-Pfeil-Modellvergleich lernt seine Modellreihenfolge aus verifizierten
+früheren Versuchen und merkt sich eng begrenzte erfolglose Parameterbereiche
+bei identischem Original und Beschreibung. `--form-memory PFAD` wählt einen
+gemeinsamen SQLite-Speicher; Standard ist
+`AUSGABE/search/form-history.sqlite3`. `--form-history fixed` verwendet die
+ursprüngliche Modellreihenfolge ohne Historienzugriff. Geometrie, Farben und
+Freigabe werden immer neu am aktuellen Bild bestimmt.
+[Verhalten, GitHub-Abnahme und Grenzen](adaptive_form_memory_2026-12-05.md).
+
 Ein früh zufriedenstellender, semantisch geprüfter Fit beendet die angeschlossene
 Suche. Stagnation führt zum Suchwegwechsel und zum Ende weiterer ergebnisloser
 Arbeit. Deutlicher später Fortschritt erlaubt zusätzliche Zeit: standardmäßig

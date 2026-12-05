@@ -1,6 +1,11 @@
 """History can prioritize work, but cannot certify or reconstruct an output."""
 from concurrent.futures import ThreadPoolExecutor
+import json
+from pathlib import Path
 import sqlite3
+import subprocess
+import sys
+from xml.etree import ElementTree as ET
 
 import numpy as np
 import pytest
@@ -144,6 +149,28 @@ def test_unwritable_or_corrupt_history_is_reported_without_breaking_search(tmp_p
     assert result['model_comparison']['history']['status'] == 'unavailable'
 
 
+def test_render_failures_remain_failed_observations_without_fake_success(tmp_path):
+    path = tmp_path/'history.sqlite3'
+    with search_configuration(mode='portfolio', budget=32, form_memory=path):
+        assert compare_form_models([model('broken', 100)], image=IMAGE,
+            render_fn=lambda *_: None, error_fn=lambda *_: pytest.fail('missing raster measured'),
+            validate_fn=lambda _: pytest.fail('missing raster validated'), source='render_failure',
+            family='square', description='square', render_budget=4) is None
+    rows = snapshot(path)
+    assert len(rows) == 1
+    assert rows[0][4:8] == (1, 0, 0, 1)
+
+
+def test_locked_history_does_not_wait_beyond_the_image_search(tmp_path):
+    path = tmp_path/'history.sqlite3'
+    memory(path)
+    with sqlite3.connect(path) as locked:
+        locked.execute('BEGIN EXCLUSIVE')
+        result, calls = run(path)
+        assert result['model_comparison']['satisfactory'] and calls
+        assert result['model_comparison']['history']['status'] == 'unavailable'
+
+
 def test_independent_worker_updates_are_transactional(tmp_path):
     path = tmp_path/'history.sqlite3'
     memory(path)
@@ -155,3 +182,51 @@ def test_independent_worker_updates_are_transactional(tmp_path):
         states = list(pool.map(store, range(8)))
     assert set(states) == {'ready'}
     assert len(snapshot(path)) == 8
+
+
+def test_cli_restarts_share_form_history_through_supervised_workers(tmp_path):
+    import cv2
+    from tests.test_right_disk_arrow_runtime import DESCRIPTION, INDEPENDENT
+    from tools.run_plan_b_variations import render, measure_quality
+    from tools.evaluate_disk_arrow_recheck import symbol_semantics
+    from tools.evaluate_svg_text_baseline import render_librsvg
+    image = render(INDEPENDENT, 104, 92)
+    inputs = tmp_path/'input'
+    inputs.mkdir()
+    assert cv2.imwrite(str(inputs/'sample.png'), image)
+    table = ET.Element('root')
+    entry = ET.SubElement(table, 'entry', key='sample', kind='wurzelform')
+    ET.SubElement(entry, 'beschreibung').text = DESCRIPTION
+    ET.SubElement(ET.SubElement(entry, 'bilder'), 'bild').text = 'sample.png'
+    descriptions = tmp_path/'descriptions.xml'
+    ET.ElementTree(table).write(descriptions, encoding='utf-8')
+    history = tmp_path/'shared.sqlite3'
+    reports = []
+    for seed in (42, 43):
+        out = tmp_path/str(seed)
+        log = tmp_path/(str(seed)+'.log')
+        command = [sys.executable, '-u', '-m', 'src.imageCompositeConverter', str(inputs),
+            '--descriptions-path', str(descriptions), '--output-dir', str(out),
+            '--start', 'sample', '--end', 'sample', '--execution-mode', 'semantic-only',
+            '--search-seed', str(seed), '--search-min-seconds', '0',
+            '--search-seconds', '20', '--search-max-seconds', '25',
+            '--form-memory', str(history), '--fail-on-batch-failures', '--log-file', str(log)]
+        with (tmp_path/(str(seed)+'-stdout.log')).open('w', encoding='utf-8') as stream:
+            completed = subprocess.run(command, cwd=Path(__file__).resolve().parents[1],
+                stdout=stream, stderr=subprocess.STDOUT, timeout=90)
+        assert completed.returncode == 0, log.read_text(encoding='utf-8', errors='replace')[-6000:]
+        events = [json.loads(line.split('[Search] ', 1)[1]) for line in
+                  log.read_text(encoding='utf-8').splitlines() if '[Search] {' in line]
+        report = next(row for row in events if row.get('event') == 'form_model_comparison_finished')
+        reports.append(report)
+        assert report['history_policy'] == 'learned'
+        assert report['history']['status'] == 'ready'
+        vectors = list((out/'converted_svgs').glob('*.svg'))
+        assert vectors
+        svg = vectors[0].read_text(encoding='utf-8')
+        assert symbol_semantics(svg, 'right') == 1
+        assert measure_quality(image, svg)['satisfactory']
+        assert measure_quality(image, svg, render_fn=render_librsvg)['satisfactory']
+    assert reports[1]['history']['statistics']
+    assert reports[0]['history']['binding'] == reports[1]['history']['binding']
+    assert snapshot(history)

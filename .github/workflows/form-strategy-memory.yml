@@ -42,6 +42,7 @@ jobs:
           tests/test_form_model_comparison.py tests/test_disk_arrow_runtime.py
           tests/test_right_disk_arrow_runtime.py tests/test_search_portfolio.py
           tests/test_conversion_deadline.py
+          tests/test_image_converter_gui.py::test_reference_descriptions_reload_at_worker_start
           --junitxml=ci-evidence/memory.xml
       - name: Train once and compare three paired unseen procedural holdouts
         if: ${{ !cancelled() }}

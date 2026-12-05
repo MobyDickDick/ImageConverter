@@ -12,6 +12,7 @@ import hashlib
 import json
 from pathlib import Path
 import sqlite3
+import sys
 
 import cv2
 import numpy as np
@@ -22,14 +23,16 @@ from src.iCCModules.imageCompositeConverterAdaptiveSearch import raster_identity
 @lru_cache(maxsize=1)
 def pipeline_version():
     folder = Path(__file__).parent
-    names = ('FormMemory', 'FormModels', 'FilledSymbols', 'DiskArrow',
-             'DescriptionLanguage', 'AdaptiveSearch', 'Rendering')
     digest = hashlib.sha256(b'form-memory-v1')
-    for name in names:
-        digest.update((folder/('imageCompositeConverter'+name+'.py')).read_bytes())
+    # Conservative transitive invalidation: a helper's changed gate must not
+    # leave negative regions from its old behaviour active. Cached per process.
+    for path in sorted([*folder.glob('*.py'), *folder.parent.glob('*.py')]):
+        digest.update(path.name.encode())
+        digest.update(path.read_bytes())
     # Do not reuse failed measurements after changing the native renderer stack.
     import fitz
-    digest.update(str((cv2.__version__, np.__version__, fitz.VersionBind)).encode())
+    digest.update(str((sys.platform, sys.version_info[:3], cv2.__version__,
+                       np.__version__, fitz.VersionBind)).encode())
     return digest.hexdigest()
 
 
@@ -121,17 +124,25 @@ class FormMemory:
                         'WHERE binding=? AND model=?', (self.binding, model)).fetchone()
                     previous = [np.frombuffer(row[0], dtype=np.float32) for row in db.execute(
                         'SELECT pixels FROM failures WHERE binding=? AND model=?', (self.binding, model))]
+                    # Bound work and vectorize appearance comparisons so the
+                    # optional journal does not dominate the image deadline.
+                    appearances = np.empty((512, 12*12*3), dtype=np.float32)
+                    count = len(previous)
+                    if count:
+                        appearances[:count] = previous
                     novel = 0
                     for parameters, pixels in failures.get(model, ()):
-                        near = any(np.max(np.abs(pixels-p)) <= 2.
-                                   and np.mean(np.abs(pixels-p)) <= .5 for p in previous)
+                        distances = np.abs(appearances[:count]-pixels)
+                        near = bool(count and np.any((distances.max(axis=1) <= 2.)
+                                                    & (distances.mean(axis=1) <= .5)))
                         if near:
                             self.repeated_regions += 1
-                        elif len(previous) < 512:
+                        elif count < 512:
                             region = hashlib.sha256(pixels.tobytes()).hexdigest()
                             db.execute('INSERT OR IGNORE INTO failures VALUES (?, ?, ?, ?, ?)',
                                 (self.binding, model, region, json.dumps(parameters), pixels.tobytes()))
-                            previous.append(pixels)
+                            appearances[count] = pixels
+                            count += 1
                             novel += 1
                     self.novel_regions += novel
                     passed, preferred = int(observation['passed']), int(observation['preferred'])

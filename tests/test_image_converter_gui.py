@@ -549,6 +549,7 @@ def test_reference_descriptions_reload_at_worker_start(jobs,job,monkeypatch):
                started=0,search_seed=2**64-1)
     def capture(command,**kwargs):
         assert command[command.index('--search-seed')+1] == '18446744073709551615'
+        assert gui.Path(command[command.index('--form-memory')+1]) == jobs.directory/'form-history.sqlite3'
         descriptions = loadDescriptionMappingFromCsvImpl(command[command.index('--descriptions-path')+1])
         assert descriptions['AC1234']=='Korrigierte Referenz.'
         assert descriptions['UPLOAD']=='Wie AC1234, jedoch rot.'

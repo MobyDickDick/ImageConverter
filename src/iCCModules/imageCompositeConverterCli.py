@@ -90,7 +90,7 @@ def parseArgsImpl(
     parser.add_argument('--form-memory', type=Path,
                         help='Dauerhaftes Formmodellgedächtnis (Default: Ausgabeverzeichnis/search/form-history.sqlite3)')
     parser.add_argument('--form-history', choices=('learned', 'fixed'), default='learned',
-                        help='learned: Strategiereihenfolge lernen und erfolglose Bereiche merken; fixed: feste Reihenfolge ohne Historie')
+                        help='learned: Strategiereihenfolge lernen und erfolglose Bereiche merken; fixed: feste Modellreihenfolge ohne Historie')
     from src.iCCModules.imageCompositeConverterComponents import BOT_NAMES
     parser.add_argument('--disable-search-bot', action='append', default=[], choices=BOT_NAMES,
                         help='Komponentenvergleich: Bot in der adaptiven Parametersuche abschalten; wiederholbar')

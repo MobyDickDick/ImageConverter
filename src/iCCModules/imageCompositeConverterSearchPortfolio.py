@@ -1,7 +1,9 @@
 """Bounded alternative searches, live evidence, and reusable strategy statistics.
 
 History changes strategy ordering only. Saved SVGs/parameters are evidence, never
-templates; semantic-only runs do not read strategy history. The explicitly
+templates; semantic-only runs do not read the old compatibility history.
+The separate form history stores strategy counts and input-bound failures.
+The explicitly
 selected primitive population search may resume its own source-bound frontier.
 Pixel passes are explicitly
 provisional until the caller's semantic checks have completed.

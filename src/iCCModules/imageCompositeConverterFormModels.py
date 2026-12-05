@@ -250,7 +250,7 @@ def compare_form_models(models, *, image, render_fn, error_fn, validate_fn,
         observations = {}
         for name, state in states.items():
             rows = [row for row in attempts if row['model'] == name]
-            if not rows or not state['trials']:
+            if not rows or not any(row['renderings'] for row in rows):
                 continue
             observations[name] = dict(passed=bool(state['quality'] and state['quality']['passed']),
                 preferred=preferred_quality(state['quality']),
@@ -260,6 +260,7 @@ def compare_form_models(models, *, image, render_fn, error_fn, validate_fn,
         report['history'] = memory.report()
     report['history_policy'] = 'fixed' if fixed else 'learned' if memory else 'disabled'
     report['model_order'] = [model['name'] for model in models]
+    report['seconds'] = time.monotonic()-start
     progress(source, event='form_model_comparison_finished', **report)
     if best is not None:
         best['model_comparison'] = report
