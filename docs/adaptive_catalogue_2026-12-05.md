@@ -105,6 +105,10 @@ Die bestehenden Beschreibungsaussagen und Rastergates ersetzen ausserdem keinen
 menschlichen vollständigen Fachinventaraudit aller Klassen.
 
 Die AP4-Messung ist abgeschlossen; die Qualitätsabnahme bleibt offen.
-Der nächste fachliche Schritt ist der explizite Formmodellvergleich für weitere
-beschriebene Familien mit einer neuen vorab eingefrorenen Prüfmenge. Runtime,
-Beschreibungen und Qualitätsgrenzen wurden für dieses Messpaket nicht geändert.
+Die anschliessende [Strategieprüfung vom 5.12.2026](conversion_strategy_2026-12-05.md)
+priorisiert zuerst gemeinsame Fehlerdiagnose, vollständige Szenenübersetzung
+und gekoppelte Geometrie. Der zuvor vorgesehene unmittelbare Ausbau des
+Formmodellvergleichs auf weitere Familien ist damit nachgeordnet; er benötigt
+eine belegte gemeinsame Fähigkeitslücke und neue vorab reservierte Prüffamilien.
+Runtime, Beschreibungen und Qualitätsgrenzen wurden für dieses Messpaket
+nicht geändert.
