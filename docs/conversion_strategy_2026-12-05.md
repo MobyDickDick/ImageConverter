@@ -94,6 +94,67 @@ Die dortigen IoU-Werte 0,82090 beziehungsweise etwa 0,73 dürfen nicht als
 Fortschritt von `AC0204_M_sia.jpg` gelesen werden. Ähnliche Dateinamen sind
 keine identischen Messfälle.
 
+## Ergänzende Prüfung: Abdeckung der Positionssuche
+
+Die Nutzerbeobachtung betrifft eine eigene Schwäche, auch bei richtigem
+Inventar: Die allgemeine Suche weist keine systematische Positionsabdeckung
+nach. In `free_candidates.random_layout` werden Objektmittelpunkte zufällig
+zwischen 8 % und 92 % der Bildbreite/-höhe, Grössen zwischen 6 % und 70 % und
+Winkel zufällig gewählt. Weitere Änderungen können diesen Anfangsbereich
+verlassen; die Randbereiche sind damit nicht grundsätzlich unerreichbar.
+Es gibt aber keinen geplanten Durchgang durch alle zulässigen Ortsbereiche.
+
+Die lokale Suche verändert jeweils eine Koordinate um einen vorhandenen
+guten Stand mit sechs Schrittweiten von 0,04 bis 0,000125 des normierten
+Parameterbereichs. Vollständige Besuche aller Parameter mit beiden Vorzeichen
+sind etwas anderes als vollständige Positionsabdeckung. Rund 80 % der
+Strategieentscheidungen entfallen bei vorhandenem Zwischenstand auf lokale
+Suche, rund 20 % auf freie Vorschläge; das Verhältnis ist zufällig, keine
+garantierte Quote pro Lauf. Mehrere gemeinsam nötige Verschiebungen können
+deshalb ausbleiben, wenn jeder einzelne Zwischenschritt zunächst schlechter ist.
+Quellen: [`DraftSearch`](../src/imageConverterDraftSearch.py) und
+[`SearchCycle`](../src/iCCModules/imageCompositeConverterSearchCycle.py).
+
+Bei kontinuierlichen Positionen gibt es unendlich viele Möglichkeiten. Selbst
+ein vollständiges Pixelraster für mehrere unabhängig bewegte Objekte wächst
+kombinatorisch; Winkel, Grössen und Farbe kommen hinzu. Die Anforderung lautet
+deshalb: **den zulässigen Suchraum bei ausgewiesener Auflösung systematisch
+abdecken und die verbleibenden Lücken offenlegen**. Eine zufällige Wolke oder
+ein Parameter-Rundlauf darf nicht als vollständige Suche bezeichnet werden.
+Unzureichende Abdeckung ist auch kein Beweis, dass keine passende Lösung existiert.
+
+## Ergänzende Prüfung: horizontale Symmetrie als allgemeiner Vertrag
+
+Die Angabe «die Form ist bezüglich einer horizontalen Symmetrieachse
+symmetrisch» ist bisher keine allgemein durchgesetzte Szeneneigenschaft.
+Es gibt begrenzte Unterstützung für Kreis-/Linienkonstruktionen mit wenigen
+vollständigen Satzmustern und für bestimmte am Rechteck verankerte Linien.
+Der engere Szenenübersetzer weist andere Symmetrieangaben zurück; der
+allgemeine Entwurfspfad kann danach mit Objektzahlen und leeren Beziehungen
+weiterarbeiten. Auch das spezialisierte Zweiwegventil besitzt einen eigenen
+engen Beschreibungsvertrag. Daraus folgt keine allgemeine Unterstützung
+dieser Angabe bei beliebigen Formen. Ein erkanntes Wort allein genügt nicht.
+
+Künftig wird eine horizontale Achse `y = a` als verbindliche Geometriebeziehung
+geführt: Jeder Punkt `(x, y)` besitzt das Spiegelbild `(x, 2a - y)`.
+Die Achsenlage wird aus Beschreibung und Raster bestimmt, nicht pauschal
+auf die Bildmitte gesetzt. Eine Form kann sich selbst spiegeln oder einen
+Partner besitzen; es dürfen dadurch keine zusätzlichen Objekte entstehen.
+Bei links/rechts angeordneten Ventildreiecken kann jedes Dreieck selbst
+horizontal symmetrisch sein. Ein als horizontal beschriebener Griff auf der
+gemeinsamen Achse bleibt dort, während Länge und gemeinsame Lage variieren.
+
+Diese Beziehungen müssen bereits Startvorschläge, gemeinsame Verschiebungen,
+lokale Optimierung und Vorlagenänderungen erhalten. Eine zulässige Hälfte
+beziehungsweise die unabhängigen Parameter werden optimiert, die abhängigen
+Punkte daraus abgeleitet. Die ausgegebene native Geometrie wird unabhängig
+auf Spiegelung geprüft. «Form» bindet die Geometrie; Farbsymmetrie oder eine
+Ausnahme für den Verlauf müssen ihrem beschriebenen Geltungsbereich folgen.
+Bei fehlender Unterstützung oder unklarer Zuordnung wird das ausdrücklich
+gemeldet. Die Symmetrie darf weder still verschwinden noch als beliebig
+überstimmbarer Pixelbonus behandelt werden. Diese Einschränkung reduziert
+zugleich die Zahl unnötiger frei kombinierter Positionsversuche.
+
 ## Was das für die bisherige Roadmap bedeutet
 
 Die bisherigen Pakete haben echte Infrastrukturprobleme behoben: sichtbare
@@ -125,6 +186,8 @@ ausschliesslich auf GitHub Actions.
 | --- | --- | --- |
 | 1 | **CONVERSION-BASELINE-01** | Vor Runtimeänderungen mindestens drei unterschiedliche reale Entwicklungsfamilien und mindestens drei andere reale Prüffamilien mit allen verwandten Varianten trennen. Originale, Beschreibungen, erwartete Inventare/Beziehungen, Ausgangscommit und Budgets einfrieren. GUI und CLI getrennt bis zum Export messen. Jeden Fehler der frühesten belegten Stufe zuordnen: Text/Inventar, Beziehungen, Startgeometrie, Optimierung, Endprüfung oder Budget. Annotationslücken sichtbar lassen. |
 | 2 | **DESCRIPTION-SCENE-01** | Die vorhandene Geometry-IR als gemeinsamen Vertrag verwenden: jede verstandene Aussage mit Textbeleg, Objektidentität, Anzahl, Zugehörigkeit, Stil und Relation. Adjektiv-/Genitivformen, bestimmte Wiederverweise und widersprüchliche Mengen allgemein behandeln. Fehlende Unterstützung und Mehrdeutigkeit dürfen keine vollständige Freigabe ergeben. Modellauswahl, GUI-/CLI-Suche und Endprüfung verbrauchen denselben Vertrag. Unabhängig annotierte äquivalente Formulierungen und widersprüchliche Gegenproben prüfen; kein weiterer AC0204-Wortlautpatch als Abschluss. |
+| 2a, vor freier Positionsoptimierung | **SYMMETRY-CONTRACT-01** | Horizontale und vertikale Symmetrie als allgemeine IR-Beziehung an beliebige unterstützte native Inventare binden. Achsenlage, Selbstspiegelung/Partner, Geltungsbereich und Farb-/Verlaufsausnahmen explizit führen. Alle Suchoperatoren und Vorlagenänderungen erhalten die Beziehung konstruktiv; unabhängige native Endprüfung. Gleichbedeutende Sätze, verschobene Achsen, gedrehte/gemischte Formen und absichtlich asymmetrische Gegenproben an mehreren Familien prüfen. |
+| 3a, begleitet RELATION-FIT-01 | **POSITION-COVERAGE-01** | Den aus Beziehungen verbleibenden zulässigen Parameterraum mit Grenzen und Auflösung ausweisen. Deterministische grobe Raum-/Winkelzellen vor gezielter Verfeinerung abdecken, mehrere räumlich verschiedene vielversprechende Zweige und gekoppelte Gruppenbewegungen erhalten. Randlagen einschliessen, soweit der Vertrag sie erlaubt. Vorgeschlagene, vorab verworfene, tatsächlich gerenderte und rasteridentische Versuche getrennt zählen; besuchte Zellen, offene Lücken und budgetbedingten Abbruch protokollieren. Begrenzte kleine Raster vollständig gegen eine unabhängige Aufzählung prüfen; bei grossen Räumen nur die tatsächlich nachgewiesene Abdeckung behaupten. |
 | 3 | **RELATION-FIT-01** | Bestehende Rastervorschläge an diese IR anschliessen. Kontaktpunkte, Diagonalen, Parallelität, Symmetrie und Gruppenzugehörigkeit konstruktiv erhalten, soweit tatsächlich beschrieben. Erst Struktur und Anordnung, dann gekoppelte Geometrie, lokale Linien und schliesslich Farbe/Verlauf anpassen. Fehlende Strukturen über begrenzte zulässige Hypothesen untersuchen. Nachweis auf mindestens drei Entwicklungsfamilien; abgelehnte beschädigte Objekte und Beziehungen schützen vollständige native Ausgaben. |
 | 4 | **SEARCH-YIELD-01** | Fortschritt je Fehlerregion, Strukturhypothese und Suchweg messen. Bei Plateau begründete alternative Struktur, Startgeometrie oder Parameterskala wählen. Automatische Wiederholungen brauchen einen neuen Ansatz und ein gemeinsames Gesamtbudget. Wenn kein produktiver Zweig bleibt, Erschöpfung beziehungsweise fehlende Fähigkeit offen melden. Profildeadline, Rendergrenzen, Abbruch und der beste vollständig geprüfte Stand bleiben verbindlich; keine versteckte Budgetverkürzung. Nutzen des vorhandenen Gedächtnisses durch einen Kontrollarm isolieren, einschliesslich Lade-/Schreibkosten. |
 | begleitend ab 1 | **CATALOGUE-BENEFIT-01** | Echte CLI und GUI-Worker mit identischen Quellen, Beschreibungen, Seeds und Budgets in drei gepaarten Wiederholungen auf Ubuntu/Windows vergleichen. Vollständige Freigaben nach Objekt-/Relations-/Detail-/Rastergates und unabhängigem Renderer zählen. Mindestens drei neu reservierte reale Familien erst zur Transferabnahme öffnen; danach als Regression behandeln. Ein gescheiterter Holdout bleibt negativ, eine weitere Entwicklungsrunde braucht eine neue Reserve. |

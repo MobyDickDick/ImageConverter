@@ -18,17 +18,27 @@ Läufe sind kein ausreichender nächster Entwicklungsschritt.
    mit Herkunft im Text in die vorhandene Geometry-IR übertragen. Mehrdeutige,
    widersprüchliche und unverstandene Angaben sichtbar behandeln. Dieselben
    Verpflichtungen für Modellauswahl, allgemeine Suche und Endprüfung verwenden.
-3. **Gültige Konstruktionen gezielt anpassen (RELATION-FIT-01).**
+3. **Symmetrie allgemein und verbindlich erhalten (SYMMETRY-CONTRACT-01).**
+   Beschriebene horizontale und vertikale Symmetrie an die gesamte betroffene
+   Geometrie binden. Achsenlage und Geltungsbereich explizit führen;
+   Selbstspiegelung oder Partner konstruktiv ableiten. Jeder Suchoperator und
+   jede Vorlagenänderung muss die Beziehung erhalten. Gleichbedeutende
+   Formulierungen und unabhängige asymmetrische Gegenproben prüfen.
+4. **Gültige Konstruktionen mit belegter Positionsabdeckung anpassen
+   (RELATION-FIT-01, POSITION-COVERAGE-01).**
    Vorhandene Rastervorschläge für native Primitive wiederverwenden. Erst
    Anordnung und gekoppelte Geometrie, dann lokale Details und Farbe optimieren.
    Gemeinsame Kontaktpunkte, Diagonalen und andere verstandene Beziehungen
    konstruktiv erhalten; fehlende Strukturen durch begrenzte Alternativen suchen.
-4. **Suchzeit nach belegtem Nutzen verteilen (SEARCH-YIELD-01).**
+   Den verbleibenden zulässigen Raum bei ausgewiesener Auflösung systematisch
+   abdecken, mehrere räumlich verschiedene Zweige erhalten und offene Lücken
+   protokollieren. Zufallsstarts und lokale Parameterbesuche allein genügen nicht.
+5. **Suchzeit nach belegtem Nutzen verteilen (SEARCH-YIELD-01).**
    Plateau, unverändertes Inventar und wiederholte Fehler erkennen. Zeit auf
    passende Struktur-/Teilbildhypothesen umverteilen. Das bestehende Gedächtnis
    nach Suchpfad und Fehlerursache nutzen; automatische Seed-Wiederholungen
    benötigen einen begründeten neuen Ansatz und ein gemeinsames Gesamtbudget.
-5. **Jedes Paket am realen Nutzen abnehmen (CATALOGUE-BENEFIT-01).**
+6. **Jedes Paket am realen Nutzen abnehmen (CATALOGUE-BENEFIT-01).**
    Ab dem ersten Paket dieselben Eingaben, Budgets und drei gepaarten
    Wiederholungen auf GitHub Actions vergleichen. Mehr vollständig bestandene
    Bilder bei höchstens gleicher Gesamtzeit, einschliesslich Lern-/Ladekosten,
@@ -36,7 +46,7 @@ Läufe sind kein ausreichender nächster Entwicklungsschritt.
    zum ersten vollständigen Erfolg sowie Median und p95 separat berichten.
    Noch unbekannte reale Familien entscheiden über die Übertragbarkeit.
 
-Die Abnahme läuft begleitend zu 1–4; sie wird nicht erst nach dem Ausbau
+Die Abnahme läuft begleitend zu 1–5; sie wird nicht erst nach dem Ausbau
 begonnen. Eine reine Beschleunigung oder synthetische Funktionsabnahme wird
 als Teilfortschritt ausgewiesen und schliesst das gemeinsame Qualitätsziel
 nicht ab. Vollständigkeit bedeutet alle beschriebenen Objekte und Beziehungen
