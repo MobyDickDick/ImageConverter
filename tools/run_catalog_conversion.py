@@ -5,6 +5,8 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
+import json
 import math
 import os
 import subprocess
@@ -35,13 +37,53 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
+def reserved_inputs(root: Path) -> tuple[set[str], set[str]]:
+    """Respect sealed evaluation inputs before launching any converter.
+
+    Baseline reserves are prospective, not proof of pristine historical inputs.
+    Name and byte identity prevent a renamed copy from reopening a reservation.
+    Malformed reservations fail closed rather than silently exposing the pool.
+    """
+    names, hashes = set(), set()
+    for path in sorted((root/'config').glob('real_composition_holdout*.json')):
+        data = json.loads(path.read_text(encoding='utf-8'))
+        if data.get('evaluation_policy', {}).get('status') == 'sealed_unrun':
+            for case in data['cases']:
+                names.update(Path(n).name.casefold() for n in [case['file'], *case.get('family_members', [])])
+                if case.get('source_sha256'):
+                    hashes.add(case['source_sha256'])
+    baseline = root/'artifacts/evaluation/conversion_baseline_v1/manifest.json'
+    if baseline.is_file():
+        data = json.loads(baseline.read_text(encoding='utf-8'))
+        if data.get('schema') != 'conversion-baseline-v1' or not data.get('families'):
+            raise ValueError('Invalid baseline reservation manifest')
+        for family in data['families']:
+            if family['split'] == 'reserved':
+                if family['converter_trials'] != 0 or not family['members']:
+                    raise ValueError('Reserved family must remain sealed and nonempty')
+                for member in family['members']:
+                    names.add(Path(member['path']).name.casefold())
+                    hashes.add(member['sha256'])
+    return names, hashes
+
+
 def selected_images(input_dir: Path, shard_index: int, shard_count: int) -> list[Path]:
     images = sorted(
         path
         for path in input_dir.iterdir()
         if path.is_file() and path.suffix.lower() in SUPPORTED_SUFFIXES
     )
-    return [path for index, path in enumerate(images) if index % shard_count == shard_index]
+    names, hashes = reserved_inputs(PROJECT_ROOT)
+    selected = []
+    for index, path in enumerate(images):
+        if index % shard_count != shard_index:
+            continue  # Preserve existing shard assignment before exclusions.
+        if (path.name.casefold() in names or
+                (hashes and hashlib.sha256(path.read_bytes()).hexdigest() in hashes)):
+            print(f'[CATALOG] reserved; not converted: {path.name}', flush=True)
+            continue
+        selected.append(path)
+    return selected
 
 
 def completed_variants(report_path: Path) -> set[str]:
