@@ -12,6 +12,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -163,8 +164,9 @@ def main() -> int:
             # A family range may otherwise include a reserved sibling despite
             # filtering the runner's own list. Expose only this selected image
             # to the converter; full descriptions remain explicitly available.
-            isolated_input = shard_dir/'inputs'/variant
-            isolated_input.mkdir(parents=True, exist_ok=True)
+            input_root = shard_dir/'inputs'
+            input_root.mkdir(parents=True, exist_ok=True)
+            isolated_input = Path(tempfile.mkdtemp(prefix='case-', dir=input_root))
             shutil.copyfile(image_path, isolated_input/image_path.name)
             command = [
                 sys.executable,

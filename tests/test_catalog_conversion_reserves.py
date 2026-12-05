@@ -1,5 +1,6 @@
 """The full catalogue runner must never consume the sealed evaluation pool."""
 import json
+import hashlib
 from pathlib import Path
 import shutil
 import subprocess
@@ -59,6 +60,9 @@ def test_catalogue_entrypoint_launches_only_unreserved_sources(tmp_path, monkeyp
     inputs.mkdir()
     (inputs/'GE0034.jpg').write_bytes(b'reserved')
     (inputs/'ordinary.jpg').write_bytes(b'ordinary')
+    stale = tmp_path/'output/shard-00-of-01/inputs/ordinary'
+    stale.mkdir(parents=True)
+    (stale/'GE0034.jpg').write_bytes(b'old reserved input from another run')
     monkeypatch.setattr(sys, 'argv', ['catalogue', '--input-dir', str(inputs),
                                     '--output-dir', str(tmp_path/'output')])
     calls = []
@@ -78,6 +82,10 @@ def test_active_new_reserve_includes_calendar_and_marks_known_regression_exposur
     assert {c['family'] for c in data['cases']} == {'standalone_triangles', 'clock_dial', 'calendar_grid'}
     assert all(not c['literal_filename_source_hits'] for c in data['cases'])
     assert data['initial_candidate_withdrawn']['family'] == 'three_bars'
+    for case in data['cases']:
+        assert set(case['source_sha256_by_file']) == set(case['family_members'])
+        for filename, expected in case['source_sha256_by_file'].items():
+            assert hashlib.sha256((runner.PROJECT_ROOT/'artifacts/images_to_convert'/filename).read_bytes()).hexdigest() == expected
 
 
 def test_calendar_names_and_renamed_variants_stay_out_of_catalogue(tmp_path):
