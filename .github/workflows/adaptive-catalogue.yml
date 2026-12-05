@@ -3,6 +3,7 @@ name: Adaptive real catalogue
 on:
   pull_request:
     paths:
+      - '.gitattributes'
       - 'tools/evaluate_adaptive_catalogue.py'
       - 'tests/test_adaptive_catalogue.py'
       - 'artifacts/evaluation/adaptive_catalogue_v1/**'
