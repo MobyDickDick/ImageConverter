@@ -1,0 +1,51 @@
+# AP4 · Eingefrorener realer Katalogvergleich
+
+Das Manifest wurde vor dem ersten Actions-Lauf durch reine Metadatenlektüre
+eingefroren. 33 Original-JPEGs: elf bekannte AP1-/AP2-Regressionen und 22 zusätzliche
+Katalogfälle aus zwölf anderen visuellen Familien. Je Familie wird aus den
+historischen Pixelpässen und Nichtpässen der kleinste feste Namenshash gewählt;
+fehlt ein Stratum, bleibt es leer. `reserved` und sämtliche Regressionsfamilien
+sind von der zusätzlichen Prüfmenge ausgeschlossen. Die Katalogeinträge waren
+bereits öffentlich einsehbar: keine Blindabnahme und keine Zufallsstichprobe.
+
+Drei echte CLI-Arme vergleichen die AP1-Ausgangsversion
+`de007f5a29e0d4e8dc29bd74609bb6606f7289fc`, die aktuelle AP2-/AP3-Suche ohne
+Gedächtnis (`fixed`) und mit Gedächtnis (`learned`). Alle verwenden dieselben
+Originalbytes, die hashgebundene vollständige aktuelle Beschreibungstabelle,
+Seed 42, höchstens 448 Renderings und fünf Sekunden Such-/Maximalbudget.
+Die Ausgangsversion enthält AP1 und die vollständigen Suchadapter; der Vergleich
+isoliert damit AP2/AP3, nicht sämtliche historischen Änderungen seit AP0.
+
+Fünf bekannte Kreis-Pfeil-Regressionen trainieren die aktuelle Historie einmal
+pro Plattform/Shard. Jeder Prüfversuch erhält eine eigene Kopie dieser Datenbank.
+Kein Prüfergebnis trainiert einen anderen Fall oder eine andere Wiederholung.
+Das unveränderte Trainingsoriginal wird am Ende erneut gehasht. Das Training ist
+ein separat ausgewiesener einmaliger Aufwand; Regressionen sind bekannte Bilder.
+Die anderen Familien sind noch nicht an das Formgedächtnis angeschlossen.
+
+Drei Wiederholungen wechseln die Reihenfolge der Arme. Ubuntu und Windows
+laufen getrennt, jeweils mit drei Shards. Jeder Fall protokolliert CLI-Wandzeit
+einschliesslich Imports, Prozessaufsicht und Export, aktive Kontextzeit,
+Renderaufwand, Modellfehlversuche, vollständige Journale und ungefilterte Fehler.
+Die unabhängige Nachprüfung wird separat gemessen. Die exportierte SVG muss
+die unveränderten Raster-/Komplexitätsgates unter MuPDF und librsvg sowie die
+Beschreibungsaussagen bestehen; Kreis-Pfeil-Regressionen zusätzlich den separaten
+nativen Topologievertrag. Das ersetzt keinen menschlichen Fachinventaraudit
+aller Katalogklassen. Fehlende Ausgabe bleibt ein Fehler im Nenner.
+
+Erfolg, Qualitätsziel und technische Ausführung werden getrennt ausgewiesen:
+Mehr bestandene Prüffälle bei höchstens gleicher gesamter CLI-Zeit ist das
+AP4-Qualitätsziel. Ein korrekt gemessener negativer Befund darf technisch grün
+sein. Verlorene Einzelpässe, unvollständige Paarinventare, fehlende Journale,
+Prozessfehler und überschrittene Rendergrenzen machen den Workflow rot.
+Suchdeadlines bleiben kooperativ; der echte CLI beaufsichtigt seine Worker.
+Die äussere Messaufsicht beendet einen einzelnen CLI nach 45 Sekunden und
+protokolliert ihn als Ausführungsfehler, ohne ihn aus dem Vergleich zu entfernen.
+
+Reproduktion ausschliesslich in GitHub Actions: `adaptive-catalogue.yml`.
+Rohdaten, Originale, Exporte, Datenbanken und Logs liegen in den acht
+Workflow-Artefakten. Kompakte Abschlusszahlen werden nach der Prüfung hier
+versioniert. Der Anteil von etwa einem Drittel am gesamten Katalog kann aus
+dieser geschichteten Auswahl nicht statistisch bestätigt werden.
+
+Status: Eingaben eingefroren, Implementierung zur Actions-Abnahme bereit.

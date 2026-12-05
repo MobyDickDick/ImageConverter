@@ -1,0 +1,89 @@
+name: Adaptive real catalogue
+
+on:
+  pull_request:
+    paths:
+      - 'tools/evaluate_adaptive_catalogue.py'
+      - 'tests/test_adaptive_catalogue.py'
+      - 'artifacts/evaluation/adaptive_catalogue_v1/**'
+      - '.github/workflows/adaptive-catalogue.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: adaptive-catalogue-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  catalogue:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+        shard: [0, 1, 2]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      IMAGE_CONVERTER_ISOLATE_SVG_RENDER: '0'
+      PYTHONHASHSEED: '0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10.11'
+      - uses: ./.github/actions/setup-svg-renderer
+      - run: python -m pip install -r requirements-dev.txt
+      - name: Verify frozen inputs, family isolation and fair comparison accounting
+        run: python -m pytest -q -rA tests/test_adaptive_catalogue.py --junitxml=ci-evidence/protocol.xml
+      - uses: actions/checkout@v4
+        with:
+          ref: de007f5a29e0d4e8dc29bd74609bb6606f7289fc
+          path: .tmp/ap4-baseline
+      - name: Compare real CLI, identical budgets, both renderers and three counterbalanced repetitions
+        run: >-
+          python -m tools.evaluate_adaptive_catalogue --baseline .tmp/ap4-baseline
+          --shard ${{ matrix.shard }} --output ci-evidence/catalogue
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: adaptive-catalogue-${{ matrix.os }}-${{ matrix.shard }}
+          path: ci-evidence/
+          if-no-files-found: error
+          retention-days: 30
+
+  comparison:
+    if: ${{ !cancelled() }}
+    needs: catalogue
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: adaptive-catalogue-${{ matrix.os }}-*
+          path: ci-evidence/download
+      - name: Require every pair; report the quality target separately from execution success
+        shell: bash
+        run: |
+          python -m tools.evaluate_adaptive_catalogue --compare ci-evidence/download/*/catalogue/summary.json --output ci-evidence/comparison.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: adaptive-catalogue-comparison-${{ matrix.os }}
+          path: ci-evidence/comparison.json
+          if-no-files-found: error
+          retention-days: 30
