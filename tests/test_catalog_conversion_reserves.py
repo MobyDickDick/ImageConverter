@@ -68,3 +68,19 @@ def test_catalogue_entrypoint_launches_only_unreserved_sources(tmp_path, monkeyp
     monkeypatch.setattr(subprocess, 'run', convert)
     assert runner.main() == 0
     assert [c[c.index('--start')+1] for c in calls] == ['ordinary']
+    exposed = Path(calls[0][3])
+    assert [p.name for p in exposed.iterdir()] == ['ordinary.jpg']
+
+
+def test_active_new_reserve_includes_calendar_and_marks_known_regression_exposure():
+    data = json.loads((runner.PROJECT_ROOT/'config/real_composition_holdout_conversion_baseline.json').read_text())
+    assert data['evaluation_policy']['status'] == 'sealed_unrun'
+    assert {c['family'] for c in data['cases']} == {'standalone_triangles', 'clock_dial', 'calendar_grid'}
+    assert all(not c['literal_filename_source_hits'] for c in data['cases'])
+    assert data['initial_candidate_withdrawn']['family'] == 'three_bars'
+
+
+def test_calendar_names_and_renamed_variants_stay_out_of_catalogue(tmp_path):
+    (tmp_path/'GE0042_M.jpg').write_bytes(b'do not convert')
+    shutil.copyfile(runner.PROJECT_ROOT/'artifacts/images_to_convert/GE0043_S.jpg', tmp_path/'renamed.jpg')
+    assert runner.selected_images(tmp_path, 0, 1) == []

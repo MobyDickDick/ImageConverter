@@ -9,6 +9,7 @@ import hashlib
 import json
 import math
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -52,6 +53,7 @@ def reserved_inputs(root: Path) -> tuple[set[str], set[str]]:
                 names.update(Path(n).name.casefold() for n in [case['file'], *case.get('family_members', [])])
                 if case.get('source_sha256'):
                     hashes.add(case['source_sha256'])
+                hashes.update(case.get('source_sha256_by_file', {}).values())
     baseline = root/'artifacts/evaluation/conversion_baseline_v1/manifest.json'
     if baseline.is_file():
         data = json.loads(baseline.read_text(encoding='utf-8'))
@@ -158,11 +160,17 @@ def main() -> int:
 
         for position, image_path in enumerate(pending, start=1):
             variant = image_path.stem
+            # A family range may otherwise include a reserved sibling despite
+            # filtering the runner's own list. Expose only this selected image
+            # to the converter; full descriptions remain explicitly available.
+            isolated_input = shard_dir/'inputs'/variant
+            isolated_input.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(image_path, isolated_input/image_path.name)
             command = [
                 sys.executable,
                 "-m",
                 "src.imageCompositeConverter",
-                str(args.input_dir),
+                str(isolated_input),
                 "--descriptions-path",
                 str(args.descriptions_path),
                 "--output-dir",
