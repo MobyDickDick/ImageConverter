@@ -61,6 +61,9 @@ def extract_geometry(svg, size):
     if len(svg) > 1000000 or '<!DOCTYPE' in svg.upper() or '<!ENTITY' in svg.upper():
         raise ValueError('Unsafe/excessive XML')
     root = ET.fromstring(svg)
+    for node in root.iter():
+        if node.get('stop-opacity') not in (None, '1', '1.0') or 'stop-opacity' in node.get('style', ''):
+            raise ValueError('Gradient transparency requires visibility annotation')
     width, height = size
     view = numbers(root.get('viewBox', f'0 0 {width} {height}'))
     if len(view) != 4 or min(view[2:]) <= 0:
@@ -78,12 +81,21 @@ def extract_geometry(svg, size):
             return
         if any(node.get(k) for k in ('clip-path', 'mask', 'filter')):
             raise ValueError('Clipped/filtered geometry unverified')
+        if node.get('class'):
+            raise ValueError('External/class CSS unverified')
         style = dict(inherited)
         for clause in node.get('style', '').split(';'):
             if ':' in clause:
                 key, value = clause.split(':', 1)
                 style[key.strip()] = value.strip()
-        style.update({k: node.get(k) for k in ('fill', 'stroke', 'display', 'opacity') if node.get(k) is not None})
+        style.update({k: node.get(k) for k in ('fill', 'stroke', 'stroke-width', 'display', 'opacity',
+            'visibility', 'clip-path', 'mask', 'filter', 'fill-opacity', 'stroke-opacity') if node.get(k) is not None})
+        if any(style.get(k, 'none') != 'none' for k in ('clip-path', 'mask', 'filter')):
+            raise ValueError('CSS-clipped/filtered geometry unverified')
+        if style.get('visibility', 'visible') != 'visible':
+            raise ValueError('Hidden geometry cannot prove a visible required object')
+        if any(float(style.get(k, '1')) != 1 for k in ('fill-opacity', 'stroke-opacity')):
+            raise ValueError('Paint transparency requires visibility annotation')
         if style.get('display') == 'none' or float(style.get('opacity', '1')) == 0:
             return
         if float(style.get('opacity', '1')) != 1:
@@ -115,6 +127,8 @@ def extract_geometry(svg, size):
         if points is not None:
             if style.get('fill', 'black') == 'none' and style.get('stroke', 'none') == 'none':
                 raise ValueError('Invisible geometry cannot prove a required object')
+            if tag == 'line' and (style.get('stroke', 'none') == 'none' or scalar(style.get('stroke-width', '1')) <= 0):
+                raise ValueError('Invisible line cannot prove a required object')
             if radius is None:
                 if not closed and len(points) == 2:
                     kind = 'line'

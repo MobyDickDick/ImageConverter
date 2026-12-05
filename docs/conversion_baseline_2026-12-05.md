@@ -45,7 +45,7 @@ unter identischer gemeinsamer Rendergrenze. Ein externer 100-Sekunden-Abbruch
 schützt die Messung vor hängenden Prozessen; er ist keine zusätzliche Suchzeit.
 
 Auf Ubuntu und Windows entstehen jeweils 135 Einzelmessungen, insgesamt 270.
-Pro Plattform und Shard werden 43 Protokoll-/Prüfertests ausgeführt. Der
+Pro Plattform und Shard werden 47 Protokoll-/Prüfertests ausgeführt. Der
 Abschluss verlangt sechs vollständige Messshards und zwei Gesamtauswertungen.
 Die breite bestehende Projekt-CI wird zusätzlich durch den Pull Request gestartet.
 
@@ -59,7 +59,8 @@ Zusätzlich werden feste Teilregionen separat auf Pixelfehler vermessen.
 
 Der begrenzte externe Prüfer unterstützt gerade native Linien, Kreise,
 Dreiecke und Rechtecke/Quadrate unter passenden Transformationen. Unbekannte
-Kurven, Segmentierungen, Masken oder andere nicht abgedeckte Kodierungen
+Kurven, Segmentierungen, Masken, versteckte Geometrie, transparente Striche,
+CSS-Klassen oder andere nicht abgedeckte Kodierungen
 werden **unverifiziert**, nicht als bewiesen fehlende Objekte bezeichnet.
 Ein Runtime-/Rasterpass ohne externe Annotation zählt separat und ergibt
 keinen vollständigen Erfolg. Das betrifft die AP4-Regressionen besonders.

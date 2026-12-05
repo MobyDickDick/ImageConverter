@@ -236,3 +236,10 @@ def test_measurements_cannot_relabel_frozen_families_or_splits(field):
     reports[0]['records'][0][field] = 'different'
     with pytest.raises(ValueError, match='split/family'):
         compare(reports, manifest)
+
+
+@pytest.mark.parametrize('attribute', ['visibility="hidden"', 'stroke-opacity="0"',
+                                      'style="clip-path:url(#hidden)"', 'stroke-width="0"'])
+def test_hidden_or_unverified_paint_cannot_prove_the_visible_stem(attribute):
+    result = check(svg(HEAD+STEM.replace('/>', ' '+attribute+'/>')), (100, 100), EXPECTED)
+    assert not result['passed'] and result['status'] == 'unverified'
