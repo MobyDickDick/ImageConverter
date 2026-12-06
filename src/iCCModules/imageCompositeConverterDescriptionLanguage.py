@@ -515,7 +515,7 @@ def validate_svg_assertions(svg: str, assertions: dict | None) -> None:
         try:
             validate_scene_relations(svg, assertions['description_scene'])
         except (ValueError, KeyError, TypeError) as exc:
-            raise DescriptionRejected('description_scene:'+str(exc)) from exc
+            raise DescriptionRejected('primitive_relation:description_scene:'+str(exc)) from exc
     if assertions and assertions.get('scoped_paint'):
         from src.iCCModules.imageCompositeConverterScopedPaint import validate_scoped_paint
         try:

@@ -21,6 +21,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-24.04, windows-latest]
+        part: [language, integration]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     env:
@@ -35,12 +36,13 @@ jobs:
       - uses: ./.github/actions/setup-svg-renderer
       - run: python -m pip install -r requirements-dev.txt
       - name: Independent inventories, source evidence and damaged relation witnesses
+        if: matrix.part == 'language'
         run: >-
           python -m pytest -q -rA tests/test_description_scene.py
           tests/test_description_language.py tests/test_scoped_paint.py
           --junitxml=ci-evidence/contract.xml
       - name: Existing selection, general search, GUI publication and real primitive rendering
-        if: ${{ !cancelled() }}
+        if: matrix.part == 'integration'
         run: >-
           python -m pytest -q -rA tests/test_model_selection.py
           tests/test_general_element_search.py tests/test_stable_conversion.py
@@ -50,7 +52,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: description-scene-${{ matrix.os }}
+          name: description-scene-${{ matrix.os }}-${{ matrix.part }}
           path: ci-evidence/
           if-no-files-found: error
           retention-days: 30

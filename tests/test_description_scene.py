@@ -13,7 +13,7 @@ from src.imageConverterDraftSearch import declared_program
 from src.iCCModules.imageCompositeConverterDescriptionLanguage import (
     DescriptionRejected, description_assertions, draft_assertions, validate_svg_assertions,
 )
-from src.iCCModules.imageCompositeConverterDescriptionScene import inventory_analysis
+from src.iCCModules.imageCompositeConverterDescriptionScene import inventory_analysis, rebind_inherited_scene
 from src.iCCModules.imageCompositeConverterSceneProgram import STRIDE, geometry, program_svg
 
 
@@ -65,7 +65,8 @@ def test_evidence_offsets_refer_to_original_case_sensitive_input():
     for obj in scene['objects']:
         for evidence in obj['evidence']:
             assert text[evidence['start']:evidence['end']] == evidence['text']
-            assert 'Zwei Dreiecke' not in evidence['text']
+            if obj['kind'] != 'text':
+                assert 'Zwei Dreiecke' not in evidence['text']
     assert len(scene['groups']) == 1
     assert all(obj['owner'] == 'square_0' for obj in scene['objects'] if obj['kind']=='diagonal')
 
@@ -83,10 +84,14 @@ def test_search_retains_the_existing_contact_graph_and_scoped_paint():
 
 @pytest.mark.parametrize('claim', ['Die Form ist vertikal symmetrisch.',
                                    'Die Linien sind parallel.'])
-def test_uncompiled_relations_cannot_become_an_unconstrained_general_program(claim):
+def test_uncompiled_relations_remain_explicit_in_partial_general_programs(claim):
     assertions = description_assertions('Ein Quadrat und zwei Linien. '+claim)
     assert assertions['description_scene']['uncompiled_relations']
-    assert declared_program('Ein Quadrat und zwei Linien. '+claim) is None
+    program = declared_program('Ein Quadrat und zwei Linien. '+claim)
+    assert program['relation_support'] == 'partial'
+    assert program['description_scene'] == assertions['description_scene']
+    with pytest.raises(DescriptionRejected, match='uncompiled_relations'):
+        validate_svg_assertions('<svg/>', assertions)
 
 
 SQUARE = '<rect x="10" y="10" width="20" height="20" fill="none" stroke="gray"/>'
@@ -163,3 +168,38 @@ def test_quoted_counts_and_negated_composites_do_not_change_the_inventory():
     analysis = inventory_analysis('Ein Kreis ohne quadratische Kelle. Text "drei Quadrate".', {'circle':1})
     assert analysis['inventory'] == {'circle':1}
     assert not analysis['issues']
+
+
+def test_composite_handles_obey_negation_and_additive_declarations():
+    assert description_assertions('Eine quadratische Kelle ohne Griff.')['objects'] == {'square':1}
+    assert description_assertions('Eine quadratische Kelle und eine elliptische Kelle.')['objects'] == {
+        'square':1, 'ellipse':1, 'line':2}
+    assert description_assertions('Eine quadratische Kelle und eine Linie.')['objects'] == {'square':1, 'line':2}
+
+
+def test_alias_overrides_rebind_object_counts_and_keep_identifiable_inherited_evidence():
+    parent = description_assertions('Ein Kreis. Die Form ist vertikal symmetrisch.')
+    child = description_assertions('Beschriftung "P".')
+    merged = dict(parent, **child, objects={'circle':1, 'text':1})
+    scene = rebind_inherited_scene('Beschriftung "P".', merged, parent)
+    assert scene['inventory'] == {'circle':1, 'text':1}
+    assert scene['uncompiled_relations'] == ['symmetry']
+    assert scene['inherited_sources'][0] == parent['description_scene']['source']
+    circle = next(obj for obj in scene['objects'] if obj['kind']=='circle')
+    assert circle['evidence'][0]['source_sha256'] == parent['description_scene']['source']['sha256']
+    assert circle['evidence'][0]['text'] == 'Ein Kreis'
+
+
+@pytest.mark.parametrize('tip', [15,25])
+def test_a_handle_has_one_consistent_endpoint_assignment_for_all_relations(tip):
+    text = 'Eine Kelle mit Griff nach rechts und zwei Dreiecke mit gemeinsamer Spitze.'
+    assertions = description_assertions(text)
+    body = ('<circle cx="10" cy="20" r="5"/>'
+            '<line x1="25" y1="20" x2="15" y2="20" stroke="gray"/>'
+            f'<polygon points="{tip},20 {tip+8},16 {tip+8},24"/>'
+            f'<polygon points="{tip},20 {tip-8},24 {tip-8},16"/>')
+    if tip == 25:
+        validate_svg_assertions('<svg>'+body+'</svg>', assertions)
+    else:
+        with pytest.raises(DescriptionRejected, match='broken_relations'):
+            validate_svg_assertions('<svg>'+body+'</svg>', assertions)

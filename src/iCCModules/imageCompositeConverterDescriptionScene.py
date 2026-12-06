@@ -67,9 +67,13 @@ def inventory_analysis(description, legacy_inventory):
     on a composite head and genitive primitive nouns are general constructions,
     independent of a symbol family or a particular sentence.
     """
+    description = str(description or '')
     found = mentions(description)
     inventory = dict(legacy_inventory)
     issues, declared = [], {}
+    replaced = {_kind(m[2].casefold()) for m in re.finditer(
+        r'\b('+NOUNS+r')\s+(?:anstelle von|statt(?:\s+eines)?)\s+(?:dem\s+|einem\s+)?('+NOUNS+r')\b',
+        description, re.I)}
     for mention in found:
         kind, count = mention['kind'], mention['count']
         if kind == 'composite' or count is None:
@@ -86,6 +90,7 @@ def inventory_analysis(description, legacy_inventory):
             inventory[kind] = count
 
     composites = [m for m in found if m['kind'] == 'composite' and not m['reference']]
+    head_totals = {}
     for mention in composites:
         shapes = {kind for adjective, kind in (('quadratisch', 'square'), ('rechteckig', 'rect'),
                   ('elliptisch', 'ellipse'), ('rund', 'circle'), ('dreieckig', 'triangle'))
@@ -96,16 +101,21 @@ def inventory_analysis(description, legacy_inventory):
         if shapes:
             kind = next(iter(shapes))
             count = mention['count'] or 1
-            inventory[kind] = max(count, inventory.get(kind, 0))
+            head_totals[kind] = head_totals.get(kind, 0)+count
+            inventory[kind] = max(head_totals[kind]+declared.get(kind, 0), inventory.get(kind, 0))
             # Remove only the circular head implied by the legacy expansion;
             # independently declared circles remain scene objects.
             if kind != 'circle' and not any(m['kind'] == 'circle' and not m['reference'] for m in found):
                 inventory.pop('circle', None)
-            inventory['line'] = max(count, inventory.get('line', 0))
+    if head_totals and not re.search(r'\b(?:ohne|kein[enrms]?)\s+(?:einen?\s+)?griff\b', description, re.I):
+        independent_lines = sum(m['count'] or 1 for m in found
+                                if m['kind']=='line' and not m['reference'] and not m['noun'].startswith('griff'))
+        inventory['line'] = max(sum(head_totals.values())+independent_lines, inventory.get('line', 0))
     # A genitive identifies a previously declared object, or introduces its
     # identity when it was only described through one of its owned components.
     for mention in found:
-        if mention['kind'] not in {'composite', 'diagonal', 'line'} and mention['reference']:
+        if (mention['kind'] not in {'composite', 'diagonal', 'line'} and mention['reference']
+                and (mention['kind'] not in replaced or mention['kind'] in declared)):
             inventory.setdefault(mention['kind'], mention['count'] or 1)
     return dict(inventory=inventory, mentions=found, issues=issues)
 
@@ -117,15 +127,21 @@ def description_scene(description, assertions, program=None):
     proof that every sentence has been translated. This explicit migration
     boundary is part of the report.
     """
+    description = str(description or '')
     inventory = assertions.get('objects', {})
     analysis = inventory_analysis(description, inventory)
     objects, groups, relations = [], [], []
     if sum(inventory.values()) > 64:
-        return dict(schema=SCHEMA, source=dict(text=description), objects=[], inventory=dict(inventory),
+        return dict(schema=SCHEMA, source=dict(text=description,
+                    sha256=hashlib.sha256(description.encode('utf-8')).hexdigest()), objects=[], inventory=dict(inventory),
                     groups=[], relations=[], paint_claims=[], issues=[dict(code='inventory_too_large')],
                     uncompiled_relations=[], translation_status='needs_review', coverage='inventory limit')
     for kind, count in inventory.items():
         evidence = [m['evidence'] for m in analysis['mentions'] if m['kind'] == kind]
+        if kind == 'text':
+            evidence = [dict(start=m.start(), end=m.end(), text=m[0])
+                        for m in re.finditer(r'"[^"\n]*"|„[^“\n]*“', description)
+                        if m[0][1:-1] in assertions.get('labels', [])]
         if not evidence:
             evidence = [m['evidence'] for m in analysis['mentions'] if m['kind'] == 'composite']
         for index in range(count):
@@ -135,12 +151,20 @@ def description_scene(description, assertions, program=None):
     # candidates are recorded as unresolved instead of choosing by raster fit.
     parents = [o for o in objects if o['kind'] in {'square', 'rect', 'rhombus'}]
     diagonals = [o for o in objects if o['kind'] == 'diagonal']
+    words = re.sub(r'"[^"\n]*"|„[^“\n]*“', '', description).casefold()
+    deferred = []
+    encoded_strokes = bool(re.search(r'\b(?:abgeschnitten|beschnitten|begrenzt|doppellinie|hohl\w*)\b', words)
+                           or assertions.get('hollow_cross_panel') or assertions.get('partitioned_rhombus'))
     if diagonals:
         if len(parents) == 1 and len(diagonals) == 2:
             for index, diagonal in enumerate(diagonals):
                 diagonal['owner'] = parents[0]['id']
-                relations.append(dict(kind='diagonal', objects=[parents[0]['id'], diagonal['id']],
-                                      corners=[index, index+2], evidence=diagonal['evidence']))
+                relation = dict(kind='diagonal', objects=[parents[0]['id'], diagonal['id']],
+                                corners=[index, index+2], evidence=diagonal['evidence'])
+                if encoded_strokes:
+                    deferred.append(dict(relation, reason='legacy_clipped_or_composite_stroke'))
+                else:
+                    relations.append(relation)
             groups.append(dict(id='diagonal_group_0', owner=parents[0]['id'],
                                objects=[o['id'] for o in diagonals]))
     if program:
@@ -152,33 +176,56 @@ def description_scene(description, assertions, program=None):
         for relation in program['relations']:
             relations.append(dict(deepcopy(relation), objects=[mapping[k] for k in relation['objects']],
                                   evidence=[dict(start=0, end=len(description), text=description)]))
+    triangles = [o['id'] for o in objects if o['kind']=='triangle']
+    for clause in re.finditer(r'[^.;!?]+', description):
+        text = re.sub(r'"[^"\n]*"|„[^“\n]*“', '', clause[0]).casefold()
+        if (len(triangles) in {2,3} and re.search(r'\bdreieck\w*', text)
+                and re.search(r'\bgemeinsam\w*\s+spitze|\bspitz\w*[^.]*berühr\w*|\bberühr\w*[^.]*spitz\w*', text)
+                and not re.search(r'\b(?:nicht|kein\w*|ohne)\b', text)):
+            for other in triangles[1:]:
+                if not any(r['kind']=='coincident' and r['objects']==[triangles[0],other] for r in relations):
+                    relations.append(dict(kind='coincident', objects=[triangles[0],other], anchors=['apex','apex'],
+                                          evidence=[dict(start=clause.start(),end=clause.end(),text=clause[0])]))
     issues = analysis['issues']
     if diagonals and (len(parents) != 1 or len(diagonals) != 2):
         issues.append(dict(code='unresolved_diagonal_ownership', evidence=[o['evidence'] for o in diagonals]))
-    words = re.sub(r'"[^"\n]*"|„[^“\n]*“', '', description).casefold()
     uncompiled = []
-    for name, pattern in (('symmetry', r'\bsymmetr\w*'), ('parallel', r'\bparallel\w*'),
+    for name, pattern in (('symmetry', r'\bsymmetrisch\w*|\bformsymmetrie\b'), ('parallel', r'\bparallel\w*'),
                           ('contact', r'\bberühr\w*|\bgemeinsam\w*\s+spitze')):
         if re.search(pattern, words) and not (
                 name == 'symmetry' and assertions.get('symmetric_circle_lines') or
+                name == 'symmetry' and assertions.get('anchor_relations', {}).get('symmetry') or
+                name == 'contact' and assertions.get('symmetric_circle_lines', {}).get('touches_rim') or
                 name == 'contact' and any(r['kind'] == 'coincident' for r in relations)):
             uncompiled.append(name)
     return dict(schema=SCHEMA, source=dict(text=description,
                 sha256=hashlib.sha256(description.encode('utf-8')).hexdigest()),
                 objects=objects, inventory=dict(inventory), groups=groups, relations=relations,
                 paint_claims=deepcopy(assertions.get('scoped_paint', [])), issues=issues,
-                uncompiled_relations=uncompiled,
-                translation_status='needs_review' if issues or uncompiled else 'bounded',
+                uncompiled_relations=uncompiled, deferred_relations=deferred,
+                translation_status='needs_review' if issues or uncompiled or deferred else 'bounded',
                 coverage='native inventory and listed relations; legacy style validators remain required')
 
 
 def scene_search_program(scene, fallback):
     """Preserve all understood relationships in the general search branch."""
-    if scene['issues'] or scene['uncompiled_relations']:
+    if any(issue['code'].startswith('conflicting_') for issue in scene['issues']):
         return None
     result = deepcopy(fallback)
     # Scene identity is stable across selection, proposals and validation.
     result['description_scene'] = deepcopy(scene)
+    result['relation_support'] = ('partial' if scene['issues'] or scene['uncompiled_relations']
+                                  or scene.get('deferred_relations') else 'bounded')
+    indices, identifiers = {}, {}
+    for obj in result['objects']:
+        kind = 'diagonal' if obj.get('role')=='diagonal' else obj['kind']
+        index = indices.get(kind,0); indices[kind] = index+1
+        identifiers[f'{kind}_{index}'] = obj['id']
+    for relation in scene['relations']:
+        plain = {k:deepcopy(v) for k,v in relation.items() if k != 'evidence'}
+        plain['objects'] = [identifiers[key] for key in plain['objects']]
+        if relation['kind'] != 'diagonal' and plain not in result['relations']:
+            result['relations'].append(plain)
     if not any(r['kind'] == 'diagonal' for r in scene['relations']):
         return result
     for obj in result['objects']:
@@ -189,6 +236,31 @@ def scene_search_program(scene, fallback):
     return result
 
 
+def rebind_inherited_scene(description, assertions, parent_assertions):
+    """Rebind alias overrides after merging inventories, retaining source IDs."""
+    scene = description_scene(description, assertions, assertions.get('primitive_program'))
+    parent = parent_assertions.get('description_scene')
+    if parent:
+        scene['inherited_sources'] = [deepcopy(parent['source']), *deepcopy(parent.get('inherited_sources', []))]
+        previous = {o['id']:o for o in parent['objects']}
+        for obj in scene['objects']:
+            if not obj['evidence'] and obj['id'] in previous:
+                obj['evidence'] = [dict(deepcopy(e), source_sha256=e.get('source_sha256',parent['source']['sha256']))
+                                   for e in previous[obj['id']]['evidence']]
+                obj['evidence_status'] = 'inherited'
+        parent_relations = {(r['kind'],tuple(r['objects'])):r for r in parent['relations']}
+        for relation in scene['relations']:
+            previous_relation = parent_relations.get((relation['kind'],tuple(relation['objects'])))
+            if previous_relation:
+                relation['evidence'] = [dict(deepcopy(e), source_sha256=e.get('source_sha256',parent['source']['sha256']))
+                                        for e in previous_relation['evidence']]
+        scene['uncompiled_relations'] = sorted(set(scene['uncompiled_relations']+parent['uncompiled_relations']))
+        scene['issues'].extend(deepcopy(parent['issues']))
+        if scene['issues'] or scene['uncompiled_relations']:
+            scene['translation_status'] = 'needs_review'
+    return scene
+
+
 def validate_scene_relations(svg, scene, tolerance=.01):
     """Check displayed native geometry without trusting IDs or scene markers.
 
@@ -196,6 +268,8 @@ def validate_scene_relations(svg, scene, tolerance=.01):
     two diagonals, and separately satisfiable pairs cannot hide a broken group.
     Existing closed-inventory and style checks still run in the caller.
     """
+    if scene['uncompiled_relations']:
+        raise ValueError('uncompiled_relations:'+','.join(scene['uncompiled_relations']))
     relations = scene['relations']
     if not relations:
         return

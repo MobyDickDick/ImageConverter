@@ -311,8 +311,10 @@ def test_reference_inheritance_retains_the_callers_explicit_counts():
     reflection._inherit_mode_from_reference=lambda **kw:('reference',dict(mode='non_composite',elements=[],
         language_assertions=dict(counts=[],no_text=True)))
     _,params=reflection.parse_description('neutral','neutral.png')
-    assert params['language_assertions']==dict(counts=[dict(kind='circle',count=2)],no_text=True,
-                                             objects={'circle': 2}, objects_complete=True)
+    assertions = params['language_assertions']
+    assert {k:v for k,v in assertions.items() if k != 'description_scene'} == dict(
+        counts=[dict(kind='circle',count=2)],no_text=True,objects={'circle': 2},objects_complete=True)
+    assert assertions['description_scene']['inventory'] == {'circle':2}
 
 
 def test_prose_does_not_authorize_undescribed_classes():
