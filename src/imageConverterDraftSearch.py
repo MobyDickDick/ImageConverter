@@ -733,6 +733,8 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
                           'square':(0,1,2,4,5,6,9,12,15,16)}
                 active = [fields.get(obj['kind'],(0,1,2,3,4,5,6,9,12,15,16))
                           for obj in program['objects']]
+                active = [tuple(f for f in row if f != 3) if obj.get('equilateral') else row
+                          for obj,row in zip(program['objects'],active)]
                 if program.get('symmetric_circle_lines'):
                     active = [tuple(f for f in row if not (obj['kind']=='line' and f==2)) if obj['id']!='line_1' else ()
                               for obj,row in zip(program['objects'],active)]

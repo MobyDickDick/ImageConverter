@@ -126,6 +126,12 @@ def inventory_analysis(description, legacy_inventory):
     return dict(inventory=inventory, mentions=found, issues=issues)
 
 
+def triangle_claims(description):
+    attributes = ' '.join(m['attributes'] for m in mentions(description) if m['kind']=='triangle')
+    return dict(isosceles=bool(re.search(r'\bgleichschenklig', attributes)),
+                equilateral=bool(re.search(r'\bgleichseitig', attributes)))
+
+
 def description_scene(description, assertions, program=None):
     """One serializable contract consumed by selection, search and export.
 
@@ -154,9 +160,7 @@ def description_scene(description, assertions, program=None):
             obj = dict(id=f'{kind}_{index}', kind=kind, evidence=deepcopy(evidence),
                        evidence_status='direct' if evidence else 'legacy_expansion')
             if kind == 'triangle':
-                attributes = ' '.join(m['attributes'] for m in analysis['mentions'] if m['kind']==kind)
-                obj['isosceles'] = bool(re.search(r'\bgleichschenklig', attributes))
-                obj['equilateral'] = bool(re.search(r'\bgleichseitig', attributes))
+                obj.update(triangle_claims(description))
             objects.append(obj)
     # Ownership is only unambiguous with a single declared parent. Multiple
     # candidates are recorded as unresolved instead of choosing by raster fit.
@@ -232,6 +236,9 @@ def scene_search_program(scene, fallback):
         kind = 'diagonal' if obj.get('role')=='diagonal' else obj['kind']
         index = indices.get(kind,0); indices[kind] = index+1
         identifiers[f'{kind}_{index}'] = obj['id']
+        if obj['kind']=='triangle':
+            claim = next(o for o in scene['objects'] if o['id']==f'{kind}_{index}')
+            obj['equilateral'] = claim.get('equilateral',False)
     for relation in scene['relations']:
         plain = {k:deepcopy(v) for k,v in relation.items() if k != 'evidence'}
         plain['objects'] = [identifiers[key] for key in plain['objects']]

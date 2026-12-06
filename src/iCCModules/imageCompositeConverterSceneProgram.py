@@ -161,9 +161,12 @@ def scene_program(description):
                  r'schwarz\w*|weiss\w*|weiß\w*)\b', text):
         return None
     objects = []
+    from src.iCCModules.imageCompositeConverterDescriptionScene import triangle_claims
+    triangle_constraints = triangle_claims(description)
     for kind in KINDS:
         for i in range(counts.get(kind, 0)):
-            objects.append(dict(id=f'{kind}_{i}', kind=kind))
+            objects.append(dict(id=f'{kind}_{i}', kind=kind,
+                                **({'equilateral':triangle_constraints['equilateral']} if kind=='triangle' else {})))
     if labels:
         if counts.get('circle') != 1:
             return None
@@ -220,6 +223,8 @@ def geometry(program, parameters, width, height):
         if kind=='square':
             sx=sy=min(sx,sy)
         if kind=='triangle':
+            if obj.get('equilateral'):
+                sy=2*sx/math.sqrt(3)
             # Apex, then the two base ends: always exactly isosceles.
             points=np.array([center+direction*sx/2,center-direction*sx/2+normal*sy/2,
                              center-direction*sx/2-normal*sy/2])

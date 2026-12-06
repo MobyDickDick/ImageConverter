@@ -229,3 +229,15 @@ def test_explicit_equal_sides_are_checked_even_without_a_contact_relation():
     assertions = description_assertions('Ein gleichschenkliges Dreieck.')
     with pytest.raises(DescriptionRejected, match='missing_related_objects'):
         validate_svg_assertions('<svg><polygon points="20,20 3,7 6,36"/></svg>', assertions)
+
+
+def test_an_explicit_equilateral_claim_survives_arbitrary_search_parameters():
+    program = declared_program('Ein gleichseitiges Dreieck.')
+    for seed in range(12):
+        values = np.random.default_rng(seed).uniform(.2,.8,(1,STRIDE))
+        svg = program_svg(program,values,96,64)
+        polygon = next(e for e in ET.fromstring(svg) if e.tag.rsplit('}',1)[-1]=='polygon')
+        points = np.array([[float(v) for v in pair.split(',')] for pair in polygon.get('points').split()])
+        lengths = np.linalg.norm(np.roll(points,-1,axis=0)-points,axis=1)
+        assert np.ptp(lengths) < .0001
+        validate_svg_assertions(svg,description_assertions('Ein gleichseitiges Dreieck.'))
