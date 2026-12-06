@@ -208,7 +208,8 @@ def description_object_limits(text):
         limits[head] = max(1, limits.get(head, 0))
         if not re.search(r'\b(?:kein[enrms]?|ohne)\s+(?:einen?\s+)?griff\b', words):
             limits['line'] = max(1, limits.get('line', 0))
-    return limits
+    from src.iCCModules.imageCompositeConverterDescriptionScene import inventory_analysis
+    return inventory_analysis(text, limits)['inventory']
 
 
 def complete_object_list(text):

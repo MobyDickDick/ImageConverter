@@ -30,10 +30,13 @@ def declared_program(description):
     """Compile a complete inventory, without selecting a symbol family."""
     from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions
     assertions = description_assertions(description)
+    if assertions.get('inventory_error'):
+        return None
     from src.iCCModules.imageCompositeConverterSceneProgram import scene_program
+    from src.iCCModules.imageCompositeConverterDescriptionScene import scene_search_program
     constrained = scene_program(description)
-    if constrained and constrained.get('symmetric_circle_lines'):
-        return constrained
+    if constrained:
+        return scene_search_program(assertions['description_scene'], constrained)
     counts = assertions.get('objects', {})
     labels = assertions.get('labels', [])
     if (not counts or assertions.get('inventory_error') or set(counts)-set((*KINDS, 'diagonal', 'text'))
@@ -47,8 +50,9 @@ def declared_program(description):
     objects.extend(dict(id=f'symbol_{i}',kind='line',role='symbol')
                    for i in range(assertions.get('symbol_strokes',0)))
     objects.extend(dict(id=f'text_{i}', kind='text', label=label) for i, label in enumerate(labels))
-    return dict(schema=VERSION, objects=objects, relations=[], paint_claims=[],
-                outline=False, no_gradient=False)
+    fallback = dict(schema=VERSION, objects=objects, relations=[], paint_claims=[],
+                    outline=False, no_gradient=False)
+    return scene_search_program(assertions['description_scene'], fallback)
 
 
 def hypotheses(image, description, rng):
@@ -549,7 +553,8 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
     cycle = SearchCycle(rng=rng)
     started = time.monotonic()
     def snapshot(reason):
-        return dict(stop_reason=reason,evaluations=evaluations,distinct_geometries=len(geometries),
+        return dict(description_scene=assertions.get('description_scene'),
+                    stop_reason=reason,evaluations=evaluations,distinct_geometries=len(geometries),
                     distinct_rasters=len(rasters),improvement_history=improvement_history,
                     optimization_loss=optimization_loss if optimization_model is not None else None,
                     optimization_improvements=optimization_improvements,
