@@ -35,12 +35,16 @@ def fit_chevron_panel(width, height, *, description, image, render_fn, error_fn)
         if content not in render_cache:
             if downward and evaluations >= 1800:
                 return None
-            evaluations += 1
-            if session:
-                session.evaluations += 1
+            before = session.renderings if session else 0
             if not downward and len(render_cache) >= 256:
                 render_cache.clear()
             render_cache[content] = render_fn(content, width, height)
+            # Native render evidence survives model re-entry. A shared-cache
+            # replay is not another model rendering in the deadline report.
+            fresh = session.renderings-before if session else 1
+            evaluations += fresh
+            if session:
+                session.evaluations += fresh
         return render_cache[content]
 
     def finish(candidate):

@@ -70,6 +70,8 @@ def test_independent_shapes_and_unseen_labels(shape, label, size, tmp_path):
     image = render_librsvg(source,size,size)
     description = ('Ein Kreis.' if shape == 'circle' else 'Ein Rechteck.') + f' Beschriftung "{label}".'
     _, quality, independent = run_search(image, description, 25, tmp_path)
+    report=json.loads((tmp_path/'search.json').read_text(encoding='utf-8'))
+    assert report['operators']['anchored_resize']>0,report
     assert quality['passed'], quality
     assert independent['passed'], independent
 

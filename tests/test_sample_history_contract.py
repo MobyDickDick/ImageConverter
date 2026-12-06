@@ -69,24 +69,32 @@ def test_full_history_guides_fine_steps_without_jumping_out_of_the_trust_region(
 
 
 def test_search_uses_complete_history_and_detects_old_vector_and_raster_duplicates(monkeypatch):
+    from types import SimpleNamespace
     from src import imageConverterDraftSearch as search_module
     monkeypatch.setattr(search_module,'hypotheses',lambda *a:[])
     from src.iCCModules import imageCompositeConverterSceneProgram as compiler
     monkeypatch.setattr(compiler,'scene_program',lambda *a:None)
+    # Generic native imports can create parameter histories even without the
+    # bounded scene compiler. This witness deliberately exercises SVG-neighbor
+    # duplicates; parameter import is covered by its own prepared tests.
+    monkeypatch.setattr(compiler,'sample_parameters',lambda *a:None)
     turns = [0]
     def repeat(svg,*a,**k):
         turns[0] += 1
         return SVG if turns[0]%2 else SVG.replace('<svg ',f'<svg data-attempt="{turns[0]}" ')
     monkeypatch.setattr(search_module,'native_neighbor',repeat)
+    clock=lambda:2. if turns[0]>=4 else 0.
+    monkeypatch.setattr(search_module,'time',SimpleNamespace(time=clock,monotonic=clock))
     historical = [dict(svg=SVG.replace('cx="32"',f'cx="{index+15}"'),mse=.1+index/100)
                   for index in range(30)]
     image = render_svg(SVG,64,64)[:,:,::-1].copy()
-    report = search_module.search(image,'Ein Kreis.',seed=17,deadline=time.time()+1.5,
+    report = search_module.search(image,'Ein Kreis.',seed=17,deadline=1.,
         initial_svg=SVG,historical_observations=historical,consider=lambda *a:None,progress=lambda _:None)
     assert report['historical_observations'] == 30
     assert report['history_observations'] >= 31
     assert report['duplicate_candidates'] > 0
     assert report['duplicate_rasters'] > 0
+    assert turns[0]==4 and report['imported_native_models']==0
 
 
 def test_newer_sample_file_is_reloaded_and_all_older_results_are_compared(manager,monkeypatch,tmp_path):
@@ -245,7 +253,7 @@ def test_start_with_unmet_relation_remains_an_image_floor_without_a_false_pass(t
     monkeypatch.setattr(gui,'saved_svg_quality',lambda source,path:quality(path.read_text(encoding='utf-8')))
     monkeypatch.setattr(gui,'result_description_error',lambda path,text:
                         'primitive_relation:broken_horizontal_symmetry' if 'data-test-variant="reference"' in path.read_text(encoding='utf-8') else '')
-    monkeypatch.setattr(gui,'result_inventory_error',lambda path,text:
+    monkeypatch.setattr(gui,'result_inventory_error',lambda path,text,**kwargs:
                         'foreign_object' if case=='foreign_start' and path.name=='sample.svg' else '')
     import src.imageConverterPreview as preview
     monkeypatch.setattr(preview,'standards_quality',lambda pixels,svg:quality(svg,independent=True))

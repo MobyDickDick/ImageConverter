@@ -5,6 +5,7 @@ on:
     paths:
       - 'src/**'
       - 'tests/test_description_scene.py'
+      - 'tests/test_pr2123_ci_regressions.py'
       - '.github/workflows/description-scene.yml'
   workflow_dispatch:
 
@@ -37,6 +38,7 @@ jobs:
       - name: Independent inventories, source evidence and damaged relation witnesses
         run: >-
           python -m pytest -q -rA tests/test_description_scene.py
+          tests/test_pr2123_ci_regressions.py
           tests/test_description_language.py tests/test_scoped_paint.py
           tests/test_primitive_evolution.py::test_exported_relationships_survive_independent_validation
           tests/test_sample_alignment.py::test_whole_assembly_fit_handles_scale_position_and_jpeg

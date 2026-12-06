@@ -480,7 +480,24 @@ def validate_search_inventory(svg: str, assertions: dict | None) -> None:
         raise DescriptionRejected('unexpected_described_objects')
 
 
+_NONDISPLAY_ASSERTION_NODES = frozenset({'defs','clipPath','mask','symbol','pattern','marker'})
+
+
+def _visible_assertion_nodes(element):
+    if element.tag.rsplit('}',1)[-1] in _NONDISPLAY_ASSERTION_NODES:
+        return
+    yield element
+    for child in element:
+        yield from _visible_assertion_nodes(child)
+
+
 def validate_svg_assertions(svg: str, assertions: dict | None) -> None:
+    # A direct text prohibition remains actionable even when another relation
+    # is unresolved or its objects are missing from a failed draft.
+    if assertions and assertions.get('no_text'):
+        if any(e.tag.rsplit('}',1)[-1]=='text' and ''.join(e.itertext()).strip()
+               for e in _visible_assertion_nodes(ET.fromstring(svg))):
+            raise DescriptionRejected('unexpected_text_in_svg')
     if assertions and assertions.get('repeated_line_panel'):
         from src.iCCModules.imageCompositeConverterZigzagPanel import validate_repeated_line_panel
         try:
@@ -575,17 +592,7 @@ def validate_svg_assertions(svg: str, assertions: dict | None) -> None:
             raise DescriptionRejected('unsupported_inventory_element')
     if assertions.get('labels'):
         _validate_labels(root, assertions['labels'])
-    excluded = {'defs', 'clipPath', 'mask', 'symbol', 'pattern', 'marker'}
-    def visible_nodes(element):
-        kind = element.tag.rsplit('}',1)[-1]
-        if kind in excluded:
-            return
-        yield element
-        for child in element:
-            yield from visible_nodes(child)
-    nodes = list(visible_nodes(root))
-    if assertions.get('no_text') and any(e.tag.rsplit('}',1)[-1]=='text' and ''.join(e.itertext()).strip() for e in nodes):
-        raise DescriptionRejected('unexpected_text_in_svg')
+    nodes = list(_visible_assertion_nodes(root))
     # Only the native contract can prove an explicit count. Do not claim a
     # count of semantic circles from arbitrary paths, use instances or clipping.
     for assertion in assertions.get('counts', []):
@@ -617,7 +624,7 @@ def validate_svg_assertions(svg: str, assertions: dict | None) -> None:
 
         def horizontal_bar(node, parent=(1., 0., 0., 1., 0., 0.), fill='black', stroke='none'):
             kind = node.tag.rsplit('}', 1)[-1]
-            if kind in excluded:
+            if kind in _NONDISPLAY_ASSERTION_NODES:
                 return False
             try:
                 matrix = _compose(parent, _transform(node.get('transform', '')))

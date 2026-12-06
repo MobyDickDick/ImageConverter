@@ -104,10 +104,67 @@ class BroadParameters:
         return values
 
 
-def local_parameter(program,base,turn,grayscale,history,rng):
+def local_schedule_key(program):
+    """Typography changes do not restart the unchanged geometry/paint sweep."""
+    objects = [{k:v for k,v in obj.items() if k not in {'font_family','font_weight'}}
+               for obj in program['objects']]
+    return json.dumps(dict(program,objects=objects),sort_keys=True)
+
+
+def anchored_resize(program,base,turn,grayscale,*,viewport):
+    """Resize geometry against an observed opposite side or outer outline.
+
+    A single centre or size coordinate moves both sides. Coupling them lets
+    the search correct a misplaced side without sacrificing an observed one.
+    Derived objects retain their owner's geometry; circles/squares retain
+    their shared diameter/side length. No raster or catalogue data is used.
+    """
+    fields=active_fields(program,grayscale)
+    schedule=[]
+    for i,(obj,free) in enumerate(zip(program['objects'],fields)):
+        if obj['kind'] not in {'circle','ellipse','square','rect','rhombus','triangle','line'}:
+            continue
+        if not {0,1,2}<=set(free):
+            continue
+        axes=[0,1] if (3 in free or obj['kind'] in {'circle','square'}) else [0]
+        schedule.extend((i,axis,fixed) for axis in axes for fixed in (-1,1))
+        if obj['kind']!='line' and 5 in free and (3 in free or obj['kind'] in {'circle','square'}):
+            schedule.append((i,2,0))  # Trade contour width against both extents.
+    if not schedule:
+        return None
+    i,axis,fixed=schedule[(turn//2)%len(schedule)]
+    sweep=turn//(2*len(schedule))
+    pixels=(.5,1.,.25,2.,.125,4.,.0625,8.)[sweep%8]
+    delta=(-1 if turn%2==0 else 1)*pixels
+    width,height=viewport
+    obj=program['objects'][i]
+    if axis==2:
+        candidate=base.copy()
+        candidate[i,5]+=delta/(.1*min(width,height))
+        candidate[i,2]-=delta/width
+        if obj['kind'] not in {'circle','square'}:
+            candidate[i,3]-=delta/height
+        if candidate[i,5]*.1*min(width,height)<.35 or min(candidate[i,2:4])<=.0025:
+            return None
+        return candidate,i,dict(axis=axis,fixed_side=fixed,pixels=delta,mode='outer_outline')
+    field=2 if axis==0 or obj['kind'] in {'circle','square'} else 3
+    extent=width if field==2 else height
+    candidate=base.copy()
+    candidate[i,field]+=delta/extent
+    if candidate[i,field]<=.0025:
+        return None
+    angle=0. if obj['kind']=='circle' else obj.get('orientation',base[i,4]*2*math.pi)
+    direction=np.array([math.cos(angle),math.sin(angle)])
+    if axis==1:
+        direction=np.array([-direction[1],direction[0]])
+    candidate[i,:2]-=fixed*delta*.5*direction/[width,height]
+    return candidate,i,dict(axis=axis,fixed_side=fixed,pixels=delta,mode='opposite_side')
+
+
+def local_parameter(program,base,turn,grayscale,history,rng,*,viewport=None):
     fields = active_fields(program,grayscale)
-    # Round-robin over objects, with coarse and fine scales present from the
-    # first sweep. Each coordinate receives both signs before advancing.
+    # Round-robin over objects. Each coordinate receives both signs before
+    # advancing; subsequent sweeps vary the resolution.
     schedule = [(i,row[j]) for j in range(max(map(len,fields),default=0))
                 for i,row in enumerate(fields) if j<len(row)]
     if not schedule:
@@ -117,7 +174,27 @@ def local_parameter(program,base,turn,grayscale,history,rng):
     i,field = schedule[coordinate]
     step = STEPS[(sweep+coordinate)%len(STEPS)]
     sign = -1 if turn%2==0 else 1
-    learned = history.proposal(rng,anchor=base,radius=step*.25)
+    if viewport is not None:
+        width,height = viewport
+        # Polish an observed raster in pixel units. Every coordinate sees a
+        # usable resolution in the first sweep; a tiny normalized width step
+        # must not postpone a one-pixel correction for six complete sweeps.
+        # This frontier polishes an already measured pose. Coarsening it again
+        # after a successful fine sweep postpones subpixel corrections, while
+        # the independent free strategy already owns broad starts.
+        pixels = .5*2.**(-min(sweep,3))
+        if field in (0,1):
+            step = pixels/(width if field==0 else height)
+        elif field in (2,3):
+            step = 2*pixels/(width if field==2 else height)
+        elif field==5:
+            step = pixels/(.1*min(width,height))
+        elif field in range(6,15):
+            step = (2.,4.,1.,8.,.5,16.,.5,32.)[sweep%8]/255.
+    # An incumbent's signed finite differences share the same measured anchor.
+    # Historical basins still compete through local_history; random movement
+    # belongs to their explicit restarts and the independent free strategy.
+    learned = base if viewport is not None else history.proposal(rng,anchor=base,radius=step*.25)
     values = base.copy()
     values[i,field] = learned[i,field]+step*sign
     obj = program['objects'][i]

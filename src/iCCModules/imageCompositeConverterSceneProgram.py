@@ -29,7 +29,11 @@ def sample_parameters(program, svg, width, height):
     from src.iCCModules.imageCompositeConverterSvgStyles import inline_simple_svg_styles
     from src.iCCModules.imageCompositeConverterRepresentation import path_points, EXCLUDED
     from src.iCCModules.imageCompositeConverterArrowAssertions import _compose, _transform
-    root=ET.fromstring(inline_simple_svg_styles(svg))
+    from src.iCCModules.imageCompositeConverterRendering import _resolve_local_gradient_references
+    try:
+        root=ET.fromstring(_resolve_local_gradient_references(inline_simple_svg_styles(svg)))
+    except (ET.ParseError, ValueError):
+        return None
     gradients={node.get('id'):node for node in root.iter() if node.tag.rsplit('}',1)[-1]=='linearGradient'}
     found=[]
     def visit(node,parent=(1.,0.,0.,1.,0.,0.),inherited=None):
@@ -95,12 +99,26 @@ def sample_parameters(program, svg, width, height):
             return
         row[:6]=[* (center/[width,height]),sx/width,sy/height,(angle/(2*math.pi))%1,
                   float(style['stroke-width'])*math.hypot(a,b)/(.1*min(width,height))]
-        row[9:12]=np.array(ImageColor.getrgb(style['stroke']))/255
+        row[9:12]=0. if style['stroke']=='none' else np.array(ImageColor.getrgb(style['stroke']))/255
+        if style['stroke']=='none':
+            row[5]=0.
         fill=style['fill']; row[15]=0. if fill=='none' else .5
         gradient=re.fullmatch(r'url\(#([^)]*)\)',fill)
         if gradient:
             node_gradient=gradients[gradient[1]]
-            stops=list(node_gradient)
+            stops=[stop for stop in node_gradient if stop.tag.rsplit('}',1)[-1]=='stop']
+            # The parameter model can express only opaque two-stop bounding-box
+            # gradients. Decline other encodings without discarding the SVG
+            # itself from the independent native-candidate search.
+            if (len(stops)!=2 or node_gradient.get('gradientUnits','objectBoundingBox')!='objectBoundingBox'
+                    or node_gradient.get('gradientTransform')
+                    or node_gradient.get('spreadMethod','pad')!='pad'
+                    or any(float(stop.get('stop-opacity','1'))!=1 for stop in stops)):
+                raise ValueError('Unsupported sample gradient')
+            offsets=[float(stop.get('offset','0').removesuffix('%'))/
+                     (100 if stop.get('offset','0').endswith('%') else 1) for stop in stops]
+            if offsets!=[0.,1.]:
+                raise ValueError('Unsupported sample gradient stops')
             row[6:9]=np.array(ImageColor.getrgb(stops[0].get('stop-color')))/255
             row[12:15]=np.array(ImageColor.getrgb(stops[-1].get('stop-color')))/255
             def number(key,default):
@@ -133,6 +151,8 @@ def sample_parameters(program, svg, width, height):
         if found:
             return None
         values=np.array([values[obj['id']] for obj in program['objects']])
+        if not np.isfinite(values).all():
+            return None
         for claim in program.get('paint_claims',[]):
             if claim['claim']=='equal_stroke':
                 indices=[i for i,obj in enumerate(program['objects']) if obj['kind']==claim['kind']]
@@ -301,6 +321,11 @@ def relation_error(program, shapes, width, height):
             error+=float(np.square((pa-pb)/[width,height]).sum())
         elif relation['kind']=='diagonal':
             error+=float(np.square((a['points'][relation['corners']]-b['points'])/[width,height]).sum())
+        elif relation['kind']=='axial':
+            direction=b['points'][1]-b['points'][0]
+            offset=a['center']-b['points'][0]
+            distance=abs(offset[0]*direction[1]-offset[1]*direction[0])/max(np.linalg.norm(direction),1e-12)
+            error+=(distance/min(width,height))**2
         else:
             start=a['center']
             end=b['points'][0]
