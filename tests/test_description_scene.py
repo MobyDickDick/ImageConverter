@@ -211,3 +211,21 @@ def test_a_handle_has_one_consistent_endpoint_assignment_for_all_relations(tip):
     else:
         with pytest.raises(DescriptionRejected, match='broken_relations'):
             validate_svg_assertions('<svg>'+body+'</svg>', assertions)
+
+
+@pytest.mark.parametrize('adjective', ['', 'gleichschenklige ', 'gleichseitige '])
+def test_generic_triangle_contacts_do_not_invent_equal_side_claims(adjective):
+    svg = ('<svg><polygon points="20,20 3,7 6,36"/>'
+           '<polygon points="20,20 37,5 39,34"/></svg>')
+    assertions = description_assertions(f'Zwei {adjective}Dreiecke mit gemeinsamer Spitze.')
+    if adjective:
+        with pytest.raises(DescriptionRejected, match='missing_related_objects'):
+            validate_svg_assertions(svg, assertions)
+    else:
+        validate_svg_assertions(svg, assertions)
+
+
+def test_explicit_equal_sides_are_checked_even_without_a_contact_relation():
+    assertions = description_assertions('Ein gleichschenkliges Dreieck.')
+    with pytest.raises(DescriptionRejected, match='missing_related_objects'):
+        validate_svg_assertions('<svg><polygon points="20,20 3,7 6,36"/></svg>', assertions)

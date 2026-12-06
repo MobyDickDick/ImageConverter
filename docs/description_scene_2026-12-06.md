@@ -44,6 +44,11 @@ Beziehungen. SVG-Reihenfolge, IDs und `data-primitive-scene` sind kein Nachweis.
 Sie prüft auch transformierte native Polygone und lineare Pfade sowie die
 gemeinsame Zuordnung mehrerer Beziehungen. Zwei Kopien derselben Diagonale
 erfüllen nicht die zwei verschiedenen Diagonalen des Elternobjekts.
+Ein gemeinsamer Dreieckseckpunkt setzt keine Gleichschenkligkeit voraus.
+Gleichschenkligkeit und Gleichseitigkeit werden nur bei ausdrücklichem
+Textbeleg gebunden und dann auch ohne Kontaktbeziehung geprüft. Generische
+ungleichseitige native Dreiecke bleiben zulässig; ihre Kontaktpunkte werden
+mit derselben gemeinsamen Objektzuordnung geprüft.
 Beschnittene, hohle und zusammengesetzte Diagonalstriche bleiben als noch nicht
 migrierte Beziehungen mit ihren bisherigen Prüfern sichtbar. Diese begrenzte
 Migration behauptet für solche Darstellungen keine neue Punktrelationsabnahme.

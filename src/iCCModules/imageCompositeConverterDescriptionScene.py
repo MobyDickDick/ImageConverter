@@ -151,8 +151,13 @@ def description_scene(description, assertions, program=None):
         if not evidence:
             evidence = [m['evidence'] for m in analysis['mentions'] if m['kind'] == 'composite']
         for index in range(count):
-            objects.append(dict(id=f'{kind}_{index}', kind=kind, evidence=deepcopy(evidence),
-                                evidence_status='direct' if evidence else 'legacy_expansion'))
+            obj = dict(id=f'{kind}_{index}', kind=kind, evidence=deepcopy(evidence),
+                       evidence_status='direct' if evidence else 'legacy_expansion')
+            if kind == 'triangle':
+                attributes = ' '.join(m['attributes'] for m in analysis['mentions'] if m['kind']==kind)
+                obj['isosceles'] = bool(re.search(r'\bgleichschenklig', attributes))
+                obj['equilateral'] = bool(re.search(r'\bgleichseitig', attributes))
+            objects.append(obj)
     # Ownership is only unambiguous with a single declared parent. Multiple
     # candidates are recorded as unresolved instead of choosing by raster fit.
     parents = [o for o in objects if o['kind'] in {'square', 'rect', 'rhombus'}]
@@ -277,7 +282,8 @@ def validate_scene_relations(svg, scene, tolerance=.01):
     if scene['uncompiled_relations']:
         raise ValueError('uncompiled_relations:'+','.join(scene['uncompiled_relations']))
     relations = scene['relations']
-    if not relations:
+    shape_claims = {o['id'] for o in scene['objects'] if o.get('isosceles') or o.get('equilateral')}
+    if not relations and not shape_claims:
         return
     import math
     import numpy as np
@@ -358,14 +364,20 @@ def validate_scene_relations(svg, scene, tolerance=.01):
             variants.extend([shape, dict(shape, points=points[::-1])])
         elif 'triangle' in shape['kinds']:
             lengths = np.linalg.norm(np.roll(points, -1, axis=0)-points, axis=1)
-            variants.extend(dict(shape, points=np.roll(points, -i, axis=0)) for i in range(3)
-                            if abs(lengths[i]-lengths[(i-1)%3]) <= tolerance)
+            # A generic triangle has three possible named vertices. Its
+            # connected vertex need not be the apex of an isosceles triangle.
+            # Equal-side restrictions apply only when the description says so.
+            variants.extend(dict(shape, points=np.roll(points, -i, axis=0),
+                                 isosceles=abs(lengths[i]-lengths[(i-1)%3]) <= tolerance,
+                                 equilateral=np.ptp(lengths) <= tolerance) for i in range(3))
         else:
             variants.append(shape)
     shapes = variants
     objects = {o['id']:o for o in scene['objects']}
-    required = {key for rel in relations for key in rel['objects']}
-    choices = {key:[i for i,s in enumerate(shapes) if objects[key]['kind'] in s['kinds']] for key in required}
+    required = {key for rel in relations for key in rel['objects']} | shape_claims
+    choices = {key:[i for i,s in enumerate(shapes) if objects[key]['kind'] in s['kinds']
+                    and (not objects[key].get('isosceles') or s.get('isosceles'))
+                    and (not objects[key].get('equilateral') or s.get('equilateral'))] for key in required}
     if any(not possible for possible in choices.values()):
         raise ValueError('missing_related_objects')
 
