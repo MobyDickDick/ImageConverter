@@ -197,14 +197,17 @@ def test_nested_different_image_does_not_spend_outer_image_time():
     assert first.elapsed==5 and second.elapsed==9
 
 
-def test_a_later_model_cannot_restart_an_exhausted_image_budget():
+@pytest.mark.parametrize('render_seconds,first_stop', [
+    (.05,'structure_reconsideration'), (2.,'time_limit'),
+])
+def test_a_later_model_cannot_restart_an_exhausted_image_budget(render_seconds,first_stop):
     clock=Clock()
     session=ImageSearch(SearchPolicy(seconds=3,max_seconds=5),clock=clock)
     calls=[]
     image=np.full((24,24,3),255,dtype=np.uint8)
     def render(*args):
         calls.append(args)
-        clock.now+=2
+        clock.now+=render_seconds
         return image.copy()
     def fit():
         return _register(np.zeros(1),1,lambda p:str(tuple(p)),lambda p:True,image,render,
@@ -212,10 +215,15 @@ def test_a_later_model_cannot_restart_an_exhausted_image_budget():
     with image_search(session):
         first=fit()
         count=len(calls)
-        assert first['search_control']['stop_reason']=='structure_reconsideration'
-        # The first construction now yields before monopolizing the deadline.
-        # Once the shared deadline expires, no later model can restart it.
-        clock.now = session.policy.max_seconds
+        assert first['search_control']['stop_reason']==first_stop
+        if first_stop=='structure_reconsideration':
+            assert session.reason() is None
+        else:
+            assert session.reason()=='time_limit'
+        # A local handoff may leave time for another construction. Slow renders
+        # can instead exhaust the shared deadline before the local work quantum.
+        # Neither path permits a later model to restart an exhausted image.
+        clock.now = max(clock.now,session.policy.max_seconds)
         assert fit() is None and len(calls)==count
 
 

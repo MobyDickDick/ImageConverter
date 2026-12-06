@@ -76,6 +76,16 @@ allgemeiner Laufzeitgewinn behauptet.
 Die breite Projekt-CI lief in diesem Snapshot noch. Die anschliessende Kombination
 mit dem Szenenvertrag und dessen Attribut-Nachtrag erhält eine eigene CI-Abnahme.
 
+Die nachträglich abgeschlossene breite CI zeigte in zwei Jobs dieselbe veraltete
+Erwartung in `test_a_later_model_cannot_restart_an_exhausted_image_budget`:
+Bei zwei Sekunden je simuliertem Rendering greift jetzt die gemeinsame Deadline
+vor dem lokalen Arbeitskontingent. Der Test prüft daher beide Kostenfälle:
+frühe lokale Umverteilung bei schnellem Renderer und verbindliche gemeinsame
+Deadline bei langsamem Renderer. In beiden Fällen darf ein späteres Modell
+das verbrauchte Bildbudget nicht neu starten. Diese Integration wird zusätzlich
+in der gezielten AP4-Protokollprüfung ausgeführt; die beiden früheren roten
+Jobs bleiben als fehlgeschlagener historischer Prüfstand ausgewiesen.
+
 Alle neuen Tests, Konvertierungen und Vergleiche laufen ausschliesslich auf
 GitHub Actions. Lokal wurden nur bestehende JSON-/Logbelege gelesen und
 Datei-/Diff-Prüfungen ausgeführt. DESCRIPTION-SCENE-01 gehörte nicht zur separat

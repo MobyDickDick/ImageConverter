@@ -7,6 +7,7 @@ on:
       - 'tools/evaluate_adaptive_catalogue.py'
       - 'tests/test_adaptive_catalogue.py'
       - 'tests/test_registration_work_quantum.py'
+      - 'tests/test_adaptive_conversion_search.py'
       - 'src/iCCModules/imageCompositeConverterFilledSymbols.py'
       - 'artifacts/evaluation/adaptive_catalogue_v1/**'
       - '.github/workflows/adaptive-catalogue.yml'
@@ -46,6 +47,7 @@ jobs:
         run: >-
           python -m pytest -q -rA tests/test_adaptive_catalogue.py
           tests/test_registration_work_quantum.py tests/test_construction_reconsideration.py
+          tests/test_adaptive_conversion_search.py
           tests/test_conversion_search_scheduler.py --junitxml=ci-evidence/protocol.xml
       - uses: actions/checkout@v4
         with:
