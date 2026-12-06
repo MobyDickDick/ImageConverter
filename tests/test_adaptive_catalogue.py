@@ -4,6 +4,7 @@ import json
 
 import pytest
 
+from tools import evaluate_adaptive_catalogue as catalogue
 from tools.evaluate_adaptive_catalogue import ARMS, MANIFEST, compare, validate_manifest
 
 
@@ -25,11 +26,53 @@ def fixture():
 def test_frozen_real_inputs_and_entire_visual_families_stay_separate():
     manifest = json.loads(MANIFEST.read_text(encoding='utf-8'))
     validate_manifest(manifest)
+    assert manifest['descriptions'] == 'artifacts/evaluation/adaptive_catalogue_v1/descriptions.xml'
     assert len(manifest['cases']) == 33
     assert sum(c['split'] == 'regression' for c in manifest['cases']) == 11
     assert {c['historical_status'] for c in manifest['cases']} >= {'pixel_pass', 'pixel_fail', 'no_svg'}
     assert {c['shard'] for c in manifest['cases']} == {0, 1, 2}
     assert next(c['image'] for c in manifest['cases'] if c['name'] == 'BackColorPopUp').endswith('.JPG')
+
+
+def description_fixture(tmp_path, monkeypatch):
+    monkeypatch.setattr(catalogue, 'ROOT', tmp_path)
+    live = tmp_path/'artifacts/images_to_convert/Finale_Wurzelformen_V3.xml'
+    live.parent.mkdir(parents=True)
+    original = b'\xef\xbb\xbf<catalogue>\r\n<text>Original</text>\r\n</catalogue>\r\n'
+    live.write_bytes(original)
+    path, digest = catalogue.freeze_description_table(tmp_path/'study')
+    manifest = dict(cases=[], training_names=[], descriptions=path, descriptions_sha256=digest)
+    return live, tmp_path/path, original, manifest
+
+
+def test_live_catalogue_edits_do_not_change_frozen_study_input(tmp_path, monkeypatch):
+    live, snapshot, original, manifest = description_fixture(tmp_path, monkeypatch)
+    assert snapshot.read_bytes() == original
+    live.write_bytes(b'<catalogue>Edited user description</catalogue>')
+    validate_manifest(manifest)
+    assert snapshot.read_bytes() == original
+
+
+@pytest.mark.parametrize('damage', ['content', 'line_endings', 'missing'])
+def test_frozen_description_corruption_is_still_rejected(tmp_path, monkeypatch, damage):
+    _, snapshot, original, manifest = description_fixture(tmp_path, monkeypatch)
+    if damage == 'missing':
+        snapshot.unlink()
+        with pytest.raises(FileNotFoundError):
+            validate_manifest(manifest)
+    else:
+        snapshot.write_bytes(original.replace(b'Original', b'Changed') if damage == 'content'
+                             else original.replace(b'\r\n', b'\n'))
+        with pytest.raises(ValueError, match='Frozen catalogue text changed'):
+            validate_manifest(manifest)
+
+
+def test_an_existing_study_snapshot_cannot_be_overwritten(tmp_path, monkeypatch):
+    live, snapshot, original, _ = description_fixture(tmp_path, monkeypatch)
+    live.write_bytes(b'New live table')
+    with pytest.raises(FileExistsError):
+        catalogue.freeze_description_table(snapshot.parent)
+    assert snapshot.read_bytes() == original
 
 
 @pytest.mark.parametrize('damage', ['missing', 'duplicate', 'description', 'pixels'])

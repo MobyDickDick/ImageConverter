@@ -1,0 +1,46 @@
+name: Conversion reserve guard
+
+on:
+  pull_request:
+    paths:
+      - 'tools/run_catalog_conversion.py'
+      - 'tests/test_catalog_conversion_reserves.py'
+      - 'tests/test_run_catalog_conversion.py'
+      - 'artifacts/evaluation/conversion_baseline_v1/manifest.json'
+      - 'config/real_composition_holdout*.json'
+      - '.github/workflows/conversion-reserve-guard.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: conversion-reserve-guard-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  protocol:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      IMAGE_CONVERTER_ISOLATE_SVG_RENDER: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10.11'
+      - run: python -m pip install -r requirements-dev.txt
+      - name: Require sealed families, renamed-copy exclusion and unchanged catalogue runner contracts
+        run: python -m pytest -q -rA tests/test_catalog_conversion_reserves.py tests/test_run_catalog_conversion.py --junitxml=ci-evidence/reserves.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: conversion-reserve-guard-${{ matrix.os }}
+          path: ci-evidence/
+          if-no-files-found: error
+          retention-days: 30
