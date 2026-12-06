@@ -24,7 +24,10 @@ ADJECTIVE = (r'(?:quadratisch|rechteckig|elliptisch|rund|dreieckig|gleichschenkl
              r'vertikal|horizontal|waagerecht|senkrecht|weiter|zusätzlich)[enrms]*')
 # An unfamiliar inflected modifier must not detach a noun from its determiner
 # and quantity. Retain its source text without inventing a geometric claim.
-MODIFIER = r'(?:'+ADJECTIVE+r'|[a-zäöüß]+(?:en|em|er|es|e))'
+MODIFIER_BOUNDARY = (r'(?:'+NOUNS+r'|'+ '|'.join(NUMBERS)+
+                    r'|ohne|nicht|kein[enrms]?|und|oder|mit|statt|anstelle|von|in|auf|an|zu|am|im|'
+                    r'die|der|das|den|dem|des)\b')
+MODIFIER = r'(?:'+ADJECTIVE+r'|(?!'+MODIFIER_BOUNDARY+r')[a-zäöüß]+(?:en|em|er|es|e))'
 MENTION = re.compile(r'\b(?:(?P<determiner>die|der|das|den|des|diese[nrms]?|alle|sämtliche)\s+)?'
                      r'(?:(?P<number>'+ '|'.join(NUMBERS)+r'|[0-9]+)\s+)?'
                      r'(?:(?:je|jeweils)\s+)?'

@@ -179,8 +179,13 @@ def test_contract_copies_cannot_mutate_a_later_parse():
     assert description_assertions('Ein Quadrat mit beiden Diagonalen.') == saved
 
 
-def test_quoted_counts_and_negated_composites_do_not_change_the_inventory():
-    analysis = inventory_analysis('Ein Kreis ohne quadratische Kelle. Text "drei Quadrate".', {'circle':1})
+@pytest.mark.parametrize('text', [
+    'Ein Kreis ohne quadratische Kelle. Text "drei Quadrate".',
+    'Ein Kreis ohne eine benachbarte quadratische Kelle. Text "drei Quadrate".',
+    'Ein Kreis und keine benachbarte quadratische Kelle. Text "drei Quadrate".',
+])
+def test_quoted_counts_and_negated_composites_do_not_change_the_inventory(text):
+    analysis = inventory_analysis(text, {'circle':1})
     assert analysis['inventory'] == {'circle':1}
     assert not analysis['issues']
 
