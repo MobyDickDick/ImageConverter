@@ -337,10 +337,13 @@ def validate_scene_relations(svg, scene, tolerance=.01):
 
     root = ET.fromstring(inline_simple_svg_styles(svg))
     shapes = []
-    def visit(node, parent=(1., 0., 0., 1., 0., 0.)):
+    def visit(node, parent=(1., 0., 0., 1., 0., 0.), inherited=None):
         tag = node.tag.rsplit('}', 1)[-1]
         if tag in EXCLUDED:
             return
+        style = dict(inherited or {'stroke':'none', 'stroke-width':'1'})
+        for key in style:
+            style[key] = node.get(key,style[key])
         matrix = _compose(parent, _transform(node.get('transform', '')))
         a,b,c,d,tx,ty = matrix
         def mapped(points):
@@ -377,6 +380,7 @@ def validate_scene_relations(svg, scene, tolerance=.01):
                     x,y,w,h = [float(node.get(k, 0)) for k in ('x','y','width','height')]
                     paths = [(np.array([[x,y],[x+w,y],[x+w,y+h],[x,y+h]]), True)]
                 for points, closed in paths:
+                    local_points = _vertices(np.asarray(points,dtype=float), closed)
                     points = _vertices(mapped(points), closed)
                     kinds = set()
                     if not closed and len(points) == 2:
@@ -395,9 +399,23 @@ def validate_scene_relations(svg, scene, tolerance=.01):
                             if np.ptp(lengths) < 1e-5:
                                 kinds.add('rhombus')
                     if kinds:
-                        shapes.append(dict(kinds=kinds, points=points, center=points.mean(axis=0)))
+                        shape = dict(kinds=kinds, points=points, center=points.mean(axis=0))
+                        if kinds & {'rect','square'} and style['stroke'].casefold() not in {'none','transparent'}:
+                            half = float(style['stroke-width'].removesuffix('px'))/2
+                            if math.isfinite(half) and half>0:
+                                # A diagonal can end on the inner ink edge of
+                                # the parent's corner, rather than its stroke
+                                # centreline. Use that actual local footprint,
+                                # transformed with the parent, not a pixel gap.
+                                axes = []
+                                for i, corner in enumerate(local_points):
+                                    adjacent = local_points[[(i-1)%4,(i+1)%4]]-corner
+                                    unit = adjacent/np.linalg.norm(adjacent,axis=1)[:,None]
+                                    axes.append(half*unit@np.array([[a,b],[c,d]]))
+                                shape['corner_ink_axes'] = axes
+                        shapes.append(shape)
         for child in node:
-            visit(child, matrix)
+            visit(child, matrix, style)
     visit(root)
     variants = []
     for physical, shape in enumerate(shapes):
@@ -436,7 +454,18 @@ def validate_scene_relations(svg, scene, tolerance=.01):
                        for a in anchor(first, rel['anchors'][0]) for b in anchor(second, rel['anchors'][1]))
         if kind == 'diagonal':
             parent, line = first['points'], second['points']
-            return max(np.linalg.norm(line[j]-parent[rel['corners'][j]]) for j in range(2)) <= tolerance
+            for j, corner in enumerate(rel['corners']):
+                delta = line[j]-parent[corner]
+                if np.linalg.norm(delta)<=tolerance:
+                    continue
+                axes = first.get('corner_ink_axes')
+                if axes is None:
+                    return False
+                # Bound both parent-local components, including nonuniform
+                # SVG transforms; unrelated endpoints still cannot be reused.
+                if np.max(abs(np.linalg.solve(axes[corner].T,delta)))>1+tolerance/np.min(np.linalg.norm(axes[corner],axis=1)):
+                    return False
+            return True
         if kind == 'inside':
             return np.linalg.norm(first['center']-second['center'])+second['radius'] <= first['radius']+tolerance
         if kind == 'attached':

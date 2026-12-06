@@ -44,6 +44,11 @@ Beziehungen. SVG-Reihenfolge, IDs und `data-primitive-scene` sind kein Nachweis.
 Sie prüft auch transformierte native Polygone und lineare Pfade sowie die
 gemeinsame Zuordnung mehrerer Beziehungen. Zwei Kopien derselben Diagonale
 erfüllen nicht die zwei verschiedenen Diagonalen des Elternobjekts.
+Die Endprüfung berücksichtigt die tatsächliche Strichfläche der Elternecken:
+Eine auf der inneren Konturkante endende Diagonale bleibt verbunden. Die
+Abweichung ist durch die Strichbreite in beiden lokalen Kantenrichtungen
+begrenzt und wird mit dem Elternobjekt transformiert; es gibt keine feste
+Pixellücke als Freigabe. Die Suche konstruiert weiterhin exakte Eckendpunkte.
 Ein gemeinsamer Dreieckseckpunkt setzt keine Gleichschenkligkeit voraus.
 Gleichschenkligkeit und Gleichseitigkeit werden nur bei ausdrücklichem
 Textbeleg gebunden und dann auch ohne Kontaktbeziehung geprüft. Generische

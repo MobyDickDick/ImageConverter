@@ -39,6 +39,7 @@ jobs:
           python -m pytest -q -rA tests/test_description_scene.py
           tests/test_description_language.py tests/test_scoped_paint.py
           tests/test_primitive_evolution.py::test_exported_relationships_survive_independent_validation
+          tests/test_sample_alignment.py::test_whole_assembly_fit_handles_scale_position_and_jpeg
           --junitxml=ci-evidence/contract.xml
       - uses: actions/upload-artifact@v4
         if: always()

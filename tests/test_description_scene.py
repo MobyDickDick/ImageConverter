@@ -118,6 +118,21 @@ def test_owned_diagonals_are_checked_without_runtime_ids_or_markers(transform, d
         validate_svg_assertions(svg, assertions)
 
 
+@pytest.mark.parametrize('transform', ['', 'translate(3 7) rotate(27) scale(1.2 .8)'])
+@pytest.mark.parametrize('inset,accepted', [(1,True),(3,False)])
+def test_diagonal_endpoints_use_the_transformed_parent_corner_ink_not_a_fixed_pixel_gap(transform,inset,accepted):
+    body = ('<rect x="10" y="10" width="20" height="30" fill="none"/>'
+            f'<line x1="{10+inset}" y1="{10+inset}" x2="{30-inset}" y2="{40-inset}"/>'
+            f'<line x1="{30-inset}" y1="{10+inset}" x2="{10+inset}" y2="{40-inset}"/>')
+    svg = f'<svg><g transform="{transform}" stroke="gray" stroke-width="2">{body}</g></svg>'
+    assertions = description_assertions('Ein Rechteck mit beiden Diagonalen.')
+    if accepted:
+        validate_svg_assertions(svg,assertions)
+    else:
+        with pytest.raises(DescriptionRejected,match='broken_relations'):
+            validate_svg_assertions(svg,assertions)
+
+
 @pytest.mark.parametrize('body', [
     '<polygon points="20,20 5,10 5,30"/><polygon points="20,20 35,30 35,10"/>',
     '<path d="M 35 10 L 20 20 L 35 30 Z"/><polygon points="5,30 20,20 5,10"/>',
