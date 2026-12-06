@@ -228,8 +228,10 @@ zusätzliche Qualitätsfreigaben benötigen eigene unveränderte Gates.
 
 ## Arbeitspakete und Abnahme
 
-Alle Pakete sind geplant. Ihre Implementierung gehört nicht zu dieser
-Roadmapänderung. Neue Tests, Testkonvertierungen und Benchmarks laufen
+Die Tabelle hält den festgelegten Paketumfang fest. CONVERSION-BASELINE-01
+ist inzwischen mit [vollständiger Actions-Bilanz](conversion_baseline_2026-12-05.md)
+abgenommen; nächstes Paket ist DESCRIPTION-SCENE-01. Die übrigen Pakete
+bleiben geplant. Neue Tests, Testkonvertierungen und Benchmarks laufen
 ausschliesslich auf GitHub Actions.
 
 | Reihenfolge | Paket | Konkreter Abschluss |

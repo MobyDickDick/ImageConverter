@@ -13,6 +13,11 @@ Läufe sind kein ausreichender nächster Entwicklungsschritt.
    und davon getrennte neue Prüffamilien festlegen. GUI und CLI unterscheiden;
    Übersetzung, Forminventar, Beziehungen, Startgeometrie, Optimierung und
    Endprüfung getrennt ausweisen. Bekannte Fehler bleiben Regressionen.
+   **Diagnoseabschluss abgenommen:** 270 reale Messungen auf Ubuntu/Windows,
+   alle sieben Actions-Workflows und 84 Jobs bestanden; Runtime unverändert.
+   Die [Bilanz und Prüfgrenzen](conversion_baseline_2026-12-05.md) belegen
+   falsches Textinventar, unterschiedliche GUI-/CLI-Ergebnisse und späte
+   GUI-Laufenden trotz früher bestandener Ausgabe. Nächstes Paket ist Punkt 2.
 2. **Vollständige gemeinsame Szenenbeschreibung herstellen
    (DESCRIPTION-SCENE-01).** Form, Anzahl, Bauteilzugehörigkeit und Beziehungen
    mit Herkunft im Text in die vorhandene Geometry-IR übertragen. Mehrdeutige,

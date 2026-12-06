@@ -1,0 +1,88 @@
+name: Conversion baseline and failure stages
+
+on:
+  pull_request:
+    paths:
+      - 'tools/evaluate_conversion_baseline.py'
+      - 'tools/freeze_conversion_baseline.py'
+      - 'tools/check_conversion_baseline_scene.py'
+      - 'tests/test_conversion_baseline.py'
+      - 'artifacts/evaluation/conversion_baseline_v1/manifest.json'
+      - 'artifacts/evaluation/conversion_baseline_v1/descriptions.xml'
+      - '.github/workflows/conversion-baseline.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: conversion-baseline-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  measure:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+        shard: [0, 1, 2]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      IMAGE_CONVERTER_ISOLATE_SVG_RENDER: '0'
+      PYTHONHASHSEED: '0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10.11'
+      - uses: ./.github/actions/setup-svg-renderer
+      - run: python -m pip install -r requirements-dev.txt
+      - name: Require frozen sources, sealed reserves and fail-closed independent controls
+        run: python -m pytest -q -rA tests/test_conversion_baseline.py --junitxml=ci-evidence/protocol.xml
+      - name: Measure native GUI and CLI paths without any Runtime changes
+        run: python -m tools.evaluate_conversion_baseline --shard ${{ matrix.shard }} --output ci-evidence/measurement
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: conversion-baseline-${{ matrix.os }}-${{ matrix.shard }}
+          path: ci-evidence/
+          if-no-files-found: error
+          retention-days: 30
+
+  completeness:
+    if: ${{ !cancelled() }}
+    needs: measure
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: conversion-baseline-${{ matrix.os }}-*
+          path: ci-evidence/download
+      - name: Reject any missing repetition, input mismatch, reserve trial or execution error
+        shell: bash
+        run: >-
+          python -m tools.evaluate_conversion_baseline
+          --compare ci-evidence/download/*/measurement/summary.json
+          --output ci-evidence/comparison.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: conversion-baseline-comparison-${{ matrix.os }}
+          path: ci-evidence/comparison.json
+          if-no-files-found: error
+          retention-days: 30

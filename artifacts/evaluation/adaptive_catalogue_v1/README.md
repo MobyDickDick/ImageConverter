@@ -11,7 +11,7 @@ bereits öffentlich einsehbar: keine Blindabnahme und keine Zufallsstichprobe.
 Drei echte CLI-Arme vergleichen die AP1-Ausgangsversion
 `de007f5a29e0d4e8dc29bd74609bb6606f7289fc`, die aktuelle AP2-/AP3-Suche ohne
 Gedächtnis (`fixed`) und mit Gedächtnis (`learned`). Alle verwenden dieselben
-Originalbytes, die hashgebundene vollständige aktuelle Beschreibungstabelle,
+Originalbytes, die hashgebundene vollständige damalige Beschreibungstabelle,
 Seed 42, höchstens 448 Renderings und 20 Sekunden Such-/Maximalbudget.
 Die Ausgangsversion enthält AP1 und die vollständigen Suchadapter; der Vergleich
 isoliert damit AP2/AP3, nicht sämtliche historischen Änderungen seit AP0.
@@ -65,3 +65,27 @@ Das AP4-Qualitätsziel ist nicht erreicht: keine zusätzlichen Erfolge und kein
 allgemeiner Zeitgewinn. [Einzelwerte](summary.json) und
 [vollständiger Abnahmebericht](../../../docs/adaptive_catalogue_2026-12-05.md)
 halten auch Trainingskosten, verbleibende Fehler und CI-Grenzen fest.
+
+## Korrektur der eingefrorenen Texteingabe
+
+Der [Fehler nach einer späteren Katalogbearbeitung](https://github.com/MobyDickDick/ImageConverter/actions/runs/47570620632/job/145832347435)
+entstand, weil das alte Manifest die Prüfsumme des damaligen Standes an die
+weiterhin bearbeitete Datei `artifacts/images_to_convert/Finale_Wurzelformen_V3.xml`
+band. Das Manifest verweist jetzt auf die eigene unveränderliche
+`descriptions.xml` in diesem Messverzeichnis. Ihre 446526 Bytes wurden aus
+Git-Revision `bfe7dbfddf548b085939b7c37a252da3dffef8a1` wiederhergestellt und
+haben weiterhin exakt die ursprüngliche SHA-256-Prüfsumme
+`00b2ef519877855a8e6a9bf86644ce65bf2665b469983a4db67586f0a3b1c1ec`.
+Die aktuellen Benutzerbeschreibungen bleiben im laufenden Katalog erhalten.
+
+Auch neue Metadaten-Freigaben durch `--freeze` speichern die vollständige
+Tabelle einschliesslich Wiederverweisen binär neben ihrem Manifest. Bestehende
+Kopien werden nicht überschrieben. CLI-Arme und unabhängige Endprüfung verwenden
+beide den manifestgebundenen Snapshot; Änderungen oder fehlende Snapshotbytes
+bleiben Fehler. Gegenproben decken Live-Bearbeitung, geänderten Inhalt,
+Zeilenenden, fehlende Datei und Überschreibversuche ab.
+
+Die Pfadkorrektur ändert die Manifestprüfsumme, nicht die damaligen
+Eingabetexte, Originalbilder oder Budgets. Historische Berichte behalten ihre
+ursprünglichen Manifestprüfsummen und Git-Stände; sie werden nicht nachträglich
+umgeschrieben. Neue CI-Läufe prüfen die korrigierte Manifestrevision.

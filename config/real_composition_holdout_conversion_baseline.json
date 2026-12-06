@@ -1,0 +1,102 @@
+{
+  "schema": "conversion_baseline_active_reserves_v1",
+  "evaluation_policy": {
+    "status": "sealed_unrun",
+    "converter_trials": 0,
+    "positive_acceptance": null,
+    "release_requirement": "Separate explicit versioned release after fixed Runtime and a complete independent oracle; never release through the catalogue runner."
+  },
+  "runtime_revision": "b5308d78e092e03c2c7a42375c20c1117cd16ec0",
+  "cases": [
+    {
+      "file": "GE0034.jpg",
+      "family": "standalone_triangles",
+      "family_members": [
+        "GE0034.jpg",
+        "GE0036.jpg",
+        "GE0037.jpg"
+      ],
+      "source_sha256": "e37f8761d548bc585b374f4b072d46600460a91d1f48ff107fe1c6f5f165e50a",
+      "source_sha256_by_file": {
+        "GE0034.jpg": "e37f8761d548bc585b374f4b072d46600460a91d1f48ff107fe1c6f5f165e50a",
+        "GE0036.jpg": "87963812e7a4282b7fdda77af9c25bdefb54e51c0f4584ec1a262d223b792181",
+        "GE0037.jpg": "50dd0739d50b56f749bbde748cbba37a8f3c604bcda61a10f36b417bb53d3058"
+      },
+      "intended_inventory": "One separate filled triangle.",
+      "acceptance_gaps": [],
+      "literal_filename_source_hits": []
+    },
+    {
+      "file": "GE0044_M.jpg",
+      "family": "clock_dial",
+      "family_members": [
+        "GE0014.jpg",
+        "GE0015.jpg",
+        "GE0044_L.jpg",
+        "GE0044_M.jpg",
+        "GE0044_S.jpg",
+        "GE0045_L.jpg",
+        "GE0045_M.jpg",
+        "GE0045_S.jpg",
+        "b_clock.jpg"
+      ],
+      "source_sha256": "71941f6c18a2013a964d2fb59c9dc3d2f62097f6f1c598bb96f1d9d52fcb334a",
+      "source_sha256_by_file": {
+        "GE0014.jpg": "619bbbc6f36e1d361062d4914f27bd24b617c009b58248879d37d77d33848d06",
+        "GE0015.jpg": "509a76be2a033d955eb625423fc0c957fdd6156e92b87ae9952b4b1c13e35daa",
+        "GE0044_L.jpg": "beae8c7f6fdba276160538645de884f3b0cdcdb54290f68777732ef52e5990df",
+        "GE0044_M.jpg": "71941f6c18a2013a964d2fb59c9dc3d2f62097f6f1c598bb96f1d9d52fcb334a",
+        "GE0044_S.jpg": "f2a8d3a78a43057baacc42530d771daef54264bf18a8d154c07c248306f225e2",
+        "GE0045_L.jpg": "f06ac4b85f8b025170226dd942489014a7d473c2b2f14c661019a35b70eb0cfd",
+        "GE0045_M.jpg": "3b90c4a340c9e69dfdc06efec384e12c29c066dc7cae44817cef1e26aac594c3",
+        "GE0045_S.jpg": "87956f3eb2fa6e8bd3c3ac206f9a645839b60007caf446afc719a1d3f91a74c0",
+        "b_clock.jpg": "489373e722ea9de6d3e98acf85af4f29c299c2b274f7eda74cb22da5edc24008"
+      },
+      "intended_inventory": "Circular clock face, marks, numbers and two hands with shared pivot.",
+      "acceptance_gaps": [
+        "Exact native inventory, glyphs and complete relation oracle remain unannotated."
+      ],
+      "literal_filename_source_hits": []
+    },
+    {
+      "file": "GE0042_M.jpg",
+      "family": "calendar_grid",
+      "family_members": [
+        "GE0012.jpg",
+        "GE0013.jpg",
+        "GE0042_L.jpg",
+        "GE0042_M.jpg",
+        "GE0042_S.jpg",
+        "GE0043_L.jpg",
+        "GE0043_M.jpg",
+        "GE0043_S.jpg",
+        "p_date.jpg"
+      ],
+      "source_sha256": "3ff9e4af649a1fea4f30e4dc7028b642bff160876a9e9ec5a01b22a142f4a237",
+      "source_sha256_by_file": {
+        "GE0012.jpg": "5a50bd4be184693ae0c55c33c2ea26a979cb3927f63e0e942cebccbc0d04e887",
+        "GE0013.jpg": "2f7ea4d68a5fe89a77aa55e5559e32b82848ad243c75e9d8853a24c5d2409591",
+        "GE0042_L.jpg": "1a4855dc732ea49f46b640b067d1382a68b4b573c21967b54f88c17f5296faf7",
+        "GE0042_M.jpg": "3ff9e4af649a1fea4f30e4dc7028b642bff160876a9e9ec5a01b22a142f4a237",
+        "GE0042_S.jpg": "3f3453e6dd6a99bfd5befd9be4808af590a747ed0a97410088d16859529d341b",
+        "GE0043_L.jpg": "a3b89b2f0208fbffb7b7a68e0862f28785d1980a406e9cc9351cc59744a77427",
+        "GE0043_M.jpg": "db769588ffd363a50ac2c0d2ea907c1e8c57928ba2a8f2712d97f9d670715085",
+        "GE0043_S.jpg": "cc46be948121e1df16e0548d723ab8e213a7a8df338d5c4609dbe4547bc4287f",
+        "p_date.jpg": "be65afea299aa6f53cb3b9bac0eabb26edc847b502608bdba5c88df1a3cd03b2"
+      },
+      "intended_inventory": "Calendar header with 31, seven-column multirow white cell grid, shaded background.",
+      "acceptance_gaps": [
+        "Exact cell count, glyph inventory and complete relation oracle remain unannotated."
+      ],
+      "literal_filename_source_hits": []
+    }
+  ],
+  "historical_exposure": "Historical catalogue/batch exposure is possible; these are prospective reserves, not blind never-seen data.",
+  "initial_candidate_withdrawn": {
+    "family": "three_bars",
+    "reason": "Existing tests/test_sample_frame_inset.py directly refines/uploads AC0512_S.jpg. Full family audit found this pre-existing regression usage; do not claim it as new independent reserve.",
+    "selection_basis": "Source-reference audit only, no conversion result or quality score used to choose the replacement.",
+    "measured_manifest": "artifacts/evaluation/conversion_baseline_v1/manifest.json remains immutable; its original reserve candidates were not executed by the baseline harness."
+  },
+  "original_member_manifest_sha256": "d9b9eec307ce1b5302a6f1746118eb7198b3f28195485eb0e589d1970537bf66"
+}
