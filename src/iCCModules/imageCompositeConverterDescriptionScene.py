@@ -24,8 +24,9 @@ ADJECTIVE = (r'(?:quadratisch|rechteckig|elliptisch|rund|dreieckig|gleichschenkl
              r'vertikal|horizontal|waagerecht|senkrecht|weiter|zusätzlich)[enrms]*')
 # An unfamiliar inflected modifier must not detach a noun from its determiner
 # and quantity. Retain its source text without inventing a geometric claim.
+NEGATION = r'(?:ohne|nicht|kein(?:e[nrms]?)?)'
 MODIFIER_BOUNDARY = (r'(?:'+NOUNS+r'|'+ '|'.join(NUMBERS)+
-                    r'|ohne|nicht|kein[enrms]?|und|oder|mit|statt|anstelle|von|in|auf|an|zu|am|im|'
+                    r'|'+NEGATION+r'|und|oder|mit|statt|anstelle|von|in|auf|an|zu|am|im|'
                     r'die|der|das|den|dem|des)\b')
 MODIFIER = r'(?:'+ADJECTIVE+r'|(?!'+MODIFIER_BOUNDARY+r')[a-zäöüß]+(?:en|em|er|es|e))'
 MENTION = re.compile(r'\b(?:(?P<determiner>die|der|das|den|des|diese[nrms]?|alle|sämtliche)\s+)?'
@@ -52,7 +53,7 @@ def mentions(description):
     result = []
     for match in MENTION.finditer(words):
         before = words[:match.start()]
-        if re.search(r'\b(?:ohne|nicht|kein[enrms]?)\s*$', before, re.I):
+        if re.search(r'\b'+NEGATION+r'\s*$', before, re.I):
             continue
         noun = match['noun'].casefold()
         # A diagonal gradient is paint, not a separate stroke.
@@ -118,7 +119,7 @@ def inventory_analysis(description, legacy_inventory):
     if head_totals:
         independent_lines = sum(m['count'] or 1 for m in found
                                 if m['kind']=='line' and not m['reference'] and not m['noun'].startswith('griff'))
-        if re.search(r'\b(?:ohne|kein[enrms]?)\s+(?:einen?\s+)?griff\b', description, re.I):
+        if re.search(r'\b'+NEGATION+r'\s+(?:einen?\s+)?griff\b', description, re.I):
             if independent_lines:
                 inventory['line'] = independent_lines
             else:

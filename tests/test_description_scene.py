@@ -183,6 +183,7 @@ def test_contract_copies_cannot_mutate_a_later_parse():
     'Ein Kreis ohne quadratische Kelle. Text "drei Quadrate".',
     'Ein Kreis ohne eine benachbarte quadratische Kelle. Text "drei Quadrate".',
     'Ein Kreis und keine benachbarte quadratische Kelle. Text "drei Quadrate".',
+    'Ein Kreis mit keiner benachbarten quadratischen Kelle. Text "drei Quadrate".',
 ])
 def test_quoted_counts_and_negated_composites_do_not_change_the_inventory(text):
     analysis = inventory_analysis(text, {'circle':1})
@@ -200,6 +201,8 @@ def test_inflected_clipped_strokes_keep_their_explicit_legacy_validation_boundar
 
 def test_composite_handles_obey_negation_and_additive_declarations():
     assert description_assertions('Eine quadratische Kelle ohne Griff.')['objects'] == {'square':1}
+    assert description_assertions('Eine quadratische Kelle mit keinem Griff.')['objects'] == {'square':1}
+    assert description_assertions('Eine quadratische Kelle und keinen Griff.')['objects'] == {'square':1}
     assert description_assertions('Eine quadratische Kelle und eine elliptische Kelle.')['objects'] == {
         'square':1, 'ellipse':1, 'line':2}
     assert description_assertions('Eine quadratische Kelle und eine Linie.')['objects'] == {'square':1, 'line':2}
