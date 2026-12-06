@@ -54,6 +54,10 @@ ein gleichseitiges Dreieck macht ein daneben deklariertes gleichschenkliges
 Dreieck nicht ebenfalls gleichseitig. Ausdrückliche Gesamtgruppenverweise
 werden getrennt behandelt; noch unauflösbare Attributbezüge bleiben als
 Prüfhindernis sichtbar.
+Unbekannte flektierte Beiwörter behalten dabei den Bezug zwischen Artikel,
+Menge und Nomen; sie erzeugen keine zusätzliche Deklaration oder erfundene
+Formeigenschaft. Die bestehende Gegenprobe mit einem abgetrennten Griff bleibt
+unverändert aktiv und wird zusätzlich in der gezielten Vertragsprüfung geführt.
 Beschnittene, hohle und zusammengesetzte Diagonalstriche bleiben als noch nicht
 migrierte Beziehungen mit ihren bisherigen Prüfern sichtbar. Diese begrenzte
 Migration behauptet für solche Darstellungen keine neue Punktrelationsabnahme.

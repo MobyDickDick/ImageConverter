@@ -38,6 +38,7 @@ jobs:
         run: >-
           python -m pytest -q -rA tests/test_description_scene.py
           tests/test_description_language.py tests/test_scoped_paint.py
+          tests/test_primitive_evolution.py::test_exported_relationships_survive_independent_validation
           --junitxml=ci-evidence/contract.xml
       - uses: actions/upload-artifact@v4
         if: always()

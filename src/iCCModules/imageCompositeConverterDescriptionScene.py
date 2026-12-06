@@ -22,10 +22,13 @@ ADJECTIVE = (r'(?:quadratisch|rechteckig|elliptisch|rund|dreieckig|gleichschenkl
              r'gleichseitig|rechtwinklig|grau|dunkelgrau|hellgrau|rot|blau|grün|gelb|'
              r'weiss|weiß|schwarz|gefüllt|ungefüllt|klein|gross|groß|dünn|breit|'
              r'vertikal|horizontal|waagerecht|senkrecht|weiter|zusätzlich)[enrms]*')
+# An unfamiliar inflected modifier must not detach a noun from its determiner
+# and quantity. Retain its source text without inventing a geometric claim.
+MODIFIER = r'(?:'+ADJECTIVE+r'|[a-zäöüß]+(?:en|em|er|es|e))'
 MENTION = re.compile(r'\b(?:(?P<determiner>die|der|das|den|des|diese[nrms]?|alle|sämtliche)\s+)?'
                      r'(?:(?P<number>'+ '|'.join(NUMBERS)+r'|[0-9]+)\s+)?'
                      r'(?:(?:je|jeweils)\s+)?'
-                     r'(?P<attributes>(?:'+ADJECTIVE+r'\s+)*)'
+                     r'(?P<attributes>(?:'+MODIFIER+r'\s+)*)'
                      r'(?P<noun>'+NOUNS+r')\b', re.IGNORECASE)
 
 

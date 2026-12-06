@@ -13,7 +13,7 @@ from src.imageConverterDraftSearch import declared_program
 from src.iCCModules.imageCompositeConverterDescriptionLanguage import (
     DescriptionRejected, description_assertions, draft_assertions, validate_svg_assertions,
 )
-from src.iCCModules.imageCompositeConverterDescriptionScene import inventory_analysis, rebind_inherited_scene
+from src.iCCModules.imageCompositeConverterDescriptionScene import inventory_analysis, mentions, rebind_inherited_scene
 from src.iCCModules.imageCompositeConverterSceneProgram import STRIDE, geometry, program_svg
 
 
@@ -261,3 +261,16 @@ def test_explicit_group_references_bind_the_complete_declared_triangle_group(qua
     assert len(scene['objects']) == 2
     assert all(o['equilateral'] for o in scene['objects'])
     assert not scene['issues']
+
+
+@pytest.mark.parametrize('modifier', ['benachbarten', 'gleichschnkligen'])
+def test_unfamiliar_modifiers_keep_the_quantity_reference_bound_to_its_noun(modifier):
+    text = f'Zwei gleichschenklige Dreiecke. Der Mittelpunkt der zwei {modifier} Dreiecke.'
+    assertions = description_assertions(text)
+    scene = assertions['description_scene']
+    assert assertions['objects'] == {'triangle':2}
+    assert not scene['issues']
+    assert all(obj['isosceles'] for obj in scene['objects'])
+    reference = next(m for m in mentions(text) if modifier in m['attributes'])
+    assert reference['reference'] and reference['count'] == 2
+    assert reference['evidence']['text'] == f'der zwei {modifier} Dreiecke'

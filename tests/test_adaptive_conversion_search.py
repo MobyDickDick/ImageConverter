@@ -198,7 +198,7 @@ def test_nested_different_image_does_not_spend_outer_image_time():
 
 
 @pytest.mark.parametrize('render_seconds,first_stop', [
-    (.05,'structure_reconsideration'), (2.,'time_limit'),
+    (.2,'structure_reconsideration'), (2.,'time_limit'),
 ])
 def test_a_later_model_cannot_restart_an_exhausted_image_budget(render_seconds,first_stop):
     clock=Clock()
@@ -217,6 +217,7 @@ def test_a_later_model_cannot_restart_an_exhausted_image_budget(render_seconds,f
         count=len(calls)
         assert first['search_control']['stop_reason']==first_stop
         if first_stop=='structure_reconsideration':
+            assert first['evaluations']>=first['registration_contract']['reconsideration_min_evaluations']
             assert session.reason() is None
         else:
             assert session.reason()=='time_limit'
