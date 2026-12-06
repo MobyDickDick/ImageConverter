@@ -234,15 +234,16 @@ def description_scene(description, assertions, program=None):
             relations.append(dict(deepcopy(relation), objects=[mapping[k] for k in relation['objects']],
                                   evidence=[dict(start=0, end=len(description), text=description)]))
     triangles = [o['id'] for o in objects if o['kind']=='triangle']
-    for clause in re.finditer(r'[^.;!?]+', description):
-        text = re.sub(r'"[^"\n]*"|„[^“\n]*“', '', clause[0]).casefold()
+    from src.iCCModules.imageCompositeConverterDescriptionClauses import subject_clauses
+    for clause in subject_clauses(description):
+        text = re.sub(r'"[^"\n]*"|„[^“\n]*“', '', clause['text']).casefold()
         if (len(triangles) in {2,3} and re.search(r'\bdreieck\w*', text)
                 and re.search(r'\bgemeinsam\w*\s+spitze|\bspitz\w*[^.]*berühr\w*|\bberühr\w*[^.]*spitz\w*', text)
                 and not re.search(r'\b(?:nicht|kein\w*|ohne)\b', text)):
             for other in triangles[1:]:
                 if not any(r['kind']=='coincident' and r['objects']==[triangles[0],other] for r in relations):
                     relations.append(dict(kind='coincident', objects=[triangles[0],other], anchors=['apex','apex'],
-                                          evidence=[dict(start=clause.start(),end=clause.end(),text=clause[0])]))
+                                          evidence=[dict(start=clause['start'],end=clause['end'],text=clause['text'])]))
     issues = analysis['issues']+triangle_issues
     if diagonals and (len(parents) != 1 or len(diagonals) != 2):
         issues.append(dict(code='unresolved_diagonal_ownership', evidence=[o['evidence'] for o in diagonals]))
@@ -460,14 +461,42 @@ def native_scene_geometry(svg, viewport=None):
     return shapes
 
 
-def validate_scene_relations(svg, scene, tolerance=.01):
+def validate_known_geometry(svg, assertions, *, complete_inventory=False):
+    """Check only compiled geometry, without granting a complete scene pass."""
+    if not assertions:
+        return
+    if assertions.get('inventory_error'):
+        raise ValueError(assertions['inventory_error'])
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import validate_search_inventory
+    validate_search_inventory(svg,assertions)
+    if complete_inventory and assertions.get('objects'):
+        from src.iCCModules.imageCompositeConverterRepresentation import validate_object_limits
+        validate_object_limits(svg,assertions['objects'],complete=True,
+                               symbol_strokes=assertions.get('symbol_strokes',0),
+                               text_count=len(assertions['labels']) if assertions.get('labels') else None)
+    if assertions.get('description_scene'):
+        validate_scene_relations(svg,assertions['description_scene'],compiled_only=True)
+    if assertions.get('symmetric_circle_lines'):
+        from src.iCCModules.imageCompositeConverterSymmetricCircleLines import validate_symmetric_circle_lines
+        validate_symmetric_circle_lines(svg,assertions['symmetric_circle_lines'])
+
+
+def validate_scene_relations(svg, scene, tolerance=.01, *, compiled_only=False):
     """Independent geometry and one consistent injective relation assignment."""
     import math
     import numpy as np
-    if any(issue['code']=='unresolved_triangle_attribute_scope' for issue in scene['issues']):
+    ambiguous_triangles = any(issue['code']=='unresolved_triangle_attribute_scope' for issue in scene['issues'])
+    if ambiguous_triangles and not compiled_only:
         raise ValueError('unresolved_triangle_attribute_scope')
-    if scene['uncompiled_relations']:
+    if scene['uncompiled_relations'] and not compiled_only:
         raise ValueError('uncompiled_relations:'+','.join(scene['uncompiled_relations']))
+    if any(issue['code'].startswith('conflicting_') for issue in scene['issues']):
+        raise ValueError('conflicting_scene_claims')
+    if ambiguous_triangles:
+        # Unbound triangle attributes are not known constraints. Keep other
+        # independent relations/axes without assigning the ambiguous adjective.
+        scene = dict(scene,objects=[{k:v for k,v in obj.items() if k not in {'isosceles','equilateral'}}
+                                   if obj['kind']=='triangle' else obj for obj in scene['objects']])
     relations = scene['relations']
     shape_claims = {o['id'] for o in scene['objects'] if o.get('isosceles') or o.get('equilateral') or 'orientation' in o or 'side' in o}
     if not relations and not shape_claims and not scene.get('symmetry_axes'):

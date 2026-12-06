@@ -425,6 +425,14 @@ def evolve_primitives(image, description, render_fn, *, seconds=None, max_evalua
             progress(SCHEMA,event='geometric_proposal_rejected',reason=str(exc),operator=operator,
                      rejected_geometry=rejected_geometry,evaluations=evaluations)
             return None
+        try:
+            from src.iCCModules.imageCompositeConverterDescriptionScene import validate_known_geometry
+            validate_known_geometry(svg,assertions)
+        except ValueError as exc:
+            rejected_geometry += 1
+            progress(SCHEMA,event='known_geometry_rejected',reason=str(exc),operator=operator,
+                     rejected_geometry=rejected_geometry,evaluations=evaluations)
+            return None
         identity=candidate_identity(svg)
         if identity in seen and operator not in {'template_initialization','history_initialization'}:
             duplicate_candidates += 1

@@ -25,6 +25,19 @@ PIXEL_COPY = ('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="24">'
     + ''.join(f'M1 {y}h20v1h-20z' for y in range(16)) + '"/></g></svg>')
 NATIVE = ('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="24">'
           '<circle cx="16" cy="12" r="7" fill="#285078"/></svg>')
+PREFIXED_NATIVE = ('<shape:svg xmlns:shape="http://www.w3.org/2000/svg" width="32" height="24">'
+                   '<shape:circle cx="16" cy="12" r="7" fill="#285078"/></shape:svg>')
+
+
+def assert_native_circle_preserved(svg):
+    root=ET.fromstring(svg)
+    namespace='{http://www.w3.org/2000/svg}'
+    assert root.tag==namespace+'svg'
+    circles=list(root.iter(namespace+'circle'))
+    assert len(circles)==1
+    for attribute,value in dict(cx=16,cy=12,r=7).items():
+        assert float(circles[0].get(attribute))==pytest.approx(value)
+    assert circles[0].get('fill')=='#285078'
 
 
 @pytest.fixture
@@ -46,7 +59,7 @@ def upload(jobs):
 def test_pixel_copy_is_rejected_after_export_loses_its_job_metadata():
     with pytest.raises(ValueError, match='Pixelkopien'):
         prepare_sample(PIXEL_COPY.encode(), 32, 24)
-    assert '<circle' in prepare_sample(NATIVE.encode(), 32, 24)
+    assert_native_circle_preserved(prepare_sample(NATIVE.encode(), 32, 24))
 
 
 def test_legacy_pixel_copies_are_not_previewed_exported_or_reused(jobs):
@@ -90,13 +103,14 @@ def test_unknown_description_finishes_without_manufacturing_pixel_geometry(jobs,
 
 
 @pytest.mark.parametrize('collector', ['normal', 'sample', 'preview'])
-def test_description_mismatch_can_retain_an_actual_geometric_draft(jobs, collector):
+@pytest.mark.parametrize('native_svg',[NATIVE,PREFIXED_NATIVE],ids=['default_namespace','prefixed_namespace'])
+def test_description_mismatch_can_retain_an_actual_geometric_draft(jobs, collector, native_svg):
     job, folder = upload(jobs)
     job.update(description='Zwei Kreise.', conversion_policy='description_guided_v1')
     relative = {'normal':'output/converted_svgs/UPLOAD.svg', 'sample':'output/refined.svg', 'preview':'live-preview.svg'}[collector]
     path = folder/relative
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(NATIVE)
+    path.write_text(native_svg)
     if collector == 'sample':
         path.with_suffix('.json').write_text(json.dumps(dict(passed=True, result=True)))
         gui.collect_sample_result(folder, job, 0)
@@ -105,7 +119,7 @@ def test_description_mismatch_can_retain_an_actual_geometric_draft(jobs, collect
     else:
         gui.retain_best_preview(folder, job)
     assert job['result'] and job['quality'] == 'warning' and job['description_error']
-    assert '<circle' in (folder/'result.svg').read_text()
+    assert_native_circle_preserved((folder/'result.svg').read_text())
 
 
 def test_expired_search_does_not_overwrite_an_existing_vector(jobs):

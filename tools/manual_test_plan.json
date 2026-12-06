@@ -2,6 +2,10 @@
   "new": [
     "tests/detailtests/test_manual_test_runner.py",
     "tests/test_general_scene_constraints.py",
+    "tests/test_partial_geometry_contract.py",
+    "tests/test_gui_preview.py",
+    "tests/test_description_guided_conversion.py::test_description_mismatch_can_retain_an_actual_geometric_draft",
+    "tests/test_free_search_inventory.py::test_collectors_reject_foreign_forms_even_for_relaxed_drafts",
     "tests/test_parameter_space.py",
     "tests/test_seed_retry.py",
     "tests/test_sample_history_contract.py",
