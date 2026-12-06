@@ -155,7 +155,7 @@ def evolve_primitives(image, description, render_fn, *, seconds=None, max_evalua
             continue
         if obj['kind']!='circle':
             fields.append(4)
-        if obj['kind'] not in {'circle','square','line'}:
+        if obj['kind'] not in {'circle','square','line'} and not obj.get('equilateral'):
             fields.append(3)
         if obj['kind']!='line':
             fields.extend([6,12,15,16])

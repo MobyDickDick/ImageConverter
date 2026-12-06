@@ -1,0 +1,441 @@
+"""Shared, evidence-bearing description scene; no pixels or catalogue identities.
+
+This first migration preserves the existing bounded language validators. It
+does not certify arbitrary prose: uncompiled geometry claims remain explicit
+and cannot be converted into an unconstrained primitive search program.
+"""
+from __future__ import annotations
+
+from copy import deepcopy
+import hashlib
+import re
+
+
+SCHEMA = 'description_scene_v1'
+NUMBERS = dict(ein=1, eine=1, einen=1, einem=1, einer=1, eines=1, eins=1,
+               zwei=2, drei=3, vier=4, fünf=5, sechs=6, sieben=7, acht=8,
+               neun=9, zehn=10, beide=2, beiden=2)
+NOUNS = (r'kreis(?:scheib(?:e|en)|es|en|e)?|rechteck(?:es|s|en|e)?|'
+         r'quadrat(?:es|s|en|e)?|ellipse[n]?|dreieck(?:es|s|en|e)?|'
+         r'raute[n]?|diagonale[n]?|linie[n]?|strich(?:es|en|e)?|griff(?:es|s|en|e)?|kelle[n]?')
+ADJECTIVE = (r'(?:quadratisch|rechteckig|elliptisch|rund|dreieckig|gleichschenklig|'
+             r'gleichseitig|rechtwinklig|grau|dunkelgrau|hellgrau|rot|blau|grün|gelb|'
+             r'weiss|weiß|schwarz|gefüllt|ungefüllt|klein|gross|groß|dünn|breit|'
+             r'vertikal|horizontal|waagerecht|senkrecht|weiter|zusätzlich)[enrms]*')
+MENTION = re.compile(r'\b(?:(?P<determiner>die|der|das|den|des|diese[nrms]?)\s+)?'
+                     r'(?:(?P<number>'+ '|'.join(NUMBERS)+r'|[0-9]+)\s+)?'
+                     r'(?P<attributes>(?:'+ADJECTIVE+r'\s+)*)'
+                     r'(?P<noun>'+NOUNS+r')\b', re.IGNORECASE)
+
+
+def _kind(noun):
+    for stem, kind in (('kreis', 'circle'), ('rechteck', 'rect'), ('quadrat', 'square'),
+                       ('ellipse', 'ellipse'), ('dreieck', 'triangle'), ('raute', 'rhombus'),
+                       ('diagonal', 'diagonal'), ('kelle', 'composite')):
+        if noun.startswith(stem):
+            return kind
+    return 'line'
+
+
+def mentions(description):
+    """Offsets always refer to the supplied text, never a normalized copy."""
+    text = str(description or '')
+    # Replace quoted labels with spaces so their offsets and case stay intact.
+    words = re.sub(r'"[^"\n]*"|„[^“\n]*“', lambda m: ' '*len(m[0]), text)
+    result = []
+    for match in MENTION.finditer(words):
+        before = words[:match.start()]
+        if re.search(r'\b(?:ohne|nicht|kein[enrms]?)\s*$', before, re.I):
+            continue
+        noun = match['noun'].casefold()
+        # A diagonal gradient is paint, not a separate stroke.
+        if noun.startswith('diagonal') and re.match(r'\s+(?:farb|graustufen)?verlauf\b', words[match.end():], re.I):
+            continue
+        number = (int(match['number']) if match['number'] and match['number'].isdigit()
+                  else NUMBERS.get((match['number'] or '').casefold()))
+        reference = bool(match['determiner'] or (match['number'] or '').casefold() in {'beide', 'beiden'})
+        result.append(dict(kind=_kind(noun), noun=noun, count=number,
+                           reference=reference, attributes=match['attributes'].strip().casefold(),
+                           evidence=dict(start=match.start(), end=match.end(), text=text[match.start():match.end()])))
+    return result
+
+
+def inventory_analysis(description, legacy_inventory):
+    """Reconcile grammatical identities without changing legacy motif contracts.
+
+    Definite references cannot enlarge an earlier declaration. Shape adjectives
+    on a composite head and genitive primitive nouns are general constructions,
+    independent of a symbol family or a particular sentence.
+    """
+    description = str(description or '')
+    found = mentions(description)
+    inventory = dict(legacy_inventory)
+    issues, declared = [], {}
+    replaced = {_kind(m[2].casefold()) for m in re.finditer(
+        r'\b('+NOUNS+r')\s+(?:anstelle von|statt(?:\s+eines)?)\s+(?:dem\s+|einem\s+)?('+NOUNS+r')\b',
+        description, re.I)}
+    for mention in found:
+        kind, count = mention['kind'], mention['count']
+        if kind == 'composite' or count is None:
+            continue
+        if mention['reference']:
+            if kind in declared and declared[kind] != count:
+                issues.append(dict(code='conflicting_reference_count', kind=kind,
+                                   declared=declared[kind], referenced=count, evidence=mention['evidence']))
+            # A reference is not an additional declaration, even if it disagrees.
+        else:
+            declared[kind] = declared.get(kind, 0)+count
+    for kind, count in declared.items():
+        if any(m['kind'] == kind and m['reference'] and m['count'] is not None for m in found):
+            inventory[kind] = count
+
+    composites = [m for m in found if m['kind'] == 'composite' and not m['reference']]
+    head_totals = {}
+    for mention in composites:
+        shapes = {kind for adjective, kind in (('quadratisch', 'square'), ('rechteckig', 'rect'),
+                  ('elliptisch', 'ellipse'), ('rund', 'circle'), ('dreieckig', 'triangle'))
+                  if re.search(r'\b'+adjective, mention['attributes'])}
+        if len(shapes) > 1:
+            issues.append(dict(code='conflicting_composite_head', evidence=mention['evidence']))
+            continue
+        if shapes:
+            kind = next(iter(shapes))
+            count = mention['count'] or 1
+            head_totals[kind] = head_totals.get(kind, 0)+count
+            inventory[kind] = max(head_totals[kind]+declared.get(kind, 0), inventory.get(kind, 0))
+            # Remove only the circular head implied by the legacy expansion;
+            # independently declared circles remain scene objects.
+            if kind != 'circle' and not any(m['kind'] == 'circle' and not m['reference'] for m in found):
+                inventory.pop('circle', None)
+    if head_totals:
+        independent_lines = sum(m['count'] or 1 for m in found
+                                if m['kind']=='line' and not m['reference'] and not m['noun'].startswith('griff'))
+        if re.search(r'\b(?:ohne|kein[enrms]?)\s+(?:einen?\s+)?griff\b', description, re.I):
+            if independent_lines:
+                inventory['line'] = independent_lines
+            else:
+                inventory.pop('line', None)
+        else:
+            inventory['line'] = max(sum(head_totals.values())+independent_lines, inventory.get('line', 0))
+    # A genitive identifies a previously declared object, or introduces its
+    # identity when it was only described through one of its owned components.
+    for mention in found:
+        if (mention['kind'] not in {'composite', 'diagonal', 'line'} and mention['reference']
+                and (mention['kind'] not in replaced or mention['kind'] in declared)):
+            inventory.setdefault(mention['kind'], mention['count'] or 1)
+    return dict(inventory=inventory, mentions=found, issues=issues)
+
+
+def triangle_claims(description):
+    attributes = ' '.join(m['attributes'] for m in mentions(description) if m['kind']=='triangle')
+    return dict(isosceles=bool(re.search(r'\bgleichschenklig', attributes)),
+                equilateral=bool(re.search(r'\bgleichseitig', attributes)))
+
+
+def description_scene(description, assertions, program=None):
+    """One serializable contract consumed by selection, search and export.
+
+    Legacy assertions remain attached as named checks, not reinterpreted as
+    proof that every sentence has been translated. This explicit migration
+    boundary is part of the report.
+    """
+    description = str(description or '')
+    inventory = assertions.get('objects', {})
+    analysis = inventory_analysis(description, inventory)
+    objects, groups, relations = [], [], []
+    if sum(inventory.values()) > 64:
+        return dict(schema=SCHEMA, source=dict(text=description,
+                    sha256=hashlib.sha256(description.encode('utf-8')).hexdigest()), objects=[], inventory=dict(inventory),
+                    groups=[], relations=[], paint_claims=[], issues=[dict(code='inventory_too_large')],
+                    uncompiled_relations=[], translation_status='needs_review', coverage='inventory limit')
+    for kind, count in inventory.items():
+        evidence = [m['evidence'] for m in analysis['mentions'] if m['kind'] == kind]
+        if kind == 'text':
+            evidence = [dict(start=m.start(), end=m.end(), text=m[0])
+                        for m in re.finditer(r'"[^"\n]*"|„[^“\n]*“', description)
+                        if m[0][1:-1] in assertions.get('labels', [])]
+        if not evidence:
+            evidence = [m['evidence'] for m in analysis['mentions'] if m['kind'] == 'composite']
+        for index in range(count):
+            obj = dict(id=f'{kind}_{index}', kind=kind, evidence=deepcopy(evidence),
+                       evidence_status='direct' if evidence else 'legacy_expansion')
+            if kind == 'triangle':
+                obj.update(triangle_claims(description))
+            objects.append(obj)
+    # Ownership is only unambiguous with a single declared parent. Multiple
+    # candidates are recorded as unresolved instead of choosing by raster fit.
+    parents = [o for o in objects if o['kind'] in {'square', 'rect', 'rhombus'}]
+    diagonals = [o for o in objects if o['kind'] == 'diagonal']
+    words = re.sub(r'"[^"\n]*"|„[^“\n]*“', '', description).casefold()
+    deferred = []
+    encoded_strokes = bool(re.search(r'\b(?:abgeschnitten|beschnitten|begrenzt|doppellinie|hohl)\w*\b', words)
+                           or assertions.get('hollow_cross_panel') or assertions.get('partitioned_rhombus'))
+    if diagonals:
+        if len(parents) == 1 and len(diagonals) == 2:
+            for index, diagonal in enumerate(diagonals):
+                diagonal['owner'] = parents[0]['id']
+                relation = dict(kind='diagonal', objects=[parents[0]['id'], diagonal['id']],
+                                corners=[index, index+2], evidence=diagonal['evidence'])
+                if encoded_strokes:
+                    deferred.append(dict(relation, reason='legacy_clipped_or_composite_stroke'))
+                else:
+                    relations.append(relation)
+            groups.append(dict(id='diagonal_group_0', owner=parents[0]['id'],
+                               objects=[o['id'] for o in diagonals]))
+    if program:
+        # Map by kind and occurrence, not incidental ordering of dictionaries.
+        indices, mapping = {}, {}
+        for obj in program['objects']:
+            kind = obj['kind']; index = indices.get(kind, 0); indices[kind] = index+1
+            mapping[obj['id']] = f'{kind}_{index}'
+        for relation in program['relations']:
+            relations.append(dict(deepcopy(relation), objects=[mapping[k] for k in relation['objects']],
+                                  evidence=[dict(start=0, end=len(description), text=description)]))
+    triangles = [o['id'] for o in objects if o['kind']=='triangle']
+    for clause in re.finditer(r'[^.;!?]+', description):
+        text = re.sub(r'"[^"\n]*"|„[^“\n]*“', '', clause[0]).casefold()
+        if (len(triangles) in {2,3} and re.search(r'\bdreieck\w*', text)
+                and re.search(r'\bgemeinsam\w*\s+spitze|\bspitz\w*[^.]*berühr\w*|\bberühr\w*[^.]*spitz\w*', text)
+                and not re.search(r'\b(?:nicht|kein\w*|ohne)\b', text)):
+            for other in triangles[1:]:
+                if not any(r['kind']=='coincident' and r['objects']==[triangles[0],other] for r in relations):
+                    relations.append(dict(kind='coincident', objects=[triangles[0],other], anchors=['apex','apex'],
+                                          evidence=[dict(start=clause.start(),end=clause.end(),text=clause[0])]))
+    issues = analysis['issues']
+    if diagonals and (len(parents) != 1 or len(diagonals) != 2):
+        issues.append(dict(code='unresolved_diagonal_ownership', evidence=[o['evidence'] for o in diagonals]))
+    uncompiled = []
+    for name, pattern in (('symmetry', r'\bsymmetrisch\w*|\bformsymmetrie\b'), ('parallel', r'\bparallel\w*'),
+                          ('contact', r'\bberühr\w*|\bgemeinsam\w*\s+spitze')):
+        if re.search(pattern, words) and not (
+                name == 'symmetry' and assertions.get('symmetric_circle_lines') or
+                name == 'symmetry' and assertions.get('anchor_relations', {}).get('symmetry') or
+                name == 'contact' and assertions.get('symmetric_circle_lines', {}).get('touches_rim') or
+                name == 'contact' and any(r['kind'] == 'coincident' for r in relations)):
+            uncompiled.append(name)
+    return dict(schema=SCHEMA, source=dict(text=description,
+                sha256=hashlib.sha256(description.encode('utf-8')).hexdigest()),
+                objects=objects, inventory=dict(inventory), groups=groups, relations=relations,
+                paint_claims=deepcopy(assertions.get('scoped_paint', [])), issues=issues,
+                uncompiled_relations=uncompiled, deferred_relations=deferred,
+                translation_status='needs_review' if issues or uncompiled or deferred else 'bounded',
+                coverage='native inventory and listed relations; legacy style validators remain required')
+
+
+def scene_search_program(scene, fallback):
+    """Preserve all understood relationships in the general search branch."""
+    if any(issue['code'].startswith('conflicting_') for issue in scene['issues']):
+        return None
+    result = deepcopy(fallback)
+    # Scene identity is stable across selection, proposals and validation.
+    result['description_scene'] = deepcopy(scene)
+    result['relation_support'] = ('partial' if scene['issues'] or scene['uncompiled_relations']
+                                  or scene.get('deferred_relations') else 'bounded')
+    indices, identifiers = {}, {}
+    for obj in result['objects']:
+        kind = 'diagonal' if obj.get('role')=='diagonal' else obj['kind']
+        index = indices.get(kind,0); indices[kind] = index+1
+        identifiers[f'{kind}_{index}'] = obj['id']
+        if obj['kind']=='triangle':
+            claim = next(o for o in scene['objects'] if o['id']==f'{kind}_{index}')
+            obj['equilateral'] = claim.get('equilateral',False)
+    for relation in scene['relations']:
+        plain = {k:deepcopy(v) for k,v in relation.items() if k != 'evidence'}
+        plain['objects'] = [identifiers[key] for key in plain['objects']]
+        if relation['kind'] != 'diagonal' and plain not in result['relations']:
+            result['relations'].append(plain)
+    if not any(r['kind'] == 'diagonal' for r in scene['relations']):
+        return result
+    for obj in result['objects']:
+        if obj.get('role') == 'diagonal':
+            obj['owner'] = next(o['owner'] for o in scene['objects'] if o['id'] == obj['id'])
+    result['relations'].extend({k:deepcopy(v) for k,v in relation.items() if k != 'evidence'}
+                               for relation in scene['relations'] if relation['kind'] == 'diagonal')
+    return result
+
+
+def rebind_inherited_scene(description, assertions, parent_assertions):
+    """Rebind alias overrides after merging inventories, retaining source IDs."""
+    scene = description_scene(description, assertions, assertions.get('primitive_program'))
+    parent = parent_assertions.get('description_scene')
+    if parent:
+        scene['inherited_sources'] = [deepcopy(parent['source']), *deepcopy(parent.get('inherited_sources', []))]
+        previous = {o['id']:o for o in parent['objects']}
+        for obj in scene['objects']:
+            if not obj['evidence'] and obj['id'] in previous:
+                obj['evidence'] = [dict(deepcopy(e), source_sha256=e.get('source_sha256',parent['source']['sha256']))
+                                   for e in previous[obj['id']]['evidence']]
+                obj['evidence_status'] = 'inherited'
+        parent_relations = {(r['kind'],tuple(r['objects'])):r for r in parent['relations']}
+        for relation in scene['relations']:
+            previous_relation = parent_relations.get((relation['kind'],tuple(relation['objects'])))
+            if previous_relation:
+                relation['evidence'] = [dict(deepcopy(e), source_sha256=e.get('source_sha256',parent['source']['sha256']))
+                                        for e in previous_relation['evidence']]
+        scene['uncompiled_relations'] = sorted(set(scene['uncompiled_relations']+parent['uncompiled_relations']))
+        scene['issues'].extend(deepcopy(parent['issues']))
+        if scene['issues'] or scene['uncompiled_relations']:
+            scene['translation_status'] = 'needs_review'
+    return scene
+
+
+def validate_scene_relations(svg, scene, tolerance=.01):
+    """Check displayed native geometry without trusting IDs or scene markers.
+
+    All related objects share one injective assignment. A line cannot satisfy
+    two diagonals, and separately satisfiable pairs cannot hide a broken group.
+    Existing closed-inventory and style checks still run in the caller.
+    """
+    if scene['uncompiled_relations']:
+        raise ValueError('uncompiled_relations:'+','.join(scene['uncompiled_relations']))
+    relations = scene['relations']
+    shape_claims = {o['id'] for o in scene['objects'] if o.get('isosceles') or o.get('equilateral')}
+    if not relations and not shape_claims:
+        return
+    import math
+    import numpy as np
+    from xml.etree import ElementTree as ET
+    from src.iCCModules.imageCompositeConverterArrowAssertions import _compose, _transform
+    from src.iCCModules.imageCompositeConverterRepresentation import EXCLUDED, path_points, _vertices
+    from src.iCCModules.imageCompositeConverterSvgStyles import inline_simple_svg_styles
+
+    root = ET.fromstring(inline_simple_svg_styles(svg))
+    shapes = []
+    def visit(node, parent=(1., 0., 0., 1., 0., 0.)):
+        tag = node.tag.rsplit('}', 1)[-1]
+        if tag in EXCLUDED:
+            return
+        matrix = _compose(parent, _transform(node.get('transform', '')))
+        a,b,c,d,tx,ty = matrix
+        def mapped(points):
+            result = np.asarray(points, dtype=float) @ np.array([[a,b],[c,d]]) + [tx,ty]
+            if not np.isfinite(result).all():
+                raise ValueError('nonfinite_geometry')
+            return result
+        if tag == 'circle':
+            center = mapped([[float(node.get('cx', 0)), float(node.get('cy', 0))]])[0]
+            radius = float(node.get('r', 0))*math.hypot(a,b)
+            if not math.isfinite(radius) or radius <= 0:
+                raise ValueError('invalid_circle')
+            if abs(math.hypot(a,b)-math.hypot(c,d)) > 1e-7 or abs(a*c+b*d) > 1e-7:
+                raise ValueError('deformed_circle')
+            shapes.append(dict(kinds={'circle'}, center=center, radius=radius))
+        elif tag == 'text':
+            # The existing native-label validator owns typography and content.
+            import fitz
+            size = float(node.get('font-size', '16'))
+            width = fitz.Font('hebo').text_length(''.join(node.itertext()), fontsize=size)
+            shapes.append(dict(kinds={'text'}, center=mapped([[float(node.get('x', 0)),
+                float(node.get('y', 0))-size*.35]])[0],
+                radius=math.hypot(width*math.hypot(a,b), size*math.hypot(c,d))*.5))
+        elif tag in {'line', 'rect', 'path', 'polygon', 'polyline'}:
+            background = (tag == 'rect' and node.get('fill', '').casefold() in {'white', '#fff', '#ffffff'}
+                          and node.get('width') == root.get('width') and node.get('height') == root.get('height')
+                          and node.get('stroke', 'none') == 'none')
+            if not background:
+                paths = path_points(node)
+                if tag == 'line':
+                    paths = [(np.array([[float(node.get(k, 0)) for k in ('x1','y1')],
+                                        [float(node.get(k, 0)) for k in ('x2','y2')]]), False)]
+                elif tag == 'rect':
+                    x,y,w,h = [float(node.get(k, 0)) for k in ('x','y','width','height')]
+                    paths = [(np.array([[x,y],[x+w,y],[x+w,y+h],[x,y+h]]), True)]
+                for points, closed in paths:
+                    points = _vertices(mapped(points), closed)
+                    kinds = set()
+                    if not closed and len(points) == 2:
+                        kinds = {'line', 'diagonal'}
+                    elif closed and len(points) == 3:
+                        kinds = {'triangle'}
+                    elif closed and len(points) == 4:
+                        edges = np.roll(points, -1, axis=0)-points
+                        lengths = np.linalg.norm(edges, axis=1)
+                        if min(lengths) > 0:
+                            unit = edges/lengths[:,None]
+                            if abs(unit[0]@unit[1]) < 1e-5 and np.max(abs(unit[:2]+unit[2:])) < 1e-5:
+                                kinds = {'rect'}
+                                if np.ptp(lengths) < 1e-5:
+                                    kinds.add('square')
+                            if np.ptp(lengths) < 1e-5:
+                                kinds.add('rhombus')
+                    if kinds:
+                        shapes.append(dict(kinds=kinds, points=points, center=points.mean(axis=0)))
+        for child in node:
+            visit(child, matrix)
+    visit(root)
+    variants = []
+    for physical, shape in enumerate(shapes):
+        shape = dict(shape, physical=physical)
+        points = shape.get('points')
+        if points is not None and len(points) == 2:
+            variants.extend([shape, dict(shape, points=points[::-1])])
+        elif 'triangle' in shape['kinds']:
+            lengths = np.linalg.norm(np.roll(points, -1, axis=0)-points, axis=1)
+            # A generic triangle has three possible named vertices. Its
+            # connected vertex need not be the apex of an isosceles triangle.
+            # Equal-side restrictions apply only when the description says so.
+            variants.extend(dict(shape, points=np.roll(points, -i, axis=0),
+                                 isosceles=abs(lengths[i]-lengths[(i-1)%3]) <= tolerance,
+                                 equilateral=np.ptp(lengths) <= tolerance) for i in range(3))
+        else:
+            variants.append(shape)
+    shapes = variants
+    objects = {o['id']:o for o in scene['objects']}
+    required = {key for rel in relations for key in rel['objects']} | shape_claims
+    choices = {key:[i for i,s in enumerate(shapes) if objects[key]['kind'] in s['kinds']
+                    and (not objects[key].get('isosceles') or s.get('isosceles'))
+                    and (not objects[key].get('equilateral') or s.get('equilateral'))] for key in required}
+    if any(not possible for possible in choices.values()):
+        raise ValueError('missing_related_objects')
+
+    def anchor(shape, role):
+        points = shape['points']
+        return [points[1 if role == 'end' else 0]]
+
+    def satisfied(rel, assigned):
+        first, second = (shapes[assigned[key]] for key in rel['objects'])
+        kind = rel['kind']
+        if kind == 'coincident':
+            return any(np.linalg.norm(a-b) <= tolerance
+                       for a in anchor(first, rel['anchors'][0]) for b in anchor(second, rel['anchors'][1]))
+        if kind == 'diagonal':
+            parent, line = first['points'], second['points']
+            return max(np.linalg.norm(line[j]-parent[rel['corners'][j]]) for j in range(2)) <= tolerance
+        if kind == 'inside':
+            return np.linalg.norm(first['center']-second['center'])+second['radius'] <= first['radius']+tolerance
+        if kind == 'attached':
+            radius = first['radius']
+            direction = rel.get('direction')
+            points = second['points']
+            start, end = points
+            if abs(np.linalg.norm(start-first['center'])-radius) > tolerance:
+                return False
+            if direction is None:
+                return True
+            unit = np.array([math.cos(direction), math.sin(direction)])
+            return (np.linalg.norm(start-first['center']-radius*unit) <= tolerance
+                    and np.linalg.norm(end-start-np.linalg.norm(end-start)*unit) <= tolerance)
+        raise ValueError('unsupported_relation:'+kind)
+
+    ordered = sorted(required, key=lambda key:len(choices[key]))
+    attempts = 0
+    def assign(index, assigned, used):
+        nonlocal attempts
+        attempts += 1
+        if attempts > 10000:
+            raise ValueError('ambiguous_relation_assignment')
+        if index == len(ordered):
+            return True
+        key = ordered[index]
+        for candidate in choices[key]:
+            physical = shapes[candidate]['physical']
+            if physical in used:
+                continue
+            assigned[key] = candidate
+            if (all(satisfied(rel, assigned) for rel in relations if all(k in assigned for k in rel['objects']))
+                    and assign(index+1, assigned, used | {physical})):
+                return True
+            assigned.pop(key)
+        return False
+    if not assign(0, {}, set()):
+        raise ValueError('broken_relations')

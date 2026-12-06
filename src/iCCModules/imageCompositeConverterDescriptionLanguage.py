@@ -436,6 +436,15 @@ def description_assertions(description: str) -> dict:
     program = scene_program(normalized)
     if program is not None and program['relations']:
         assertions['primitive_program'] = program
+    from src.iCCModules.imageCompositeConverterDescriptionScene import description_scene
+    scene = description_scene(description, assertions, program)
+    assertions['description_scene'] = scene
+    if scene['issues']:
+        # Ownership gaps remain visible for the later relation compiler. A
+        # contradictory declaration must already block every final candidate.
+        conflicts = [issue for issue in scene['issues'] if issue['code'].startswith('conflicting_')]
+        if conflicts:
+            assertions['inventory_error'] = 'description_scene:'+conflicts[0]['code']
     return assertions
 
 
@@ -451,7 +460,7 @@ def draft_assertions(assertions):
     result = dict(counts=[], no_text=assertions.get('no_text', False))
     for key in ('equal_stroke_width', 'objects', 'objects_complete', 'symbol_strokes', 'inventory_error',
                 'svg_component_description', 'two_way_valve', 'three_wing_valve', 'primitive_program', 'scoped_paint',
-                'partitioned_rhombus', 'symmetric_circle_lines', 'native_composition_draft'):
+                'partitioned_rhombus', 'symmetric_circle_lines', 'native_composition_draft', 'description_scene'):
         if assertions.get(key):
             result[key] = assertions[key]
     if result.get('objects'):
@@ -501,6 +510,12 @@ def validate_svg_assertions(svg: str, assertions: dict | None) -> None:
         return
     if assertions and assertions.get('inventory_error'):
         raise DescriptionRejected(assertions['inventory_error'])
+    if assertions and assertions.get('description_scene') and not assertions.get('objects_partial'):
+        from src.iCCModules.imageCompositeConverterDescriptionScene import validate_scene_relations
+        try:
+            validate_scene_relations(svg, assertions['description_scene'])
+        except (ValueError, KeyError, TypeError) as exc:
+            raise DescriptionRejected('primitive_relation:description_scene:'+str(exc)) from exc
     if assertions and assertions.get('scoped_paint'):
         from src.iCCModules.imageCompositeConverterScopedPaint import validate_scoped_paint
         try:

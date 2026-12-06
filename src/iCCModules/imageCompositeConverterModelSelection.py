@@ -177,7 +177,8 @@ class ModelSelection:
         return ModelOutcome(state, reason=self.stop_reason)
 
     def report(self):
-        return dict(state=self.best.state if self.best else (
+        return dict(description_scene=deepcopy(self.assertions.get('description_scene')),
+            state=self.best.state if self.best else (
             'exhausted' if any(a['state'] != 'unsupported' for a in self.attempts)
             or self.stop_reason not in {None, 'models_exhausted'} else 'unsupported'),
             selected_model=self.best.model if self.best else None,

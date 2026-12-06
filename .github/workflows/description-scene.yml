@@ -1,0 +1,48 @@
+name: Description scene contract
+
+on:
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'tests/test_description_scene.py'
+      - '.github/workflows/description-scene.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: description-scene-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  contract:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      IMAGE_CONVERTER_ISOLATE_SVG_RENDER: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10.11'
+      - uses: ./.github/actions/setup-svg-renderer
+      - run: python -m pip install -r requirements-dev.txt
+      - name: Independent inventories, source evidence and damaged relation witnesses
+        run: >-
+          python -m pytest -q -rA tests/test_description_scene.py
+          tests/test_description_language.py tests/test_scoped_paint.py
+          --junitxml=ci-evidence/contract.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: description-scene-${{ matrix.os }}
+          path: ci-evidence/
+          if-no-files-found: error
+          retention-days: 30

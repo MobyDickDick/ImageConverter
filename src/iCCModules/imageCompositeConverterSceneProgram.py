@@ -11,7 +11,7 @@ from xml.etree import ElementTree as ET
 
 import numpy as np
 
-VERSION = 'primitive_scene_program_v4'
+VERSION = 'primitive_scene_program_v5'
 KINDS = ('circle', 'ellipse', 'rect', 'square', 'triangle', 'line')
 # Each object has centre, size, angle, stroke width, RGB fill/stroke, and a
 # second fill stop. Paint is independent of geometry; the last two values select
@@ -161,9 +161,12 @@ def scene_program(description):
                  r'schwarz\w*|weiss\w*|weiß\w*)\b', text):
         return None
     objects = []
+    from src.iCCModules.imageCompositeConverterDescriptionScene import triangle_claims
+    triangle_constraints = triangle_claims(description)
     for kind in KINDS:
         for i in range(counts.get(kind, 0)):
-            objects.append(dict(id=f'{kind}_{i}', kind=kind))
+            objects.append(dict(id=f'{kind}_{i}', kind=kind,
+                                **({'equilateral':triangle_constraints['equilateral']} if kind=='triangle' else {})))
     if labels:
         if counts.get('circle') != 1:
             return None
@@ -188,7 +191,7 @@ def scene_program(description):
     triangles = [o['id'] for o in objects if o['kind']=='triangle']
     if 'kelle' in text and len(circles)==len(lines)==1:
         relations.append(dict(kind='attached', objects=[circles[0], lines[0]], direction=stem_direction))
-    if re.search(r'(?:gleich\w*|gemeinsam\w*)\s+(?:punkt|spitze)', text):
+    if re.search(r'(?:gleich\w*|gemeinsam\w*)\s+(?:punkt|spitze)|berühr\w*[^.]*\b(?:punkt|spitze)', text):
         if len(triangles) in {2,3}:
             relations.extend(dict(kind='coincident', objects=[triangles[0],other], anchors=['apex','apex'])
                              for other in triangles[1:])
@@ -220,6 +223,8 @@ def geometry(program, parameters, width, height):
         if kind=='square':
             sx=sy=min(sx,sy)
         if kind=='triangle':
+            if obj.get('equilateral'):
+                sy=2*sx/math.sqrt(3)
             # Apex, then the two base ends: always exactly isosceles.
             points=np.array([center+direction*sx/2,center-direction*sx/2+normal*sy/2,
                              center-direction*sx/2-normal*sy/2])
@@ -236,6 +241,14 @@ def geometry(program, parameters, width, height):
     if program.get('symmetric_circle_lines'):
         from src.iCCModules.imageCompositeConverterSymmetricCircleLines import constrain_circle_lines
         constrain_circle_lines(result,program['symmetric_circle_lines'])
+    for relation in program['relations']:
+        if relation['kind'] == 'diagonal':
+            parent, child = (result[key] for key in relation['objects'])
+            child['points'] = parent['points'][relation['corners']].copy()
+            child['center'] = child['points'].mean(axis=0)
+            direction = child['points'][1]-child['points'][0]
+            child['size'] = (float(np.linalg.norm(direction)), child['size'][1])
+            child['angle'] = math.atan2(direction[1], direction[0])
     return result
 
 
@@ -258,6 +271,8 @@ def relation_error(program, shapes, width, height):
             pa=a['points'][1 if relation['anchors'][0]=='end' else 0]
             pb=b['points'][1 if relation['anchors'][1]=='end' else 0]
             error+=float(np.square((pa-pb)/[width,height]).sum())
+        elif relation['kind']=='diagonal':
+            error+=float(np.square((a['points'][relation['corners']]-b['points'])/[width,height]).sum())
         else:
             start=a['center']
             end=b['points'][0]
@@ -336,6 +351,11 @@ def validate_program_svg(svg, program, tolerance=.01):
         validate_symmetric_circle_lines(svg,program['symmetric_circle_lines'])
     from src.iCCModules.imageCompositeConverterScopedPaint import validate_scoped_paint
     validate_scoped_paint(svg,program.get('paint_claims'))
+    if program.get('description_scene'):
+        from src.iCCModules.imageCompositeConverterDescriptionScene import validate_scene_relations
+        validate_scene_relations(svg, program['description_scene'], tolerance)
+        if any(rel['kind']=='diagonal' for rel in program['relations']):
+            return
     # Export uses native primitives in source coordinates. A later common
     # transform is handled by the representation parser's matrix helpers.
     from src.iCCModules.imageCompositeConverterArrowAssertions import _compose, _transform
