@@ -46,7 +46,7 @@ def test_improving_coordinate_prefix_survives_a_slower_renderer():
     assert not session.validated  # Intermediate work never certifies the image.
 
 
-@pytest.mark.parametrize('seconds,budget,reason', [(1.,256,'time_limit'), (10.,8,'render_limit')])
+@pytest.mark.parametrize('seconds,budget,reason', [(1.,256,'time_limit'), (10.,32,'render_limit')])
 def test_global_image_limits_override_the_local_work_quantum(seconds,budget,reason):
     result, probes, session = fit_with_renderer_cost(.05,seconds=seconds,budget=budget)
     assert session.reason() == reason
