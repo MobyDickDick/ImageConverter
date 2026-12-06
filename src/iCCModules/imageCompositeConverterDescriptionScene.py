@@ -22,8 +22,9 @@ ADJECTIVE = (r'(?:quadratisch|rechteckig|elliptisch|rund|dreieckig|gleichschenkl
              r'gleichseitig|rechtwinklig|grau|dunkelgrau|hellgrau|rot|blau|grün|gelb|'
              r'weiss|weiß|schwarz|gefüllt|ungefüllt|klein|gross|groß|dünn|breit|'
              r'vertikal|horizontal|waagerecht|senkrecht|weiter|zusätzlich)[enrms]*')
-MENTION = re.compile(r'\b(?:(?P<determiner>die|der|das|den|des|diese[nrms]?)\s+)?'
+MENTION = re.compile(r'\b(?:(?P<determiner>die|der|das|den|des|diese[nrms]?|alle|sämtliche)\s+)?'
                      r'(?:(?P<number>'+ '|'.join(NUMBERS)+r'|[0-9]+)\s+)?'
+                     r'(?:(?:je|jeweils)\s+)?'
                      r'(?P<attributes>(?:'+ADJECTIVE+r'\s+)*)'
                      r'(?P<noun>'+NOUNS+r')\b', re.IGNORECASE)
 
@@ -55,7 +56,8 @@ def mentions(description):
                   else NUMBERS.get((match['number'] or '').casefold()))
         reference = bool(match['determiner'] or (match['number'] or '').casefold() in {'beide', 'beiden'})
         result.append(dict(kind=_kind(noun), noun=noun, count=number,
-                           reference=reference, attributes=match['attributes'].strip().casefold(),
+                           reference=reference, universal=(match['determiner'] or '').casefold() in {'alle','sämtliche'},
+                           attributes=match['attributes'].strip().casefold(),
                            evidence=dict(start=match.start(), end=match.end(), text=text[match.start():match.end()])))
     return result
 
@@ -126,10 +128,38 @@ def inventory_analysis(description, legacy_inventory):
     return dict(inventory=inventory, mentions=found, issues=issues)
 
 
-def triangle_claims(description):
-    attributes = ' '.join(m['attributes'] for m in mentions(description) if m['kind']=='triangle')
-    return dict(isosceles=bool(re.search(r'\bgleichschenklig', attributes)),
-                equilateral=bool(re.search(r'\bgleichseitig', attributes)))
+def triangle_claims(description, count):
+    """Bind adjectives to declared instances, not every object of that kind."""
+    if not count:
+        return [], []
+    declarations, references, issues = [], [], []
+    for mention in mentions(description):
+        if mention['kind'] != 'triangle':
+            continue
+        claim = dict(isosceles=bool(re.search(r'\bgleichschenklig', mention['attributes'])),
+                     equilateral=bool(re.search(r'\bgleichseitig', mention['attributes'])))
+        if mention['reference']:
+            references.append((mention,claim))
+        else:
+            declarations.extend(dict(claim) for _ in range(min(64,mention['count'] or 1)))
+            if mention['count'] is None and mention['noun'].endswith(('e','en')) and any(claim.values()) and count>1:
+                issues.append(dict(code='unresolved_triangle_attribute_scope', evidence=mention['evidence']))
+    if len(declarations)>count and any(any(c.values()) for c in declarations):
+        issues.append(dict(code='unresolved_triangle_attribute_scope'))
+    claims = declarations[:count]
+    claims.extend(dict(isosceles=False,equilateral=False) for _ in range(count-len(claims)))
+    for mention, claim in references:
+        positive = [key for key,value in claim.items() if value]
+        if not positive:
+            continue
+        if mention['universal'] or mention['count']==count or count==1:
+            for obj in claims:
+                obj.update({key:True for key in positive})
+        else:
+            matching = [c for c in claims if all(c[key] for key in positive)]
+            if not matching or (mention['count'] is not None and len(matching)!=mention['count']):
+                issues.append(dict(code='unresolved_triangle_attribute_scope', evidence=mention['evidence']))
+    return claims, issues
 
 
 def description_scene(description, assertions, program=None):
@@ -148,6 +178,7 @@ def description_scene(description, assertions, program=None):
                     sha256=hashlib.sha256(description.encode('utf-8')).hexdigest()), objects=[], inventory=dict(inventory),
                     groups=[], relations=[], paint_claims=[], issues=[dict(code='inventory_too_large')],
                     uncompiled_relations=[], translation_status='needs_review', coverage='inventory limit')
+    triangle_constraints, triangle_issues = triangle_claims(description,inventory.get('triangle',0))
     for kind, count in inventory.items():
         evidence = [m['evidence'] for m in analysis['mentions'] if m['kind'] == kind]
         if kind == 'text':
@@ -160,7 +191,7 @@ def description_scene(description, assertions, program=None):
             obj = dict(id=f'{kind}_{index}', kind=kind, evidence=deepcopy(evidence),
                        evidence_status='direct' if evidence else 'legacy_expansion')
             if kind == 'triangle':
-                obj.update(triangle_claims(description))
+                obj.update(triangle_constraints[index])
             objects.append(obj)
     # Ownership is only unambiguous with a single declared parent. Multiple
     # candidates are recorded as unresolved instead of choosing by raster fit.
@@ -201,7 +232,7 @@ def description_scene(description, assertions, program=None):
                 if not any(r['kind']=='coincident' and r['objects']==[triangles[0],other] for r in relations):
                     relations.append(dict(kind='coincident', objects=[triangles[0],other], anchors=['apex','apex'],
                                           evidence=[dict(start=clause.start(),end=clause.end(),text=clause[0])]))
-    issues = analysis['issues']
+    issues = analysis['issues']+triangle_issues
     if diagonals and (len(parents) != 1 or len(diagonals) != 2):
         issues.append(dict(code='unresolved_diagonal_ownership', evidence=[o['evidence'] for o in diagonals]))
     uncompiled = []
@@ -286,6 +317,8 @@ def validate_scene_relations(svg, scene, tolerance=.01):
     two diagonals, and separately satisfiable pairs cannot hide a broken group.
     Existing closed-inventory and style checks still run in the caller.
     """
+    if any(issue['code']=='unresolved_triangle_attribute_scope' for issue in scene['issues']):
+        raise ValueError('unresolved_triangle_attribute_scope')
     if scene['uncompiled_relations']:
         raise ValueError('uncompiled_relations:'+','.join(scene['uncompiled_relations']))
     relations = scene['relations']

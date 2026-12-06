@@ -241,3 +241,23 @@ def test_an_explicit_equilateral_claim_survives_arbitrary_search_parameters():
         lengths = np.linalg.norm(np.roll(points,-1,axis=0)-points,axis=1)
         assert np.ptp(lengths) < .0001
         validate_svg_assertions(svg,description_assertions('Ein gleichseitiges Dreieck.'))
+
+
+def test_different_triangle_attributes_bind_to_their_own_declared_instances():
+    text = 'Ein gleichseitiges Dreieck und ein gleichschenkliges Dreieck mit gemeinsamer Spitze.'
+    assertions = description_assertions(text)
+    objects = assertions['description_scene']['objects']
+    assert [(o['equilateral'],o['isosceles']) for o in objects] == [(True,False),(False,True)]
+    program = declared_program(text)
+    assert [o['equilateral'] for o in program['objects']] == [True,False]
+    svg = program_svg(program,np.full((2,STRIDE),.5),100,100)
+    validate_svg_assertions(svg,assertions)
+
+
+@pytest.mark.parametrize('quantifier', ['Alle', 'Sämtliche', 'Die beiden'])
+def test_explicit_group_references_bind_the_complete_declared_triangle_group(quantifier):
+    text = f'Zwei Dreiecke. {quantifier} gleichseitigen Dreiecke.'
+    scene = description_assertions(text)['description_scene']
+    assert len(scene['objects']) == 2
+    assert all(o['equilateral'] for o in scene['objects'])
+    assert not scene['issues']

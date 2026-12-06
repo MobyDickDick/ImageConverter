@@ -162,11 +162,13 @@ def scene_program(description):
         return None
     objects = []
     from src.iCCModules.imageCompositeConverterDescriptionScene import triangle_claims
-    triangle_constraints = triangle_claims(description)
+    triangle_constraints, triangle_issues = triangle_claims(description,counts.get('triangle',0))
+    if triangle_issues:
+        return None
     for kind in KINDS:
         for i in range(counts.get(kind, 0)):
             objects.append(dict(id=f'{kind}_{i}', kind=kind,
-                                **({'equilateral':triangle_constraints['equilateral']} if kind=='triangle' else {})))
+                                **({'equilateral':triangle_constraints[i]['equilateral']} if kind=='triangle' else {})))
     if labels:
         if counts.get('circle') != 1:
             return None

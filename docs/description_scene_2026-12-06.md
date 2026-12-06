@@ -49,6 +49,11 @@ Gleichschenkligkeit und Gleichseitigkeit werden nur bei ausdrücklichem
 Textbeleg gebunden und dann auch ohne Kontaktbeziehung geprüft. Generische
 ungleichseitige native Dreiecke bleiben zulässig; ihre Kontaktpunkte werden
 mit derselben gemeinsamen Objektzuordnung geprüft.
+Gemischte Deklarationen binden Formadjektive an ihre jeweiligen Instanzen;
+ein gleichseitiges Dreieck macht ein daneben deklariertes gleichschenkliges
+Dreieck nicht ebenfalls gleichseitig. Ausdrückliche Gesamtgruppenverweise
+werden getrennt behandelt; noch unauflösbare Attributbezüge bleiben als
+Prüfhindernis sichtbar.
 Beschnittene, hohle und zusammengesetzte Diagonalstriche bleiben als noch nicht
 migrierte Beziehungen mit ihren bisherigen Prüfern sichtbar. Diese begrenzte
 Migration behauptet für solche Darstellungen keine neue Punktrelationsabnahme.
