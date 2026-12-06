@@ -107,10 +107,16 @@ def inventory_analysis(description, legacy_inventory):
             # independently declared circles remain scene objects.
             if kind != 'circle' and not any(m['kind'] == 'circle' and not m['reference'] for m in found):
                 inventory.pop('circle', None)
-    if head_totals and not re.search(r'\b(?:ohne|kein[enrms]?)\s+(?:einen?\s+)?griff\b', description, re.I):
+    if head_totals:
         independent_lines = sum(m['count'] or 1 for m in found
                                 if m['kind']=='line' and not m['reference'] and not m['noun'].startswith('griff'))
-        inventory['line'] = max(sum(head_totals.values())+independent_lines, inventory.get('line', 0))
+        if re.search(r'\b(?:ohne|kein[enrms]?)\s+(?:einen?\s+)?griff\b', description, re.I):
+            if independent_lines:
+                inventory['line'] = independent_lines
+            else:
+                inventory.pop('line', None)
+        else:
+            inventory['line'] = max(sum(head_totals.values())+independent_lines, inventory.get('line', 0))
     # A genitive identifies a previously declared object, or introduces its
     # identity when it was only described through one of its owned components.
     for mention in found:
@@ -153,7 +159,7 @@ def description_scene(description, assertions, program=None):
     diagonals = [o for o in objects if o['kind'] == 'diagonal']
     words = re.sub(r'"[^"\n]*"|„[^“\n]*“', '', description).casefold()
     deferred = []
-    encoded_strokes = bool(re.search(r'\b(?:abgeschnitten|beschnitten|begrenzt|doppellinie|hohl\w*)\b', words)
+    encoded_strokes = bool(re.search(r'\b(?:abgeschnitten|beschnitten|begrenzt|doppellinie|hohl)\w*\b', words)
                            or assertions.get('hollow_cross_panel') or assertions.get('partitioned_rhombus'))
     if diagonals:
         if len(parents) == 1 and len(diagonals) == 2:

@@ -57,8 +57,10 @@ die bestehenden Inventargrenzen; vollständige Freigaben brauchen alle Prüfunge
 
 Neue unabhängige Sprach-/Geometriezeugen und bestehende Integrationen werden
 ausschliesslich in GitHub Actions unter Ubuntu und Windows ausgeführt. Der neue
-Workflow `Description scene contract` erzeugt JUnit-Artefakte für Vertrags- und
-Integrationsprüfungen. Beim ersten Implementierungsstand sind diese Prüfungen
+Workflow `Description scene contract` erzeugt JUnit-Artefakte für die
+Vertragsprüfungen. Vorhandene Such-, Vorlagen-, Historien-, GUI- und breite
+CI-Workflows übernehmen ihre bestehenden Integrationsprüfungen; diese werden
+im neuen Workflow nicht zusätzlich dupliziert. Beim ersten Implementierungsstand sind diese Prüfungen
 noch nicht bestanden. Der erste Actions-Lauf zeigte Grenzen bei vererbten
 Belegen und bei beschnittenen Strichdarstellungen sowie geänderte Diagnosefelder;
 diese wurden vor dem zweiten Implementierungsstand korrigiert. Der genaue

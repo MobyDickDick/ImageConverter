@@ -170,6 +170,14 @@ def test_quoted_counts_and_negated_composites_do_not_change_the_inventory():
     assert not analysis['issues']
 
 
+@pytest.mark.parametrize('attribute', ['beschnittene', 'abgeschnittenen', 'begrenzten'])
+def test_inflected_clipped_strokes_keep_their_explicit_legacy_validation_boundary(attribute):
+    scene = description_assertions(f'Ein Rechteck mit zwei {attribute} Diagonalen.')['description_scene']
+    assert len(scene['deferred_relations']) == 2
+    assert not scene['relations']
+    assert scene['translation_status'] == 'needs_review'
+
+
 def test_composite_handles_obey_negation_and_additive_declarations():
     assert description_assertions('Eine quadratische Kelle ohne Griff.')['objects'] == {'square':1}
     assert description_assertions('Eine quadratische Kelle und eine elliptische Kelle.')['objects'] == {
@@ -180,7 +188,7 @@ def test_composite_handles_obey_negation_and_additive_declarations():
 def test_alias_overrides_rebind_object_counts_and_keep_identifiable_inherited_evidence():
     parent = description_assertions('Ein Kreis. Die Form ist vertikal symmetrisch.')
     child = description_assertions('Beschriftung "P".')
-    merged = dict(parent, **child, objects={'circle':1, 'text':1})
+    merged = {**parent, **child, 'objects':{'circle':1, 'text':1}}
     scene = rebind_inherited_scene('Beschriftung "P".', merged, parent)
     assert scene['inventory'] == {'circle':1, 'text':1}
     assert scene['uncompiled_relations'] == ['symmetry']
