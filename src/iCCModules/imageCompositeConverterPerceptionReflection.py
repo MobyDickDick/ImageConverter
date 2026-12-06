@@ -210,6 +210,8 @@ class Reflection:
                     if assertions.get('no_text'):
                         merged['objects'].pop('text', None)
                         merged.pop('labels', None)
+                    from src.iCCModules.imageCompositeConverterDescriptionScene import rebind_inherited_scene
+                    merged['description_scene'] = rebind_inherited_scene(desc_raw, merged, parent)
                     params['language_assertions'] = merged
             if contract_status == "insufficient_description":
                 params["contract_status"] = "family_rule"
@@ -281,6 +283,9 @@ class Reflection:
                     parent_assertions.get('objects', {}), **assertions.get('objects', {}))
                 if parent_assertions.get('equal_stroke_width') or assertions.get('equal_stroke_width'):
                     inherited_params['language_assertions']['equal_stroke_width'] = True
+                from src.iCCModules.imageCompositeConverterDescriptionScene import rebind_inherited_scene
+                inherited_params['language_assertions']['description_scene'] = rebind_inherited_scene(
+                    desc_raw, inherited_params['language_assertions'], parent_assertions)
                 inherited_params["badge_param_source_ref"] = reference_symbol
                 if "viereckig" in desc and ("anstatt rund" in desc or "statt rund" in desc):
                     inherited_params["head_style"] = "square_badge"

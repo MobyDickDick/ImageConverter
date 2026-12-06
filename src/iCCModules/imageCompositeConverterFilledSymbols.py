@@ -62,6 +62,10 @@ def _register_steps(parameters, geometry_count, build, valid, image, render_fn, 
         raster_key = raster_identity(image)
     stop_reason = None
     progress_error, progress_evaluation = float('inf'), 0
+    # A local wall-clock slice may end halfway through the same deterministic
+    # coordinate prefix on a slower runner. Give improving registrations a
+    # bounded work quantum first; global image time/render limits still win.
+    reconsideration_min_evaluations = 1+4*len(parameters)
     progress(source, event='registration_started', evaluations=0)
 
     def reconsider():
@@ -76,7 +80,8 @@ def _register_steps(parameters, geometry_count, build, valid, image, render_fn, 
         # A construction cannot monopolize the image deadline while making
         # tiny gains. Leave time for another topology and independent objects.
         if (session and reconsider_after and
-                registration_seconds >= min(2., session.policy.seconds*.15)):
+                registration_seconds >= min(2., session.policy.seconds*.15)
+                and evaluations >= min(reconsider_after, reconsideration_min_evaluations)):
             return 'structure_reconsideration'
         if (reconsider_after
                 and (evaluations-progress_evaluation >= reconsider_after or evaluations >= reconsider_after*3)
@@ -148,7 +153,9 @@ def _register_steps(parameters, geometry_count, build, valid, image, render_fn, 
         parameter_roles=['geometry' if i < geometry_count else 'paint' for i in range(len(parameters))],
         coordinate_steps=[1. if i < geometry_count else 4. for i in range(len(parameters))],
         model_domain=getattr(valid, '__qualname__', 'model_validity_callback'),
-        portfolio_enabled=bool(allow_portfolio), masked_loss=loss_fn is not None)
+        portfolio_enabled=bool(allow_portfolio), masked_loss=loss_fn is not None,
+        reconsideration_min_evaluations=min(reconsider_after, reconsideration_min_evaluations)
+            if reconsider_after else 0)
     if session:
         session.record(event='registration_contract', **registration_contract)
     if session and session.reason():
@@ -307,7 +314,9 @@ def _register_steps(parameters, geometry_count, build, valid, image, render_fn, 
     if best[1] > initial_error+1e-9:
         return None
     progress(source, event='registration_finished', evaluations=evaluations, best_error=best[1],
-             quality=pixel_quality(image, best[3]))
+             quality=pixel_quality(image, best[3]), registration_seconds=registration_seconds,
+             stop_reason=stop_reason or (search or {}).get('stop_reason','schedule_exhausted'),
+             reconsideration_min_evaluations=registration_contract['reconsideration_min_evaluations'])
     control = dict(stop_reason=stop_reason or (search or {}).get('stop_reason','schedule_exhausted'),
                    **session.report()) if session else None
     return {'svg': best[2], 'rendered': best[3], 'error': best[1],

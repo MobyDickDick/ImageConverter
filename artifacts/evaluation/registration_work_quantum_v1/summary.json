@@ -1,0 +1,326 @@
+{
+  "schema": "registration-work-quantum-ci-v1",
+  "repair_commit": "31d65576f09afd55a6dc8a1639c9d4adfbd615ea",
+  "run_url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47627387888",
+  "result": "8 of 8 jobs succeeded; no paired pass regression",
+  "cases": 33,
+  "repeats": 3,
+  "arms": [
+    "baseline",
+    "fixed",
+    "learned"
+  ],
+  "platforms": [
+    "ubuntu-24.04",
+    "windows-latest"
+  ],
+  "paired_conversion_records": 594,
+  "seconds": 20,
+  "render_budget": 448,
+  "seed": 42,
+  "original_failure": {
+    "run_url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/47575572982",
+    "job_id": 145857569474,
+    "artifact_id": 15956259232,
+    "artifact_sha256": "89de5a7f2b30edc38907b7c1ce261511f60eaf3c8532cb3f270a4759f6c1dd3c"
+  },
+  "reported_windows_case": {
+    "name": "AC0140_L",
+    "historical_passes": {
+      "baseline": 3,
+      "fixed": 2,
+      "learned": 2
+    },
+    "repair_run_passes": {
+      "baseline": 0,
+      "fixed": 3,
+      "learned": 3
+    },
+    "current_arm_renderings": [
+      100,
+      100,
+      100,
+      100,
+      100,
+      100
+    ],
+    "scope": "Existing exposed regression; pinned baseline remains unchanged and machine-sensitive."
+  },
+  "comparisons": {
+    "ubuntu": {
+      "job_id": 146020722476,
+      "totals": {
+        "holdout": {
+          "baseline": {
+            "count": 22,
+            "passed": [
+              8,
+              8,
+              8
+            ],
+            "total_seconds": 116.03832354500005,
+            "search_seconds": 94.691163,
+            "renderings": 2220,
+            "failed_model_attempts": 0,
+            "failure_counts": {
+              "no_exported_vector": 33,
+              "description_contract": 3,
+              "mupdf:description_mismatch": 3,
+              "librsvg:foreground_iou_outside_limit": 9,
+              "librsvg:description_mismatch": 3,
+              "mupdf:normalized_mse_outside_limit": 6,
+              "mupdf:edge_alignment_outside_limit": 6,
+              "mupdf:foreground_iou_outside_limit": 6,
+              "librsvg:normalized_mse_outside_limit": 6,
+              "librsvg:edge_alignment_outside_limit": 6,
+              "mupdf:foreground_mse_outside_limit": 3,
+              "librsvg:foreground_mse_outside_limit": 3
+            }
+          },
+          "fixed": {
+            "count": 22,
+            "passed": [
+              8,
+              8,
+              8
+            ],
+            "total_seconds": 116.64112843400005,
+            "search_seconds": 95.01734300000001,
+            "renderings": 2223,
+            "failed_model_attempts": 0,
+            "failure_counts": {
+              "no_exported_vector": 33,
+              "description_contract": 3,
+              "mupdf:description_mismatch": 3,
+              "librsvg:foreground_iou_outside_limit": 9,
+              "librsvg:description_mismatch": 3,
+              "mupdf:normalized_mse_outside_limit": 6,
+              "mupdf:edge_alignment_outside_limit": 6,
+              "mupdf:foreground_iou_outside_limit": 6,
+              "librsvg:normalized_mse_outside_limit": 6,
+              "librsvg:edge_alignment_outside_limit": 6,
+              "mupdf:foreground_mse_outside_limit": 3,
+              "librsvg:foreground_mse_outside_limit": 3
+            }
+          },
+          "learned": {
+            "count": 22,
+            "passed": [
+              8,
+              8,
+              8
+            ],
+            "total_seconds": 115.94827067599977,
+            "search_seconds": 94.492943,
+            "renderings": 2222,
+            "failed_model_attempts": 0,
+            "failure_counts": {
+              "no_exported_vector": 33,
+              "description_contract": 3,
+              "mupdf:description_mismatch": 3,
+              "librsvg:foreground_iou_outside_limit": 9,
+              "librsvg:description_mismatch": 3,
+              "mupdf:normalized_mse_outside_limit": 6,
+              "mupdf:edge_alignment_outside_limit": 6,
+              "mupdf:foreground_iou_outside_limit": 6,
+              "librsvg:normalized_mse_outside_limit": 6,
+              "librsvg:edge_alignment_outside_limit": 6,
+              "mupdf:foreground_mse_outside_limit": 3,
+              "librsvg:foreground_mse_outside_limit": 3
+            }
+          }
+        },
+        "regression": {
+          "baseline": {
+            "count": 11,
+            "passed": [
+              8,
+              8,
+              8
+            ],
+            "total_seconds": 64.16744698699995,
+            "search_seconds": 53.837979000000004,
+            "renderings": 1776,
+            "failed_model_attempts": 7,
+            "failure_counts": {
+              "no_exported_vector": 9
+            }
+          },
+          "fixed": {
+            "count": 11,
+            "passed": [
+              8,
+              8,
+              8
+            ],
+            "total_seconds": 72.43549514900013,
+            "search_seconds": 62.19671500000001,
+            "renderings": 2183,
+            "failed_model_attempts": 6,
+            "failure_counts": {
+              "no_exported_vector": 9
+            }
+          },
+          "learned": {
+            "count": 11,
+            "passed": [
+              8,
+              8,
+              8
+            ],
+            "total_seconds": 72.89303687099994,
+            "search_seconds": 62.55290299999999,
+            "renderings": 2182,
+            "failed_model_attempts": 5,
+            "failure_counts": {
+              "no_exported_vector": 9
+            }
+          }
+        }
+      },
+      "regressions": [],
+      "quality_target_met": false,
+      "manifest_sha256": "e91175545ecef83f2a469bac342a947b3a3ac0c2b9edb99b135017dae851ed62"
+    },
+    "windows": {
+      "job_id": 146020722373,
+      "totals": {
+        "holdout": {
+          "baseline": {
+            "count": 22,
+            "passed": [
+              8,
+              8,
+              8
+            ],
+            "total_seconds": 144.76600000000008,
+            "search_seconds": 114.502,
+            "renderings": 2191,
+            "failed_model_attempts": 0,
+            "failure_counts": {
+              "no_exported_vector": 33,
+              "description_contract": 3,
+              "mupdf:description_mismatch": 3,
+              "librsvg:foreground_iou_outside_limit": 9,
+              "librsvg:description_mismatch": 3,
+              "mupdf:normalized_mse_outside_limit": 6,
+              "mupdf:edge_alignment_outside_limit": 6,
+              "mupdf:foreground_iou_outside_limit": 6,
+              "librsvg:normalized_mse_outside_limit": 6,
+              "librsvg:edge_alignment_outside_limit": 6,
+              "mupdf:foreground_mse_outside_limit": 3,
+              "librsvg:foreground_mse_outside_limit": 3
+            }
+          },
+          "fixed": {
+            "count": 22,
+            "passed": [
+              8,
+              8,
+              8
+            ],
+            "total_seconds": 145.18800000000022,
+            "search_seconds": 114.90800000000002,
+            "renderings": 2201,
+            "failed_model_attempts": 0,
+            "failure_counts": {
+              "no_exported_vector": 33,
+              "description_contract": 3,
+              "mupdf:description_mismatch": 3,
+              "librsvg:foreground_iou_outside_limit": 9,
+              "librsvg:description_mismatch": 3,
+              "mupdf:normalized_mse_outside_limit": 6,
+              "mupdf:edge_alignment_outside_limit": 6,
+              "mupdf:foreground_iou_outside_limit": 6,
+              "librsvg:normalized_mse_outside_limit": 6,
+              "librsvg:edge_alignment_outside_limit": 6,
+              "mupdf:foreground_mse_outside_limit": 3,
+              "librsvg:foreground_mse_outside_limit": 3
+            }
+          },
+          "learned": {
+            "count": 22,
+            "passed": [
+              8,
+              8,
+              8
+            ],
+            "total_seconds": 144.42100000000005,
+            "search_seconds": 114.22199999999998,
+            "renderings": 2191,
+            "failed_model_attempts": 0,
+            "failure_counts": {
+              "no_exported_vector": 33,
+              "description_contract": 3,
+              "mupdf:description_mismatch": 3,
+              "librsvg:foreground_iou_outside_limit": 9,
+              "librsvg:description_mismatch": 3,
+              "mupdf:normalized_mse_outside_limit": 6,
+              "mupdf:edge_alignment_outside_limit": 6,
+              "mupdf:foreground_iou_outside_limit": 6,
+              "librsvg:normalized_mse_outside_limit": 6,
+              "librsvg:edge_alignment_outside_limit": 6,
+              "mupdf:foreground_mse_outside_limit": 3,
+              "librsvg:foreground_mse_outside_limit": 3
+            }
+          }
+        },
+        "regression": {
+          "baseline": {
+            "count": 11,
+            "passed": [
+              7,
+              7,
+              7
+            ],
+            "total_seconds": 91.3590000000001,
+            "search_seconds": 74.829,
+            "renderings": 1975,
+            "failed_model_attempts": 4,
+            "failure_counts": {
+              "no_exported_vector": 12
+            }
+          },
+          "fixed": {
+            "count": 11,
+            "passed": [
+              8,
+              8,
+              8
+            ],
+            "total_seconds": 95.20200000000011,
+            "search_seconds": 80.06400000000001,
+            "renderings": 2118,
+            "failed_model_attempts": 2,
+            "failure_counts": {
+              "no_exported_vector": 9
+            }
+          },
+          "learned": {
+            "count": 11,
+            "passed": [
+              8,
+              8,
+              8
+            ],
+            "total_seconds": 96.64000000000016,
+            "search_seconds": 81.514,
+            "renderings": 2131,
+            "failed_model_attempts": 1,
+            "failure_counts": {
+              "no_exported_vector": 9
+            }
+          }
+        }
+      },
+      "regressions": [],
+      "quality_target_met": false,
+      "manifest_sha256": "e91175545ecef83f2a469bac342a947b3a3ac0c2b9edb99b135017dae851ed62"
+    }
+  },
+  "limitations": [
+    "This records the independently checked registration repair before integration with the description scene work.",
+    "No population success estimate or general time improvement; the AP4 catalogue quality target remains unmet.",
+    "All executions were GitHub Actions; local work read existing logs and JSON only."
+  ]
+}

@@ -6,6 +6,9 @@ on:
       - '.gitattributes'
       - 'tools/evaluate_adaptive_catalogue.py'
       - 'tests/test_adaptive_catalogue.py'
+      - 'tests/test_registration_work_quantum.py'
+      - 'tests/test_adaptive_conversion_search.py'
+      - 'src/iCCModules/imageCompositeConverterFilledSymbols.py'
       - 'artifacts/evaluation/adaptive_catalogue_v1/**'
       - '.github/workflows/adaptive-catalogue.yml'
   workflow_dispatch:
@@ -41,7 +44,11 @@ jobs:
       - uses: ./.github/actions/setup-svg-renderer
       - run: python -m pip install -r requirements-dev.txt
       - name: Verify frozen inputs, family isolation and fair comparison accounting
-        run: python -m pytest -q -rA tests/test_adaptive_catalogue.py --junitxml=ci-evidence/protocol.xml
+        run: >-
+          python -m pytest -q -rA tests/test_adaptive_catalogue.py
+          tests/test_registration_work_quantum.py tests/test_construction_reconsideration.py
+          tests/test_adaptive_conversion_search.py
+          tests/test_conversion_search_scheduler.py --junitxml=ci-evidence/protocol.xml
       - uses: actions/checkout@v4
         with:
           ref: de007f5a29e0d4e8dc29bd74609bb6606f7289fc
