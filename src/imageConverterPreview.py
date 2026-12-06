@@ -204,6 +204,8 @@ class PreviewPublisher:
                 h, w = self.target.shape[:2]
                 previous = output.read_text(encoding='utf-8')
                 validate_search_inventory(previous, self.assertions)
+                from src.iCCModules.imageCompositeConverterDescriptionScene import validate_known_geometry
+                validate_known_geometry(previous,self.assertions)
                 bounded = contain_svg(previous, w, h)
                 if bounded != previous:
                     temporary = output.with_suffix('.svg.tmp')
@@ -226,6 +228,8 @@ class PreviewPublisher:
                 h, w = self.target.shape[:2]
                 previous = self.manual_output.read_text(encoding='utf-8')
                 validate_search_inventory(previous, self.assertions)
+                from src.iCCModules.imageCompositeConverterDescriptionScene import validate_known_geometry
+                validate_known_geometry(previous,self.assertions)
                 raster = render_svg_to_numpy_inprocess(previous, w, h,
                     fitz_module=fitz, np_module=np, cv2_module=cv2)
                 if raster is not None and raster.shape == self.target.shape:
@@ -348,6 +352,11 @@ class PreviewPublisher:
                          record, journal=self.attempts.records)
         # All trials still inform history, even when they cannot replace the
         # supplied solution in the preview or the manual export.
+        try:
+            from src.iCCModules.imageCompositeConverterDescriptionScene import validate_known_geometry
+            validate_known_geometry(svg,self.assertions)
+        except ValueError:
+            return
         if self.reference_quality is not None and not vector_quality_improves(quality, self.reference_quality):
             return
         if self.reference_quality is not None and (rank < self.manual_rank or rank < self.best_rank):

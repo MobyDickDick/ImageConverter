@@ -63,6 +63,8 @@ def draft(source: Path, output: Path, *, deadline: float, description='', seed=0
         svg = prepare_sample(svg.encode('utf-8'), width, height)
         try:
             validate_search_inventory(svg, assertions)
+            from src.iCCModules.imageCompositeConverterDescriptionScene import validate_known_geometry
+            validate_known_geometry(svg,assertions)
         except ValueError:
             return
         pixels = render_svg(svg,width,height)

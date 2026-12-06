@@ -58,14 +58,11 @@ def declared_program(description):
     return scene_search_program(assertions['description_scene'], fallback)
 
 
-def validate_proposal_geometry(svg, assertions):
+def validate_proposal_geometry(svg, assertions, *, compiled_only=False):
     """Keep structure exact while paint can still improve over several probes."""
-    from src.iCCModules.imageCompositeConverterRepresentation import validate_object_limits
-    from src.iCCModules.imageCompositeConverterDescriptionScene import validate_scene_relations
-    validate_object_limits(svg,assertions.get('objects',{}),complete=True,
-                          symbol_strokes=assertions.get('symbol_strokes',0),
-                          text_count=len(assertions['labels']) if assertions.get('labels') else None)
-    if assertions.get('description_scene'):
+    from src.iCCModules.imageCompositeConverterDescriptionScene import validate_scene_relations,validate_known_geometry
+    validate_known_geometry(svg,assertions,complete_inventory=True)
+    if not compiled_only and assertions.get('description_scene'):
         validate_scene_relations(svg,assertions['description_scene'])
 
 
@@ -307,9 +304,9 @@ def candidate_rank(svg, quality, assertions):
         symbol_strokes=assertions.get('symbol_strokes',0)) if assertions.get('objects') else 0
     structural_error = bool(excess)
     scene = assertions.get('description_scene')
-    if scene and not (scene['issues'] or scene['uncompiled_relations'] or scene.get('deferred_relations')):
+    if scene:
         try:
-            validate_proposal_geometry(svg,assertions)
+            validate_proposal_geometry(svg,assertions,compiled_only=True)
         except ValueError:
             structural_error = True
     return (structural_error,error or not quality.get('regional_geometry',{}).get('passed',True),not quality['passed'],
@@ -524,9 +521,9 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
                 # attempt stream or displace the declared inventory.
                 rejection_reasons['inventory'] += 1
                 return None
-        if start_program is not None and start_program.get('relation_support')!='partial':
+        if start_program is not None:
             try:
-                validate_proposal_geometry(svg,assertions)
+                validate_proposal_geometry(svg,assertions,compiled_only=True)
             except ValueError as exc:
                 rejection_reasons['geometry_contract:'+str(exc).split(':')[0]] += 1
                 return None
@@ -642,9 +639,14 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
             validate_search_inventory(svg,assertions)
             penalty = 0
             try:
+                from src.iCCModules.imageCompositeConverterDescriptionScene import validate_known_geometry
+                validate_known_geometry(svg,assertions)
+            except ValueError:
+                penalty += 1
+            try:
                 validate_svg_assertions(svg,assertions)
             except ValueError:
-                penalty = 1
+                penalty += 1
             record_history(svg,None,loss+penalty)
             seen.add(bytes.fromhex(candidate_identity(contain_svg(svg,w,h))))
             if row.get('raster_sha256'):

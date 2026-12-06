@@ -66,10 +66,12 @@ def continuous_program(description):
     """Shared GUI/CLI dispatch for newly supported native scene constraints."""
     from src.imageConverterDraftSearch import declared_program
     program = declared_program(description)
-    if (program is not None and program.get('relation_support')=='bounded'
-            and (program.get('symmetry_axes') or any(r['kind']=='diagonal' or
-                 any(a in {'top','bottom','left','right'} for a in r.get('anchors',[]))
-                 for r in program.get('relations',[])))):
+    if program is None:
+        return None
+    relations = program.get('relations',[])
+    native_constraints = program.get('symmetry_axes') or any(r['kind']=='diagonal' or
+        any(a in {'top','bottom','left','right'} for a in r.get('anchors',[])) for r in relations)
+    if native_constraints or program.get('relation_support')=='partial' and relations:
         return program
     return None
 
@@ -78,9 +80,12 @@ def symmetry_axes(description, objects):
     if not objects:
         return []
     axes = []
-    for clause in re.finditer(r'[^.;!?]+', str(description or '')):
-        text = _axis_scope_text(clause[0])
+    from src.iCCModules.imageCompositeConverterDescriptionClauses import subject_clauses
+    for clause in subject_clauses(description):
+        text = _axis_scope_text(clause['text'])
         if not _positive_axis_claim(text):
+            continue
+        if clause['scope']=='shape':
             continue
         if re.search(r'farb|verlauf|transparen', text) and not re.search(r'\bform\w*|geometr', text):
             continue
@@ -103,19 +108,20 @@ def symmetry_axes(description, objects):
             return []
         if not axes:
             axes.append(dict(direction=direction, scope='scene',
-                             evidence=[dict(start=clause.start(),end=clause.end(),text=clause[0])]))
+                             evidence=[dict(start=clause['start'],end=clause['end'],text=clause['text'],subject=clause['subject'])]))
         else:
-            axes[0]['evidence'].append(dict(start=clause.start(),end=clause.end(),text=clause[0]))
+            axes[0]['evidence'].append(dict(start=clause['start'],end=clause['end'],text=clause['text'],subject=clause['subject']))
     return axes
 
 
 def unresolved_symmetry(description, axes):
-    covered = {e['text'] for axis in axes for e in axis.get('evidence',[])}
-    for clause in re.finditer(r'[^.;!?]+',str(description or '')):
-        text = _axis_scope_text(clause[0])
+    from src.iCCModules.imageCompositeConverterDescriptionClauses import subject_clauses
+    covered = {(e['start'],e['end']) for axis in axes for e in axis.get('evidence',[])}
+    for clause in subject_clauses(description):
+        text = _axis_scope_text(clause['text'])
         if (_positive_axis_claim(text)
                 and not (re.search(r'farb|verlauf|transparen',text) and not re.search(r'\bform\w*|geometr',text))
-                and clause[0] not in covered):
+                and (clause['start'],clause['end']) not in covered):
             return True
     return False
 
@@ -145,7 +151,10 @@ def corner_attachment(description, objects):
     pattern = (r'\b(oben|unten|links|rechts)\s+(?:am|an\s+dem)\s+'
                r'(quadrat\w*|rechteck\w*|kreis\w*|ellipse\w*)[^.;!?]*?\blinie\w*\b')
     result = []
-    for m in re.finditer(pattern,description,re.I):
+    from src.iCCModules.imageCompositeConverterDescriptionClauses import subject_clauses
+    matches = ((clause,m) for clause in subject_clauses(description)
+               for m in re.finditer(pattern,clause['text'],re.I))
+    for clause,m in matches:
         noun = m[2].casefold()
         kind = next(k for stem,k in [('quadrat','square'),('rechteck','rect'),('kreis','circle'),('ellipse','ellipse')]
                     if noun.startswith(stem))
@@ -156,7 +165,8 @@ def corner_attachment(description, objects):
             # The closest endpoint is an unordered native line anchor. Its
             # geometric assignment is shared with all other line relations.
             result.append(dict(kind='coincident',objects=[parents[0]['id'],lines[0]['id']],
-                anchors=[side,'nearest_'+side], evidence=[dict(start=m.start(),end=m.end(),text=m[0])]))
+                anchors=[side,'nearest_'+side], evidence=[dict(start=clause['start']+m.start(),
+                    end=clause['start']+m.end(),text=m[0])]))
     return result
 
 

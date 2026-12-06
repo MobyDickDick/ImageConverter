@@ -43,7 +43,7 @@ MAX_PIXELS = 20_000_000
 # Leave room after the 30-second effort floor for model comparison/finalization.
 PROFILES = {"quick": (35, 45), "normal": (60, 120), "thorough": (120, 240),
             "explore5": (300, 315), "explore10": (600, 615)}
-DESCRIPTION_VALIDATION_VERSION = 18
+DESCRIPTION_VALIDATION_VERSION = 19
 
 
 def continuous_scene_program(description):
@@ -1131,6 +1131,8 @@ def retain_best_preview(folder: Path, job: dict) -> None:
         try:
             svg = contain_svg(svg, job['width'], job['height'])
             validate_search_inventory(svg, assertions)
+            from src.iCCModules.imageCompositeConverterDescriptionScene import validate_known_geometry
+            validate_known_geometry(svg,assertions)
             if not relaxed:
                 validate_svg_assertions(svg, assertions)
             return True
@@ -1149,6 +1151,7 @@ def retain_best_preview(folder: Path, job: dict) -> None:
         contain_result(result, job)
     previous = saved_svg_quality(folder/'source.png', result) if job.get('result') else None
     previous_error = result_description_error(result, job.get('description', '')) if previous else ''
+    previous_geometry_error = result_known_geometry_error(result,job.get('description','')) if previous else ''
     reference_quality = None
     reference_error = ''
     reference = folder/'sample.svg'
@@ -1189,9 +1192,11 @@ def retain_best_preview(folder: Path, job: dict) -> None:
             or not appearance_safe(result, allow_equal=same_measurement)):
         shutil.copyfile(reference,result)
         previous,previous_error = reference_quality,reference_error
+        previous_geometry_error = result_known_geometry_error(reference,job.get('description',''))
         job.pop('retained_preview',None)
         job.update(status='done',result=True,quality='warning',pixel_quality=reference_quality,
                    description_error=reference_error,retained_start=True,
+                   known_geometry_error=previous_geometry_error,
                    geometric_draft=not bool(reference_error),general_search_reference_passed=False,
                    description_validation_version=DESCRIPTION_VALIDATION_VERSION,
                    message='Keine Verbesserung aller Bildmerkmale gefunden. Die Startlösung bleibt erhalten.'+
@@ -1205,6 +1210,8 @@ def retain_best_preview(folder: Path, job: dict) -> None:
         if not candidate.is_file():
             continue
         if result_inventory_error(candidate, job.get('description', '')):
+            continue
+        if result_known_geometry_error(candidate,job.get('description','')):
             continue
         if candidate != reference:
             contain_result(candidate, job)
@@ -1222,17 +1229,19 @@ def retain_best_preview(folder: Path, job: dict) -> None:
                 or not appearance_safe(candidate)):
             continue
         # Prefer a valid deliverable over a numerically closer contradiction.
-        rank = (bool(error), not quality['passed'], vector_comparison_score(quality))
-        old_rank = ((bool(previous_error), not previous['passed'], vector_comparison_score(previous))
-                    if previous else (True, True, float('inf')))
+        rank = (False, bool(error), not quality['passed'], vector_comparison_score(quality))
+        old_rank = ((bool(previous_geometry_error),bool(previous_error), not previous['passed'], vector_comparison_score(previous))
+                    if previous else (True, True, True, float('inf')))
         if previous and rank >= old_rank:
             continue
         shutil.copyfile(candidate, result)
         previous, previous_error = quality, error
+        previous_geometry_error = ''
         job.pop('retained_start',None)
         job.pop('result_rejection',None)
         job.update(status='done', result=True, quality='warning', pixel_quality=quality,
                    description_error=error, retained_preview=True,
+                   known_geometry_error='',
                    geometric_draft=not bool(error),
                    description_validation_version=DESCRIPTION_VALIDATION_VERSION,
                    message='Bester vorhandener Vektorentwurf aus der Suche erhalten. '
@@ -1321,7 +1330,7 @@ def collect_sample_result(folder: Path, job: dict, returncode: int) -> None:
     contain_result(result, job)
     quality = saved_svg_quality(folder/'source.png', result)
     job['pixel_quality'] = quality
-    if reject_description_result(result, job):
+    if reject_description_result(result, job, previous_result=folder/'result.svg'):
         report.update(passed=False, description_error=job['description_error'], pixel_quality=quality)
         job['sample_report'] = report
         return
@@ -1404,6 +1413,17 @@ def result_description_error(svg: Path, description: str) -> str:
     return ''
 
 
+def result_known_geometry_error(svg: Path, description: str) -> str:
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions
+    from src.iCCModules.imageCompositeConverterDescriptionScene import validate_known_geometry
+    try:
+        resolved = resolve_similarity_description(description,catalog_descriptions())
+        validate_known_geometry(svg.read_text(encoding='utf-8'),description_assertions(resolved.text))
+    except (OSError,ValueError,SyntaxError) as exc:
+        return str(exc)
+    return ''
+
+
 def contain_result(path: Path, job: dict) -> None:
     """Normalize only a newly generated job artifact, never its uploaded sample."""
     from src.iCCModules.imageCompositeConverterSvgComponents import parse_components
@@ -1423,8 +1443,32 @@ def contain_result(path: Path, job: dict) -> None:
         pass  # normal SVG/quality rejection below handles invalid artifacts
 
 
-def reject_description_result(result: Path, job: dict) -> bool:
+def reject_description_result(result: Path, job: dict, *, previous_result: Path | None = None) -> bool:
     error = result_description_error(result, job.get('description', ''))
+    known_error = result_known_geometry_error(result,job.get('description',''))
+    job['known_geometry_error'] = known_error
+    if known_error:
+        if (previous_result is not None and previous_result.is_file() and job.get('result')
+                and not result_known_geometry_error(previous_result,job.get('description',''))
+                and (job.get('conversion_policy')=='description_guided_v1'
+                     or not result_description_error(previous_result,job.get('description','')))):
+            previous_quality = saved_svg_quality(previous_result.parent/'source.png',previous_result)
+            if previous_quality is not None:
+                previous_error = result_description_error(previous_result,job.get('description',''))
+                job.update(status='done',result=True,pixel_quality=previous_quality,
+                           quality='passed' if job.get('quality')=='passed' and previous_quality['passed'] and not previous_error else 'warning',
+                           known_geometry_error='',description_error=previous_error,
+                           rejected_known_geometry_error=known_error,
+                           description_validation_version=DESCRIPTION_VALIDATION_VERSION,
+                           message='Der neue Entwurf verletzt verstandene Geometrievorgaben. '
+                                   'Das bisherige geometrisch geprüfte Ergebnis bleibt erhalten.')
+                return True
+        job.update(status='error',result=False,quality='warning',geometric_draft=False,
+                   result_rejection='known_geometry',description_error=error or known_error,
+                   description_validation_version=DESCRIPTION_VALIDATION_VERSION,
+                   message='Der neue Entwurf verletzt bereits verstandene Geometrievorgaben. '
+                           'Die bisherige Startlösung bleibt als Vergleich erhalten.')
+        return True
     if not error:
         return False
     if job.get('conversion_policy') == 'description_guided_v1' and not result_inventory_error(result, job.get('description', '')):
@@ -1452,6 +1496,13 @@ def collect_geometric_draft(folder: Path, job: dict) -> None:
             job.update(status='error', result=False, quality='warning',
                        message='Entwurf mit zusätzlichen, nicht beschriebenen Formen verworfen. Bitte die Beschreibung mit dem Original vergleichen.')
         return
+    known_error = result_known_geometry_error(candidate,job.get('description',''))
+    if known_error:
+        job['rejected_known_geometry_error'] = known_error
+        if not job.get('result'):
+            job.update(status='error',result=False,quality='warning',known_geometry_error=known_error,
+                       geometric_draft=False,message='Der neue Entwurf verletzt bereits verstandene Geometrievorgaben.')
+        return
     from src.imageConverterSample import prepare_sample
     try:
         prepare_sample(candidate.read_bytes(), job['width'], job['height'])
@@ -1468,8 +1519,9 @@ def collect_geometric_draft(folder: Path, job: dict) -> None:
         # The continuing search remains observable, but an unconfirmed draft
         # cannot revoke an existing model/independent-renderer acceptance.
         return
-    old_rank = (bool(previous_error), not previous['passed'], vector_comparison_score(previous)) if previous else None
-    rank = (bool(candidate_error), not quality['passed'], vector_comparison_score(quality))
+    previous_geometry_error = result_known_geometry_error(folder/'result.svg',job.get('description','')) if previous else ''
+    old_rank = (bool(previous_geometry_error),bool(previous_error), not previous['passed'], vector_comparison_score(previous)) if previous else None
+    rank = (False,bool(candidate_error), not quality['passed'], vector_comparison_score(quality))
     if previous and old_rank <= rank:
         return
     shutil.copyfile(candidate, folder/'result.svg')
@@ -1483,6 +1535,7 @@ def collect_geometric_draft(folder: Path, job: dict) -> None:
                geometric_draft=True,
                general_search_reference_passed=reference_passed,
                description_error=candidate_error,
+               known_geometry_error='',
                description_validation_version=DESCRIPTION_VALIDATION_VERSION,
                message='Geometrischen SVG-Entwurf erstellt. Die vollständige Beschreibungsprüfung '
                        'ist noch offen; bitte das Ergebnis prüfen.')
@@ -1531,7 +1584,7 @@ def collect_result(folder: Path, job: dict, returncode: int) -> None:
         contain_result(result, job)
         quality = saved_svg_quality(folder / 'source.png', result)
         job['pixel_quality'] = quality
-        if reject_description_result(result, job):
+        if reject_description_result(result, job, previous_result=folder/'result.svg'):
             return
         shutil.copyfile(result, folder / "result.svg")
         # A model can be shifted off-canvas and still receive a successful CLI
