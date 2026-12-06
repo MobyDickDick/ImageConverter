@@ -11,7 +11,7 @@ from xml.etree import ElementTree as ET
 
 import numpy as np
 
-VERSION = 'primitive_scene_program_v5'
+VERSION = 'primitive_scene_program_v6'
 KINDS = ('circle', 'ellipse', 'rect', 'square', 'triangle', 'line')
 # Each object has centre, size, angle, stroke width, RGB fill/stroke, and a
 # second fill stop. Paint is independent of geometry; the last two values select
@@ -43,7 +43,7 @@ def sample_parameters(program, svg, width, height):
         a,b,c,d,tx,ty=matrix
         def mapped(points):
             return np.asarray(points)@np.array([[a,b],[c,d]])+[tx,ty]
-        row=np.full(STRIDE,.5); kind=tag
+        row=np.full(STRIDE,.5); kind=tag; points=None
         if tag=='circle':
             if not np.isclose(math.hypot(a,b),math.hypot(c,d)) or not np.isclose(a*c+b*d,0):
                 raise ValueError('Deformed sample circle')
@@ -73,11 +73,22 @@ def sample_parameters(program, svg, width, height):
             sx=np.linalg.norm(direction); sy=np.linalg.norm(base[0]-base[1])
             angle=math.atan2(direction[1],direction[0])
         elif tag in {'rect','ellipse'}:
-            # Backgrounds are inventory-free; other encodings retain their
-            # established importer rather than guessing a different shape.
             if tag=='rect' and style['stroke']=='none' and node.get('width')==root.get('width') and node.get('height')==root.get('height'):
                 return
-            raise ValueError('Unsupported sample shape')
+            if tag=='rect':
+                x,y,sx,sy = [float(node.get(k,0)) for k in ('x','y','width','height')]
+                points = mapped([[x,y],[x+sx,y],[x+sx,y+sy],[x,y+sy]])
+                center = points.mean(axis=0)
+            else:
+                center = mapped([[float(node.get('cx',0)),float(node.get('cy',0))]])[0]
+                sx,sy = 2*float(node.get('rx',0)),2*float(node.get('ry',0))
+            u,v = np.array([a,b])*sx,np.array([c,d])*sy
+            sx,sy = np.linalg.norm(u),np.linalg.norm(v)
+            if min(sx,sy)<=0 or abs(u@v)>1e-6*sx*sy:
+                raise ValueError('Unsupported sample shear')
+            angle = math.atan2(u[1],u[0])
+            if tag=='rect' and np.isclose(sx,sy,rtol=1e-5,atol=1e-5):
+                kind='square'
         else:
             for child in node:
                 visit(child,matrix,style)
@@ -99,16 +110,29 @@ def sample_parameters(program, svg, width, height):
             row[16]=(math.atan2(dy,dx)/(2*math.pi))%1; row[15]=1.
         elif fill!='none':
             row[6:9]=np.array(ImageColor.getrgb(fill))/255
-        found.append((kind,row))
+        found.append((kind,row,points))
     try:
         visit(root)
-        values=[]
-        for obj in program['objects']:
-            index=next(i for i,(kind,row) in enumerate(found) if kind==obj['kind'])
-            values.append(found.pop(index)[1])
+        values={}; imported={}
+        # Bind parents, then their actual corner diagonals, then free lines.
+        # Drawing order and SVG IDs cannot make a connector steal a diagonal.
+        ordered = sorted(program['objects'],key=lambda o:0 if o['kind']!='line' else 1 if o.get('role')=='diagonal' else 2)
+        for obj in ordered:
+            candidates = [i for i,(kind,row,points) in enumerate(found)
+                          if kind==obj['kind'] or obj['kind']=='rect' and kind=='square']
+            if obj.get('role')=='diagonal':
+                from src.iCCModules.imageCompositeConverterSceneConstraints import is_parent_diagonal
+                relation = next(r for r in program['relations'] if r['kind']=='diagonal' and r['objects'][1]==obj['id'])
+                parent = dict(points=imported[relation['objects'][0]][2])
+                candidates = [i for i in candidates if any(is_parent_diagonal(parent,p,relation['corners'])
+                              for p in (found[i][2],found[i][2][::-1]))]
+            if not candidates:
+                return None
+            imported[obj['id']] = found.pop(candidates[0])
+            values[obj['id']] = imported[obj['id']][1]
         if found:
             return None
-        values=np.array(values)
+        values=np.array([values[obj['id']] for obj in program['objects']])
         for claim in program.get('paint_claims',[]):
             if claim['claim']=='equal_stroke':
                 indices=[i for i,obj in enumerate(program['objects']) if obj['kind']==claim['kind']]
@@ -243,7 +267,9 @@ def geometry(program, parameters, width, height):
     if program.get('symmetric_circle_lines'):
         from src.iCCModules.imageCompositeConverterSymmetricCircleLines import constrain_circle_lines
         constrain_circle_lines(result,program['symmetric_circle_lines'])
-    for relation in program['relations']:
+    from src.iCCModules.imageCompositeConverterSceneConstraints import constrain_geometry
+    constrain_geometry(program,result)
+    for relation in program.get('relations', []):
         if relation['kind'] == 'diagonal':
             parent, child = (result[key] for key in relation['objects'])
             child['points'] = parent['points'][relation['corners']].copy()
@@ -270,8 +296,8 @@ def relation_error(program, shapes, width, height):
             error+=float(np.square((a['center']-b['center'])/[width,height]).sum())
             error+=max(0.,np.linalg.norm(b['size'])/2-a['size'][0]*.48)**2/min(width,height)**2
         elif relation['kind']=='coincident':
-            pa=a['points'][1 if relation['anchors'][0]=='end' else 0]
-            pb=b['points'][1 if relation['anchors'][1]=='end' else 0]
+            from src.iCCModules.imageCompositeConverterSceneConstraints import anchor
+            pa=anchor(a,relation['anchors'][0]); pb=anchor(b,relation['anchors'][1])
             error+=float(np.square((pa-pb)/[width,height]).sum())
         elif relation['kind']=='diagonal':
             error+=float(np.square((a['points'][relation['corners']]-b['points'])/[width,height]).sum())
@@ -356,8 +382,9 @@ def validate_program_svg(svg, program, tolerance=.01):
     if program.get('description_scene'):
         from src.iCCModules.imageCompositeConverterDescriptionScene import validate_scene_relations
         validate_scene_relations(svg, program['description_scene'], tolerance)
-        if any(rel['kind']=='diagonal' for rel in program['relations']):
-            return
+        # The native checker already validates every relation without trusting
+        # producer IDs and understands cardinal/nearest endpoint anchors too.
+        return
     # Export uses native primitives in source coordinates. A later common
     # transform is handled by the representation parser's matrix helpers.
     from src.iCCModules.imageCompositeConverterArrowAssertions import _compose, _transform

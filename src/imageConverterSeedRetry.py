@@ -97,10 +97,10 @@ class SeedRetry:
                 seed = secrets.randbits(64)
                 if seed == job['search_seed']:
                     seed ^= 1
-                # A fresh seed must explore a fresh construction, rather than
-                # immediately accept the same already satisfactory sample.
+                # A new seed adds exploration around the measured incumbent;
+                # it must not discard a useful configuration from earlier runs.
                 jobs.start(job_id, job['description'], job['profile'], seed=seed,
-                           use_current_svg=False, _retry_root=session['root_id'])
+                           use_current_svg=True, _retry_root=session['root_id'])
             except Exception as exc:
                 session.update(active=False, message=f'Automatische Fortsetzung beendet: {exc}')
             finally:

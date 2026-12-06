@@ -198,7 +198,8 @@ def validated_result(result, image, *, scope='full_scene'):
         result['rendered'] = raster
     from src.iCCModules.imageCompositeConverterDescriptionLanguage import validate_svg_assertions
     validate_svg_assertions(result['svg'], getattr(session, 'description_assertions', None))
-    quality = pixel_quality(image,result['rendered'])
+    from src.iCCModules.imageCompositeConverterAdaptiveSearch import vector_candidate_quality
+    quality = vector_candidate_quality(image,result['rendered'],result['svg'])
     if quality:
         session.measured(result['svg'], float(quality['normalized_mse']),
             source=result.get('source', 'model'), scope='full_scene', valid=True, passed=quality['passed'])

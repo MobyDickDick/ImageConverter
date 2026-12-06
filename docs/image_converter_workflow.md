@@ -201,6 +201,15 @@ dasselbe Abschlussprofil mit verpflichtender Drift-Artefaktprüfung:
 ./tools/run_local_completion_checks.sh --require-drift-summary
 ```
 
+**Manueller Windows-Ablauf seit 6. Dezember 2026:** Der Benutzer startet
+`run_tests.bat new` und bei Grün anschliessend `run_tests.bat rest`.
+Der Agent bereitet Prüfungen nur vor und führt sie nicht aus oder wartet darauf.
+Je Test gelten fünf Minuten mit Fehlerprotokoll und Fortsetzung der übrigen
+Tests. Auswahl, Ausschlüsse und Rückmeldeprotokolle stehen im
+[zweistufigen Testablauf](manual_tests_2026-12-06.md).
+Die folgenden Absätze beschreiben die zusätzlich vorhandene CI-Konfiguration;
+sie sind kein Auftrag an den Agenten, diese Läufe zu starten.
+
 Damit möglichst wenige längere Testbatterien lokal gestartet werden müssen,
 lagert GitHub Actions außerdem die dokumentierten Zusatzprofile in eigene Jobs
 aus. Die schnellen Pytest-Profile und die bekannten schweren

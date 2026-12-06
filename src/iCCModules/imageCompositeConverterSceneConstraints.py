@@ -1,0 +1,378 @@
+"""Generic geometric constraints; paint and catalogue identities are unrelated.
+
+The bounded compiler handles a whole-scene horizontal OR vertical mirror axis.
+Other scopes/axes remain explicit unsupported claims in the description scene.
+"""
+import math
+import re
+
+import numpy as np
+
+
+class InfeasibleSceneProposal(ValueError):
+    """This pose/size proposal cannot satisfy the declared geometry."""
+
+
+def is_parent_diagonal(parent, points, corners, tolerance=.01):
+    """Compare against the parent's opposite corners, in displayed space."""
+    for j,corner in enumerate(corners):
+        delta = points[j]-parent['points'][corner]
+        if np.linalg.norm(delta)<=tolerance:
+            continue
+        axes = parent.get('corner_ink_axes')
+        if axes is None:
+            return False
+        try:
+            components = np.linalg.solve(axes[corner].T,delta)
+        except np.linalg.LinAlgError:
+            return False
+        if np.max(abs(components))>1+tolerance/np.min(np.linalg.norm(axes[corner],axis=1)):
+            return False
+    return True
+
+
+def _positive_axis_claim(text):
+    claim = re.search(r'\b(?:spiegel|achsen)?symmetr\w*|\bformsymmetrie|\bspiegelachse',text)
+    if claim is None:
+        return False
+    before = text[:claim.start()]
+    after = text[claim.end():]
+    return not (re.search(r'\b(?:nicht|ohne|kein[enrms]*)\s+(?:(?:vertikal\w*|horizontal\w*|senkrecht\w*|waagerecht\w*)\s+)?$',before)
+                or re.match(r'\s+(?:ist\s+)?nicht\b',after))
+
+
+def _axis_scope_text(clause):
+    """A paint exception names paint recipients, not the geometric scope.
+
+    Keep the original clause as evidence. Only remove bounded parenthetical
+    paint exceptions from the text used to resolve the form's mirror axis.
+    Geometric exceptions still need a scoped compiler and remain unresolved.
+    """
+    text = re.sub(r'"[^"\n]*"|„[^“\n]*“', '', clause).casefold()
+
+    def exception(match):
+        content = match[1].strip()
+        paint_only = (re.match(r'(?:bis\s+auf|abgesehen\s+von|ausgenommen|mit\s+ausnahme\s+von)\s+'
+                              r'(?:(?:den|dem|die|der|das)\s+)?(?:farb\w*|transparen\w*)\b',content)
+                      and not re.search(r'\b(?:position\w*|lage\w*|winkel\w*|gr[öo]ss\w*|größ\w*|'
+                                        r'breit\w*|dick\w*|länge\w*|höhe\w*|abstand\w*|kontakt\w*|'
+                                        r'achse\w*|spitz\w*|eck\w*|kontur\w*|geometr\w*|form\w*|r[aä]nd\w*)\b',content))
+        return ' ' if paint_only else match[0]
+
+    return re.sub(r'\(([^()]*)\)',exception,text)
+
+
+def continuous_program(description):
+    """Shared GUI/CLI dispatch for newly supported native scene constraints."""
+    from src.imageConverterDraftSearch import declared_program
+    program = declared_program(description)
+    if (program is not None and program.get('relation_support')=='bounded'
+            and (program.get('symmetry_axes') or any(r['kind']=='diagonal' or
+                 any(a in {'top','bottom','left','right'} for a in r.get('anchors',[]))
+                 for r in program.get('relations',[])))):
+        return program
+    return None
+
+
+def symmetry_axes(description, objects):
+    if not objects:
+        return []
+    axes = []
+    for clause in re.finditer(r'[^.;!?]+', str(description or '')):
+        text = _axis_scope_text(clause[0])
+        if not _positive_axis_claim(text):
+            continue
+        if re.search(r'farb|verlauf|transparen', text) and not re.search(r'\bform\w*|geometr', text):
+            continue
+        # A named individual shape/group needs a scoped compiler, not an
+        # accidental requirement to mirror every other object as well.
+        local = re.search(r'\b(?:kreis\w*|quadrat\w*|rechteck\w*|dreieck\w*|linie\w*)\b',text)
+        if local and not re.search(r'\b(?:gesamt\w*|anordnung|alle\s+formen)\b',text):
+            continue
+        directions = []
+        if re.search(r'vertikal|senkrecht', text):
+            directions.append('vertical')
+        if re.search(r'horizontal|waagerecht', text):
+            directions.append('horizontal')
+        if len(directions) != 1 or any(o['kind']=='text' for o in objects):
+            continue
+        if re.search(r'\d|schräg|gedreht',text):
+            continue
+        direction = directions[0]
+        if any(a['direction']!=direction for a in axes):
+            return []
+        if not axes:
+            axes.append(dict(direction=direction, scope='scene',
+                             evidence=[dict(start=clause.start(),end=clause.end(),text=clause[0])]))
+        else:
+            axes[0]['evidence'].append(dict(start=clause.start(),end=clause.end(),text=clause[0]))
+    return axes
+
+
+def unresolved_symmetry(description, axes):
+    covered = {e['text'] for axis in axes for e in axis.get('evidence',[])}
+    for clause in re.finditer(r'[^.;!?]+',str(description or '')):
+        text = _axis_scope_text(clause[0])
+        if (_positive_axis_claim(text)
+                and not (re.search(r'farb|verlauf|transparen',text) and not re.search(r'\bform\w*|geometr',text))
+                and clause[0] not in covered):
+            return True
+    return False
+
+
+def orientations(description, objects):
+    from src.iCCModules.imageCompositeConverterDescriptionScene import mentions
+    lines = [o for o in objects if o['kind']=='line']
+    declarations = [m for m in mentions(description) if m['kind']=='line' and not m['reference']]
+    values = []
+    for mention in declarations:
+        angle = (math.pi/2 if re.search(r'vertikal|senkrecht',mention['attributes']) else
+                 0. if re.search(r'horizontal|waagerecht',mention['attributes']) else None)
+        values.extend([angle]*(mention['count'] or 1))
+    if len(values)==len(lines):
+        for obj,value in zip(lines,values):
+            if value is not None:
+                obj['orientation'] = value
+    for section in re.finditer(r'\b(oben|unten|links|rechts)\s*:?\s+(?!am\b|an\b)([^.;!?\n]+)',description,re.I):
+        kinds = {m['kind'] for m in mentions(section[2]) if not m['reference']}
+        for obj in objects:
+            if obj['kind'] in kinds:
+                obj.setdefault('side',dict(oben='oben',unten='unten',links='links',rechts='rechts')[section[1].casefold()])
+
+
+def corner_attachment(description, objects):
+    """An explicit top/bottom/side attachment, with unique referents only."""
+    pattern = (r'\b(oben|unten|links|rechts)\s+(?:am|an\s+dem)\s+'
+               r'(quadrat\w*|rechteck\w*|kreis\w*|ellipse\w*)[^.;!?]*?\blinie\w*\b')
+    result = []
+    for m in re.finditer(pattern,description,re.I):
+        noun = m[2].casefold()
+        kind = next(k for stem,k in [('quadrat','square'),('rechteck','rect'),('kreis','circle'),('ellipse','ellipse')]
+                    if noun.startswith(stem))
+        parents = [o for o in objects if o['kind']==kind]
+        lines = [o for o in objects if o['kind']=='line']
+        if len(parents)==len(lines)==1:
+            side = dict(oben='top',unten='bottom',links='left',rechts='right')[m[1].casefold()]
+            # The closest endpoint is an unordered native line anchor. Its
+            # geometric assignment is shared with all other line relations.
+            result.append(dict(kind='coincident',objects=[parents[0]['id'],lines[0]['id']],
+                anchors=[side,'nearest_'+side], evidence=[dict(start=m.start(),end=m.end(),text=m[0])]))
+    return result
+
+
+def anchor(shape, role):
+    if role=='center':
+        return shape['center']
+    if role in {'start','end','apex','base_left','base_right'}:
+        return shape['points'][dict(start=0,end=1,apex=0,base_left=1,base_right=2)[role]]
+    if role.startswith('nearest_'):
+        side = role[8:]
+        axis = 1 if side in {'top','bottom'} else 0
+        # Above a parent's top edge, the lower line end is attached, etc.
+        scores = shape['points'][:,axis]
+        index = int(np.argmax(scores) if side in {'top','left'} else np.argmin(scores))
+        return shape['points'][index]
+    if role in {'top','bottom','left','right'}:
+        center = shape['center']
+        low,high = _bounds(shape)
+        return dict(top=np.array([center[0],low[1]]),bottom=np.array([center[0],high[1]]),
+                    left=np.array([low[0],center[1]]),right=np.array([high[0],center[1]]))[role]
+    raise ValueError('unsupported_anchor:'+role)
+
+
+def _reframe(shape, center, size, angle):
+    old = shape['angle']; c,s = math.cos(old),math.sin(old)
+    local = (shape['points']-shape['center'])@np.array([[c,-s],[s,c]])
+    local *= np.asarray(size)/np.maximum(shape['size'],1e-12)
+    c,s = math.cos(angle),math.sin(angle)
+    shape.update(points=local@np.array([[c,s],[-s,c]])+center,
+                 center=np.asarray(center,dtype=float),size=tuple(size),angle=angle)
+
+
+def constraint_variants(program):
+    """Try distinct mirror orbits, including several objects on the axis."""
+    if not program.get('symmetry_axes'):
+        return [program]
+    groups = {}
+    for obj in program['objects']:
+        if not obj.get('owner'):
+            groups.setdefault(obj['kind'],[]).append(obj['id'])
+    variants = [[]]
+    for keys in groups.values():
+        pairs = [keys[i:i+2] for i in range(0,len(keys),2)]
+        singles = [[key] for key in keys]
+        alternatives = [pairs] if pairs==singles else [pairs,singles]
+        variants = [prefix+choice for prefix in variants for choice in alternatives][:8]
+    return [dict(program,symmetry_groups=orbits) for orbits in variants]
+
+
+def constrain_geometry(program, shapes):
+    """Project every proposal onto its geometric manifold, preserving paint."""
+    objects = {o['id']:o for o in program['objects']}
+    for key,obj in objects.items():
+        if 'orientation' in obj:
+            shape = shapes[key]
+            _reframe(shape,shape['center'],shape['size'],obj['orientation'])
+    for relation in program.get('relations',[]):
+        if relation['kind']=='attached' and relation.get('direction') is not None:
+            child = shapes[relation['objects'][1]]
+            _reframe(child,child['center'],child['size'],relation['direction'])
+    axes = program.get('symmetry_axes',[])
+    pairs, singles = [], []
+    reflection = np.eye(2)
+    if axes:
+        axis = 0 if axes[0]['direction']=='vertical' else 1
+        reflection[axis,axis] = -1
+        offset = float(np.mean([s['center'][axis] for key,s in shapes.items()
+                               if not objects[key].get('owner')]))
+        shift = np.zeros(2); shift[axis] = 2*offset
+        groups = program.get('symmetry_groups')
+        if groups is None:
+            groups = constraint_variants(program)[0]['symmetry_groups']
+        for keys in groups:
+            for i in range(0,len(keys)-1,2):
+                ka,kb = keys[i:i+2]; a,b = shapes[ka],shapes[kb]
+                size = (np.asarray(a['size'])+b['size'])/2
+                if any(objects[k].get('equilateral') for k in (ka,kb)):
+                    size[1] = 2*size[0]/math.sqrt(3)
+                direction = np.array([math.cos(a['angle']),math.sin(a['angle'])])
+                direction += reflection@np.array([math.cos(b['angle']),math.sin(b['angle'])])
+                angle = a['angle'] if np.linalg.norm(direction)<1e-9 else math.atan2(direction[1],direction[0])
+                center = (a['center']+reflection@b['center']+shift)/2
+                _reframe(a,center,size,angle)
+                # Keep colors/gradients independent; stroke width is geometry.
+                reflected = reflection@np.array([math.cos(angle),math.sin(angle)])
+                b.update(points=a['points']@reflection+shift,center=reflection@a['center']+shift,
+                         size=tuple(size),angle=math.atan2(reflected[1],reflected[0]))
+                a['stroke'] = b['stroke'] = (a['stroke']+b['stroke'])/2
+                pairs.append((ka,kb))
+            if len(keys)%2:
+                key = keys[-1]; s = shapes[key]
+                center = s['center'].copy(); center[axis] = offset
+                angle = s['angle']
+                if s['kind']!='circle':
+                    step = math.pi/4 if s['kind']=='square' else math.pi/2
+                    angle = round(angle/step)*step
+                    if s['kind']=='triangle':
+                        angle = (math.pi/2 if axis==0 else 0.)+(math.pi if math.cos(angle-(math.pi/2 if axis==0 else 0.))<0 else 0.)
+                _reframe(s,center,s['size'],angle)
+                singles.append(key)
+        owners = {}
+        for key,obj in objects.items():
+            if obj.get('owner'):
+                owners.setdefault(obj['owner'],[]).append(key)
+        for children in owners.values():
+            parent = shapes[objects[children[0]]['owner']]['points']
+            reflected = parent[[0,2]]@reflection+shift
+            other = parent[[1,3]]
+            if min(np.max(np.linalg.norm(reflected-other,axis=1)),
+                   np.max(np.linalg.norm(reflected-other[::-1],axis=1)))<1e-7:
+                stroke = float(np.mean([shapes[key]['stroke'] for key in children]))
+                for key in children:
+                    shapes[key]['stroke'] = stroke
+    keys = list(shapes); positions = {key:i for i,key in enumerate(keys)}
+    rows, targets = [], []
+    def equation(parts,target):
+        row = np.zeros(2*len(keys))
+        for key,coordinate,value in parts:
+            row[2*positions[key]+coordinate] += value
+        rows.append(row); targets.append(target)
+    for ka,kb in pairs:
+        for coordinate in range(2):
+            equation([(ka,coordinate,1),(kb,coordinate,-reflection[coordinate,coordinate])],0.)
+    for key in singles:
+        equation([(key,axis,1)],0.)
+    for rel in program.get('relations',[]):
+        if rel['kind'] not in {'coincident','attached'}:
+            continue
+        ka,kb = rel['objects']; a,b = shapes[ka],shapes[kb]
+        if rel['kind']=='coincident':
+            pa,pb = (anchor(shapes[key],role) for key,role in zip(rel['objects'],rel['anchors']))
+        else:
+            direction = rel.get('direction')
+            vector = b['points'][0]-a['center'] if direction is None else np.array([math.cos(direction),math.sin(direction)])
+            vector = vector/max(np.linalg.norm(vector),1e-12)
+            pa = a['center']+a['size'][0]/2*vector; pb = b['points'][0]
+        for coordinate in range(2):
+            equation([(ka,coordinate,1),(kb,coordinate,-1)],pb[coordinate]-pa[coordinate])
+    for coordinate,first,second in ((0,'links','rechts'),(1,'oben','unten')):
+        for ka,oa in objects.items():
+            for kb,ob in objects.items():
+                if oa.get('side')==first and ob.get('side')==second:
+                    gap = max(1e-6,min(shapes[ka]['size'][coordinate],shapes[kb]['size'][coordinate])*.05)
+                    ca = shapes[ka]['points'].mean(axis=0) if shapes[ka]['kind']=='triangle' else shapes[ka]['center']
+                    cb = shapes[kb]['points'].mean(axis=0) if shapes[kb]['kind']=='triangle' else shapes[kb]['center']
+                    difference = ca[coordinate]-cb[coordinate]
+                    if difference>=-gap:
+                        equation([(ka,coordinate,1),(kb,coordinate,-1)],-gap-difference)
+    if rows:
+        matrix = np.asarray(rows); rhs = np.asarray(targets)
+        if not np.isfinite(matrix).all() or not np.isfinite(rhs).all():
+            raise InfeasibleSceneProposal('nonfinite_geometric_constraints')
+        try:
+            delta = np.linalg.lstsq(matrix,rhs,rcond=None)[0]
+        except np.linalg.LinAlgError as exc:
+            raise InfeasibleSceneProposal('unsolved_geometric_constraints') from exc
+        if np.max(abs(matrix@delta-rhs))>1e-7:
+            raise InfeasibleSceneProposal('inconsistent_geometric_constraints')
+        for key,move in zip(keys,delta.reshape(-1,2)):
+            shapes[key]['center'] += move
+            shapes[key]['points'] += move
+    return shapes
+
+
+def _bounds(shape):
+    if 'radius' in shape:
+        return shape['center']-shape['radius'],shape['center']+shape['radius']
+    if 'ellipse_axes' in shape:
+        extent = np.sqrt(np.sum(np.square(shape['ellipse_axes']),axis=0))
+        return shape['center']-extent,shape['center']+extent
+    if shape.get('kind') in {'circle','ellipse'}:
+        sx,sy = shape['size']; angle = shape['angle']
+        extent = (np.array([sx,sx])/2 if shape['kind']=='circle' else
+                  np.array([math.hypot(sx*math.cos(angle),sy*math.sin(angle)),
+                            math.hypot(sx*math.sin(angle),sy*math.cos(angle))])/2)
+        return shape['center']-extent,shape['center']+extent
+    return shape['points'].min(axis=0),shape['points'].max(axis=0)
+
+
+def validate_symmetry(shapes, axes, tolerance):
+    """Native unordered geometry, without SVG IDs, scene markers or colors."""
+    if axes and not shapes:
+        raise ValueError('missing_symmetric_geometry')
+    for spec in axes:
+        coordinate = 0 if spec['direction']=='vertical' else 1
+        bounds = [_bounds(s) for s in shapes]
+        offset = (min(low[coordinate] for low,high in bounds)+max(high[coordinate] for low,high in bounds))/2
+        reflection = np.eye(2); reflection[coordinate,coordinate] = -1
+        shift = np.zeros(2); shift[coordinate] = 2*offset
+        def matches(a,b):
+            if not a['kinds'] & b['kinds'] or np.linalg.norm(a['center']@reflection+shift-b['center'])>tolerance:
+                return False
+            if np.max(abs(reflection@a['stroke_tensor']@reflection-b['stroke_tensor']))>tolerance:
+                return False
+            if 'radius' in a:
+                return 'radius' in b and abs(a['radius']-b['radius'])<=tolerance
+            if 'ellipse_axes' in a:
+                if 'ellipse_axes' not in b:
+                    return False
+                scale = max(1.,np.linalg.norm(a['ellipse_axes']),np.linalg.norm(b['ellipse_axes']))
+                return np.max(abs(reflection@a['ellipse_axes'].T@a['ellipse_axes']@reflection-
+                        b['ellipse_axes'].T@b['ellipse_axes']))<=tolerance*scale
+            if 'points' not in b or len(a['points'])!=len(b['points']):
+                return False
+            points = a['points']@reflection+shift
+            # Rectangles, triangles and lines all have distinct vertices.
+            return all(min(np.linalg.norm(p-q) for q in b['points'])<=tolerance for p in points)
+        choices = [[j for j,b in enumerate(shapes) if matches(a,b)] for a in shapes]
+        matched = {}
+        def assign(i,seen):
+            for j in choices[i]:
+                if j not in seen:
+                    seen.add(j)
+                    if j not in matched or assign(matched[j],seen):
+                        matched[j] = i
+                        return True
+            return False
+        if not all(assign(i,set()) for i in range(len(shapes))):
+            raise ValueError('broken_'+spec['direction']+'_symmetry')

@@ -43,7 +43,21 @@ MAX_PIXELS = 20_000_000
 # Leave room after the 30-second effort floor for model comparison/finalization.
 PROFILES = {"quick": (35, 45), "normal": (60, 120), "thorough": (120, 240),
             "explore5": (300, 315), "explore10": (600, 615)}
-DESCRIPTION_VALIDATION_VERSION = 16
+DESCRIPTION_VALIDATION_VERSION = 18
+
+
+def continuous_scene_program(description):
+    """Use one full-budget worker for supported native relationship scenes."""
+    from src.iCCModules.imageCompositeConverterSceneConstraints import continuous_program
+    return continuous_program(description)
+
+
+def geometric_search_command(folder, job, deadline):
+    """Pass the remaining whole-image deadline, never a model's local slice."""
+    return [sys.executable,'-u','-m','src.imageConverterDraft',
+            '--source',str(folder/'source.png'),'--output',str(folder/'geometric-draft.svg'),
+            '--description',str(folder/'preview-description.txt'),'--seed',str(job['search_seed']),
+            '--deadline',str(time.time()+max(0.,deadline-time.monotonic()))]
 
 
 class RequestError(ValueError):
@@ -601,7 +615,7 @@ class Jobs:
                     and previous['id'] != job['id']):
                 previous_folder = self.folder(previous['id'])
                 candidates.extend((previous_folder/name,'Bisheriges Ergebnis')
-                                  for name in ('result.svg','sample.svg','live-preview.svg','geometric-draft.svg'))
+                                  for name in ('seed-best.svg','result.svg','sample.svg','live-preview.svg','geometric-draft.svg'))
                 journal = previous_folder/'attempts.jsonl'
                 if journal.is_file():
                     histories.append((previous['id'],journal))
@@ -643,6 +657,7 @@ class Jobs:
             if best is None or rank < best[0]:
                 best = rank,path,origin,quality
             options.append((rank,path,origin,quality))
+        starts.sort(key=lambda item:tuple(item['rank']))
         atomic_json(starts_folder/'manifest.json', dict(candidates=starts,
             source_sha256=job.get('source_sha256'),description=job.get('description','')))
         job['starting_svg_count'] = len({item['sha256'] for item in starts})
@@ -737,8 +752,20 @@ class Jobs:
             from src.iCCModules.imageCompositeConverterSceneProgram import scene_program
             program = scene_program(job['description'])
             sample_mode = bool(not component_mode and job.get('sample') and job.get('use_current_svg',True))
-            image_draft_only = (relaxed and not component_mode and not sample_mode
-                                and ((exploring and program is None) or job.get('description_resolution_error')))
+            continuous_scene = continuous_scene_program(job['description']) if not component_mode else None
+            if continuous_scene is None and not component_mode and job.get('seed_retry_root'):
+                from src.imageConverterDraftSearch import declared_program
+                retry_scene = declared_program(job['description'])
+                if retry_scene is not None and retry_scene.get('relation_support')=='bounded':
+                    # Continue varying an incumbent instead of immediately
+                    # accepting the same successful sample in every retry.
+                    continuous_scene = retry_scene
+            image_draft_only = (relaxed and not component_mode and (continuous_scene is not None or
+                                not sample_mode and ((exploring and program is None) or job.get('description_resolution_error'))))
+            if continuous_scene is not None:
+                job['search_budget'] = dict(mode='continuous_native_scene',maximum_seconds=maximum,
+                    symmetry_axes=continuous_scene.get('symmetry_axes',[]),
+                    relations=len(continuous_scene['relations']))
             if relaxed and not exploring and not component_mode:
                 # A bounded model slice leaves the selected profile's remainder
                 # for new native constructions after a declined or poor fit.
@@ -779,10 +806,7 @@ class Jobs:
                            '--deadline', str(time.time()+max(0., model_deadline-time.monotonic()))]
             if image_draft_only:
                 job['message'] = 'Geometrische Entwürfe erzeugen und bis zum gewählten Zeitlimit weiter variieren …'
-                command = [sys.executable, '-u', '-m', 'src.imageConverterDraft',
-                           '--source', str(folder/'source.png'), '--output', str(folder/'geometric-draft.svg'),
-                           '--description', str(folder/'preview-description.txt'), '--seed', str(job['search_seed']),
-                           '--deadline', str(time.time()+max(0.,deadline-time.monotonic()))]
+                command = geometric_search_command(folder,job,deadline)
             environment = os.environ.copy()
             environment.update(PYTHONUNBUFFERED="1", PYTHONIOENCODING="utf-8",
                                ICC_MAX_QUALITY_PASSES="0", ICC_CONVERSION_TIMEOUT_SEC=str(maximum),
@@ -843,10 +867,7 @@ class Jobs:
                         return
                     job['message'] = 'Alle Elemente weiter variieren und die beste Kombination bis zum gewählten Zeitlimit suchen …'
                     self.save(job)
-                    command = [sys.executable, '-u', '-m', 'src.imageConverterDraft',
-                               '--source', str(folder/'source.png'), '--output', str(folder/'geometric-draft.svg'),
-                               '--description', str(folder/'preview-description.txt'), '--seed', str(job['search_seed']),
-                               '--deadline', str(time.time()+max(0., deadline-time.monotonic()))]
+                    command = geometric_search_command(folder,job,deadline)
                     with (folder/'draft-console.log').open('wb') as log:
                         process = subprocess.Popen(command, cwd=ROOT, env=environment, stdout=log,
                                                    stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, **options)
@@ -1134,9 +1155,14 @@ def retain_best_preview(folder: Path, job: dict) -> None:
     if job.get('sample') and job.get('use_current_svg',True) and not job.get('sample_disabled'):
         reference_quality = saved_svg_quality(folder/'source.png',reference)
         reference_error = result_description_error(reference,job.get('description',''))
+    # A usable start remains the image-quality floor even when the new scene
+    # contract finds an unresolved relation. Keep that failure visible; it is
+    # not permission to replace the start with a visibly worse construction.
+    reference_eligible = bool(reference_quality and (relaxed or not reference_error)
+                              and not result_inventory_error(reference,job.get('description','')))
     from src.iCCModules.imageCompositeConverterAdaptiveSearch import vector_quality_improves
     reference_independent, reference_target = None, None
-    if reference_quality and not reference_error:
+    if reference_eligible:
         import numpy as np
         from PIL import Image
         from src.imageConverterPreview import standards_quality
@@ -1158,14 +1184,18 @@ def retain_best_preview(folder: Path, job: dict) -> None:
     same_measurement = bool(previous and reference_quality and all(
         abs(previous[key]-reference_quality[key]) <= 1e-8 for key in
         ('normalized_mse','foreground_mse','foreground_iou','edge_alignment')))
-    if reference_quality and not reference_error and (previous is None or previous_error
+    if reference_eligible and (previous is None or (previous_error and not reference_error)
             or (not same_measurement and not vector_quality_improves(previous,reference_quality))
             or not appearance_safe(result, allow_equal=same_measurement)):
         shutil.copyfile(reference,result)
-        previous,previous_error = reference_quality,''
+        previous,previous_error = reference_quality,reference_error
+        job.pop('retained_preview',None)
         job.update(status='done',result=True,quality='warning',pixel_quality=reference_quality,
-                   description_error='',retained_start=True,
-                   message='Keine Verbesserung aller Bildmerkmale gefunden. Die Startlösung bleibt erhalten.')
+                   description_error=reference_error,retained_start=True,
+                   geometric_draft=not bool(reference_error),general_search_reference_passed=False,
+                   description_validation_version=DESCRIPTION_VALIDATION_VERSION,
+                   message='Keine Verbesserung aller Bildmerkmale gefunden. Die Startlösung bleibt erhalten.'+
+                           (' Die Beschreibungsprüfung ist noch nicht bestanden.' if reference_error else ''))
     for candidate in candidates:
         # Preview observations carry no model certificate. Keep a result whose
         # saved bytes have already passed both model and pixel validation.
@@ -1176,7 +1206,8 @@ def retain_best_preview(folder: Path, job: dict) -> None:
             continue
         if result_inventory_error(candidate, job.get('description', '')):
             continue
-        contain_result(candidate, job)
+        if candidate != reference:
+            contain_result(candidate, job)
         try:
             prepare_sample(candidate.read_bytes(), job['width'], job['height'])
         except (OSError, ValueError, SyntaxError):
@@ -1187,7 +1218,7 @@ def retain_best_preview(folder: Path, job: dict) -> None:
         error = result_description_error(candidate, job.get('description', ''))
         if error and not relaxed:
             continue
-        if reference_quality and not reference_error and (error or not vector_quality_improves(quality,reference_quality)
+        if reference_eligible and ((error and not reference_error) or not vector_quality_improves(quality,reference_quality)
                 or not appearance_safe(candidate)):
             continue
         # Prefer a valid deliverable over a numerically closer contradiction.
@@ -1198,6 +1229,7 @@ def retain_best_preview(folder: Path, job: dict) -> None:
             continue
         shutil.copyfile(candidate, result)
         previous, previous_error = quality, error
+        job.pop('retained_start',None)
         job.pop('result_rejection',None)
         job.update(status='done', result=True, quality='warning', pixel_quality=quality,
                    description_error=error, retained_preview=True,

@@ -1,0 +1,336 @@
+"""Two manually started stages; one worker per module, bounded per test.
+
+No conversion benchmarks, archive refresh or CI dispatch. A stuck worker is
+killed with its own descendants and restarted only for its remaining tests.
+"""
+from __future__ import annotations
+
+import argparse
+from collections import Counter
+from datetime import datetime
+import fnmatch
+import hashlib
+from importlib import metadata
+import json
+import os
+from pathlib import Path
+import signal
+import subprocess
+import sys
+import time
+import uuid
+
+ROOT = Path(__file__).resolve().parents[1]
+PLAN = ROOT/'tools/manual_test_plan.json'
+OUTPUT = ROOT/'.tmp/manual-tests'
+SECONDS = 300
+BAD = {'failed', 'error', 'timeout', 'not_run'}
+
+
+def matches_selector(node, selector):
+    return node == selector or node.startswith(selector+'::') or node.startswith(selector+'[')
+
+
+def excluded_node(node, policy):
+    name = Path(node.split('::', 1)[0]).name
+    return (any(fnmatch.fnmatchcase(name, p) for p in policy['exclude_files']) or
+            any(fnmatch.fnmatchcase(node, p) for p in policy['exclude_nodes']))
+
+
+def load_plan(path=PLAN):
+    plan = json.loads(path.read_text(encoding='utf-8'))
+    if (not isinstance(plan,dict) or any(not isinstance(plan.get(key),list)
+            or any(not isinstance(value,str) for value in plan[key])
+            for key in ('new','exclude_files','exclude_nodes'))):
+        raise ValueError('new, exclude_files und exclude_nodes müssen Listen von Zeichenketten sein.')
+    if not plan.get('new'):
+        raise ValueError('Der Testplan enthält keine neuen Tests.')
+    for selector in plan['new']:
+        file = selector.split('::', 1)[0]
+        resolved = (ROOT/file).resolve()
+        if not file.startswith('tests/') or not resolved.is_relative_to(ROOT/'tests') or not resolved.is_file():
+            raise ValueError(f'Ungültiger neuer Test: {selector}')
+        if excluded_node(selector, plan):
+            raise ValueError(f'Neuer Test widerspricht den Ausschlüssen: {selector}')
+    return plan
+
+
+def stage_files(stage, plan, root=ROOT):
+    new = {}
+    for selector in plan['new']:
+        new.setdefault(selector.split('::', 1)[0], []).append(selector)
+    if stage == 'new':
+        return list(new), new
+    files = [p.relative_to(root).as_posix() for p in sorted((root/'tests').rglob('test_*.py'))]
+    return [p for p in files if not excluded_node(p, plan) and p not in new.get(p, [])], new
+
+
+def fingerprint(root=ROOT):
+    digest = hashlib.sha256()
+    files = []
+    for directory in ('src', 'tests', 'tools'):
+        files.extend(p for p in (root/directory).rglob('*') if p.is_file()
+                     and '__pycache__' not in p.parts and p.suffix not in {'.pyc', '.pyo'})
+    files.extend(root/name for name in ('run_tests.bat', 'pytest.ini', 'requirements-dev.txt', 'requirements.txt'))
+    for path in sorted(set(files)):
+        if path.is_file():
+            digest.update(path.relative_to(root).as_posix().encode('utf-8')+b'\0')
+            with path.open('rb') as stream:
+                for block in iter(lambda: stream.read(1024*1024), b''):
+                    digest.update(block)
+    digest.update(sys.executable.encode('utf-8')+sys.version.encode('utf-8'))
+    for name in ('pytest','numpy','opencv-python-headless','Pillow','PyMuPDF'):
+        try:
+            version = metadata.version(name)
+        except metadata.PackageNotFoundError:
+            version = 'missing'
+        digest.update((name+'='+version).encode('utf-8')+b'\0')
+    return digest.hexdigest()
+
+
+def green_gate(report, current):
+    return (report.get('stage') == 'new' and report.get('status') == 'passed'
+            and report.get('fingerprint') == current and report.get('fingerprint_after') == current)
+
+
+def write_json(path, value):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_suffix(path.suffix+'.tmp')
+    temporary.write_text(json.dumps(value, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
+    temporary.replace(path)
+
+
+class EventTail:
+    def __init__(self, path):
+        self.path, self.position, self.pending = path, 0, b''
+
+    def read(self):
+        if not self.path.exists():
+            return []
+        with self.path.open('rb') as stream:
+            stream.seek(self.position)
+            self.pending += stream.read()
+            self.position = stream.tell()
+        lines = self.pending.split(b'\n')
+        self.pending = lines.pop()
+        return [json.loads(line.decode('utf-8')) for line in lines if line]
+
+
+def stop_worker(process):
+    if process.poll() is not None:
+        return
+    if os.name == 'nt':
+        try:
+            subprocess.run(['taskkill', '/PID', str(process.pid), '/T', '/F'],
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15, check=False)
+        except (OSError, subprocess.TimeoutExpired):
+            process.kill()
+    else:
+        try:
+            os.killpg(process.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+    try:
+        process.wait(timeout=10)
+    except subprocess.TimeoutExpired:
+        process.kill()
+
+
+def worker_environment(selection, events):
+    env = dict(os.environ)
+    # The parent owns the generous deadline, including Windows/native hangs.
+    env.update(IMAGE_CONVERTER_MANUAL_TESTS='1', PYTEST_PER_TEST_TIMEOUT_SECONDS='0',
+               MANUAL_TEST_SELECTION=str(selection), MANUAL_TEST_EVENTS=str(events),
+               PYTHONUNBUFFERED='1', PYTHONIOENCODING='utf-8', PYTEST_ADDOPTS='',
+               PYTEST_DISABLE_PLUGIN_AUTOLOAD='1')
+    for name in ('RUN_HEAVY_CONVERSION_TESTS', 'RECHECK_SATISFACTORY_ARCHIVE'):
+        env.pop(name, None)
+    return env
+
+
+def run_file(file, include, exclude, plan, folder, record):
+    done, collected = set(), None
+    attempt = 0
+    while True:
+        attempt += 1
+        attempt_dir = folder/file.removesuffix('.py')/str(attempt)
+        attempt_dir.mkdir(parents=True, exist_ok=True)
+        selection, events = attempt_dir/'selection.json', attempt_dir/'events.jsonl'
+        log = attempt_dir/'pytest.log'
+        write_json(selection, dict(include=include, exclude=exclude, done=sorted(done), policy=plan))
+        command = [sys.executable, '-u', '-m', 'pytest', '-p', 'tools.manual_pytest_events',
+                   '-o', 'addopts=', '--maxfail=0', '-vv', '--tb=short', '-ra', '--color=no',
+                   f'--junitxml={attempt_dir / "junit.xml"}', file]
+        before = len(done)
+        active, since = None, time.monotonic()
+        reader = EventTail(events)
+        stopped = False
+        attempt_failed = False
+
+        def consume():
+            nonlocal active, since, collected, attempt_failed
+            for event in reader.read():
+                kind = event['event']
+                if kind == 'collected':
+                    collected = event['nodes']
+                elif kind == 'start':
+                    active, since = event['nodeid'], time.monotonic()
+                    print('  START '+active, flush=True)
+                elif kind == 'finish':
+                    node = event['nodeid']
+                    if node not in done:
+                        record(dict(event, log=str(log)))
+                        done.add(node)
+                        attempt_failed |= event['status'] in BAD
+                    active, since = None, time.monotonic()
+                elif kind == 'collection_error':
+                    attempt_failed = True
+                    record(dict(nodeid=event['nodeid'] or file, status='error',
+                                detail=event['detail'], log=str(log)))
+
+        with log.open('wb') as stream:
+            options = ({'creationflags':subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == 'nt'
+                       else {'start_new_session':True})
+            process = subprocess.Popen(command, cwd=ROOT, env=worker_environment(selection, events),
+                                       stdout=stream, stderr=subprocess.STDOUT, **options)
+            try:
+                while True:
+                    consume()
+                    if process.poll() is not None:
+                        consume()
+                        break
+                    if time.monotonic()-since >= SECONDS:
+                        node = active or file+'::[collection-or-session]'
+                        record(dict(nodeid=node, status='timeout', seconds=SECONDS, log=str(log),
+                                    detail='Fünf Minuten ohne Testabschluss; eigener Worker samt Unterprozessen beendet.'))
+                        if active:
+                            done.add(active)
+                        stop_worker(process)
+                        consume()
+                        stopped = True
+                        break
+                    time.sleep(.1)
+            except BaseException:
+                stop_worker(process)
+                raise
+        remaining = set(collected or [])-done
+        if collected is None:
+            if not attempt_failed and not stopped:
+                record(dict(nodeid=file, status='error', detail='Worker lieferte keine abgeschlossene Testsammlung.', log=str(log)))
+            return
+        if not remaining:
+            if collected == [] and not done and include:
+                record(dict(nodeid=file, status='error', detail='Kein neuer Test ausgewählt.', log=str(log)))
+            if (process.returncode not in (0, 5) and not attempt_failed and not stopped):
+                record(dict(nodeid=file, status='error', detail=f'Worker-Abbruch: Exitcode {process.returncode}', log=str(log)))
+            return
+        if not stopped and active and active not in done:
+            record(dict(nodeid=active, status='error', detail=f'Worker-Abbruch: Exitcode {process.returncode}', log=str(log)))
+            done.add(active)
+        if len(done) == before:
+            for node in sorted(set(collected)-done):
+                record(dict(nodeid=node, status='not_run', detail='Worker ohne Testfortschritt abgebrochen.', log=str(log)))
+            return
+        print('  Worker neu starten; bereits abgeschlossene Tests werden ausgelassen.', flush=True)
+
+
+def format_test_report(report):
+    """The report of this invocation, including skips and failure log paths."""
+    counts = report.get('counts',{})
+    lines = [f'=== Testbericht: {report["stage"]} / {report["status"]} ===']
+    for result in report.get('results',[]):
+        if result['status']=='passed':
+            continue
+        lines.append(f'[{result["status"].upper()}] {result["nodeid"]}')
+        detail = result.get('detail','').strip()
+        if detail:
+            lines.append(detail)
+        if result.get('log'):
+            lines.append('Log: '+result['log'])
+    lines.extend([f'Ergebnis: {report["stage"]} / {report["status"]}',
+                  ', '.join(f'{key}: {value}' for key,value in sorted(counts.items())) or 'Keine Testergebnisse.',
+                  'Berichtsordner: '+report['folder']])
+    return '\n'.join(lines)+'\n'
+
+
+def run_stage(stage, plan, *, show_report=False):
+    stamp = datetime.now().strftime('%Y%m%d-%H%M%S')+'-'+uuid.uuid4().hex[:8]
+    folder = OUTPUT/stamp/stage
+    folder.mkdir(parents=True)
+    current = fingerprint()
+    if stage == 'rest':
+        latest = OUTPUT/'latest-new.json'
+        if not latest.is_file() or not green_gate(json.loads(latest.read_text(encoding='utf-8')), current):
+            print('Stufe rest gesperrt: zuerst run_tests.bat new mit unverändertem Code grün abschliessen.')
+            return 2
+    files, new = stage_files(stage, plan)
+    report = dict(stage=stage, status='running', fingerprint=current, folder=str(folder),
+                  timeout_seconds=SECONDS, excluded_policy=plan, results=[], files=files)
+    latest = OUTPUT/f'latest-{stage}.json'
+    write_json(latest, report)
+    failures = folder/'failures.txt'
+
+    def record(result):
+        report['results'].append(result)
+        status, node = result['status'], result['nodeid']
+        print(f'  {status.upper():8} {node}', flush=True)
+        if status in BAD:
+            with failures.open('a', encoding='utf-8') as stream:
+                stream.write(f'[{status.upper()}] {node}\n{result.get("detail", "")}\nLog: {result.get("log", "")}\n\n')
+            print('    Details: '+str(failures), flush=True)
+        with (folder/'results.jsonl').open('a', encoding='utf-8') as stream:
+            stream.write(json.dumps(result, ensure_ascii=False)+'\n')
+
+    print(f'Stufe {stage}: {len(files)} Module; je Test {SECONDS}s. Protokolle: {folder}', flush=True)
+    try:
+        for i, file in enumerate(files, 1):
+            print(f'[{i}/{len(files)}] {file}', flush=True)
+            try:
+                run_file(file, new[file] if stage == 'new' else [],
+                         new.get(file, []) if stage == 'rest' else [], plan, folder, record)
+            except (OSError, ValueError) as exc:
+                record(dict(nodeid=file, status='error', detail=str(exc)))
+        counts = Counter(r['status'] for r in report['results'])
+        report['status'] = ('failed' if any(counts[s] for s in BAD)
+                            or counts['passed']+counts['xpassed'] == 0 else 'passed')
+    except KeyboardInterrupt:
+        report['status'] = 'interrupted'
+        print('Manueller Abbruch; weitere Tests werden nicht gestartet.')
+    finally:
+        report['fingerprint_after'] = fingerprint()
+        if report['fingerprint_after'] != current:
+            report['status'] = 'failed'
+            record(dict(nodeid='source_state', status='error', detail='Quellcode/Testplan während des Laufs verändert.'))
+        report['counts'] = dict(Counter(r['status'] for r in report['results']))
+        write_json(folder/'summary.json', report)
+        write_json(latest, report)
+        summary = f'Stufe {stage}: {report["status"]}\n{report["counts"]}\nDetails: {failures}\n'
+        (folder/'summary.txt').write_text(summary, encoding='utf-8')
+        print(summary, flush=True)
+        if show_report:
+            print(format_test_report(report),flush=True)
+    return 0 if report['status'] == 'passed' else 1
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('stage', choices=('new', 'rest', 'all', 'plan'), nargs='?', default='new')
+    parser.add_argument('--report',action='store_true',help='Ausführlichen Abschlussbericht einschliesslich Skips anzeigen.')
+    args = parser.parse_args(argv)
+    try:
+        plan = load_plan()
+    except (ValueError, OSError) as exc:
+        print('Ungültiger Testplan: '+str(exc))
+        return 2
+    if args.stage == 'plan':
+        print(json.dumps({s:stage_files(s, plan)[0] for s in ('new','rest')}, ensure_ascii=False, indent=2))
+        print('Ausschlüsse: '+json.dumps({k:v for k,v in plan.items() if k != 'new'}))
+        return 0
+    if args.stage == 'all':
+        result = run_stage('new', plan,show_report=args.report)
+        return result or run_stage('rest', plan,show_report=args.report)
+    return run_stage(args.stage, plan,show_report=args.report)
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

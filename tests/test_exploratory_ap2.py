@@ -13,6 +13,13 @@ from src.exploratory.engine import _native_svg
 from src.exploratory.scene import KINDS
 
 
+def test_math_adapter_accepts_object_only_programs_without_search_relations():
+    scene = Scene(200,100,(Primitive('a','circle',center=(.25,.5),size=(.2,.4)),))
+    shape = adapters.scene_geometry(scene)['a']
+    np.testing.assert_allclose(shape['center'],[50,50])
+    np.testing.assert_allclose(shape['size'],[40,40])
+
+
 def test_structure_edits_are_independent_and_have_no_inventory_cap():
     scene = Scene(160, 80)
     for i in range(24):

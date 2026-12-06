@@ -1420,12 +1420,17 @@ def runNonCompositeIterationImpl(
     program = scene_program(original_description)
     from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions
     declared = description_assertions(original_description)
+    from src.iCCModules.imageCompositeConverterSceneConstraints import continuous_program
+    native_program = continuous_program(original_description)
+    general_scene = native_program is not None
+    if general_scene:
+        program = native_program
     inventory = declared.get('objects',{})
     closed_badge = (declared.get('objects_complete') and inventory.get('circle')==1
         and set(inventory)<={'circle','line','text'} and inventory.get('line',0)<=1
         and inventory.get('text',0)<=1 and ('rand' in original_description.casefold()
             or 'kelle' in original_description.casefold()))
-    implicit_primitives = bool(program is not None and (program.get('paint_claims')
+    implicit_primitives = bool(general_scene or program is not None and (program.get('paint_claims')
         or any(o['kind']=='text' for o in program['objects'])))
     def primitive_reconstruction():
         from src.iCCModules.imageCompositeConverterPrimitiveEvolution import evolve_primitives

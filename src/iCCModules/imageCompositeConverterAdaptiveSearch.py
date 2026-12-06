@@ -477,7 +477,8 @@ def preferred_quality(quality):
 def vector_quality_score(quality):
     """Shared selection score; acceptance limits and model proofs are separate."""
     return (quality['normalized_mse']+.2*(1-quality['edge_alignment'])
-            +.1*(1-quality['foreground_iou'])+quality.get('representation_penalty', 0.))
+            +.1*(1-quality['foreground_iou'])+quality.get('representation_penalty', 0.)
+            +.1*quality.get('regional_geometry',{}).get('loss',0.))
 
 
 def vector_quality_improves(candidate, previous):
@@ -498,6 +499,10 @@ def vector_quality_improves(candidate, previous):
 def vector_candidate_quality(reference, output, svg):
     from src.iCCModules.imageCompositeConverterRepresentation import representation_cost
     quality = pixel_quality(reference, output)
+    from src.iCCModules.imageCompositeConverterRegionalFit import edge_evidence, regional_fit
+    regional = regional_fit(edge_evidence(reference),output,svg)
+    quality['regional_geometry'] = regional
+    quality['passed'] = bool(quality['passed'] and regional['passed'])
     if 'data-svg-component=' in svg:
         from src.iCCModules.imageCompositeConverterSvgComponents import component_overlap_quality
         quality.update(component_overlap_quality(reference, output, svg))

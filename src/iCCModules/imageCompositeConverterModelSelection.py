@@ -7,7 +7,7 @@ import math
 from xml.etree import ElementTree as ET
 
 from src.iCCModules.imageCompositeConverterAdaptiveSearch import (
-    candidate_scope, current_search, pixel_quality, vector_quality_score,
+    candidate_scope, current_search, pixel_quality, vector_quality_score, vector_candidate_quality,
 )
 from src.iCCModules.imageCompositeConverterDescriptionLanguage import (
     DescriptionRejected, description_assertions, validate_svg_assertions,
@@ -92,7 +92,7 @@ class ModelSelection:
                 raster = self.render_fn(svg, w, h)
             if raster is None:
                 return ModelOutcome('exhausted', model, reason='render_unavailable')
-            quality = pixel_quality(self.image, raster)
+            quality = vector_candidate_quality(self.image, raster, svg)
             score = vector_quality_score(quality)
             if not math.isfinite(score):
                 raise ValueError('invalid_quality')

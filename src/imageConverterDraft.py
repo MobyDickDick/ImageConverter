@@ -8,6 +8,21 @@ from pathlib import Path
 import time
 
 
+def saved_start_paths(folder):
+    """Best measured starts first; reject paths escaping the start directory."""
+    folder = Path(folder)
+    ordered = []
+    try:
+        manifest = json.loads((folder/'manifest.json').read_text(encoding='utf-8'))
+        for item in sorted(manifest['candidates'],key=lambda row:tuple(row['rank'])):
+            path = folder/item['file']
+            if path.resolve().is_relative_to(folder.resolve()) and path.suffix.casefold()=='.svg':
+                ordered.append(path)
+    except (OSError,ValueError,KeyError,TypeError):
+        pass
+    return list(dict.fromkeys([*ordered,*sorted(folder.glob('*.svg'))]))
+
+
 def draft(source: Path, output: Path, *, deadline: float, description='', seed=0):
     import numpy as np
     from PIL import Image
@@ -50,6 +65,10 @@ def draft(source: Path, output: Path, *, deadline: float, description='', seed=0
             validate_search_inventory(svg, assertions)
         except ValueError:
             return
+        pixels = render_svg(svg,width,height)
+        if pixels is None:
+            return
+        quality = vector_candidate_quality(image,pixels[:,:,::-1],svg)
         from src.imageConverterDraftSearch import candidate_rank
         rank = candidate_rank(svg,quality,assertions)
         if best is None or rank < best:
@@ -58,7 +77,6 @@ def draft(source: Path, output: Path, *, deadline: float, description='', seed=0
             # The publisher owns the cross-process preview incumbent. Writing
             # here bypassed its description check and replaced good geometry
             # with the first candidate of a new search phase.
-            pixels = render_svg(svg, width, height)
             if pixels is not None:
                 publish_preview(svg, pixels, bgr=False)
             report.update(result=True, model=model, pixel_quality=quality)
@@ -72,7 +90,10 @@ def draft(source: Path, output: Path, *, deadline: float, description='', seed=0
             return None
         pixels = render_svg(svg, w, h)
         return None if pixels is None else pixels[:, :, ::-1].copy()
-    fitters = ((fit_two_way_valve, 'two_way_valve'), *scene_reconstruction_fitters())
+    from src.iCCModules.imageCompositeConverterSceneConstraints import continuous_program
+    native_scene = continuous_program(description)
+    fitters = (() if native_scene is not None else
+               ((fit_two_way_valve, 'two_way_valve'), *scene_reconstruction_fitters()))
     with standalone_image_search(str(source.resolve()), seconds=max(.001, deadline-time.time()),
                                  seed=seed, render_budget=1000000, primitive_exploration=True) as session:
         session.bind_reference(image)
@@ -80,8 +101,13 @@ def draft(source: Path, output: Path, *, deadline: float, description='', seed=0
         starts = []
         saved_starts = output.parent/'search-starts'
         reuse = os.environ.get('ICC_GUI_USE_STARTS', '1') != '0'
-        for path in (output, output.with_name('result.svg'), output.with_name('live-preview.svg'),
-                     *(sorted(saved_starts.glob('*.svg')) if reuse else [])):
+        starts_deadline = min(deadline,time.time()+max(.1,(deadline-time.time())*.15))
+        for path in (*(saved_start_paths(saved_starts) if reuse else []),
+                     output, output.with_name('result.svg'), output.with_name('live-preview.svg'),
+                     *((output.with_name('sample.svg'),) if reuse else ()),
+                     ):
+            if starts and time.time()>=starts_deadline:
+                break  # Remaining indexed observations still enter incrementally.
             if path.is_file() and time.time()<deadline:
                 try:
                     svg=prepare_sample(path.read_bytes(),width,height)
@@ -113,9 +139,10 @@ def draft(source: Path, output: Path, *, deadline: float, description='', seed=0
                         except (ValueError, KeyError, TypeError, SyntaxError):
                             continue
         from src.iCCModules.imageCompositeConverterModelSelection import ModelSelection
+        model_deadline = min(deadline,time.time()+min(20.,max(0.,deadline-time.time())*.15))
         try:
             selection = ModelSelection(image, description, render,
-                stop_fn=lambda: time.time() >= deadline,
+                stop_fn=lambda: time.time() >= model_deadline,
                 on_improvement=lambda result, name: consider(result['svg'],
                     vector_candidate_quality(image, result['rendered'], result['svg']), model=name))
         except ValueError as exc:
@@ -127,6 +154,8 @@ def draft(source: Path, output: Path, *, deadline: float, description='', seed=0
                 **({'require_quality': False} if fitter is fit_two_way_valve else {})), None)
                 for fitter, name in fitters)
             report['model_selection'] = selection.report()
+            if native_scene is not None:
+                report['model_selection'].update(state='delegated',reason='continuous_native_scene')
         if time.time() >= deadline or session.time_reason():
             report['stop_reason'] = 'time_limit'
         # A declined model or a mediocre saved SVG is a starting point, never
