@@ -116,6 +116,26 @@ def test_primary_preview_is_exposed_before_recovery(tmp_path, monkeypatch):
         jobs.close()
 
 
+def test_preview_before_a_description_is_not_a_complete_conversion_pass(tmp_path,monkeypatch):
+    monkeypatch.setattr(gui,'catalog_descriptions',lambda:{})
+    jobs=gui.Jobs(tmp_path/'jobs')
+    buffer=io.BytesIO()
+    Image.fromarray(np.full((24,32,3),255,np.uint8)).save(buffer,format='PNG')
+    try:
+        job=jobs.upload('anonymous.png',buffer.getvalue())
+        folder=jobs.folder(job['id'])
+        path=folder/'live-preview.svg'
+        path.write_text(SVG,encoding='utf-8')
+        assert jobs.snapshot(job['id'])['preview']
+        assert not gui.result_inventory_error(path,'')
+        assert gui.result_inventory_error(path,'',require_description=True)
+        assert not jobs.snapshot(job['id']).get('result')
+        jobs.jobs[job['id']]['description']='Ein Kreis.'
+        assert not jobs.preview_file(job['id']).exists()
+    finally:
+        jobs.close()
+
+
 def test_recovery_publisher_does_not_reset_previous_phase_best(tmp_path):
     source, output = tmp_path/'source.png', tmp_path/'live-preview.svg'
     target = render_svg(SVG,32,24)

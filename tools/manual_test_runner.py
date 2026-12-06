@@ -160,6 +160,7 @@ def run_file(file, include, exclude, plan, folder, record):
         write_json(selection, dict(include=include, exclude=exclude, done=sorted(done), policy=plan))
         command = [sys.executable, '-u', '-m', 'pytest', '-p', 'tools.manual_pytest_events',
                    '-o', 'addopts=', '--maxfail=0', '-vv', '--tb=short', '-ra', '--color=no',
+                   f'--basetemp={attempt_dir / "artifacts"}',
                    f'--junitxml={attempt_dir / "junit.xml"}', file]
         before = len(done)
         active, since = None, time.monotonic()
@@ -179,7 +180,7 @@ def run_file(file, include, exclude, plan, folder, record):
                 elif kind == 'finish':
                     node = event['nodeid']
                     if node not in done:
-                        record(dict(event, log=str(log)))
+                        record(dict(event, log=str(log),artifacts=str(attempt_dir/'artifacts')))
                         done.add(node)
                         attempt_failed |= event['status'] in BAD
                     active, since = None, time.monotonic()
@@ -247,6 +248,8 @@ def format_test_report(report):
             lines.append(detail)
         if result.get('log'):
             lines.append('Log: '+result['log'])
+        if result.get('artifacts'):
+            lines.append('Testdaten: '+result['artifacts'])
     lines.extend([f'Ergebnis: {report["stage"]} / {report["status"]}',
                   ', '.join(f'{key}: {value}' for key,value in sorted(counts.items())) or 'Keine Testergebnisse.',
                   'Berichtsordner: '+report['folder']])

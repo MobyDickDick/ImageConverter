@@ -21,12 +21,53 @@ import numpy as np
 from src.iCCModules.imageCompositeConverterSceneProgram import STRIDE, VERSION, program_svg
 from src.iCCModules.imageCompositeConverterSearchCycle import SearchCycle
 from src.imageConverterParameterSpace import (
-    BroadParameters, ParameterVisits, active_fields, local_parameter, local_history, repair_parameters,
+    BroadParameters, ParameterVisits, active_fields, anchored_resize, local_parameter, local_history, local_schedule_key, repair_parameters,
 )
 
 KINDS = ('circle', 'ellipse', 'rect', 'square', 'rhombus', 'triangle', 'line')
 FONTS = tuple((family, weight) for family in ('Arial', 'Times New Roman', 'Courier New')
               for weight in (400, 700))
+
+
+def font_neighbor(program, values, turn):
+    """Compare discrete typography at the incumbent's measured pose and paint."""
+    labels = [i for i,obj in enumerate(program['objects']) if obj['kind']=='text']
+    if not labels:
+        return None
+    index = labels[turn % len(labels)]
+    obj = program['objects'][index]
+    current = (obj.get('font_family','Arial'),int(obj.get('font_weight',700)))
+    alternatives = [font for font in FONTS if font!=current]
+    family,weight = alternatives[(turn//len(labels)) % len(alternatives)]
+    variant = copy.deepcopy(program)
+    variant['objects'][index].update(font_family=family,font_weight=weight)
+    return variant,values.copy(),index
+
+
+def transfer_object_proposal(incumbent, program, values, index):
+    """Fit one proposed object into the measured scene, preserving its peers."""
+    if incumbent is None:
+        return None
+    base,measured=incumbent
+    objects={obj['id']:obj for obj in base['objects']}
+    if {obj['id']:obj['kind'] for obj in program['objects']}!={key:obj['kind'] for key,obj in objects.items()}:
+        return None
+    source=program['objects'][index]
+    if source.get('label')!=objects[source['id']].get('label'):
+        return None
+    target=next(i for i,obj in enumerate(base['objects']) if obj['id']==source['id'])
+    variant=copy.deepcopy(base)
+    # Constraints, layer order and other objects stay with the measured scene.
+    # Typography belongs to the proposed label; geometry is repaired and the
+    # whole SVG is independently checked by the ordinary measurement path.
+    for name in ('font_family','font_weight'):
+        if name in source:
+            variant['objects'][target][name]=source[name]
+        else:
+            variant['objects'][target].pop(name,None)
+    candidate=measured.copy()
+    candidate[target]=values[index]
+    return variant,candidate,target
 
 
 def declared_program(description):
@@ -152,7 +193,13 @@ def hypotheses(image, description, rng):
             x,y,bw,bh,area = stats[index]
             if area < 3 or min(bw,bh) < 2 or bw > w*.85 or bh > h*.85:
                 continue
-            color = np.median(image[regions == index],axis=0)[::-1]/255
+            samples=image[regions == index].astype(float)
+            contrast=np.max(abs(samples-background),axis=1)
+            # Antialiasing pixels are mixtures with the surrounding surface,
+            # not a glyph's paint. Observe the strongest-contrast core so a
+            # thin label does not start permanently too pale.
+            core=samples[np.argsort(contrast)[-max(1,math.ceil(len(samples)*.25)):]]
+            color=np.median(core,axis=0)[::-1]/255
             proposals['text'].append(row(x+bw/2,y+bh/2,bw,bh/.72,fill=color))
     # Overlapping inner/outer boundaries are alternative fits of one object.
     for kind, rows in proposals.items():
@@ -494,7 +541,9 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
     # publication still uses the complete, unchanged acceptance ranking.
     border = np.median(np.concatenate((image[0],image[-1],image[:,0],image[:,-1])),axis=0)
     optimization_weights = 1+5*np.max(abs(image.astype(float)-border),axis=2)/255.
-    operators = dict(initial=0,coordinate=0,restart=0,font=0,text_match=0,text_probe=0,random_layout=0)
+    operators = dict(initial=0,coordinate=0,restart=0,font=0,font_refinement=0,text_match=0,text_probe=0,random_layout=0,incumbent_object_transfers=0,
+                     anchored_resize=0,anchored_resize_improvements=0)
+    resize_actions={}
     strategies = {name:dict(proposals=0,evaluations=0,improvements=0) for name in ('free','local')}
     transitions = []
     element_evaluations = {}
@@ -612,7 +661,9 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
                     proposed_parameter_ranges=proposed_parameters.report(),
                     rendered_parameter_ranges=rendered_parameters.report(),
                     parameter_coverage='marginal samples only; no joint space coverage proof',
-                    parameter_space_version=1,
+                    parameter_space_version=4,
+                    local_coordinate_units='source_pixels_and_paint_channels',
+                    anchored_resize_actions=copy.deepcopy(resize_actions),
                     parameter_history_observations=sum(len(entry[1]) for entry in model_histories.values()),
                     element_evaluations=element_evaluations,operators=operators,
                     strategy=cycle.phase,strategy_switches=cycle.switches,
@@ -724,6 +775,8 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
     free = free_candidates()
     local_turn = broad_turn = 0
     parameter_turns = {}
+    font_turns = {}
+    resize_turns = {}
     from src.iCCModules.imageCompositeConverterSceneConstraints import InfeasibleSceneProposal
     def measure_program(program,values,strategy,index):
         nonlocal rejected_geometry,last_notice
@@ -768,25 +821,61 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
             previous_strategy = strategy
         strategies[strategy]['proposals'] += 1
         if strategy == 'local':
-            operators['coordinate'] += 1
             if model_histories:
                 frontier = ('pixels' if optimization_model is not None and
                             (best_model is None or (cycle.switches//2)%2) else 'selection')
                 incumbent = optimization_model if frontier=='pixels' else best_model
+                if incumbent is not None and local_turn%8==0:
+                    key = (tuple(obj['id'] for obj in incumbent[0]['objects'] if obj['kind']=='text'),frontier)
+                    turn = font_turns.get(key,0)
+                    neighbor = font_neighbor(*incumbent,turn)
+                    if neighbor is not None:
+                        font_turns[key] = turn+1
+                        program,values,obj = neighbor
+                        operators['font_refinement'] += 1
+                        operators['font'] += 1
+                        incumbent_refinements += 1
+                        measure_program(program,values,strategy,obj)
+                        local_turn += 1
+                        continue
+                if incumbent is not None and local_turn%4==2:
+                    key=(local_schedule_key(incumbent[0]),frontier)
+                    turn,repeats=resize_turns.get(key,(0,0))
+                    resized=anchored_resize(*incumbent,turn,grayscale,viewport=(w,h))
+                    if resized is not None:
+                        values,obj,action=resized
+                        before=optimization_improvements if frontier=='pixels' else improvements
+                        operators['anchored_resize']+=1
+                        action_key=f'{incumbent[0]["objects"][obj]["id"]}:{action["axis"]}:{action["fixed_side"]}'
+                        action_report=resize_actions.setdefault(action_key,dict(mode=action['mode'],proposals=0,improvements=0))
+                        action_report['proposals']+=1
+                        incumbent_refinements+=1
+                        measure_program(incumbent[0],values,strategy,obj)
+                        changed=(optimization_improvements if frontier=='pixels' else improvements)>before
+                        operators['anchored_resize_improvements']+=int(changed)
+                        action_report['improvements']+=int(changed)
+                        # Follow measured progress at the same edge/scale,
+                        # bounded so every other edge keeps getting proposals.
+                        resize_turns[key]=(turn,repeats+1) if changed and repeats<7 else (turn+1,0)
+                        local_turn+=1
+                        continue
+                    resize_turns[key]=(turn+1,0)
+                operators['coordinate'] += 1
                 program,history,focused = local_history(model_histories,incumbent,local_turn,rng)
                 incumbent_refinements += int(focused)
                 base = history.best
                 if incumbent is not None and json.dumps(incumbent[0],sort_keys=True)==json.dumps(program,sort_keys=True):
                     base = incumbent[1]
-                cursor = (json.dumps(program,sort_keys=True),frontier)
+                cursor = (local_schedule_key(program),frontier)
                 parameter_turn = parameter_turns.get(cursor,0)
                 # Separate cursors preserve complete signed sweeps while the
                 # cycle gives both frontiers bounded, interleaved local work.
                 parameter_turns[cursor] = parameter_turn+1
-                values,obj,field = local_parameter(program,base,parameter_turn,grayscale,history,rng)
+                values,obj,field = local_parameter(program,base,parameter_turn,grayscale,history,rng,viewport=(w,h))
                 measure_program(program,values,strategy,obj)
                 local_turn += 1
                 continue
+            operators['coordinate'] += 1
             parent = native_svgs[int(native_history.draw(rng)[0])]
             candidate = native_neighbor(parent,local_turn,grayscale=grayscale)
             local_turn += 1
@@ -814,6 +903,12 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
             operators['restart'] += 1  # A full independent layout restarts the search too.
         if program is None:
             continue
+        if operator=='text_match':
+            transferred=transfer_object_proposal(best_model if best_model is not None else optimization_model,
+                                                  program,values,index)
+            if transferred is not None:
+                program,values,index=transferred
+                operators['incumbent_object_transfers']+=1
         rank,p = measure_program(program,values,strategy,index)
         if rank is not None and (free_best is None or rank < free_best[0]):
             free_best = rank,program,p.copy()

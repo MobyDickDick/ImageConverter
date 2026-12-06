@@ -40,7 +40,11 @@ def assert_topology(svg, direction):
 
 @pytest.mark.parametrize('size', ['S', 'M', 'L'])
 def test_original_sizes_keep_exactly_one_axial_handle(size):
-    image = cv2.imread(str(ROOT/f'artifacts/images_to_convert/AC0812_{size}.jpg'))
+    source = ROOT/f'artifacts/images_to_convert/AC0812_{size}.jpg'
+    if not source.is_file():
+        source = source.parent/'nonconvertable'/source.name
+    image = cv2.imread(str(source))
+    assert image is not None, f'Fixture could not be decoded: {source}'
     original = image.copy()
     result = fit(image)
     assert result is not None

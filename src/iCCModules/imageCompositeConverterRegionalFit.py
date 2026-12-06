@@ -58,12 +58,14 @@ def regional_fit(reference, raster, svg):
         own = candidate['distance'][ys,xs]
         # Wide strokes have visible edges away from their centreline; compare
         # source distance with the actual candidate distance at the same point.
-        visible = own<=max(1.5,extent*.04)
+        # A source crop supplies no evidence outside its viewport. Clamping
+        # those samples to the border invents visible edges and rejects a
+        # correctly cropped frame. Canvas containment is checked separately.
+        inside = (points[:,0]>=0)&(points[:,0]<=w-1)&(points[:,1]>=0)&(points[:,1]<=h-1)
+        visible = inside & (own<=max(1.5,extent*.04))
         if np.count_nonzero(visible)<max(4,len(points)*.2):
             continue
         excess = np.maximum(0.,reference['distance'][ys,xs]-own-max(1.,extent*.025))
-        outside = (points[:,0]<0)|(points[:,0]>w)|(points[:,1]<0)|(points[:,1]>h)
-        excess[outside] = extent
         score = float(np.mean(np.minimum(1.,excess[visible]/max(1.,extent*.08))))
         objects.append(dict(index=index,kinds=sorted(shape['kinds']),bounds=[low.tolist(),high.tolist()],
                             loss=score,visible_samples=int(np.count_nonzero(visible)),passed=score<=.35))

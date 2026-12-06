@@ -43,7 +43,7 @@ MAX_PIXELS = 20_000_000
 # Leave room after the 30-second effort floor for model comparison/finalization.
 PROFILES = {"quick": (35, 45), "normal": (60, 120), "thorough": (120, 240),
             "explore5": (300, 315), "explore10": (600, 615)}
-DESCRIPTION_VALIDATION_VERSION = 19
+DESCRIPTION_VALIDATION_VERSION = 20
 
 
 def continuous_scene_program(description):
@@ -1390,12 +1390,14 @@ def search_inventory_feedback(job: dict) -> str:
     return message
 
 
-def result_inventory_error(svg: Path, description: str) -> str:
+def result_inventory_error(svg: Path, description: str, *, require_description=False) -> str:
     from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions, validate_search_inventory
     try:
         assertions = description_assertions(resolve_similarity_description(description, catalog_descriptions()).text)
     except ValueError:
         return ''  # Unknown language supplies no reliable object limits.
+    if require_description and assertions.get('inventory_error'):
+        return assertions['inventory_error']
     try:
         validate_search_inventory(svg.read_text(encoding='utf-8'), assertions)
     except (OSError, ValueError, SyntaxError) as exc:
@@ -1464,7 +1466,8 @@ def reject_description_result(result: Path, job: dict, *, previous_result: Path 
                                    'Das bisherige geometrisch geprüfte Ergebnis bleibt erhalten.')
                 return True
         job.update(status='error',result=False,quality='warning',geometric_draft=False,
-                   result_rejection='known_geometry',description_error=error or known_error,
+                   result_rejection=('description_inventory' if result_inventory_error(result,job.get('description',''),require_description=True)
+                                     else 'known_geometry'),description_error=error or known_error,
                    description_validation_version=DESCRIPTION_VALIDATION_VERSION,
                    message='Der neue Entwurf verletzt bereits verstandene Geometrievorgaben. '
                            'Die bisherige Startlösung bleibt als Vergleich erhalten.')

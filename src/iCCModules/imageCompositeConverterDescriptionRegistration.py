@@ -6,6 +6,7 @@ different basins; they never add raster-derived objects or random output shapes.
 from __future__ import annotations
 
 import copy
+from collections import Counter
 import math
 import re
 import zlib
@@ -32,6 +33,7 @@ def register_description_ir(geometry_ir, *, image, description, svg_fn, render_f
                                                   else (config or {}).get('seed', 0))
     rng = proposal_rng('description_ir_registration', geometry_ir, seed=effective_seed)
     cache = {}
+    rejection_reasons = Counter()
     evaluations, rejections, cache_hits, restarts, accepted = 0, 0, 0, 0, 0
     best, initial_error = None, None
     stop_reason = 'proposal_limit'
@@ -60,8 +62,9 @@ def register_description_ir(geometry_ir, *, image, description, svg_fn, render_f
                 metadata, shape, data = cached
                 return dict(metadata, rendered=np.frombuffer(zlib.decompress(data), dtype=np.uint8).reshape(shape))
             validate_svg_assertions(svg, assertions)
-        except (ValueError, SyntaxError):
+        except (ValueError, SyntaxError) as exc:
             rejections += 1
+            rejection_reasons[str(exc)] += 1
             return None
         if stopped():
             return None
@@ -223,7 +226,7 @@ def register_description_ir(geometry_ir, *, image, description, svg_fn, render_f
     elif not stopped():
         stop_reason = 'parameter_stagnation'
     report = dict(mode='description_geometry_ir_multistart', evaluations=evaluations,
-                  rejected_candidates=rejections, cache_hits=cache_hits, restarts=restarts,
+                  rejected_candidates=rejections,rejection_reasons=dict(rejection_reasons),cache_hits=cache_hits,restarts=restarts,
                   accepted=accepted, stop_reason=stop_reason, candidate_identities=trace)
     progress('description_ir_registration', event='registration_finished',
              **{k:v for k,v in report.items() if k!='candidate_identities'})

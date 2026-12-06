@@ -114,9 +114,11 @@ def symmetry_axes(description, objects):
     return axes
 
 
-def unresolved_symmetry(description, axes):
+def unresolved_symmetry(description, axes, relations=()):
     from src.iCCModules.imageCompositeConverterDescriptionClauses import subject_clauses
     covered = {(e['start'],e['end']) for axis in axes for e in axis.get('evidence',[])}
+    covered.update((e['start'],e['end']) for relation in relations if relation['kind']=='axial'
+                   for e in relation.get('evidence',[]))
     for clause in subject_clauses(description):
         text = _axis_scope_text(clause['text'])
         if (_positive_axis_claim(text)
@@ -124,6 +126,22 @@ def unresolved_symmetry(description, axes):
                 and (clause['start'],clause['end']) not in covered):
             return True
     return False
+
+
+def axial_relations(description, objects):
+    """Bind a line on a circle's axis without mirroring unrelated text/objects."""
+    from src.iCCModules.imageCompositeConverterDescriptionClauses import subject_clauses
+    circles = [o for o in objects if o['kind']=='circle']
+    lines = [o for o in objects if o['kind']=='line']
+    if len(circles)!=1 or len(lines)!=1:
+        return []
+    result = []
+    for clause in subject_clauses(description):
+        if re.fullmatch(r'(?:der|die)\s+(?:griff|linie)\s+liegt\s+auf\s+einer\s+'
+                        r'symmetrieachse\s+des\s+kreises',clause['text'],re.I):
+            result.append(dict(kind='axial',objects=[circles[0]['id'],lines[0]['id']],
+                evidence=[dict(start=clause['start'],end=clause['end'],text=clause['text'])]))
+    return result
 
 
 def orientations(description, objects):
@@ -293,6 +311,16 @@ def constrain_geometry(program, shapes):
     for key in singles:
         equation([(key,axis,1)],0.)
     for rel in program.get('relations',[]):
+        if rel['kind']=='axial':
+            ka,kb = rel['objects']; a,b = shapes[ka],shapes[kb]
+            direction = b['points'][1]-b['points'][0]
+            length = np.linalg.norm(direction)
+            if length<=1e-12:
+                raise InfeasibleSceneProposal('zero_length_axis_line')
+            normal = np.array([-direction[1],direction[0]])/length
+            equation([(ka,0,-normal[0]),(ka,1,-normal[1]),
+                      (kb,0,normal[0]),(kb,1,normal[1])],float((a['center']-b['center'])@normal))
+            continue
         if rel['kind'] not in {'coincident','attached'}:
             continue
         ka,kb = rel['objects']; a,b = shapes[ka],shapes[kb]

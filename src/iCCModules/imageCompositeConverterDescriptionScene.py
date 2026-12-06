@@ -247,14 +247,15 @@ def description_scene(description, assertions, program=None):
     issues = analysis['issues']+triangle_issues
     if diagonals and (len(parents) != 1 or len(diagonals) != 2):
         issues.append(dict(code='unresolved_diagonal_ownership', evidence=[o['evidence'] for o in diagonals]))
-    from src.iCCModules.imageCompositeConverterSceneConstraints import symmetry_axes, orientations, corner_attachment, unresolved_symmetry
+    from src.iCCModules.imageCompositeConverterSceneConstraints import symmetry_axes, orientations, corner_attachment, unresolved_symmetry, axial_relations
     axes = symmetry_axes(description,objects)
     orientations(description,objects)
     relations.extend(corner_attachment(description,objects))
+    relations.extend(axial_relations(description,objects))
     uncompiled = []
     for name, pattern in (('symmetry', r'\bsymmetr\w*|\bformsymmetrie\b|\bspiegelachse\w*'), ('parallel', r'\bparallel\w*'),
                           ('contact', r'\bberühr\w*|\bgemeinsam\w*\s+spitze')):
-        if (unresolved_symmetry(description,axes) if name=='symmetry' else re.search(pattern,words)) and not (
+        if (unresolved_symmetry(description,axes,relations) if name=='symmetry' else re.search(pattern,words)) and not (
                 name == 'symmetry' and assertions.get('symmetric_circle_lines') or
                 name == 'symmetry' and assertions.get('anchor_relations', {}).get('symmetry') or
                 name == 'contact' and assertions.get('symmetric_circle_lines', {}).get('touches_rim') or
@@ -365,7 +366,7 @@ def native_scene_geometry(svg, viewport=None):
         tag = node.tag.rsplit('}', 1)[-1]
         if tag in EXCLUDED:
             return
-        style = dict(inherited or {'stroke':'none', 'stroke-width':'1'})
+        style = dict(inherited or {'fill':'black', 'stroke':'none', 'stroke-width':'1'})
         for key in style:
             style[key] = node.get(key,style[key])
         matrix = _compose(parent, _transform(node.get('transform', '')))
@@ -435,6 +436,15 @@ def native_scene_geometry(svg, viewport=None):
                                 kinds.add('rhombus')
                     if kinds:
                         shape = dict(kinds=kinds, points=points, center=points.mean(axis=0))
+                        if ('rect' in kinds and max(lengths)>3*min(lengths)
+                                and style['fill'].casefold() not in {'none','transparent'}):
+                            # A painted rectangular strip is also a straight
+                            # shaft. Keep its footprint and physical identity;
+                            # relation matching may use its longitudinal axis.
+                            short = int(np.argmin(lengths))
+                            shape['line_points'] = np.array([
+                                (points[short]+points[(short+1)%4])/2,
+                                (points[(short+2)%4]+points[(short+3)%4])/2])
                         if kinds & {'rect','square'} and style['stroke'].casefold() not in {'none','transparent'}:
                             half = float(style['stroke-width'].removesuffix('px'))/2
                             if math.isfinite(half) and half>0:
@@ -521,6 +531,9 @@ def validate_scene_relations(svg, scene, tolerance=.01, *, compiled_only=False):
                                  equilateral=np.ptp(lengths) <= tolerance) for i in range(3))
         else:
             variants.append(shape)
+        if 'line_points' in shape:
+            line = dict(shape,kinds={'line','diagonal'},points=shape['line_points'])
+            variants.extend([line,dict(line,points=line['points'][::-1])])
     shapes = variants
     objects = {o['id']:o for o in scene['objects']}
     required = {key for rel in relations for key in rel['objects']} | shape_claims
@@ -540,6 +553,11 @@ def validate_scene_relations(svg, scene, tolerance=.01, *, compiled_only=False):
     def satisfied(rel, assigned):
         first, second = (shapes[assigned[key]] for key in rel['objects'])
         kind = rel['kind']
+        if kind == 'axial':
+            direction = second['points'][1]-second['points'][0]
+            length = np.linalg.norm(direction)
+            offset = first['center']-second['points'][0]
+            return length>0 and abs(offset[0]*direction[1]-offset[1]*direction[0])/length<=tolerance
         if kind == 'coincident':
             return any(np.linalg.norm(a-b) <= tolerance
                        for a in anchor(first, rel['anchors'][0]) for b in anchor(second, rel['anchors'][1]))

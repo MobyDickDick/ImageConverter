@@ -94,12 +94,13 @@ def test_exclusions_are_explicit_without_hiding_geometry_tests():
 def test_final_report_shows_failures_skips_and_the_current_run_folder():
     report = dict(stage='new',status='failed',folder='current-run/new',
                   counts=dict(passed=4,failed=1,skipped=1),results=[
-                      dict(status='failed',nodeid='test_bad',detail='Fehlerursache',log='current/pytest.log'),
+                      dict(status='failed',nodeid='test_bad',detail='Fehlerursache',log='current/pytest.log',artifacts='current/artifacts'),
                       dict(status='skipped',nodeid='test_optional',detail='optionale Abhängigkeit fehlt')])
     text = format_test_report(report)
     assert 'new / failed' in text and 'passed: 4' in text
     assert 'skipped: 1' in text and 'test_optional' in text
     assert 'Fehlerursache' in text and 'current/pytest.log' in text
+    assert 'Testdaten: current/artifacts' in text
     assert 'current-run/new' in text
 
 
@@ -120,3 +121,31 @@ def test_skipped_test_reason_survives_the_pytest_event_log():
     from tools.manual_pytest_events import report_details
     skipped=SimpleNamespace(when='setup',longrepr='optionales Modul fehlt',failed=False,skipped=True)
     assert 'optionales Modul fehlt' in report_details([skipped])
+
+
+def test_failed_worker_keeps_generated_evidence_next_to_its_log(tmp_path,monkeypatch):
+    from pathlib import Path
+    from tools import manual_test_runner as runner
+    evidence=[]
+    def fake_worker(command,*,env,**kwargs):
+        # Simulate the child protocol without starting a process or a test.
+        artifact_root=Path(next(arg.split('=',1)[1] for arg in command if arg.startswith('--basetemp=')))
+        artifact_root.mkdir(parents=True)
+        saved=artifact_root/'observed-result.svg'
+        saved.write_text('<svg/>',encoding='utf-8')
+        evidence.append(saved)
+        node='tests/test_example.py::test_conversion'
+        events=[dict(event='collected',nodes=[node]),dict(event='start',nodeid=node),
+                dict(event='finish',nodeid=node,status='failed',detail='quality gate',seconds=1.)]
+        Path(env['MANUAL_TEST_EVENTS']).write_text(''.join(json.dumps(event)+'\n' for event in events),encoding='utf-8')
+        class Completed:
+            returncode=1
+            def poll(self):
+                return self.returncode
+        return Completed()
+    monkeypatch.setattr(runner.subprocess,'Popen',fake_worker)
+    results=[]
+    runner.run_file('tests/test_example.py',[],[],{},tmp_path,results.append)
+    assert len(results)==1 and results[0]['status']=='failed'
+    assert evidence[0].read_text(encoding='utf-8')=='<svg/>'
+    assert evidence[0].parent==Path(results[0]['log']).parent/'artifacts'
