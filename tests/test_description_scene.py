@@ -82,7 +82,7 @@ def test_search_retains_the_existing_contact_graph_and_scoped_paint():
     assert draft_assertions(assertions)['description_scene'] == assertions['description_scene']
 
 
-@pytest.mark.parametrize('claim', ['Die Form ist vertikal symmetrisch.',
+@pytest.mark.parametrize('claim', ['Die Form ist bezüglich einer schrägen Achse symmetrisch.',
                                    'Die Linien sind parallel.'])
 def test_uncompiled_relations_remain_explicit_in_partial_general_programs(claim):
     assertions = description_assertions('Ein Quadrat und zwei Linien. '+claim)

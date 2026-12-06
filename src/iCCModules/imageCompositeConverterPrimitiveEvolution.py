@@ -27,8 +27,14 @@ from src.iCCModules.imageCompositeConverterAdaptiveSearch import (
 )
 from src.iCCModules.imageCompositeConverterSearchPortfolio import progress, settings
 from src.iCCModules.imageCompositeConverterSearchCycle import SearchCycle
+from src.iCCModules.imageCompositeConverterSceneConstraints import InfeasibleSceneProposal
 
-SCHEMA='primitive_evolution_v7'
+SCHEMA='primitive_evolution_v8'
+
+
+def evolution_program(description):
+    from src.imageConverterDraftSearch import declared_program
+    return declared_program(description)
 
 
 def search_binding(image,description,program,color_order='BGR'):
@@ -37,7 +43,7 @@ def search_binding(image,description,program,color_order='BGR'):
 
 
 def memory_folder(image,description,seed,directory,color_order='BGR'):
-    binding=search_binding(image,description,scene_program(description),color_order)
+    binding=search_binding(image,description,evolution_program(description),color_order)
     key=hashlib.sha256(json.dumps([binding,seed],sort_keys=True,ensure_ascii=False).encode()).hexdigest()
     return Path(directory)/key
 
@@ -96,7 +102,7 @@ def evolve_primitives(image, description, render_fn, *, seconds=None, max_evalua
                       color_order='BGR'):
     if color_order not in {'RGB','BGR'}:
         raise ValueError('Unsupported raster color order')
-    program=scene_program(description)
+    program=evolution_program(description)
     if program is None:
         raise ValueError('Diese Beschreibung wird von der freien Grundformensuche noch nicht vollständig unterstützt.')
     h,w=image.shape[:2]
@@ -133,7 +139,7 @@ def evolve_primitives(image, description, render_fn, *, seconds=None, max_evalua
     count=len(program['objects']); dimension=count*STRIDE
     constrained_paint=bool(program.get('paint_claims'))
     has_label=any(o['kind']=='text' for o in program['objects'])
-    structured=constrained_paint or has_label
+    structured=constrained_paint or has_label or bool(program['relations'] or program.get('symmetry_axes'))
 
     def search_goal(quality):
         if constrained_paint:
@@ -169,7 +175,7 @@ def evolve_primitives(image, description, render_fn, *, seconds=None, max_evalua
     history = SearchHistory()
     historical_best = None
     raster_seen = set()
-    duplicate_candidates = duplicate_rasters = 0
+    duplicate_candidates = duplicate_rasters = rejected_geometry = 0
     best_passed=None; passed_raster=None
     evaluations=0; total=0; resumed=False; restarts=0
     operators=Counter(); geometry_seen=set(); trace_hash='00'*32
@@ -198,7 +204,8 @@ def evolve_primitives(image, description, render_fn, *, seconds=None, max_evalua
         # Bound the actual rotated geometry, including stroke, in original
         # source coordinates; this never clips away an inconvenient object.
         for i,obj in enumerate(program['objects']):
-            single=dict(program,objects=[obj]); single.pop('symmetric_circle_lines',None)
+            single=dict(program,objects=[obj],relations=[],symmetry_axes=[])
+            single.pop('symmetric_circle_lines',None)
             s=geometry(single,p[i],w,h)[obj['id']]
             if obj['kind'] in {'circle','ellipse'}:
                 sx,sy=s['size']; a=s['angle']
@@ -241,6 +248,10 @@ def evolve_primitives(image, description, render_fn, *, seconds=None, max_evalua
         return p.ravel()
 
     def join(p):
+        if program.get('description_scene'):
+            # The common constructor already solves the declared anchors. The
+            # old sequential relaxation cannot handle its cardinal anchors.
+            return repair(p)
         p=p.reshape(count,STRIDE).copy()
         indices={o['id']:i for i,o in enumerate(program['objects'])}
         ordered=sorted(program['relations'],key=lambda r:r['kind']!='attached')
@@ -349,7 +360,8 @@ def evolve_primitives(image, description, render_fn, *, seconds=None, max_evalua
                         continue
 
     def check(svg,raster):
-        quality=pixel_quality(image,raster)
+        from src.iCCModules.imageCompositeConverterAdaptiveSearch import vector_candidate_quality
+        quality=vector_candidate_quality(image,raster,svg)
         try:
             validate_program_svg(svg,program)
             validate_svg_assertions(svg,assertions)
@@ -400,13 +412,19 @@ def evolve_primitives(image, description, render_fn, *, seconds=None, max_evalua
 
     def measure(p,operator):
         nonlocal evaluations,total,best,best_raster,best_valid,valid_raster,trace_hash,best_passed,passed_raster
-        nonlocal duplicate_candidates,duplicate_rasters
-        p=repair(p)
-        if structured and program['relations']:
-            # Keep declared connections on the search manifold. Otherwise a
-            # harmless paint mutation can lose its valid connected branch.
-            p=repair(join(p))
-        svg=program_svg(program,p,w,h,background_rgb)
+        nonlocal duplicate_candidates,duplicate_rasters,rejected_geometry
+        try:
+            p=repair(p)
+            if structured and program['relations'] and not program.get('description_scene'):
+                # Keep declared connections on the search manifold. Otherwise a
+                # harmless paint mutation can lose its valid connected branch.
+                p=repair(join(p))
+            svg=program_svg(program,p,w,h,background_rgb)
+        except InfeasibleSceneProposal as exc:
+            rejected_geometry += 1
+            progress(SCHEMA,event='geometric_proposal_rejected',reason=str(exc),operator=operator,
+                     rejected_geometry=rejected_geometry,evaluations=evaluations)
+            return None
         identity=candidate_identity(svg)
         if identity in seen and operator not in {'template_initialization','history_initialization'}:
             duplicate_candidates += 1
@@ -444,11 +462,12 @@ def evolve_primitives(image, description, render_fn, *, seconds=None, max_evalua
                   if edges.any() else np.ones((h,w),dtype='float32'))
         chamfer+=(float(distance[target_edges].mean()) if target_edges.any() else 0.)
         relations=relation_error(program,shapes,w,h)
-        score=float(mse+.035*(1-overlap)+.04*chamfer+.12*relations)
+        quality,valid=check(svg,raster)
+        regional = quality['regional_geometry']
+        score=float(mse+.035*(1-overlap)+.04*chamfer+.12*relations+.1*regional['loss'])
         item=dict(parameters=p,score=score,candidate=identity)
         # Both strategies protect the same valid incumbent, including simple
         # scenes. A smaller search loss cannot replace it with a contradiction.
-        quality,valid=check(svg,raster)
         history.add(p, score + int(not valid))
         improved=(best is None or (not valid,not quality['passed'],score)<
                   (not best.get('valid'),not best.get('quality',{}).get('passed'),best['score']))
@@ -634,6 +653,7 @@ def evolve_primitives(image, description, render_fn, *, seconds=None, max_evalua
                 strategy_switches=cycle.switches,strategies=strategies,
                 history_observations=len(history),
                 duplicate_candidates=duplicate_candidates,duplicate_rasters=duplicate_rasters,
+                rejected_geometry=rejected_geometry,
                 stop_reason=reason,resumed=resumed,trace_hash=trace_hash,checkpoint=str(folder) if folder else None,
                 elapsed_seconds=round(time.monotonic()-started,3),quality=quality,valid=valid)
     if folder:

@@ -139,6 +139,38 @@ def test_composite_population_and_relationship_scores_are_serializable(tmp_path)
     json.dumps(result['search_report'],allow_nan=False)
 
 
+def test_infeasible_geometric_proposal_is_reported_and_search_continues(monkeypatch,tmp_path):
+    from src.iCCModules import imageCompositeConverterPrimitiveEvolution as evolution
+    from src.iCCModules.imageCompositeConverterSceneConstraints import InfeasibleSceneProposal
+    original = evolution.program_svg
+    rejected = []
+
+    def reject_one(program,parameters,*args,**kwargs):
+        if not rejected:
+            rejected.append(True)
+            raise InfeasibleSceneProposal('inconsistent_geometric_constraints')
+        return original(program,parameters,*args,**kwargs)
+
+    monkeypatch.setattr(evolution,'program_svg',reject_one)
+    result,calls = run(tmp_path,budget=32)
+    assert rejected and len(calls)==32
+    assert result['search_report']['evaluations']==32
+    assert result['search_report']['rejected_geometry']==1
+    assert not result['quality']['passed']
+    json.dumps(result['search_report'],allow_nan=False)
+
+
+def test_unrelated_program_errors_are_not_hidden_as_geometric_rejections(monkeypatch,tmp_path):
+    from src.iCCModules import imageCompositeConverterPrimitiveEvolution as evolution
+
+    def broken_program(*args,**kwargs):
+        raise ValueError('invalid_program_definition')
+
+    monkeypatch.setattr(evolution,'program_svg',broken_program)
+    with pytest.raises(ValueError,match='invalid_program_definition'):
+        run(tmp_path,budget=32)
+
+
 def test_exported_relationships_survive_independent_validation():
     program=scene_program(DESCRIPTION)
     p=np.full((4,STRIDE),.5)

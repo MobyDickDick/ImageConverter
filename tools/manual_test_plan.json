@@ -1,0 +1,23 @@
+{
+  "new": [
+    "tests/detailtests/test_manual_test_runner.py",
+    "tests/test_general_scene_constraints.py",
+    "tests/test_parameter_space.py",
+    "tests/test_seed_retry.py",
+    "tests/test_sample_history_contract.py",
+    "tests/test_description_scene.py",
+    "tests/test_registration_work_quantum.py",
+    "tests/test_adaptive_conversion_search.py",
+    "tests/test_description_language.py",
+    "tests/test_scoped_paint.py",
+    "tests/test_primitive_evolution.py",
+    "tests/test_model_selection.py",
+    "tests/test_gui_search_time.py",
+    "tests/test_sample_alignment.py::test_whole_assembly_fit_handles_scale_position_and_jpeg",
+    "tests/test_exploratory_ap1.py",
+    "tests/test_exploratory_ap2.py",
+    "tests/test_exploratory_demo.py"
+  ],
+  "exclude_files": ["*plan_b*", "*workbench*", "*timeout*"],
+  "exclude_nodes": ["*::test_*plan_b*", "*::test_*workbench*"]
+}

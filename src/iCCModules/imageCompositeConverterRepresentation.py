@@ -424,7 +424,29 @@ def logical_inventory(svg, limits, symbol_strokes=0, diagonal_rails=False):
                 pass
     foreground_count = sum(not (n.tag.rsplit('}', 1)[-1] == 'rect' and n.get('fill', '').lower() in {'white', '#fff', '#ffffff'}
         and n.get('width') == root.get('width') and n.get('height') == root.get('height')) for _, n in visible)
-    def stroke_kind(direction):
+    diagonal_parent = None
+    if limits.get('diagonal') and any(limits.get(k) for k in ('rect','square','rhombus')) and not diagonal_rails:
+        # The absolute angle is not an object's role: a rotated square has
+        # horizontal/vertical diagonals and may have an oblique free connector.
+        from src.iCCModules.imageCompositeConverterDescriptionScene import native_scene_geometry
+        from src.iCCModules.imageCompositeConverterSceneConstraints import is_parent_diagonal
+        try:
+            native = native_scene_geometry(svg)
+            parents = [s for s in native if s['kinds'] & {'rect','square','rhombus'}]
+            if len(parents)==1:
+                parent = parents[0]
+                lines = [s['points'] for s in native if 'line' in s['kinds']]
+                roles = [[i for i,p in enumerate(lines) if any(is_parent_diagonal(parent,q,corners)
+                          for q in (p,p[::-1]))] for corners in ([0,2],[1,3])]
+                if any(i!=j for i in roles[0] for j in roles[1]):
+                    diagonal_parent = parent
+        except (ValueError,KeyError,TypeError):
+            pass  # Composite/clipped encodings retain their legacy checks.
+    def stroke_kind(direction, endpoints=None):
+        if diagonal_parent is not None and endpoints is not None:
+            original = np.asarray(endpoints) @ np.linalg.inv(viewport_matrix).T
+            return ('diagonal' if any(is_parent_diagonal(diagonal_parent,p,corners)
+                    for corners in ([0,2],[1,3]) for p in (original,original[::-1])) else 'line')
         return 'diagonal' if 'diagonal' in limits and min(abs(direction)) > 1e-6 else 'line'
     def nozzle(points):
         if not limits.get('nozzle') or points[:,0].min() > vx+vw*.15 or np.ptp(points[:,0]) > vw*.25:
@@ -490,7 +512,7 @@ def logical_inventory(svg, limits, symbol_strokes=0, diagonal_rails=False):
                 if symbol_strokes and np.linalg.norm(direction) <= max(vw, vh)*.25:
                     symbol_strokes -= 1
                     continue
-                kind = stroke_kind(direction)
+                kind = stroke_kind(direction,endpoints)
             except ValueError:
                 continue
         if tag == 'rect':
@@ -601,7 +623,7 @@ def logical_inventory(svg, limits, symbol_strokes=0, diagonal_rails=False):
                             continue
                     # A bent polyline cannot certify one straight object.
                     for a, b in zip(vertices, vertices[1:]):
-                        kind = stroke_kind(b-a)
+                        kind = stroke_kind(b-a,np.array([a,b]))
                         inventory[kind] = inventory.get(kind, 0)+1
                 elif len(vertices) == 3:
                     inventory['triangle'] = inventory.get('triangle', 0)+1

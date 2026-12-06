@@ -20,6 +20,9 @@ import numpy as np
 
 from src.iCCModules.imageCompositeConverterSceneProgram import STRIDE, VERSION, program_svg
 from src.iCCModules.imageCompositeConverterSearchCycle import SearchCycle
+from src.imageConverterParameterSpace import (
+    BroadParameters, ParameterVisits, active_fields, local_parameter, local_history, repair_parameters,
+)
 
 KINDS = ('circle', 'ellipse', 'rect', 'square', 'rhombus', 'triangle', 'line')
 FONTS = tuple((family, weight) for family in ('Arial', 'Times New Roman', 'Courier New')
@@ -53,6 +56,17 @@ def declared_program(description):
     fallback = dict(schema=VERSION, objects=objects, relations=[], paint_claims=[],
                     outline=False, no_gradient=False)
     return scene_search_program(assertions['description_scene'], fallback)
+
+
+def validate_proposal_geometry(svg, assertions):
+    """Keep structure exact while paint can still improve over several probes."""
+    from src.iCCModules.imageCompositeConverterRepresentation import validate_object_limits
+    from src.iCCModules.imageCompositeConverterDescriptionScene import validate_scene_relations
+    validate_object_limits(svg,assertions.get('objects',{}),complete=True,
+                          symbol_strokes=assertions.get('symbol_strokes',0),
+                          text_count=len(assertions['labels']) if assertions.get('labels') else None)
+    if assertions.get('description_scene'):
+        validate_scene_relations(svg,assertions['description_scene'])
 
 
 def hypotheses(image, description, rng):
@@ -210,7 +224,8 @@ def hypotheses(image, description, rng):
                 if obj['kind'] == 'text':
                     obj.update(font_family=family, font_weight=weight)
             result.append((variant, values.copy()))
-    return result
+    from src.iCCModules.imageCompositeConverterSceneConstraints import constraint_variants
+    return [(variant,values.copy()) for program,values in result for variant in constraint_variants(program)]
 
 
 def text_matches(image, pool, render, deadline, *, yield_probes=False):
@@ -290,7 +305,14 @@ def candidate_rank(svg, quality, assertions):
     excess = object_limit_excess(svg,assertions.get('objects',{}),
         complete=assertions.get('objects_complete',False),
         symbol_strokes=assertions.get('symbol_strokes',0)) if assertions.get('objects') else 0
-    return (bool(excess),error,not quality['passed'],
+    structural_error = bool(excess)
+    scene = assertions.get('description_scene')
+    if scene and not (scene['issues'] or scene['uncompiled_relations'] or scene.get('deferred_relations')):
+        try:
+            validate_proposal_geometry(svg,assertions)
+        except ValueError:
+            structural_error = True
+    return (structural_error,error or not quality.get('regional_geometry',{}).get('passed',True),not quality['passed'],
             quality.get('selection_score',vector_quality_score(quality)))
 
 
@@ -432,7 +454,7 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
 
     background = np.median(np.concatenate((image[0],image[-1],image[:,0],image[:,-1])),axis=0)[::-1]
     grayscale = bool(np.percentile(np.ptp(image.astype(float),axis=2),99)<10)
-    seen = set(); geometries = set(); rasters = set(); trace = hashlib.sha256()
+    seen = set(); geometries = set(); rasters = set(); rendered_rasters = set(); trace = hashlib.sha256()
     improvement_history = []
     evaluations = improvements = 0
     best_rank = best_svg = free_best = best_model = None
@@ -444,17 +466,26 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
     native_history = SearchHistory()
     native_svgs = []
     historical_count = 0
+    imported_native_models = 0
+    incumbent_refinements = 0
     duplicate_candidates = duplicate_rasters = 0
+    rejected_geometry = 0
+    from collections import Counter
+    rejection_reasons = Counter()
+    proposed_parameters, rendered_parameters = ParameterVisits(),ParameterVisits()
+    broad_parameters = BroadParameters(rng)
     from src.iCCModules.imageCompositeConverterSceneProgram import scene_program, sample_parameters
-    start_program = scene_program(description)
+    start_program = declared_program(description)
 
     def record_history(svg, model, loss):
+        nonlocal imported_native_models
         native_history.add([len(native_svgs)], loss)
         native_svgs.append(svg)
         if model is None and start_program:
             imported = sample_parameters(start_program,svg,w,h)
             if imported is not None:
                 model = (start_program,imported.reshape(-1,STRIDE))
+                imported_native_models += 1
         if model is not None:
             program, values = model
             key = json.dumps(program, sort_keys=True)
@@ -480,6 +511,7 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
         identity = bytes.fromhex(candidate_identity(svg))
         if identity in seen and not existing:
             duplicate_candidates += 1
+            rejection_reasons['duplicate_svg'] += 1
             return None
         seen.add(identity)
         if assertions.get('objects'):
@@ -490,10 +522,20 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
                 # Bad topology is not a rendered search strategy. Incomplete
                 # drafts remain possible, but foreign forms never enter the
                 # attempt stream or displace the declared inventory.
+                rejection_reasons['inventory'] += 1
+                return None
+        if start_program is not None and start_program.get('relation_support')!='partial':
+            try:
+                validate_proposal_geometry(svg,assertions)
+            except ValueError as exc:
+                rejection_reasons['geometry_contract:'+str(exc).split(':')[0]] += 1
                 return None
         rendered = render_svg(svg,w,h)
         if rendered is None:
+            rejection_reasons['render_failure'] += 1
             return None
+        if model is not None:
+            rendered_parameters.add(model[0],model[1],grayscale)
         raster = rendered[:,:,::-1].copy()
         raster_id = raster_identity(rendered)
         if raster_id in rasters and not existing:
@@ -502,6 +544,7 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
             # It is not a new image, but remains a measured observation and
             # an actual visit to the changed object in the complete history.
         rasters.add(raster_id)
+        rendered_rasters.add(raster_id)
         quality = vector_candidate_quality(image,raster,svg)
         evaluations += 1; trace.update(identity)
         strategies[strategy]['evaluations'] += 1
@@ -517,12 +560,13 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
         # outrank a construction that stays within the declared inventory.
         rank = candidate_rank(svg,quality,assertions)
         loss = float(np.mean(np.square(raster.astype(float)-image).mean(axis=2)*optimization_weights)/255**2)
+        loss += .1*quality.get('regional_geometry',{}).get('loss',0.)
         # Pixel acceptance is a final gate, not a unit penalty on continuous
         # draft fitness: adding one to every unfinished draft erased almost
         # all selection pressure between good and poor historical layouts.
         history_loss = loss + sum(bool(value) for value in rank[:2])
         record_history(svg,model,history_loss)
-        if model is not None and not any(rank[:2]) and loss<optimization_loss:
+        if model is not None and not rank[0] and loss<optimization_loss:
             optimization_loss,optimization_model = loss,model
             optimization_improvements += 1
         if executable and (best_rank is None or rank < best_rank):
@@ -555,13 +599,23 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
     def snapshot(reason):
         return dict(description_scene=assertions.get('description_scene'),
                     stop_reason=reason,evaluations=evaluations,distinct_geometries=len(geometries),
-                    distinct_rasters=len(rasters),improvement_history=improvement_history,
+                    distinct_rasters=len(rendered_rasters),improvement_history=improvement_history,
+                    historical_raster_identities=len(rasters-rendered_rasters),
                     optimization_loss=optimization_loss if optimization_model is not None else None,
                     optimization_improvements=optimization_improvements,
                     improvements=improvements,trace_sha256=trace.hexdigest(),
                     history_observations=len(native_history),
                     historical_observations=historical_count,
+                    imported_native_models=imported_native_models,
+                    incumbent_refinements=incumbent_refinements,
+                    starting_models=len(start_models),
                     duplicate_candidates=duplicate_candidates,duplicate_rasters=duplicate_rasters,
+                    rejected_geometry=rejected_geometry,
+                    rejection_reasons=dict(rejection_reasons),
+                    proposed_parameter_ranges=proposed_parameters.report(),
+                    rendered_parameter_ranges=rendered_parameters.report(),
+                    parameter_coverage='marginal samples only; no joint space coverage proof',
+                    parameter_space_version=1,
                     parameter_history_observations=sum(len(entry[1]) for entry in model_histories.values()),
                     element_evaluations=element_evaluations,operators=operators,
                     strategy=cycle.phase,strategy_switches=cycle.switches,
@@ -603,6 +657,7 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
         if time.time() >= deadline:
             break
         parameters = sample_parameters(start_program,svg,w,h) if start_program else None
+        imported_native_models += int(parameters is not None)
         model = (start_program,parameters.reshape(-1,STRIDE)) if parameters is not None else None
         measure(svg,'local',existing=True,model=model)
         if model is not None:
@@ -610,7 +665,7 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
     pool = hypotheses(image,description,rng) if time.time() < deadline else []
     pool = start_models + pool
     if not pool and best_svg is None:
-        return snapshot('blank_source')
+        return snapshot('unsupported_inventory' if assertions.get('objects') else 'blank_source')
     if pool:
         element_evaluations.update({obj['id']:0 for obj in pool[0][0]['objects']})
     @tracked_renderer
@@ -625,10 +680,7 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
 
     def free_candidates():
         def random_layout(program,base):
-            values = base.copy()
-            values[:,:2] = rng.uniform(.08,.92,(len(values),2))
-            values[:,2:4] = rng.uniform(.06,.7,(len(values),2))
-            values[:,4] = rng.uniform(0,1,len(values))
+            values = broad_parameters.proposal(program,base,grayscale)
             # Independent placement, rotation and layer order retain the
             # prescribed shape identities and their associated paint/labels.
             permutation = rng.permutation(len(values))
@@ -656,8 +708,8 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
             index = int(rng.integers(len(values)))
             # Free blocks retain their own promising branches as well as fresh
             # starts; local blocks independently refine the global incumbent.
-            values[index,:6] += rng.normal(0,.12,6)
-            values[index,6:] += rng.normal(0,.08,STRIDE-6)
+            for field in active_fields(program,grayscale)[index]:
+                values[index,field] += rng.normal(0,.12 if field<6 else .08)
             if program['objects'][index]['kind']=='text' and rng.random()<.2:
                 program = copy.deepcopy(program)
                 family,weight = FONTS[int(rng.integers(len(FONTS)))]
@@ -670,21 +722,22 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
     free = free_candidates()
     local_turn = broad_turn = 0
     parameter_turns = {}
+    from src.iCCModules.imageCompositeConverterSceneConstraints import InfeasibleSceneProposal
     def measure_program(program,values,strategy,index):
-        p = np.clip(values,0.,1.).copy()
-        p[:,2:4] = np.clip(p[:,2:4],.025,.95)
-        p[:,5] = np.clip(p[:,5],.01,.8); p[:,4] %= 1
-        if grayscale:
-            for offset in (6,9,12):
-                p[:,offset:offset+3] = p[:,offset:offset+3].mean(axis=1)[:,None]
-        for obj,row in zip(program['objects'],p):
-            if obj['kind'] in {'circle','square'}:
-                diameter = min(row[2]*w,row[3]*h)
-                row[2:4] = [diameter/w,diameter/h]
-            if obj.get('role') == 'symbol':
-                row[2] = min(row[2],max(w,h)*.24/w)
-                row[4] = round(row[4]*4)/4
-        svg = program_svg(program,p,w,h,background)
+        nonlocal rejected_geometry,last_notice
+        p = repair_parameters(program,values,w,h,grayscale)
+        proposed_parameters.add(program,p,grayscale)
+        try:
+            svg = program_svg(program,p,w,h,background)
+        except InfeasibleSceneProposal as exc:
+            # An inconsistent geometric proposal is rejected, not a reason to
+            # end the whole user's remaining search interval.
+            rejected_geometry += 1
+            rejection_reasons['construction:'+str(exc)] += 1
+            if time.time()-last_notice>=2:
+                last_notice = time.time()
+                progress(snapshot('searching'))
+            return None,p
         changed = program['objects'][index]['id'] if index is not None else None
         return measure(svg,strategy,changed,model=(program,p.copy())),p
 
@@ -717,48 +770,18 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
             if model_histories:
                 frontier = ('pixels' if optimization_model is not None and
                             (best_model is None or (cycle.switches//2)%2) else 'selection')
-                entries = list(model_histories.values())
-                # More visits alone must not make a font/layout model fitter.
-                # Every observation affects its mean historical fitness.
-                weights = np.array([entry[1].total_weight/len(entry[1]) for entry in entries])
-                program, history = entries[int(rng.choice(len(entries), p=weights/weights.sum()))]
-                base = history.best
                 incumbent = optimization_model if frontier=='pixels' else best_model
+                program,history,focused = local_history(model_histories,incumbent,local_turn,rng)
+                incumbent_refinements += int(focused)
+                base = history.best
                 if incumbent is not None and json.dumps(incumbent[0],sort_keys=True)==json.dumps(program,sort_keys=True):
                     base = incumbent[1]
                 cursor = (json.dumps(program,sort_keys=True),frontier)
                 parameter_turn = parameter_turns.get(cursor,0)
-                fields = {'text':(0,1,2,3,6),'line':(0,1,2,4,5,9),
-                          'circle':(0,1,2,5,6,9,12,15,16),
-                          'square':(0,1,2,4,5,6,9,12,15,16)}
-                active = [fields.get(obj['kind'],(0,1,2,3,4,5,6,9,12,15,16))
-                          for obj in program['objects']]
-                active = [tuple(f for f in row if f != 3) if obj.get('equilateral') else row
-                          for obj,row in zip(program['objects'],active)]
-                if program.get('symmetric_circle_lines'):
-                    active = [tuple(f for f in row if not (obj['kind']=='line' and f==2)) if obj['id']!='line_1' else ()
-                              for obj,row in zip(program['objects'],active)]
-                if program.get('no_gradient'):
-                    active = [tuple(f for f in row if f not in (12,16)) for row in active]
-                if not grayscale:
-                    active = [tuple(row)+tuple(c for start in (6,9,12) if start in row for c in (start+1,start+2))
-                              for row in active]
-                schedule = [(i,row[j],step,sign) for step in (.04,.015,.006,.002,.0005,.000125)
-                            for j in range(max(map(len,active)))
-                            for i,row in enumerate(active) if j<len(row) for sign in (-1,1)]
-                obj,field,step,sign = schedule[parameter_turn%len(schedule)]
                 # Separate cursors preserve complete signed sweeps while the
                 # cycle gives both frontiers bounded, interleaved local work.
                 parameter_turns[cursor] = parameter_turn+1
-                # Full-history suggestions guide the visited coordinate inside
-                # this sweep's trust region. Recombining every coordinate on
-                # every fine step otherwise prevents subpixel convergence.
-                learned = history.proposal(rng,anchor=base,radius=step*.25)
-                values = base.copy(); values[obj,field] = learned[obj,field]+step*sign
-                if field==2 and program['objects'][obj]['kind'] in {'circle','square'}:
-                    values[obj,3] = values[obj,2]*w/h
-                if field in (6,9,12) and grayscale:
-                    values[obj,field+1:field+3] = values[obj,field]
+                values,obj,field = local_parameter(program,base,parameter_turn,grayscale,history,rng)
                 measure_program(program,values,strategy,obj)
                 local_turn += 1
                 continue

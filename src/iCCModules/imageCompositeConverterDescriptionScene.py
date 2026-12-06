@@ -226,6 +226,10 @@ def description_scene(description, assertions, program=None):
         for obj in program['objects']:
             kind = obj['kind']; index = indices.get(kind, 0); indices[kind] = index+1
             mapping[obj['id']] = f'{kind}_{index}'
+            if obj.get('side'):
+                target = next((o for o in objects if o['id']==mapping[obj['id']]),None)
+                if target is not None:
+                    target['side'] = obj['side']
         for relation in program['relations']:
             relations.append(dict(deepcopy(relation), objects=[mapping[k] for k in relation['objects']],
                                   evidence=[dict(start=0, end=len(description), text=description)]))
@@ -242,10 +246,14 @@ def description_scene(description, assertions, program=None):
     issues = analysis['issues']+triangle_issues
     if diagonals and (len(parents) != 1 or len(diagonals) != 2):
         issues.append(dict(code='unresolved_diagonal_ownership', evidence=[o['evidence'] for o in diagonals]))
+    from src.iCCModules.imageCompositeConverterSceneConstraints import symmetry_axes, orientations, corner_attachment, unresolved_symmetry
+    axes = symmetry_axes(description,objects)
+    orientations(description,objects)
+    relations.extend(corner_attachment(description,objects))
     uncompiled = []
-    for name, pattern in (('symmetry', r'\bsymmetrisch\w*|\bformsymmetrie\b'), ('parallel', r'\bparallel\w*'),
+    for name, pattern in (('symmetry', r'\bsymmetr\w*|\bformsymmetrie\b|\bspiegelachse\w*'), ('parallel', r'\bparallel\w*'),
                           ('contact', r'\bberühr\w*|\bgemeinsam\w*\s+spitze')):
-        if re.search(pattern, words) and not (
+        if (unresolved_symmetry(description,axes) if name=='symmetry' else re.search(pattern,words)) and not (
                 name == 'symmetry' and assertions.get('symmetric_circle_lines') or
                 name == 'symmetry' and assertions.get('anchor_relations', {}).get('symmetry') or
                 name == 'contact' and assertions.get('symmetric_circle_lines', {}).get('touches_rim') or
@@ -253,7 +261,7 @@ def description_scene(description, assertions, program=None):
             uncompiled.append(name)
     return dict(schema=SCHEMA, source=dict(text=description,
                 sha256=hashlib.sha256(description.encode('utf-8')).hexdigest()),
-                objects=objects, inventory=dict(inventory), groups=groups, relations=relations,
+                objects=objects, inventory=dict(inventory), groups=groups, relations=relations, symmetry_axes=axes,
                 paint_claims=deepcopy(assertions.get('scoped_paint', [])), issues=issues,
                 uncompiled_relations=uncompiled, deferred_relations=deferred,
                 translation_status='needs_review' if issues or uncompiled or deferred else 'bounded',
@@ -267,6 +275,7 @@ def scene_search_program(scene, fallback):
     result = deepcopy(fallback)
     # Scene identity is stable across selection, proposals and validation.
     result['description_scene'] = deepcopy(scene)
+    result['symmetry_axes'] = deepcopy(scene.get('symmetry_axes',[]))
     result['relation_support'] = ('partial' if scene['issues'] or scene['uncompiled_relations']
                                   or scene.get('deferred_relations') else 'bounded')
     indices, identifiers = {}, {}
@@ -277,6 +286,11 @@ def scene_search_program(scene, fallback):
         if obj['kind']=='triangle':
             claim = next(o for o in scene['objects'] if o['id']==f'{kind}_{index}')
             obj['equilateral'] = claim.get('equilateral',False)
+        claim = next((o for o in scene['objects'] if o['id']==f'{kind}_{index}'),{})
+        if 'orientation' in claim:
+            obj['orientation'] = claim['orientation']
+        if 'side' in claim:
+            obj['side'] = claim['side']
     for relation in scene['relations']:
         plain = {k:deepcopy(v) for k,v in relation.items() if k != 'evidence'}
         plain['objects'] = [identifiers[key] for key in plain['objects']]
@@ -311,27 +325,25 @@ def rebind_inherited_scene(description, assertions, parent_assertions):
                 relation['evidence'] = [dict(deepcopy(e), source_sha256=e.get('source_sha256',parent['source']['sha256']))
                                         for e in previous_relation['evidence']]
         scene['uncompiled_relations'] = sorted(set(scene['uncompiled_relations']+parent['uncompiled_relations']))
+        if parent.get('symmetry_axes'):
+            if scene['inventory']==parent['inventory']:
+                scene['symmetry_axes'] = deepcopy(parent['symmetry_axes'])
+                for axis in scene['symmetry_axes']:
+                    for evidence in axis['evidence']:
+                        evidence.setdefault('source_sha256',parent['source']['sha256'])
+            else:
+                # The inherited axis names the parent's objects. A changed
+                # inventory needs scoped inheritance, not an invented global
+                # axis over newly added labels/objects.
+                scene['uncompiled_relations'] = sorted(set(scene['uncompiled_relations']+['symmetry']))
         scene['issues'].extend(deepcopy(parent['issues']))
         if scene['issues'] or scene['uncompiled_relations']:
             scene['translation_status'] = 'needs_review'
     return scene
 
 
-def validate_scene_relations(svg, scene, tolerance=.01):
-    """Check displayed native geometry without trusting IDs or scene markers.
-
-    All related objects share one injective assignment. A line cannot satisfy
-    two diagonals, and separately satisfiable pairs cannot hide a broken group.
-    Existing closed-inventory and style checks still run in the caller.
-    """
-    if any(issue['code']=='unresolved_triangle_attribute_scope' for issue in scene['issues']):
-        raise ValueError('unresolved_triangle_attribute_scope')
-    if scene['uncompiled_relations']:
-        raise ValueError('uncompiled_relations:'+','.join(scene['uncompiled_relations']))
-    relations = scene['relations']
-    shape_claims = {o['id'] for o in scene['objects'] if o.get('isosceles') or o.get('equilateral')}
-    if not relations and not shape_claims:
-        return
+def native_scene_geometry(svg, viewport=None):
+    """Read native displayed primitives, including inherited SVG transforms."""
     import math
     import numpy as np
     from xml.etree import ElementTree as ET
@@ -340,6 +352,13 @@ def validate_scene_relations(svg, scene, tolerance=.01):
     from src.iCCModules.imageCompositeConverterSvgStyles import inline_simple_svg_styles
 
     root = ET.fromstring(inline_simple_svg_styles(svg))
+    mapping = (1.,0.,0.,1.,0.,0.)
+    view = None
+    if viewport is not None:
+        from src.iCCModules.imageCompositeConverterCanvas import _dimensions, _mapping
+        width,height,view = _dimensions(root,*viewport)
+        sx,sy,ox,oy = _mapping(root,width,height,view)
+        mapping = (sx,0.,0.,sy,ox,oy)
     shapes = []
     def visit(node, parent=(1., 0., 0., 1., 0., 0.), inherited=None):
         tag = node.tag.rsplit('}', 1)[-1]
@@ -350,6 +369,7 @@ def validate_scene_relations(svg, scene, tolerance=.01):
             style[key] = node.get(key,style[key])
         matrix = _compose(parent, _transform(node.get('transform', '')))
         a,b,c,d,tx,ty = matrix
+        before = len(shapes)
         def mapped(points):
             result = np.asarray(points, dtype=float) @ np.array([[a,b],[c,d]]) + [tx,ty]
             if not np.isfinite(result).all():
@@ -363,6 +383,13 @@ def validate_scene_relations(svg, scene, tolerance=.01):
             if abs(math.hypot(a,b)-math.hypot(c,d)) > 1e-7 or abs(a*c+b*d) > 1e-7:
                 raise ValueError('deformed_circle')
             shapes.append(dict(kinds={'circle'}, center=center, radius=radius))
+        elif tag == 'ellipse':
+            center = mapped([[float(node.get('cx',0)),float(node.get('cy',0))]])[0]
+            rx,ry = float(node.get('rx',0)),float(node.get('ry',0))
+            if not math.isfinite(rx+ry) or min(rx,ry)<=0:
+                raise ValueError('invalid_ellipse')
+            shapes.append(dict(kinds={'ellipse'},center=center,
+                               ellipse_axes=np.array([[rx*a,rx*b],[ry*c,ry*d]])))
         elif tag == 'text':
             # The existing native-label validator owns typography and content.
             import fitz
@@ -375,6 +402,9 @@ def validate_scene_relations(svg, scene, tolerance=.01):
             background = (tag == 'rect' and node.get('fill', '').casefold() in {'white', '#fff', '#ffffff'}
                           and node.get('width') == root.get('width') and node.get('height') == root.get('height')
                           and node.get('stroke', 'none') == 'none')
+            if tag=='rect' and view is not None and style['stroke']=='none' and node.get('fill','').casefold() in {'white','#fff','#ffffff'}:
+                x,y,w,h = [float(node.get(key,0)) for key in ('x','y','width','height')]
+                background |= x<=view[0] and y<=view[1] and x+w>=view[0]+view[2] and y+h>=view[1]+view[3]
             if not background:
                 paths = path_points(node)
                 if tag == 'line':
@@ -418,9 +448,34 @@ def validate_scene_relations(svg, scene, tolerance=.01):
                                     axes.append(half*unit@np.array([[a,b],[c,d]]))
                                 shape['corner_ink_axes'] = axes
                         shapes.append(shape)
+        width = float(style['stroke-width'].removesuffix('px'))
+        if not math.isfinite(width) or width<0:
+            raise ValueError('invalid_stroke_width')
+        linear = np.array([[a,b],[c,d]])
+        for shape in shapes[before:]:
+            shape['stroke_tensor'] = width**2*linear.T@linear
         for child in node:
             visit(child, matrix, style)
-    visit(root)
+    visit(root,mapping)
+    return shapes
+
+
+def validate_scene_relations(svg, scene, tolerance=.01):
+    """Independent geometry and one consistent injective relation assignment."""
+    import math
+    import numpy as np
+    if any(issue['code']=='unresolved_triangle_attribute_scope' for issue in scene['issues']):
+        raise ValueError('unresolved_triangle_attribute_scope')
+    if scene['uncompiled_relations']:
+        raise ValueError('uncompiled_relations:'+','.join(scene['uncompiled_relations']))
+    relations = scene['relations']
+    shape_claims = {o['id'] for o in scene['objects'] if o.get('isosceles') or o.get('equilateral') or 'orientation' in o or 'side' in o}
+    if not relations and not shape_claims and not scene.get('symmetry_axes'):
+        return
+    shapes = native_scene_geometry(svg)
+    if scene.get('symmetry_axes'):
+        from src.iCCModules.imageCompositeConverterSceneConstraints import validate_symmetry
+        validate_symmetry(shapes,scene['symmetry_axes'],tolerance)
     variants = []
     for physical, shape in enumerate(shapes):
         shape = dict(shape, physical=physical)
@@ -442,13 +497,16 @@ def validate_scene_relations(svg, scene, tolerance=.01):
     required = {key for rel in relations for key in rel['objects']} | shape_claims
     choices = {key:[i for i,s in enumerate(shapes) if objects[key]['kind'] in s['kinds']
                     and (not objects[key].get('isosceles') or s.get('isosceles'))
-                    and (not objects[key].get('equilateral') or s.get('equilateral'))] for key in required}
+                    and (not objects[key].get('equilateral') or s.get('equilateral'))
+                    and ('orientation' not in objects[key] or
+                         abs((s['points'][1,0]-s['points'][0,0])*np.sin(objects[key]['orientation'])-
+                             (s['points'][1,1]-s['points'][0,1])*np.cos(objects[key]['orientation']))<=tolerance)] for key in required}
     if any(not possible for possible in choices.values()):
         raise ValueError('missing_related_objects')
 
     def anchor(shape, role):
-        points = shape['points']
-        return [points[1 if role == 'end' else 0]]
+        from src.iCCModules.imageCompositeConverterSceneConstraints import anchor as geometric_anchor
+        return [geometric_anchor(shape,role)]
 
     def satisfied(rel, assigned):
         first, second = (shapes[assigned[key]] for key in rel['objects'])
@@ -457,19 +515,8 @@ def validate_scene_relations(svg, scene, tolerance=.01):
             return any(np.linalg.norm(a-b) <= tolerance
                        for a in anchor(first, rel['anchors'][0]) for b in anchor(second, rel['anchors'][1]))
         if kind == 'diagonal':
-            parent, line = first['points'], second['points']
-            for j, corner in enumerate(rel['corners']):
-                delta = line[j]-parent[corner]
-                if np.linalg.norm(delta)<=tolerance:
-                    continue
-                axes = first.get('corner_ink_axes')
-                if axes is None:
-                    return False
-                # Bound both parent-local components, including nonuniform
-                # SVG transforms; unrelated endpoints still cannot be reused.
-                if np.max(abs(np.linalg.solve(axes[corner].T,delta)))>1+tolerance/np.min(np.linalg.norm(axes[corner],axis=1)):
-                    return False
-            return True
+            from src.iCCModules.imageCompositeConverterSceneConstraints import is_parent_diagonal
+            return is_parent_diagonal(first,second['points'],rel['corners'],tolerance)
         if kind == 'inside':
             return np.linalg.norm(first['center']-second['center'])+second['radius'] <= first['radius']+tolerance
         if kind == 'attached':
@@ -494,6 +541,11 @@ def validate_scene_relations(svg, scene, tolerance=.01):
         if attempts > 10000:
             raise ValueError('ambiguous_relation_assignment')
         if index == len(ordered):
+            for axis,first,second in ((0,'links','rechts'),(1,'oben','unten')):
+                left = [shapes[assigned[key]]['center'][axis] for key in assigned if objects[key].get('side')==first]
+                right = [shapes[assigned[key]]['center'][axis] for key in assigned if objects[key].get('side')==second]
+                if left and right and max(left)>=min(right):
+                    return False
             return True
         key = ordered[index]
         for candidate in choices[key]:

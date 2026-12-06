@@ -217,6 +217,56 @@ def test_simplified_model_cannot_replace_the_better_actual_template(tmp_path,mon
     assert np.array_equal(render_svg((tmp_path/'result.svg').read_text(),64,64),target)
 
 
+@pytest.mark.parametrize('case',[
+    'worse_pixels','worse_independent','better_preview','foreign_start','disabled_start','strict_mode',
+])
+def test_start_with_unmet_relation_remains_an_image_floor_without_a_false_pass(tmp_path,monkeypatch,case):
+    # Exercise final adoption with supplied measurements; no renderer or worker.
+    reference=SVG.replace('<svg ','<svg data-test-variant="reference" ',1)
+    candidate=SVG.replace('cx="32"','cx="20"').replace('<svg ','<svg data-test-variant="candidate" ',1)
+    improved=SVG.replace('cx="32"','cx="31"').replace('<svg ','<svg data-test-variant="improved" ',1)
+    (tmp_path/'sample.svg').write_text(reference,encoding='utf-8')
+    (tmp_path/'result.svg').write_text(candidate,encoding='utf-8')
+    Image.new('RGB',(64,64),'white').save(tmp_path/'source.png')
+    if case=='better_preview':
+        (tmp_path/'live-preview.svg').write_text(improved,encoding='utf-8')
+
+    def quality(text,independent=False):
+        loss = .1 if 'data-test-variant="reference"' in text else .02 if 'data-test-variant="improved"' in text else .4
+        if case=='worse_independent' and 'data-test-variant="candidate"' in text:
+            loss = .3 if independent else .05
+        return dict(passed=False,normalized_mse=loss,foreground_mse=loss,
+                    foreground_iou=1-loss,edge_alignment=1-loss,
+                    observed_foreground_pixels=10,output_foreground_pixels=10)
+
+    monkeypatch.setattr(gui,'catalog_descriptions',lambda:{})
+    normalized=[]
+    monkeypatch.setattr(gui,'contain_result',lambda path,*args:normalized.append(path))
+    monkeypatch.setattr(gui,'saved_svg_quality',lambda source,path:quality(path.read_text(encoding='utf-8')))
+    monkeypatch.setattr(gui,'result_description_error',lambda path,text:
+                        'primitive_relation:broken_horizontal_symmetry' if 'data-test-variant="reference"' in path.read_text(encoding='utf-8') else '')
+    monkeypatch.setattr(gui,'result_inventory_error',lambda path,text:
+                        'foreign_object' if case=='foreign_start' and path.name=='sample.svg' else '')
+    import src.imageConverterPreview as preview
+    monkeypatch.setattr(preview,'standards_quality',lambda pixels,svg:quality(svg,independent=True))
+    job=dict(width=64,height=64,description='Ein Kreis.',result=True,quality='warning',
+             profile='explore5',sample=True,use_current_svg=True,sample_disabled=case=='disabled_start',
+             conversion_policy='description_only_v1' if case=='strict_mode' else 'description_guided_v1')
+    gui.retain_best_preview(tmp_path,job)
+    final=(tmp_path/'result.svg').read_text(encoding='utf-8')
+    assert (tmp_path/'sample.svg').read_text(encoding='utf-8')==reference
+    assert tmp_path/'sample.svg' not in normalized
+    assert job['quality']=='warning'
+    if case in {'worse_pixels','worse_independent'}:
+        assert final==reference and job['retained_start']
+        assert job['description_error']=='primitive_relation:broken_horizontal_symmetry'
+        assert not job['geometric_draft'] and not job['general_search_reference_passed']
+    elif case=='better_preview':
+        assert 'data-test-variant="improved"' in final and not job['description_error']
+    else:
+        assert final==candidate and not job.get('retained_start')
+
+
 @pytest.mark.parametrize('profile',['quick','explore5'])
 @pytest.mark.per_test_timeout(45,fail_on_timeout=True)
 def test_reported_original_preserves_the_supplied_solution_in_real_gui_worker(manager,monkeypatch,tmp_path,profile):
@@ -239,7 +289,11 @@ def test_reported_original_preserves_the_supplied_solution_in_real_gui_worker(ma
     folder = manager.folder(started['id'])
     baseline = gui.saved_svg_quality(folder/'source.png',folder/'sample.svg')
     final = gui.saved_svg_quality(folder/'source.png',folder/'result.svg')
-    assert (not final['passed'],gui.vector_comparison_score(final)) <= (not baseline['passed'],gui.vector_comparison_score(baseline)+1e-10)
+    comparison=dict(baseline=baseline,final=final,
+                    baseline_description_error=gui.result_description_error(folder/'sample.svg',description),
+                    final_description_error=gui.result_description_error(folder/'result.svg',description))
+    (tmp_path/'comparison-report.json').write_text(json.dumps(comparison,indent=2))
+    assert (not final['passed'],gui.vector_comparison_score(final)) <= (not baseline['passed'],gui.vector_comparison_score(baseline)+1e-10),comparison
     assert sample.read_bytes()==original
     with Image.open(folder/'source.png') as opened:
         pixels = np.asarray(opened.convert('RGB'))[:,:,::-1].copy()

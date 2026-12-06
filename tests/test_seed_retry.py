@@ -38,7 +38,7 @@ def test_retry_after_no_rendering_uses_a_new_seed_and_a_fresh_search(jobs):
     assert second['status']=='running' and session['attempts']==2
     assert second['search_seed'] != int(first['search_seed'])
     assert second['description']==first['description'] and second['profile']=='quick'
-    assert second['use_current_svg'] is False
+    assert second['use_current_svg'] is True
     assert jobs.snapshot(first['id'])['seed_retry']['current_job_id']==second['id']
     jobs.seed_retry.toggle(first['id'], '', 'quick')
     assert not session['active'] and second['status']=='cancelled'
@@ -70,9 +70,11 @@ def test_best_is_frozen_and_worse_or_missing_results_cannot_replace_it(jobs, mon
     result(first['id'], 'better')
     session = finish(jobs, first['id'], result=True)
     second = session['current_job_id']
+    assert jobs.jobs[second]['use_current_svg'] is True
     result(second, 'worse')
     finish(jobs, second, result=True)
     third = session['current_job_id']
+    assert jobs.jobs[third]['use_current_svg'] is True
     frozen = jobs.folder(first['id'])/'seed-best.svg'
     assert 'better' in frozen.read_text() and session['best_job_id']==first['id']
     assert jobs.export_file(third)==frozen

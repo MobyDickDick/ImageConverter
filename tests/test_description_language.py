@@ -107,10 +107,22 @@ def test_nested_reflected_sample_heads_are_checked_after_their_transforms():
     # This probe intentionally supplies only heads; complete object inventories
     # are covered by the complete-scene and fragmentation regressions.
     assertions.pop('objects', None)
+    assertions['objects_partial'] = True
     svg = ('<svg><g transform="translate(1 2) scale(2)">'
            '<g transform="matrix(-1,0,0,-1,4,4)"><polygon points="0,0 4,0 2,4"/></g>'
            '<polygon points="20,0 24,0 22,4"/></g></svg>')
     validate_svg_assertions(svg, assertions)
+
+
+def test_removing_legacy_inventory_does_not_disable_the_complete_scene_contract():
+    assertions = description_assertions('Zwei vertikale Linien, rot blau, Dreiecke. '
+                                        'Links Spitze nach oben, rechts Spitze nach unten.')
+    assertions.pop('objects', None)
+    heads = '<svg><polygon points="2,0 0,4 4,4"/><polygon points="20,0 24,0 22,4"/></svg>'
+    with pytest.raises(DescriptionRejected,match='missing_related_objects'):
+        validate_svg_assertions(heads,assertions)
+    assertions['objects_partial'] = True
+    validate_svg_assertions(heads,assertions)
 
 
 def test_spitz_and_gegen_direction_wording_preserves_quotes_and_negation():
@@ -131,6 +143,7 @@ def test_blue_horizontal_bar_color_is_checked_in_both_word_orders(phrase):
                    'Links Spitz gegen oben, rechts Spitz nach unten. '+phrase+' Linie.')
     assertions = description_assertions(description)
     assertions.pop('objects', None)  # head/bar unit probe omits the two shafts
+    assertions['objects_partial'] = True
     heads = '<polygon points="2,0 0,4 4,4"/><polygon points="20,0 24,0 22,4"/>'
     bar = '<rect x="4" y="68" width="26" height="1" fill="blue"/>'
     validate_svg_assertions('<svg>'+heads+bar+'</svg>', assertions)
@@ -185,6 +198,7 @@ def test_described_arrow_heads_cannot_be_replaced_by_other_primitives(replacemen
                    'links Spitze nach oben, rechts Spitze nach untten.')
     assertions = description_assertions(description)
     assertions.pop('objects', None)  # count and direction of heads only
+    assertions['objects_partial'] = True
     head = '<polygon points="0,0 4,0 2,4"/>'
     with pytest.raises(DescriptionRejected, match='object_count:triangle:2:1'):
         validate_svg_assertions('<svg>'+head+replacement+'</svg>', assertions)
@@ -219,6 +233,7 @@ def test_described_red_horizontal_bar_requires_color_and_exact_direction(bar, ac
     assertions = description_assertions('Zwei vertikale Striche rot blau, Dreiecke, '
         'links Spitze nach oben, rechts Spitze nach unten. Unteres Drittel rote horizontale Linie.')
     assertions.pop('objects', None)  # head/bar unit probe omits the two shafts
+    assertions['objects_partial'] = True
     heads = '<polygon points="2,0 0,4 4,4"/><polygon points="20,0 24,0 22,4"/>'
     svg = '<svg>'+heads+bar+'</svg>'
     if accepted:
