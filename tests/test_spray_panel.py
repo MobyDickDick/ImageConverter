@@ -35,6 +35,21 @@ def test_every_component_receives_its_own_search_and_passes_external_checks(fitt
     assert '<image' not in result['svg'] and '<polyline' not in result['svg']
 
 
+def test_full_description_contract_accepts_the_actual_native_fitter_output(fitted):
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions,validate_svg_assertions
+    from src.iCCModules.imageCompositeConverterModelSelection import ModelSelection
+    from src.iCCModules.imageCompositeConverterScopedFrames import KIND
+    image,result=fitted
+    assertions=description_assertions(DESCRIPTION)
+    contract=assertions['description_scene']
+    assert 'parallel' not in contract['uncompiled_relations']
+    assert any(r['kind']==KIND for r in contract['native_relations'])
+    validate_svg_assertions(result['svg'],assertions)
+    selected=ModelSelection(image,DESCRIPTION,render).consider('native_frame_scene',result)
+    assert selected.state=='passed',selected
+    assert inspect(selected.candidate['svg'],image,annotation())['complete']
+
+
 def test_each_missing_nozzle_or_ray_and_extra_hidden_geometry_is_rejected(fitted):
     _,result=fitted
     ann=annotation()
