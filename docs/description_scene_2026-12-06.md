@@ -65,19 +65,35 @@ die bestehenden Inventargrenzen; vollständige Freigaben brauchen alle Prüfunge
 
 ## Abnahme und Grenzen
 
+Der separat in PR 2117 geprüfte Implementierungsstand
+`fded6de9e9a84a4737b3f3a34254794b797d5f44` besteht
+[je 166 Vertragsprüfungen auf Ubuntu/Windows](https://github.com/MobyDickDick/ImageConverter/actions/runs/47628422372)
+ohne Skip oder Xfail. Alle elf gezielten Workflows sind grün, einschliesslich
+[echter GUI-Worker](https://github.com/MobyDickDick/ImageConverter/actions/runs/47628422491),
+[Suchhistorie und Wiederverwendung](https://github.com/MobyDickDick/ImageConverter/actions/runs/47628422369),
+[CLI-Prozess-/Exportprüfungen](https://github.com/MobyDickDick/ImageConverter/actions/runs/47628422388)
+und [Suchrouten](https://github.com/MobyDickDick/ImageConverter/actions/runs/47628422341).
+Die breite Projekt-CI war in diesem Snapshot noch ausstehend; keine grüne
+Gesamtabnahme wird daraus abgeleitet.
+
+Der anschliessende Nachtrag bindet unterschiedliche Formadjektive an einzelne
+Instanzen und ergänzt Gesamtgruppenverweise. Er wurde nach dem Merge von
+PR 2117 erstellt und wird zusammen mit der separat geprüften Registrierungskorrektur
+aus PR 2118 in einem eigenen Integrations-PR gegen `main` bereitgestellt.
+Die obigen Belege gelten für den genannten Implementierungsstand; die Kombination
+und die zusätzlichen Attributprüfungen benötigen den neuen Actions-Lauf.
+
 Neue unabhängige Sprach-/Geometriezeugen und bestehende Integrationen werden
 ausschliesslich in GitHub Actions unter Ubuntu und Windows ausgeführt. Der neue
 Workflow `Description scene contract` erzeugt JUnit-Artefakte für die
 Vertragsprüfungen. Vorhandene Such-, Vorlagen-, Historien-, GUI- und breite
 CI-Workflows übernehmen ihre bestehenden Integrationsprüfungen; diese werden
-im neuen Workflow nicht zusätzlich dupliziert. Beim ersten Implementierungsstand sind diese Prüfungen
-noch nicht bestanden. Der erste Actions-Lauf zeigte Grenzen bei vererbten
+im neuen Workflow nicht zusätzlich dupliziert. Der erste Actions-Lauf zeigte Grenzen bei vererbten
 Belegen und bei beschnittenen Strichdarstellungen sowie geänderte Diagnosefelder;
-diese wurden vor dem zweiten Implementierungsstand korrigiert. Der genaue
-Abschlussstand wird nach der erneuten Actions-Prüfung ergänzt.
+diese wurden in den nachfolgenden Implementierungsständen korrigiert.
 Es wurden keine lokalen Tests, Renderings, Konvertierungen oder
 Benchmarks ausgeführt. `git diff --check` ist ausschliesslich eine statische
-Formatprüfung. Die drei vorgefundenen Benutzeränderungen an SVG/XML bleiben
+Formatprüfung. Die vorgefundenen Benutzeränderungen an SVG/XML bleiben
 ausserhalb dieses Arbeitspakets.
 
 DESCRIPTION-SCENE-01 bleibt offen. Dieser Schritt ersetzt noch nicht sämtliche

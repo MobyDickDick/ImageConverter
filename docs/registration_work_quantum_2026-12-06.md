@@ -54,10 +54,29 @@ Die vollständige reale AP4-Abnahme läuft unverändert mit drei Armen,
 drei Wiederholungen, beiden Plattformen, identischen eingefrorenen Eingaben
 und beiden unabhängigen Renderern. Der historische Baseline-Checkout bleibt
 unverändert. Kein Sonderfall für einen Bildnamen, keine geänderten Beschreibungen,
-Referenz-SVGs oder gelockerten Erfolgsschwellen. Die neue CI-Abnahme ist beim
-Implementierungsstand noch ausstehend.
+Referenz-SVGs oder gelockerten Erfolgsschwellen.
+
+Die eigenständige Reparatur ist für Commit
+`31d65576f09afd55a6dc8a1639c9d4adfbd615ea` mit
+[8/8 grün abgeschlossenen Actions-Jobs](https://github.com/MobyDickDick/ImageConverter/actions/runs/47627387888)
+abgenommen. Alle 594 Vergleichskonvertierungen liegen vor, die vollständigen
+gepaarten Vergleiche melden keine verlorenen Erfolge. Je 34 Protokoll-,
+Scheduler-, Stagnations- und Renderkostenprüfungen bestehen auf beiden Plattformen.
+
+Der gemeldete Windows-Fall besteht dreimal im festen und dreimal im gelernten
+aktuellen Arm, jeweils mit 100 Gesamtrenderings. Der unveränderte alte
+Baseline-Checkout verliert unter der aktuellen Runnerlast alle drei Versuche;
+das wird ausdrücklich erhalten. Auf Windows bestehen die aktuellen Arme je
+8/11 bekannte Regressionen gegenüber 7/11 der Baseline, auf Ubuntu alle Arme
+je 8/11. Die zusätzlichen Prüffälle bleiben auf beiden Plattformen in allen
+Armen bei 8/22. Das allgemeine AP4-Qualitätsziel bleibt unerfüllt; es wird kein
+allgemeiner Laufzeitgewinn behauptet.
+
+[Versionierte Zahlen, Eingabegrenzen und Quellen](../artifacts/evaluation/registration_work_quantum_v1/summary.json).
+Die breite Projekt-CI lief in diesem Snapshot noch. Die anschliessende Kombination
+mit dem Szenenvertrag und dessen Attribut-Nachtrag erhält eine eigene CI-Abnahme.
 
 Alle neuen Tests, Konvertierungen und Vergleiche laufen ausschliesslich auf
 GitHub Actions. Lokal wurden nur bestehende JSON-/Logbelege gelesen und
-Datei-/Diff-Prüfungen ausgeführt. Die parallele Aufgabe DESCRIPTION-SCENE-01
-liegt auf einem anderen Branch und gehört nicht zu dieser Korrektur.
+Datei-/Diff-Prüfungen ausgeführt. DESCRIPTION-SCENE-01 gehörte nicht zur separat
+geprüften Reparatur und wird erst im anschliessenden Integrations-PR damit zusammengeführt.
