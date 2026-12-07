@@ -209,7 +209,15 @@ def description_scene(description, assertions, program=None):
     encoded_strokes = bool(re.search(r'\b(?:abgeschnitten|beschnitten|begrenzt|doppellinie|hohl)\w*\b', words)
                            or assertions.get('hollow_cross_panel') or assertions.get('partitioned_rhombus'))
     if diagonals:
-        if len(parents) == 1 and len(diagonals) == 2:
+        if len(parents)==1 and len(diagonals)==2 and parents[0]['evidence_status']=='legacy_expansion':
+            # A composite's expanded parts are not a statement that its two
+            # sloping strokes join opposite corners of the expanded frame.
+            # Keep that boundary explicit; the composite's native fitter owns
+            # these parts, without forcing a fictitious corner construction.
+            deferred.append(dict(kind='diagonal_ownership',
+                objects=[parents[0]['id'],*[o['id'] for o in diagonals]],
+                reason='legacy_expanded_parent',evidence=deepcopy([e for o in diagonals for e in o['evidence']])))
+        elif len(parents) == 1 and len(diagonals) == 2:
             for index, diagonal in enumerate(diagonals):
                 diagonal['owner'] = parents[0]['id']
                 relation = dict(kind='diagonal', objects=[parents[0]['id'], diagonal['id']],

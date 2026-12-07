@@ -1,5 +1,9 @@
 {
   "new": [
+    "tests/test_perception_diagram_family_seed.py::test_expanded_diagram_parts_do_not_dispatch_to_a_corner_diagonal_scene",
+    "tests/test_perception_diagram_family_seed.py::test_runtime_is_rename_invariant_and_bypasses_sample_and_embedding",
+    "tests/test_current_svg_reuse.py",
+    "tests/test_gui_app_browser.py",
     "tests/test_observed_scene_initialization.py",
     "tests/test_description_registration_search.py::test_generic_runtime_recovers_reported_image_even_without_special_square_fitter",
     "tests/test_scoped_frames.py",

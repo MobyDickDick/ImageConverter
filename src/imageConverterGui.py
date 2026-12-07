@@ -46,6 +46,13 @@ PROFILES = {"quick": (35, 45), "normal": (60, 120), "thorough": (120, 240),
 DESCRIPTION_VALIDATION_VERSION = 20
 
 
+def explicit_sample_selected(job):
+    """A deliberate attachment takes precedence over automatic reuse settings."""
+    return bool(job.get('sample') and not job.get('sample_disabled') and (
+        job.get('sample_explicit') or job.get('sample_pending')
+        or job.get('sample_origin')=='Geladene Vorlage'))
+
+
 def continuous_scene_program(description):
     """Use one full-budget worker for supported native relationship scenes."""
     from src.iCCModules.imageCompositeConverterSceneConstraints import continuous_program
@@ -562,7 +569,7 @@ class Jobs:
             job = self.editable(job_id)
             job_id = job["id"]
             job.update(description=description.strip(), profile=profile, status="running",
-                       use_current_svg=use_current_svg,
+                       use_current_svg=use_current_svg or explicit_sample_selected(job),
                        catalog_background=background,
                        description_resolution_error=resolution_error,
                        description_origin=origin,
@@ -598,13 +605,14 @@ class Jobs:
             try:
                 prepare_sample((folder/'sample.svg').read_bytes(), job['width'], job['height'])
             except (OSError, ValueError, SyntaxError):
-                job.update(sample=False, sample_pending=False, sample_origin='',
+                job.update(sample=False, sample_pending=False, sample_explicit=False,sample_origin='',
                            sample_rejection='Nicht geometrische oder ungültige Vorlage verworfen.')
-        select = bool(select and not job.get('sample_disabled'))
+        select = bool((select or explicit_sample_selected(job)) and not job.get('sample_disabled'))
         explicit = bool(job.get('sample_pending') and job.get('sample'))
         candidates = []
         if job.get('sample') and (folder/'sample.svg').is_file():
-            candidates.append((folder/'sample.svg','Geladene Vorlage'))
+            origin=job.get('sample_origin') or ('Geladene Vorlage' if explicit_sample_selected(job) else 'Bisheriges Ergebnis')
+            candidates.append((folder/'sample.svg',origin))
         candidates.extend([(self.project_svg(job),'Gespeichertes Projekt-SVG'),
                            (ROOT/'artifacts/samples'/(Path(job['name']).stem+'.svg'),'Vorhandenes SVG')])
         histories = []
@@ -704,6 +712,7 @@ class Jobs:
             if previous.get("sample") and (folder/'sample.svg').is_file():
                 shutil.copyfile(folder / "sample.svg", self.folder(job["id"]) / "sample.svg")
                 job.update(sample=True, sample_name=previous["sample_name"],
+                           sample_explicit=explicit_sample_selected(previous),
                            sample_pending=previous.get('sample_pending',False),
                            sample_origin=previous.get('sample_origin','Geladene Vorlage'))
             job['sample_disabled'] = previous.get('sample_disabled', False)
@@ -716,6 +725,8 @@ class Jobs:
     def run(self, job_id: str) -> None:
         folder = self.folder(job_id)
         job = self.jobs[job_id]
+        if explicit_sample_selected(job):
+            job['use_current_svg']=True
         process = None
         deadline = time.monotonic() + PROFILES[job['profile']][1]
         try:
@@ -968,6 +979,7 @@ class Jobs:
             job_id = job["id"]
             folder = self.folder(job_id)
             job.update(sample=prepared is not None, sample_name=name.replace("\\", "/").rsplit("/", 1)[-1][:180] if prepared else "",
+                       sample_explicit=prepared is not None,
                        sample_pending=prepared is not None, sample_disabled=prepared is None,
                        use_current_svg=prepared is not None,
                        sample_origin='Geladene Vorlage' if prepared else '')

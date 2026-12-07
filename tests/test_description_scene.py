@@ -13,8 +13,17 @@ from src.imageConverterDraftSearch import declared_program
 from src.iCCModules.imageCompositeConverterDescriptionLanguage import (
     DescriptionRejected, description_assertions, draft_assertions, validate_svg_assertions,
 )
-from src.iCCModules.imageCompositeConverterDescriptionScene import inventory_analysis, mentions, rebind_inherited_scene
+from src.iCCModules.imageCompositeConverterDescriptionScene import description_scene,inventory_analysis, mentions, rebind_inherited_scene
 from src.iCCModules.imageCompositeConverterSceneProgram import STRIDE, geometry, program_svg
+
+
+@pytest.mark.parametrize('kind',['rect','square','rhombus'])
+def test_an_expanded_parent_does_not_invent_ownership_of_unscoped_sloping_strokes(kind):
+    scene=description_scene('Eine farbige Fläche und zwei Diagonalen.',dict(objects={kind:1,'diagonal':2}))
+    assert scene['relations']==[] and scene['groups']==[]
+    assert all('owner' not in obj for obj in scene['objects'])
+    assert scene['deferred_relations'][0]['reason']=='legacy_expanded_parent'
+    assert scene['translation_status']=='needs_review'
 
 
 @pytest.mark.parametrize('head,kind', [('quadratische', 'square'), ('rechteckige', 'rect'),
