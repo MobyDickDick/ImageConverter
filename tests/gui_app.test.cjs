@@ -31,6 +31,34 @@ test('explicitly selecting the identical sample reactivates it after reuse was d
   assert.equal(h.element('use-current-svg').checked,true);
 });
 
+for (const flags of [{sample_explicit:true}, {sample_origin:'Geladene Vorlage'}, {sample_pending:true}]) {
+  test(`explicit sample remains active with a stored false reuse preference: ${JSON.stringify(flags)}`, () => {
+    const h=harness(); h.load();
+    h.context.job={...ready,sample:true,sample_name:'manual.svg',use_current_svg:false,...flags};
+    h.run('renderJob(job, true)');
+    assert.equal(h.element('use-current-svg').checked,true);
+    assert.equal(h.element('use-current-svg').disabled,true);
+    assert.equal(h.element('sample-figure').hidden,false);
+    assert.equal(h.element('sample-image').hidden,false);
+    assert.match(h.element('sample-info').textContent,/wird als Ausgangspunkt berücksichtigt/);
+    assert.doesNotMatch(h.element('sample-info').textContent,/deaktiviert/);
+    h.context.job={...ready,sample:false,sample_explicit:false,sample_disabled:true,use_current_svg:false};
+    h.run('renderJob(job, true)');
+    assert.equal(h.element('use-current-svg').checked,false);
+    assert.equal(h.element('use-current-svg').disabled,false);
+    assert.equal(h.element('sample-figure').hidden,true);
+  });
+}
+
+test('automatically selected SVG can still be disabled independently of explicit samples', () => {
+  const h=harness(); h.load();
+  h.context.job={...ready,sample:true,sample_name:'previous.svg',sample_origin:'Bisheriges Ergebnis',use_current_svg:false};
+  h.run('renderJob(job, true)');
+  assert.equal(h.element('use-current-svg').disabled,false);
+  assert.equal(h.element('sample-figure').hidden,true);
+  assert.match(h.element('sample-info').textContent,/deaktiviert/);
+});
+
 test('free search explains the fixed inventory while running and after failure', () => {
   const feedback = 'Vorgegebene Formen: 1 Kreis, 1 Dreieck. Zusätzliche Formen werden nicht ergänzt.';
   for (const state of [{status:'running', result:false},

@@ -52,24 +52,77 @@ def test_previous_result_is_reused_by_image_content_after_renaming(manager):
     assert (manager.folder(job['id'])/'sample.svg').read_text(encoding='utf-8')==SVG
 
 
-def test_checkbox_disables_even_an_attached_template(manager,monkeypatch):
+@pytest.mark.parametrize('completed,legacy',[(False,False),(True,False),(True,True)])
+def test_explicit_template_is_used_despite_disabled_automatic_reuse(manager,monkeypatch,completed,legacy):
     job = upload(manager)
     attached = manager.attach_sample(job['id'],'manual.svg',SVG.encode())
+    assert attached['sample_explicit']
+    if legacy:
+        job.pop('sample_explicit')
+    if completed:
+        job['status']='done'
     calls = []
     def run(identifier):
         running = manager.jobs[identifier]
         calls.append((running.get('use_current_svg'),running.get('sample_pending')))
         running['status']='done'
     monkeypatch.setattr(manager,'run',run)
-    manager.start(attached['id'],'Ein blaues Rechteck.','quick',use_current_svg=False)
+    started=manager.start(attached['id'],'Ein blaues Rechteck.','quick',use_current_svg=False)
     manager.threads[-1].join(5)
-    assert calls==[(False,True)]
-    assert manager.jobs[attached['id']]['use_current_svg'] is False
+    assert calls==[(True,True)]
+    assert manager.jobs[started['id']]['use_current_svg'] is True
+    assert gui.explicit_sample_selected(manager.jobs[started['id']])
+
+
+@pytest.mark.parametrize('description,module',[
+    ('Ein blaues Rechteck.','src.imageConverterSample'),
+    ('Ein Rechteck. Unten am Rechteck befindet sich eine vertikale Linie.','src.imageConverterDraft'),
+])
+def test_worker_receives_explicit_sample_and_search_start_manifest(manager,monkeypatch,description,module):
+    import json
+    job=upload(manager)
+    manager.attach_sample(job['id'],'manual.svg',SVG.encode())
+    prepared=(manager.folder(job['id'])/'sample.svg').read_text(encoding='utf-8')
+    job.update(status='running',started=gui.time.time(),profile='quick',search_seed=0,
+               use_current_svg=False,description=description)
+    calls=[]
+    def capture(command,**kwargs):
+        calls.append((command,kwargs['env']))
+        raise OSError('Captured selected sample command')
+    monkeypatch.setattr(gui.subprocess,'Popen',capture)
+    manager.run(job['id'])
+    assert len(calls)==1 and module in calls[0][0]
+    assert calls[0][1]['ICC_GUI_USE_STARTS']=='1'
+    if module=='src.imageConverterSample':
+        command=calls[0][0]
+        assert Path(command[command.index('--sample')+1]).read_text(encoding='utf-8')==prepared
+    folder=manager.folder(job['id'])
+    manifest=json.loads((folder/'search-starts/manifest.json').read_text(encoding='utf-8'))
+    assert any((folder/'search-starts'/candidate['file']).read_text(encoding='utf-8')==prepared
+               for candidate in manifest['candidates'])
+    assert 'Captured selected sample command' in job['message']
+
+
+def test_removing_explicit_template_allows_a_fresh_start(manager,monkeypatch):
+    job=upload(manager)
+    manager.attach_sample(job['id'],'manual.svg',SVG.encode())
+    removed=manager.attach_sample(job['id'],'',None)
+    assert not removed['sample_explicit'] and not removed['sample']
+    monkeypatch.setattr(manager,'run',lambda identifier:None)
+    started=manager.start(job['id'],'Ein Rechteck.','quick',use_current_svg=False)
+    manager.threads[-1].join(5)
+    assert started['use_current_svg'] is False
+    assert not gui.explicit_sample_selected(manager.jobs[started['id']])
 
 
 def test_disabled_checkbox_runs_regular_converter_and_still_saves_improvement(manager,monkeypatch):
     job = upload(manager)
-    manager.attach_sample(job['id'],'manual.svg',SVG.encode())
+    automatic=manager.project_svg(job)
+    automatic.parent.mkdir(parents=True)
+    automatic.write_text(SVG.replace('#225599','#447799'),encoding='utf-8')
+    manager.use_best_svg(job)
+    manager.use_best_svg(job)
+    assert job['sample'] and not gui.explicit_sample_selected(job)
     job.update(status='running',started=gui.time.time(),profile='quick',search_seed=0,
                use_current_svg=False,description='Ein blaues Rechteck.')
     calls = []

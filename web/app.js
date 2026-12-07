@@ -16,6 +16,10 @@ let syncingScroll = false;
 let pollTimer;
 let saving = false;
 let attemptWindow = null;
+function explicitSample(job) {
+  return Boolean(job?.sample && !job.sample_disabled &&
+    (job.sample_explicit || job.sample_pending || job.sample_origin === 'Geladene Vorlage'));
+}
 function openAttemptWindow() {
   if (!current) return;
   attemptWindow = window.open(`/attempts?job=${current.id}`, 'imageconverter-attempts',
@@ -65,7 +69,7 @@ function controls() {
   for (const button of $("recognition-results").querySelectorAll("button")) button.disabled = running;
   for (const id of ["seed", "random-seed"]) $(id).disabled = running || !current || !editableSearchSeed;
   for (const id of ["description", "profile", "file", "remove-sample", "use-current-svg"]) $(id).disabled = running;
-  $("use-current-svg").disabled = running || !currentSvgReuse;
+  $("use-current-svg").disabled = running || !currentSvgReuse || explicitSample(current);
   $("sample-file").disabled = running || !current;
   $("drop-zone").classList.toggle("busy", running);
   $("drop-zone").tabIndex = running ? -1 : 0;
@@ -241,10 +245,12 @@ function renderJob(job, select = false) {
   $("source-empty").hidden = true;
   $("file-info").textContent = `${job.name} · ${job.width} × ${job.height} px`;
   $("source-meta").textContent = `${job.width} × ${job.height} px`;
-  const usingSample = job.sample && job.use_current_svg !== false;
+  const selectedSample = explicitSample(job);
+  const usingSample = job.sample && !job.sample_disabled && (selectedSample || job.use_current_svg !== false);
+  if (selectedSample) $("use-current-svg").checked = true;
   $("sample-figure").hidden = !usingSample;
   $("sample-image").hidden = !usingSample;
-  $("sample-info").textContent = job.sample ? `${job.sample_origin ? job.sample_origin + ': ' : ''}${job.sample_name}${job.use_current_svg === false ? ' · für diesen Versuch deaktiviert' : ' · Drehung und Spiegelung werden automatisch geprüft'}` : "Ein vorhandenes SVG wird beim Start automatisch geladen. Eigene Vorlagen dürfen auch gedreht oder gespiegelt sein.";
+  $("sample-info").textContent = job.sample ? `${job.sample_origin ? job.sample_origin + ': ' : ''}${job.sample_name}${selectedSample ? ' · wird als Ausgangspunkt berücksichtigt' : !usingSample ? ' · für diesen Versuch deaktiviert' : ' · Drehung und Spiegelung werden automatisch geprüft'}` : "Ein vorhandenes SVG wird beim Start automatisch geladen. Eigene Vorlagen dürfen auch gedreht oder gespiegelt sein.";
   $("remove-sample").hidden = !job.sample;
   document.querySelector(".comparison").classList.toggle("with-sample", Boolean(usingSample));
   const sampleUrl = `/api/jobs/${job.id}/sample?v=${job.sample_revision || ''}`;

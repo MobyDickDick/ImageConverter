@@ -272,7 +272,19 @@ def test_runtime_is_rename_invariant_and_bypasses_sample_and_embedding(monkeypat
             calculate_error_fn=lambda a, b: float(np.square(a.astype(float)-b).mean()))
         assert result is not None
         assert logs == [['status=non_composite_raster_step_diagram', 'model_state=passed']]
+        assert measure_quality(image,outputs[-1])['satisfactory']
+        from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions,validate_svg_assertions
+        validate_svg_assertions(outputs[-1],description_assertions(DESCRIPTION))
     assert outputs[0] == outputs[1]
+
+
+def test_expanded_diagram_parts_do_not_dispatch_to_a_corner_diagonal_scene():
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions
+    from src.iCCModules.imageCompositeConverterSceneConstraints import continuous_program
+    contract=description_assertions(DESCRIPTION)['description_scene']
+    assert not any(relation['kind']=='diagonal' for relation in contract['relations'])
+    assert any(relation['reason']=='legacy_expanded_parent' for relation in contract['deferred_relations'])
+    assert continuous_program(DESCRIPTION) is None
 
 
 @pytest.mark.parametrize('description', ['Ein Kreis.', DESCRIPTION+' mit Text',
