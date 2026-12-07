@@ -171,6 +171,32 @@ def test_unrelated_program_errors_are_not_hidden_as_geometric_rejections(monkeyp
         run(tmp_path,budget=32)
 
 
+@pytest.mark.parametrize('start_prepared',[False,True])
+def test_observed_starts_enter_the_measured_population_without_replacing_independent_search(tmp_path,start_prepared):
+    values=np.full((1,STRIDE),.5)
+    values[0,:6]=[.5,.5,.4,.4,0,.2]
+    original=values.copy()
+    result=evolve_primitives(impossible_target(),'Ein Kreis.',render,seed=31,directory=tmp_path,
+                            seconds=20,max_evaluations=80,initial_proposals=[values.ravel()] if start_prepared else ())
+    report=result['search_report']
+    assert report['operators'].get('observed_initialization',0)==int(start_prepared)
+    assert report['operators']['random_layout']>=8
+    assert report['operators']['coordinate_refinement']>0
+    assert report['operators']['anchored_resize']>0
+    assert report['parameter_refinement']=='shared_parameter_space_v4'
+    assert report['evaluations']==80 and not result['quality']['passed']
+    np.testing.assert_array_equal(values,original)
+    checkpoint=Path(report['checkpoint'])/'checkpoint.json'
+    state=json.loads(checkpoint.read_text())
+    before=state['local_refinement']['parameter_turn']
+    assert before>0 and state['local_refinement']['resize_turn']>0
+    resumed=evolve_primitives(impossible_target(),'Ein Kreis.',render,seed=31,directory=tmp_path,
+                             seconds=20,max_evaluations=40,initial_proposals=[values.ravel()])
+    assert resumed['search_report']['resumed']
+    assert resumed['search_report']['operators']['observed_initialization']==1
+    assert json.loads(checkpoint.read_text())['local_refinement']['parameter_turn']>before
+
+
 def test_exported_relationships_survive_independent_validation():
     program=scene_program(DESCRIPTION)
     p=np.full((4,STRIDE),.5)

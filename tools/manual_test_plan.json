@@ -1,5 +1,7 @@
 {
   "new": [
+    "tests/test_observed_scene_initialization.py",
+    "tests/test_description_registration_search.py::test_generic_runtime_recovers_reported_image_even_without_special_square_fitter",
     "tests/test_scoped_frames.py",
     "tests/test_spray_panel.py::test_full_description_contract_accepts_the_actual_native_fitter_output",
     "tests/test_spray_panel.py::test_each_missing_nozzle_or_ray_and_extra_hidden_geometry_is_rejected",

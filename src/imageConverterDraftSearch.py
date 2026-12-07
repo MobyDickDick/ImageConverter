@@ -129,8 +129,17 @@ def hypotheses(image, description, rng):
         p[9:12] = ink; p[12:15] = p[6:9]; p[15:17] = [.5, .25]
         return p
 
-    # Erosion splits thin connections without ever emitting their outlines.
-    for threshold in (mask, cv2.erode(mask, np.ones((3,3), 'uint8'))):
+    # A filled surface and an antialiased connector can form one contour.
+    # Erosion alone may leave the connector attached and shrinks the surface.
+    # Openings at several thicknesses remove thin attachments and restore the
+    # surviving surface extent. All masks only propose analytic primitives;
+    # the original pixels and independent acceptance gates remain unchanged.
+    thresholds=[mask,cv2.erode(mask,np.ones((3,3),dtype='uint8'))]
+    sizes=sorted({3,5,9,2*round(min(w,h)*.025)+1})
+    for size in sizes:
+        if 3<=size<=min(w,h):
+            thresholds.append(cv2.morphologyEx(mask,cv2.MORPH_OPEN,np.ones((size,size),dtype='uint8')))
+    for threshold in thresholds:
         contours = cv2.findContours(threshold, cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)[0]
         for contour in sorted(contours, key=cv2.contourArea, reverse=True)[:40]:
             if len(contour) < 3 or cv2.contourArea(contour) < 5:

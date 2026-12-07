@@ -99,7 +99,7 @@ def atomic_json(path, value):
 @locked_memory
 def evolve_primitives(image, description, render_fn, *, seconds=None, max_evaluations=None,
                       seed=None, directory=None, resume=True, on_improvement=None, initial_parameters=None,
-                      color_order='BGR'):
+                      initial_proposals=(),color_order='BGR'):
     if color_order not in {'RGB','BGR'}:
         raise ValueError('Unsupported raster color order')
     program=evolution_program(description)
@@ -184,6 +184,7 @@ def evolve_primitives(image, description, render_fn, *, seconds=None, max_evalua
     local_fields=list(active); rng.shuffle(local_fields)
     local_index=0; local_scale=.08; local_direction=1.
     local_progress=False
+    local_turn=resize_turn=0
     cycle=SearchCycle(rng=rng)
     strategy='initial'
     strategies={key:0 for key in ('free','local')}
@@ -305,6 +306,9 @@ def evolve_primitives(image, description, render_fn, *, seconds=None, max_evalua
                     if (sorted(local_fields)!=sorted(active) or not 0<=local_index<len(local_fields)
                             or not .0001<=local_scale<=1 or local_direction not in {-1.,1.}):
                         raise ValueError('Invalid local refinement checkpoint')
+                    local_turn=local.get('parameter_turn',0); resize_turn=local.get('resize_turn',0)
+                    if any(type(turn) is not int or turn<0 for turn in (local_turn,resize_turn)):
+                        raise ValueError('Invalid parameter refinement checkpoint')
                 total=state['total_evaluations']; previous_elapsed=state['elapsed_seconds']
                 seen=set(state['seen']); geometry_seen=set(state['geometry_seen'])
                 trace_hash=state['trace_hash']; operators.update(state['operators'])
@@ -403,7 +407,8 @@ def evolve_primitives(image, description, render_fn, *, seconds=None, max_evalua
                    operators=dict(operators),restarts=restarts,archive=archive,stop_reason=reason,
                    strategy_switches=cycle.switches,strategies=strategies,
                    local_refinement=dict(fields=local_fields,index=local_index,scale=local_scale,
-                                         direction=local_direction,progress=local_progress))
+                                         direction=local_direction,progress=local_progress,
+                                         parameter_turn=local_turn,resize_turn=resize_turn))
         atomic_json(folder/'checkpoint.json',state)
         svg=program_svg(program,best['parameters'],w,h,background_rgb)
         (folder/'best.svg').write_text(svg,encoding='utf-8')
@@ -519,6 +524,15 @@ def evolve_primitives(image, description, render_fn, *, seconds=None, max_evalua
             initial=measure(initial_parameters,'template_initialization')
             if initial:
                 population.append(initial)
+        # Enrich older saved frontiers once with the new measured starts too;
+        # resuming a weak historical basin must not permanently exclude them.
+        if not resumed or not operators['observed_initialization']:
+            for proposal in initial_proposals:
+                if evaluations>=min(24,max(1,budget//4)) or time.monotonic()-started>=seconds or (session and session.reason()):
+                    break
+                observed=measure(proposal,'observed_initialization')
+                if observed:
+                    population.append(observed)
         # Independent starts enter the population only on exploration turns.
         while evaluations<budget and time.monotonic()-started<seconds and not (session and session.reason()):
             if best and best.get('valid') and search_goal(best.get('quality')):
@@ -544,24 +558,17 @@ def evolve_primitives(image, description, render_fn, *, seconds=None, max_evalua
                 if strategy=='local':
                     # Complete signed coordinate sweeps refine the incumbent,
                     # while the remaining operators continue exploring basins.
-                    child=best['parameters'].copy()
-                    field=local_fields[local_index]
-                    learned=history.proposal(rng,anchor=child,radius=local_scale*.25) if history else child
-                    child[field]=learned[field]+local_direction*local_scale
-                    if gray and field%STRIDE in {6,9,12}:
-                        child[field:field+3]=child[field]
-                    if local_direction<0:
-                        local_index+=1
-                        if local_index==len(local_fields):
-                            local_index=0
-                            if not local_progress:
-                                local_scale*=.5
-                                if local_scale<.001:
-                                    local_scale=.08
-                            local_progress=False
-                            rng.shuffle(local_fields)
-                    local_direction=-local_direction
-                    operator='coordinate_refinement'
+                    from src.imageConverterParameterSpace import anchored_resize,local_parameter
+                    anchor=best['parameters'].reshape(count,STRIDE)
+                    coupled=anchored_resize(program,anchor,resize_turn,gray,viewport=(w,h)) if local_turn%4==3 else None
+                    if local_turn%4==3:
+                        resize_turn+=1
+                    if coupled is not None:
+                        child=coupled[0].ravel(); operator='anchored_resize'
+                    else:
+                        child,_,_=local_parameter(program,anchor,local_turn-local_turn//4,gray,history,rng,viewport=(w,h))
+                        child=child.ravel(); operator='coordinate_refinement'
+                    local_turn+=1
                     parent=min(range(len(population)),key=lambda i:population[i]['score'])
                 elif choice<.06:
                     child=random_layout(); operator='random_layout'; restarts+=1
@@ -657,6 +664,7 @@ def evolve_primitives(image, description, render_fn, *, seconds=None, max_evalua
     raster=best_raster
     quality,valid=check(svg,raster)
     report=dict(schema=SCHEMA,program=program,parameters=best['parameters'].tolist(),evaluations=evaluations,
+                parameter_refinement='shared_parameter_space_v4',local_coordinate_units='source_pixels_and_paint_channels',
                 total_evaluations=total,distinct_geometries=len(geometry_seen),restarts=restarts,operators=dict(operators),
                 strategy_switches=cycle.switches,strategies=strategies,
                 history_observations=len(history),

@@ -111,7 +111,7 @@ def test_missing_inventory_cannot_be_filled_by_extra_raster_objects():
 
 
 @pytest.mark.parametrize('seed',[17,18])
-def test_generic_runtime_recovers_reported_image_even_without_special_square_fitter(monkeypatch,seed):
+def test_generic_runtime_recovers_reported_image_even_without_special_square_fitter(monkeypatch,seed,tmp_path):
     from tests.test_plain_vertical_square_stem import DESCRIPTION
     image = cv2.imread(str(ROOT/'artifacts/images_to_convert/AC0701_L.jpg'))
     h,w = image.shape[:2]
@@ -131,11 +131,20 @@ def test_generic_runtime_recovers_reported_image_even_without_special_square_fit
                 calculate_error_fn=lambda a,b:float(abs(a.astype(float)-b).mean()))
             assert result is not None and artifacts
             svg,raster=artifacts[-1]
-            assert pixel_quality(image,raster)['passed']
+            quality=pixel_quality(image,raster)
+            report=params.get('primitive_evolution',{})
+            (tmp_path/'result.svg').write_text(svg,encoding='utf-8')
+            (tmp_path/'search.json').write_text(json.dumps(report,indent=2),encoding='utf-8')
+            (tmp_path/'quality.json').write_text(json.dumps(quality,indent=2),encoding='utf-8')
+            cv2.imwrite(str(tmp_path/'source.png'),image)
+            cv2.imwrite(str(tmp_path/'result.png'),raster)
+            assert quality['passed'],quality
             validate_svg_assertions(svg,description_assertions(DESCRIPTION))
-            assert session.report()['candidate_evaluations'] > 40
+            assert report['operators'].get('observed_initialization',0)>0,report
+            assert report['distinct_geometries']>1,report
+            assert 0<session.report()['candidate_evaluations']<=384
             assert session.validated
-    assert params['geometry_ir_optimizer_result']['restarts'] > 1
+    assert report['parameter_refinement']=='shared_parameter_space_v4'
 
 
 def test_real_gui_failed_retries_record_different_searches(tmp_path, monkeypatch):

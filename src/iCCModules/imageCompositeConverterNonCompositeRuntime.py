@@ -1435,10 +1435,12 @@ def runNonCompositeIterationImpl(
     def primitive_reconstruction():
         from src.iCCModules.imageCompositeConverterPrimitiveEvolution import evolve_primitives
         from src.imageConverterPreview import publish_preview
-        from src.iCCModules.imageCompositeConverterSceneInitialization import observed_scene_parameters
+        from src.iCCModules.imageCompositeConverterSceneInitialization import observed_scene_parameters,observed_scene_proposals
         initial = observed_scene_parameters(program, perc_img) if program else None
+        proposals=(observed_scene_proposals(program,perc_img,original_description,
+                    seed=(settings() or {}).get('seed',0)) if initial is None and program else [])
         fitted = evolve_primitives(perc_img, original_description, render_svg_to_numpy_fn,
-                                  initial_parameters=initial, on_improvement=publish_preview)
+                                  initial_parameters=initial,initial_proposals=proposals,on_improvement=publish_preview)
         if fitted is None:
             return None
         params['primitive_evolution'] = fitted['search_report']
