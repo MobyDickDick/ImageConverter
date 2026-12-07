@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import csv
 import hashlib
 import json
 import os
@@ -15,6 +16,22 @@ from xml.etree import ElementTree as ET
 import numpy as np
 
 from tools.evaluate_labeled_square_recheck import evaluate
+
+
+def saved_cli_output(run_dir, case_id, mode):
+    """A documented old no-result is evidence; a missing new SVG is an error."""
+    matches=[p for folder in ('converted_svgs','converted_svg_failed')
+             for p in (run_dir/folder).glob('*.svg') if p.stem.casefold()==case_id.casefold()]
+    if len(matches)==1:
+        return matches[0],None
+    failure_report=run_dir/'reports/batch_failure_summary.csv'
+    if not matches and mode=='before' and failure_report.is_file():
+        with failure_report.open(encoding='utf-8-sig',newline='') as stream:
+            rows=[row for row in csv.DictReader(stream,delimiter=';')
+                  if Path(row.get('filename','')).stem.casefold()==case_id.casefold()]
+        if len(rows)==1 and rows[0].get('reason')=='no_result' and rows[0].get('report_code')=='NR001':
+            return None,dict(rows[0],failure_report=str(failure_report.relative_to(run_dir.parent)))
+    raise ValueError(f'Expected one saved CLI SVG: {case_id}/{mode}')
 
 
 def main() -> int:
@@ -85,15 +102,13 @@ def main() -> int:
         if blocked:
             raise ValueError('Forbidden reference SVG access')
         for case in manifest['cases']:
-            matches = [p for folder in ('converted_svgs', 'converted_svg_failed')
-                       for p in (run_dir / folder).glob('*.svg')
-                       if p.stem.casefold() == case['case_id'].casefold()]
-            if len(matches) != 1:
-                raise ValueError(f"Expected one saved CLI SVG: {case['case_id']}/{mode}")
-            case[mode + '_svg'] = str(matches[0].relative_to(output))
+            saved,failure=saved_cli_output(run_dir,case['case_id'],mode)
+            case[mode+'_svg']=str(saved.relative_to(output)) if saved else None
+            if failure is not None:
+                case['baseline_failure']=failure
     (output / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
     if args.baseline_only:
-        print('Fresh original-description CLI baseline saved')
+        print('Fresh original-description CLI baseline observations saved')
         return 0
     report = evaluate(manifest, output)
     report['reference_access'] = reference_access

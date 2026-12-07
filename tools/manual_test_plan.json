@@ -1,5 +1,7 @@
 {
   "new": [
+    "tests/test_labeled_description_runner.py",
+    "tests/detailtests/test_semantic_only_satisfaction_gate.py",
     "tests/test_perception_diagram_family_seed.py::test_expanded_diagram_parts_do_not_dispatch_to_a_corner_diagonal_scene",
     "tests/test_perception_diagram_family_seed.py::test_runtime_is_rename_invariant_and_bypasses_sample_and_embedding",
     "tests/test_current_svg_reuse.py",

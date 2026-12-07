@@ -74,9 +74,21 @@ def evaluate(manifest: dict, root: Path) -> dict:
     before, after, evidence = {}, {}, []
     for case in manifest['cases']:
         image = root/case['image']
-        old = measure(image, root/case['before_svg'], manifest['label'], manifest.get('stem_direction', 'bottom'))
+        if case.get('before_svg') is None:
+            failure=case.get('baseline_failure',{})
+            if failure.get('reason')!='no_result' or failure.get('report_code')!='NR001':
+                raise ValueError('Missing documented CLI baseline failure: '+case['case_id'])
+            pixels=cv2.imread(str(image))
+            if pixels is None:
+                raise ValueError('Unreadable source: '+str(image))
+            old=dict(status='no_result',metrics=None,failure=failure,
+                     dimensions=dict(width=pixels.shape[1],height=pixels.shape[0]),mean_delta2=None,svg_sha256=None)
+        else:
+            old = measure(image, root/case['before_svg'], manifest['label'], manifest.get('stem_direction', 'bottom'))
         new = measure(image, root/case['after_svg'], manifest['label'], manifest.get('stem_direction', 'bottom'))
         before[case['case_id']] = {'metrics': old['metrics'], 'dimensions': old['dimensions']}
+        if old.get('status')=='no_result':
+            before[case['case_id']].update(status='no_result',failure=old['failure'])
         after[case['case_id']] = new
         evidence.append({**case, 'input_sha256': hashlib.sha256(image.read_bytes()).hexdigest(),
                          'before_mean_delta2': old['mean_delta2'], 'after_mean_delta2': new['mean_delta2'],
