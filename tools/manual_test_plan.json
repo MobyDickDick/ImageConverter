@@ -1,5 +1,8 @@
 {
   "new": [
+    "tests/test_scoped_frames.py",
+    "tests/test_spray_panel.py::test_full_description_contract_accepts_the_actual_native_fitter_output",
+    "tests/test_spray_panel.py::test_each_missing_nozzle_or_ray_and_extra_hidden_geometry_is_rejected",
     "tests/test_pr2123_ci_regressions.py",
     "tests/detailtests/test_manual_test_runner.py",
     "tests/test_parameter_space.py",

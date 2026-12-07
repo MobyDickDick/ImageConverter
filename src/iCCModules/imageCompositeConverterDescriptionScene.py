@@ -252,10 +252,14 @@ def description_scene(description, assertions, program=None):
     orientations(description,objects)
     relations.extend(corner_attachment(description,objects))
     relations.extend(axial_relations(description,objects))
+    from src.iCCModules.imageCompositeConverterScopedFrames import parallel_frame_claims,unresolved_parallel
+    frame_claims=parallel_frame_claims(description,objects)
     uncompiled = []
     for name, pattern in (('symmetry', r'\bsymmetr\w*|\bformsymmetrie\b|\bspiegelachse\w*'), ('parallel', r'\bparallel\w*'),
                           ('contact', r'\bberühr\w*|\bgemeinsam\w*\s+spitze')):
-        if (unresolved_symmetry(description,axes,relations) if name=='symmetry' else re.search(pattern,words)) and not (
+        pending=(unresolved_symmetry(description,axes,relations) if name=='symmetry' else
+                 unresolved_parallel(description,frame_claims) if name=='parallel' else re.search(pattern,words))
+        if pending and not (
                 name == 'symmetry' and assertions.get('symmetric_circle_lines') or
                 name == 'symmetry' and assertions.get('anchor_relations', {}).get('symmetry') or
                 name == 'contact' and assertions.get('symmetric_circle_lines', {}).get('touches_rim') or
@@ -265,7 +269,7 @@ def description_scene(description, assertions, program=None):
                 sha256=hashlib.sha256(description.encode('utf-8')).hexdigest()),
                 objects=objects, inventory=dict(inventory), groups=groups, relations=relations, symmetry_axes=axes,
                 paint_claims=deepcopy(assertions.get('scoped_paint', [])), issues=issues,
-                uncompiled_relations=uncompiled, deferred_relations=deferred,
+                uncompiled_relations=uncompiled, deferred_relations=deferred,native_relations=frame_claims,
                 translation_status='needs_review' if issues or uncompiled or deferred else 'bounded',
                 coverage='native inventory and listed relations; legacy style validators remain required')
 
@@ -327,6 +331,17 @@ def rebind_inherited_scene(description, assertions, parent_assertions):
                 relation['evidence'] = [dict(deepcopy(e), source_sha256=e.get('source_sha256',parent['source']['sha256']))
                                         for e in previous_relation['evidence']]
         scene['uncompiled_relations'] = sorted(set(scene['uncompiled_relations']+parent['uncompiled_relations']))
+        from src.iCCModules.imageCompositeConverterScopedFrames import KIND
+        for relation in parent.get('native_relations',[]):
+            if relation['kind']!=KIND:
+                continue
+            if scene['inventory']!=parent['inventory']:
+                scene['uncompiled_relations']=sorted(set(scene['uncompiled_relations']+['parallel']))
+            else:
+                inherited=deepcopy(relation)
+                for evidence in inherited['evidence']:
+                    evidence.setdefault('source_sha256',parent['source']['sha256'])
+                scene.setdefault('native_relations',[]).append(inherited)
         if parent.get('symmetry_axes'):
             if scene['inventory']==parent['inventory']:
                 scene['symmetry_axes'] = deepcopy(parent['symmetry_axes'])
@@ -362,13 +377,21 @@ def native_scene_geometry(svg, viewport=None):
         sx,sy,ox,oy = _mapping(root,width,height,view)
         mapping = (sx,0.,0.,sy,ox,oy)
     shapes = []
-    def visit(node, parent=(1., 0., 0., 1., 0., 0.), inherited=None):
+    def visit(node, parent=(1., 0., 0., 1., 0., 0.), inherited=None, opacity=1.):
         tag = node.tag.rsplit('}', 1)[-1]
-        if tag in EXCLUDED:
+        if tag in EXCLUDED or node.get('display')=='none':
             return
-        style = dict(inherited or {'fill':'black', 'stroke':'none', 'stroke-width':'1'})
+        style = dict(inherited or {'fill':'black', 'stroke':'none', 'stroke-width':'1',
+                                  'stroke-dasharray':'none','stroke-opacity':'1','visibility':'visible'})
         for key in style:
-            style[key] = node.get(key,style[key])
+            if node.get(key,'inherit')!='inherit':
+                style[key]=node.get(key)
+        value=node.get('opacity','1')
+        opacity*=float(value.removesuffix('%'))/(100 if value.endswith('%') else 1)
+        if not math.isfinite(opacity):
+            raise ValueError('invalid_opacity')
+        if opacity<=0:
+            return
         matrix = _compose(parent, _transform(node.get('transform', '')))
         a,b,c,d,tx,ty = matrix
         before = len(shapes)
@@ -465,8 +488,10 @@ def native_scene_geometry(svg, viewport=None):
         linear = np.array([[a,b],[c,d]])
         for shape in shapes[before:]:
             shape['stroke_tensor'] = width**2*linear.T@linear
+            shape['paint']=dict(style)
+            shape['paint_visible']=style['visibility'] not in {'hidden','collapse'}
         for child in node:
-            visit(child, matrix, style)
+            visit(child, matrix, style, opacity)
     visit(root,mapping)
     return shapes
 
@@ -508,6 +533,8 @@ def validate_scene_relations(svg, scene, tolerance=.01, *, compiled_only=False):
         scene = dict(scene,objects=[{k:v for k,v in obj.items() if k not in {'isosceles','equilateral'}}
                                    if obj['kind']=='triangle' else obj for obj in scene['objects']])
     relations = scene['relations']
+    from src.iCCModules.imageCompositeConverterScopedFrames import KIND,validate_parallel_frames
+    validate_parallel_frames(svg,[r for r in scene.get('native_relations',[]) if r['kind']==KIND],tolerance)
     shape_claims = {o['id'] for o in scene['objects'] if o.get('isosceles') or o.get('equilateral') or 'orientation' in o or 'side' in o}
     if not relations and not shape_claims and not scene.get('symmetry_axes'):
         return
