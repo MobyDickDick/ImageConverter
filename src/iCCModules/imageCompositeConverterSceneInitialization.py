@@ -12,6 +12,120 @@ import numpy as np
 from src.iCCModules.imageCompositeConverterSceneProgram import STRIDE, geometry
 
 
+def observed_scene_proposals(program, image, description, *, seed=0, limit=24):
+    """Analytic parameter starts for exactly the caller's declared inventory.
+
+    Raster contours propose native primitives, never exported paths. Connected
+    contrast outside proposed surfaces can estimate existing straight strokes;
+    it cannot declare another object or certify the resulting complete scene.
+    """
+    if not program or limit<=0:
+        return []
+    from src.imageConverterDraftSearch import hypotheses
+    pixels=np.asarray(image)
+    h,w=pixels.shape[:2]
+    background=np.median(np.concatenate((pixels[0],pixels[-1],pixels[:,0],pixels[:,-1])),axis=0)
+    contrast=np.max(abs(pixels.astype(float)-background),axis=2)
+    pool=hypotheses(pixels,description,np.random.default_rng(seed))
+    identity=[(obj['id'],obj['kind'],obj.get('label')) for obj in program['objects']]
+    lines=[i for i,obj in enumerate(program['objects']) if obj['kind']=='line' and not obj.get('owner')
+           and obj.get('role') not in {'diagonal','symbol'}]
+    starts=[]; seen=set()
+
+    def add(values):
+        values=np.asarray(values,dtype=float).reshape(len(identity),STRIDE).copy()
+        if not np.isfinite(values).all():
+            return
+        key=np.round(values,8).tobytes()
+        if key not in seen and len(starts)<limit:
+            starts.append(values.ravel()); seen.add(key)
+
+    for proposed,values in pool:
+        if [(obj['id'],obj['kind'],obj.get('label')) for obj in proposed['objects']]!=identity:
+            continue
+        values=values.copy()
+        for obj,row in zip(program['objects'],values):
+            if obj['kind'] in {'square','circle'}:
+                row[3]=row[2]*w/h
+        # Measure each proposed surface independently. Applying the final
+        # attachment solver here would move the observed parent towards an
+        # arbitrary initial line before the line has been measured at all.
+        coverage=np.zeros((h,w),dtype='uint8')
+        plain=dict(program,relations=[],symmetry_axes=[],description_scene=None)
+        plain.pop('symmetric_circle_lines',None)
+        shapes=geometry(plain,values,w,h)
+        for obj in program['objects']:
+            shape=shapes[obj['id']]
+            if obj['kind'] in {'line','text'}:
+                continue
+            if obj['kind'] in {'circle','ellipse'}:
+                cv2.ellipse(coverage,tuple(np.rint(shape['center']-.5).astype(int)),
+                            tuple(np.maximum(1,np.rint(np.array(shape['size'])/2)).astype(int)),
+                            math.degrees(shape['angle']),0,360,1,-1)
+            else:
+                cv2.fillConvexPoly(coverage,np.rint(shape['points']-.5).astype('int32'),1)
+        coverage=cv2.dilate(coverage,np.ones((3,3),dtype='uint8'))
+        mask=((contrast>25)&~coverage.astype(bool)).astype('uint8')
+        count,labels,stats,_=cv2.connectedComponentsWithStats(mask)
+        components=[]
+        for component in range(1,count):
+            if stats[component,cv2.CC_STAT_AREA]<3:
+                continue
+            ys,xs=np.nonzero(labels==component)
+            points=np.c_[xs+.5,ys+.5]
+            weights=contrast[ys,xs]
+            center=np.average(points,axis=0,weights=weights)
+            centered=points-center
+            covariance=(centered*weights[:,None]).T@centered/weights.sum()
+            eigenvalues,eigenvectors=np.linalg.eigh(covariance)
+            if eigenvalues[-1]<=max(.25,4*eigenvalues[0]):
+                continue
+            direction=eigenvectors[:,-1]
+            if direction[np.argmax(abs(direction))]<0:
+                direction=-direction
+            projection=centered@direction
+            length=float(np.ptp(projection)+1)
+            # Coverage integral estimates thickness even with antialiasing.
+            core=weights>=np.percentile(weights,75)
+            stroke=float(np.clip(weights.sum()/max(1.,np.median(weights[core])*length),.35,.1*min(w,h)))
+            position=center+direction*(projection.min()+projection.max())/2
+            color=np.median(pixels[ys[core],xs[core]],axis=0)[::-1]/255
+            components.append((length,position,direction,stroke,color))
+        if lines and len(components)>=len(lines):
+            candidate=values.copy()
+            for index,component in zip(lines,sorted(components,key=lambda item:item[0],reverse=True)):
+                length,center,direction,stroke,color=component
+                candidate[index,:6]=[* (center/[w,h]),length/w,1/h,
+                    math.atan2(direction[1],direction[0])/(2*math.pi)%1,stroke/(.1*min(w,h))]
+                candidate[index,9:12]=color
+                # Suppressing a surface also hides the first stroke pixels at
+                # its border. Restore the declared anchor by lengthening the
+                # line, preserving the measured free endpoint and the parent.
+                connections=[rel for rel in program.get('relations',[]) if rel['kind']=='coincident'
+                             and program['objects'][index]['id'] in rel['objects']]
+                if len(connections)==1:
+                    from src.iCCModules.imageCompositeConverterSceneConstraints import anchor
+                    relation=connections[0]
+                    child=relation['objects'].index(program['objects'][index]['id'])
+                    parent=shapes[relation['objects'][1-child]]
+                    role=relation['anchors'][child]
+                    if parent['kind']!='line' and (role in {'start','end'} or role.startswith('nearest_')):
+                        fixed=anchor(parent,relation['anchors'][1-child])
+                        endpoints=np.array([center-direction*length/2,center+direction*length/2])
+                        free=(endpoints[1 if role=='start' else 0] if role in {'start','end'} else
+                              max(endpoints,key=lambda point:float(np.linalg.norm(point-fixed))))
+                        vector=free-fixed
+                        if role=='end':
+                            vector=-vector
+                        candidate[index,:3]=[* ((fixed+free)/2/[w,h]),np.linalg.norm(vector)/w]
+                        candidate[index,4]=math.atan2(vector[1],vector[0])/(2*math.pi)%1
+            add(candidate)
+        add(values)
+        if len(starts)>=limit:
+            break
+    return starts
+
+
 def observed_scene_parameters(program, image):
     if not program:
         return None

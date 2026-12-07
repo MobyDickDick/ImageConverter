@@ -40,7 +40,7 @@ jobs:
           tests/test_unified_search_context.py tests/test_search_route_contracts.py
           tests/test_sample_alignment.py tests/test_search_portfolio.py
           tests/test_form_model_comparison.py tests/test_adaptive_conversion_search.py
-          tests/test_description_registration_search.py tests/test_seed_search_effect.py
+          tests/test_description_registration_search.py tests/test_observed_scene_initialization.py tests/test_seed_search_effect.py
           tests/test_image_converter_sample.py tests/test_svg_components.py
           tests/test_sample_start_regression.py
       - name: Exercise GUI workers, CLI batch and components
