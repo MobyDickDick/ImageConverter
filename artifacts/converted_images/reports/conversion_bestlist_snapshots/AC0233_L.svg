@@ -1,18 +1,1 @@
-<svg width="50" height="75" viewBox="0 0 50 75" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
-  <defs>
-    <linearGradient id="vertical-two-way-valve-body-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#a8a8a8"/>
-      <stop offset="100%" stop-color="#fbfbfb"/>
-    </linearGradient>
-    <linearGradient id="vertical-two-way-valve-circle-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="100%" stop-color="#f7f7f7"/>
-    </linearGradient>
-  </defs>
-  <path id="rotated_180_top_kelle_three_way_valve_connector" d="M 25 34.463 L 25 24.983" stroke="#8f8f8f" stroke-width="8.475" fill="none" stroke-linecap="butt"/>
-  <path id="rotated_180_top_kelle_three_way_valve_body_1" d="M 25 24.983 L 47.08 34.166 L 47.08 15.799 Z" fill="#d7d7d7" stroke="#969696" stroke-width="4.52" stroke-linejoin="miter"/>
-  <path id="rotated_180_top_kelle_three_way_valve_body_2" d="M 25 24.983 L 2.92 34.166 L 2.92 15.799 Z" fill="#d7d7d7" stroke="#969696" stroke-width="4.52" stroke-linejoin="miter"/>
-  <path id="rotated_180_top_kelle_three_way_valve_body_3" d="M 25 24.983 L 32.682 4.245 L 17.318 4.245 Z" fill="#d7d7d7" stroke="#969696" stroke-width="4.52" stroke-linejoin="miter"/>
-  <circle id="rotated_180_top_kelle_three_way_valve_circle" cx="25" cy="47.201" r="8.888" fill="#fafafa" stroke="#969696" stroke-width="4.52"/>
-  <text id="rotated_180_top_kelle_three_way_valve_label" x="25" y="47.201" fill="#666666" font-family="Arial, Helvetica, sans-serif" font-size="12.64" font-weight="700" text-anchor="middle" dominant-baseline="middle">M</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="50" height="75" viewBox="0 0 50 75" data-primitive-scene="1" overflow="hidden"><defs><linearGradient id="triangle_0_paint" x1="1.056991" y1="0.074625" x2="-0.056991" y2="0.925375"><stop offset="0" stop-color="#a8a8a8" /><stop offset="1" stop-color="#b8b8b8" /></linearGradient><linearGradient id="triangle_1_paint" x1="1.031274" y1="0.535792" x2="-0.031274" y2="0.464208"><stop offset="0" stop-color="#a8a8a8" /><stop offset="1" stop-color="#dadada" /></linearGradient><linearGradient id="triangle_2_paint" x1="0.508510" y1="-0.008229" x2="0.491490" y2="1.008229"><stop offset="0" stop-color="#aaaaaa" /><stop offset="1" stop-color="#ffffff" /></linearGradient></defs><rect width="50" height="75" fill="#ffffff" data-role="background" /><circle cx="25.05750" cy="56.09389" r="15.97207" id="circle_0" fill="#ececec" stroke="#838383" stroke-width="2.64084" stroke-linejoin="round" /><polygon points="25.05750,25.19327 13.02880,3.04982 37.08621,3.04982" id="triangle_0" fill="url(#triangle_0_paint)" stroke="#909090" stroke-width="2.20804" stroke-linejoin="round" /><polygon points="25.05750,25.19327 48.91681,12.54141 48.91681,37.84512" id="triangle_1" fill="url(#triangle_1_paint)" stroke="#a1a1a1" stroke-width="1.38993" stroke-linejoin="round" /><polygon points="25.05750,25.19327 2.00000,35.97911 2.00000,14.40743" id="triangle_2" fill="url(#triangle_2_paint)" stroke="#999999" stroke-width="2.62038" stroke-linejoin="round" /><line x1="25.05750" y1="40.12182" x2="25.05750" y2="25.19327" id="line_0" fill="#808080" stroke="#888888" stroke-width="3.99762" stroke-linejoin="round" /><text id="label_0" x="0" y="0" text-anchor="middle" font-family="Arial" font-weight="700" font-size="21.63977" fill="#5e5e5e" transform="translate(25.05750 63.66781) scale(1.1031302 1)">M</text></svg>

@@ -718,7 +718,7 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
     for svg in starts:
         if time.time() >= deadline:
             break
-        parameters = sample_parameters(start_program,svg,w,h) if start_program else None
+        parameters = sample_parameters(start_program,svg,w,h,project=True) if start_program else None
         imported_native_models += int(parameters is not None)
         model = (start_program,parameters.reshape(-1,STRIDE)) if parameters is not None else None
         measure(svg,'local',existing=True,model=model)

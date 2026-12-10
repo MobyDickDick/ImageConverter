@@ -77,7 +77,7 @@ def test_search_uses_complete_history_and_detects_old_vector_and_raster_duplicat
     # Generic native imports can create parameter histories even without the
     # bounded scene compiler. This witness deliberately exercises SVG-neighbor
     # duplicates; parameter import is covered by its own prepared tests.
-    monkeypatch.setattr(compiler,'sample_parameters',lambda *a:None)
+    monkeypatch.setattr(compiler,'sample_parameters',lambda *a,**k:None)
     turns = [0]
     def repeat(svg,*a,**k):
         turns[0] += 1
@@ -218,7 +218,7 @@ def test_simplified_model_cannot_replace_the_better_actual_template(tmp_path,mon
     (tmp_path/'sample.svg').write_text(SVG)
     program = compiler.scene_program('Ein Kreis.')
     monkeypatch.setattr(compiler,'scene_program',lambda _:dict(program,paint_claims=[True]))
-    monkeypatch.setattr(compiler,'sample_parameters',lambda *a:np.ones(17)*.5)
+    monkeypatch.setattr(compiler,'sample_parameters',lambda *a,**k:np.ones(17)*.5)
     monkeypatch.setattr(evolution,'evolve_primitives',lambda *a,**k:dict(
         svg=wrong,rendered=render_svg(wrong,64,64),valid=True,quality=dict(passed=False)))
     refine(tmp_path/'source.png',tmp_path/'sample.svg',tmp_path/'result.svg','Ein Kreis.',.5,seed=17)

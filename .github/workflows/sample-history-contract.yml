@@ -46,7 +46,7 @@ jobs:
       - run: python -m pip install -r requirements-dev.txt
       - run: python -c "from pathlib import Path; Path('ci-evidence').mkdir(exist_ok=True)"
       - name: Sample selection, all observations, duplicates and actual original
-        run: python -m pytest -q -rA tests/test_sample_history_contract.py --basetemp=ci-evidence/contract --junitxml=ci-evidence/contract.xml
+        run: python -m pytest -q -rA tests/test_sample_history_contract.py tests/test_sample_search_start.py --basetemp=ci-evidence/contract --junitxml=ci-evidence/contract.xml
       - uses: actions/upload-artifact@v4
         if: always()
         with:

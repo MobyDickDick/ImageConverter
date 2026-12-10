@@ -59,6 +59,15 @@ test('automatically selected SVG can still be disabled independently of explicit
   assert.match(h.element('sample-info').textContent,/deaktiviert/);
 });
 
+test('an unchanged supplied start is identified separately from a generated improvement', () => {
+  const h=harness(); h.load();
+  h.context.job={...running,sample:true,sample_explicit:true,sample_name:'start.svg',
+    export_available:true,export_draft:true,export_start:true,result:false,message:'Suche läuft.'};
+  h.run('renderJob(job, true)');
+  assert.match(h.element('result-meta').textContent,/Geladene Startlösung/);
+  assert.match(h.element('status').textContent,/noch keine geprüfte Verbesserung/);
+});
+
 test('free search explains the fixed inventory while running and after failure', () => {
   const feedback = 'Vorgegebene Formen: 1 Kreis, 1 Dreieck. Zusätzliche Formen werden nicht ergänzt.';
   for (const state of [{status:'running', result:false},

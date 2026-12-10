@@ -43,7 +43,7 @@ MAX_PIXELS = 20_000_000
 # Leave room after the 30-second effort floor for model comparison/finalization.
 PROFILES = {"quick": (35, 45), "normal": (60, 120), "thorough": (120, 240),
             "explore5": (300, 315), "explore10": (600, 615)}
-DESCRIPTION_VALIDATION_VERSION = 20
+DESCRIPTION_VALIDATION_VERSION = 22
 
 
 def explicit_sample_selected(job):
@@ -304,6 +304,7 @@ class Jobs:
                 job['preview'] = True
             export = self.export_file(job_id)
             job['export_available'] = export is not None
+            job['export_start'] = export==folder/'sample.svg'
             job['export_draft'] = bool(export and (job['status'] == 'running'
                 or not job.get('result') or job.get('quality') != 'passed'))
             if export:
@@ -349,12 +350,29 @@ class Jobs:
         folder = self.folder(job_id)
         job = self.jobs[job_id]
         retry = self.seed_retry.session(job_id) if include_retry else None
+        reference=folder/'sample.svg'
+        reference_quality=None
+        if (explicit_sample_selected(job) and reference.is_file()
+                and not result_inventory_error(reference,job.get('description',''))):
+            reference_quality=saved_svg_quality(folder/'source.png',reference)
+        def protects_reference(candidate):
+            if reference_quality is None or candidate==reference:
+                return True
+            if result_known_geometry_error(candidate,job.get('description','')):
+                return False
+            if candidate.read_bytes()==reference.read_bytes():
+                return True
+            from src.iCCModules.imageCompositeConverterAdaptiveSearch import vector_quality_improves
+            quality=saved_svg_quality(folder/'source.png',candidate)
+            equal=bool(quality and all(abs(quality[key]-reference_quality[key])<=1e-8
+                       for key in ('normalized_mse','foreground_mse','foreground_iou','edge_alignment')))
+            return bool(quality and (equal or vector_quality_improves(quality,reference_quality)))
         if retry and retry.get('best_job_id'):
             best = self.folder(retry['root_id'])/'seed-best.svg'
             if best.is_file():
                 try:
                     prepare_sample(best.read_bytes(), job['width'], job['height'])
-                    if not result_inventory_error(best, job.get('description', '')):
+                    if not result_inventory_error(best, job.get('description', '')) and protects_reference(best):
                         return best
                 except (OSError, ValueError, SyntaxError):
                     pass
@@ -368,10 +386,14 @@ class Jobs:
                 folder/'output/converted_svg_failed/Failed_UPLOAD.svg',
                 folder/'output/converted_svg_failed/UPLOAD.svg',
                 folder/'output/converted_svgs/Failed_UPLOAD.svg'))
+        if reference_quality is not None:
+            candidates.append(reference)
         for candidate in dict.fromkeys(candidates):
             try:
                 prepare_sample(candidate.read_bytes(), job['width'], job['height'])
                 if result_inventory_error(candidate, job.get('description', '')):
+                    continue
+                if not protects_reference(candidate):
                     continue
             except (OSError, ValueError, SyntaxError):
                 continue

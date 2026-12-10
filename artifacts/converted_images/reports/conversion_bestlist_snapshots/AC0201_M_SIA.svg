@@ -1,12 +1,1 @@
-<svg width="30" height="40" viewBox="0 0 30 40" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
-  <g transform="translate(15.000 20.000) rotate(0) scale(1.0000) translate(-15.000 -20.000)">
-<g transform="translate(15.000 20.000) rotate(180) scale(1.1000) translate(-15.000 -20.000)">
-<g transform="translate(9.500 7.000) rotate(270) scale(1.9000) translate(-9.500 -7.000)">
-<g transform="translate(10.000 10.000) rotate(270) scale(0.8000) translate(-10.000 -10.000)">
-<rect id="perception_rect_border" x="0" y="5" width="38" height="4" fill="#B0CE81" stroke="#C7DBA7" stroke-width="1"/>
-  <ellipse id="perception_circle_background" cx="45" cy="12" rx="5" ry="5" fill="#8EBD44" stroke="#90BF48" stroke-width="1"/>
-  </g>
-  </g>
-  </g>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="30" height="40" viewBox="0 0 30 40" overflow="hidden"><defs><linearGradient id="valve" gradientUnits="userSpaceOnUse" x1="4.09057" y1="39.80235" x2="26.15943" y2="20.07265"><stop offset="0" stop-color="#b6bab7" /><stop offset="1" stop-color="#e1dce2" /></linearGradient></defs><rect width="30" height="40" fill="#ffffff" /><g transform="matrix(1.0000000000 0.0000000000 0.0000000000 1.0000000000 0.0000000000 0.0000000000)"><line x1="15.00000" y1="13.50000" x2="15.00000" y2="29.87500" stroke="#7c7c7c" stroke-width="1.70000" /><path d="M 1.25000 23.25000 L 1.25000 36.62500 L 15.00000 29.87500 Z" fill="url(#valve)" stroke="#999a96" stroke-width="1.50000" stroke-linejoin="round" /><path d="M 29.00000 23.25000 L 29.00000 36.62500 L 15.00000 29.87500 Z" fill="url(#valve)" stroke="#999a96" stroke-width="1.50000" stroke-linejoin="round" /><rect x="9.07500" y="7.57500" width="11.85000" height="11.85000" fill="#f2f2f2" stroke="#686868" stroke-width="0.87500" /><line x1="9.07500" y1="7.57500" x2="20.92500" y2="19.42500" stroke="#686868" stroke-width="0.87500" /><line x1="9.07500" y1="19.42500" x2="20.92500" y2="7.57500" stroke="#686868" stroke-width="0.87500" /></g></svg>

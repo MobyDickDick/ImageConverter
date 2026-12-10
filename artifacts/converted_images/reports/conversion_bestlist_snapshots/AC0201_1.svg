@@ -1,5 +1,1 @@
-<svg width="50" height="50" viewBox="0 0 50 50" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
-  <ellipse id="compressor_circle" cx="25" cy="25" rx="22" ry="22" fill="#DD234A" stroke="#BF6678" stroke-width="1.76"/>
-  <path id="upward_compressor_left_line" d="M 15.32 37.32 L 21.48 10.04" stroke="#d7d7d7" stroke-width="2" fill="none" stroke-linecap="round"/>
-  <path id="upward_compressor_right_line" d="M 34.68 37.32 L 28.52 10.04" stroke="#d7d7d7" stroke-width="2" fill="none" stroke-linecap="round"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="50" height="50" viewBox="0 0 50 50" data-primitive-scene="1" overflow="hidden"><defs><clipPath id="chord_interior"><circle cx="25.45172" cy="25.85624" r="22.68226" /></clipPath></defs><rect width="50" height="50" fill="#f9f9f9" data-role="background" /><circle cx="25.45172" cy="25.85624" r="22.99476" id="circle_0" fill="#d8244a" stroke="#d9d9d9" stroke-width="0.62500" stroke-linejoin="round" /><line x1="19.32198" y1="4.01794" x2="6.78355" y2="38.73974" id="line_0" fill="#e22046" stroke="#ebebeb" stroke-width="0.67500" stroke-linejoin="round" clip-path="url(#chord_interior)" /><line x1="31.58146" y1="4.01794" x2="44.11989" y2="38.73974" id="line_1" fill="#e22046" stroke="#ebebeb" stroke-width="0.67500" stroke-linejoin="round" clip-path="url(#chord_interior)" /></svg>

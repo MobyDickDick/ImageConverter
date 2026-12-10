@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="30.237455"
+   height="29.25"
+   viewBox="0 0 30.237455 29.25"
+   overflow="hidden"
+   version="1.1"
+   id="svg4"
+   xmlns:xlink="http://www.w3.org/1999/xlink"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs2">
+    <linearGradient
+       id="valve"
+       gradientUnits="userSpaceOnUse"
+       x1="4.09057"
+       y1="39.802349"
+       x2="26.15943"
+       y2="20.072651">
+      <stop
+         offset="0"
+         stop-color="#b6bab7"
+         id="stop1" />
+      <stop
+         offset="1"
+         stop-color="#e1dce2"
+         id="stop2" />
+    </linearGradient>
+    <linearGradient
+       xlink:href="#valve"
+       id="linearGradient4"
+       gradientUnits="userSpaceOnUse"
+       x1="4.09057"
+       y1="39.802349"
+       x2="26.15943"
+       y2="20.072651" />
+    <linearGradient
+       xlink:href="#valve"
+       id="linearGradient5"
+       gradientUnits="userSpaceOnUse"
+       x1="4.09057"
+       y1="39.802349"
+       x2="26.15943"
+       y2="20.072651" />
+  </defs>
+  <g
+     transform="rotate(90,18.937478,18.437478)"
+     id="g4">
+    <line
+       x1="15"
+       y1="13.5"
+       x2="15"
+       y2="29.875"
+       stroke="#7c7c7c"
+       stroke-width="1.7"
+       id="line2" />
+    <path
+       d="M 1.25,23.25 V 36.625 L 15,29.875 Z"
+       fill="url(#valve)"
+       stroke="#999a96"
+       stroke-width="1.5"
+       stroke-linejoin="round"
+       id="path2"
+       style="fill:url(#linearGradient4)" />
+    <path
+       d="M 29,23.25 V 36.625 L 15,29.875 Z"
+       fill="url(#valve)"
+       stroke="#999a96"
+       stroke-width="1.5"
+       stroke-linejoin="round"
+       id="path3"
+       style="fill:url(#linearGradient5)" />
+    <rect
+       x="9.0749998"
+       y="7.5749998"
+       width="11.85"
+       height="11.85"
+       fill="#f2f2f2"
+       stroke="#686868"
+       stroke-width="0.875"
+       id="rect3" />
+    <line
+       x1="9.0749998"
+       y1="7.5749998"
+       x2="20.924999"
+       y2="19.424999"
+       stroke="#686868"
+       stroke-width="0.875"
+       id="line3" />
+    <line
+       x1="9.0749998"
+       y1="19.424999"
+       x2="20.924999"
+       y2="7.5749998"
+       stroke="#686868"
+       stroke-width="0.875"
+       id="line4" />
+  </g>
+</svg>

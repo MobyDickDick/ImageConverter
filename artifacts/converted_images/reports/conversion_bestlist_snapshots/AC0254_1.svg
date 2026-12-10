@@ -1,8 +1,4 @@
-<svg width="31" height="31" viewBox="0 0 31 31" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
-  <g transform="translate(15.500 15.500) rotate(180) scale(1.0000) translate(-15.500 -15.500)">
-<g transform="translate(15.000 15.000) rotate(90) scale(1.0000) translate(-15.000 -15.000)">
-<ellipse id="pump_circle" cx="15" cy="15" rx="14.259" ry="14.259" fill="#de2048" stroke="#9a7d82" stroke-width="1.35"/>
-  <polygon id="pump_triangle" points="6.057,22.266 23.943,22.266 15,3.821" fill="#e7e7e7"/>
-  </g>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="31" height="31" viewBox="0 0 31 31" preserveAspectRatio="xMidYMid meet" overflow="hidden">
+  <g transform="matrix(0.885714108571 0 0 0.885714108571 2.21428837143 -4.87142449714)"><ellipse id="pump_circle" cx="15.054" cy="22.94" rx="16.839" ry="16.839" fill="#d12b50" stroke="#c1b2af" stroke-width="1.064" />
+  <polygon id="pump_triangle" points="24.861,35.01 24.861,10.87 -0.034,22.94" fill="#eee6e6" />
+</g></svg>

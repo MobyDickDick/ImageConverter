@@ -302,6 +302,10 @@ function renderJob(job, select = false) {
     $("sample-metrics").textContent = `Sample-Vergleich: ${percent.toFixed(1)} % weniger mittlerer Pixelfehler · ${report.evaluations} geprüfte Anpassungen. Vorhandene Formen werden optimiert.`;
   }
   $("result-meta").textContent = showingPreview ? "SVG · Zwischenstand · Suche läuft" : running ? "SVG · Suche läuft" : manualDraft || job.quality === "warning" ? "SVG · Entwurf" : "Vektorgrafik · SVG";
+  if (job.export_start) {
+    $("result-meta").textContent = "SVG · Geladene Startlösung";
+    $("status").textContent += " Die geladene Startlösung bleibt angezeigt; noch keine geprüfte Verbesserung.";
+  }
   if (job.seed_retry?.best_job_id) {
     $("result-meta").textContent = "SVG · Bestes Ergebnis aller Versuche";
     const accepted = job.seed_retry.best_quality?.passed && !job.seed_retry.best_description_error;

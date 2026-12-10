@@ -14,6 +14,25 @@ from src.iCCModules.imageCompositeConverterFilledSymbols import _hex, _image, _r
 def symmetric_circle_lines_spec(description):
     from src.iCCModules.imageCompositeConverterDescriptionLanguage import normalize_description
     text = ' '.join(normalize_description(description).casefold().split())
+    # The foreground rim is the same circle's outline, not a second object.
+    # Consume the complete layered construction, including repeated references
+    # to the same pair. Unknown additions must still leave this model closed.
+    layered = re.fullmatch(
+        r'zuhinterst ist ein kreis mit einem grauen rand und einem '
+        r'(?P<fill>roten|grünen|blauen|grauen|gelben) hintergrund[.;]+ '
+        r'bezüglich der (?P<axis>vertikalen|senkrechten|horizontalen|waagerechten) '
+        r'symmetrieachse sind zwei gleich lange (?P<ink>weisse|weiße|schwarze|dunkelgraue) '
+        r'(?:striche|linien) gezeichnet[.;]+ '
+        r'zuforderst ist ein (?:grauer|gauer) kreisrand, welcher gleich (?:gross|groß) und am gleichen ort '
+        r'wie der kreisrand des (?P=fill) kreises zuhinterst ist[.;]+ '
+        r'die enden der zwei (?P=ink)[n]? linien (?:verschwinden|verschwindaben) hinter dem grauen '
+        r'kreisrand, berühren den grauen kreisrand aber[.;]+ '
+        r'die (?:enden|endern) der (?P=ink)[n]? linien werden am kreisrand '
+        r'(?:abgeschnitten|abgeschitten)[.;]*', text)
+    if layered:
+        return dict(axis='horizontal' if layered['axis'] in {'horizontalen', 'waagerechten'} else 'vertical',
+                    light_lines=layered['ink'] in {'weisse', 'weiße'}, touches_rim=True,
+                    paint_contract=dict(fill=layered['fill'], ink=layered['ink'], rim='gray'))
     match = re.fullmatch(
         r'(?:es ist ein |ein )grauer kreis mit grauem rand[.;] '
         r'im kreis sind zwei dunkelgraue linien enthalten, '
@@ -57,6 +76,29 @@ def symmetric_circle_lines_spec(description):
     return None
 
 
+def _project_paint(fill, rim, ink, spec):
+    """Keep declared paint families while allowing shade refinement (RGB 0..1)."""
+    fill, rim, ink = (np.asarray(value, dtype=float).copy() for value in (fill, rim, ink))
+    if spec.get('light_lines'):
+        ink[:] = np.clip(ink.mean(), 235/255, 1.)
+    contract = spec.get('paint_contract')
+    if contract:
+        rim[:] = np.clip(rim.mean(), .15, .85)
+        if contract['ink'] not in {'weisse', 'weiße'}:
+            ink[:] = np.clip(ink.mean(), 0., .35)
+        channel = {'roten': 0, 'grünen': 1, 'blauen': 2}.get(contract['fill'])
+        if channel is not None:
+            others = [i for i in range(3) if i != channel]
+            fill[others] = np.clip(fill[others], 0., .75)
+            fill[channel] = np.clip(fill[channel], max(.4, float(fill[others].max())+.15), 1.)
+        elif contract['fill'] == 'grauen':
+            fill[:] = fill.mean()
+        else:  # yellow
+            fill[2] = np.clip(fill[2], 0., .6)
+            fill[:2] = np.clip(fill[:2], max(.6, float(fill[2])+.15), 1.)
+    return fill, rim, ink
+
+
 def validate_symmetric_circle_lines(svg, spec):
     """Check the same relations after template transforms and later refinement."""
     from src.iCCModules.imageCompositeConverterArrowAssertions import _compose, _transform
@@ -64,10 +106,21 @@ def validate_symmetric_circle_lines(svg, spec):
     from src.iCCModules.imageCompositeConverterSvgStyles import inline_simple_svg_styles
     circles, lines = [], []
 
-    def visit(node, parent=(1., 0., 0., 1., 0., 0.)):
+    paints = []
+    def visit(node, parent=(1., 0., 0., 1., 0., 0.), inherited=None):
         kind = node.tag.rsplit('}', 1)[-1]
         if kind in EXCLUDED:
             return
+        style = dict(inherited or {'fill': 'black', 'stroke': 'none', 'opacity': '1',
+                                   'stroke-opacity': '1', 'fill-opacity': '1',
+                                   'display': 'inline', 'visibility': 'visible'})
+        for key in style:
+            if node.get(key) is not None:
+                style[key] = node.get(key)
+        if (inherited or {}).get('display') == 'none':
+            style['display'] = 'none'
+        # Opacity on a group multiplies, rather than replacing, child opacity.
+        style['opacity'] = str(float((inherited or {}).get('opacity', '1'))*float(node.get('opacity', '1')))
         matrix = _compose(parent, _transform(node.get('transform', '')))
         a, b, c, d, tx, ty = matrix
         def mapped(points):
@@ -81,11 +134,38 @@ def validate_symmetric_circle_lines(svg, spec):
         elif kind == 'line':
             lines.append(mapped([[float(node.get('x1', '0')), float(node.get('y1', '0'))],
                                  [float(node.get('x2', '0')), float(node.get('y2', '0'))]]))
+        if kind in {'circle', 'line'}:
+            paints.append((kind, style, float(node.get('stroke-width', '1'))))
         for child in node:
-            visit(child, matrix)
+            visit(child, matrix, style)
     visit(ET.fromstring(inline_simple_svg_styles(svg)))
     if len(circles) != 1 or len(lines) != 2:
         raise ValueError('symmetric_circle_lines:incomplete')
+    if spec.get('light_lines') or spec.get('paint_contract'):
+        from PIL import ImageColor
+        def rgb(value):
+            try:
+                color = np.asarray(ImageColor.getrgb(value), dtype=float)/255
+                if color.shape != (3,):
+                    raise ValueError('unsupported alpha color')
+                return color
+            except (ValueError, TypeError) as exc:
+                raise ValueError('symmetric_circle_lines:unsupported_paint') from exc
+        circle_style = next(style for kind, style, _ in paints if kind == 'circle')
+        for kind, style, width in paints:
+            if kind != 'line':
+                continue
+            fill, rim, ink = rgb(circle_style['fill']), rgb(circle_style['stroke']), rgb(style['stroke'])
+            expected = _project_paint(fill, rim, ink, spec)
+            actual = (fill, rim, ink) if spec.get('paint_contract') else (expected[0], expected[1], ink)
+            if (not all(np.allclose(a, b, atol=1/255, rtol=0.) for a, b in zip(actual, expected))
+                    or width <= 0 or float(style['opacity'])*float(style['stroke-opacity']) < .99
+                    or style['display'] == 'none' or style['visibility'] != 'visible'
+                    or (spec.get('paint_contract') and (float(circle_style['opacity']) < .99
+                        or float(circle_style['stroke-opacity']) < .99 or float(circle_style['fill-opacity']) < .99
+                        or circle_style['display'] == 'none' or circle_style['visibility'] != 'visible'
+                        or circles[0][2] <= 0))):
+                raise ValueError('symmetric_circle_lines:wrong_paint')
     center, radius, rim_width = circles[0]
     tolerance = max(1e-4, radius*1e-5)
     if radius <= 0 or any(np.linalg.norm(line[1]-line[0]) < tolerance
@@ -122,6 +202,14 @@ def constrain_circle_lines(shapes, spec):
     lines = [s for key,s in sorted(shapes.items()) if s['kind']=='line']
     center = circle['center']; radius = circle['size'][0]/2
     circle['stroke'] = min(circle['stroke'],radius*.4)
+    if spec.get('light_lines') or spec.get('paint_contract'):
+        # Geometry projection must not mutate the caller's parameter history.
+        circle['paint'] = circle['paint'].copy()
+        lines[0]['paint'] = lines[0]['paint'].copy()
+        fill, rim, ink = _project_paint(circle['paint'][:3], circle['paint'][3:6], lines[0]['paint'][3:6], spec)
+        circle['paint'][:3], circle['paint'][3:6] = fill, rim
+        circle['paint'][9] = .5
+        lines[0]['paint'][3:6] = ink
     radius = max(1e-6, radius-circle['stroke']/2) if spec.get('touches_rim') else radius*.85
     axis = 1 if spec['axis']=='horizontal' else 0
     along = 1-axis
@@ -153,6 +241,8 @@ def constrain_circle_lines(shapes, spec):
         line['points'] = endpoints
         line['center'] = endpoints.mean(axis=0)
         line['size'] = (2*distance, 2*distance)
+        delta = endpoints[1]-endpoints[0]
+        line['angle'] = float(np.arctan2(delta[1], delta[0]))
     lines[1]['stroke'] = lines[0]['stroke']
     lines[1]['paint'] = lines[0]['paint'].copy()
 
@@ -236,12 +326,18 @@ def fit_symmetric_circle_lines(width, height, *, description, image, render_fn, 
         second[:, axis] = 2*p[axis]-second[:, axis]
         fill = p[9:12]
         rim, ink = (np.repeat(shade, 3) for shade in p[12:])
+        # Raster fitters use BGR; the shared paint contract uses RGB.
+        fill, rim, ink = (value[::-1]*255 for value in
+                          _project_paint(fill[::-1]/255, rim[::-1]/255, ink[::-1]/255, spec))
         cap = 'butt' if spec.get('touches_rim') else 'round'
+        clip = ' clip-path="url(#chord_interior)"' if spec.get('paint_contract') else ''
+        defs = (f'<defs><clipPath id="chord_interior"><circle cx="{cx:.5f}" cy="{cy:.5f}" '
+                f'r="{radius-sw/2:.5f}"/></clipPath></defs>') if clip else ''
         lines = ''.join(f'<line x1="{a[0]:.5f}" y1="{a[1]:.5f}" x2="{b[0]:.5f}" y2="{b[1]:.5f}" '
-                        f'stroke="{_hex(ink)}" stroke-width="{lw:.5f}" stroke-linecap="{cap}"/>'
+                        f'stroke="{_hex(ink)}" stroke-width="{lw:.5f}" stroke-linecap="{cap}"{clip}/>'
                         for a, b in (first, second))
         return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">'
-                f'<rect width="{width}" height="{height}" fill="{_hex(background)}"/>'
+                f'{defs}<rect width="{width}" height="{height}" fill="{_hex(background)}"/>'
                 f'<circle cx="{cx:.5f}" cy="{cy:.5f}" r="{radius:.5f}" '
                 f'fill="{_hex(fill)}" stroke="{_hex(rim)}" stroke-width="{sw:.5f}"/>'+lines+'</svg>')
 
