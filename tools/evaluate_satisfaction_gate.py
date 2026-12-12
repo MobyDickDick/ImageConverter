@@ -101,12 +101,23 @@ def evaluate_satisfaction(
         candidate = candidate_records[case_id]
         before = baseline.get("metrics", {})
         after = candidate.get("metrics", {})
-        if set(before) != set(after):
-            raise ValueError(f"metric mismatch:{case_id}")
-        comparison = {
-            name: _classify_metric(name, before[name], after[name])
-            for name in sorted(before)
-        }
+        unavailable=baseline.get('status')=='no_result' and before is None
+        if unavailable:
+            failure=baseline.get('failure',{})
+            if failure.get('reason')!='no_result' or failure.get('report_code')!='NR001':
+                raise ValueError(f'undocumented baseline failure:{case_id}')
+            # No image or score existed. Do not invent zero scores or claim a
+            # measured improvement. All absolute candidate gates still apply.
+            for name in after:
+                _classify_metric(name,after[name],after[name])
+            comparison={name:'not_comparable' for name in sorted(after)}
+        else:
+            if set(before) != set(after):
+                raise ValueError(f"metric mismatch:{case_id}")
+            comparison = {
+                name: _classify_metric(name, before[name], after[name])
+                for name in sorted(before)
+            }
         regressed = [name for name, value in comparison.items() if value == "regressed"]
         improved_metrics = [
             name for name, value in comparison.items() if value == "improved"
@@ -149,6 +160,7 @@ def evaluate_satisfaction(
                 "case_id": case_id,
                 "before": before,
                 "after": after,
+                "baseline_comparable": not unavailable,
                 "metric_classification": comparison,
                 "regressed_metrics": regressed,
                 "improved_metrics": improved_metrics,

@@ -125,7 +125,7 @@ jobs:
           rsvg-convert --version
           fc-match Arial
           python -c "from pathlib import Path; Path('.tmp').mkdir(exist_ok=True)"
-          python -m pytest -q tests/test_svg_text_baseline.py tests/test_satisfactory_archive.py --basetemp .tmp/svg-text-diagnostics
+          python -m pytest -q tests/test_svg_text_baseline.py tests/test_satisfactory_archive.py tests/test_labeled_description_runner.py tests/detailtests/test_semantic_only_satisfaction_gate.py --basetemp .tmp/svg-text-diagnostics
       - name: Accept freshly saved CLI vectors with librsvg against original pixels
         run: |
           python -m tools.run_labeled_description_recheck artifacts/evaluation/labeled_t_square_recheck_v1/manifest.json --output-dir .tmp/svg-text-t-cli
