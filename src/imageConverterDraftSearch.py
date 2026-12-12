@@ -421,7 +421,7 @@ def native_neighbor(svg, turn, *, grayscale=False, rng=None, broad=False):
                     parent.remove(node); group.append(node)
                 parent.append(group)
             sign = -1 if turn%2==0 else 1
-            action = (turn//8)%5
+            action = (turn//8)%6
             scale = (.005,.0025,.001,.0005)[(turn//40)%4]*sign
             if broad:
                 # A broad assembly move preserves its topology. Independent
@@ -433,6 +433,8 @@ def native_neighbor(svg, turn, *, grayscale=False, rng=None, broad=False):
                 delta = f'translate({dx} {dy}) translate({cx} {cy}) scale({factor}) translate({-cx} {-cy})'
             elif action<2:
                 delta = f'translate({sign*.5 if action==0 else 0} {sign*.5 if action==1 else 0})'
+            elif action==5:
+                delta = f'rotate({sign*.5} {cx} {cy})'
             else:
                 sx = 1+scale if action in (2,3) else 1
                 sy = 1+scale if action in (2,4) else 1
@@ -485,7 +487,7 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
     rng = np.random.default_rng(seed)
     from src.imageConverterSample import render_svg
     from src.iCCModules.imageCompositeConverterAdaptiveSearch import (
-        vector_candidate_quality,vector_quality_score,tracked_renderer,pixel_quality,candidate_identity,raster_identity)
+        vector_candidate_quality,vector_quality_score,vector_quality_improves,tracked_renderer,pixel_quality,candidate_identity,raster_identity)
     from src.iCCModules.imageCompositeConverterSearchPortfolio import current_search
     from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions
     from src.iCCModules.imageCompositeConverterCanvas import contain_svg
@@ -510,6 +512,8 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
     seen = set(); geometries = set(); rasters = set(); rendered_rasters = set(); trace = hashlib.sha256()
     improvement_history = []
     evaluations = improvements = 0
+    template_svg = template_quality = template_independent = None
+    template_local_turn = template_local_proposals = template_free_proposals = 0
     best_rank = best_svg = free_best = best_model = None
     optimization_model = None
     optimization_loss = float('inf')
@@ -560,7 +564,8 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
     element_evaluations = {}
     last_notice = time.time()
 
-    def measure(svg, strategy, changed=None, *, existing=False, model=None):
+    def measure(svg, strategy, changed=None, *, existing=False, model=None, allow_unrepaired=False):
+        nonlocal template_svg, template_quality, template_independent
         nonlocal evaluations,improvements,best_rank,best_svg,best_model,last_notice
         nonlocal optimization_model,optimization_loss,optimization_improvements
         nonlocal duplicate_candidates,duplicate_rasters
@@ -581,7 +586,7 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
                 # attempt stream or displace the declared inventory.
                 rejection_reasons['inventory'] += 1
                 return None
-        if start_program is not None:
+        if start_program is not None and not (existing or allow_unrepaired):
             try:
                 validate_proposal_geometry(svg,assertions,compiled_only=True)
             except ValueError as exc:
@@ -603,6 +608,12 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
         rasters.add(raster_id)
         rendered_rasters.add(raster_id)
         quality = vector_candidate_quality(image,raster,svg)
+        if initial_svg and (template_quality is None or vector_quality_improves(quality, template_quality)):
+            checked = independent(svg,w,h) if executable else None
+            checked_quality = pixel_quality(image,checked) if checked is not None else None
+            if template_quality is None or (checked_quality is not None and template_independent is not None and
+                    vector_quality_improves(checked_quality,template_independent)):
+                template_svg,template_quality,template_independent = svg,quality.copy(),checked_quality
         evaluations += 1; trace.update(identity)
         strategies[strategy]['evaluations'] += 1
         if changed:
@@ -623,7 +634,7 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
         # all selection pressure between good and poor historical layouts.
         history_loss = loss + sum(bool(value) for value in rank[:2])
         record_history(svg,model,history_loss)
-        if model is not None and not rank[0] and loss<optimization_loss:
+        if model is not None and (existing or not rank[0]) and loss<optimization_loss:
             optimization_loss,optimization_model = loss,model
             optimization_improvements += 1
         if executable and (best_rank is None or rank < best_rank):
@@ -654,7 +665,9 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
     cycle = SearchCycle(rng=rng)
     started = time.monotonic()
     def snapshot(reason):
-        return dict(description_scene=assertions.get('description_scene'),
+        return dict(template_local_proposals=template_local_proposals, template_free_proposals=template_free_proposals,
+                    template_free_probability=.2 if initial_svg else None,
+                    description_scene=assertions.get('description_scene'),
                     stop_reason=reason,evaluations=evaluations,distinct_geometries=len(geometries),
                     distinct_rasters=len(rendered_rasters),improvement_history=improvement_history,
                     historical_raster_identities=len(rasters-rendered_rasters),
@@ -822,6 +835,15 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
         return measure(svg,strategy,changed,model=(program,p.copy())),p
 
     previous_strategy = None
+    def record_strategy(strategy):
+        nonlocal previous_strategy
+        if strategy != previous_strategy:
+            # Bounded telemetry records the actual interleaving, including the
+            # evaluation count at each handoff, rather than just configured intent.
+            if len(transitions) < 256:
+                transitions.append(dict(strategy=strategy,evaluations=evaluations,
+                                        elapsed_seconds=round(time.monotonic()-started,4)))
+            previous_strategy = strategy
     while time.time() < deadline and not (session and session.reason()):
         # Every iteration still proposes new work, even with millions of old
         # records. Check the deadline before requesting another streamed row.
@@ -836,14 +858,33 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
             import_observation(row)
         if time.time() >= deadline or (session and session.reason()):
             break
-        strategy = cycle.next(has_incumbent=best_svg is not None)
-        if strategy != previous_strategy:
-            # Bounded telemetry records the actual interleaving, including the
-            # evaluation count at each handoff, rather than just configured intent.
-            if len(transitions) < 256:
-                transitions.append(dict(strategy=strategy,evaluations=evaluations,
-                                        elapsed_seconds=round(time.monotonic()-started,4)))
-            previous_strategy = strategy
+        if initial_svg and template_svg is not None:
+            strategy = cycle.next(has_incumbent=True,template=True)
+            record_strategy(strategy)
+            if strategy == 'local':
+                template_local_proposals += 1
+                candidate = native_neighbor(template_svg,template_local_turn,grayscale=grayscale,rng=rng)
+                # Repair exact declared relations at the measured template pose,
+                # rather than waiting for a random restart to rediscover it.
+                if (start_program is not None and (start_program.get('relations') or start_program.get('symmetry_axes'))
+                        and template_local_turn%8==0):
+                    imported = sample_parameters(start_program,template_svg,w,h,project=True)
+                    if imported is not None:
+                        try:
+                            candidate = program_svg(start_program,imported.reshape(-1,STRIDE),w,h,background)
+                        except InfeasibleSceneProposal:
+                            pass
+                template_local_turn += 1
+                strategies['local']['proposals'] += 1
+                incumbent_refinements += 1
+                if candidate is not None:
+                    measure(candidate,'local',allow_unrepaired=True)
+                continue
+            template_free_proposals += 1
+            strategy = 'free'
+        else:
+            strategy = cycle.next(has_incumbent=best_svg is not None)
+        record_strategy(strategy)
         strategies[strategy]['proposals'] += 1
         if strategy == 'local':
             if model_histories:
@@ -909,7 +950,7 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
             continue
         # Alternate native broad moves with independent raster hypotheses.
         # This also explores composites the primitive compiler cannot encode.
-        if best_svg is not None and (not pool or (best_model is None and broad_turn % 4 == 3)):
+        if not initial_svg and best_svg is not None and (not pool or (best_model is None and broad_turn % 4 == 3)):
             parent = native_svgs[int(native_history.draw(rng)[0])]
             candidate = native_neighbor(parent,broad_turn,grayscale=grayscale,rng=rng,broad=True)
             broad_turn += 1; operators['restart'] += 1
@@ -917,7 +958,7 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
                 measure(candidate,strategy)
             continue
         broad_turn += 1
-        if broad_turn % 2 == 0:
+        if not initial_svg and broad_turn % 2 == 0:
             svg = next(deferred_starts, None)
             if svg is not None:
                 parameters = sample_parameters(start_program,svg,w,h,project=True) if start_program else None

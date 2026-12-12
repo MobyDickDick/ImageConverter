@@ -1,5 +1,7 @@
 # Dokumentationsindex
 
+- [Misslungenen Musterlauf verstehen: gesicherte Belege, erfolgreiche Ausrichtung und vorbereitete manuelle Prüfung (2026-12-12)](failed_sample_walkthrough_2026-12-12.md)
+
 - [CONVERSION-BASELINE-01: reale GUI-/CLI-Ausgangsmessung und getrennte Reserven (2026-12-05)](conversion_baseline_2026-12-05.md)
 
 - [Konvertierungsstrategie: Ursache bei AC0204_M_sia, allgemeine Prioritäten und Abnahme (2026-12-05)](conversion_strategy_2026-12-05.md)

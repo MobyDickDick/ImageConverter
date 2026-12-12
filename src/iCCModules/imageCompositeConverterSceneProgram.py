@@ -79,8 +79,16 @@ def sample_parameters(program, svg, width, height, *, project=False):
             sx=np.linalg.norm(direction); sy=np.linalg.norm(base[0]-base[1])
             angle=math.atan2(direction[1],direction[0])
         elif tag in {'rect','ellipse'}:
-            if tag=='rect' and style['stroke']=='none' and node.get('width')==root.get('width') and node.get('height')==root.get('height'):
-                return
+            if tag=='rect' and style['stroke']=='none':
+                # Canvas paint uses viewBox coordinates, which need not equal
+                # the resized root's pixel dimensions. Compare displayed bounds.
+                x,y,rw,rh = [float(node.get(k,0)) for k in ('x','y','width','height')]
+                corners = mapped([[x,y],[x+rw,y],[x+rw,y+rh],[x,y+rh]])
+                canvas_low = np.array([mx*view[0]+ox,my*view[1]+oy])
+                canvas_high = canvas_low+np.array([mx*view[2],my*view[3]])
+                if (np.allclose(corners.min(axis=0),canvas_low,atol=1e-6) and
+                        np.allclose(corners.max(axis=0),canvas_high,atol=1e-6)):
+                    return
             if tag=='rect':
                 x,y,sx,sy = [float(node.get(k,0)) for k in ('x','y','width','height')]
                 points = mapped([[x,y],[x+sx,y],[x+sx,y+sy],[x,y+sy]])

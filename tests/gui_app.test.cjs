@@ -85,7 +85,7 @@ function harness(respond = () => []) {
   let created = 0, timer = 0;
   function element(id) {
     if (!elements.has(id)) elements.set(id, {
-      value:'', checked:false, hidden:true, style:{}, listeners:{}, children:[], attributes:{},
+      value:'', checked:false, hidden:true, style:{}, dataset:{}, listeners:{}, children:[], attributes:{},
       clientWidth:600, clientHeight:400, classList:{toggle() {}},
       addEventListener(type, fn) {this.listeners[type] = fn;},
       querySelector(name) {return element(`${id}/${name}`);},
@@ -344,4 +344,36 @@ test('description checks are unavailable during conversion and on an older serve
   h.context.job = running;
   h.run('renderJob(job)');
   assert.equal(h.element('check-description').disabled, true);
+});
+
+
+test('template review shows a diff without starting conversion and invalidates replaced SVGs', async () => {
+  const quality = {foreground_iou:.91, normalized_mse:.0025};
+  const report = {message:'Vorlage besteht.',primary:quality,independent:quality,
+    description:ready.description,description_error:'',renderer_error:''};
+  const h = harness(url => url.endsWith('/review') ? report : []); h.load();
+  h.context.job = {...ready,sample:true,sample_revision:'one'};
+  h.run('renderJob(job, true)');
+  await h.element('review-template').listeners.click();
+  assert.equal(h.requests.length,1);
+  assert.equal(h.requests[0].url,'/api/jobs/original/review');
+  assert.equal(h.element('template-review').hidden,false);
+  assert.match(h.element('review-difference').src,/reviewdifference/);
+  assert.match(h.element('template-review-report').textContent,/91.0/);
+  assert.equal(h.run('current.status'),'ready');
+  h.context.job.sample_revision='two';
+  h.run('renderJob(job)');
+  assert.equal(h.element('template-review').hidden,true);
+});
+
+test('manual template approval is explicit and leaves machine quality unchanged', async () => {
+  const job = {...ready,sample:true,sample_revision:'one',quality:'warning'};
+  const h = harness(url => url.endsWith('/approve') ? {...job,
+    manual_approval:{verdict:'user_approved'},message:'Gesichert.'} : []); h.load();
+  h.context.job=job; h.run('renderJob(job, true)');
+  await h.element('approve-sample').listeners.click();
+  assert.equal(h.requests[0].url,'/api/jobs/original/approve');
+  assert.equal(h.requests[0].body.kind,'sample');
+  assert.equal(h.run('current.quality'),'warning');
+  assert.equal(h.element('remove-approval').hidden,false);
 });

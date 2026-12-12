@@ -108,8 +108,8 @@ def draft(source: Path, output: Path, *, deadline: float, description='', seed=0
         saved_paths = saved_start_paths(saved_starts) if reuse else []
         np.random.default_rng(seed).shuffle(saved_paths)
         starts_deadline = min(deadline,time.time()+max(.1,(deadline-time.time())*.15))
-        for path in (output, output.with_name('result.svg'), output.with_name('live-preview.svg'),
-                     *((output.with_name('sample.svg'),) if reuse else ()),
+        for path in (*((output.with_name('sample.svg'),) if reuse else ()),
+                     output, output.with_name('result.svg'), output.with_name('live-preview.svg'),
                      *saved_paths,
                      ):
             if starts and time.time()>=starts_deadline:
@@ -175,7 +175,8 @@ def draft(source: Path, output: Path, *, deadline: float, description='', seed=0
                 save_progress(dict(values, stop_reason='searching'))
             report.update(search(image, description, deadline=deadline, seed=seed,
                                  consider=consider, progress=progress,
-                                 initial_svg=output.read_text(encoding='utf-8') if output.is_file() else None,
+                                 initial_svg=starts[0] if reuse and starts else
+                                     output.read_text(encoding='utf-8') if output.is_file() else None,
                                  initial_svgs=starts, historical_observations=observations()))
         report['evaluations'] = session.renderings
     save_progress()

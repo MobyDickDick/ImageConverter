@@ -283,6 +283,11 @@ class Jobs:
                 self._check_description(stored)
                 self.save(stored)
             job = dict(self.jobs[job_id])
+            approved = self.approved_svg(job)
+            if approved is not None:
+                job['manual_approval'] = json.loads((approved.parent/'current.json').read_text(encoding='utf-8'))
+            else:
+                job.pop('manual_approval', None)
             if job.get('sample'):
                 from src.imageConverterSample import prepare_sample
                 try:
@@ -332,17 +337,55 @@ class Jobs:
 
     def preview_file(self, job_id: str) -> Path:
         folder = self.folder(job_id)
-        preview = folder / 'live-preview.svg'
+        job = self.jobs[job_id]
         from src.imageConverterSample import prepare_sample
-        for candidate in (preview, folder/'recovery.svg'):
+        reference = folder/'sample.svg'
+        protected = bool(job.get('sample') and job.get('use_current_svg',True)
+                         and not job.get('sample_disabled') and reference.is_file()
+                         and not result_inventory_error(reference,job.get('description','')))
+        for candidate in (folder/'live-preview.svg', folder/'recovery.svg'):
             try:
-                prepare_sample(candidate.read_bytes(), self.jobs[job_id]['width'], self.jobs[job_id]['height'])
-                if result_inventory_error(candidate, self.jobs[job_id].get('description', '')):
+                prepare_sample(candidate.read_bytes(),job['width'],job['height'])
+                if result_inventory_error(candidate,job.get('description','')):
+                    continue
+                if protected and not self.preview_improves_reference(job,candidate,reference):
                     continue
                 return candidate
-            except (OSError, ValueError, SyntaxError):
+            except (OSError,ValueError,SyntaxError):
                 continue
-        return folder/'no-geometric-preview.svg'
+        return reference if protected else folder/'no-geometric-preview.svg'
+
+    def preview_improves_reference(self, job, candidate, reference):
+        """Recheck actual bytes at the delivery boundary, across worker phases."""
+        from src.iCCModules.imageCompositeConverterAdaptiveSearch import vector_quality_improves
+        from src.imageConverterPreview import standards_quality
+        from src.imageConverterSample import prepare_sample
+        import numpy as np
+        from PIL import Image
+        folder = self.folder(job['id'])
+        left,right = candidate.read_bytes(),reference.read_bytes()
+        if left==right:
+            return True
+        identity = tuple(hashlib.sha256(data).hexdigest() for data in
+                         ((folder/'source.png').read_bytes(),left,right))
+        cache = getattr(self,'_preview_reference_cache',None)
+        if cache is None:
+            cache = self._preview_reference_cache = {}
+        if identity in cache:
+            return cache[identity]
+        previous = saved_svg_quality(folder/'source.png',reference)
+        current = saved_svg_quality(folder/'source.png',candidate)
+        accepted = False
+        if previous and current and vector_quality_improves(current,previous):
+            with Image.open(folder/'source.png') as image:
+                pixels = np.asarray(image.convert('RGB'))
+            old = standards_quality(pixels,prepare_sample(right,job['width'],job['height']))
+            new = standards_quality(pixels,prepare_sample(left,job['width'],job['height']))
+            accepted = bool(old and new and vector_quality_improves(new,old))
+        if len(cache)>=128:
+            cache.clear()
+        cache[identity] = accepted
+        return accepted
 
     def export_file(self, job_id: str, *, include_retry=True) -> Path | None:
         """Offer native drafts for manual saving, independently of acceptance gates."""
@@ -637,6 +680,9 @@ class Jobs:
             candidates.append((folder/'sample.svg',origin))
         candidates.extend([(self.project_svg(job),'Gespeichertes Projekt-SVG'),
                            (ROOT/'artifacts/samples'/(Path(job['name']).stem+'.svg'),'Vorhandenes SVG')])
+        approved = self.approved_svg(job)
+        if approved is not None:
+            candidates.insert(0, (approved, 'Manuell als gelungen bestätigt'))
         histories = []
         with self.lock:
             previous_jobs = list(self.jobs.values())
@@ -696,6 +742,11 @@ class Jobs:
         if explicit:
             job.update(sample_pending=False,sample_origin='Geladene Vorlage',
                        message='Geladene Vorlage wird am Original weiter verbessert …')
+            return
+        if approved is not None:
+            shutil.copyfile(approved, folder/'sample.svg')
+            job.update(sample=True, sample_name=job['name']+' · bestätigt',
+                       sample_origin='Manuell als gelungen bestätigt')
             return
         # Supplied references and the user's current project are measured
         # baselines, not expendable points in a weighted score. All trials
@@ -785,6 +836,10 @@ class Jobs:
             from src.iCCModules.imageCompositeConverterSceneProgram import scene_program
             program = scene_program(job['description'])
             sample_mode = bool(not component_mode and job.get('sample') and job.get('use_current_svg',True))
+            if sample_mode:
+                # Template refinement already includes its 20% exploration.
+                # Do not replace it with a second search after a short slice.
+                model_deadline = deadline
             continuous_scene = continuous_scene_program(job['description']) if not component_mode else None
             if continuous_scene is None and not component_mode and job.get('seed_retry_root'):
                 from src.imageConverterDraftSearch import declared_program
@@ -793,13 +848,13 @@ class Jobs:
                     # Continue varying an incumbent instead of immediately
                     # accepting the same successful sample in every retry.
                     continuous_scene = retry_scene
-            image_draft_only = (relaxed and not component_mode and (continuous_scene is not None or
+            image_draft_only = (relaxed and not component_mode and not sample_mode and (continuous_scene is not None or
                                 not sample_mode and ((exploring and program is None) or job.get('description_resolution_error'))))
             if continuous_scene is not None:
                 job['search_budget'] = dict(mode='continuous_native_scene',maximum_seconds=maximum,
                     symmetry_axes=continuous_scene.get('symmetry_axes',[]),
                     relations=len(continuous_scene['relations']))
-            if relaxed and not exploring and not component_mode:
+            if relaxed and not exploring and not component_mode and not sample_mode:
                 # A bounded model slice leaves the selected profile's remainder
                 # for new native constructions after a declined or poor fit.
                 model_deadline = min(model_deadline,time.monotonic()+min(25.,maximum/4))
@@ -1012,6 +1067,76 @@ class Jobs:
                 job["message"] = "Sample entfernt. Das Original wird neu konvertiert."
             self.save(job)
             return self.snapshot(job_id)
+
+    def review_template(self, job_id: str) -> dict:
+        from src.imageConverterTemplateReview import review_template
+        with self.lock:
+            job = self.jobs[job_id]
+            folder = self.folder(job_id)
+            if job['status']=='running':
+                raise RequestError('Bitte zuerst die laufende Konvertierung beenden.',409)
+            if not job.get('sample') or not (folder/'sample.svg').is_file():
+                raise RequestError('Bitte zuerst eine SVG-Vorlage laden.',404)
+            report = review_template(folder/'source.png',folder/'sample.svg',
+                                     folder/'template-review',job.get('description',''))
+            return report
+
+    def approve(self, job_id: str, kind: str) -> dict:
+        """Freeze a user-reviewed source/vector pair without a machine certificate."""
+        from src.imageConverterSample import prepare_sample
+        from src.imageConverterRecovery import atomic_svg
+        with self.lock:
+            job = self.jobs[job_id]
+            folder = self.folder(job_id)
+            if job['status'] == 'running':
+                raise RequestError('Bitte zuerst die laufende Konvertierung beenden.', 409)
+            if kind not in {'sample', 'result', 'remove'}:
+                raise RequestError('Bitte Vorlage oder Ergebnis auswählen.')
+            source = (folder/'source.png').read_bytes()
+            key = hashlib.sha256(source).hexdigest()
+            archive = self.project_directory/'approved-conversions'/key
+            pointer = archive/'current.json'
+            if kind == 'remove':
+                pointer.unlink(missing_ok=True)
+                job.pop('manual_approval', None)
+                job['message'] = 'Manuelle Freigabe aufgehoben. Gesicherte Versionen bleiben erhalten.'
+            else:
+                selected = folder/'sample.svg' if kind == 'sample' and job.get('sample') else self.export_file(job_id) if kind == 'result' else None
+                if selected is None or not selected.is_file():
+                    raise RequestError('Noch keine SVG für diese Auswahl verfügbar.', 404)
+                try:
+                    svg = prepare_sample(selected.read_bytes(), job['width'], job['height'])
+                except (ValueError, SyntaxError) as exc:
+                    raise RequestError(str(exc)) from exc
+                digest = hashlib.sha256(svg.encode('utf-8')).hexdigest()
+                archive.mkdir(parents=True, exist_ok=True)
+                (archive/'source.png').write_bytes(source)
+                temporary = archive/(digest+'.svg.tmp')
+                temporary.write_bytes(svg.encode('utf-8'))
+                temporary.replace(archive/(digest+'.svg'))
+                approval = dict(source_sha256=key, svg_sha256=digest, kind=kind,
+                    filename=job['name'], description=job.get('description',''),
+                    job_id=job_id, approved_at=time.time(), verdict='user_approved')
+                atomic_json(archive/(digest+'.json'), approval)
+                atomic_json(pointer, approval)
+                job['manual_approval'] = approval
+                job['message'] = 'Als gelungene Konvertierung gespeichert. Die SVG steht für dieses Original als bestätigte Vorlage bereit.'
+            self.save(job)
+            return self.snapshot(job_id)
+
+    def approved_svg(self, job: dict) -> Path | None:
+        folder = self.folder(job['id'])
+        key = hashlib.sha256((folder/'source.png').read_bytes()).hexdigest()
+        archive = self.project_directory/'approved-conversions'/key
+        try:
+            approval = json.loads((archive/'current.json').read_text(encoding='utf-8'))
+            digest = approval['svg_sha256']
+            if not re.fullmatch('[0-9a-f]{64}', digest) or approval['source_sha256'] != key:
+                return None
+            path = archive/(digest+'.svg')
+            return path if hashlib.sha256(path.read_bytes()).hexdigest() == digest else None
+        except (OSError, ValueError, KeyError, TypeError):
+            return None
 
     def save_as(self, job_id: str) -> dict:
         if not self.save_lock.acquire(blocking=False):
@@ -2117,6 +2242,9 @@ class Handler(BaseHTTPRequestHandler):
                             content = source.read_bytes()
                         download = 'result.svg' if 'download' in parse_qs(url.query) else None
                         return self.respond(content, 'image/svg+xml', download=download)
+                    if asset in {'revieworiginal','reviewrendered','reviewdifference','reviewink'}:
+                        name = asset.removeprefix('review')
+                        return self.file(jobs.folder(job_id)/'template-review'/(name+'.png'),'image/png')
                     assets = {"source": ("source.png", "image/png"), "sample": ("sample.svg", "image/svg+xml"),
                               "preview": (jobs.preview_file(job_id).name, "image/svg+xml"),
                               "result": ("result.svg", "image/svg+xml"), "log": ("console.log", "text/plain; charset=utf-8")}
@@ -2206,6 +2334,10 @@ class Handler(BaseHTTPRequestHandler):
                     payload = json.loads(data)
                     if not isinstance(payload, dict):
                         raise RequestError("Ungültige Anfrage.")
+                    if not remove and action == 'review':
+                        return self.json(jobs.review_template(job_id))
+                    if not remove and action == 'approve':
+                        return self.json(jobs.approve(job_id, payload.get('kind', 'result')))
                     if not remove and action == "start":
                         with jobs.lock:
                             if self.server.workbench.busy():

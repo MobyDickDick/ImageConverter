@@ -254,7 +254,9 @@ class PreviewPublisher:
                 h, w = self.target.shape[:2]
                 svg = contain_svg(prepare_sample(reference.read_bytes(), w, h), w, h)
                 validate_search_inventory(svg, self.assertions)
-                validate_svg_assertions(svg, self.assertions)
+                # A supplied geometric draft remains the visual floor even
+                # when its relations still need repair. rank() keeps the
+                # description failure visible and prevents certification.
                 raster = render_svg_to_numpy_inprocess(svg, w, h,
                     fitz_module=fitz, np_module=np, cv2_module=cv2)
                 if raster is not None and raster.shape == self.target.shape:

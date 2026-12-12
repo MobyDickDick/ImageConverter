@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "captured_from_revision": "c781ee277347131fc35aa99bccc41593d9d0cdc5",
+  "method": "Read and copy existing evidence only; no conversion, rendering or test execution",
+  "historical_runtime_revision": null,
+  "historical_runtime_revision_status": "Not recorded in original reports; capture revision is not execution revision",
+  "files": [
+    {
+      "path": "ac0030/description.txt",
+      "sha256": "a786fd392622ead3ac78caed771b296404615c949eb8713480b0e3df037beada"
+    },
+    {
+      "path": "ac0030/output.svg",
+      "sha256": "55e7ff36ce5e479d6a020c5f69c252994ad4a24ea6e6a006fc2e605c9b32a885"
+    },
+    {
+      "path": "ac0030/report.json",
+      "sha256": "344dd9e33fb86cfa6c85ca2476513177ab8badcb43fe589152c4fadbf50c9fcc"
+    },
+    {
+      "path": "ac0030/sample.svg",
+      "sha256": "fc0ba24f7b9a9402499ed6e9ae7d6613697889e9c3214dc73b93e879733cc071"
+    },
+    {
+      "path": "ac0030/source.png",
+      "sha256": "9436f00a2cc465c7c1f0629ddc78f4ada0338f55593f32181f56d84eb685c44e"
+    },
+    {
+      "path": "ac0204/first-attempt.json",
+      "sha256": "f95b4972f4363665f3d836f58f7041020b9c14d6f5c471dd9882d329ff0880b9"
+    },
+    {
+      "path": "ac0204/geometric-draft.json",
+      "sha256": "2fdc01c2c75df70c549a795040bdb03c9d6c59aa0bd06956015c769a137e5f38"
+    },
+    {
+      "path": "ac0204/geometric-draft.svg",
+      "sha256": "9a8d777efa25d83d808ccb06dcb0aa0ecbc4ae3ecc76b070f63bc60e48427e7f"
+    },
+    {
+      "path": "ac0204/job.json",
+      "sha256": "d770a69ee9d397343a7e2c30a7fee9058df901df95c8a081ed3a1eeb7ba56a21"
+    },
+    {
+      "path": "ac0204/preview-description.txt",
+      "sha256": "b6a8f13fdbe3cdf5d11634b945442620673550819ec283e611691a295b7d1cb7"
+    },
+    {
+      "path": "ac0204/source.png",
+      "sha256": "3d3e23ef785f34617058efb1351766a6038baeac5590f7101cfb53ffa946c489"
+    }
+  ]
+}

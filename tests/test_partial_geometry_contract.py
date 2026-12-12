@@ -162,7 +162,10 @@ def test_geometric_draft_reference_check_is_optional_and_never_certifies_model(t
     assert adoption['status']=='done' and adoption['result']
     assert adoption['geometric_draft'] and adoption['quality']=='warning'
     assert adoption['general_search_reference_passed'] is (reference_passed is True)
-    assert not adoption['description_error'] and not adoption['known_geometry_error']
+    # This fixture deliberately has an untranslated contact claim. A warning
+    # draft retains that diagnostic; optional renderer metadata cannot clear it.
+    assert adoption['description_error']=='primitive_relation:description_scene:uncompiled_relations:contact'
+    assert not adoption['known_geometry_error']
 
 
 @pytest.mark.parametrize('collector',['normal','preview'])

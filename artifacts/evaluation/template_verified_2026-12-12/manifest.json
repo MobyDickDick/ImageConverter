@@ -1,0 +1,199 @@
+{
+  "case": "AC0204_S.jpg",
+  "test_authorization": "Explicit user exception on 2026-12-12",
+  "seed": 17,
+  "gui_profile_seconds": [
+    10,
+    30
+  ],
+  "baseline": {
+    "passed": false,
+    "status": "needs_work",
+    "primary": {
+      "normalized_mse": 0.007573702372610569,
+      "foreground_mse": 0.016646206378936768,
+      "foreground_iou": 0.7678571428571429,
+      "foreground_iou_binary": 0.7678571428571429,
+      "edge_alignment": 0.7085803747177124,
+      "passed": false
+    },
+    "independent": {
+      "normalized_mse": 0.007573702372610569,
+      "foreground_mse": 0.016646206378936768,
+      "foreground_iou": 0.7678571428571429,
+      "foreground_iou_binary": 0.7678571428571429,
+      "edge_alignment": 0.7085803747177124,
+      "passed": false
+    },
+    "renderer_error": "",
+    "description_error": "primitive_relation:description_scene:broken_horizontal_symmetry",
+    "description": "Links: Kelle mit Griff nach rechts (Kreis und Linie nach rechts)\n\nRechts: Zwei spitze gleichschenklige Dreiecke, welche sich in einem Punkt ber\u00fchren.\n\nDie Form ist symmetrisch in Bezug auf eine horizontale Symmetrieachse.\n\n\nDie Dreiecke sind symmetrisch in Bezug auf eine vertikale Symmetrieachse.",
+    "source_sha256": "6f6d450c450bd142f8b4141a6af4e82ae6afd6425e7f0a5abc90aba13b4fec02",
+    "svg_sha256": "857c9659ca1669b7505fa7e40e3b6510042cd0358d63f9ff341580c502c3cd4d",
+    "width": 25,
+    "height": 20,
+    "message": "Vorlage noch nicht in Ordnung: Bildvergleich oder Beschreibungspr\u00fcfung offen."
+  },
+  "gui_review": {
+    "passed": true,
+    "status": "passed",
+    "primary": {
+      "normalized_mse": 0.00395789323374629,
+      "foreground_mse": 0.009075876325368881,
+      "foreground_iou": 0.8785046728971962,
+      "foreground_iou_binary": 0.8785046728971962,
+      "edge_alignment": 0.8238121271133423,
+      "passed": true
+    },
+    "independent": {
+      "normalized_mse": 0.004130380693823099,
+      "foreground_mse": 0.00948032271116972,
+      "foreground_iou": 0.883177570093458,
+      "foreground_iou_binary": 0.883177570093458,
+      "edge_alignment": 0.812052309513092,
+      "passed": true
+    },
+    "renderer_error": "",
+    "description_error": "",
+    "description": "Links: Kelle mit Griff nach rechts (Kreis und Linie nach rechts)\n\nRechts: Zwei spitze gleichschenklige Dreiecke, welche sich in einem Punkt ber\u00fchren.\n\nDie Form ist symmetrisch in Bezug auf eine horizontale Symmetrieachse.\n\n\nDie Dreiecke sind symmetrisch in Bezug auf eine vertikale Symmetrieachse.",
+    "source_sha256": "6f6d450c450bd142f8b4141a6af4e82ae6afd6425e7f0a5abc90aba13b4fec02",
+    "svg_sha256": "832db2a13a038a827363266bbe10fe81948ceffa8d77a38c5c744fdc2271acb1",
+    "width": 25,
+    "height": 20,
+    "message": "Vorlage besteht Bildvergleich und Beschreibungspr\u00fcfung."
+  },
+  "files": [
+    {
+      "path": "baseline/report.json",
+      "sha256": "1ee4b75321bf461fa986f22ede1a4badbaddc119d5e15bae45a1373d09eb9c9f"
+    },
+    {
+      "path": "repaired/result.svg",
+      "sha256": "87e947982c00b7186b10b36e62284d38917ac0d1c33f0cc68abcb78a37a76247"
+    },
+    {
+      "path": "repaired/result.json",
+      "sha256": "5dfe4e5a80d015da58bd319a5ab2497ef79d689a07fb63033b5000113571ec4d"
+    },
+    {
+      "path": "verified/report.json",
+      "sha256": "c00e072df598df5e4288ec66068870333b5a2b912d326fada72bc71cc6a89778"
+    },
+    {
+      "path": "gui/final-job.json",
+      "sha256": "7da8a98528b9beac8b1a5f2b430b737ca44b52a35794cb4f810ec14341d9ba9f"
+    },
+    {
+      "path": "gui/review/report.json",
+      "sha256": "8edc71f46f9b183f253e6cf674205df69551e0b4bc23527ef2daf32118f16289"
+    },
+    {
+      "path": "comparison.png",
+      "sha256": "4b81d0331b2a3ff9d72cc4134cba10858ecff2f79986329b19e492421f7d9c51"
+    },
+    {
+      "path": "gui-final/result.svg",
+      "sha256": "832db2a13a038a827363266bbe10fe81948ceffa8d77a38c5c744fdc2271acb1"
+    },
+    {
+      "path": "gui-final/final-job.json",
+      "sha256": "04ad37bcdaa4af26b4798e53ecd1e810b4b1f33a8cdb325405d7b9f938f3285c"
+    },
+    {
+      "path": "gui-final/review/report.json",
+      "sha256": "8edc71f46f9b183f253e6cf674205df69551e0b4bc23527ef2daf32118f16289"
+    },
+    {
+      "path": "gui-final-budget/final-job.json",
+      "sha256": "b83971f5e6c331515be25f788dc8bc9a820e0e0277cd465d420b995b5b5b44a8"
+    },
+    {
+      "path": "gui-final-budget/review/report.json",
+      "sha256": "64d2ce110b2b3254e0cf9b5ed489f29c0e0abf55e60876574f69bebdc3ac0adb"
+    },
+    {
+      "path": "final-comparison.png",
+      "sha256": "7c8925b26dd4e63a4d54b514ea14dcf2f82e87566bf719e726748ef409dae194"
+    },
+    {
+      "path": "result.svg",
+      "sha256": "202ce806c46ea563ea86b57fea7ee5a166c5c363d6c809fcecdd02d77defeae3"
+    },
+    {
+      "path": "run_gui.py",
+      "sha256": "4f04060f7fc3425cadbe1a30584fe74899c2a20ccd1c423ed08b3640d41ec3ea"
+    },
+    {
+      "path": "gui-accepted/final-job.json",
+      "sha256": "76805d26e4cebbdc38125457bea0a6954a9223ef143c4e1be62b7b76f5ffce63"
+    },
+    {
+      "path": "gui-accepted/review/report.json",
+      "sha256": "64d2ce110b2b3254e0cf9b5ed489f29c0e0abf55e60876574f69bebdc3ac0adb"
+    },
+    {
+      "path": "input/source.png",
+      "sha256": "6f6d450c450bd142f8b4141a6af4e82ae6afd6425e7f0a5abc90aba13b4fec02"
+    },
+    {
+      "path": "input/sample.svg",
+      "sha256": "857c9659ca1669b7505fa7e40e3b6510042cd0358d63f9ff341580c502c3cd4d"
+    },
+    {
+      "path": "input/description.txt",
+      "sha256": "3060e419feeb8e3efdd245a768423cb65776d806609afdd0655d19bbe9644778"
+    },
+    {
+      "path": "test-results.json",
+      "sha256": "b02eaa2d3fc60f81becb2465684e6eb871c75c88cc6b5989990a74fc52872e99"
+    },
+    {
+      "path": "targeted-tests.txt",
+      "sha256": "41ac0b582d36c4b209e2117d9fb63e004f166a89e7caf2975cb89f85e8525ed7"
+    },
+    {
+      "path": "broad-summary.json",
+      "sha256": "ac81df1b41b7282c4d67e02194344c599d4df2d19ea09852eb61fb87ac6a50ca"
+    }
+  ],
+  "final_gui_review": {
+    "passed": true,
+    "status": "passed",
+    "primary": {
+      "normalized_mse": 0.00231298734433949,
+      "foreground_mse": 0.00530238775536418,
+      "foreground_iou": 0.9009433962264151,
+      "foreground_iou_binary": 0.9009433962264151,
+      "edge_alignment": 0.85160893201828,
+      "passed": true
+    },
+    "independent": {
+      "normalized_mse": 0.0025166627019643784,
+      "foreground_mse": 0.005772525444626808,
+      "foreground_iou": 0.910377358490566,
+      "foreground_iou_binary": 0.910377358490566,
+      "edge_alignment": 0.8380120992660522,
+      "passed": true
+    },
+    "renderer_error": "",
+    "description_error": "",
+    "description": "Links: Kelle mit Griff nach rechts (Kreis und Linie nach rechts)\n\nRechts: Zwei spitze gleichschenklige Dreiecke, welche sich in einem Punkt ber\u00fchren.\n\nDie Form ist symmetrisch in Bezug auf eine horizontale Symmetrieachse.\n\n\nDie Dreiecke sind symmetrisch in Bezug auf eine vertikale Symmetrieachse.",
+    "source_sha256": "6f6d450c450bd142f8b4141a6af4e82ae6afd6425e7f0a5abc90aba13b4fec02",
+    "svg_sha256": "202ce806c46ea563ea86b57fea7ee5a166c5c363d6c809fcecdd02d77defeae3",
+    "width": 25,
+    "height": 20,
+    "message": "Vorlage besteht Bildvergleich und Beschreibungspr\u00fcfung."
+  },
+  "git_head": "c781ee277347131fc35aa99bccc41593d9d0cdc5",
+  "runtime_sources": {
+    "src/imageConverterGui.py": "ac19b452bca539c70c77e1d8672a88b10f56cb145a91a3d5daefe436f49bfe8e",
+    "src/imageConverterSample.py": "ea38e3f5e73182cd1caa4fb7789ac74912543e91e1883ab67092c8455b5b7a5e",
+    "src/imageConverterDraft.py": "7734decd8eaaf6095e742f4ba3578cca044291e70bcae7f6ec7ee5422b8ca073",
+    "src/imageConverterDraftSearch.py": "f0d5efc18cf13a7a27ce6519e0dbfd5127774539676550c1dd344a4ca7b1a172",
+    "src/imageConverterPreview.py": "f977d205da2c326319125495d21fdcec57fdc7a51a77bd785cee1e3b4d54e58b",
+    "src/iCCModules/imageCompositeConverterSceneProgram.py": "79ffdd4bea109029adba65cb00afdeebe72b588281b0ac8acb81850321b588eb",
+    "src/iCCModules/imageCompositeConverterSearchCycle.py": "7e035ace138c7a4cc8d7ab62172043a6915b99fb03ec32e2ee4aaf452dcc6527",
+    "src/iCCModules/imageCompositeConverterSceneConstraints.py": "2c5b873bc55751bbf8861fdd5fb8df5b0dc325fc6be5414b42fd9226628909e0",
+    "web/app.js": "5c275a7e59ca7e88fedc90e8dcb9ba6af3e4010852cc3dc085118f076edd6f5f"
+  }
+}
