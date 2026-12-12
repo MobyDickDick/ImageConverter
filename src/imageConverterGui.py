@@ -207,6 +207,7 @@ class Jobs:
         self.threads: list[threading.Thread] = []
         self.closed = False
         self.on_result = None
+        self.on_approval = None
         self.descriptions = catalog_descriptions()
         from src.imageConverterRecognition import ImageRecognition
         self.recognizer = ImageRecognition(ROOT)
@@ -366,6 +367,10 @@ class Jobs:
         left,right = candidate.read_bytes(),reference.read_bytes()
         if left==right:
             return True
+        from src.imageConverterTemplateTopology import TemplateTopology
+        if TemplateTopology(prepare_sample(right,job['width'],job['height']),job['width'],job['height']).error(
+                prepare_sample(left,job['width'],job['height'])):
+            return False
         identity = tuple(hashlib.sha256(data).hexdigest() for data in
                          ((folder/'source.png').read_bytes(),left,right))
         cache = getattr(self,'_preview_reference_cache',None)
@@ -401,6 +406,10 @@ class Jobs:
         def protects_reference(candidate):
             if reference_quality is None or candidate==reference:
                 return True
+            from src.imageConverterTemplateTopology import TemplateTopology
+            if TemplateTopology(reference.read_text(encoding='utf-8'),job['width'],job['height']).error(
+                    candidate.read_text(encoding='utf-8')):
+                return False
             if result_known_geometry_error(candidate,job.get('description','')):
                 return False
             if candidate.read_bytes()==reference.read_bytes():
@@ -1096,6 +1105,7 @@ class Jobs:
             key = hashlib.sha256(source).hexdigest()
             archive = self.project_directory/'approved-conversions'/key
             pointer = archive/'current.json'
+            previous_approval = json.loads(pointer.read_text(encoding='utf-8')) if pointer.is_file() else None
             if kind == 'remove':
                 pointer.unlink(missing_ok=True)
                 job.pop('manual_approval', None)
@@ -1122,6 +1132,8 @@ class Jobs:
                 job['manual_approval'] = approval
                 job['message'] = 'Als gelungene Konvertierung gespeichert. Die SVG steht für dieses Original als bestätigte Vorlage bereit.'
             self.save(job)
+            if self.on_approval is not None:
+                self.on_approval(job_id, previous_approval if kind=='remove' else approval, kind!='remove')
             return self.snapshot(job_id)
 
     def approved_svg(self, job: dict) -> Path | None:
@@ -1336,6 +1348,11 @@ def retain_best_preview(folder: Path, job: dict) -> None:
         if reference_independent is None:
             return False
         try:
+            from src.imageConverterTemplateTopology import TemplateTopology
+            original = prepare_sample(reference.read_bytes(),job['width'],job['height'])
+            changed = prepare_sample(candidate.read_bytes(),job['width'],job['height'])
+            if TemplateTopology(original,job['width'],job['height']).error(changed):
+                return False
             measured = standards_quality(reference_target,
                 prepare_sample(candidate.read_bytes(), job['width'], job['height']))
         except (OSError, ValueError, SyntaxError):
@@ -1483,6 +1500,15 @@ def collect_sample_result(folder: Path, job: dict, returncode: int) -> None:
                    description_error=report.get('description_error', ''),
                    message=report.get('message') or 'Kein passendes SVG aus der Beschreibung erzeugt. Details stehen im Protokoll.')
         return
+    reference = folder/'sample.svg'
+    if job.get('sample') and job.get('use_current_svg',True) and not job.get('sample_disabled') and reference.is_file():
+        from src.imageConverterTemplateTopology import TemplateTopology
+        error = TemplateTopology(reference.read_text(encoding='utf-8'),job['width'],job['height']).error(
+            result.read_text(encoding='utf-8'))
+        if error:
+            shutil.copyfile(reference,result)
+            report.update(passed=False,improved=False,stop_reason='template_contacts_retained',
+                          rejected_template_topology=error)
     if returncode != 0:
         report['stop_reason'] = 'interrupted'
     if reject_raster_result(result, job):
@@ -1504,6 +1530,8 @@ def collect_sample_result(folder: Path, job: dict, returncode: int) -> None:
     message = "Sample am Original verbessert." if report.get("improved") else "Keine messbare Verbesserung gefunden. Der Sample-Stand bleibt erhalten."
     if report.get('stop_reason') == 'quality_target_reached':
         message = 'Das Sample erfüllt die Pixelprüfung bereits; seine Formen bleiben erhalten.'
+    elif report.get('stop_reason') == 'template_contacts_retained':
+        message = 'Entwurf mit gelösten Vorlagenverbindungen verworfen. Die Vorlage bleibt erhalten.'
     elif report.get('stop_reason') == 'sample_alignment_accepted':
         message = 'Sample als Ganzes skaliert und ausgerichtet; vorhandene Formen bleiben erhalten.'
     elif report.get('stop_reason') == 'native_search_accepted':
@@ -1659,6 +1687,14 @@ def collect_geometric_draft(folder: Path, job: dict) -> None:
             job.update(status='error', result=False, quality='warning',
                        message='Entwurf mit zusätzlichen, nicht beschriebenen Formen verworfen. Bitte die Beschreibung mit dem Original vergleichen.')
         return
+    reference = folder/'sample.svg'
+    if job.get('sample') and job.get('use_current_svg',True) and not job.get('sample_disabled') and reference.is_file():
+        from src.imageConverterTemplateTopology import TemplateTopology
+        topology_error = TemplateTopology(reference.read_text(encoding='utf-8'),job['width'],job['height']).error(
+            candidate.read_text(encoding='utf-8'))
+        if topology_error:
+            job['rejected_template_topology'] = topology_error
+            return
     known_error = result_known_geometry_error(candidate,job.get('description',''))
     if known_error:
         job['rejected_known_geometry_error'] = known_error

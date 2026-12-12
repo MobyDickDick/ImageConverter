@@ -66,11 +66,19 @@ class CatalogQuality:
                 or candidate['svg_sha256'] != record['svg_sha256']):
             return False
         try:
+            single=record.get('single_approval')
+            if single:
+                pointer=(self.root/single['pointer']).resolve()
+                if not pointer.is_relative_to(self.root):
+                    return False
+                current=read_json(pointer,{})
+                if any(current.get(k)!=single.get(k) for k in ('source_sha256','svg_sha256','approved_at')):
+                    return False
             paths = self._acceptance_paths(record)
             return all(hashlib.sha256(p.read_bytes()).hexdigest() == expected
                        for p, expected in zip(paths, [record['svg_sha256']]
                            + [record['image_sha256']] * len(record['source_paths'])))
-        except (OSError, ValueError):
+        except (OSError, ValueError, KeyError, TypeError):
             return False
 
     def set_manual_acceptance(self, filename, image_sha256, svg_sha256, accepted):
@@ -100,9 +108,13 @@ class CatalogQuality:
             if accepted and not self._acceptance_matches(row, candidate, record):
                 raise CatalogError('Bild oder SVG wurde geändert oder fehlt. Bitte die Qualitätsliste aktualisieren.', 409)
             records = dict(self.manual_acceptances)
+            previous = records.get(filename,{})
+            if previous.get('svg_sha256')==svg_sha256 and previous.get('single_approval'):
+                record['single_approval']=previous['single_approval']
             if accepted:
                 records[filename] = record
             else:
+                self._revoke_single_pointer(previous)
                 records.pop(filename, None)
             try:
                 atomic_json(self.directory/'manual_acceptances.json', records)
@@ -111,6 +123,27 @@ class CatalogQuality:
             self.manual_acceptances = records
             self._manifest_stamp = None
             return dict(accepted=accepted, message='Manuell als bestanden markiert.' if accepted else 'Manuelle Freigabe zurückgenommen.')
+
+    def _revoke_single_pointer(self, record):
+        approval=record.get('single_approval') or {}
+        if not approval.get('pointer'):
+            return
+        path=(self.root/approval['pointer']).resolve()
+        if not path.is_relative_to(self.root):
+            raise CatalogError('Unzulässiger Freigabepfad.')
+        current=read_json(path,{})
+        if current.get('svg_sha256')==record.get('svg_sha256') and current.get('approved_at')==approval.get('approved_at'):
+            path.unlink(missing_ok=True)
+
+    def clear_single_approval(self, filename, svg_sha256):
+        with self.lock:
+            key=next((name for name in self.manual_acceptances if name.casefold()==filename.casefold()),None)
+            record=self.manual_acceptances.get(key)
+            if record and record.get('svg_sha256')==svg_sha256 and record.get('single_approval'):
+                records=dict(self.manual_acceptances);records.pop(key)
+                atomic_json(self.directory/'manual_acceptances.json',records)
+                self.manual_acceptances=records
+                self._manifest_stamp=None
 
     def _apply_manual_acceptances(self, value):
         from tools.build_catalog_inventory import classify
@@ -126,8 +159,9 @@ class CatalogQuality:
                 # A new inventory may choose another path for identical bytes.
                 # Keep displaying the exact file whose current bytes were checked.
                 candidate['svg'] = record['svg']
-                row.update(status='manual_pass', selected=candidate,
-                           measured_status=classify(candidate['measurement']), manual_acceptance=dict(record))
+                measured=classify(candidate['measurement'])
+                row.update(status='pixel_pass' if measured=='pixel_pass' else 'manual_pass', selected=candidate,
+                           measured_status=measured, manual_acceptance=dict(record))
         value['summary']['manual_acceptance_revision'] = hashlib.sha256(
             json.dumps([(r['filename'], r.get('manual_acceptance')) for r in value['rows']],
                        sort_keys=True).encode('utf-8')).hexdigest()
@@ -156,7 +190,7 @@ class CatalogQuality:
             changed = True
         return payload, changed
 
-    def record_manual_candidate(self, filename, candidate, measurement):
+    def record_manual_candidate(self, filename, candidate, measurement, *, approval=None):
         """Publish against the latest report, serially with background reports."""
         from tools.build_catalog_inventory import update_candidate, write_report
 
@@ -180,6 +214,22 @@ class CatalogQuality:
             write_report(self.root, self.directory/run_id/'report', rows, summary,
                          metadata)
             atomic_json(self.directory/'current.json', dict(id=run_id))
+            if approval is not None:
+                from tools.build_catalog_inventory import classify
+                from datetime import datetime,timezone
+                reviewed=next(c for c in row['candidates'] if c['svg_sha256']==svg_hash)
+                record=dict(image_sha256=row['image_sha256'],svg_sha256=svg_hash,
+                    svg=candidate.relative_to(self.root).as_posix(),
+                    source_paths=row.get('all_source_paths') or [row['image']],
+                    accepted_at=datetime.fromtimestamp(approval['approved_at'],timezone.utc).isoformat(),
+                    single_approval=dict(approval))
+                if not self._acceptance_matches(row,reviewed,record):
+                    raise CatalogError('Das bestätigte Original/SVG-Paar hat sich geändert.',409)
+                records=dict(self.manual_acceptances);records[filename]=record
+                atomic_json(self.directory/'manual_acceptances.json',records)
+                self.manual_acceptances=records
+                self._manifest_stamp=None
+                return 'pixel_pass' if classify(measurement)=='pixel_pass' else 'manual_pass'
             return row['status']
 
     def report_folder(self):
@@ -282,6 +332,10 @@ class CatalogQuality:
             for record in self.manual_acceptances.values():
                 try:
                     acceptance_paths.extend(self._acceptance_paths(record))
+                    if record.get('single_approval'):
+                        pointer=(self.root/record['single_approval']['pointer']).resolve()
+                        if pointer.is_relative_to(self.root):
+                            acceptance_paths.append(pointer)
                 except ValueError:
                     continue
             stamp = (str(path), path.stat().st_mtime_ns, path.stat().st_size,

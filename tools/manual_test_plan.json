@@ -1,5 +1,19 @@
 {
   "new": [
+    "tests/test_catalog_updates.py",
+    "tests/test_catalog_manual_acceptance.py",
+
+    "tests/test_paired_line_panel_runtime.py::test_oblique_pair_symmetry_is_compiled_and_validated_without_mirroring_the_bars",
+    "tests/test_paired_line_panel_runtime.py::test_validation_only_line_pair_axis_keeps_the_existing_native_dispatch",
+    "tests/test_paired_line_panel_runtime.py::test_native_panel_output_passes_the_same_description_contract_as_the_cli",
+
+    "tests/test_image_converter_sample.py::test_inkscape_vendor_css_properties_remain_well_formed_on_upload",
+    "tests/test_image_converter_sample.py::test_css_only_properties_survive_stylesheet_inlining_without_becoming_xml_attributes",
+    "tests/test_image_converter_sample.py::test_css_names_do_not_create_event_or_resource_xml_attributes",
+    "tests/detailtests/test_svg_gradient_references.py::test_inline_paint_and_stop_styles_without_stylesheet",
+    "tests/test_arrow_pair_runtime.py::test_css_important_source_order_inline_and_inheritance",
+
+    "tests/test_template_contacts.py",
     "tests/test_sample_history_contract.py::test_template_model_import_uses_viewbox_background_not_root_pixel_size",
     "tests/test_sample_history_contract.py::test_served_preview_protects_template_across_worker_handoffs",
     "tests/test_template_review.py",

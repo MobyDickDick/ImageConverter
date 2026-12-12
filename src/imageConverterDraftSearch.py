@@ -512,6 +512,8 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
     seen = set(); geometries = set(); rasters = set(); rendered_rasters = set(); trace = hashlib.sha256()
     improvement_history = []
     evaluations = improvements = 0
+    from src.imageConverterTemplateTopology import TemplateTopology
+    topology = TemplateTopology(initial_svg,w,h) if initial_svg else None
     template_svg = template_quality = template_independent = None
     template_local_turn = template_local_proposals = template_free_proposals = 0
     best_rank = best_svg = free_best = best_model = None
@@ -570,6 +572,9 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
         nonlocal optimization_model,optimization_loss,optimization_improvements
         nonlocal duplicate_candidates,duplicate_rasters
         svg = contain_svg(svg,w,h)
+        if topology is not None and topology.error(svg):
+            rejection_reasons['template_topology'] += 1
+            return None
         identity = bytes.fromhex(candidate_identity(svg))
         if identity in seen and not existing:
             duplicate_candidates += 1

@@ -184,6 +184,7 @@ class PreviewPublisher:
         self.unique_attempts = self.attempts.read(count).get('attempt_number', count) if count else 0
         self.best_error = float('inf')
         self.best_rank = (True, float('inf'))
+        self.reference_topology = None
         self.reference_quality = None
         self.reference_independent = None
         best_quality = manual_quality = None
@@ -254,6 +255,8 @@ class PreviewPublisher:
                 h, w = self.target.shape[:2]
                 svg = contain_svg(prepare_sample(reference.read_bytes(), w, h), w, h)
                 validate_search_inventory(svg, self.assertions)
+                from src.imageConverterTemplateTopology import TemplateTopology
+                self.reference_topology = TemplateTopology(svg,w,h)
                 # A supplied geometric draft remains the visual floor even
                 # when its relations still need repair. rank() keeps the
                 # description failure visible and prevents certification.
@@ -269,6 +272,8 @@ class PreviewPublisher:
                         if measured is None or not vector_quality_improves(measured, quality):
                             return False
                         previous = path.read_text(encoding='utf-8')
+                        if self.reference_topology.error(previous):
+                            return False
                         try:
                             validate_svg_assertions(previous, self.assertions)
                         except ValueError:
@@ -358,6 +363,8 @@ class PreviewPublisher:
             from src.iCCModules.imageCompositeConverterDescriptionScene import validate_known_geometry
             validate_known_geometry(svg,self.assertions)
         except ValueError:
+            return
+        if self.reference_topology is not None and self.reference_topology.error(svg):
             return
         if self.reference_quality is not None and not vector_quality_improves(quality, self.reference_quality):
             return
