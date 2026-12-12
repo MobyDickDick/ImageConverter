@@ -150,6 +150,29 @@ def adopt(folder,job,collector,svg):
         gui.collect_geometric_draft(folder,job)
 
 
+@pytest.mark.parametrize('reference_passed',[None,False,True])
+def test_geometric_draft_reference_check_is_optional_and_never_certifies_model(tmp_path,adoption,reference_passed):
+    # Missing/failed independent acceptance is legitimate for a warning draft.
+    # Seed selection must not turn this metadata into a delivery requirement.
+    adoption['general_search_reference_passed'] = True
+    if reference_passed is not None:
+        (tmp_path/'geometric-draft.json').write_text(json.dumps(dict(
+            pixel_quality=dict(independent_quality=dict(passed=reference_passed)))),encoding='utf-8')
+    adopt(tmp_path,adoption,'geometric',GOOD)
+    assert adoption['status']=='done' and adoption['result']
+    assert adoption['geometric_draft'] and adoption['quality']=='warning'
+    assert adoption['general_search_reference_passed'] is (reference_passed is True)
+    assert not adoption['description_error'] and not adoption['known_geometry_error']
+
+
+@pytest.mark.parametrize('collector',['normal','preview'])
+def test_replacement_does_not_inherit_general_search_reference_acceptance(tmp_path,adoption,collector):
+    adoption['general_search_reference_passed'] = True
+    adopt(tmp_path,adoption,collector,GOOD)
+    assert adoption['result']
+    assert not adoption['general_search_reference_passed']
+
+
 @pytest.mark.parametrize('collector',['normal','sample','preview','geometric'])
 def test_result_paths_reject_known_axis_violation_even_with_perfect_pixels(tmp_path,adoption,collector):
     adopt(tmp_path,adoption,collector,BAD)

@@ -1,5 +1,9 @@
 {
   "new": [
+    "tests/test_partial_geometry_contract.py::test_geometric_draft_reference_check_is_optional_and_never_certifies_model",
+    "tests/test_partial_geometry_contract.py::test_replacement_does_not_inherit_general_search_reference_acceptance",
+    "tests/test_gui_preview.py::test_final_selection_recovers_better_observation_lost_between_phases",
+    "tests/test_indexed_conversion_history.py::test_real_anonymous_worker_with_complete_user_description",
     "tests/test_review_conversion_quality.py",
     "tests/detailtests/test_gradient_stripe_strategy_helpers.py",
     "tests/test_image_composite_converter.py::test_ac08_semantic_anchor_variants_ac0812_only",

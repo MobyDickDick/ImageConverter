@@ -206,11 +206,13 @@ def test_final_selection_recovers_better_observation_lost_between_phases(tmp_pat
     journal = preview.AttemptJournal(tmp_path)
     journal.append(SVG,0.)
     journal.append(worse,1000.)
-    job = dict(width=32,height=24,description='Ein Rechteck. Keine Schriftzeichen.',result=True,quality='warning')
+    job = dict(width=32,height=24,description='Ein Rechteck. Keine Schriftzeichen.',result=True,quality='warning',
+               general_search_reference_passed=True)
     gui.retain_best_preview(tmp_path,job)
     assert (tmp_path/'result.svg').read_text(encoding='utf-8') == SVG
     assert job['retained_preview'] and job['pixel_quality']['passed']
     assert job['quality'] == 'warning'  # A preview is not a model certification.
+    assert not job['general_search_reference_passed']  # The old result's check cannot transfer.
 
 
 def test_best_observation_cannot_override_an_explicit_description_check(tmp_path,monkeypatch):

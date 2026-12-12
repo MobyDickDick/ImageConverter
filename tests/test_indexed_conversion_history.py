@@ -180,11 +180,12 @@ def test_real_anonymous_worker_with_complete_user_description(tmp_path, monkeypa
         assert result['attempt_count'] > 0
         measured = gui.saved_svg_quality(folder/'source.png', folder/'result.svg')
         assert measured['normalized_mse'] < .01, measured
-        # The Windows quick budget can retain an independently checked draft
-        # before model acceptance. Pixel success alone must not certify it.
+        # A bounded search may retain a draft before independent acceptance.
+        # Geometry and low pixel error must not promote it to certified quality.
         if result.get('geometric_draft'):
             assert result['quality'] == 'warning'
-            assert result['general_search_reference_passed'], result
+            assert not result.get('description_error'), result
+            assert not result.get('known_geometry_error'), result
         else:
             assert result['quality'] == ('passed' if measured['passed'] else 'warning')
         (tmp_path/'result.json').write_text(json.dumps(result, indent=2), encoding='utf-8')
