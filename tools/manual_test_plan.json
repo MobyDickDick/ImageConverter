@@ -1,5 +1,8 @@
 {
   "new": [
+    "tests/test_review_conversion_quality.py::test_ac0022_committed_dual_arrow_svg_preserves_native_geometry_below_review_gate",
+    "tests/test_review_conversion_quality.py::test_ac0150_2_committed_svg_preserves_saturated_chevron_quality",
+    "tests/test_review_conversion_quality.py::test_ac0130_m_committed_svg_preserves_humidifier_geometry_and_quality",
     "tests/test_partial_geometry_contract.py::test_geometric_draft_reference_check_is_optional_and_never_certifies_model",
     "tests/test_partial_geometry_contract.py::test_replacement_does_not_inherit_general_search_reference_acceptance",
     "tests/test_gui_preview.py::test_final_selection_recovers_better_observation_lost_between_phases",
