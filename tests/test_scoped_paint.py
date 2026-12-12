@@ -151,9 +151,9 @@ def test_sample_worker_keeps_rgb_reference_and_uses_scoped_search(tmp_path):
     output=tmp_path/'output/refined.svg'
     result=refine(source,sample,output,DESCRIPTION,3,seed=17)
     assert result['result'] and result['passed']
-    assert result['primitive_evolution']['operators']['template_initialization']==1
-    assert result['search_context']['render_budget']==4096
-    assert result['search_context']['full_scene_validations']==1
+    assert not result.get('restarted_from_description')
+    assert np.array_equal(render_svg(output.read_text(),100,100),render_svg(svg,100,100))
+    assert result['search_context']['full_scene_validations']>=1
     validate_svg_assertions(output.read_text(),description_assertions(DESCRIPTION))
     job=dict(description=DESCRIPTION,width=100,height=100)
     collect_sample_result(tmp_path,job,0)

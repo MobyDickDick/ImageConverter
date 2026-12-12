@@ -220,10 +220,11 @@ def test_simplified_model_cannot_replace_the_better_actual_template(tmp_path,mon
     Image.fromarray(target).save(tmp_path/'source.png')
     (tmp_path/'sample.svg').write_text(SVG)
     program = compiler.scene_program('Ein Kreis.')
-    monkeypatch.setattr(compiler,'scene_program',lambda _:dict(program,paint_claims=[True]))
-    monkeypatch.setattr(compiler,'sample_parameters',lambda *a,**k:np.ones(17)*.5)
-    monkeypatch.setattr(evolution,'evolve_primitives',lambda *a,**k:dict(
-        svg=wrong,rendered=render_svg(wrong,64,64),valid=True,quality=dict(passed=False)))
+    from src import imageConverterDraftSearch as draft
+    def propose_worse(*args, **kwargs):
+        kwargs['consider'](wrong,{})
+        return dict(stop_reason='prepared_worse_model')
+    monkeypatch.setattr(draft,'search',propose_worse)
     refine(tmp_path/'source.png',tmp_path/'sample.svg',tmp_path/'result.svg','Ein Kreis.',.5,seed=17)
     assert np.array_equal(render_svg((tmp_path/'result.svg').read_text(),64,64),target)
 
@@ -352,3 +353,105 @@ def test_reported_original_preserves_the_supplied_solution_in_real_gui_worker(ma
     Image.fromarray(comparison[:,:,::-1]).resize((w*18,h*6)).save(tmp_path/'original-template-result.png')
     (tmp_path/'independent.json').write_text(json.dumps(dict(result=independent_quality,template=baseline_independent),indent=2))
     assert independent_quality['normalized_mse'] <= baseline_independent['normalized_mse'] + .0001
+
+
+def test_user_approved_template_is_durable_source_bound_and_revocable(manager, monkeypatch):
+    job = upload(manager)
+    attached = manager.attach_sample(job['id'], 'handmade.svg', SVG.encode())
+    job = manager.jobs[attached['id']]
+    approved = manager.approve(job['id'], 'sample')
+    assert approved['manual_approval']['verdict']=='user_approved'
+    path = manager.approved_svg(job)
+    assert path and path.is_file()
+    content = path.read_bytes()
+    other = upload(manager, 'renamed.png')
+    assert manager.approved_svg(other)==path
+    # A description conflict must not silently discard the user's visual floor.
+    monkeypatch.setattr(gui, 'saved_svg_quality', lambda *a: dict(passed=False,
+        observed_foreground_pixels=10, output_foreground_pixels=10,
+        normalized_mse=.01, foreground_mse=.02, foreground_iou=.8, edge_alignment=.8))
+    monkeypatch.setattr(gui, 'result_description_error', lambda *a: 'primitive_relation:broken_horizontal_symmetry')
+    manager.use_best_svg(other)
+    assert other['sample_origin']=='Manuell als gelungen bestätigt'
+    assert (manager.folder(other['id'])/'sample.svg').read_bytes()==content
+    Image.new('RGB',(64,64),'red').save(manager.folder(other['id'])/'source.png')
+    assert manager.approved_svg(other) is None
+    manager.approve(job['id'], 'remove')
+    assert manager.approved_svg(job) is None
+    assert path.read_bytes()==content
+
+
+def test_user_approval_rejects_active_job_and_detects_modified_archive(manager):
+    job = upload(manager)
+    manager.attach_sample(job['id'], 'handmade.svg', SVG.encode())
+    job['status']='running'
+    with pytest.raises(gui.RequestError):
+        manager.approve(job['id'], 'sample')
+    job['status']='ready'
+    manager.approve(job['id'], 'sample')
+    path = manager.approved_svg(job)
+    path.write_text(SVG.replace('#bbb','#aaa'))
+    assert manager.approved_svg(job) is None
+
+
+def test_existing_template_reaches_measurement_before_relation_repair(monkeypatch):
+    from src import imageConverterDraftSearch as draft
+    from src.iCCModules.imageCompositeConverterSearchPortfolio import standalone_image_search
+    target = render_svg(SVG,64,64)[:,:,::-1].copy()
+    observed = []
+    original = draft.validate_proposal_geometry
+    def reject_start(svg, assertions, **kwargs):
+        if 'r="20"' in svg:
+            raise ValueError('relation_needs_repair')
+        return original(svg,assertions,**kwargs)
+    monkeypatch.setattr(draft,'validate_proposal_geometry',reject_start)
+    with standalone_image_search('prepared-template-regression',seconds=3,seed=17):
+        report = draft.search(target,'Ein Kreis.',deadline=time.time()+2,seed=17,
+            initial_svg=SVG,consider=lambda svg,q:observed.append(svg),progress=lambda _:None)
+    assert observed and 'r="20"' in observed[0]
+    assert report['imported_native_models']>=1
+    assert report['starting_models']>=1
+    assert report['optimization_improvements']>=1
+    assert report['template_free_probability']==.2
+    assert report['template_local_proposals']>0
+
+
+@pytest.mark.parametrize('independent_better',[False,True])
+def test_served_preview_protects_template_across_worker_handoffs(manager,monkeypatch,independent_better):
+    job = upload(manager)
+    manager.attach_sample(job['id'],'manual.svg',SVG.encode())
+    folder = manager.folder(job['id'])
+    candidate = folder/'live-preview.svg'
+    candidate.write_text(SVG.replace('cx="32"','cx="10"'))
+    baseline = dict(passed=False,normalized_mse=.1,foreground_mse=.2,
+                    foreground_iou=.6,edge_alignment=.6)
+    better = dict(passed=False,normalized_mse=.05,foreground_mse=.1,
+                  foreground_iou=.8,edge_alignment=.8)
+    monkeypatch.setattr(gui,'saved_svg_quality',lambda source,path: baseline if path.name=='sample.svg' else better)
+    monkeypatch.setattr(gui,'result_inventory_error',lambda *a:'')
+    import src.imageConverterPreview as preview
+    monkeypatch.setattr(preview,'standards_quality',lambda target,svg:
+        better if independent_better and 'cx="10"' in svg else baseline)
+    expected = candidate if independent_better else folder/'sample.svg'
+    assert manager.preview_file(job['id'])==expected
+    # Cached decisions are keyed by bytes, not a worker's path or reported score.
+    candidate.write_text(SVG.replace('cx="32"','cx="5"'))
+    assert manager.preview_file(job['id'])==folder/'sample.svg'
+    job['use_current_svg']=False
+    assert manager.preview_file(job['id'])==candidate
+
+
+@pytest.mark.parametrize('full_background',[True,False])
+def test_template_model_import_uses_viewbox_background_not_root_pixel_size(full_background):
+    from src.iCCModules.imageCompositeConverterSceneProgram import sample_parameters
+    from src.imageConverterDraftSearch import declared_program
+    width = 200 if full_background else 160
+    svg = ('<svg xmlns="http://www.w3.org/2000/svg" width="25" height="20" viewBox="0 0 200 150">'
+           f'<rect width="{width}" height="150" fill="#eeeeee"/>'
+           '<circle cx="70" cy="75" r="40" fill="white" stroke="gray"/></svg>')
+    values = sample_parameters(declared_program('Ein Kreis.'),svg,25,20,project=True)
+    if full_background:
+        assert values is not None
+        assert np.allclose(values.reshape(-1,17)[0,:4],[.35,.5,.4,.5])
+    else:
+        assert values is None  # A smaller painted rectangle is a real extra object.

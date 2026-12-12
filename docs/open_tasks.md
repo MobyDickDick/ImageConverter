@@ -9,6 +9,8 @@ focused on the actual project scope.
 Massgeblich ist die [Roadmap mit Abnahmekriterien](product_roadmap.md).
 
 - [ ] Zuerst einen misslungenen Musterlauf vom Import bis zum Export erklären und eine Anleitung daraus erstellen. Parallel vorhandene rote CI-Befunde zuordnen.
+
+  **Zur Prüfung vorbereitet 12.12.2026:** [Anleitung mit eingefrorenem AC0030-Musterfehler und erfolgreicher Ausrichtung sowie AC0204-Inventarfehler](failed_sample_walkthrough_2026-12-12.md). Quellen und Berichte hashgebunden gesichert, vorhandene CI-Ursachen zugeordnet und zugehörige Prüfungen unter `new` ergänzt. Keine neuen Läufe gestartet. Heutiger gepaarter GUI-/CLI-Nachweis, vollständige Start-/Historienherkunft, Verbesserungszeitachse und Exportentscheidung sowie Anwenderabnahme bleiben offen; das Gesamtpaket ist nicht abgeschlossen.
 - [ ] Mustertreue bei unveränderter Vorlage und nach kleinen Änderungen getrennt belegen.
 - [ ] An einfachen Formen vorzeitige Stopps lokalisieren und verbliebene Suchmöglichkeiten nutzen.
 - [ ] Unterschiedliche Konstruktionen gezielt vergleichen und ihren Nutzen auf unbekannten Bildern prüfen.

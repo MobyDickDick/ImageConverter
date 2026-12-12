@@ -316,7 +316,7 @@ def refine(source: Path, sample: Path, output: Path, description: str, seconds: 
     program=scene_program(description)
     with standalone_image_search(str(source.resolve()), seconds=seconds, seed=seed,
                                  directory=output.parent/'search',
-                                 render_budget=4096 if program and program.get('paint_claims') else 384) as session:
+                                 render_budget=1000000, primitive_exploration=True) as session:
         report = _refine(source, sample, output, description, seconds, seed=seed, deadline=deadline)
         report['search_context'] = session.report()
         report['evaluations'] = session.renderings
@@ -369,39 +369,9 @@ def _refine(source: Path, sample: Path, output: Path, description: str, seconds:
         atomic_json(output.with_suffix('.json'), dict(result=True,
             passed=pixel_quality(target, baseline_pixels)['passed'],
             stop_reason='searching', description_error='', search_seed=str(effective_seed)))
-    from src.iCCModules.imageCompositeConverterSceneProgram import scene_program, sample_parameters
-    program=scene_program(description)
-    if program and program.get('paint_claims'):
-        initial=sample_parameters(program,prepared,width,height)
-        if initial is not None:
-            from src.iCCModules.imageCompositeConverterPrimitiveEvolution import evolve_primitives
-            from src.imageConverterRecovery import atomic_svg
-            from src.imageConverterCatalog import atomic_json
-            initial_rendered,_=current_search().render_candidate(target,prepared,render_svg,width,height)
-            initial_quality=pixel_quality(target,initial_rendered) if initial_rendered is not None else None
-            fitted=evolve_primitives(target,description,render_svg,
-                seed=effective_seed,seconds=max(.001,hard_deadline-time.monotonic()),
-                initial_parameters=initial,color_order='RGB')
-            if (fitted and fitted['valid'] and (baseline_pixels is None or
-                    baseline_error or (fitted['quality']['passed'] and
-                        fitted['error'] <= pixel_quality(target,baseline_pixels)['normalized_mse']+1e-10) or vector_quality_improves(
-                        vector_candidate_quality(target,fitted['rendered'],fitted['svg']),
-                        vector_candidate_quality(target,baseline_pixels,prepared)))):
-                if fitted['quality']['passed']:
-                    from src.iCCModules.imageCompositeConverterAdaptiveSearch import candidate_scope
-                    with candidate_scope('full_scene','scoped_sample'):
-                        current_search().validate(fitted,target)
-                atomic_svg(output,fitted['svg'])
-                report=dict(result=True,passed=fitted['quality']['passed'],final_mse=fitted['error'],
-                    initial_mse=initial_quality['normalized_mse'] if initial_quality else None,
-                    initial_quality=initial_quality,
-                    improved=bool(initial_quality and fitted['error']<initial_quality['normalized_mse']-1e-10),
-                    final_quality=fitted['quality'],description_error='',
-                    search_seed=str(effective_seed),stop_reason=fitted['search_report']['stop_reason'],
-                    primitive_evolution=fitted['search_report'],elapsed=round(time.monotonic()-started,2),
-                    message='Vorlagenformen mit allen beschriebenen Rändern und Verläufen neu angepasst.')
-                atomic_json(output.with_suffix('.json'),report)
-                return report
+    # Preserve the supplied SVG through alignment and guided native search.
+    # Recompiling its paint into a fresh primitive model could consume the
+    # whole budget before any local edits to the actual template were tried.
     constrained = contain_svg(constrain_stroke_width(prepared, assertions), width, height)
     initial_description_error = ''
     try:
@@ -411,7 +381,8 @@ def _refine(source: Path, sample: Path, output: Path, description: str, seconds:
         from src.iCCModules.imageCompositeConverterSampleAlignment import compatible_sample_pose
         # A stale current SVG is optional input, never a prerequisite for
         # conversion. First allow orientation to satisfy directional claims.
-        if not compatible_sample_pose(ET.fromstring(constrained), width, height, assertions, deadline=hard_deadline):
+        if (not str(exc).startswith('primitive_relation:') and not
+                compatible_sample_pose(ET.fromstring(constrained), width, height, assertions, deadline=hard_deadline)):
             initial = None if current_search().reason() else render_svg(prepared, width, height)
             initial_quality = pixel_quality(target, initial) if initial is not None else None
             initial_mse = initial_quality['normalized_mse'] if initial_quality else None
@@ -441,7 +412,7 @@ def _refine(source: Path, sample: Path, output: Path, description: str, seconds:
         from src.iCCModules.imageCompositeConverterSampleAlignment import align_sample
         # Description-only conversion has no second raster reconstruction.
         # Alignment uses the original image deadline, including initial work.
-        alignment_deadline = time.monotonic()+max(0., hard_deadline-time.monotonic())*.5
+        alignment_deadline = time.monotonic()+max(0., hard_deadline-time.monotonic())*.75
         fitted = align_sample(root, target, render_svg, deadline=alignment_deadline, initial=rendered,
                               assertions=assertions,seed=effective_seed)
         final_svg, rendered, best_mse = fitted['svg'], fitted['rendered'], fitted['error']
@@ -465,7 +436,7 @@ def _refine(source: Path, sample: Path, output: Path, description: str, seconds:
         validate_svg_assertions(final_svg, assertions)
     except ValueError as exc:
         description_error = str(exc)
-    if description_error and initial_description_error:
+    if description_error and initial_description_error and not description_error.startswith('primitive_relation:'):
         return refit_description(source, output, description, seed=effective_seed,
             hard_deadline=hard_deadline, initial_mse=initial_mse, initial_quality=initial_quality,
             template_error=description_error, started=started)
@@ -482,6 +453,7 @@ def _refine(source: Path, sample: Path, output: Path, description: str, seconds:
     def ordering(candidate_svg, pixels, error):
         measured = vector_candidate_quality(target, pixels, candidate_svg)
         return (bool(error), not measured['passed'], vector_quality_score(measured)), measured
+    initial_vector_quality = vector_candidate_quality(target, initial_rendered, prepared)
     initial_order, measured = ordering(final_svg, rendered, description_error)
     deliverable = dict(svg=final_svg, rendered=rendered, error=description_error, quality=measured, rank=initial_order)
     if baseline_pixels is not None:
@@ -504,7 +476,7 @@ def _refine(source: Path, sample: Path, output: Path, description: str, seconds:
                 return
             deliverable = dict(svg=candidate_svg, rendered=pixels, error=error, quality=measured, rank=rank)
         actual = float(np.square(target.astype(float)-deliverable['rendered'].astype(float)).mean()/255**2)
-        progress = dict(search_seed=str(effective_seed), search_budget_seconds=seconds,
+        progress = dict(result=True, search_seed=str(effective_seed), search_budget_seconds=seconds,
             initial_mse=initial_mse, initial_quality=initial_quality, final_mse=actual,
             final_quality=deliverable['quality'], improved=actual < initial_mse-1e-10,
             evaluations=evaluations, accepted=accepted, description_error=deliverable['error'],
@@ -538,9 +510,8 @@ def _refine(source: Path, sample: Path, output: Path, description: str, seconds:
     final_svg, rendered, description_error = deliverable['svg'], deliverable['rendered'], deliverable['error']
     quality = deliverable['quality']
     best_mse = float(np.square(target.astype(float)-rendered.astype(float)).mean()/255**2)
-    selection_improved = vector_quality_score(vector_candidate_quality(target, rendered, final_svg)) < vector_quality_score(
-        vector_candidate_quality(target, initial_rendered, prepared))-1e-10
-    report = dict(search_seed=str(effective_seed), search_budget_seconds=seconds,
+    selection_improved = vector_quality_score(quality) < vector_quality_score(initial_vector_quality)-1e-10
+    report = dict(result=True, search_seed=str(effective_seed), search_budget_seconds=seconds,
                   initial_mse=initial_mse, final_mse=best_mse,
                   initial_quality=initial_quality, final_quality=quality,
                   improved=selection_improved, evaluations=evaluations,

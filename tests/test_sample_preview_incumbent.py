@@ -50,7 +50,8 @@ def test_genitive_symbol_names_keep_all_three_owned_bars(symbols):
 
 @pytest.mark.parametrize('reuse', [True, False])
 @pytest.mark.parametrize('backend', ['primary', 'standards'])
-def test_preview_does_not_trade_away_the_supplied_pixel_baseline(tmp_path, monkeypatch, reuse, backend):
+@pytest.mark.parametrize('unmet_relation', [False, True])
+def test_preview_does_not_trade_away_the_supplied_pixel_baseline(tmp_path, monkeypatch, reuse, backend, unmet_relation):
     svg = ('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32">'
            '<circle cx="16" cy="16" r="10" fill="#999"/></svg>')
     target = render_svg(svg, 32, 32)
@@ -71,7 +72,17 @@ def test_preview_does_not_trade_away_the_supplied_pixel_baseline(tmp_path, monke
     monkeypatch.setattr(preview_module, 'standards_quality',
                         lambda reference, candidate: baseline if '#999' in candidate else tradeoff)
     monkeypatch.setenv('ICC_GUI_USE_STARTS', str(int(reuse)))
+    if unmet_relation:
+        from src.iCCModules import imageCompositeConverterDescriptionLanguage as language
+        original_validate = language.validate_svg_assertions
+        def validate(candidate, assertions):
+            if '#999' in candidate:
+                raise ValueError('primitive_relation:broken_horizontal_symmetry')
+            return original_validate(candidate, assertions)
+        monkeypatch.setattr(language, 'validate_svg_assertions', validate)
     publisher = PreviewPublisher(source, output, description='Ein Kreis.')
+    if reuse and unmet_relation:
+        assert publisher.best_rank[0]  # Retained draft, never a certified result.
     try:
         publisher.consider(svg, target, bgr=False)
         worse = svg.replace('#999', '#777')

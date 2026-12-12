@@ -92,7 +92,7 @@ def test_failed_cli_artifact_with_wrong_inventory_is_not_a_result(case, fault):
     assert not (folder/'result.svg').exists()
 
 
-def test_template_alignment_preserves_described_inventory_without_native_search(case, monkeypatch):
+def test_template_alignment_preserves_described_inventory_with_svg_refinement(case, monkeypatch):
     _, _, folder = case
     source = folder/'source.png'
     sample, output = folder/'sample.svg', folder/'refined.svg'
@@ -102,7 +102,9 @@ def test_template_alignment_preserves_described_inventory_without_native_search(
         pytest.fail('template started raster reconstruction')
     monkeypatch.setattr(native, 'continue_native_search', forbidden)
     report = refine(source, sample, output, 'Ein Kreis.', .2, seed=12)
-    assert report['continuation'] is None
+    assert not report.get('restarted_from_description')
+    if report['continuation'] is not None:
+        assert report['continuation']['template_free_probability']==.2
     validate_svg_assertions(output.read_text(), description_assertions('Ein Kreis.'))
 
 

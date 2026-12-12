@@ -86,6 +86,15 @@ def symmetry_axes(description, objects):
         if not _positive_axis_claim(text):
             continue
         if clause['scope']=='shape':
+            # A definite plural names all declared triangles, independently
+            # of the remaining scene. Keep more complex scopes unresolved.
+            match = re.fullmatch(r'die\s+dreiecke\s+sind\s+symmetrisch\s+in\s+bezug\s+auf\s+eine\s+'
+                                 r'(vertikale|horizontale)\s+symmetrieachse', text)
+            triangles = [o for o in objects if o['kind']=='triangle']
+            if match and len(triangles)>=2:
+                axes.append(dict(direction='vertical' if match[1]=='vertikale' else 'horizontal',
+                    scope='kind', kind='triangle', count=len(triangles),
+                    evidence=[dict(start=clause['start'],end=clause['end'],text=clause['text'],subject=clause['subject'])]))
             continue
         if re.search(r'farb|verlauf|transparen', text) and not re.search(r'\bform\w*|geometr', text):
             continue
@@ -104,13 +113,14 @@ def symmetry_axes(description, objects):
         if re.search(r'\d|schräg|gedreht',text):
             continue
         direction = directions[0]
-        if any(a['direction']!=direction for a in axes):
+        if any(a['direction']!=direction for a in axes if a.get('scope','scene')=='scene'):
             return []
-        if not axes:
+        scene_axis = next((a for a in axes if a.get('scope','scene')=='scene'), None)
+        if scene_axis is None:
             axes.append(dict(direction=direction, scope='scene',
                              evidence=[dict(start=clause['start'],end=clause['end'],text=clause['text'],subject=clause['subject'])]))
         else:
-            axes[0]['evidence'].append(dict(start=clause['start'],end=clause['end'],text=clause['text'],subject=clause['subject']))
+            scene_axis['evidence'].append(dict(start=clause['start'],end=clause['end'],text=clause['text'],subject=clause['subject']))
     return axes
 
 
@@ -219,7 +229,7 @@ def _reframe(shape, center, size, angle):
 
 def constraint_variants(program):
     """Try distinct mirror orbits, including several objects on the axis."""
-    if not program.get('symmetry_axes'):
+    if not any(a.get('scope','scene')=='scene' for a in program.get('symmetry_axes',[])):
         return [program]
     groups = {}
     for obj in program['objects']:
@@ -245,7 +255,16 @@ def constrain_geometry(program, shapes):
         if relation['kind']=='attached' and relation.get('direction') is not None:
             child = shapes[relation['objects'][1]]
             _reframe(child,child['center'],child['size'],relation['direction'])
-    axes = program.get('symmetry_axes',[])
+    for spec in program.get('symmetry_axes',[]):
+        if spec.get('scope')=='kind' and spec['kind']=='triangle':
+            members = [o for o in program['objects'] if o['kind']=='triangle']
+            # Isosceles triangles on the group's axis retain their independent
+            # top/bottom positions; mirroring them as a pair would swap ends.
+            constrain_geometry(dict(objects=members, relations=[],
+                symmetry_axes=[dict(spec, scope='scene')],
+                symmetry_groups=[[o['id']] for o in members]),
+                {o['id']:shapes[o['id']] for o in members})
+    axes = [a for a in program.get('symmetry_axes',[]) if a.get('scope','scene')=='scene']
     pairs, singles = [], []
     reflection = np.eye(2)
     if axes:
@@ -378,7 +397,12 @@ def validate_symmetry(shapes, axes, tolerance):
     """Native unordered geometry, without SVG IDs, scene markers or colors."""
     if axes and not shapes:
         raise ValueError('missing_symmetric_geometry')
+    all_shapes = shapes
     for spec in axes:
+        shapes = ([s for s in all_shapes if spec['kind'] in s['kinds']]
+                  if spec.get('scope')=='kind' else all_shapes)
+        if not shapes or (spec.get('scope')=='kind' and len(shapes)!=spec['count']):
+            raise ValueError('missing_symmetric_geometry')
         coordinate = 0 if spec['direction']=='vertical' else 1
         bounds = [_bounds(s) for s in shapes]
         offset = (min(low[coordinate] for low,high in bounds)+max(high[coordinate] for low,high in bounds))/2

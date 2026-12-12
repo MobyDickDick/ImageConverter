@@ -245,6 +245,10 @@ function renderJob(job, select = false) {
   $("source-empty").hidden = true;
   $("file-info").textContent = `${job.name} · ${job.width} × ${job.height} px`;
   $("source-meta").textContent = `${job.width} × ${job.height} px`;
+  if ($("template-review").dataset.job !== job.id || $("template-review").dataset.revision !== (job.sample_revision || "") || $("template-review").dataset.description !== job.description) {
+    $("template-review").hidden = true;
+    $("template-review-status").textContent = "";
+  }
   const selectedSample = explicitSample(job);
   const usingSample = job.sample && !job.sample_disabled && (selectedSample || job.use_current_svg !== false);
   if (selectedSample) $("use-current-svg").checked = true;
@@ -283,6 +287,12 @@ function renderJob(job, select = false) {
   $("status-dot").className = `status-dot ${job.status === "running" ? "running" : job.quality === "warning" ? "warning" : ["error", "timeout", "interrupted"].includes(job.status) ? "error" : ""}`;
   $("elapsed").textContent = job.elapsed ? `${Math.round(job.elapsed)} s` : "";
   $("log").textContent = job.log || "Das Protokoll erscheint nach dem Start der Konvertierung.";
+  $("review-template").disabled = running || !job.sample;
+  $("approve-sample").disabled = running || !job.sample;
+  $("approve-result").disabled = running || !canSave;
+  $("remove-approval").hidden = !job.manual_approval;
+  $("remove-approval").disabled = running;
+  $("approval-status").textContent = job.manual_approval ? "Von dir als gelungen bestätigt · dauerhaft gesichert" : "Eigene SVG laden und als gelungene Konvertierung bestätigen.";
   $("save-actions").hidden = !canSave;
   $("project-status").hidden = !job.project_save;
   $("project-status").textContent = job.project_save?.message || "";
@@ -654,4 +664,38 @@ $("collection-next").addEventListener('click', async () => {
     window.location.assign(`/?job=${encodeURIComponent(next.id)}`);
   } catch (error) {notice(error.message);} finally {busy=false;controls();}
 });
+
+for (const [id, kind] of [["approve-sample", "sample"], ["approve-result", "result"], ["remove-approval", "remove"]]) {
+  $(id).addEventListener("click", async () => {
+    if (!current || activeId) return;
+    $(id).disabled = true;
+    try {
+      const job = await post(`/api/jobs/${current.id}/approve`, {kind});
+      renderJob(job);
+      notice(job.message);
+    } catch (error) { notice(error.message); }
+    finally { controls(); }
+  });
+}
+
+$("review-template").addEventListener("click", async () => {
+  if (!current || activeId) return;
+  const jobId = current.id, revision = current.sample_revision, description = current.description;
+  $("review-template").disabled = true;
+  $("template-review-status").textContent = "Vorlage wird geprüft …";
+  try {
+    const report = await post(`/api/jobs/${jobId}/review`, {});
+    if (current?.id !== jobId || current.sample_revision !== revision || current.description !== description) return;
+    $("template-review-status").textContent = report.message;
+    const metric = q => q ? `IoU ${(100*q.foreground_iou).toFixed(1)} %, Pixelfehler ${q.normalized_mse.toFixed(6)}` : "nicht verfügbar";
+    $("template-review-report").textContent = `Bildvergleich: ${metric(report.primary)} · Unabhängige Prüfung: ${metric(report.independent)} · Beschreibung: ${report.description_error || (report.description.trim() ? "bestanden" : "fehlt")} ${report.renderer_error || ""}`;
+    for (const name of ["original","rendered","difference","ink"]) $("review-"+name).src = `/api/jobs/${jobId}/review${name}?v=${Date.now()}`;
+    $("template-review").dataset.job = jobId;
+    $("template-review").dataset.revision = revision || "";
+    $("template-review").dataset.description = description;
+    $("template-review").hidden = false;
+  } catch (error) { $("template-review-status").textContent = error.message; }
+  finally { $("review-template").disabled = Boolean(activeId) || !current?.sample; }
+});
+
 init();

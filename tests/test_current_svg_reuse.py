@@ -76,7 +76,7 @@ def test_explicit_template_is_used_despite_disabled_automatic_reuse(manager,monk
 
 @pytest.mark.parametrize('description,module',[
     ('Ein blaues Rechteck.','src.imageConverterSample'),
-    ('Ein Rechteck. Unten am Rechteck befindet sich eine vertikale Linie.','src.imageConverterDraft'),
+    ('Ein Rechteck. Unten am Rechteck befindet sich eine vertikale Linie.','src.imageConverterSample'),
 ])
 def test_worker_receives_explicit_sample_and_search_start_manifest(manager,monkeypatch,description,module):
     import json
@@ -95,6 +95,7 @@ def test_worker_receives_explicit_sample_and_search_start_manifest(manager,monke
     assert calls[0][1]['ICC_GUI_USE_STARTS']=='1'
     if module=='src.imageConverterSample':
         command=calls[0][0]
+        assert float(command[command.index('--seconds')+1]) > gui.PROFILES['quick'][1]*.75
         assert Path(command[command.index('--sample')+1]).read_text(encoding='utf-8')==prepared
     folder=manager.folder(job['id'])
     manifest=json.loads((folder/'search-starts/manifest.json').read_text(encoding='utf-8'))

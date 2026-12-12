@@ -240,3 +240,56 @@ def test_gui_and_cli_share_feature_dispatch_and_keep_existing_simple_model_route
     from src.iCCModules.imageCompositeConverterSceneConstraints import continuous_program
     assert continuous_scene_program(DESCRIPTION) == continuous_program(DESCRIPTION)
     assert continuous_program('Eine Kelle mit Griff nach rechts.') is None
+
+
+def test_triangle_group_axis_is_checked_without_reflecting_the_left_circle():
+    description = ('Ein Kreis und eine Linie. Zwei gleichschenklige Dreiecke. '
+                   'Die Form ist symmetrisch in Bezug auf eine horizontale Symmetrieachse. '
+                   'Die Dreiecke sind symmetrisch in Bezug auf eine vertikale Symmetrieachse.')
+    assertions = description_assertions(description)
+    scene = assertions['description_scene']
+    assert 'symmetry' not in scene['uncompiled_relations']
+    assert [(a['scope'],a['direction']) for a in scene['symmetry_axes']] == [
+        ('scene','horizontal'),('kind','vertical')]
+    # Circle and handle deliberately lie outside the triangles' vertical axis.
+    svg = ('<svg><circle cx="20" cy="50" r="10"/>'
+           '<line x1="30" y1="50" x2="60" y2="50" stroke="black"/>'
+           '<polygon points="60,50 50,20 70,20"/>'
+           '<polygon points="60,50 50,80 70,80"/></svg>')
+    validate_svg_assertions(svg,assertions)
+    # Preserve the horizontal scene mirror while breaking the group mirror.
+    broken = svg.replace('70,20','75,20').replace('70,80','75,80')
+    with pytest.raises(ValueError,match='symmetry'):
+        validate_svg_assertions(broken,assertions)
+
+
+def test_reported_small_template_has_no_uncompiled_symmetry_claim():
+    from pathlib import Path
+    from src.imageConverterSample import prepare_sample
+    root = Path(__file__).resolve().parents[1]
+    description = next(node.get('beschreibung') for node in ET.parse(
+        root/'artifacts/descriptions/Finale_Wurzelformen_V3.xml').iter('bild')
+        if node.text=='AC0204_S.jpg')
+    assertions = description_assertions(description)
+    assert 'symmetry' not in assertions['description_scene']['uncompiled_relations']
+    svg = prepare_sample((root/'artifacts/samples/AC0204_S.svg').read_bytes(),25,20)
+    # The hand-edited template can still need geometric refinement. It must
+    # reach native geometry validation rather than an untranslated claim.
+    try:
+        validate_svg_assertions(svg,assertions)
+    except ValueError as exc:
+        assert 'uncompiled_relations:symmetry' not in str(exc)
+
+
+def test_scoped_triangle_axis_is_preserved_by_native_proposals():
+    text = ('Ein Kreis und eine Linie. Zwei gleichschenklige Dreiecke. '
+            'Die Form ist symmetrisch in Bezug auf eine horizontale Symmetrieachse. '
+            'Die Dreiecke sind symmetrisch in Bezug auf eine vertikale Symmetrieachse.')
+    program = declared_program(text)
+    values = np.full((4,STRIDE),.5)
+    # Keep the circle to the left of the triangle group.
+    values[0,0]=.2
+    values[2,0]=.7; values[3,0]=.8
+    values[2,1]=.25; values[3,1]=.75
+    svg = program_svg(program,values,120,100)
+    validate_svg_assertions(svg,description_assertions(text))
