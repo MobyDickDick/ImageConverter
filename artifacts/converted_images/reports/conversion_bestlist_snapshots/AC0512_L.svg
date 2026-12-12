@@ -1,74 +1,97 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="80" height="40" viewBox="0 0 80 40">
-  <defs>
-    <clipPath id="innerRect"><rect x="0.5" y="0.5" width="79.0" height="39.0"/></clipPath>
-  </defs>
-  <g data-output-variation="1" transform="translate(0.0617 0.0955) rotate(0.0309 40.0000 20.0000)">
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
 
-  <rect x="0" y="0" width="80" height="40" fill="#ffffff" stroke="none"/>
-  <rect x="0.500" y="0.500" width="1.313" height="39.000" fill="#e0e0e0" stroke="none"/>
-  <rect x="1.734" y="0.500" width="1.313" height="39.000" fill="#e0e0e0" stroke="none"/>
-  <rect x="2.969" y="0.500" width="1.313" height="39.000" fill="#e0e0e0" stroke="none"/>
-  <rect x="4.203" y="0.500" width="1.313" height="39.000" fill="#dfdfdf" stroke="none"/>
-  <rect x="5.438" y="0.500" width="1.313" height="39.000" fill="#dfdfdf" stroke="none"/>
-  <rect x="6.672" y="0.500" width="1.313" height="39.000" fill="#dfdfdf" stroke="none"/>
-  <rect x="7.906" y="0.500" width="1.313" height="39.000" fill="#dfdfdf" stroke="none"/>
-  <rect x="9.141" y="0.500" width="1.313" height="39.000" fill="#dfdfdf" stroke="none"/>
-  <rect x="10.375" y="0.500" width="1.313" height="39.000" fill="#dfdfdf" stroke="none"/>
-  <rect x="11.609" y="0.500" width="1.313" height="39.000" fill="#dfdfdf" stroke="none"/>
-  <rect x="12.844" y="0.500" width="1.313" height="39.000" fill="#dedede" stroke="none"/>
-  <rect x="14.078" y="0.500" width="1.313" height="39.000" fill="#dedede" stroke="none"/>
-  <rect x="15.312" y="0.500" width="1.313" height="39.000" fill="#dedede" stroke="none"/>
-  <rect x="16.547" y="0.500" width="1.313" height="39.000" fill="#dedede" stroke="none"/>
-  <rect x="17.781" y="0.500" width="1.313" height="39.000" fill="#dedede" stroke="none"/>
-  <rect x="19.016" y="0.500" width="1.313" height="39.000" fill="#dedede" stroke="none"/>
-  <rect x="20.250" y="0.500" width="1.313" height="39.000" fill="#dddddd" stroke="none"/>
-  <rect x="21.484" y="0.500" width="1.313" height="39.000" fill="#dddddd" stroke="none"/>
-  <rect x="22.719" y="0.500" width="1.313" height="39.000" fill="#dddddd" stroke="none"/>
-  <rect x="23.953" y="0.500" width="1.313" height="39.000" fill="#dddddd" stroke="none"/>
-  <rect x="25.188" y="0.500" width="1.313" height="39.000" fill="#dddddd" stroke="none"/>
-  <rect x="26.422" y="0.500" width="1.313" height="39.000" fill="#dddddd" stroke="none"/>
-  <rect x="27.656" y="0.500" width="1.313" height="39.000" fill="#dcdcdc" stroke="none"/>
-  <rect x="28.891" y="0.500" width="1.313" height="39.000" fill="#dcdcdc" stroke="none"/>
-  <rect x="30.125" y="0.500" width="1.313" height="39.000" fill="#dcdcdc" stroke="none"/>
-  <rect x="31.359" y="0.500" width="1.313" height="39.000" fill="#dcdcdc" stroke="none"/>
-  <rect x="32.594" y="0.500" width="1.313" height="39.000" fill="#dcdcdc" stroke="none"/>
-  <rect x="33.828" y="0.500" width="1.313" height="39.000" fill="#dcdcdc" stroke="none"/>
-  <rect x="35.062" y="0.500" width="1.313" height="39.000" fill="#dcdcdc" stroke="none"/>
-  <rect x="36.297" y="0.500" width="1.313" height="39.000" fill="#dcdcdc" stroke="none"/>
-  <rect x="37.531" y="0.500" width="1.313" height="39.000" fill="#dddddd" stroke="none"/>
-  <rect x="38.766" y="0.500" width="1.313" height="39.000" fill="#dddddd" stroke="none"/>
-  <rect x="40.000" y="0.500" width="1.313" height="39.000" fill="#dddddd" stroke="none"/>
-  <rect x="41.234" y="0.500" width="1.313" height="39.000" fill="#dddddd" stroke="none"/>
-  <rect x="42.469" y="0.500" width="1.313" height="39.000" fill="#dddddd" stroke="none"/>
-  <rect x="43.703" y="0.500" width="1.313" height="39.000" fill="#dddddd" stroke="none"/>
-  <rect x="44.938" y="0.500" width="1.313" height="39.000" fill="#dddddd" stroke="none"/>
-  <rect x="46.172" y="0.500" width="1.313" height="39.000" fill="#dddddd" stroke="none"/>
-  <rect x="47.406" y="0.500" width="1.313" height="39.000" fill="#dddddd" stroke="none"/>
-  <rect x="48.641" y="0.500" width="1.313" height="39.000" fill="#dddddd" stroke="none"/>
-  <rect x="49.875" y="0.500" width="1.313" height="39.000" fill="#dedede" stroke="none"/>
-  <rect x="51.109" y="0.500" width="1.313" height="39.000" fill="#dedede" stroke="none"/>
-  <rect x="52.344" y="0.500" width="1.313" height="39.000" fill="#dedede" stroke="none"/>
-  <rect x="53.578" y="0.500" width="1.313" height="39.000" fill="#dedede" stroke="none"/>
-  <rect x="54.812" y="0.500" width="1.313" height="39.000" fill="#dedede" stroke="none"/>
-  <rect x="56.047" y="0.500" width="1.313" height="39.000" fill="#dedede" stroke="none"/>
-  <rect x="57.281" y="0.500" width="1.313" height="39.000" fill="#dedede" stroke="none"/>
-  <rect x="58.516" y="0.500" width="1.313" height="39.000" fill="#dedede" stroke="none"/>
-  <rect x="59.750" y="0.500" width="1.313" height="39.000" fill="#dedede" stroke="none"/>
-  <rect x="60.984" y="0.500" width="1.313" height="39.000" fill="#dedede" stroke="none"/>
-  <rect x="62.219" y="0.500" width="1.313" height="39.000" fill="#dfdfdf" stroke="none"/>
-  <rect x="63.453" y="0.500" width="1.313" height="39.000" fill="#dfdfdf" stroke="none"/>
-  <rect x="64.688" y="0.500" width="1.313" height="39.000" fill="#dfdfdf" stroke="none"/>
-  <rect x="65.922" y="0.500" width="1.313" height="39.000" fill="#dfdfdf" stroke="none"/>
-  <rect x="67.156" y="0.500" width="1.313" height="39.000" fill="#dfdfdf" stroke="none"/>
-  <rect x="68.391" y="0.500" width="1.313" height="39.000" fill="#dfdfdf" stroke="none"/>
-  <rect x="69.625" y="0.500" width="1.313" height="39.000" fill="#dfdfdf" stroke="none"/>
-  <rect x="70.859" y="0.500" width="1.313" height="39.000" fill="#dfdfdf" stroke="none"/>
-  <rect x="72.094" y="0.500" width="1.313" height="39.000" fill="#dfdfdf" stroke="none"/>
-  <rect x="73.328" y="0.500" width="1.313" height="39.000" fill="#e0e0e0" stroke="none"/>
-  <rect x="74.562" y="0.500" width="1.313" height="39.000" fill="#e0e0e0" stroke="none"/>
-  <rect x="75.797" y="0.500" width="1.313" height="39.000" fill="#e0e0e0" stroke="none"/>
-  <rect x="77.031" y="0.500" width="1.313" height="39.000" fill="#e0e0e0" stroke="none"/>
-  <rect x="78.266" y="0.500" width="1.313" height="39.000" fill="#e0e0e0" stroke="none"/>
-  <rect x="0.5" y="0.5" width="79.0" height="39.0" fill="none" stroke="#9a9a9a" stroke-width="1.80"/>
-  </g>
-</svg>
+<svg
+   width="21.166668mm"
+   height="10.583333mm"
+   viewBox="0 0 21.166668 10.583333"
+   version="1.1"
+   id="svg1"
+   xml:space="preserve"
+   sodipodi:docname="AC0512_L.svg"
+   inkscape:version="1.3.2 (091e20e, 2023-11-25, custom)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg"><sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:document-units="mm"
+     inkscape:zoom="7.5218479"
+     inkscape:cx="15.754107"
+     inkscape:cy="-12.563402"
+     inkscape:window-width="1920"
+     inkscape:window-height="1009"
+     inkscape:window-x="-8"
+     inkscape:window-y="-8"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="layer1" /><defs
+     id="defs1"><linearGradient
+       id="metalGrad"
+       x1="1.1996347"
+       y1="0.46889275"
+       x2="62.780884"
+       y2="0.46889275"
+       gradientTransform="matrix(0.16867971,0,0,-0.34007504,143.39946,115.83602)"
+       gradientUnits="userSpaceOnUse"><stop
+         offset="0"
+         style="stop-color:#cbcbcb;stop-opacity:1;"
+         id="stop1" /><stop
+         offset="0.35541299"
+         style="stop-color:#fcfcfc;stop-opacity:1;"
+         id="stop4" /><stop
+         offset="1"
+         style="stop-color:#c8c8ca;stop-opacity:1;"
+         id="stop3" /></linearGradient></defs><g
+     id="layer1"
+     transform="matrix(-1,0,0,1,115.78881,-143.50391)"><rect
+       x="143.66928"
+       y="94.787498"
+       width="10.252604"
+       height="20.835939"
+       fill="url(#metalGrad)"
+       stroke="#999999"
+       stroke-width="0.330729"
+       rx="0"
+       ry="0"
+       id="rect5"
+       style="fill:url(#metalGrad);stroke:#8c8c8c;stroke-opacity:1"
+       transform="matrix(0,1,1,0,0,0)" /><g
+       id="g2"
+       transform="translate(22.165783)"><rect
+         x="144.9846"
+         y="75.710266"
+         width="7.6219296"
+         height="0.87717313"
+         fill="#555555"
+         rx="0.015018308"
+         id="rect6-3-9-2"
+         ry="0.015018309"
+         style="fill:#808080;fill-opacity:1;stroke-width:0.661;stroke-dasharray:none"
+         transform="matrix(0,1,1,0,0,0)" /><rect
+         x="144.9846"
+         y="82.601105"
+         width="7.6219296"
+         height="0.87717313"
+         fill="#555555"
+         rx="0.015018308"
+         id="rect6-3-9-2-9"
+         ry="0.015018309"
+         style="fill:#808080;fill-opacity:1;stroke-width:0.661;stroke-dasharray:none"
+         transform="matrix(0,1,1,0,0,0)" /><rect
+         x="144.9846"
+         y="89.491943"
+         width="7.6219296"
+         height="0.87717313"
+         fill="#555555"
+         rx="0.015018308"
+         id="rect6-3-9-2-9-7"
+         ry="0.015018309"
+         style="fill:#808080;fill-opacity:1;stroke-width:0.661;stroke-dasharray:none"
+         transform="matrix(0,1,1,0,0,0)" /></g></g></svg>

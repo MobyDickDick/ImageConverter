@@ -1,16 +1,1 @@
-<svg width="40" height="80" viewBox="0 0 40 80" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
-  <defs>
-    <linearGradient id="geometry-ir-horizontal-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#8f8f8f"/>
-      <stop offset="50%" stop-color="#dedede"/>
-      <stop offset="100%" stop-color="#8f8f8f"/>
-    </linearGradient>
-  </defs>
-  <ellipse id="perception_circle_background" cx="14" cy="23" rx="11" ry="11" fill="#F33B43" stroke="#E63747" stroke-width="1"/>
-  <rect id="background_gradient" x="12.8" y="9.6" width="14.4" height="60.8" fill="url(#geometry-ir-horizontal-gradient)" stroke="none"/>
-  <rect id="main_rect" x="12.8" y="9.6" width="14.4" height="60.8" fill="none" stroke="#666666" stroke-width="1.4"/>
-  <path id="horizontal_rule_set_1" d="M 14.24 27.84 L 25.76 27.84" stroke="#707070" stroke-width="1.04" fill="none" stroke-linecap="butt"/>
-  <path id="horizontal_rule_set_2" d="M 14.24 40 L 25.76 40" stroke="#707070" stroke-width="1.04" fill="none" stroke-linecap="butt"/>
-  <path id="horizontal_rule_set_3" d="M 14.24 52.16 L 25.76 52.16" stroke="#707070" stroke-width="1.04" fill="none" stroke-linecap="butt"/>
-  <path id="right_side_orthogonal_line" d="M 20 10.816 L 27.488 40 L 20 69.184" stroke="#707070" stroke-width="1.36" fill="none" stroke-linejoin="round" stroke-linecap="butt"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="80" viewBox="0 0 40 80"><defs><linearGradient id="relationalPaint" gradientUnits="userSpaceOnUse" x1="3.750000" x2="37.000000" y1="0" y2="0"><stop offset="1.000000%" stop-color="#e01746" /><stop offset="37.491729%" stop-color="#fa4c41" /><stop offset="100.000000%" stop-color="#d32650" /></linearGradient></defs><g transform="translate(0.000000 0.000000) scale(1.000000)"><g transform="translate(0.000000 0.000000) scale(1.000000)"><rect x="3.750000" y="4.500000" width="33.250000" height="70.750000" fill="url(#relationalPaint)" transform="translate(0.171139 -0.0870853) " /><polygon points="17.445683,4.500000 20.999066,4.500000 37.000000,36.339631 37.000000,43.410369" fill="#f4cfcd" /><polygon points="20.999066,75.250000 17.445683,75.250000 37.000000,36.339631 37.000000,43.410369" fill="#f4cfcd" transform="translate(-0.502354 0.854463) " /><rect x="3.750000" y="4.500000" width="33.250000" height="70.750000" fill="none" stroke="#a17f78" stroke-width="1.400000" /></g></g></svg>

@@ -19,11 +19,13 @@ KINDS = ('circle', 'ellipse', 'rect', 'square', 'triangle', 'line')
 STRIDE = 17
 
 
-def sample_parameters(program, svg, width, height):
+def sample_parameters(program, svg, width, height, *, project=False):
     """Import a native primitive sample as an optional ordinary-search start.
 
     No image pixels or catalog identifiers are read. Unsupported encodings
     return None so the caller can use its existing fresh-construction path.
+    Projection starts may approximate unsupported gradient paint with its
+    mean stop color; the original SVG stays the appearance baseline.
     """
     from PIL import ImageColor
     from src.iCCModules.imageCompositeConverterSvgStyles import inline_simple_svg_styles
@@ -110,11 +112,17 @@ def sample_parameters(program, svg, width, height):
             # The parameter model can express only opaque two-stop bounding-box
             # gradients. Decline other encodings without discarding the SVG
             # itself from the independent native-candidate search.
-            if (len(stops)!=2 or node_gradient.get('gradientUnits','objectBoundingBox')!='objectBoundingBox'
+            unsupported=(len(stops)!=2 or node_gradient.get('gradientUnits','objectBoundingBox')!='objectBoundingBox'
                     or node_gradient.get('gradientTransform')
                     or node_gradient.get('spreadMethod','pad')!='pad'
-                    or any(float(stop.get('stop-opacity','1'))!=1 for stop in stops)):
-                raise ValueError('Unsupported sample gradient')
+                    or any(float(stop.get('stop-opacity','1'))!=1 for stop in stops))
+            if unsupported:
+                if not project or not stops or any(float(stop.get('stop-opacity','1'))!=1 for stop in stops):
+                    raise ValueError('Unsupported sample gradient')
+                row[6:9]=np.mean([ImageColor.getrgb(stop.get('stop-color','black')) for stop in stops],axis=0)/255
+                row[12:15]=row[6:9]; row[15]=.5
+                found.append((kind,row,points))
+                return
             offsets=[float(stop.get('offset','0').removesuffix('%'))/
                      (100 if stop.get('offset','0').endswith('%') else 1) for stop in stops]
             if offsets!=[0.,1.]:
@@ -130,7 +138,10 @@ def sample_parameters(program, svg, width, height):
             row[6:9]=np.array(ImageColor.getrgb(fill))/255
         found.append((kind,row,points))
     try:
-        visit(root)
+        from src.iCCModules.imageCompositeConverterCanvas import _dimensions,_mapping
+        canvas_w,canvas_h,view=_dimensions(root,width,height)
+        mx,my,ox,oy=_mapping(root,canvas_w,canvas_h,view)
+        visit(root,(mx,0.,0.,my,ox,oy))
         values={}; imported={}
         # Bind parents, then their actual corner diagonals, then free lines.
         # Drawing order and SVG IDs cannot make a connector steal a diagonal.
@@ -284,11 +295,13 @@ def geometry(program, parameters, width, height):
                              center+direction*sx/2+normal*sy/2,center-direction*sx/2+normal*sy/2])
         result[obj['id']]=dict(kind=kind,center=center,points=points,size=(sx,sy),
                               angle=angle,stroke=max(.35,p[5]*min(width,height)*.1),paint=p[6:])
+    from src.iCCModules.imageCompositeConverterSceneConstraints import constrain_geometry
+    constrain_geometry(program,result)
+    # The chord endpoints depend on the final circle pose. Generic symmetry
+    # projection must not detach them or replace the circle-centered mirror.
     if program.get('symmetric_circle_lines'):
         from src.iCCModules.imageCompositeConverterSymmetricCircleLines import constrain_circle_lines
         constrain_circle_lines(result,program['symmetric_circle_lines'])
-    from src.iCCModules.imageCompositeConverterSceneConstraints import constrain_geometry
-    constrain_geometry(program,result)
     for relation in program.get('relations', []):
         if relation['kind'] == 'diagonal':
             parent, child = (result[key] for key in relation['objects'])
@@ -385,6 +398,12 @@ def program_svg(program, parameters, width, height, background=(255,255,255)):
             part=f'<rect x="{cx-sx/2:.5f}" y="{cy-sy/2:.5f}" width="{sx:.5f}" height="{sy:.5f}" transform="rotate({angle:.5f} {cx:.5f} {cy:.5f})" {attrs}/>'
         elif s['kind']=='line':
             (x1,y1),(x2,y2)=s['points']
+            if program.get('symmetric_circle_lines', {}).get('paint_contract'):
+                circle = next(shape for shape in shapes.values() if shape['kind']=='circle')
+                if not any('id="chord_interior"' in definition for definition in defs):
+                    x,y = circle['center']; radius = circle['size'][0]/2-circle['stroke']/2
+                    defs.append(f'<clipPath id="chord_interior"><circle cx="{x:.5f}" cy="{y:.5f}" r="{radius:.5f}"/></clipPath>')
+                attrs += ' clip-path="url(#chord_interior)"'
             part=f'<line x1="{x1:.5f}" y1="{y1:.5f}" x2="{x2:.5f}" y2="{y2:.5f}" {attrs}/>'
         else:
             points=' '.join(f'{x:.5f},{y:.5f}' for x,y in s['points'])

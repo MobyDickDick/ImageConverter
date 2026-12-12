@@ -367,7 +367,7 @@ def rebind_inherited_scene(description, assertions, parent_assertions):
     return scene
 
 
-def native_scene_geometry(svg, viewport=None):
+def native_scene_geometry(svg, viewport=None, *, ignore_canvas_background=False):
     """Read native displayed primitives, including inherited SVG transforms."""
     import math
     import numpy as np
@@ -432,10 +432,17 @@ def native_scene_geometry(svg, viewport=None):
                 float(node.get('y', 0))-size*.35]])[0],
                 radius=math.hypot(width*math.hypot(a,b), size*math.hypot(c,d))*.5))
         elif tag in {'line', 'rect', 'path', 'polygon', 'polyline'}:
-            background = (tag == 'rect' and node.get('fill', '').casefold() in {'white', '#fff', '#ffffff'}
+            neutral_background = node.get('fill', '').casefold() in {'white', '#fff', '#ffffff'}
+            # An undeclared full-canvas backing is not motif geometry. Its
+            # measured JPEG color may be off-white; including it would move
+            # a translated motif's mirror axis to the canvas centre.
+            canvas_background = (ignore_canvas_background
+                                 and float(node.get('x', '0')) == 0
+                                 and float(node.get('y', '0')) == 0)
+            background = (tag == 'rect' and (neutral_background or canvas_background)
                           and node.get('width') == root.get('width') and node.get('height') == root.get('height')
-                          and node.get('stroke', 'none') == 'none')
-            if tag=='rect' and view is not None and style['stroke']=='none' and node.get('fill','').casefold() in {'white','#fff','#ffffff'}:
+                          and style['stroke'] == 'none')
+            if tag=='rect' and view is not None and style['stroke']=='none' and (neutral_background or ignore_canvas_background):
                 x,y,w,h = [float(node.get(key,0)) for key in ('x','y','width','height')]
                 background |= x<=view[0] and y<=view[1] and x+w>=view[0]+view[2] and y+h>=view[1]+view[3]
             if not background:
@@ -546,7 +553,10 @@ def validate_scene_relations(svg, scene, tolerance=.01, *, compiled_only=False):
     shape_claims = {o['id'] for o in scene['objects'] if o.get('isosceles') or o.get('equilateral') or 'orientation' in o or 'side' in o}
     if not relations and not shape_claims and not scene.get('symmetry_axes'):
         return
-    shapes = native_scene_geometry(svg)
+    # Keep declared rectangles in relation matching. Only scenes without a
+    # rectangular object may discard a colored canvas-sized backing.
+    shapes = native_scene_geometry(svg, ignore_canvas_background=not any(
+        obj['kind'] in {'rect', 'square'} for obj in scene['objects']))
     if scene.get('symmetry_axes'):
         from src.iCCModules.imageCompositeConverterSceneConstraints import validate_symmetry
         validate_symmetry(shapes,scene['symmetry_axes'],tolerance)

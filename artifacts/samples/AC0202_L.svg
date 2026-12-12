@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="60.411617"
+   height="48.75"
+   viewBox="0 0 60.411617 48.75"
+   overflow="hidden"
+   version="1.1"
+   id="svg3"
+   xmlns:xlink="http://www.w3.org/1999/xlink"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs2">
+    <linearGradient
+       id="valve"
+       gradientUnits="userSpaceOnUse"
+       x1="7.3639102"
+       y1="66.562637"
+       x2="42.886089"
+       y2="33.062359">
+      <stop
+         offset="0"
+         stop-color="#bcbcbc"
+         id="stop1" />
+      <stop
+         offset="1"
+         stop-color="#dadfe0"
+         id="stop2" />
+    </linearGradient>
+    <linearGradient
+       xlink:href="#valve"
+       id="linearGradient3"
+       gradientUnits="userSpaceOnUse"
+       x1="7.3639102"
+       y1="66.562637"
+       x2="42.886089"
+       y2="33.062359"
+       gradientTransform="rotate(90,31.437463,30.687463)" />
+    <linearGradient
+       xlink:href="#valve"
+       id="linearGradient4"
+       gradientUnits="userSpaceOnUse"
+       x1="7.3639102"
+       y1="66.562637"
+       x2="42.886089"
+       y2="33.062359"
+       gradientTransform="rotate(90,31.437463,30.687463)" />
+  </defs>
+  <line
+     x1="43.330948"
+     y1="24.19212"
+     x2="12.374927"
+     y2="24.19212"
+     stroke="#7e7e7e"
+     stroke-width="3.7"
+     id="line2" />
+  <path
+     d="M 23.374927,1.25 H 1.2499269 L 12.374927,24.19212 Z"
+     fill="url(#valve)"
+     stroke="#999999"
+     stroke-width="2.5"
+     stroke-linejoin="round"
+     id="path2"
+     style="fill:url(#linearGradient3)" />
+  <path
+     d="M 23.374927,47.5 H 1.2499269 L 12.374927,24.19212 Z"
+     fill="url(#valve)"
+     stroke="#999999"
+     stroke-width="2.5"
+     stroke-linejoin="round"
+     id="path3"
+     style="fill:url(#linearGradient4)" />
+  <circle
+     cx="24.19212"
+     cy="-43.330948"
+     r="15.83067"
+     fill="#f0f0f0"
+     stroke="#7f7f7f"
+     stroke-width="2.5"
+     id="circle3"
+     transform="rotate(90)" />
+</svg>

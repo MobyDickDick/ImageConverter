@@ -1,5 +1,8 @@
 {
   "new": [
+    "tests/test_layered_circle_lines.py",
+    "tests/test_symmetric_circle_lines_description.py",
+    "tests/test_sample_search_start.py",
     "tests/test_labeled_description_runner.py",
     "tests/detailtests/test_semantic_only_satisfaction_gate.py",
     "tests/test_perception_diagram_family_seed.py::test_expanded_diagram_parts_do_not_dispatch_to_a_corner_diagonal_scene",

@@ -111,6 +111,7 @@ def description_object_limits(text):
                  r'[a-zäöüß-]+(?:en|er|es|em|e)[,\s]+){0,6}?')
     noun = r'(kreis(?:scheiben?|e[n]?)?|rechteck(?:e[n]?)?|quadrat(?:e[n]?)?|rauten?|ellipsen?|dreieck(?:e[n]?)?|geraden?|linien?|diagonalen?|querstriche?|striche?|balken|griff(?:e[n]?)?)'
     limits, covered = {}, []
+    quantified_diagonals=False
     for match in re.finditer(r'\b'+count+r'\s+'+adjective+noun+r'\b', words):
         number, form = match.groups()
         covered.append(match.span())
@@ -128,6 +129,8 @@ def description_object_limits(text):
                 else 'ellipse' if form.startswith('ellipse') else 'triangle' if form.startswith('dreieck')
                 else 'rhombus' if form.startswith('raute') else 'bar' if form == 'balken' else 'line')
         value = int(number) if number.isdigit() else numbers[number]
+        if kind=='diagonal':
+            quantified_diagonals=True
         if number in {'beide', 'beiden'} or re.search(r'\b(?:die|diese|der|den|des|dieser|diesen)\s*$', words[:match.start()]):
             limits[kind] = max(limits.get(kind, 0), value)
         else:
@@ -197,9 +200,12 @@ def description_object_limits(text):
         limits['square'] = limits.get('square', 0)+1
     # Rectangles and their special cases have two diagonals. "mit Diagonalen"
     # is a complete component claim even without spelling out "zwei".
-    if any(limits.get(kind) for kind in ('rect', 'square', 'rhombus')) and 'diagonal' not in limits:
-        if re.search(r'\bmit\s+(?:beiden\s+|den\s+)?diagonalen\b|\b(?:die|beiden)\s+diagonalen\b', words):
-            limits['diagonal'] = 2
+    if any(limits.get(kind) for kind in ('rect','square','rhombus')) and not quantified_diagonals:
+        plural=r'\b(?:mit\s+(?:(?:beiden|den)\s+)?|(?:die|beiden)\s+)'+adjective+r'diagonalen\b'
+        if any(not re.search(r'\b(?:nicht|ohne|kein\w*)\b',match[0])
+               and not re.search(r'\b(?:nicht|ohne|kein\w*)\s*$',words[:match.start()])
+               for match in re.finditer(plural,words)):
+            limits['diagonal']=2
     # Composite vocabulary expands once; references to the same handle are not
     # additional scene objects. A Kelle is a circular head and a straight stem.
     if (re.search(r'\bkelle\b', words)

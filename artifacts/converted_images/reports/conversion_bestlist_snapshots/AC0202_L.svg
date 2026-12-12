@@ -1,10 +1,14 @@
-<svg width="65" height="50" viewBox="0 0 65 50" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
-  <g transform="translate(32.500 25.000) rotate(180) scale(0.9000) translate(-32.500 -25.000)">
-<g transform="translate(32.500 25.000) rotate(180) scale(0.9000) translate(-32.500 -25.000)">
-<g transform="translate(17.500 10.000) rotate(270) scale(1.7480) translate(-17.500 -10.000)">
-<rect id="perception_rect_border" x="0" y="5" width="38" height="4" fill="#B0CE81" stroke="#C7DBA7" stroke-width="1"/>
-  <ellipse id="perception_circle_background" cx="45" cy="12" rx="5" ry="5" fill="#8EBD44" stroke="#90BF48" stroke-width="1"/>
-  </g>
-  </g>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:ns1="http://www.w3.org/1999/xlink" width="65" height="50" viewBox="0 0 60.411617 48.75" overflow="hidden" version="1.1" id="svg3">
+  <defs id="defs2">
+    <linearGradient id="valve" gradientUnits="userSpaceOnUse" x1="7.3639102" y1="66.562637" x2="42.886089" y2="33.062359">
+      <stop offset="0" stop-color="#bcbcbc" id="stop1" />
+      <stop offset="1" stop-color="#dadfe0" id="stop2" />
+    </linearGradient>
+    <linearGradient ns1:href="#valve" id="linearGradient3" gradientUnits="userSpaceOnUse" x1="7.3639102" y1="66.562637" x2="42.886089" y2="33.062359" gradientTransform="rotate(90,31.437463,30.687463)" />
+    <linearGradient ns1:href="#valve" id="linearGradient4" gradientUnits="userSpaceOnUse" x1="7.3639102" y1="66.562637" x2="42.886089" y2="33.062359" gradientTransform="rotate(90,31.437463,30.687463)" />
+  </defs>
+  <line x1="43.330948" y1="24.19212" x2="12.374927" y2="24.19212" stroke="#7e7e7e" stroke-width="3.7" id="line2" />
+  <path d="M 23.374927,1.25 H 1.2499269 L 12.374927,24.19212 Z" fill="url(#linearGradient3)" stroke="#999999" stroke-width="2.5" stroke-linejoin="round" id="path2" />
+  <path d="M 23.374927,47.5 H 1.2499269 L 12.374927,24.19212 Z" fill="url(#linearGradient4)" stroke="#999999" stroke-width="2.5" stroke-linejoin="round" id="path3" />
+  <circle cx="24.19212" cy="-43.330948" r="15.83067" fill="#f0f0f0" stroke="#7f7f7f" stroke-width="2.5" id="circle3" transform="rotate(90)" />
 </svg>

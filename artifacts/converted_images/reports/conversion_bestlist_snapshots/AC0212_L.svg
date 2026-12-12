@@ -1,16 +1,100 @@
-<svg width="65" height="50" viewBox="0 0 65 50" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
-  <defs>
-    <linearGradient id="vertical-two-way-valve-body-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#a8a8a8"/>
-      <stop offset="100%" stop-color="#fbfbfb"/>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="60.198868"
+   height="47.5"
+   viewBox="0 0 60.198868 47.5"
+   role="img"
+   aria-label="Graues Polygon mit Kelle und M"
+   version="1.1"
+   id="svg6"
+  
+  
+  
+  
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  
+  <defs
+     id="defs6">
+    <linearGradient
+       id="polyGrad"
+       x1="3"
+       y1="1"
+       x2="25.797274"
+       y2="47.668995"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="translate(-2.6011339,-1.2)">
+      <stop
+         offset="0%"
+         stop-color="#a8a8a8"
+         id="stop1" />
+      <stop
+         offset="100%"
+         stop-color="#fbfbfb"
+         id="stop4" />
     </linearGradient>
-    <linearGradient id="vertical-two-way-valve-circle-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="100%" stop-color="#f7f7f7"/>
+    <linearGradient
+       id="circleGrad"
+       x1="32"
+       y1="11"
+       x2="56"
+       y2="39"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="translate(-2.6011339,-1.2)">
+      <stop
+         offset="0%"
+         stop-color="#ffffff"
+         id="stop5" />
+      <stop
+         offset="100%"
+         stop-color="#f7f7f7"
+         id="stop6" />
     </linearGradient>
   </defs>
-  <path id="vertical_two_way_valve_motor_connector" d="M 15.614 29.057 L 30.706 29.057" stroke="#8f8f8f" stroke-width="1.74" fill="none" stroke-linecap="butt"/>
-  <path id="vertical_two_way_valve_motor_body" d="M 4.128 1.4 L 26.062 1.4 L 15.248 29.517 L 26.062 56.6 L 4.128 56.6 L 15.248 29.517 Z" fill="#d7d7d7" stroke="#969696" stroke-width="1.16" stroke-linejoin="miter"/>
-  <circle id="vertical_two_way_valve_motor_circle" cx="46.653" cy="29.057" r="12.361" fill="#fafafa" stroke="#969696" stroke-width="1.16"/>
-  <text id="vertical_two_way_valve_motor_label" x="46.653" y="34.462" fill="#666666" font-family="Arial, Helvetica, sans-serif" font-size="25.38" font-weight="700" text-anchor="middle" dominant-baseline="middle">M</text>
+  <!-- Hintergrund -->
+  <!-- Horizontaler Griff der Kelle; liegt hinter Kreis und Polygonkontur -->
+  <!-- Linkes Doppel-Dreieck als ein Polygon -->
+  <path
+     d="M 1.5988661,1 H 23.098866 L 12.467378,24.169495 23.098866,46.5 H 1.5988661 L 12.467378,24.169495 Z"
+     fill="url(#polyGrad)"
+     stroke="#969696"
+     stroke-width="3"
+     stroke-linejoin="miter"
+     id="path6"
+    
+     style="fill:url(#polyGrad);fill-opacity:1;stroke-width:2;stroke-dasharray:none" />
+  <!-- Rechte Kelle: Kreis -->
+  <!-- Buchstabe im Kreis -->
+  <g
+     id="g6"
+     transform="translate(0,-0.04999924)">
+    <line
+       x1="12.798865"
+       y1="23.799999"
+       x2="27.698866"
+       y2="23.799999"
+       stroke="#8f8f8f"
+       stroke-width="7.2"
+       stroke-linecap="butt"
+       id="line6"
+       style="stroke-width:3;stroke-dasharray:none" />
+    <circle
+       cx="43.398865"
+       cy="23.799999"
+       r="15.8"
+       fill="url(#circleGrad)"
+       stroke="#8c8c8c"
+       stroke-width="3.2"
+       id="circle6"
+       style="fill:url(#circleGrad);stroke-width:2;stroke-dasharray:none" />
+    <text
+       x="43.398865"
+       y="33.463573"
+       text-anchor="middle"
+       font-family="Arial, Helvetica, sans-serif"
+       font-size="27px"
+       font-weight="700"
+       fill="#666666"
+       id="text6">M</text>
+  </g>
 </svg>

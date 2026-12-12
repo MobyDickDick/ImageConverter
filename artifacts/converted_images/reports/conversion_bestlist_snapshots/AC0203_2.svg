@@ -1,8 +1,49 @@
-<svg width="50" height="50" viewBox="0 0 50 50" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
-  <g data-output-variation="1" transform="translate(0.0873 0.0354) rotate(-0.0487 25.0000 25.0000)">
-  <ellipse id="compressor_circle" cx="25.057" cy="25.966" rx="22.952" ry="22.994" fill="#54A961" stroke="#B3CAB5" stroke-width="1.807"/>
-  <path id="mirrored_compressor_left_line" d="M 6.112 13.183 L 19.968 48.96" stroke="#f4f4f4" stroke-width="1.547" fill="none" stroke-linecap="round"/>
-  <path id="mirrored_compressor_right_line" d="M 43.944 13.029 L 30.139 48.96" stroke="#f4f4f4" stroke-width="1.547" fill="none" stroke-linecap="round"/>
-  <text id="perception_text_glyph" x="43.189" y="36.464" fill="#91C398" font-family="Arial, Helvetica, sans-serif" font-size="17.1" font-weight="600" text-anchor="middle" dominant-baseline="middle">F</text>
-  </g>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="80"
+   height="80"
+   viewBox="0 0 80 80"
+   overflow="hidden"
+   version="1.1"
+   id="svg2"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs2" />
+  <rect
+     width="80"
+     height="80"
+     fill="#fffffe"
+     id="rect1"
+     x="0"
+     y="-80"
+     transform="rotate(90)" />
+  <circle
+     cx="40"
+     cy="-40"
+     r="37.975269"
+     fill="#e01e48"
+     stroke="#7e7e7e"
+     stroke-width="1.625"
+     id="circle1"
+     transform="rotate(90)"
+     style="fill:#008000" />
+  <line
+     x1="71.495262"
+     y1="20.27387"
+     x2="50.37915"
+     y2="75.68396"
+     stroke="#f8f8f8"
+     stroke-width="1.5"
+     stroke-linecap="butt"
+     id="line1" />
+  <line
+     x1="8.5047379"
+     y1="20.27387"
+     x2="29.62085"
+     y2="75.68396"
+     stroke="#f8f8f8"
+     stroke-width="1.5"
+     stroke-linecap="butt"
+     id="line2" />
 </svg>
