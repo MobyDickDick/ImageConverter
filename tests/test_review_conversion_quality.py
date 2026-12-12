@@ -3,6 +3,7 @@ from __future__ import annotations
 import csv
 import json
 from pathlib import Path
+from xml.etree import ElementTree as ET
 
 import numpy as np
 import pytest
@@ -229,7 +230,7 @@ def test_write_reports_keeps_candidate_priority_machine_readable(tmp_path: Path)
     assert variants_csv(summary["boundary_triple"]) == "AC_BAD,AC_DIFF"
 
 
-def test_ac0022_committed_dual_arrow_svg_uses_mask_refinement_below_review_gate() -> None:
+def test_ac0022_committed_dual_arrow_svg_preserves_native_geometry_below_review_gate() -> None:
     record = _review_committed_snapshot("AC0022", source="diff_inventory")
 
     assert record.status == "ok"
@@ -244,8 +245,17 @@ def test_ac0022_committed_dual_arrow_svg_uses_mask_refinement_below_review_gate(
     assert snapshot["error_per_pixel"] < 0.006
 
     svg = Path(record.svg_path).read_text(encoding="utf-8")
-    assert '<rect ' in svg
-    assert svg.index('fill="#e53935"') < svg.index('fill="#2f6bff"')
+    # The edited snapshot uses native pipes and arrowheads, not mask rectangles.
+    root = ET.fromstring(svg)
+    ns = {'svg': 'http://www.w3.org/2000/svg'}
+    pipes = root.findall('svg:path', ns)
+    arrows = root.findall('svg:polygon', ns)
+    assert len(pipes) == 3
+    assert len(arrows) == 2
+    assert {node.get('class') for node in pipes} == {'blue pipe', 'red pipe'}
+    assert {node.get('id') for node in arrows} == {'polygon3-8', 'polygon3-8-5'}
+    assert 'stroke: #006fb0' in svg and 'stroke: #ff0000' in svg
+    assert root.find('.//svg:image', ns) is None
 
 
 def test_ac0820_l_committed_svg_preserves_co2_badge_quality() -> None:
@@ -344,10 +354,16 @@ def test_ac0150_2_committed_svg_preserves_saturated_chevron_quality() -> None:
     assert record.normalized_mse < 0.045945679012345676
 
     svg = Path(record.svg_path).read_text(encoding="utf-8")
-    assert svg.count("<path") == 1
-    assert svg.count("<line") == 0
-    assert 'stroke="#f9fbf7"' in svg
-    assert 'fill="#59b167"' in svg
+    # The current native chevron consists of two filled polygon arms.
+    root = ET.fromstring(svg)
+    ns = {'svg': 'http://www.w3.org/2000/svg'}
+    arms = root.findall('.//svg:polygon', ns)
+    assert len(arms) == 2
+    assert all(node.get('fill') == '#d6edd3' for node in arms)
+    assert root.find('.//svg:linearGradient[@id="relationalPaint"]', ns) is not None
+    assert root.find('.//svg:rect[@fill="url(#relationalPaint)"]', ns) is not None
+    assert root.find('.//svg:rect[@stroke="#77967a"]', ns) is not None
+    assert root.find('.//svg:image', ns) is None
 
 
 def test_ac0551_1_m_committed_svg_preserves_chevron_quality() -> None:
@@ -416,7 +432,7 @@ def test_ac0414_s_committed_svg_preserves_partitioned_circle_quality() -> None:
     assert svg.count("<path") >= 2
 
 
-def test_ac0130_m_committed_svg_preserves_visible_vertical_partition_quality() -> None:
+def test_ac0130_m_committed_svg_preserves_humidifier_geometry_and_quality() -> None:
     record = _review_committed_snapshot("AC0130_M", source="diff_inventory")
 
     assert record.status == "ok"
@@ -429,10 +445,17 @@ def test_ac0130_m_committed_svg_preserves_visible_vertical_partition_quality() -
     _assert_normalized_mse_matches_mean_delta2(record)
 
     svg = Path(record.svg_path).read_text(encoding="utf-8")
-    assert 'id="main_rect"' in svg
-    assert 'id="diagonal_1_tl_br"' in svg
-    assert 'id="diagonal_2_tr_bl"' in svg
-    assert 'id="minus_glyph_2"' in svg
+    # This snapshot was replaced by the registered humidifier assembly.
+    root = ET.fromstring(svg)
+    ns = {'svg': 'http://www.w3.org/2000/svg'}
+    for group in ('background', 'left-rail', 'dashed-frame'):
+        assert root.find(f'svg:g[@id="{group}"]/svg:rect', ns) is not None
+    nozzles = root.findall('svg:g[@id="nozzles"]/svg:polygon', ns)
+    assert {node.get('id') for node in nozzles} == {f'nozzle-{i}' for i in range(1, 6)}
+    sprays = root.findall('svg:g[@id="spray-mists"]/svg:g', ns)
+    assert {node.get('id') for node in sprays} == {f'spray-{i}' for i in range(1, 6)}
+    assert all(len(node.findall('svg:line', ns)) == 3 for node in sprays)
+    assert root.find('.//svg:image', ns) is None
 
 
 def test_ac0130_committed_svg_preserves_full_size_cross_quality() -> None:
