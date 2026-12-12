@@ -228,6 +228,41 @@ def test_simplified_model_cannot_replace_the_better_actual_template(tmp_path,mon
     assert np.array_equal(render_svg((tmp_path/'result.svg').read_text(),64,64),target)
 
 
+def test_template_alignment_reserves_time_for_native_shape_refinement(tmp_path,monkeypatch):
+    from src import imageConverterDraftSearch as draft
+    from src.iCCModules import imageCompositeConverterSampleAlignment as alignment
+    from src.iCCModules import imageCompositeConverterAdaptiveSearch as adaptive
+
+    original = SVG.replace('cx="32"', 'cx="25"')
+    target = render_svg(SVG,64,64)
+    Image.fromarray(target).save(tmp_path/'source.png')
+    (tmp_path/'sample.svg').write_text(original)
+    deadlines = {}
+
+    def align(root, image, renderer, **kwargs):
+        deadlines['alignment'] = kwargs['deadline']
+        svg = ET.tostring(root,encoding='unicode')
+        return dict(svg=svg,rendered=kwargs['initial'],error=.1,
+                    evaluations=0,accepted=0,transform=None)
+
+    def search(image, description, **kwargs):
+        deadlines['search'] = time.monotonic()+kwargs['deadline']-time.time()
+        assert np.array_equal(image,target[:,:,::-1])
+        assert 'cx="25"' in kwargs['initial_svg']
+        kwargs['consider'](SVG,{})
+        return dict(stop_reason='prepared_native_refinement')
+
+    monkeypatch.setattr(alignment,'align_sample',align)
+    monkeypatch.setattr(adaptive,'preferred_quality',lambda _:False)
+    monkeypatch.setattr(draft,'search',search)
+    report = refine(tmp_path/'source.png',tmp_path/'sample.svg',tmp_path/'result.svg',
+                    'Ein Kreis.',10,seed=17)
+    assert deadlines['alignment'] < deadlines['search']
+    assert report['continuation']['stop_reason']=='prepared_native_refinement'
+    assert report['improved']
+    assert np.array_equal(render_svg((tmp_path/'result.svg').read_text(),64,64),target)
+
+
 @pytest.mark.parametrize('case',[
     'worse_pixels','worse_independent','better_preview','foreign_start','disabled_start','strict_mode',
 ])

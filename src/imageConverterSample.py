@@ -441,7 +441,8 @@ def _refine(source: Path, sample: Path, output: Path, description: str, seconds:
         from src.iCCModules.imageCompositeConverterSampleAlignment import align_sample
         # Description-only conversion has no second raster reconstruction.
         # Alignment uses the original image deadline, including initial work.
-        fitted = align_sample(root, target, render_svg, deadline=hard_deadline, initial=rendered,
+        alignment_deadline = time.monotonic()+max(0., hard_deadline-time.monotonic())*.5
+        fitted = align_sample(root, target, render_svg, deadline=alignment_deadline, initial=rendered,
                               assertions=assertions,seed=effective_seed)
         final_svg, rendered, best_mse = fitted['svg'], fitted['rendered'], fitted['error']
         evaluations += fitted['evaluations']
@@ -518,6 +519,22 @@ def _refine(source: Path, sample: Path, output: Path, description: str, seconds:
         atomic_json(output.with_suffix('.json'), progress)
     save_checkpoint()
     continuation = None
+    if time.monotonic() < hard_deadline and not current_search().reason():
+        from src.imageConverterDraftSearch import search
+
+        def consider_neighbor(svg, _quality):
+            if time.monotonic() >= hard_deadline or current_search().reason():
+                return
+            pixels = render_svg(svg, width, height)
+            if pixels is not None:
+                save_checkpoint(dict(svg=svg, rendered=pixels))
+
+        # Draft search expects BGR and a wall-clock deadline; the template
+        # renderer/checkpoints above use RGB and the monotonic image deadline.
+        continuation = search(target[:, :, ::-1].copy(), description,
+            deadline=time.time()+max(0., hard_deadline-time.monotonic()),
+            seed=effective_seed, initial_svg=deliverable['svg'],
+            consider=consider_neighbor, progress=lambda _: None)
     final_svg, rendered, description_error = deliverable['svg'], deliverable['rendered'], deliverable['error']
     quality = deliverable['quality']
     best_mse = float(np.square(target.astype(float)-rendered.astype(float)).mean()/255**2)

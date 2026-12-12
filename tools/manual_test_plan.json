@@ -1,5 +1,6 @@
 {
   "new": [
+    "tests/test_sample_history_contract.py::test_template_alignment_reserves_time_for_native_shape_refinement",
     "tests/test_review_conversion_quality.py::test_ac0022_committed_dual_arrow_svg_preserves_native_geometry_below_review_gate",
     "tests/test_review_conversion_quality.py::test_ac0150_2_committed_svg_preserves_saturated_chevron_quality",
     "tests/test_review_conversion_quality.py::test_ac0130_m_committed_svg_preserves_humidifier_geometry_and_quality",
