@@ -127,3 +127,41 @@ def test_gui_cli_upload_with_user_description_passes_saved_result_check(tmp_path
     assert job['quality'] == 'passed' and job['pixel_quality']['passed'],job
     assert job['search_summary']['satisfactory']
     assert job['search_summary']['candidate_evaluations'] > 0
+
+
+def test_oblique_pair_symmetry_is_compiled_and_validated_without_mirroring_the_bars():
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions,validate_svg_assertions
+    assertions=description_assertions(DESCRIPTION)
+    scene=assertions['description_scene']
+    assert 'symmetry' not in scene['uncompiled_relations']
+    axes=scene['symmetry_axes']
+    assert len(axes)==1 and axes[0]['scope']=='kind'
+    assert axes[0]['kind']=='line' and axes[0]['selection']=='oblique' and axes[0]['count']==2
+    evidence=axes[0]['evidence'][0]
+    assert DESCRIPTION[evidence['start']:evidence['end']]==evidence['text']
+    svg=('<svg width="60" height="30"><rect x="0" y="0" width="60" height="30" fill="#ddd" stroke="gray"/>'
+         '<polyline points="0,9 60,3" fill="none" stroke="gray"/>'
+         '<polyline points="0,21 60,27" fill="none" stroke="gray"/>'
+         '<path d="M39 12 H51" stroke="gray"/><path d="M40 18 H50" stroke="gray"/></svg>')
+    # The two horizontal bars are deliberately different. Only the explicitly
+    # described sloping pair is subject to this mirror requirement.
+    validate_svg_assertions(svg,assertions)
+    with pytest.raises(ValueError,match='symmetry'):
+        validate_svg_assertions(svg.replace('60,27','60,26'),assertions)
+    # A scene marker cannot authorize a missing or wrongly oriented line.
+    with pytest.raises(ValueError):
+        validate_svg_assertions(svg.replace('0,21 60,27','0,21 60,21'),assertions)
+
+
+def test_validation_only_line_pair_axis_keeps_the_existing_native_dispatch():
+    from src.iCCModules.imageCompositeConverterSceneConstraints import continuous_program
+    assert continuous_program(DESCRIPTION) is None
+
+
+def test_native_panel_output_passes_the_same_description_contract_as_the_cli():
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions,validate_svg_assertions
+    image=synthetic(2)
+    fitted=fit(image)
+    assert fitted is not None
+    validate_svg_assertions(fitted['svg'],description_assertions(DESCRIPTION))
+    assert pixel_quality(image,fitted['rendered'])['passed']

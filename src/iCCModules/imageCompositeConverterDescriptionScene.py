@@ -62,9 +62,10 @@ def mentions(description):
         number = (int(match['number']) if match['number'] and match['number'].isdigit()
                   else NUMBERS.get((match['number'] or '').casefold()))
         reference = bool(match['determiner'] or (match['number'] or '').casefold() in {'beide', 'beiden'})
+        from src.iCCModules.imageCompositeConverterDescriptionLanguage import normalize_description
         result.append(dict(kind=_kind(noun), noun=noun, count=number,
                            reference=reference, universal=(match['determiner'] or '').casefold() in {'alle','sämtliche'},
-                           attributes=match['attributes'].strip().casefold(),
+                           attributes=normalize_description(match['attributes'].strip().casefold()),
                            evidence=dict(start=match.start(), end=match.end(), text=text[match.start():match.end()])))
     return result
 

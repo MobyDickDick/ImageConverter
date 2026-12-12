@@ -66,7 +66,7 @@ async function setAcceptance(row, button) {
   el('notice').hidden = true;
   try {
     await api('/api/catalog/acceptance', {filename: row.filename, image_sha256: row.image_sha256,
-      svg_sha256: row.selected.svg_sha256, accepted: row.status !== 'manual_pass'});
+      svg_sha256: row.selected.svg_sha256, accepted: !row.manual_acceptance});
     await loadList();
   } catch (error) {
     if (error.status === 404 && error.message === 'Nicht gefunden.') error.message = 'Die manuelle Freigabe benötigt den aktuellen Webserver. Bitte stopWebServer.cmd und danach startWebServer.cmd ausführen und die Seite neu laden.';
@@ -125,8 +125,8 @@ function render() {
       status.onclick = () => openConversion(row, status);
     }
     quality.append(status);
-    if (row.role === 'catalog' && row.selected?.svg && !['pixel_pass', 'reserved', 'source_conflict'].includes(row.status)) {
-      const accept = node('button', row.status === 'manual_pass' ? 'Freigabe zurücknehmen' : 'Als bestanden markieren', 'secondary acceptance-action');
+    if (row.role === 'catalog' && row.selected?.svg && (row.manual_acceptance || !['pixel_pass', 'reserved', 'source_conflict'].includes(row.status))) {
+      const accept = node('button', row.manual_acceptance ? 'Freigabe zurücknehmen' : 'Als bestanden markieren', 'secondary acceptance-action');
       accept.type = 'button'; accept.disabled = acceptingImages.has(row.filename);
       accept.setAttribute('aria-label', row.filename + ': ' + accept.textContent);
       accept.title = 'Die manuelle Freigabe gilt für dieses Original und das angezeigte SVG.';

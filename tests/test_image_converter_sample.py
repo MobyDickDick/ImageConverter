@@ -186,3 +186,44 @@ def test_gui_attaches_sample_and_carries_it_into_retry(tmp_path, monkeypatch):
     assert not removed["sample"]
     assert (manager.folder(original["id"]) / "sample.svg").exists()
     manager.close()
+
+
+def test_inkscape_vendor_css_properties_remain_well_formed_on_upload():
+    from pathlib import Path
+    from xml.etree import ElementTree as ET
+    sample = Path(__file__).parent/'fixtures/sample_import/inkscape_vendor_properties.svg'
+    original = sample.read_bytes()
+    prepared = prepare_sample(original,40,80)
+    root = ET.fromstring(prepared)
+    assert root.get('width')=='40' and root.get('height')=='80'
+    assert root.get('viewBox')=='0 0 59.684605 106.04499'
+    ring = root.find('.//{*}path[@id="path2-7-1"]')
+    label = root.find('.//{*}path[@id="text7"]')
+    assert '-inkscape-stroke:none' in ring.get('style','')
+    assert '-inkscape-font-specification' in label.get('style','')
+    assert ring.get('fill')=='#d5ddd2' and label.get('fill')=='#808080'
+    assert not any(key.startswith('-') for element in root.iter() for key in element.attrib)
+    assert len(list(root.iter()))==len(list(ET.fromstring(original).iter()))
+    assert sample.read_bytes()==original
+
+
+def test_css_only_properties_survive_stylesheet_inlining_without_becoming_xml_attributes():
+    from xml.etree import ElementTree as ET
+    from src.iCCModules.imageCompositeConverterSvgStyles import inline_simple_svg_styles
+    svg = ('<svg><style>.drawing {-inkscape-stroke:none;--local-paint:red !important;fill:blue}</style>'
+           '<path class="drawing" style="--local-paint:green;stroke:gray" d="M0 0 L1 1"/></svg>')
+    root = ET.fromstring(inline_simple_svg_styles(svg))
+    path = root.find('path')
+    assert path.get('fill')=='blue' and path.get('stroke')=='gray'
+    assert '--local-paint:red !important' in path.get('style','')
+    assert '-inkscape-stroke:none' in path.get('style','')
+    assert path.get('--local-paint') is None
+
+
+def test_css_names_do_not_create_event_or_resource_xml_attributes():
+    from xml.etree import ElementTree as ET
+    from src.iCCModules.imageCompositeConverterSvgStyles import inline_simple_svg_styles
+    root = ET.fromstring(inline_simple_svg_styles('<svg><path style="onload:unused;href:local;fill:red"/></svg>'))
+    path=root.find('path')
+    assert path.get('fill')=='red'
+    assert path.get('onload') is None and path.get('href') is None

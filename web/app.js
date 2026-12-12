@@ -278,6 +278,7 @@ function renderJob(job, select = false) {
   $("result-empty").querySelector("p").textContent = running ? ($("show-intermediate").checked ? "Die Suche läuft. Sobald ein erster SVG-Zwischenstand vorliegt, erscheint er hier automatisch." : "Die Suche läuft. Hier erscheint das Endergebnis. Du kannst die Zwischenergebnisse jederzeit einschalten.") : "Nach der Konvertierung siehst du hier das Ergebnis.";
   const draft = draftQuality(job);
   $("status").textContent = draft?.message || job.message;
+  if (job.catalog_update?.message) $("status").textContent += " " + job.catalog_update.message;
   if (job.seed_retry) {
     $("status").textContent = `${job.seed_retry.message} ${job.seed_retry.attempts} Versuche gestartet.`;
     if (job.seed_retry.best_seed) $("status").textContent += ` Bestes Ergebnis: Seed ${job.seed_retry.best_seed}.`;

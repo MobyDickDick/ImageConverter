@@ -67,9 +67,20 @@ def inline_simple_svg_styles(svg: str) -> str:
             rank = (important, 1, 0, 0, 0, order)
             if key not in winners or rank >= winners[key][0]:
                 winners[key] = (rank, value)
-        for key, (_, value) in winners.items():
-            element.set(key, value)
-        if winners:
+        retained = []
+        for key, (rank, value) in winners.items():
+            # CSS permits vendor/custom properties beginning with a hyphen;
+            # XML attribute names do not. Keep these declarations as CSS.
+            # CSS-only names must never become active/resource attributes.
+            attribute = bool(re.fullmatch(r'[A-Za-z_][A-Za-z0-9_.-]*', key)
+                             and not key.startswith('on') and key not in {'href','src'})
+            if attribute:
+                element.set(key, value)
+            else:
+                retained.append(key+':'+value+(' !important' if rank[0] else ''))
+        if retained:
+            element.set('style', ';'.join(retained))
+        elif winners:
             element.attrib.pop('style', None)
     parents = {child: parent for parent in root.iter() for child in parent}
     for style in styles:

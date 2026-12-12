@@ -354,6 +354,8 @@ def _refine(source: Path, sample: Path, output: Path, description: str, seconds:
     prepared = contain_svg(ET.tostring(root, encoding="unicode"), width, height)
     root = ET.fromstring(prepared)
     assertions = description_assertions(description)
+    from src.imageConverterTemplateTopology import TemplateTopology
+    topology = TemplateTopology(prepared,width,height)
     # A compiled program is a proposal too: importing/repairing parameters may
     # change gradients, geometry or paint. Keep the actual SVG as the baseline.
     baseline_pixels = render_svg(prepared, width, height)
@@ -458,20 +460,24 @@ def _refine(source: Path, sample: Path, output: Path, description: str, seconds:
     deliverable = dict(svg=final_svg, rendered=rendered, error=description_error, quality=measured, rank=initial_order)
     if baseline_pixels is not None:
         baseline_rank, baseline_quality = ordering(prepared, baseline_pixels, baseline_error)
-        if (baseline_rank < deliverable['rank'] or (not baseline_error and not
-                vector_quality_improves(deliverable['quality'],baseline_quality))):
+        if (topology.error(final_svg) or baseline_rank < deliverable['rank'] or not
+                vector_quality_improves(deliverable['quality'],baseline_quality)):
             deliverable = dict(svg=prepared, rendered=baseline_pixels, error=baseline_error,
                                quality=baseline_quality, rank=baseline_rank)
     def save_checkpoint(candidate=None):
         nonlocal deliverable
         if candidate is not None:
             candidate_svg, pixels = candidate['svg'], candidate['rendered']
+            if topology.error(candidate_svg):
+                return
             error = ''
             try:
                 validate_svg_assertions(candidate_svg, assertions)
             except ValueError as exc:
                 error = str(exc)
             rank, measured = ordering(candidate_svg, pixels, error)
+            if not vector_quality_improves(measured,deliverable['quality']):
+                return
             if rank >= deliverable['rank']:
                 return
             deliverable = dict(svg=candidate_svg, rendered=pixels, error=error, quality=measured, rank=rank)

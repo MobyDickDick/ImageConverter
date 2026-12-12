@@ -152,3 +152,77 @@ def test_new_reservation_blocks_replaying_an_older_manual_measurement(catalog, m
         assert catalog.payload()['rows'][0]['status'] == 'reserved'
     finally:
         manager.close()
+
+
+@pytest.mark.parametrize('measurement_state',['pass','fail','error'])
+@pytest.mark.parametrize('approve_before_start',[False,True])
+def test_single_template_approval_updates_catalog_without_a_successful_conversion(catalog,manual,monkeypatch,measurement_state,approve_before_start):
+    jobs,old=manual
+    old['quality']='warning'
+    jobs.project_directory=catalog.root/'artifacts/converted_images'
+    attached=jobs.attach_sample(old['id'],'handmade.svg',SVG.encode())
+    job=jobs.jobs[attached['id']]
+    measured=quality(measurement_state=='pass') if measurement_state!='error' else dict(error='measurement unavailable',renderers={})
+    monkeypatch.setattr(inventory.QualityWorker,'measure',lambda *a:copy.deepcopy(measured))
+    if approve_before_start:
+        jobs.approve(job['id'],'sample')
+    manager=CatalogUpdates(catalog,jobs)
+    try:
+        if not approve_before_start:
+            jobs.approve(job['id'],'sample')
+        wait_until(lambda:job.get('catalog_update',{}).get('status')=='done')
+        row=catalog.payload()['rows'][0]
+        assert row['status']==('pixel_pass' if measurement_state=='pass' else 'manual_pass')
+        assert row['selected']['svg_sha256']==job['manual_approval']['svg_sha256']
+        assert row['manual_acceptance']['single_approval']['kind']=='sample'
+        assert job.get('quality')!='passed'  # A human vote does not forge converter acceptance.
+        reloaded=gui.CatalogQuality(catalog.root,catalog.directory,gui.stop_process_tree)
+        try:
+            assert reloaded.payload()['rows'][0]['status']==row['status']
+        finally: reloaded.close()
+        # Revocation in the overview also removes the single-view pointer.
+        catalog.set_manual_acceptance(row['filename'],row['image_sha256'],row['selected']['svg_sha256'],False)
+        assert jobs.approved_svg(job) is None
+        assert 'manual_acceptance' not in catalog.payload()['rows'][0]
+    finally: manager.close()
+
+
+def test_single_view_revoke_cannot_be_undone_by_an_inflight_measurement(catalog,manual,monkeypatch):
+    import threading
+    jobs,old=manual;old['quality']='warning'
+    jobs.project_directory=catalog.root/'artifacts/converted_images'
+    attached=jobs.attach_sample(old['id'],'handmade.svg',SVG.encode());job=jobs.jobs[attached['id']]
+    started=threading.Event();release=threading.Event()
+    def measure(*args):
+        started.set()
+        assert release.wait(10)
+        return quality(True)
+    monkeypatch.setattr(inventory.QualityWorker,'measure',measure)
+    manager=CatalogUpdates(catalog,jobs)
+    try:
+        jobs.approve(job['id'],'sample')
+        assert started.wait(10)
+        jobs.approve(job['id'],'remove')
+        release.set()
+        wait_until(lambda:job.get('catalog_update',{}).get('status')=='done')
+        assert not catalog.manual_acceptances
+        assert not catalog.manual_candidates
+        assert 'manual_acceptance' not in catalog.payload()['rows'][0]
+    finally:
+        release.set();manager.close()
+
+
+def test_single_view_revocation_invalidates_catalog_overlay_immediately(catalog,manual,monkeypatch):
+    jobs,old=manual;old['quality']='warning'
+    jobs.project_directory=catalog.root/'artifacts/converted_images'
+    attached=jobs.attach_sample(old['id'],'handmade.svg',SVG.encode());job=jobs.jobs[attached['id']]
+    monkeypatch.setattr(inventory.QualityWorker,'measure',lambda *a:quality(False))
+    manager=CatalogUpdates(catalog,jobs)
+    try:
+        jobs.approve(job['id'],'sample')
+        wait_until(lambda:job.get('catalog_update',{}).get('status')=='done')
+        assert catalog.payload()['rows'][0]['status']=='manual_pass'
+        jobs.approve(job['id'],'remove')
+        assert 'manual_acceptance' not in catalog.payload()['rows'][0]
+        wait_until(lambda:not catalog.manual_acceptances)
+    finally: manager.close()

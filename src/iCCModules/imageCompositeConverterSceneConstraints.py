@@ -49,6 +49,8 @@ def _axis_scope_text(clause):
     Geometric exceptions still need a scoped compiler and remain unresolved.
     """
     text = re.sub(r'"[^"\n]*"|„[^“\n]*“', '', clause).casefold()
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import normalize_description
+    text = normalize_description(text)
 
     def exception(match):
         content = match[1].strip()
@@ -69,7 +71,11 @@ def continuous_program(description):
     if program is None:
         return None
     relations = program.get('relations',[])
-    native_constraints = program.get('symmetry_axes') or any(r['kind']=='diagonal' or
+    # Some scoped axes are validated on native model output but do not yet
+    # have a generic parameter projection. Keep those with the native fitters.
+    projected_axes = [a for a in program.get('symmetry_axes',[]) if a.get('scope','scene')=='scene'
+                      or a.get('kind')=='triangle']
+    native_constraints = projected_axes or any(r['kind']=='diagonal' or
         any(a in {'top','bottom','left','right'} for a in r.get('anchors',[])) for r in relations)
     if native_constraints or program.get('relation_support')=='partial' and relations:
         return program
@@ -85,10 +91,20 @@ def symmetry_axes(description, objects):
         text = _axis_scope_text(clause['text'])
         if not _positive_axis_claim(text):
             continue
+        pair = re.fullmatch(
+            r'(?:es\s+gibt\s+)?(?:zwei|beide[n]?)\s+(?:schräg[enrms]*|diagonal[enrms]*)\s+linien\s*,?\s+'
+            r'(?:(?:welche|die)\s+)?(?:bezüglich|in\s+bezug\s+auf)\s+(?:der|einer)\s+'
+            r'(?P<axis>horizontal[enrms]*|waagerecht[enrms]*|vertikal[enrms]*|senkrecht[enrms]*)\s+'
+            r'(?:mittellinie|symmetrieachse)\s+(?:der\s+)?symmetrisch\s+(?:ist|sind)', text)
+        if pair and sum(o['kind']=='line' for o in objects)>=2:
+            direction = 'horizontal' if re.match(r'horizontal|waagerecht',pair['axis']) else 'vertical'
+            axes.append(dict(direction=direction,scope='kind',kind='line',selection='oblique',count=2,
+                evidence=[dict(start=clause['start'],end=clause['end'],text=clause['text'],subject=clause['subject'])]))
+            continue
         if clause['scope']=='shape':
             # A definite plural names all declared triangles, independently
             # of the remaining scene. Keep more complex scopes unresolved.
-            match = re.fullmatch(r'die\s+dreiecke\s+sind\s+symmetrisch\s+in\s+bezug\s+auf\s+eine\s+'
+            match = re.fullmatch(r'(?:die\s+)?(?:(?:gleichschenklige[nrms]*|gleichseitige[nrms]*)\s+)?dreiecke\s+sind\s+symmetrisch\s+(?:in\s+bezug\s+auf|bezüglich)\s+eine[r]?\s+'
                                  r'(vertikale|horizontale)\s+symmetrieachse', text)
             triangles = [o for o in objects if o['kind']=='triangle']
             if match and len(triangles)>=2:
@@ -401,6 +417,9 @@ def validate_symmetry(shapes, axes, tolerance):
     for spec in axes:
         shapes = ([s for s in all_shapes if spec['kind'] in s['kinds']]
                   if spec.get('scope')=='kind' else all_shapes)
+        if spec.get('selection')=='oblique':
+            shapes = [s for s in shapes if 'points' in s and len(s['points'])==2
+                      and np.min(abs(s['points'][1]-s['points'][0]))>tolerance]
         if not shapes or (spec.get('scope')=='kind' and len(shapes)!=spec['count']):
             raise ValueError('missing_symmetric_geometry')
         coordinate = 0 if spec['direction']=='vertical' else 1

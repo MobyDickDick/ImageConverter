@@ -5,7 +5,7 @@ _SCENE = r'gesamtform|gesamtfigur|form|figur|anordnung|geometrie|gesamtbild|gesa
 _SHAPE = r'kreis\w*|ellipse\w*|quadrat\w*|rechteck\w*|dreieck\w*|linie\w*|griff\w*|raute\w*'
 _SUBJECT = re.compile(
     r'\b(?:(?:die|der|das|ein[enrms]*|alle|sämtliche|beide[n]?)\s+)?'
-    r'(?:(?:gesamt\w*|ganz\w*|dargestellt\w*|link\w*|recht\w*|ober\w*|unter\w*)\s+)*'
+    r'(?:(?:gesamt\w*|ganz\w*|dargestellt\w*|gleichschenklig\w*|gleichseitig\w*|link\w*|recht\w*|ober\w*|unter\w*)\s+)*'
     r'(?P<noun>'+_SCENE+'|'+_SHAPE+r')\s+'
     r'(?P<verb>ist|sind|hat|haben|besitzt|besitzen|zeigt|zeigen|liegt|liegen|verläuft|verlaufen)\b',re.I)
 
