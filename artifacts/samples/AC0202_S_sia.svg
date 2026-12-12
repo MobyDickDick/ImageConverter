@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <svg
-   width="19.826916"
-   height="20.496256"
-   viewBox="0 0 19.826916 20.496256"
+   width="20.496256"
+   height="19.826916"
+   viewBox="0 0 20.496256 19.826916"
    data-primitive-scene="1"
    overflow="hidden"
    version="1.1"
@@ -18,7 +18,8 @@
        x1="4.09057"
        y1="39.802349"
        x2="26.15943"
-       y2="20.072651" /><linearGradient
+       y2="20.072651"
+       gradientTransform="rotate(90,15.125,22.749955)" /><linearGradient
        id="valve"
        gradientUnits="userSpaceOnUse"
        x1="4.09057"
@@ -37,8 +38,9 @@
        x1="4.09057"
        y1="39.802349"
        x2="26.15943"
-       y2="20.072651" /></defs><g
-     transform="matrix(-0.67784325,0,0,-0.67784325,20.165837,25.334361)"
+       y2="20.072651"
+       gradientTransform="rotate(90,15.125,22.749955)" /></defs><g
+     transform="matrix(0,0.67784325,-0.67784325,0,25.334361,-0.33892163)"
      id="g4"><line
        x1="15"
        y1="13.5"

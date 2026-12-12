@@ -1,5 +1,8 @@
 {
   "new": [
+    "tests/test_search_start_diversity.py",
+    "tests/test_indexed_conversion_history.py",
+    "tests/test_stable_conversion.py",
     "tests/test_layered_circle_lines.py",
     "tests/test_symmetric_circle_lines_description.py",
     "tests/test_sample_search_start.py",
@@ -24,7 +27,6 @@
     "tests/test_arrow_pair_runtime.py",
     "tests/test_stem_disk_runtime.py",
     "tests/test_general_element_search.py::test_independent_shapes_and_unseen_labels",
-    "tests/test_stable_conversion.py::test_reported_originals_mix_strategies_and_preserve_their_start",
     "tests/test_valley_panel_runtime.py::test_native_valley_generalizes_resolution_color_and_asymmetric_geometry",
     "tests/test_chevron_panel_runtime.py::test_generic_shifted_panel_with_other_colors_and_resolution",
     "tests/test_chevron_panel_runtime.py::test_description_renderer_and_nonfinite_error_are_hard_guards",

@@ -103,20 +103,27 @@ def draft(source: Path, output: Path, *, deadline: float, description='', seed=0
         starts = []
         saved_starts = output.parent/'search-starts'
         reuse = os.environ.get('ICC_GUI_USE_STARTS', '1') != '0'
+        # Preserve the displayed incumbent first. Saved alternatives must not
+        # all be rendered before independent exploration gets any time.
+        saved_paths = saved_start_paths(saved_starts) if reuse else []
+        np.random.default_rng(seed).shuffle(saved_paths)
         starts_deadline = min(deadline,time.time()+max(.1,(deadline-time.time())*.15))
-        for path in (*(saved_start_paths(saved_starts) if reuse else []),
-                     output, output.with_name('result.svg'), output.with_name('live-preview.svg'),
+        for path in (output, output.with_name('result.svg'), output.with_name('live-preview.svg'),
                      *((output.with_name('sample.svg'),) if reuse else ()),
+                     *saved_paths,
                      ):
             if starts and time.time()>=starts_deadline:
                 break  # Remaining indexed observations still enter incrementally.
             if path.is_file() and time.time()<deadline:
                 try:
                     svg=prepare_sample(path.read_bytes(),width,height)
+                    if svg in starts:
+                        continue
                     starts.append(svg)
-                    raster=render(svg,width,height)
-                    if raster is not None:
-                        consider(svg,vector_candidate_quality(image,raster,svg),model='previous_draft')
+                    if len(starts) == 1:
+                        raster=render(svg,width,height)
+                        if raster is not None:
+                            consider(svg,vector_candidate_quality(image,raster,svg),model='previous_draft')
                 except (OSError,ValueError,SyntaxError):
                     pass
         def observations():

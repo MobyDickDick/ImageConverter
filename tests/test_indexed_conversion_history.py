@@ -134,6 +134,7 @@ def test_duplicate_lookup_survives_publisher_and_job_restarts_without_journal_re
 
 def test_large_history_cannot_prevent_new_renders_and_checks_the_deadline(monkeypatch):
     from src import imageConverterDraftSearch as search_module
+    from src.imageConverterSample import prepare_sample
     consumed = []
     delivered = []
     def endless():
@@ -142,11 +143,12 @@ def test_large_history_cannot_prevent_new_renders_and_checks_the_deadline(monkey
             yield dict(svg=SVG, mse=.1)
     image = render_svg(SVG, 64, 64)[:, :, ::-1].copy()
     report = search_module.search(image, 'Ein Kreis.', deadline=time.time()+1,
-        seed=17, initial_svg=SVG, historical_observations=endless(),
+        seed=17, initial_svg=prepare_sample(SVG.encode(),64,64), historical_observations=endless(),
         consider=lambda *args: delivered.append(len(consumed)), progress=lambda *args: None)
     assert delivered and delivered[0] == 0
     assert report['evaluations'] > 1
-    assert report['historical_observations'] > 0
+    assert report['historical_observations'] == 0
+    assert report['duplicate_history_observations'] > 0
     assert report['stop_reason'] == 'time_limit'
 
 
