@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="45"
+   height="25"
+   viewBox="0 0 45 25"
+   data-primitive-scene="1"
+   overflow="hidden"
+   version="1.1"
+   id="svg2"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs2">
+    <linearGradient
+       id="circle_0_paint"
+       x1="31.222416"
+       y1="2.7565098"
+       x2="3.2216831"
+       y2="23.000931"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(0.96774183,0,0,0.96774183,2.5e-6,2.5e-6)">
+      <stop
+         offset="0"
+         stop-color="#a8a8a8"
+         id="stop1" />
+      <stop
+         offset="1"
+         stop-color="#f7f7f7"
+         id="stop2" />
+    </linearGradient>
+  </defs>
+  <line
+     x1="27.937389"
+     y1="12.463279"
+     x2="44.994411"
+     y2="12.463279"
+     id="line_0"
+     fill="#cecece"
+     stroke="#888888"
+     stroke-width="1.4465"
+     stroke-linejoin="round" />
+  <circle
+     cx="16.6665"
+     cy="12.463279"
+     r="11.30276"
+     id="circle_0"
+     fill="url(#circle_0_paint)"
+     stroke="#787878"
+     stroke-width="1.3423"
+     stroke-linejoin="round"
+     style="fill:#f0f0f0;fill-opacity:1" />
+  <text
+     xml:space="preserve"
+     style="font-weight:bold;font-size:12px;font-family:Arial;-inkscape-font-specification:'Arial, Bold';writing-mode:lr-tb;direction:ltr;opacity:0.99;fill:#555555;fill-opacity:1"
+     x="10.0246"
+     y="16.482164"
+     id="text2"><tspan
+       id="tspan2"
+       x="10.0246"
+       y="16.482164">rH</tspan></text>
+</svg>

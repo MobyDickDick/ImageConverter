@@ -89,9 +89,12 @@ def test_search_uses_complete_history_and_detects_old_vector_and_raster_duplicat
                   for index in range(30)]
     image = render_svg(SVG,64,64)[:,:,::-1].copy()
     report = search_module.search(image,'Ein Kreis.',seed=17,deadline=1.,
-        initial_svg=SVG,historical_observations=historical,consider=lambda *a:None,progress=lambda _:None)
-    assert report['historical_observations'] == 30
-    assert report['history_observations'] >= 31
+        initial_svg=prepare_sample(SVG.encode(),64,64),historical_observations=historical,
+        consider=lambda *a:None,progress=lambda _:None)
+    # One archived row is the incumbent itself; it must not get a second vote.
+    assert report['historical_observations'] == 29
+    assert report['duplicate_history_observations'] == 1
+    assert report['history_observations'] >= 30
     assert report['duplicate_candidates'] > 0
     assert report['duplicate_rasters'] > 0
     assert turns[0]==4 and report['imported_native_models']==0

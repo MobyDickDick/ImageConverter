@@ -519,6 +519,8 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
     native_history = SearchHistory()
     native_svgs = []
     historical_count = 0
+    duplicate_history_observations = 0
+    historical_seen = set()
     imported_native_models = 0
     incumbent_refinements = 0
     duplicate_candidates = duplicate_rasters = 0
@@ -661,6 +663,7 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
                     improvements=improvements,trace_sha256=trace.hexdigest(),
                     history_observations=len(native_history),
                     historical_observations=historical_count,
+                    duplicate_history_observations=duplicate_history_observations,
                     imported_native_models=imported_native_models,
                     incumbent_refinements=incumbent_refinements,
                     starting_models=len(start_models),
@@ -683,18 +686,24 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
     starts = list(dict.fromkeys(([initial_svg] if initial_svg else []) + list(initial_svgs)))
     # Import history incrementally between proposals. An ever-growing journal
     # must not consume the entire image deadline before the first new render.
-    # Keep the iterator intact: later records remain available, without a cap
-    # or sampling away observations. Imported scores never certify delivery.
+    # Keep the iterator intact: later unique records remain available, without
+    # a cap. Duplicate records must not add selection weight. Imported scores
+    # never certify delivery.
     historical = iter(historical_observations)
     history_pending = True
     def import_observation(row):
-        nonlocal historical_count
+        nonlocal historical_count,duplicate_history_observations
         try:
             from src.imageConverterSample import prepare_sample
             svg, loss = row['svg'], float(row['mse'])
             if not math.isfinite(loss) or loss < 0:
                 return
             svg = prepare_sample(svg.encode('utf-8'),w,h)
+            identity = bytes.fromhex(candidate_identity(contain_svg(svg,w,h)))
+            if identity in historical_seen or identity in seen:
+                duplicate_history_observations += 1
+                return
+            historical_seen.add(identity)
             from src.iCCModules.imageCompositeConverterDescriptionLanguage import validate_search_inventory, validate_svg_assertions
             validate_search_inventory(svg,assertions)
             penalty = 0
@@ -708,14 +717,19 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
             except ValueError:
                 penalty += 1
             record_history(svg,None,loss+penalty)
-            seen.add(bytes.fromhex(candidate_identity(contain_svg(svg,w,h))))
+            seen.add(identity)
             if row.get('raster_sha256'):
                 rasters.add(row['raster_sha256'])
             historical_count += 1
         except (ValueError, KeyError, TypeError, SyntaxError):
             return
     start_models = []
-    for svg in starts:
+    # Only the incumbent is checked up front. Alternative saved starts are
+    # interleaved with fresh layouts, instead of consuming the whole deadline.
+    deferred_starts = starts[1:]
+    rng.shuffle(deferred_starts)
+    deferred_starts = iter(deferred_starts)
+    for svg in starts[:1]:
         if time.time() >= deadline:
             break
         parameters = sample_parameters(start_program,svg,w,h,project=True) if start_program else None
@@ -726,7 +740,7 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
             start_models.append(model)
     pool = hypotheses(image,description,rng) if time.time() < deadline else []
     pool = start_models + pool
-    if not pool and best_svg is None:
+    if not pool and best_svg is None and len(starts) < 2:
         return snapshot('unsupported_inventory' if assertions.get('objects') else 'blank_source')
     if pool:
         element_evaluations.update({obj['id']:0 for obj in pool[0][0]['objects']})
@@ -748,11 +762,13 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
             permutation = rng.permutation(len(values))
             variant = dict(program,objects=[program['objects'][i] for i in permutation])
             return variant,values[permutation]
-        for turn,(program,values) in enumerate(pool):
+        # A new seed must affect the first free proposal, even when hundreds
+        # of deterministic raster hypotheses or archived starts are present.
+        for index in rng.permutation(len(pool)):
+            program,values = pool[index]
+            variant,placed = random_layout(program,values)
+            yield variant,placed,None,'random_layout'
             yield program,values,None,'initial'
-            if turn%3 == 0:
-                variant,placed = random_layout(program,values)
-                yield variant,placed,None,'random_layout'
         text_deadline = min(deadline,time.time()+max(.1,(deadline-time.time())*.35))
         if pool:
             for program,values,index in text_matches(image,pool,glyph_render,text_deadline,yield_probes=True):
@@ -901,6 +917,17 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
                 measure(candidate,strategy)
             continue
         broad_turn += 1
+        if broad_turn % 2 == 0:
+            svg = next(deferred_starts, None)
+            if svg is not None:
+                parameters = sample_parameters(start_program,svg,w,h,project=True) if start_program else None
+                imported_native_models += int(parameters is not None)
+                model = (start_program,parameters.reshape(-1,STRIDE)) if parameters is not None else None
+                measure(svg,strategy,model=model)
+                operators['initial'] += 1
+                if model is not None:
+                    pool.append(model)
+                continue
         try:
             program,values,index,operator = next(free)
         except StopIteration:

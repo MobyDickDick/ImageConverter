@@ -30,10 +30,12 @@ def description(name):
         ROOT/'artifacts/descriptions/Finale_Wurzelformen_V3.xml').iter('bild') if e.text == name)
 
 
-def test_seeded_exploration_occurs_once_in_five_on_average():
+def test_seeded_exploration_keeps_a_bounded_refinement_streak():
     phases = SearchCycle(rng=np.random.default_rng(17))
     observed = [phases.next(has_incumbent=True) for _ in range(10000)]
-    assert .18 < observed.count('free')/len(observed) < .22
+    # Forced exploration after four local proposals raises the free share;
+    # it prevents long refinement-only stretches on a failed incumbent.
+    assert .28 < observed.count('free')/len(observed) < .32
     assert observed[:100] == replay(17,100)
 
 
