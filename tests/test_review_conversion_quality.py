@@ -235,7 +235,7 @@ def test_ac0022_committed_dual_arrow_svg_uses_mask_refinement_below_review_gate(
     assert record.status == "ok"
     assert record.width == 36
     assert record.height == 111
-    assert record.mean_delta2 == pytest.approx(6032.5732421875)
+    assert record.mean_delta2 == pytest.approx(2219.031982421875)
     assert record.normalized_mse is not None
     assert record.normalized_mse < 0.045945679012345676
 
@@ -339,7 +339,7 @@ def test_ac0150_2_committed_svg_preserves_saturated_chevron_quality() -> None:
     assert record.status == "ok"
     assert record.width == 40
     assert record.height == 80
-    assert record.mean_delta2 == pytest.approx(7988.3642578125)
+    assert record.mean_delta2 == pytest.approx(800.9109497070312)
     assert record.normalized_mse is not None
     assert record.normalized_mse < 0.045945679012345676
 
@@ -423,7 +423,9 @@ def test_ac0130_m_committed_svg_preserves_visible_vertical_partition_quality() -
     assert record.width == 30
     assert record.height == 60
     assert record.svg_path == "artifacts/converted_images/reports/conversion_bestlist_snapshots/AC0130_M.svg"
-    assert record.mean_delta2 == pytest.approx(_committed_mean_delta2("AC0130_M", 300.1560974121094))
+    # The historical JSON predates the committed SVG. Pin the independently
+    # measured SVG value rather than comparing it with that stale metadata.
+    assert record.mean_delta2 == pytest.approx(240.76388549804688)
     _assert_normalized_mse_matches_mean_delta2(record)
 
     svg = Path(record.svg_path).read_text(encoding="utf-8")

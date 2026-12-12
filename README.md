@@ -1,5 +1,10 @@
 # ImageConverter
 
+**Wo fange ich bei einer misslungenen Konvertierung an?** Die
+[Roadmap mit Lesehilfe für den Suchbericht](docs/product_roadmap.md)
+zeigt, wie du Muster, Suchverlauf und Abbruchgrund auseinanderhältst.
+Die folgenden Entwicklungsberichte beschreiben unterschiedliche Versionsstände.
+
 Der Kreis-Pfeil-Modellvergleich nutzt jetzt ein dauerhaftes Versuchsgedächtnis:
 Erfolgreiche Strategien können früher starten, identische bildgebundene
 Fehlbereiche werden bei neuen Seeds erkannt. CLI und Webworker teilen den

@@ -1,6 +1,141 @@
-# Roadmap: Konvertierungsqualität, danach Produkt (2026-10-09)
+# Roadmap für nachvollziehbare und zuverlässige Konvertierungen
 
-## Verbindliche Prioritäten ab 5.12.2026
+## Verbindliche Reihenfolge ab 12.12.2026
+
+**Zuerst einen misslungenen Musterlauf erklären.** An welcher Stelle geht
+eine brauchbare Lösung verloren? Diese Frage entscheidet über die nächste
+Codeänderung. Bislang sollte zuerst die Textauswertung ausgebaut werden.
+Das hilft bei falsch verstandenen Objekten, erklärt aber für sich allein
+weder ein übergangenes SVG noch einen frühen Suchstopp. Die
+[Messungen vom 5.12.](conversion_baseline_2026-12-05.md) zeigen zudem
+Unterschiede zwischen GUI und CLI. Deshalb beginnt die Diagnose dort, wo
+der Fehler auftritt, und verfolgt dieselbe Eingabe danach im zweiten Zugang.
+
+Diese Reihenfolge hat Vorrang vor allen älteren Paketlisten. Die folgenden
+Arbeiten sind offen. Die frühere Messreihe bleibt der Ausgangspunkt.
+
+### 1. Den eigenen Lauf verstehen und gezielt ändern
+
+**Lesehilfe für den heutigen Stand.** Im [Entwurfsablauf](../src/imageConverterDraft.py)
+werden Modelle geprüft und bei verfügbarem Budget Kandidaten an die
+[Suche](../src/imageConverterDraftSearch.py) übergeben. Sie erzeugt Varianten,
+rendert sie zum Vergleich mit dem Zielbild und meldet Verbesserungen.
+Die [Musteranpassung](../src/iCCModules/imageCompositeConverterSampleAlignment.py)
+kann eine ganze Baugruppe ausrichten. Welche Wege ein konkreter Lauf nutzt,
+muss der Bericht zeigen. Die Felder sind je nach Weg unterschiedlich.
+
+| Beobachtung im Bericht | Was ich zuerst prüfe |
+|---|---|
+| Die falschen Teile werden gesucht | In `description_scene` Anzahl und Zugehörigkeit mit dem Text vergleichen. Nur die mehrdeutige Stelle ändern. |
+| Der Lauf meldet `time_limit` | Zeit vor dem ersten freien Vorschlag und Verbrauch der Modellwahl prüfen. Mehr Zeit allein belegt keine bessere Suche. |
+| Die Musteranpassung meldet `schedule_exhausted` | Die geplanten Schritte dieser Phase sind durch. Prüfen, ob danach ein anderer Suchweg zum Zug kam. |
+| Viele Versuche sehen gleich aus | `distinct_geometries`, `distinct_rasters` und `improvement_history` zusammen lesen. Schon eine Verschiebung kann ein neues Raster erzeugen. |
+
+**Erstes Lieferstück** ist eine kurze Anleitung mit einem echten Fehlfall,
+dem zugehörigen Bericht und einer erfolgreichen Gegenprobe. Original,
+Beschreibung, Muster, vorhandene Ausgabe und Historienstand getrennt sichern.
+Zugang, Version, Seed und Budget festhalten. Je Vergleich nur eine Eingabe
+ändern. Für jede Einstellung Fundort in GUI oder CLI, Wirkung, Nebenwirkung
+und Rückweg zeigen. Fehlende Angaben im Bericht zuerst ergänzen.
+
+**Abnahme:** Ohne Codex kann der Anwender den verwendeten Start, die erste
+Abweichung, die letzte Verbesserung und den Grund der Ausgabewahl benennen,
+eine passende Änderung vornehmen und den Ausgangszustand wiederherstellen.
+
+### 2. Eine bekannte Lösung erhalten und wiederfinden
+
+Für denselben Fall drei getrennte Fragen beantworten. Die manuelle Datei
+bleibt unangetastet. Vorhandene Ausgabe und gelernte Starts als mögliche
+Quellen kennzeichnen, damit Wiederverwendung erkennbar ist.
+
+| Versuch | Erfolgskriterium |
+|---|---|
+| Passendes, unabhängig geprüftes Muster direkt anbieten | Herkunft und Startbewertung sind sichtbar. Vorschau, Worker und erneut gerenderter Export erhalten mindestens die gültige Ausgangsqualität und alle Pflichtteile. |
+| Eine Kopie kontrolliert verschieben oder skalieren | Die Suche stellt die bekannte Lösung innerhalb der bestehenden Toleranzen wieder her. Ausgangsfehler und verbleibende Abweichung je Teil sind sichtbar. |
+| Muster, frühere Ausgabe und bildbezogene Historie weglassen | Eigenständige Rekonstruktion separat bilanzieren. Nur dieser Fall belegt freie Suche. |
+
+Bei Ablehnung die erste betroffene Stufe festhalten, vom Auffinden über
+SVG-Import, Textpflichten, Ausrichtung und Bewertung bis zur Speicherung.
+Ein absichtlich unvollständiges Muster muss trotz guter Pixelwerte als
+unvollständig erkennbar bleiben. Bei falschen Textpflichten hier
+DESCRIPTION-SCENE-01 vorziehen. Bei Verlust im Export zuerst diesen beheben.
+
+### 3. Frühe Abbrüche an einfachen Formen klären
+
+Mit Kreis, gedrehtem Rechteck und zwei sich berührenden Teilen beginnen.
+Pro Schritt nur Lage, Winkel oder Kontakt variieren. Je Fall einen bekannten
+gültigen Kandidaten direkt bewerten und anschliessend aus einer nahen
+Startlage sowie frei suchen. Scheitert schon die direkte Prüfung, zuerst
+Darstellung und Bewertung untersuchen.
+
+Für jede Phase Start, ersten Vorschlag, letzte Verbesserung, verbrauchte
+Zeit und Renderanzahl, Restbudget, offene Alternativen und Endgrund zeigen.
+Phasenende und Laufende getrennt ausweisen. Bei lokalem Stillstand mit
+Restbudget eine andere Lage, Beziehung oder Konstruktion versuchen.
+Gesamtgrenzen und Benutzerabbruch respektieren. Vollständig geprüften Erfolg
+früh beenden und die beste gültige Lösung erhalten.
+
+**Abnahme:** Die einfachen Referenzfälle bestehen bei festem Budget.
+Jeder verbleibende Fehlschlag ist einzeln sichtbar. Ein lokales Plateau
+darf den Lauf bei verfügbarer Alternative und Budget nicht beenden.
+Offene Positionen führen zu POSITION-COVERAGE-01, verlorene Kontakte zu
+RELATION-FIT-01, verletzte Achsen zu SYMMETRY-CONTRACT-01.
+
+### 4. Echte Formalternativen suchen
+
+Die [vorhandenen Prüfungen](../tests/test_search_start_diversity.py)
+betreffen unter anderem die Abwechslung der Starts. Für die Formvielfalt
+zusätzlich nach Grundformen, Anzahl, Zusammensetzung und Beziehungen
+gruppieren. Farbe, Seed und kleine Verschiebungen zählen nicht als neue
+Konstruktion. Vorschläge, tatsächlich geprüfte Varianten, verworfene
+Varianten samt Grund und Gewinner je Gruppe getrennt zählen.
+
+Bei wiederkehrendem Restfehler etwa eine Fläche teilen, Teile verbinden
+oder eine andere zulässige Grundform einsetzen. Fehlt die Alternative schon
+im Vorschlag, die Erzeugung ändern. Wird sie nie geprüft, die Zeitverteilung
+ändern (SEARCH-YIELD-01). Wird sie schlechter bewertet, die Rangfolge am
+bekannten Beispiel untersuchen.
+
+**Abnahme:** Bei mehrdeutigen Fällen mindestens zwei strukturell verschiedene
+zulässige Ansätze tatsächlich bewerten. Bei eindeutig vorgeschriebener Form
+keine künstliche Vielfalt erzwingen. Mehr Varianten allein gelten nicht als
+Qualitätsgewinn.
+
+### Parallel ab Schritt 1. Rote GitHub-Prüfungen aufklären
+
+Die sieben grünen Workflows der damaligen Baseline belegen nur diesen
+Messlauf. Die [Workflow-Dateien](../.github/workflows) enthalten unterschiedliche
+Branch- und Pfadfilter. Beispielsweise reagiert [Sample seed diversity](../.github/workflows/sample-seed-diversity.yml)
+bei Push nur auf `codex/main-green-cleanup`. Daraus lässt sich keine
+Ursache für rote Jobs ableiten. Aktuelle Fehlerprotokolle sind hier offen.
+
+1. Vorhandene rote Läufe je Workflow mit Link, Commit, Betriebssystem,
+   erstem fehlerhaften Schritt und Fehlermeldung erfassen. Ausgelassene,
+   abgebrochene und fehlgeschlagene Jobs getrennt führen.
+2. Gleiche Ursachen bündeln. Produktfehler, veraltete Erwartung,
+   Umgebung und schwankende Ergebnisse anhand der Protokolle unterscheiden.
+   Zuerst gemeinsame Blockaden beheben. Erwartungen nur bei begründeter
+   Vertragsänderung anpassen. Keine Prüfung zum Grünwerden entfernen.
+3. Für jeden behobenen Fehler eine passende Regression in `new` führen.
+   Abschluss erst bei belegtem Erfolg der betroffenen Jobs auf derselben
+   Revision und allen vorgesehenen Plattformen. Fehlende Belege bleiben offen.
+
+### Gemeinsame Entscheidung über den nächsten Ausbau
+
+Für jede Runtimeänderung gilt die bisherige reale Vergleichsregel
+CATALOGUE-BENEFIT-01 aus Punkt 6 unten. Mustererhalt, Wiederannäherung und
+freie Lösung getrennt berichten. Bekannte Problemfälle zur Entwicklung
+nutzen, unbekannte Familien für die Abnahme zurückhalten. Bei ausbleibendem
+Nutzen zur ersten nachgewiesenen Fehlerstufe zurückkehren. Weitere
+Einzelbildadapter und pauschale Budgeterhöhungen bleiben zurückgestellt.
+
+Die lokale Prüfung startet der Benutzer mit `run_tests.bat new`, bei Grün
+danach mit `run_tests.bat rest`. Pro Test gelten fünf Minuten inklusive
+Setup und Teardown. Blockaden protokollieren und die übrigen Tests fortsetzen.
+Die vorhandenen Tests decken Teilaspekte ab. Die neuen Abnahmekriterien
+werden mit dem jeweiligen Umsetzungspaket als Prüfungen ergänzt.
+
+## Fachliche Ziele und Messregeln vom 5.12.2026 (damalige Reihenfolge)
 
 Die [Strategieprüfung vom 5.12.2026](conversion_strategy_2026-12-05.md)
 ersetzt die älteren Nächster-Schritt-Hinweise dieser Roadmap. Anlass ist die
@@ -17,7 +152,7 @@ Läufe sind kein ausreichender nächster Entwicklungsschritt.
    alle sieben Actions-Workflows und 84 Jobs bestanden; Runtime unverändert.
    Die [Bilanz und Prüfgrenzen](conversion_baseline_2026-12-05.md) belegen
    falsches Textinventar, unterschiedliche GUI-/CLI-Ergebnisse und späte
-   GUI-Laufenden trotz früher bestandener Ausgabe. Nächstes Paket ist Punkt 2.
+   GUI-Laufenden trotz früher bestandener Ausgabe.
 2. **Vollständige gemeinsame Szenenbeschreibung herstellen
    (DESCRIPTION-SCENE-01).** Form, Anzahl, Bauteilzugehörigkeit und Beziehungen
    mit Herkunft im Text in die vorhandene Geometry-IR übertragen. Mehrdeutige,

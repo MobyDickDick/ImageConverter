@@ -1,5 +1,15 @@
 {
   "new": [
+    "tests/test_review_conversion_quality.py",
+    "tests/detailtests/test_gradient_stripe_strategy_helpers.py",
+    "tests/test_image_composite_converter.py::test_ac08_semantic_anchor_variants_ac0812_only",
+    "tests/test_image_composite_converter.py::test_ac08_regression_suite_preserves_previously_good_variants",
+    "tests/test_satisfactory_regression_battery.py::test_satisfactory_baseline_has_pairs",
+    "tests/test_colored_symmetric_circle_lines.py::test_published_svg_passes_both_renderers_with_the_original_description",
+    "tests/test_paired_line_panel_runtime.py",
+    "tests/test_hollow_cross_panel_runtime.py",
+    "tests/test_exact_geometric_forms.py",
+    "tests/test_sample_preview_incumbent.py",
     "tests/test_search_start_diversity.py",
     "tests/test_indexed_conversion_history.py",
     "tests/test_stable_conversion.py",

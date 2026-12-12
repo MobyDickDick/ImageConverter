@@ -4,13 +4,21 @@ This checklist only tracks work that is actionable for the ImageConverter in the
 current repository snapshot. Older unrelated language/compiler/runtime tasks were removed so the list stays
 focused on the actual project scope.
 
-## Vorrangige Konvertierungsstrategie (2026-12-05)
+## Aktuelle Reihenfolge vom 12.12.2026
 
-Diese Reihenfolge ersetzt ältere Nächster-Schritt-Angaben und die unmittelbare
-Erweiterung des AP4-Formmodellvergleichs. Die
+Massgeblich ist die [Roadmap mit Abnahmekriterien](product_roadmap.md).
+
+- [ ] Zuerst einen misslungenen Musterlauf vom Import bis zum Export erklären und eine Anleitung daraus erstellen. Parallel vorhandene rote CI-Befunde zuordnen.
+- [ ] Mustertreue bei unveränderter Vorlage und nach kleinen Änderungen getrennt belegen.
+- [ ] An einfachen Formen vorzeitige Stopps lokalisieren und verbliebene Suchmöglichkeiten nutzen.
+- [ ] Unterschiedliche Konstruktionen gezielt vergleichen und ihren Nutzen auf unbekannten Bildern prüfen.
+
+## Fachlicher Rückstand vom 5.12.2026
+
+Die damalige Reihenfolge ist überholt. Die
 [Ursachenanalyse und messbaren Abschlusskriterien](conversion_strategy_2026-12-05.md)
 betreffen die allgemeine Pipeline; kein weiteres Einzelbildpaket für AC0204.
-CONVERSION-BASELINE-01 ist abgeschlossen; nächstes Paket ist DESCRIPTION-SCENE-01.
+CONVERSION-BASELINE-01 ist als Diagnose abgeschlossen.
 Die Folgepakete sind weiterhin
 **geplant, noch nicht umgesetzt oder abgenommen**.
 

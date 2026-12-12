@@ -54,6 +54,11 @@ def _source_image_path(variant: str) -> Path:
     baseline_image = BASE / "images" / f"{variant}.jpg"
     if baseline_image.exists():
         return baseline_image
+    for folder in (SOURCE_IMAGES, SOURCE_IMAGES / "nonconvertable", SOURCE_IMAGES / "succesessfulConvertedImages",
+                   Path("artifacts/satisfactory_conversions/images")):
+        candidate = folder / f"{variant}.jpg"
+        if candidate.is_file():
+            return candidate
     found = converter._findImagePathByVariant(str(SOURCE_IMAGES), variant)
     return Path(found) if found else SOURCE_IMAGES / f"{variant}.jpg"
 
