@@ -15,7 +15,7 @@ from src.imageConverterDraftSearch import (
 from src.imageConverterSample import render_svg
 from src.iCCModules.imageCompositeConverterSceneProgram import program_svg
 from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions
-from src.iCCModules.imageCompositeConverterAdaptiveSearch import vector_candidate_quality, pixel_quality
+from src.iCCModules.imageCompositeConverterAdaptiveSearch import vector_candidate_quality, pixel_quality, vector_quality_score
 from tools.evaluate_svg_text_baseline import render_librsvg
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -270,6 +270,12 @@ def test_reported_originals_mix_strategies_and_preserve_their_start(name,tmp_pat
         program,values = hypotheses(image,text,np.random.default_rng(17))[0]
         initial = program_svg(program,values,w,h)
     original_quality = vector_candidate_quality(image,render_svg(initial,w,h)[:,:,::-1],initial)
+    # search() checks improvements with librsvg and selects the worse score
+    # of both renderers. Apply that same rule to the starting candidate.
+    original_reference = pixel_quality(image,render_librsvg(initial,w,h))
+    original_quality['selection_score'] = max(vector_quality_score(original_quality),
+                                               vector_quality_score(original_reference))
+    original_quality['passed'] = bool(original_quality['passed'] and original_reference['passed'])
     assertions = description_assertions(text)
     observations = []
     report = search(image,text,deadline=time.time()+8,seed=17,initial_svg=initial,

@@ -8633,6 +8633,12 @@ def test_ac08_semantic_anchor_variants_ac0812_only(tmp_path: Path) -> None:
     if not images_dir.exists() or not csv_path.exists():
         pytest.skip("AC08 fixture inputs not available")
 
+    source = _fixture_image_path("AC0812_M.jpg")
+    assert source.is_file(), f"Missing AC0812_M fixture: {source}"
+    images_dir = tmp_path / "anchor-input"
+    images_dir.mkdir()
+    shutil.copy2(source, images_dir / source.name)
+
     output_ac0812 = tmp_path / "ac0812_out"
     result_ac0812 = image_composite_converter.convertRange(
         str(images_dir),
