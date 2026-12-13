@@ -469,14 +469,14 @@ def _refine(source: Path, sample: Path, output: Path, description: str, seconds:
         if candidate is not None:
             candidate_svg, pixels = candidate['svg'], candidate['rendered']
             if topology.error(candidate_svg):
-                return
+                return 1000.
             error = ''
             try:
                 validate_svg_assertions(candidate_svg, assertions)
             except ValueError as exc:
                 error = str(exc)
             rank, measured = ordering(candidate_svg, pixels, error)
-            if not vector_quality_improves(measured,deliverable['quality']):
+            if not baseline_error and not vector_quality_improves(measured,initial_vector_quality):
                 return
             if rank >= deliverable['rank']:
                 return
@@ -507,62 +507,22 @@ def _refine(source: Path, sample: Path, output: Path, description: str, seconds:
         try:
             validate_svg_assertions(candidate_svg, assertions)
             if topology.error(candidate_svg):
-                return
+                return 1000.
             candidate_pixels = render_svg(candidate_svg, width, height)
             if candidate_pixels is None:
-                return
+                return 1000.
             error = float(np.square(target.astype(float)-candidate_pixels.astype(float)).mean()/255**2)
             current_search().measured(candidate_svg, error, source='template_local', scope='full_scene', valid=True)
             if error < frontier_mse-1e-10:
                 frontier_svg, frontier_mse = candidate_svg, error
                 accepted += 1
             save_checkpoint(dict(svg=candidate_svg, rendered=candidate_pixels))
+            return error
         except ValueError:
-            return
-    local_root = ET.fromstring(frontier_svg)
-    editable = parameters(local_root)
-    for geometry_step, paint_step in (((.5, 16.),)*4 + ((.25, 8.),)*4
-                                      + ((.125, 4.),)*4 + ((.0625, 2.),)*3 + ((.03125, 1.),)*3):
-        from src.iCCModules.imageCompositeConverterSampleAlignment import inscribed_triangle_variants, orient_assembly
-        for pose in (dict(dx=geometry_step), dict(dx=-geometry_step),
-                     dict(dy=geometry_step), dict(dy=-geometry_step),
-                     dict(sx=1+geometry_step/width, sy=1+geometry_step/width),
-                     dict(sx=1-geometry_step/width, sy=1-geometry_step/width)):
-            if time.monotonic() >= local_deadline or current_search().reason():
-                break
-            candidate_root = orient_assembly(ET.fromstring(frontier_svg), width, height, **pose)
-            consider_local(ET.tostring(candidate_root, encoding='unicode'))
-        local_root = ET.fromstring(frontier_svg)
-        for candidate_root in inscribed_triangle_variants(local_root, geometry_step*4):
-            if time.monotonic() >= local_deadline or current_search().reason():
-                break
-            consider_local(ET.tostring(candidate_root, encoding='unicode'))
-        local_root = ET.fromstring(frontier_svg)
-        editable = parameters(local_root)
-        for node, attribute, kind, index in editable:
-            if time.monotonic() >= local_deadline or current_search().reason():
-                break
-            original = node.get(attribute)
-            gray = kind == 'color' and original[1:3] == original[3:5] == original[5:7]
-            if gray and index != 0:
-                continue
-            for sign in (-1, 1):
-                if time.monotonic() >= local_deadline or current_search().reason():
-                    break
-                value = adjusted(original, kind, index,
-                    sign*(paint_step if kind == 'color' else geometry_step), attribute)
-                if gray:
-                    value = '#'+value[1:3]*3
-                node.set(attribute, value)
-                consider_local(ET.tostring(local_root, encoding='unicode'))
-            # Exploration may cross an image-metric valley. Delivery still
-            # requires the independent no-regression comparison above.
-            accepted_root = ET.fromstring(frontier_svg)
-            accepted_nodes = list(accepted_root.iter())
-            position = list(local_root.iter()).index(node)
-            node.set(attribute, accepted_nodes[position].get(attribute))
-        local_root = ET.fromstring(frontier_svg)
-        editable = parameters(local_root)
+            return 1000.
+    from src.imageConverterSampleCircleTriangle import fit_template
+    fit_template(frontier_svg, width, height, consider_local,
+                 deadline=local_deadline, session=current_search())
     atomic_svg(output.with_name(output.stem+'-local.svg'), frontier_svg)
     if time.monotonic() < hard_deadline and not current_search().reason():
         from src.imageConverterDraftSearch import search

@@ -513,6 +513,29 @@ def logical_inventory(svg, limits, symbol_strokes=0, diagonal_rails=False):
                 if not np.isfinite(axes).all() or min(axes) <= 0:
                     continue
                 kind = 'circle' if min(axes) > 0 and max(axes)-min(axes) < max(axes)*FORM_TOLERANCE else 'ellipse'
+                # A separately painted field and its rim form one body. The
+                # field may end within the rim's ink, rather than precisely on
+                # its centreline (including reflected editor exports).
+                if (limits.get('circle') == 1 and not limits.get('ellipse')
+                        and node.get('fill', 'black') != 'none' and node.get('stroke', 'none') == 'none'):
+                    field_center = matrix @ center+translation
+                    layered = False
+                    for other_location, other in visible:
+                        if (other.tag.rsplit('}',1)[-1] != 'circle' or other.get('fill','black') != 'none'
+                                or other.get('stroke','none') == 'none'):
+                            continue
+                        rim_matrix, rim_translation = displayed_matrix(other_location, other)
+                        scale = np.linalg.norm(rim_matrix[:,0])
+                        rim_center = rim_matrix @ [float(other.get('cx',0)),float(other.get('cy',0))]+rim_translation
+                        radius = float(other.get('r',0))*scale
+                        ink = float(other.get('stroke-width','1'))*scale/2
+                        uniform = np.allclose(rim_matrix.T @ rim_matrix,np.eye(2)*scale**2,atol=1e-7)
+                        if (uniform and np.linalg.norm(field_center-rim_center)<1e-6
+                                and max(abs(axes-radius)) <= ink+1e-6):
+                            layered = True
+                            break
+                    if layered:
+                        continue
             except ValueError:
                 continue
         if tag == 'line':

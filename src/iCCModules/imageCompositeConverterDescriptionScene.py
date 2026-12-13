@@ -801,8 +801,12 @@ def validate_scene_relations(svg, scene, tolerance=.01, *, compiled_only=False):
                 return bool(np.all(np.linalg.norm(second['corners']-first['center'],axis=1)<=first['radius']+tolerance))
             return np.linalg.norm(first['center']-second['center'])+second['radius'] <= first['radius']+tolerance
         if kind == 'vertices_on_circle':
+            # The description names the visible rim, not its mathematical
+            # centreline. A vertex within the painted stroke still touches it.
+            tensor = first.get('stroke_tensor', np.zeros((2, 2)))
+            rim = .5*math.sqrt(max(0., float(np.linalg.eigvalsh(tensor).max())))
             return bool(np.all(np.abs(np.linalg.norm(second['points']-first['center'], axis=1)
-                                      - first['radius']) <= tolerance))
+                                      - first['radius']) <= tolerance+rim))
         if kind == 'attached':
             radius = first['radius']
             direction = rel.get('direction')
