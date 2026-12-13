@@ -254,7 +254,9 @@ class PreviewPublisher:
                 from src.iCCModules.imageCompositeConverterAdaptiveSearch import vector_candidate_quality, vector_quality_improves
                 h, w = self.target.shape[:2]
                 svg = contain_svg(prepare_sample(reference.read_bytes(), w, h), w, h)
-                validate_search_inventory(svg, self.assertions)
+                # The explicitly supplied SVG is an appearance floor even
+                # when the description inventory is incomplete. rank() retains
+                # that diagnostic; this does not certify the template.
                 from src.imageConverterTemplateTopology import TemplateTopology
                 self.reference_topology = TemplateTopology(svg,w,h)
                 # A supplied geometric draft remains the visual floor even

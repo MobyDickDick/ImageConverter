@@ -1452,8 +1452,10 @@ def runNonCompositeIterationImpl(
         validated_result(fitted, perc_img)
         write_attempt_artifacts_fn(fitted['svg'], fitted['rendered'])
         return base_name, description, params, 1, fitted['error']
-    if ((settings() or {}).get('primitive_exploration')
-            or (implicit_primitives and not closed_badge)):
+    # Explicit exploration remains available. An inferred generic program
+    # must first let existing complete native models compete through the same
+    # model/pixel gates; it is otherwise capable of suppressing them entirely.
+    if (settings() or {}).get('primitive_exploration'):
         return primitive_reconstruction()
     from src.iCCModules.imageCompositeConverterSymmetricCircleLines import symmetric_circle_lines_spec, fit_symmetric_circle_lines
     from src.iCCModules.imageCompositeConverterPartitionedRhombus import partitioned_rhombus_spec, fit_partitioned_rhombus

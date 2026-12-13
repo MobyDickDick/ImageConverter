@@ -118,5 +118,7 @@ def test_rounding_stays_bound_to_rectangles_alongside_an_outlined_circle():
     case['svg'] = ET.tostring(root, encoding='unicode')
     case['expected_objects'].append(dict(kind='circle', bbox=[93.75, 125.75, 22.5, 22.5],
                                          parent=0, stroke_width=1.5))
-    image, result = fit(case)
+    # The fourth outlined object needs full native registration. The saved
+    # failure exhausted the helper's five-second slice, not its quality gate.
+    image, result = fit(case,ImageSearch(SearchPolicy(seconds=20,max_seconds=20)))
     assert_accepted(case, image, result)

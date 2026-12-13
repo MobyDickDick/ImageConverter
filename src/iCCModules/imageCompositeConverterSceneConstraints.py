@@ -64,8 +64,30 @@ def _axis_scope_text(clause):
     return re.sub(r'\(([^()]*)\)',exception,text)
 
 
+def has_native_model_contract(description):
+    """Prefer a complete existing constructor over a partial generic scene."""
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions
+    try:
+        assertions=description_assertions(description)
+    except ValueError:
+        return False
+    if any(assertions.get(key) for key in (
+        'partitioned_rhombus','three_wing_valve','two_way_valve',
+        'symmetric_circle_lines','hollow_cross_panel','arrow_heads',
+        'disk_arrow_direction','repeated_line_panel','anchor_relations')):
+        return True
+    from src.iCCModules.imageCompositeConverterGeometryIr import buildGeometryIrFromDescriptionImpl
+    geometry=buildGeometryIrFromDescriptionImpl(description)
+    return len(geometry)==1 and geometry[0].get('kind') in {
+        'LeftRotatedSquareKelleTGlyph','Rotated180SquareKelleGlyph',
+        'UprightSquareKelleGlyph','RightStemSquareKelleGlyph',
+        'MainDiagonalMirroredSquareKelleGlyph'}
+
+
 def continuous_program(description):
     """Shared GUI/CLI dispatch for newly supported native scene constraints."""
+    if has_native_model_contract(description):
+        return None
     from src.imageConverterDraftSearch import declared_program
     program = declared_program(description)
     if program is None:
@@ -105,10 +127,10 @@ def symmetry_axes(description, objects):
             # A definite plural names all declared triangles, independently
             # of the remaining scene. Keep more complex scopes unresolved.
             match = re.fullmatch(r'(?:die\s+)?(?:(?:gleichschenklige[nrms]*|gleichseitige[nrms]*)\s+)?dreiecke\s+sind\s+symmetrisch\s+(?:in\s+bezug\s+auf|bezüglich)\s+eine[r]?\s+'
-                                 r'(vertikale|horizontale)\s+symmetrieachse', text)
+                                 r'(vertikale[nrms]?|horizontale[nrms]?)\s+symmetrieachse', text)
             triangles = [o for o in objects if o['kind']=='triangle']
             if match and len(triangles)>=2:
-                axes.append(dict(direction='vertical' if match[1]=='vertikale' else 'horizontal',
+                axes.append(dict(direction='vertical' if match[1].startswith('vertikale') else 'horizontal',
                     scope='kind', kind='triangle', count=len(triangles),
                     evidence=[dict(start=clause['start'],end=clause['end'],text=clause['text'],subject=clause['subject'])]))
             continue

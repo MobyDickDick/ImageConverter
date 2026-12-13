@@ -342,8 +342,10 @@ def test_http_catalog_routes_downloads_and_origin_protection(catalog,monkeypatch
         acceptance = dict(filename=row['filename'], image_sha256=row['image_sha256'],
                           svg_sha256=row['selected']['svg_sha256'], accepted=True)
         assert request('/api/catalog/acceptance','POST',{'X-ImageConverter':'1'},json.dumps(acceptance))[0] == 200
-        assert json.loads(request('/api/catalog/json')[1])['rows'][0]['status'] == 'manual_pass'
-        assert b'manual_pass' in request('/api/catalog/csv')[1]
+        # Fresh passing measurements retain their measured quality label even
+        # when the same image/SVG pair has also been manually accepted.
+        assert json.loads(request('/api/catalog/json')[1])['rows'][0]['status'] == 'pixel_pass'
+        assert b'pixel_pass' in request('/api/catalog/csv')[1]
         acceptance['accepted'] = False
         assert request('/api/catalog/acceptance','POST',{'X-ImageConverter':'1'},json.dumps(acceptance))[0] == 200
         assert json.loads(request('/api/catalog/list')[1])['rows'][0]['status'] == 'pixel_pass'

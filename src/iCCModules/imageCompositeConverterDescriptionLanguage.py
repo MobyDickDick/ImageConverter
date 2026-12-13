@@ -109,7 +109,7 @@ def normalize_description(description: str, *, orientations: bool = False) -> st
             (r'\bdunelgrau([enrms]*)\b', r'dunkelgrau\1'),
             (r'\bminzuszeichen\b', 'Minuszeichen'),
             (r'\b(?:horizonal|horiziontal)(e|er|en|em|es)?\b', r'horizontal\1'),
-            (r'\bgleichsschenklig([enrms]*)\b', r'gleichschenklig\1'),
+            (r'\b(?:gleichsschenklig|gleichschnklig|gleichschnklich)([enrms]*)\b', r'gleichschenklig\1'),
             (r'\bquardratisch([enrms]*)\b', r'quadratisch\1'),
             (r'\bbrerühren\b', 'berühren'),
             (r'\bwaagrecht(e|er|en|em|es)?\b', r'waagerecht\1'),
@@ -479,7 +479,8 @@ def validate_search_inventory(svg: str, assertions: dict | None) -> None:
         svg=logical_composition_svg(svg)
     if assertions and assertions.get('objects') and object_limit_excess(
             svg, assertions['objects'], complete=assertions.get('objects_complete', False),
-            symbol_strokes=assertions.get('symbol_strokes', 0)):
+            symbol_strokes=assertions.get('symbol_strokes', 0),
+            diagonal_rails=bool(assertions.get('hollow_cross_panel'))):
         raise DescriptionRejected('unexpected_described_objects')
 
 
@@ -565,7 +566,8 @@ def validate_svg_assertions(svg: str, assertions: dict | None) -> None:
             validate_anchor_relations(svg, assertions['anchor_relations'])
         except ValueError as exc:
             raise DescriptionRejected(str(exc)) from exc
-    if assertions.get('hollow_cross_panel'):
+    if assertions.get('hollow_cross_panel') and (assertions.get('objects_partial') or
+            not assertions.get('description_scene',{}).get('native_hollow_cross')):
         from src.iCCModules.imageCompositeConverterHollowCrossPanel import validate_hollow_cross_panel
         try:
             validate_hollow_cross_panel(svg,assertions.get('hollow_cross_outline','diamond'))

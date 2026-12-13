@@ -45,11 +45,28 @@ def _kind(noun):
     return 'line'
 
 
+def mask_symmetry_line_references(text):
+    """An axis used to state symmetry does not declare another painted line.
+
+    Keep offsets and any separately declared physical line unchanged. Requiring
+    the symmetry predicate avoids treating ordinary horizontal lines as axes.
+    """
+    pattern = (r'\bsymmetr\w*\s+(?:bezüglich|in\s+bezug\s+auf|zu)\s+'
+               r'(?P<axis>(?:der|die|einer|eine)\s+'
+               r'(?:horizontal|vertikal|waagerecht|senkrecht)[enrms]*\s+linie)\b')
+    chars = list(text)
+    for match in re.finditer(pattern,text,re.I):
+        start,end = match.span('axis')
+        chars[start:end] = ' '*(end-start)
+    return ''.join(chars)
+
+
 def mentions(description):
     """Offsets always refer to the supplied text, never a normalized copy."""
     text = str(description or '')
     # Replace quoted labels with spaces so their offsets and case stay intact.
-    words = re.sub(r'"[^"\n]*"|„[^“\n]*“', lambda m: ' '*len(m[0]), text)
+    words = mask_symmetry_line_references(re.sub(
+        r'"[^"\n]*"|„[^“\n]*“', lambda m: ' '*len(m[0]), text))
     result = []
     for match in MENTION.finditer(words):
         before = words[:match.start()]
@@ -247,7 +264,7 @@ def description_scene(description, assertions, program=None):
     for clause in subject_clauses(description):
         text = re.sub(r'"[^"\n]*"|„[^“\n]*“', '', clause['text']).casefold()
         if (len(triangles) in {2,3} and re.search(r'\bdreieck\w*', text)
-                and re.search(r'\bgemeinsam\w*\s+spitze|\bspitz\w*[^.]*berühr\w*|\bberühr\w*[^.]*spitz\w*', text)
+                and re.search(r'\bgemeinsam\w*\s+spitze|\bspitz\w*[^.]*berühr\w*|\bberühr\w*[^.]*spitz\w*|\ban\s+einem\s+punkt\s+berühr\w*', text)
                 and not re.search(r'\b(?:nicht|kein\w*|ohne)\b', text)):
             for other in triangles[1:]:
                 if not any(r['kind']=='coincident' and r['objects']==[triangles[0],other] for r in relations):
@@ -271,6 +288,7 @@ def description_scene(description, assertions, program=None):
         if pending and not (
                 name == 'symmetry' and assertions.get('symmetric_circle_lines') or
                 name == 'symmetry' and assertions.get('anchor_relations', {}).get('symmetry') or
+                name == 'parallel' and assertions.get('hollow_cross_panel') or
                 name == 'contact' and assertions.get('symmetric_circle_lines', {}).get('touches_rim') or
                 name == 'contact' and any(r['kind'] == 'coincident' for r in relations)):
             uncompiled.append(name)
@@ -279,6 +297,7 @@ def description_scene(description, assertions, program=None):
                 objects=objects, inventory=dict(inventory), groups=groups, relations=relations, symmetry_axes=axes,
                 paint_claims=deepcopy(assertions.get('scoped_paint', [])), issues=issues,
                 uncompiled_relations=uncompiled, deferred_relations=deferred,native_relations=frame_claims,
+                native_hollow_cross=assertions.get('hollow_cross_outline','diamond') if assertions.get('hollow_cross_panel') else None,
                 translation_status='needs_review' if issues or uncompiled or deferred else 'bounded',
                 coverage='native inventory and listed relations; legacy style validators remain required')
 
@@ -368,7 +387,7 @@ def rebind_inherited_scene(description, assertions, parent_assertions):
     return scene
 
 
-def native_scene_geometry(svg, viewport=None, *, ignore_canvas_background=False):
+def native_scene_geometry(svg, viewport=None, *, ignore_canvas_background=False, split_open_paths=False):
     """Read native displayed primitives, including inherited SVG transforms."""
     import math
     import numpy as np
@@ -391,7 +410,8 @@ def native_scene_geometry(svg, viewport=None, *, ignore_canvas_background=False)
         if tag in EXCLUDED or node.get('display')=='none':
             return
         style = dict(inherited or {'fill':'black', 'stroke':'none', 'stroke-width':'1',
-                                  'stroke-dasharray':'none','stroke-opacity':'1','visibility':'visible'})
+                                  'stroke-dasharray':'none','stroke-opacity':'1','fill-opacity':'1','visibility':'visible',
+                                  'stroke-linecap':'butt'})
         for key in style:
             if node.get(key,'inherit')!='inherit':
                 style[key]=node.get(key)
@@ -427,9 +447,9 @@ def native_scene_geometry(svg, viewport=None, *, ignore_canvas_background=False)
         elif tag == 'text':
             # The existing native-label validator owns typography and content.
             import fitz
-            size = float(node.get('font-size', '16'))
+            size = float(node.get('font-size', '16').removesuffix('px'))
             width = fitz.Font('hebo').text_length(''.join(node.itertext()), fontsize=size)
-            shapes.append(dict(kinds={'text'}, center=mapped([[float(node.get('x', 0)),
+            shapes.append(dict(kinds={'text'}, label=''.join(node.itertext()), center=mapped([[float(node.get('x', 0)),
                 float(node.get('y', 0))-size*.35]])[0],
                 radius=math.hypot(width*math.hypot(a,b), size*math.hypot(c,d))*.5))
         elif tag in {'line', 'rect', 'path', 'polygon', 'polyline'}:
@@ -457,6 +477,11 @@ def native_scene_geometry(svg, viewport=None, *, ignore_canvas_background=False)
                 for points, closed in paths:
                     local_points = _vertices(np.asarray(points,dtype=float), closed)
                     points = _vertices(mapped(points), closed)
+                    if split_open_paths and not closed and len(points)>2:
+                        for start,end in zip(points,points[1:]):
+                            segment=np.array([start,end])
+                            shapes.append(dict(kinds={'line','diagonal'},points=segment,center=segment.mean(axis=0)))
+                        continue
                     kinds = set()
                     if not closed and len(points) == 2:
                         kinds = {'line', 'diagonal'}
@@ -505,6 +530,8 @@ def native_scene_geometry(svg, viewport=None, *, ignore_canvas_background=False)
         for shape in shapes[before:]:
             shape['stroke_tensor'] = width**2*linear.T@linear
             shape['paint']=dict(style)
+            fill_opacity=style['fill-opacity']
+            shape['fill_opacity']=opacity*float(fill_opacity.removesuffix('%'))/(100 if fill_opacity.endswith('%') else 1)
             shape['paint_visible']=style['visibility'] not in {'hidden','collapse'}
         for child in node:
             visit(child, matrix, style, opacity)
@@ -543,6 +570,15 @@ def validate_scene_relations(svg, scene, tolerance=.01, *, compiled_only=False):
         raise ValueError('uncompiled_relations:'+','.join(scene['uncompiled_relations']))
     if any(issue['code'].startswith('conflicting_') for issue in scene['issues']):
         raise ValueError('conflicting_scene_claims')
+    if scene.get('native_hollow_cross'):
+        # Clipped/twin diagonal rails and the central outline have a complete
+        # native validator. They are not full corner-to-corner line segments.
+        from src.iCCModules.imageCompositeConverterHollowCrossPanel import validate_hollow_cross_panel
+        validate_hollow_cross_panel(svg,scene['native_hollow_cross'])
+        if scene.get('symmetry_axes'):
+            from src.iCCModules.imageCompositeConverterSceneConstraints import validate_symmetry
+            validate_symmetry(native_scene_geometry(svg),scene['symmetry_axes'],tolerance)
+        return
     if ambiguous_triangles:
         # Unbound triangle attributes are not known constraints. Keep other
         # independent relations/axes without assigning the ambiguous adjective.

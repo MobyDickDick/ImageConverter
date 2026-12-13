@@ -81,6 +81,8 @@ def description_object_limits(text):
             inventory['text'] = 1
         return inventory
     words = re.sub(r'"[^"\n]*"|„[^“\n]*“', '', text).casefold()
+    from src.iCCModules.imageCompositeConverterDescriptionScene import mask_symmetry_line_references
+    words = mask_symmetry_line_references(words)
     # Keep the fitter's original wording intact; this is an inventory synonym.
     words = re.sub(r'\brechteckig[enrms]*\s+feld\b', 'rechteck', words)
     words = re.sub(r'\brechteckfl(?:ä|ae)che\b', 'ein rechteck', words)
@@ -205,6 +207,16 @@ def description_object_limits(text):
         if any(not re.search(r'\b(?:nicht|ohne|kein\w*)\b',match[0])
                and not re.search(r'\b(?:nicht|ohne|kein\w*)\s*$',words[:match.start()])
                for match in re.finditer(plural,words)):
+            limits['diagonal']=2
+        # A parent's component list may put paint/border attributes before
+        # the diagonals: "mit einem grauen Rand und dunklen Diagonalen".
+        # Only a single parent supplies an unambiguous pair of diagonals.
+        coordinated = (r'\bmit\s+[^.;!?\n]{0,160}?\brand(?:es|s)?\s+und\s+'
+                       +adjective+r'diagonalen\b')
+        if sum(limits.get(kind,0) for kind in ('rect','square','rhombus'))==1 and any(
+                not re.search(r'\b(?:nicht|ohne|kein\w*)\b',match[0])
+                and not re.search(r'\b(?:nicht|ohne|kein\w*)\s*$',words[:match.start()])
+                for match in re.finditer(coordinated,words)):
             limits['diagonal']=2
     # Composite vocabulary expands once; references to the same handle are not
     # additional scene objects. A Kelle is a circular head and a straight stem.
@@ -726,8 +738,8 @@ def validate_object_limits(svg, limits, *, partial=False, complete=False, symbol
         raise ValueError(f'logical_object_count:all:{sum(limits.values())}:{sum(actual.values())}')
 
 
-def object_limit_excess(svg, limits, complete=False, symbol_strokes=0):
-    actual = logical_inventory(svg, limits, symbol_strokes)
+def object_limit_excess(svg, limits, complete=False, symbol_strokes=0, diagonal_rails=False):
+    actual = logical_inventory(svg, limits, symbol_strokes,diagonal_rails)
     kinds = set(actual) | set(limits) if complete else limits
     return sum(max(0, actual.get(kind, 0)-limits.get(kind, 0)) for kind in kinds)
 

@@ -168,7 +168,7 @@ def test_real_gui_failed_retries_record_different_searches(tmp_path, monkeypatch
             assert result['search_summary']['candidate_evaluations'] > 40,result
             records = [json.loads(line) for line in
                 (jobs.folder(started['id'])/'output/search/progress.jsonl').read_text().splitlines()]
-            final = next(r for r in reversed(records) if r['event']=='image_search_finished')
+            final = next(r for r in reversed(records) if r['event'] in {'image_search_finished','image_search_context_finished'})
             traces.append(final['render_sequence_sha256'])
             if result.get('result'):
                 validate_svg_assertions((jobs.folder(started['id'])/'result.svg').read_text(),

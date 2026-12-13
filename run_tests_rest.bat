@@ -1,3 +1,3 @@
 @echo off
-call "%~dp0run_tests.bat" rest --report %*
+call "%~dp0run_tests.bat" %* rest --report
 exit /b %ERRORLEVEL%

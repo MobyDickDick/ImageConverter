@@ -33,6 +33,22 @@ def test_rest_omits_whole_new_modules_and_retains_other_cases_of_partial_modules
     assert new['tests/test_b.py'] == ['tests/test_b.py::test_new']
 
 
+def test_mixed_module_partitions_added_cases_without_repeating_legacy_cases(tmp_path):
+    (tmp_path/'tests').mkdir()
+    (tmp_path/'tests/test_mixed.py').write_text('')
+    plan=dict(new=['tests/test_mixed.py::test_added'],exclude_files=[],exclude_nodes=[])
+    new_files,selectors=stage_files('new',plan,tmp_path)
+    rest_files,_=stage_files('rest',plan,tmp_path)
+    nodes=['tests/test_mixed.py::test_existing','tests/test_mixed.py::test_added[a]',
+           'tests/test_mixed.py::test_added[b]','tests/test_mixed.py::test_added_before']
+    added=[n for n in nodes if any(matches_selector(n,s) for s in selectors[new_files[0]])]
+    previous=[n for n in nodes if not any(matches_selector(n,s) for s in selectors[rest_files[0]])]
+    assert added==nodes[1:3]
+    assert previous==[nodes[0],nodes[3]]
+    assert set(added).isdisjoint(previous)
+    assert set(added+previous)==set(nodes)
+
+
 @pytest.mark.parametrize('status', ['running','failed','interrupted','passed'])
 def test_rest_requires_a_completed_green_new_stage_with_matching_source(status):
     report = dict(stage='new',status=status,fingerprint='a',fingerprint_after='a')

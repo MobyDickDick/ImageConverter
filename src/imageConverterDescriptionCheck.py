@@ -19,6 +19,21 @@ SHAPE = r'(?:kreis(?:scheibe)?|scheibe|quadrat|rechteck|dreieck)'
 ATTRIBUTES = r'(?:(?:einfarbig|gefüllt|rund|gerahmt|hochgestellt)(?:e[nrms]?)?\s+)*'
 
 
+def wording_hints(description):
+    """Expose supported word interpretations without changing the user's text."""
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import normalize_description
+    masked=re.sub(r'"[^"\n]*"|„[^“\n]*“|»[^«\n]*«',
+                  lambda m:' '*len(m[0]),description)
+    hints=[]
+    for match in re.finditer(r'\b[^\W\d_]+\b',masked):
+        original=match[0]
+        interpreted=normalize_description(original)
+        if interpreted.casefold()!=original.casefold():
+            hints.append(dict(original=original,suggestion=interpreted,start=match.start(),end=match.end(),
+                message=f'„{original}“ wird als „{interpreted}“ interpretiert. Bitte prüfen und bei Bedarf im Text korrigieren.'))
+    return hints
+
+
 def _color(word):
     word = word.replace('weiß', 'weiss')
     if re.fullmatch(r'orange[nrms]?', word):
@@ -93,7 +108,7 @@ def _primary_outline(image):
 
 def check_description(image, description):
     result = dict(version=VERSION, description=description, image_sha256=pixel_digest(image),
-                  status='unknown', checks=[], observations=None,
+                  status='unknown', checks=[], observations=None, wording_hints=wording_hints(description),
                   limitations='Geprüft werden einzelne deutsche Angaben zu einfachen Grundformen, '
                   'Flächenfarbe, Rand und Hintergrund. Freitext, Schriftinhalt, Anordnung und '
                   'komplexe Motive sind nicht vollständig prüfbar. Keine Konvertierungsfreigabe.')

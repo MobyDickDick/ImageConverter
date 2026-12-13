@@ -97,7 +97,8 @@ def draft(source: Path, output: Path, *, deadline: float, description='', seed=0
     fitters = (() if native_scene is not None else
                ((fit_two_way_valve, 'two_way_valve'), *scene_reconstruction_fitters()))
     with standalone_image_search(str(source.resolve()), seconds=max(.001, deadline-time.time()),
-                                 seed=seed, render_budget=1000000, primitive_exploration=True) as session:
+                                 seed=seed,directory=output.parent/'output'/'search',
+                                 render_budget=1000000, primitive_exploration=True) as session:
         session.bind_reference(image)
         # Keep a previous phase's vector before exploring poorer branches.
         starts = []

@@ -1,0 +1,168 @@
+{
+  "source": ".tmp\\manual-tests\\20261212-210055-4e4cca6f\\rest\\results.jsonl",
+  "snapshot_only": true,
+  "failures": [
+    {
+      "event": "finish",
+      "nodeid": "tests/test_catalog_quality_server.py::test_http_catalog_routes_downloads_and_origin_protection",
+      "status": "failed",
+      "seconds": 1.172,
+      "detail": "call: tests\\test_catalog_quality_server.py:345: in test_http_catalog_routes_downloads_and_origin_protection\n    assert json.loads(request('/api/catalog/json')[1])['rows'][0]['status'] == 'manual_pass'\nE   AssertionError: assert 'pixel_pass' == 'manual_pass'\nE     \nE     - manual_pass\nE     + pixel_pass",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261212-210055-4e4cca6f\\rest\\tests\\test_catalog_quality_server\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261212-210055-4e4cca6f\\rest\\tests\\test_catalog_quality_server\\1\\artifacts"
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_circle_linework_runtime.py::test_runtime_rename_and_parser_do_not_substitute_a_font_glyph",
+      "status": "failed",
+      "seconds": 0.829,
+      "detail": "call: tests\\test_circle_linework_runtime.py:134: in test_runtime_rename_and_parser_do_not_substitute_a_font_glyph\n    assert result is not None\nE   assert None is not None",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261212-210055-4e4cca6f\\rest\\tests\\test_circle_linework_runtime\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261212-210055-4e4cca6f\\rest\\tests\\test_circle_linework_runtime\\1\\artifacts"
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_colored_symmetric_circle_lines.py::test_real_worker_and_independent_renderer[quick-17-False]",
+      "status": "failed",
+      "seconds": 45.734,
+      "detail": "call: tests\\test_colored_symmetric_circle_lines.py:124: in test_real_worker_and_independent_renderer\n    assert result['status'] == 'done' and result['quality'] == 'passed', result\nE   AssertionError: {'attempt_count': 1531, 'catalog_background': False, 'conversion_policy': 'description_guided_v1', 'created': 1797106319.2280276, ...}\nE   assert ('done' == 'done'\nE     \nE       done and 'warning' == 'passed'\nE     \nE     - passed\nE     + warning)",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261212-210055-4e4cca6f\\rest\\tests\\test_colored_symmetric_circle_lines\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261212-210055-4e4cca6f\\rest\\tests\\test_colored_symmetric_circle_lines\\1\\artifacts"
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_colored_symmetric_circle_lines.py::test_real_worker_and_independent_renderer[quick-18-False]",
+      "status": "failed",
+      "seconds": 45.609,
+      "detail": "call: tests\\test_colored_symmetric_circle_lines.py:124: in test_real_worker_and_independent_renderer\n    assert result['status'] == 'done' and result['quality'] == 'passed', result\nE   AssertionError: {'attempt_count': 1521, 'catalog_background': False, 'conversion_policy': 'description_guided_v1', 'created': 1797106364.9519508, ...}\nE   assert ('done' == 'done'\nE     \nE       done and 'warning' == 'passed'\nE     \nE     - passed\nE     + warning)",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261212-210055-4e4cca6f\\rest\\tests\\test_colored_symmetric_circle_lines\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261212-210055-4e4cca6f\\rest\\tests\\test_colored_symmetric_circle_lines\\1\\artifacts"
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_colored_symmetric_circle_lines.py::test_real_worker_and_independent_renderer[quick-17-True]",
+      "status": "failed",
+      "seconds": 45.422,
+      "detail": "call: tests\\test_colored_symmetric_circle_lines.py:124: in test_real_worker_and_independent_renderer\n    assert result['status'] == 'done' and result['quality'] == 'passed', result\nE   AssertionError: {'attempt_count': 0, 'catalog_background': False, 'conversion_policy': 'description_guided_v1', 'created': 1797106531.4448602, ...}\nE   assert ('error' == 'done'\nE     \nE     - done\nE     + error)",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261212-210055-4e4cca6f\\rest\\tests\\test_colored_symmetric_circle_lines\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261212-210055-4e4cca6f\\rest\\tests\\test_colored_symmetric_circle_lines\\1\\artifacts"
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_construction_reconsideration.py::test_ac0110_description_refit_replaces_bad_axis_and_sloping_marks",
+      "status": "failed",
+      "seconds": 12.469,
+      "detail": "call: tests\\test_construction_reconsideration.py:115: in test_ac0110_description_refit_replaces_bad_axis_and_sloping_marks\n    assert report['passed'] and report['restarted_from_description'], report\nE   AssertionError: {'accepted': 0, 'alignment': {'mirror_axis': None, 'mirrored': False, 'rotation_degrees': 0.0, 'scale_x': 1.0, ...}, 'alignment_search': {'candidate_evaluations': 1, 'elapsed_seconds': 0.422, 'frame_adjustments': 0, 'full_scene_validations': 0, ...}, 'continuation': {'anchored_resize_actions': {}, 'description_scene': {'coverage': 'native inventory and listed relations; legacy style validators remain required', 'deferred_relations': [], 'groups': [], 'inventory': {'line': 3, 'rect': 1}, ...}, 'distinct_geometries': 265, 'distinct_rasters': 309, ...}, ...}\nE   assert (False)",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261212-210055-4e4cca6f\\rest\\tests\\test_construction_reconsideration\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261212-210055-4e4cca6f\\rest\\tests\\test_construction_reconsideration\\1\\artifacts"
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_conversion_deadline.py::test_spawned_production_worker_blocks_and_reports_foreign_reference_svg",
+      "status": "failed",
+      "seconds": 3.609,
+      "detail": "call: tests\\test_conversion_deadline.py:374: in test_spawned_production_worker_blocks_and_reports_foreign_reference_svg\n    assert str(foreign.resolve()) in access['blocked_svg_reads']\nE   AssertionError: assert 'C:\\\\Users\\\\marku\\\\myCloud\\\\imageConverter\\\\.tmp\\\\manual-tests\\\\20261212-210055-4e4cca6f\\\\rest\\\\tests\\\\test_conversion_deadline\\\\1\\\\artifacts\\\\test_spawned_production_worker0\\\\forbidden.svg' in []\nE    +  where 'C:\\\\Users\\\\marku\\\\myCloud\\\\imageConverter\\\\.tmp\\\\manual-tests\\\\20261212-210055-4e4cca6f\\\\rest\\\\tests\\\\test_conversion_deadline\\\\1\\\\artifacts\\\\test_spawned_production_worker0\\\\forbidden.svg' = str(WindowsPath('C:/Users/marku/myCloud/imageConverter/.tmp/manual-tests/20261212-210055-4e4cca6f/rest/tests/test_conversion_deadline/1/artifacts/test_spawned_production_worker0/forbidden.svg'))\nE    +    where WindowsPath('C:/Users/marku/myCloud/imageConverter/.tmp/manual-tests/20261212-210055-4e4cca6f/rest/tests/test_conversion_deadline/1/artifacts/test_spawned_production_worker0/forbidden.svg') = resolve()\nE    +      where resolve = WindowsPath('C:/Users/marku/myCloud/imageConverter/.tmp/manual-tests/20261212-210055-4e4cca6f/rest/tests/test_conversion_deadline/1/artifacts/test_spawned_production_worker0/forbidden.svg').resolve",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261212-210055-4e4cca6f\\rest\\tests\\test_conversion_deadline\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261212-210055-4e4cca6f\\rest\\tests\\test_conversion_deadline\\1\\artifacts"
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_description_registration_search.py::test_generic_runtime_recovers_reported_image_even_without_special_square_fitter[17]",
+      "status": "failed",
+      "seconds": 4.875,
+      "detail": "call: tests\\test_description_registration_search.py:143: in test_generic_runtime_recovers_reported_image_even_without_special_square_fitter\n    assert report['operators'].get('observed_initialization',0)>0,report\nE   KeyError: 'operators'",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261212-210055-4e4cca6f\\rest\\tests\\test_description_registration_search\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261212-210055-4e4cca6f\\rest\\tests\\test_description_registration_search\\1\\artifacts"
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_description_registration_search.py::test_generic_runtime_recovers_reported_image_even_without_special_square_fitter[18]",
+      "status": "failed",
+      "seconds": 5.016,
+      "detail": "call: tests\\test_description_registration_search.py:143: in test_generic_runtime_recovers_reported_image_even_without_special_square_fitter\n    assert report['operators'].get('observed_initialization',0)>0,report\nE   KeyError: 'operators'",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261212-210055-4e4cca6f\\rest\\tests\\test_description_registration_search\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261212-210055-4e4cca6f\\rest\\tests\\test_description_registration_search\\1\\artifacts"
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_exact_geometric_forms.py::test_wrong_square_template_is_reconstructed_as_circle_from_a_neutral_source",
+      "status": "failed",
+      "seconds": 15.391,
+      "detail": "call: tests\\test_exact_geometric_forms.py:134: in test_wrong_square_template_is_reconstructed_as_circle_from_a_neutral_source\n    assert report['passed'] and report['restarted_from_description']\nE   assert (False)",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261212-210055-4e4cca6f\\rest\\tests\\test_exact_geometric_forms\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261212-210055-4e4cca6f\\rest\\tests\\test_exact_geometric_forms\\1\\artifacts"
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_form_strategy_memory.py::test_cli_restarts_share_form_history_through_supervised_workers",
+      "status": "failed",
+      "seconds": 22.343,
+      "detail": "call: tests\\test_form_strategy_memory.py:242: in test_cli_restarts_share_form_history_through_supervised_workers\n    assert completed.returncode == 0, log.read_text(encoding='utf-8', errors='replace')[-6000:]\nE   AssertionError: [INFO] Schreibe Konsolen-Output nach: C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261212-210055-4e4cca6f\\rest\\tests\\test_form_strategy_memory\\1\\artifacts\\test_cli_restarts_share_form_h0\\42.log\nE     [POWER] {'status': 'acquired', 'platform': 'nt', 'request_types': ['system', 'execution'], 'display_required': False}\nE     [POWER] {'status': 'released', 'platform': 'nt', 'cleanup_errors': []}\nE     \nE     Abgeschlossen! Ausgaben unter: C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261212-210055-4e4cca6f\\rest\\tests\\test_form_strategy_memory\\1\\artifacts\\test_cli_restarts_share_form_h0\\42\nE     [WARN] Mindestens eine Datei konnte nicht erfolgreich konvertiert werden (siehe batch_failure_summary.csv).\nE     [ERROR] --fail-on-batch-failures aktiv: Batch-Einzelfehler erzwingen Exitcode 1.\nE     \nE   assert 1 == 0\nE    +  where 1 = CompletedProcess(args=['C:\\\\Users\\\\marku\\\\myCloud\\\\imageConverter\\\\.venv\\\\Scripts\\\\python.exe', '-u', '-m', 'src.imageCompositeConverter', 'C:\\\\Users\\\\marku\\\\myCloud\\\\imageConverter\\\\.tmp\\\\manual-tests\\\\20261212-210055-4e4cca6f\\\\rest\\\\tests\\\\test_form_strategy_memory\\\\1\\\\artifacts\\\\test_cli_restarts_share_form_h0\\\\input', '--descriptions-path', 'C:\\\\Users\\\\marku\\\\myCloud\\\\imageConverter\\\\.tmp\\\\manual-tests\\\\20261212-210055-4e4cca6f\\\\rest\\\\tests\\\\test_form_strategy_memory\\\\1\\\\artifacts\\\\test_cli_restarts_share_form_h0\\\\descriptions.xml', '--output-dir', 'C:\\\\Users\\\\marku\\\\myCloud\\\\imageConverter\\\\.tmp\\\\manual-tests\\\\20261212-210055-4e4cca6f\\\\rest\\\\tests\\\\test_form_strategy_memory\\\\1\\\\artifacts\\\\test_cli_restarts_share_form_h0\\\\42', '--start', 'sample', '--end', 'sample', '--execution-mode', 'semantic-only', '--search-seed', '42', '--search-min-seconds', '0', '--search-seconds', '20', '--search-max-seconds', '25', '--form-memory', 'C:\\\\Users\\\\marku\\\\myCloud\\\\imageConverter\\\\.tmp\\\\manual-tests\\\\20261212-210055-4e4cca6f\\\\rest\\\\tests\\\\test_form_strategy_memory\\\\1\\\\artifacts\\\\test_cli_restarts_share_form_h0\\\\shared.sqlite3', '--fail-on-batch-failures', '--log-file', 'C:\\\\Users\\\\marku\\\\myCloud\\\\imageConverter\\\\.tmp\\\\manual-tests\\\\20261212-210055-4e4cca6f\\\\rest\\\\tests\\\\test_form_strategy_memory\\\\1\\\\artifacts\\\\test_cli_restarts_share_form_h0\\\\42.log'], returncode=1).returncode",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261212-210055-4e4cca6f\\rest\\tests\\test_form_strategy_memory\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261212-210055-4e4cca6f\\rest\\tests\\test_form_strategy_memory\\1\\artifacts"
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_free_search_inventory.py::test_continuation_discards_an_old_foreign_incumbent_before_rendering",
+      "status": "failed",
+      "seconds": 0.625,
+      "detail": "call: tests\\test_free_search_inventory.py:121: in test_continuation_discards_an_old_foreign_incumbent_before_rendering\n    report = search(render_svg(SVG,32,32)[:, :, ::-1], DESCRIPTION, deadline=time.time()+2,\nsrc\\imageConverterDraftSearch.py:756: in search\n    measure(svg,'local',existing=True,model=model)\nsrc\\imageConverterDraftSearch.py:600: in measure\n    rendered = render_svg(svg,w,h)\ntests\\test_free_search_inventory.py:117: in checked\n    validate_search_inventory(svg, description_assertions(DESCRIPTION))\nsrc\\iCCModules\\imageCompositeConverterDescriptionLanguage.py:484: in validate_search_inventory\n    raise DescriptionRejected('unexpected_described_objects')\nE   src.iCCModules.imageCompositeConverterDescriptionLanguage.DescriptionRejected: unexpected_described_objects",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261212-210055-4e4cca6f\\rest\\tests\\test_free_search_inventory\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261212-210055-4e4cca6f\\rest\\tests\\test_free_search_inventory\\1\\artifacts"
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_general_element_search.py::test_reported_image_passes_through_the_general_search",
+      "status": "failed",
+      "seconds": 26.265,
+      "detail": "call: tests\\test_general_element_search.py:55: in test_reported_image_passes_through_the_general_search\n    assert quality['passed'], quality\nE   AssertionError: {'edge_alignment': 0.898235559463501, 'foreground_iou': 0.835, 'foreground_iou_binary': 0.835, 'foreground_mse': 0.02555178664624691, ...}\nE   assert False",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261212-210055-4e4cca6f\\rest\\tests\\test_general_element_search\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261212-210055-4e4cca6f\\rest\\tests\\test_general_element_search\\1\\artifacts"
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_general_element_search.py::test_independent_shapes_and_unseen_labels[rect-K-80]",
+      "status": "failed",
+      "seconds": 26.828,
+      "detail": "call: tests\\test_general_element_search.py:75: in test_independent_shapes_and_unseen_labels\n    assert quality['passed'], quality\nE   AssertionError: {'edge_alignment': 0.8197009563446045, 'foreground_iou': 0.9696894409937888, 'foreground_iou_binary': 0.9696894409937888, 'foreground_mse': 0.02037685737013817, ...}\nE   assert False",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261212-210055-4e4cca6f\\rest\\tests\\test_general_element_search\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261212-210055-4e4cca6f\\rest\\tests\\test_general_element_search\\1\\artifacts"
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_general_element_search.py::test_every_object_in_a_mixed_inventory_gets_searched",
+      "status": "failed",
+      "seconds": 7.031,
+      "detail": "call: tests\\test_general_element_search.py:84: in test_every_object_in_a_mixed_inventory_gets_searched\n    run_search(image, description, 6, tmp_path)\ntests\\test_general_element_search.py:46: in run_search\n    assert all(count > 0 for count in report['element_evaluations'].values()), report\nE   AssertionError: {'anchored_resize_actions': {'circle_0:0:-1': {'improvements': 0, 'mode': 'opposite_side', 'proposals': 3}}, 'description_scene': {'coverage': 'native inventory and listed relations; legacy style validators remain required', 'deferred_relations': [], 'groups': [], 'inventory': {'circle': 1, 'line': 2, 'rect': 1, 'text': 1}, ...}, 'distinct_geometries': 19, 'distinct_rasters': 22, ...}\nE   assert False\nE    +  where False = all(<generator object run_search.<locals>.<genexpr> at 0x0000016539A80BA0>)",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261212-210055-4e4cca6f\\rest\\tests\\test_general_element_search\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261212-210055-4e4cca6f\\rest\\tests\\test_general_element_search\\1\\artifacts"
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_general_element_search.py::test_real_gui_worker_preserves_and_searches_both_elements[17]",
+      "status": "failed",
+      "seconds": 120.734,
+      "detail": "call: tests\\test_general_element_search.py:128: in test_real_gui_worker_preserves_and_searches_both_elements\n    validate_svg_assertions(svg, description_assertions(DESCRIPTION))\nsrc\\iCCModules\\imageCompositeConverterDescriptionLanguage.py:599: in validate_svg_assertions\n    _validate_labels(root, assertions['labels'])\nsrc\\iCCModules\\imageCompositeConverterDescriptionLanguage.py:82: in _validate_labels\n    raise DescriptionRejected('wrong_described_labels')\nE   src.iCCModules.imageCompositeConverterDescriptionLanguage.DescriptionRejected: wrong_described_labels",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261212-210055-4e4cca6f\\rest\\tests\\test_general_element_search\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261212-210055-4e4cca6f\\rest\\tests\\test_general_element_search\\1\\artifacts"
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_general_element_search.py::test_real_gui_worker_preserves_and_searches_both_elements[17422043362057672654]",
+      "status": "failed",
+      "seconds": 120.688,
+      "detail": "call: tests\\test_general_element_search.py:128: in test_real_gui_worker_preserves_and_searches_both_elements\n    validate_svg_assertions(svg, description_assertions(DESCRIPTION))\nsrc\\iCCModules\\imageCompositeConverterDescriptionLanguage.py:599: in validate_svg_assertions\n    _validate_labels(root, assertions['labels'])\nsrc\\iCCModules\\imageCompositeConverterDescriptionLanguage.py:82: in _validate_labels\n    raise DescriptionRejected('wrong_described_labels')\nE   src.iCCModules.imageCompositeConverterDescriptionLanguage.DescriptionRejected: wrong_described_labels",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261212-210055-4e4cca6f\\rest\\tests\\test_general_element_search\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261212-210055-4e4cca6f\\rest\\tests\\test_general_element_search\\1\\artifacts"
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_hollow_cross_panel_runtime.py::test_wrong_template_can_switch_to_a_fresh_construction_from_its_own_raster",
+      "status": "failed",
+      "seconds": 15.547,
+      "detail": "call: tests\\test_hollow_cross_panel_runtime.py:137: in test_wrong_template_can_switch_to_a_fresh_construction_from_its_own_raster\n    assert report['passed'] and report['restarted_from_description']\nE   assert (False)",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261212-210055-4e4cca6f\\rest\\tests\\test_hollow_cross_panel_runtime\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261212-210055-4e4cca6f\\rest\\tests\\test_hollow_cross_panel_runtime\\1\\artifacts"
+    }
+  ]
+}
