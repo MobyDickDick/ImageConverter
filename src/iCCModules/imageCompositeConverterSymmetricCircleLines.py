@@ -17,6 +17,18 @@ def symmetric_circle_lines_spec(description):
     # The foreground rim is the same circle's outline, not a second object.
     # Consume the complete layered construction, including repeated references
     # to the same pair. Unknown additions must still leave this model closed.
+    rim_pair = re.fullmatch(
+        r'grauer kreis mit (?P<fill>rotem|grünem|blauem|grauem|gelbem) hintergrund[.;]+ '
+        r'es gibt zwei (?P<ink>weissen|weißen|schwarzen|dunkelgrauen) strecken, '
+        r'welche von rand bis zum rand gezeichnet sind[.;]+ '
+        r'die form ist symmetrisch bezüglich einer '
+        r'(?P<axis>vertikalen|horizontalen) (?:symmetrischen )?symmetrieachse[.;]+ '
+        r'zuforderst ist noch einmal ein grauer kreisrand gezeichnet[.;]*', text)
+    if rim_pair:
+        return dict(axis='horizontal' if rim_pair['axis'] == 'horizontalen' else 'vertical',
+                    light_lines=rim_pair['ink'] in {'weissen', 'weißen'}, touches_rim=True,
+                    paint_contract=dict(fill=rim_pair['fill'][:-1]+'n',
+                                        ink=rim_pair['ink'][:-1], rim='gray'))
     layered = re.fullmatch(
         r'zuhinterst ist ein kreis mit einem grauen rand und einem '
         r'(?P<fill>roten|grünen|blauen|grauen|gelben) hintergrund[.;]+ '

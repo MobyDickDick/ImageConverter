@@ -1,13 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 60 60">
-  <defs>
-    <linearGradient id="panelGradient" gradientUnits="userSpaceOnUse" x1="2.860" y1="2.860" x2="57.140" y2="2.860">
-      <stop offset="0.000000%" stop-color="#cfd1d0" />
-      <stop offset="40.000000%" stop-color="#cfd1d0" />
-      <stop offset="100.000000%" stop-color="#cfd1d0" />
-    </linearGradient>
-  <clipPath id="innerRect"><rect x="2.86" y="2.86" width="54.28" height="54.28" /></clipPath>
-  </defs>
-  <g transform="translate(-0.858848 -0.858848) scale(1.028628)"><rect x="0" y="0" width="60" height="60" fill="#ffffff" stroke="none" />
-  <rect x="2.860" y="2.860" width="54.280" height="54.280" fill="url(#panelGradient)" stroke="none" />
-  <rect x="2.86" y="2.86" width="54.28" height="54.28" fill="none" stroke="#afb4ba" stroke-width="1.550000" />
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 60 60" overflow="hidden"><ellipse cx="30.007166313002543" cy="29.988663129600788" rx="28.49674989315806" ry="27.87060130655829" fill="#e6e6e6" transform="matrix(0.994682288308929 0.0 0.0 0.994682288308929 0.1595694591185657 0.15947106452386817)" /><polygon points="2.650242494829577,29.98866312960079 46.4585458856227,8.131092565814527 46.45854588562271,51.846233693387035" fill="none" stroke="#7f7f7f" stroke-width="2.242478934042692" transform="matrix(1.0028533403561635 0.0 0.0 1.0028533403561635 -0.09089537719745193 -0.08556786273508141)" /><circle cx="30.007166313002543" cy="29.988663129600788" r="28.49674989315806" fill="none" stroke="#808080" stroke-width="2.4057271633784403" /></svg>
