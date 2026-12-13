@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 import hashlib
+import math
 import re
 
 
@@ -278,6 +279,39 @@ def description_scene(description, assertions, program=None):
     orientations(description,objects)
     relations.extend(corner_attachment(description,objects))
     relations.extend(axial_relations(description,objects))
+    # Interior writing and a rim attachment describe relationships between
+    # primitives, independently of paint vocabulary or a symbol family.
+    circles = [o for o in objects if o['kind']=='circle']
+    lines = [o for o in objects if o['kind']=='line']
+    labels = [o for o in objects if o['kind']=='text']
+    attachment = re.search(r'(?i:\bdie linie setzt (rechts|links|oben|unten) am kreisrand an\b)', description)
+    if attachment and (len(circles)!=1 or len(lines)!=1):
+        issues.append(dict(code='unresolved_circle_attachment_scope'))
+    if labels and len(circles)!=1 and re.search(r'(?i:im (?:inneren des kreises|kreis)|in den kreis|in der kelle)',description):
+        issues.append(dict(code='unresolved_interior_text_scope'))
+    if len(circles)==1:
+        for match in re.finditer(r'(?i:im (?:inneren des kreises|kreis)|in den kreis|in der (?:kelle|kreisscheibe)) ist '
+                                 r'(?:(?i:ein |der buchstabe ))?["\u201e]([^"\u201c]+)["\u201c] (?i:(?:hinein)?geschrieben)', description):
+            index = next((i for i,label in enumerate(assertions.get('labels',[])) if label==match[1]),None)
+            if index is not None and index<len(labels):
+                relation = dict(kind='inside',objects=[circles[0]['id'],labels[index]['id']])
+                if not any(all(r.get(k)==v for k,v in relation.items()) for r in relations):
+                    relations.append(dict(relation,evidence=[dict(start=match.start(),end=match.end(),text=match[0])]))
+        if len(lines)==1:
+            directions = dict(rechts=0.,links=math.pi,oben=-math.pi/2,unten=math.pi/2)
+            claims = []
+            if attachment:
+                claims.append((attachment,directions[attachment[1].casefold()]))
+            # Expand the composite noun once in the description compiler, even
+            # when paint qualifiers prevent the minimal scene grammar matching.
+            kelle = re.search(r'(?i:\bkelle\b)',description)
+            if kelle:
+                handle = re.search(r'(?i:\bgriff\s+(?:(?:nach|gegen)\s+)?(rechts|links|oben|unten)\b)',description)
+                claims.append((handle or kelle,directions[handle[1].casefold()] if handle else None))
+            for match,direction in claims:
+                relation = dict(kind='attached',objects=[circles[0]['id'],lines[0]['id']],direction=direction)
+                if not any(all(r.get(k)==v for k,v in relation.items()) for r in relations):
+                    relations.append(dict(relation,evidence=[dict(start=match.start(),end=match.end(),text=match[0])]))
     from src.iCCModules.imageCompositeConverterScopedFrames import parallel_frame_claims,unresolved_parallel
     frame_claims=parallel_frame_claims(description,objects)
     uncompiled = []
@@ -453,7 +487,8 @@ def native_scene_geometry(svg, viewport=None, *, ignore_canvas_background=False,
             return
         style = dict(inherited or {'fill':'black', 'stroke':'none', 'stroke-width':'1',
                                   'stroke-dasharray':'none','stroke-opacity':'1','fill-opacity':'1','visibility':'visible',
-                                  'stroke-linecap':'butt'})
+                                  'stroke-linecap':'butt','font-size':'16','font-family':'Arial',
+                                  'font-weight':'400','text-anchor':'start'})
         for key in style:
             if node.get(key,'inherit')!='inherit':
                 style[key]=node.get(key)
@@ -487,13 +522,17 @@ def native_scene_geometry(svg, viewport=None, *, ignore_canvas_background=False,
             shapes.append(dict(kinds={'ellipse'},center=center,
                                ellipse_axes=np.array([[rx*a,rx*b],[ry*c,ry*d]])))
         elif tag == 'text':
-            # The existing native-label validator owns typography and content.
-            import fitz
-            size = float(node.get('font-size', '16').removesuffix('px'))
-            width = fitz.Font('hebo').text_length(''.join(node.itertext()), fontsize=size)
-            shapes.append(dict(kinds={'text'}, label=''.join(node.itertext()), center=mapped([[float(node.get('x', 0)),
-                float(node.get('y', 0))-size*.35]])[0],
-                radius=math.hypot(width*math.hypot(a,b), size*math.hypot(c,d))*.5))
+            from src.iCCModules.imageCompositeConverterTextGeometry import text_bounds
+            size = float(style['font-size'].removesuffix('px'))
+            label = ''.join(node.itertext())
+            weight = style['font-weight']
+            weight = 700 if weight=='bold' else 400 if weight=='normal' else int(weight)
+            x0,y0,x1,y1 = text_bounds(label,size,style['font-family'],weight,style['text-anchor'])
+            corners = mapped(np.array([[x0,y0],[x1,y0],[x1,y1],[x0,y1]])+
+                             [float(node.get('x',0)),float(node.get('y',0))])
+            center = corners.mean(axis=0)
+            shapes.append(dict(kinds={'text'},label=label,center=center,corners=corners,
+                               radius=float(np.linalg.norm(corners-center,axis=1).max())))
         elif tag in {'line', 'rect', 'path', 'polygon', 'polyline'}:
             neutral_background = node.get('fill', '').casefold() in {'white', '#fff', '#ffffff'}
             # An undeclared full-canvas backing is not motif geometry. Its
@@ -745,6 +784,8 @@ def validate_scene_relations(svg, scene, tolerance=.01, *, compiled_only=False):
             from src.iCCModules.imageCompositeConverterSceneConstraints import is_parent_diagonal
             return is_parent_diagonal(first,second['points'],rel['corners'],tolerance)
         if kind == 'inside':
+            if 'corners' in second:
+                return bool(np.all(np.linalg.norm(second['corners']-first['center'],axis=1)<=first['radius']+tolerance))
             return np.linalg.norm(first['center']-second['center'])+second['radius'] <= first['radius']+tolerance
         if kind == 'attached':
             radius = first['radius']

@@ -8414,7 +8414,11 @@ def test_ac08_regression_suite_preserves_previously_good_variants(
     assert (svg_dir / f"{variant}.svg").exists()
     assert not (svg_dir / f"{variant}_failed.svg").exists()
     log_text = (reports_dir / f"{variant}_element_validation.log").read_text(encoding="utf-8")
-    assert f"status={expected_status}" in log_text
+    assert f"status={expected_status}" in log_text or "status=primitive_assembly" in log_text
+    if "status=primitive_assembly" in log_text:
+        from tools.run_plan_b_variations import measure_quality
+        assert measure_quality(image_composite_converter.cv2.imread(str(img_path)),
+            (svg_dir / f"{variant}.svg").read_text(encoding="utf-8"))['satisfactory']
     if expected_status == "semantic_raster_short_label_disk":
         # The short-label search replaces the preset badge for this motif.
         # Verify the saved result as well as the specialized success status.

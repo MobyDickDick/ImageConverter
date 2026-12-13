@@ -106,7 +106,7 @@ class BroadParameters:
 
 def local_schedule_key(program):
     """Typography changes do not restart the unchanged geometry/paint sweep."""
-    objects = [{k:v for k,v in obj.items() if k not in {'font_family','font_weight'}}
+    objects = [{k:v for k,v in obj.items() if k not in {'font_family','font_weight','text_decoration'}}
                for obj in program['objects']]
     return json.dumps(dict(program,objects=objects),sort_keys=True)
 
@@ -212,6 +212,69 @@ def local_parameter(program,base,turn,grayscale,history,rng,*,viewport=None):
     if grayscale and field in (6,9,12):
         values[i,field:field+3] = values[i,field]
     return values,i,field
+
+
+def combined_parameter(program, base, turn, grayscale, history, *, viewport):
+    """Alternate signed coordinate pairs and locally learned descent directions.
+
+    Fit at most 32 nearby observations in pixel/channel units. The dual ridge
+    fit bounds matrix size independently of the number of scene coordinates.
+    Discrete paint modes and constrained angles stay with their own schedules.
+    """
+    width,height = viewport
+    coordinates = [(i,f) for i,fields in enumerate(active_fields(program,grayscale))
+                   for f in fields if f!=15 and not (f==4 and program.get('symmetry_axes'))]
+    if len(coordinates)<2:
+        return None
+    scales = np.array([(.5/width if f==0 else .5/height if f==1 else
+                        1/width if f==2 else 1/height if f==3 else
+                        .5/(.1*min(width,height)) if f==5 else
+                        2/255. if 6<=f<15 else .002) for _,f in coordinates])
+    anchor = np.array([base[i,f] for i,f in coordinates])
+    cyclic = [j for j,(_,f) in enumerate(coordinates) if f in (4,16)]
+    proposal,operator = combined_vector(anchor,scales=scales,turn=turn,
+        rows=[np.array([row[i,f] for i,f in coordinates]) for row in history.rows[-64:]],
+        losses=history.losses[-64:],cyclic=cyclic)
+    candidate = base.copy()
+    for (i,field),value in zip(coordinates,proposal):
+        candidate[i,field] = value
+        if grayscale and field in (6,9,12):
+            candidate[i,field:field+3] = value
+    return candidate,operator
+
+
+def combined_vector(anchor, *, scales, turn, rows, losses, cyclic=()):
+    """Bounded local regression interleaved with a complete signed pair sweep."""
+    direction = None
+    if turn%2 and len(rows)>=3:
+        delta = np.asarray(rows)-anchor
+        if cyclic:
+            delta[:,cyclic] = (delta[:,cyclic]+.5)%1.-.5
+        delta = delta/scales
+        nearest = np.argsort(np.linalg.norm(delta,axis=1))[:32]
+        x = delta[nearest]
+        y = np.asarray(losses)[nearest]
+        x = x-x.mean(axis=0)
+        y = y-y.mean()
+        gradient = x.T @ np.linalg.solve(x@x.T+np.eye(len(x))*.01,y)
+        norm = np.max(np.abs(gradient))
+        if np.isfinite(norm) and norm>1e-12:
+            direction = -gradient/norm
+    operator = 'learned_direction' if direction is not None else 'coordinate_pair'
+    if direction is None:
+        # Enumerate unordered pairs without materializing their quadratic list.
+        cursor = turn//2
+        size = len(anchor)
+        pair = (cursor//4) % (size*(size-1)//2)
+        first = 0
+        while pair>=size-first-1:
+            pair -= size-first-1
+            first += 1
+        second = first+1+pair
+        direction = np.zeros(size)
+        direction[first] = -1 if cursor%4<2 else 1
+        direction[second] = -1 if cursor%2==0 else 1
+    return anchor+direction*scales,operator
 
 
 class ParameterVisits:

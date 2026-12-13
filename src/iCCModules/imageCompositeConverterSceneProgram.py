@@ -387,17 +387,14 @@ def program_svg(program, parameters, width, height, background=(255,255,255)):
         if s['kind']=='text':
             # Native text stays upright. A measured font width gives independent
             # width/height parameters without relying on SVG textLength support.
-            import fitz
+            from src.iCCModules.imageCompositeConverterTextGeometry import native_font
             from xml.sax.saxutils import escape
             label=escape(obj['label'])
             family = obj.get('font_family', 'Arial')
             weight = int(obj.get('font_weight', 700))
-            fonts = {'Arial': ('helv', 'hebo'), 'Times New Roman': ('tiro', 'tibo'),
-                     'Courier New': ('cour', 'cobo')}
-            font = fonts[family][weight >= 600]
-            natural=fitz.Font(font).text_length(obj['label'],fontsize=sy)
+            natural=native_font(family,weight).text_length(obj['label'],fontsize=sy)
             part=(f'<text id="{obj["id"]}" x="0" y="0" text-anchor="middle" '
-                  f'font-family="{family}" font-weight="{weight}" font-size="{sy:.5f}" fill="{color(paint[:3])}" '
+                  f'font-family="{family}" font-weight="{weight}" text-decoration="{obj.get("text_decoration", "none")}" font-size="{sy:.5f}" fill="{color(paint[:3])}" '
                   f'transform="translate({cx:.5f} {cy+sy*.35:.5f}) scale({sx/max(natural,1e-8):.7f} 1)">{label}</text>')
         elif s['kind']=='circle':
             part=f'<circle cx="{cx:.5f}" cy="{cy:.5f}" r="{sx/2:.5f}" {attrs}/>'

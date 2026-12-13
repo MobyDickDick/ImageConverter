@@ -224,6 +224,7 @@ def test_non_composite_dispatcher_selects_second_model_and_preserves_evidence(mo
 
 def test_semantic_dispatcher_does_not_stop_at_a_poor_stem_model(monkeypatch):
     from src.iCCModules import imageCompositeConverterSemanticBadgeRuntime as runtime
+    monkeypatch.setattr(runtime, 'fit_primitive_assembly', lambda *a, **kw: None)
     monkeypatch.setattr(runtime, 'fit_stem_disk', lambda *a, **kw: candidate(svg(8, 5)))
     monkeypatch.setattr(runtime, 'fit_motor_valve', lambda *a, **kw: candidate(svg()))
     import inspect
@@ -246,7 +247,7 @@ def test_coarse_badge_mode_reaches_the_complete_scene_portfolio(monkeypatch):
     import inspect
     from src.iCCModules import imageCompositeConverterSemanticBadgeRuntime as runtime
     from src.iCCModules import imageCompositeConverterNonCompositeRuntime as scenes
-    for name in ('fit_plain_disk', 'fit_stem_disk', 'fit_motor_valve', 'fit_labeled_disk', 'fit_short_label_disk'):
+    for name in ('fit_primitive_assembly', 'fit_plain_disk', 'fit_stem_disk', 'fit_motor_valve', 'fit_labeled_disk', 'fit_short_label_disk'):
         monkeypatch.setattr(runtime, name, lambda *a, **kw: None)
     monkeypatch.setattr(scenes, 'scene_reconstruction_fitters', lambda: (
         (lambda *a, **kw: candidate(svg()), 'complete_native_scene'),))

@@ -1,5 +1,9 @@
 # AC0849_M: erfolgreiche erneute Konvertierung
 
+Nachtrag: Die nachfolgend dokumentierte Spezialbehandlung wurde durch
+[allgemeine Kreis-, Linien- und Textbausteine](general_primitives_2026-12-13.md)
+ersetzt. Der neue vollständige CLI-Lauf verwendet `primitive_assembly`.
+
 Branch: `codex/ac0849-m-conversion-fix`. Änderungen bleiben uncommittet.
 
 Die ausdrücklich erlaubte Einzelkonvertierung wurde selbst ausgeführt und

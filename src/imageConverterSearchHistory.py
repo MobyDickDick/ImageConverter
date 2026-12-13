@@ -12,6 +12,7 @@ import numpy as np
 class SearchHistory:
     def __init__(self):
         self.rows = []
+        self.losses = []
         self.weights = []
         self.total_weight = 0.
         self.weighted_sum = None
@@ -25,6 +26,7 @@ class SearchHistory:
             raise ValueError('Invalid search observation')
         weight = 1. / (.01 + max(0., float(loss))) ** 2
         self.rows.append(values)
+        self.losses.append(float(loss))
         self.total_weight += weight
         self.weights.append(self.total_weight)
         contribution = weight * values
