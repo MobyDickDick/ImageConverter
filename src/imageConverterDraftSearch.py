@@ -557,6 +557,7 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
     from src.imageConverterTemplateTopology import TemplateTopology
     topology = TemplateTopology(initial_svg,w,h) if initial_svg else None
     template_svg = template_quality = template_independent = None
+    template_rank = template_checked_rank = None
     template_raster = best_raster = None
     template_local_turn = template_local_proposals = template_free_proposals = 0
     best_rank = best_svg = free_best = best_model = None
@@ -603,8 +604,10 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
     optimization_weights = 1+5*np.max(abs(image.astype(float)-border),axis=2)/255.
     operators = dict(initial=0,coordinate=0,restart=0,font=0,font_refinement=0,text_match=0,text_probe=0,random_layout=0,incumbent_object_transfers=0,
                      anchored_resize=0,anchored_resize_improvements=0,
-                     residual_resize=0,residual_resize_improvements=0)
+                     residual_resize=0,residual_resize_improvements=0,
+                     native_resize=0,native_resize_improvements=0)
     resize_actions={}
+    native_resize_actions={}
     strategies = {name:dict(proposals=0,evaluations=0,improvements=0) for name in ('free','local')}
     transitions = []
     element_evaluations = {}
@@ -612,6 +615,7 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
 
     def measure(svg, strategy, changed=None, *, existing=False, model=None, allow_unrepaired=False):
         nonlocal template_svg, template_quality, template_independent
+        nonlocal template_rank,template_checked_rank
         nonlocal template_raster,best_raster
         nonlocal evaluations,improvements,best_rank,best_svg,best_model,last_notice
         nonlocal optimization_model,optimization_loss,optimization_improvements
@@ -658,12 +662,19 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
         rasters.add(raster_id)
         rendered_rasters.add(raster_id)
         quality = vector_candidate_quality(image,raster,svg)
-        if initial_svg and (template_quality is None or vector_quality_improves(quality, template_quality)):
+        rank = candidate_rank(svg,quality,assertions)
+        # This is a search parent, not publication of a replacement template.
+        # A repaired semantic contract may need temporarily worse raster scores.
+        # Keep the same description-first ordering as the global search.
+        if initial_svg and (template_rank is None or rank < template_rank):
             checked = independent(svg,w,h) if executable else None
             checked_quality = pixel_quality(image,checked) if checked is not None else None
-            if template_quality is None or (checked_quality is not None and template_independent is not None and
-                    vector_quality_improves(checked_quality,template_independent)):
+            checked_rank = candidate_rank(svg,dict(quality,**checked_quality),assertions) if checked_quality is not None else None
+            independent_improves = (checked_rank is not None and
+                                    (template_checked_rank is None or checked_rank < template_checked_rank))
+            if template_rank is None or independent_improves or not executable:
                 template_svg,template_quality,template_independent = svg,quality.copy(),checked_quality
+                template_rank,template_checked_rank=rank,checked_rank
                 template_raster=raster.copy()
         evaluations += 1; trace.update(identity)
         strategies[strategy]['evaluations'] += 1
@@ -719,6 +730,7 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
     def snapshot(reason):
         return dict(template_local_proposals=template_local_proposals, template_free_proposals=template_free_proposals,
                     template_free_probability=.2 if initial_svg else None,
+                    template_parent_rank=template_rank,
                     description_scene=assertions.get('description_scene'),
                     stop_reason=reason,evaluations=evaluations,distinct_geometries=len(geometries),
                     distinct_rasters=len(rendered_rasters),improvement_history=improvement_history,
@@ -741,6 +753,7 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
                     parameter_space_version=4,
                     local_coordinate_units='source_pixels_and_paint_channels',
                     anchored_resize_actions=copy.deepcopy(resize_actions),
+                    native_resize_actions=copy.deepcopy(native_resize_actions),
                     parameter_history_observations=sum(len(entry[1]) for entry in model_histories.values()),
                     element_evaluations=element_evaluations,operators=operators,
                     strategy=cycle.phase,strategy_switches=cycle.switches,
@@ -909,7 +922,7 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
         candidate,_=proposal
         operators['residual_resize']+=1
         before=improvements
-        measure(candidate,'local')
+        measure(candidate,'local',allow_unrepaired=True)
         operators['residual_resize_improvements']+=int(improvements>before)
         return True
     while time.time() < deadline and not (session and session.reason()):
@@ -931,6 +944,23 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
             record_strategy(strategy)
             if strategy == 'local':
                 template_local_proposals += 1
+                if template_local_turn%8 in (2,6):
+                    from src.imageConverterResidualResize import native_resize
+                    proposal=native_resize(template_svg,w,h,(template_local_turn//8)*2+int(template_local_turn%8==6))
+                    if proposal is not None:
+                        candidate,_=proposal
+                        action=native_resize_actions.setdefault(str(proposal[1]['part']),dict(proposals=0,improvements=0,min_scale=1.,max_scale=1.))
+                        action['proposals']+=1
+                        action['min_scale']=min(action['min_scale'],proposal[1]['scale'])
+                        action['max_scale']=max(action['max_scale'],proposal[1]['scale'])
+                        template_local_turn+=1
+                        operators['native_resize']+=1
+                        strategies['local']['proposals']+=1
+                        before=improvements
+                        measure(candidate,'local',allow_unrepaired=True)
+                        operators['native_resize_improvements']+=int(improvements>before)
+                        action['improvements']+=int(improvements>before)
+                        continue
                 if template_local_turn%8==4 and residual_proposal(template_svg,template_raster,template_local_turn//8):
                     template_local_turn+=1
                     strategies['local']['proposals']+=1

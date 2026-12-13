@@ -1,6 +1,7 @@
 {
   "new": [
-    "tests/test_search_start_scope.py"
+    "tests/test_native_assembly_resize.py",
+    "tests/test_template_search_parent.py"
   ],
   "exclude_files": [
     "*plan_b*",

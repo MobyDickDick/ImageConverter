@@ -46,6 +46,21 @@ PROFILES = {"quick": (35, 45), "normal": (60, 120), "thorough": (120, 240),
 DESCRIPTION_VALIDATION_VERSION = 22
 
 
+def source_revision():
+    """Identify the Python sources a newly started server would load."""
+    digest = hashlib.sha256()
+    for path in sorted((ROOT / 'src').rglob('*.py')):
+        digest.update(path.relative_to(ROOT).as_posix().encode('utf-8'))
+        digest.update(b'\0')
+        digest.update(path.read_bytes())
+    return digest.hexdigest()
+
+
+# Capture once: re-reading files in /api/config would mislabel old imports
+# as current after an edit while the server is still running.
+LOADED_SOURCE_REVISION = source_revision()
+
+
 def explicit_sample_selected(job):
     """A deliberate attachment takes precedence over automatic reuse settings."""
     return bool(job.get('sample') and not job.get('sample_disabled') and (
@@ -2241,6 +2256,7 @@ class Handler(BaseHTTPRequestHandler):
                 if path == '/api/config':
                     return self.json(dict(native_file_dialogs=os.name == 'nt',
                         application='imageconverter_gui', api_version=1,
+                        source_revision=LOADED_SOURCE_REVISION,
                         workbench_native_exports=True,
                         workbench_description_updates=True,
                         parallel_background_conversion=True,
@@ -2519,7 +2535,12 @@ def existing_gui(port: int, directory: Path, *, warn_outdated: bool = False) -> 
                 and isinstance(config.get('data_directory'), str)
                 and Path(config['project_root']).resolve() == ROOT.resolve()
                 and Path(config['data_directory']).resolve() == directory.resolve()):
-            if warn_outdated and not config.get('parallel_background_conversion'):
+            if warn_outdated and config.get('source_revision') != source_revision():
+                print('Der laufende Webserver verwendet einen älteren oder unbekannten '
+                      'Code-Stand. Korrekturen auf der Festplatte sind dort noch nicht aktiv. '
+                      'Bitte stopWebServer.cmd und danach startWebServer.cmd ausführen; '
+                      'anschliessend die Browserseite neu laden.', flush=True)
+            elif warn_outdated and not config.get('parallel_background_conversion'):
                 print('Der laufende Webserver verwendet noch eine ältere Version, die '
                       'manuelle Konvertierungen während des Hintergrunddienstes blockieren kann. '
                       'Bitte stopWebServer.cmd und danach startWebServer.cmd ausführen; '
