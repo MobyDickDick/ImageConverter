@@ -33,7 +33,9 @@ def test_reported_pump_starts_through_real_gui_worker_and_drops_extra_template_l
         uploaded = jobs.upload('neutral-pump.png', buffer.getvalue())
         jobs.attach_sample(uploaded['id'], 'previous.svg', before)
         started = jobs.start(uploaded['id'], DESCRIPTION, 'quick', seed='17')
-        jobs.threads[-1].join(timeout=30)
+        # The quick profile permits 45 seconds plus finalization; do not read
+        # an intermediate "running" snapshot after only 30 seconds.
+        jobs.threads[-1].join(timeout=75)
         result = jobs.snapshot(started['id'])
         assert result['status'] == 'done' and result['result'], result
         report = result['sample_report']

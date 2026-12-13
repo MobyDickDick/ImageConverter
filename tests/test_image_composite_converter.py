@@ -121,6 +121,9 @@ def test_load_optional_module_recovers_after_failed_partial_package(monkeypatch:
 
     monkeypatch.setattr(image_composite_converter, "_optional_dependency_base_dir", lambda: tmp_path)
     monkeypatch.setattr(image_composite_converter.importlib, "import_module", fake_import)
+    # This test exercises failed-import cleanup, independently of host OS/ABI.
+    # Discovery correctly excludes a Linux wheel directory on Windows.
+    monkeypatch.setattr(image_composite_converter, "_vendored_site_packages_dirs", lambda: [windows_dir,vendor_dir])
 
     result = image_composite_converter._load_optional_module("cv2")
 

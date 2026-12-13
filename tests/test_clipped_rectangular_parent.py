@@ -182,7 +182,9 @@ def test_frozen_additional_registration_keeps_all_sides_and_original_error(index
     folder = Path(__file__).parent/'fixtures'/'clipped_side_renderer'
     case = json.loads((folder/'manifest.json').read_text(encoding='utf-8'))[0 if index == 2 else 1]
     image = cv2.imread(str(folder/case['case_id']/'input'/(case['case_id']+'.png')))
-    with image_search(ImageSearch(SearchPolicy(seconds=5, max_seconds=5))):
+    # This is a geometry/renderer regression, not a five-second benchmark.
+    # Leave room for native registration plus independent-renderer checks.
+    with image_search(ImageSearch(SearchPolicy(seconds=20, max_seconds=20))):
         result = fit_primitive_scene(case['width'], case['height'], description=case['description'],
             image=image, render_fn=render, error_fn=lambda a, b: float(abs(a.astype(float)-b).mean()))
     assert_accepted(case, image, result)

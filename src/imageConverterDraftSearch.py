@@ -581,7 +581,7 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
             rejection_reasons['duplicate_svg'] += 1
             return None
         seen.add(identity)
-        if assertions.get('objects'):
+        if assertions.get('objects') and not (existing or allow_unrepaired):
             from src.iCCModules.imageCompositeConverterRepresentation import object_limit_excess
             if object_limit_excess(svg,assertions['objects'],
                     complete=assertions.get('objects_complete',False),

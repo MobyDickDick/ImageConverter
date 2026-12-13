@@ -201,3 +201,24 @@ def test_ineligible_rows_cannot_be_accepted(failing, status):
     with pytest.raises(CatalogError):
         decide(failing)
     assert failing.manual_acceptances == {}
+
+
+def test_accepted_pair_with_fresh_passing_measurements_uses_pixel_pass_label(failing):
+    decide(failing)
+    accepted=failing.payload()['rows'][0]['selected']['svg_sha256']
+    raw=json.loads((failing.report_folder()/'manifest.json').read_text(encoding='utf-8'))
+    row=raw['rows'][0]
+    for candidate in row['candidates']:
+        if candidate['svg_sha256']==accepted:
+            candidate['measurement']=quality(True)
+    row['selected']['measurement']=quality(True)
+    row['status']='pixel_pass'
+    inventory.write_report(failing.root,failing.report_folder(),raw['rows'],
+                           inventory.catalog_summary(failing.root,raw['rows']),{})
+    displayed=failing.payload()['rows'][0]
+    assert displayed['status']=='pixel_pass'
+    assert displayed['manual_acceptance']
+    assert displayed['measured_status']=='pixel_pass'
+    decide(failing,False)
+    assert failing.payload()['rows'][0]['status']=='pixel_pass'
+    assert 'manual_acceptance' not in failing.payload()['rows'][0]

@@ -63,7 +63,8 @@ def test_preview_rejects_detachment_before_pixel_scores(tmp_path):
     finally: manager.close()
 
 
-def test_old_worker_report_cannot_deliver_a_detached_template(tmp_path,monkeypatch):
+@pytest.mark.parametrize('selection',[dict(use_current_svg=True),dict(use_current_svg=False,sample_origin='Geladene Vorlage')])
+def test_old_worker_report_cannot_deliver_a_detached_template(tmp_path,monkeypatch,selection):
     import json
     from src import imageConverterGui as gui
     (tmp_path/'output').mkdir()
@@ -75,9 +76,45 @@ def test_old_worker_report_cannot_deliver_a_detached_template(tmp_path,monkeypat
     monkeypatch.setattr(gui,'reject_description_result',lambda *a,**k:False)
     monkeypatch.setattr(gui,'result_description_error',lambda *a:'')
     monkeypatch.setattr(gui,'saved_svg_quality',lambda *a:dict(passed=True))
-    job=dict(width=40,height=30,sample=True,use_current_svg=True,description='')
+    job=dict(width=40,height=30,sample=True,description='',**selection)
     gui.collect_sample_result(tmp_path,job,0)
     assert (tmp_path/'result.svg').read_bytes()==reference.read_bytes()
     assert job['quality']=='warning'
     assert job['sample_report']['stop_reason']=='template_contacts_retained'
     assert job['sample_report']['rejected_template_topology']=='template_topology:broken_contacts'
+
+
+@pytest.mark.parametrize('job,expected',[
+    (dict(sample=True,sample_origin='Geladene Vorlage',use_current_svg=False),True),
+    (dict(sample=True,sample_explicit=True,use_current_svg=False),True),
+    (dict(sample=True,sample_pending=True,use_current_svg=False),True),
+    (dict(sample=True,sample_origin='Vorhandenes SVG',use_current_svg=False),False),
+    (dict(sample=True,use_current_svg=True),True),
+    (dict(sample=True,sample_explicit=True,sample_disabled=True),False),
+    (dict(sample=False,sample_explicit=True),False),
+])
+def test_template_selection_does_not_confuse_upload_with_automatic_reuse(job,expected):
+    from src.imageConverterGui import sample_reference_active
+    assert sample_reference_active(job) is expected
+
+
+def test_reported_connector_must_not_extend_into_the_crossed_panel():
+    folder=Path(__file__).parent/'fixtures/template_connector'
+    original=(folder/'template.svg').read_text(encoding='utf-8')
+    candidate=(folder/'overdrawn.svg').read_text(encoding='utf-8')
+    guard=TemplateTopology(original,65,50)
+    assert guard.shapes is not None
+    assert not guard.error(original)
+    assert guard.error(candidate)
+
+
+def test_connected_handle_cannot_end_inside_panel_with_same_contacts():
+    original=SVG.replace('x2="28" y2="15"','x2="28" y2="15"')
+    candidate=original.replace('x2="28" y2="15"','x2="33" y2="15"')
+    assert TemplateTopology(original,40,30).error(candidate)
+
+
+def test_connector_may_change_length_while_keeping_its_boundary_attachment():
+    original=SVG
+    candidate=SVG.replace('x2="28" y2="15"','x2="27.8" y2="15"')
+    assert not TemplateTopology(original,40,30).error(candidate)

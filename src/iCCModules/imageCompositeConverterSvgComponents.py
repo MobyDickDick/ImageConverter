@@ -471,7 +471,12 @@ def _compose_components(description, target, *, seconds=30., root=None):
         raster = render_components(svg, width, height)
         if raster is None:
             return True, float('inf')
-        quality = vector_candidate_quality(target, raster, svg)
+        try:
+            quality = vector_candidate_quality(target, raster, svg)
+        except ValueError:
+            if time.monotonic()>=deadline or session and session.reason():
+                return True,float('inf')
+            raise
         evaluations += 1
         return not quality['passed'], vector_quality_score(quality)+quality['overlap_mse']
 

@@ -87,7 +87,7 @@ exit /b %RESULT_CODE%
 :help
 echo Verwendung: run_tests.bat [--install] [--report] [new^|rest^|all^|plan]
 echo.
-echo   new   Neue und direkt betroffene Teile testen ^(Standard^).
+echo   new   Ausschliesslich neu hinzugefuegte Testfaelle ^(Standard^).
 echo   rest  Uebrige Tests; nur nach gruener Stufe new bei gleichem Code.
 echo   all   new und nur bei Erfolg anschliessend rest.
 echo   plan  Auswahl und Ausschluesse anzeigen; keine Tests starten.

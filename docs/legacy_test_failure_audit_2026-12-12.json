@@ -1,0 +1,476 @@
+{
+  "source": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261210-073852-8219cb68\\rest",
+  "old_counts": {
+    "passed": 7844,
+    "skipped": 59,
+    "failed": 50,
+    "timeout": 8
+  },
+  "test_execution": false,
+  "findings": [
+    {
+      "nodeid": "tests/test_circle_linework_runtime.py::test_runtime_rename_and_parser_do_not_substitute_a_font_glyph",
+      "old_status": "failed",
+      "old_seconds": 2.843,
+      "area": "Native Konstruktoren vor partieller generischer Rekonstruktion berücksichtigt",
+      "verification": "Nicht ausgeführt; erneuter aktueller rest-Lauf erforderlich",
+      "old_log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261210-073852-8219cb68\\rest\\tests\\test_circle_linework_runtime\\1\\pytest.log"
+    },
+    {
+      "nodeid": "tests/test_clipped_rectangular_parent.py::test_frozen_additional_registration_keeps_all_sides_and_original_error[10]",
+      "old_status": "failed",
+      "old_seconds": 5.609,
+      "area": "Registrierungsbudget im betroffenen Geometrietest korrigiert",
+      "verification": "Nicht ausgeführt; erneuter aktueller rest-Lauf erforderlich",
+      "old_log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261210-073852-8219cb68\\rest\\tests\\test_clipped_rectangular_parent\\1\\pytest.log"
+    },
+    {
+      "nodeid": "tests/test_colored_symmetric_circle_lines.py::test_real_worker_and_independent_renderer[quick-17-False]",
+      "old_status": "failed",
+      "old_seconds": 46.735,
+      "area": "Native Konstruktoren vor partieller generischer Rekonstruktion berücksichtigt",
+      "verification": "Nicht ausgeführt; erneuter aktueller rest-Lauf erforderlich",
+      "old_log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261210-073852-8219cb68\\rest\\tests\\test_colored_symmetric_circle_lines\\1\\pytest.log"
+    },
+    {
+      "nodeid": "tests/test_colored_symmetric_circle_lines.py::test_real_worker_and_independent_renderer[quick-18-False]",
+      "old_status": "failed",
+      "old_seconds": 46.218,
+      "area": "Native Konstruktoren vor partieller generischer Rekonstruktion berücksichtigt",
+      "verification": "Nicht ausgeführt; erneuter aktueller rest-Lauf erforderlich",
+      "old_log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261210-073852-8219cb68\\rest\\tests\\test_colored_symmetric_circle_lines\\1\\pytest.log"
+    },
+    {
+      "nodeid": "tests/test_colored_symmetric_circle_lines.py::test_real_worker_and_independent_renderer[normal-17-False]",
+      "old_status": "failed",
+      "old_seconds": 121.391,
+      "area": "Native Konstruktoren vor partieller generischer Rekonstruktion berücksichtigt",
+      "verification": "Nicht ausgeführt; erneuter aktueller rest-Lauf erforderlich",
+      "old_log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261210-073852-8219cb68\\rest\\tests\\test_colored_symmetric_circle_lines\\1\\pytest.log"
+    },
+    {
+      "nodeid": "tests/test_colored_symmetric_circle_lines.py::test_real_worker_and_independent_renderer[quick-17-True]",
+      "old_status": "failed",
+      "old_seconds": 46.25,
+      "area": "Native Konstruktoren vor partieller generischer Rekonstruktion berücksichtigt",
+      "verification": "Nicht ausgeführt; erneuter aktueller rest-Lauf erforderlich",
+      "old_log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261210-073852-8219cb68\\rest\\tests\\test_colored_symmetric_circle_lines\\1\\pytest.log"
+    },
+    {
+      "nodeid": "tests/test_colored_symmetric_circle_lines.py::test_published_svg_passes_both_renderers_with_the_original_description",
+      "old_status": "failed",
+      "old_seconds": 0.125,
+      "area": "Gespeicherte weisse Striche an vorhandenen Farbvertrag angepasst",
+      "verification": "Nicht ausgeführt; erneuter aktueller rest-Lauf erforderlich",
+      "old_log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261210-073852-8219cb68\\rest\\tests\\test_colored_symmetric_circle_lines\\1\\pytest.log"
+    },
+    {
+      "nodeid": "tests/test_description_guided_conversion.py::test_reported_valve_has_circle_triangles_gradient_and_native_text[explore5-False]",
+      "old_status": "timeout",
+      "old_seconds": 300,
+      "area": "Native Konstruktoren vor partieller generischer Rekonstruktion berücksichtigt",
+      "verification": "Nicht ausgeführt; erneuter aktueller rest-Lauf erforderlich",
+      "old_log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261210-073852-8219cb68\\rest\\tests\\test_description_guided_conversion\\1\\pytest.log"
+    },
+    {
+      "nodeid": "tests/test_description_registration_search.py::test_real_gui_failed_retries_record_different_searches",
+      "old_status": "failed",
+      "old_seconds": 47.203,
+      "area": "Persistente Entwurfsdiagnose und beide Abschlussereignisse unterstützt",
+      "verification": "Nicht ausgeführt; erneuter aktueller rest-Lauf erforderlich",
+      "old_log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261210-073852-8219cb68\\rest\\tests\\test_description_registration_search\\1\\pytest.log"
+    },
+    {
+      "nodeid": "tests/test_exact_geometric_forms.py::test_reported_original_keeps_its_circle_with_its_unchanged_description",
+      "old_status": "failed",
+      "old_seconds": 8.437,
+      "area": "Native Geometrieprüfung ausgeschnittener Diagonalen vereinheitlicht",
+      "verification": "Nicht ausgeführt; erneuter aktueller rest-Lauf erforderlich",
+      "old_log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261210-073852-8219cb68\\rest\\tests\\test_exact_geometric_forms\\1\\pytest.log"
+    },
+    {
+      "nodeid": "tests/test_form_strategy_memory.py::test_cli_restarts_share_form_history_through_supervised_workers",
+      "old_status": "failed",
+      "old_seconds": 22.203,
+      "area": "Native Konstruktoren vor partieller generischer Rekonstruktion berücksichtigt",
+      "verification": "Nicht ausgeführt; erneuter aktueller rest-Lauf erforderlich",
+      "old_log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261210-073852-8219cb68\\rest\\tests\\test_form_strategy_memory\\1\\pytest.log"
+    },
+    {
+      "nodeid": "tests/test_general_element_search.py::test_reported_image_passes_through_the_general_search",
+      "old_status": "failed",
+      "old_seconds": 26.093,
+      "area": "Kein belastbarer zusätzlicher Fix aus dem veralteten Befund ableitbar; aktueller Lauf nötig",
+      "verification": "Nicht ausgeführt; erneuter aktueller rest-Lauf erforderlich",
+      "old_log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261210-073852-8219cb68\\rest\\tests\\test_general_element_search\\1\\pytest.log"
+    },
+    {
+      "nodeid": "tests/test_hollow_cross_panel_runtime.py::test_real_jpeg_and_unedited_user_description[AC0140_L.jpg]",
+      "old_status": "failed",
+      "old_seconds": 7.656,
+      "area": "Native Geometrieprüfung ausgeschnittener Diagonalen vereinheitlicht",
+      "verification": "Nicht ausgeführt; erneuter aktueller rest-Lauf erforderlich",
+      "old_log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261210-073852-8219cb68\\rest\\tests\\test_hollow_cross_panel_runtime\\1\\pytest.log"
+    },
+    {
+      "nodeid": "tests/test_hollow_cross_panel_runtime.py::test_real_jpeg_and_unedited_user_description[AC0140_M.jpg]",
+      "old_status": "failed",
+      "old_seconds": 5.516,
+      "area": "Native Geometrieprüfung ausgeschnittener Diagonalen vereinheitlicht",
+      "verification": "Nicht ausgeführt; erneuter aktueller rest-Lauf erforderlich",
+      "old_log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261210-073852-8219cb68\\rest\\tests\\test_hollow_cross_panel_runtime\\1\\pytest.log"
+    },
+    {
+      "nodeid": "tests/test_hollow_cross_panel_runtime.py::test_parallel_pair_wording_and_cutout_wording_have_the_same_structure[Linien]",
+      "old_status": "failed",
+      "old_seconds": 0.11,
+      "area": "Native Geometrieprüfung ausgeschnittener Diagonalen vereinheitlicht",
+      "verification": "Nicht ausgeführt; erneuter aktueller rest-Lauf erforderlich",
+      "old_log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261210-073852-8219cb68\\rest\\tests\\test_hollow_cross_panel_runtime\\1\\pytest.log"
+    },
+    {
+      "nodeid": "tests/test_hollow_cross_panel_runtime.py::test_parallel_pair_wording_and_cutout_wording_have_the_same_structure[Linen]",
+      "old_status": "failed",
+      "old_seconds": 0.125,
+      "area": "Native Geometrieprüfung ausgeschnittener Diagonalen vereinheitlicht",
+      "verification": "Nicht ausgeführt; erneuter aktueller rest-Lauf erforderlich",
+      "old_log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261210-073852-8219cb68\\rest\\tests\\test_hollow_cross_panel_runtime\\1\\pytest.log"
+    },
+    {
+      "nodeid": "tests/test_hollow_cross_panel_runtime.py::test_wrong_template_can_switch_to_a_fresh_construction_from_its_own_raster",
+      "old_status": "failed",
+      "old_seconds": 6.703,
+      "area": "Native Geometrieprüfung ausgeschnittener Diagonalen vereinheitlicht",
+      "verification": "Nicht ausgeführt; erneuter aktueller rest-Lauf erforderlich",
+      "old_log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261210-073852-8219cb68\\rest\\tests\\test_hollow_cross_panel_runtime\\1\\pytest.log"
+    },
+    {
+      "nodeid": "tests/test_image_composite_converter.py::test_load_optional_module_recovers_after_failed_partial_package",
+      "old_status": "failed",
+      "old_seconds": 0.296,
+      "area": "OS-unabhängiger isolierter Import-Retry-Test korrigiert",
+      "verification": "Nicht ausgeführt; erneuter aktueller rest-Lauf erforderlich",
+      "old_log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261210-073852-8219cb68\\rest\\tests\\test_image_composite_converter\\1\\pytest.log"
+    },
+    {
+      "nodeid": "tests/test_image_composite_converter.py::test_ac08_regression_suite_preserves_previously_good_variants[AC0835_S-semantic_raster_short_label_disk]",
+      "old_status": "timeout",
+      "old_seconds": 300,
+      "area": "Kein belastbarer zusätzlicher Fix aus dem veralteten Befund ableitbar; aktueller Lauf nötig",
+      "verification": "Nicht ausgeführt; erneuter aktueller rest-Lauf erforderlich",
+      "old_log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261210-073852-8219cb68\\rest\\tests\\test_image_composite_converter\\1\\pytest.log"
+    },
+    {
+      "nodeid": "tests/test_image_composite_converter.py::test_ac08_regression_suite_preserves_previously_good_variants[AC0837_L-semantic_ok]",
+      "old_status": "failed",
+      "old_seconds": 42.938,
+      "area": "Kein belastbarer zusätzlicher Fix aus dem veralteten Befund ableitbar; aktueller Lauf nötig",
+      "verification": "Nicht ausgeführt; erneuter aktueller rest-Lauf erforderlich",
+      "old_log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261210-073852-8219cb68\\rest\\tests\\test_image_composite_converter\\2\\pytest.log"
+    },
+    {
+      "nodeid": "tests/test_image_composite_converter.py::test_ac08_semantic_anchor_variants_ac0812_only",
+      "old_status": "failed",
+      "old_seconds": 1.031,
+      "area": "Frühere Pfadauflösung für verschobene Eingaben vorhanden",
+      "verification": "Nicht ausgeführt; erneuter aktueller rest-Lauf erforderlich",
+      "old_log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261210-073852-8219cb68\\rest\\tests\\test_image_composite_converter\\2\\pytest.log"
+    },
+    {
+      "nodeid": "tests/test_image_converter_gui.py::test_bottom_arrow_user_description_reaches_real_gui_converter[bottom_user-M]",
+      "old_status": "failed",
+      "old_seconds": 46.437,
+      "area": "Native Konstruktoren vor partieller generischer Rekonstruktion berücksichtigt",
+      "verification": "Nicht ausgeführt; erneuter aktueller rest-Lauf erforderlich",
+      "old_log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261210-073852-8219cb68\\rest\\tests\\test_image_converter_gui\\1\\pytest.log"
+    },
+    {
+      "nodeid": "tests/test_image_converter_gui.py::test_bottom_arrow_user_description_reaches_real_gui_converter[bottom_user-S]",
+      "old_status": "failed",
+      "old_seconds": 46.079,
+      "area": "Native Konstruktoren vor partieller generischer Rekonstruktion berücksichtigt",
+      "verification": "Nicht ausgeführt; erneuter aktueller rest-Lauf erforderlich",
+      "old_log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261210-073852-8219cb68\\rest\\tests\\test_image_converter_gui\\1\\pytest.log"
+    },
+    {
+      "nodeid": "tests/test_image_converter_gui.py::test_bottom_arrow_user_description_reaches_real_gui_converter[tubes_catalog-M]",
+      "old_status": "timeout",
+      "old_seconds": 300,
+      "area": "Native Konstruktoren vor partieller generischer Rekonstruktion berücksichtigt",
+      "verification": "Nicht ausgeführt; erneuter aktueller rest-Lauf erforderlich",
+      "old_log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261210-073852-8219cb68\\rest\\tests\\test_image_converter_gui\\1\\pytest.log"
+    },
+    {
+      "nodeid": "tests/test_image_converter_gui.py::test_bottom_arrow_user_description_reaches_real_gui_converter[tubes_catalog-S]",
+      "old_status": "timeout",
+      "old_seconds": 300,
+      "area": "Native Konstruktoren vor partieller generischer Rekonstruktion berücksichtigt",
+      "verification": "Nicht ausgeführt; erneuter aktueller rest-Lauf erforderlich",
+      "old_log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261210-073852-8219cb68\\rest\\tests\\test_image_converter_gui\\2\\pytest.log"
+    },
+    {
+      "nodeid": "tests/test_image_converter_gui.py::test_red_crossbar_user_description_reaches_real_gui_converter",
+      "old_status": "failed",
+      "old_seconds": 45.985,
+      "area": "Native Konstruktoren vor partieller generischer Rekonstruktion berücksichtigt",
+      "verification": "Nicht ausgeführt; erneuter aktueller rest-Lauf erforderlich",
+      "old_log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261210-073852-8219cb68\\rest\\tests\\test_image_converter_gui\\3\\pytest.log"
+    },
+    {
+      "nodeid": "tests/test_image_converter_gui.py::test_centered_arrow_user_description_reaches_real_gui_converter",
+      "old_status": "failed",
+      "old_seconds": 46.188,
+      "area": "Native Konstruktoren vor partieller generischer Rekonstruktion berücksichtigt",
+      "verification": "Nicht ausgeführt; erneuter aktueller rest-Lauf erforderlich",
+      "old_log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261210-073852-8219cb68\\rest\\tests\\test_image_converter_gui\\3\\pytest.log"
+    },
+    {
+      "nodeid": "tests/test_image_converter_gui.py::test_circle_with_left_handle_never_grows_a_residual_rim_line",
+      "old_status": "timeout",
+      "old_seconds": 300,
+      "area": "Native Konstruktoren vor partieller generischer Rekonstruktion berücksichtigt",
+      "verification": "Nicht ausgeführt; erneuter aktueller rest-Lauf erforderlich",
+      "old_log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261210-073852-8219cb68\\rest\\tests\\test_image_converter_gui\\3\\pytest.log"
+    },
+    {
+      "nodeid": "tests/test_image_converter_gui.py::test_unedited_user_description_converts_through_real_gui_worker",
+      "old_status": "failed",
+      "old_seconds": 46.875,
+      "area": "Native Konstruktoren vor partieller generischer Rekonstruktion berücksichtigt",
+      "verification": "Nicht ausgeführt; erneuter aktueller rest-Lauf erforderlich",
+      "old_log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261210-073852-8219cb68\\rest\\tests\\test_image_converter_gui\\4\\pytest.log"
+    },
+    {
+      "nodeid": "tests/test_image_converter_gui.py::test_hollow_diagonal_and_diamond_survive_fresh_and_sample_gui_paths[False]",
+      "old_status": "failed",
+      "old_seconds": 46.672,
+      "area": "Native Konstruktoren vor partieller generischer Rekonstruktion berücksichtigt",
+      "verification": "Nicht ausgeführt; erneuter aktueller rest-Lauf erforderlich",
+      "old_log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261210-073852-8219cb68\\rest\\tests\\test_image_converter_gui\\4\\pytest.log"
+    },
+    {
+      "nodeid": "tests/test_image_converter_gui.py::test_hollow_diagonal_and_diamond_survive_fresh_and_sample_gui_paths[True]",
+      "old_status": "failed",
+      "old_seconds": 46.875,
+      "area": "Native Konstruktoren vor partieller generischer Rekonstruktion berücksichtigt",
+      "verification": "Nicht ausgeführt; erneuter aktueller rest-Lauf erforderlich",
+      "old_log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261210-073852-8219cb68\\rest\\tests\\test_image_converter_gui\\4\\pytest.log"
+    },
+    {
+      "nodeid": "tests/test_image_recognition.py::test_plain_shape_recognition_reaches_real_converter_without_user_description",
+      "old_status": "failed",
+      "old_seconds": 46.281,
+      "area": "Native Konstruktoren vor partieller generischer Rekonstruktion berücksichtigt",
+      "verification": "Nicht ausgeführt; erneuter aktueller rest-Lauf erforderlich",
+      "old_log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261210-073852-8219cb68\\rest\\tests\\test_image_recognition\\1\\pytest.log"
+    },
+    {
+      "nodeid": "tests/test_indexed_conversion_history.py::test_real_anonymous_worker_with_complete_user_description[17]",
+      "old_status": "failed",
+      "old_seconds": 46.609,
+      "area": "Native Konstruktoren vor partieller generischer Rekonstruktion berücksichtigt",
+      "verification": "Nicht ausgeführt; erneuter aktueller rest-Lauf erforderlich",
+      "old_log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261210-073852-8219cb68\\rest\\tests\\test_indexed_conversion_history\\1\\pytest.log"
+    },
+    {
+      "nodeid": "tests/test_indexed_conversion_history.py::test_real_anonymous_worker_with_complete_user_description[42]",
+      "old_status": "failed",
+      "old_seconds": 46.094,
+      "area": "Native Konstruktoren vor partieller generischer Rekonstruktion berücksichtigt",
+      "verification": "Nicht ausgeführt; erneuter aktueller rest-Lauf erforderlich",
+      "old_log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261210-073852-8219cb68\\rest\\tests\\test_indexed_conversion_history\\1\\pytest.log"
+    },
+    {
+      "nodeid": "tests/test_joined_triangle_badge.py::test_failed_population_replays_real_candidates_and_uses_larger_work_budget[None]",
+      "old_status": "failed",
+      "old_seconds": 40.625,
+      "area": "Geometrisch zu kleiner Test-Canvas korrigiert",
+      "verification": "Nicht ausgeführt; erneuter aktueller rest-Lauf erforderlich",
+      "old_log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261210-073852-8219cb68\\rest\\tests\\test_joined_triangle_badge\\1\\pytest.log"
+    },
+    {
+      "nodeid": "tests/test_left_stem_labeled_square_runtime.py::test_whole_scene_translation_does_not_change_handle_direction[probe_01]",
+      "old_status": "timeout",
+      "old_seconds": 300,
+      "area": "Native Konstruktoren vor partieller generischer Rekonstruktion berücksichtigt",
+      "verification": "Nicht ausgeführt; erneuter aktueller rest-Lauf erforderlich",
+      "old_log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261210-073852-8219cb68\\rest\\tests\\test_left_stem_labeled_square_runtime\\1\\pytest.log"
+    },
+    {
+      "nodeid": "tests/test_paired_line_panel_runtime.py::test_gui_cli_upload_with_user_description_passes_saved_result_check[273]",
+      "old_status": "failed",
+      "old_seconds": 5.75,
+      "area": "Frühere Korrektur der scoped Liniensymmetrie vorhanden",
+      "verification": "Nicht ausgeführt; erneuter aktueller rest-Lauf erforderlich",
+      "old_log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261210-073852-8219cb68\\rest\\tests\\test_paired_line_panel_runtime\\1\\pytest.log"
+    },
+    {
+      "nodeid": "tests/test_paired_line_panel_runtime.py::test_gui_cli_upload_with_user_description_passes_saved_result_check[1947]",
+      "old_status": "failed",
+      "old_seconds": 5.062,
+      "area": "Frühere Korrektur der scoped Liniensymmetrie vorhanden",
+      "verification": "Nicht ausgeführt; erneuter aktueller rest-Lauf erforderlich",
+      "old_log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261210-073852-8219cb68\\rest\\tests\\test_paired_line_panel_runtime\\1\\pytest.log"
+    },
+    {
+      "nodeid": "tests/test_partitioned_rhombus.py::test_real_gui_worker_converts_anonymous_upload_without_template",
+      "old_status": "failed",
+      "old_seconds": 121.656,
+      "area": "Native Konstruktoren vor partieller generischer Rekonstruktion berücksichtigt",
+      "verification": "Nicht ausgeführt; erneuter aktueller rest-Lauf erforderlich",
+      "old_log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261210-073852-8219cb68\\rest\\tests\\test_partitioned_rhombus\\1\\pytest.log"
+    },
+    {
+      "nodeid": "tests/test_plain_vertical_square_stem.py::test_gui_worker_passes_without_changing_description[False]",
+      "old_status": "failed",
+      "old_seconds": 46.718,
+      "area": "Native Konstruktoren vor partieller generischer Rekonstruktion berücksichtigt",
+      "verification": "Nicht ausgeführt; erneuter aktueller rest-Lauf erforderlich",
+      "old_log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261210-073852-8219cb68\\rest\\tests\\test_plain_vertical_square_stem\\1\\pytest.log"
+    },
+    {
+      "nodeid": "tests/test_plain_vertical_square_stem.py::test_gui_worker_passes_without_changing_description[True]",
+      "old_status": "failed",
+      "old_seconds": 45.985,
+      "area": "Native Konstruktoren vor partieller generischer Rekonstruktion berücksichtigt",
+      "verification": "Nicht ausgeführt; erneuter aktueller rest-Lauf erforderlich",
+      "old_log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261210-073852-8219cb68\\rest\\tests\\test_plain_vertical_square_stem\\1\\pytest.log"
+    },
+    {
+      "nodeid": "tests/test_review_conversion_quality.py::test_ac0022_committed_dual_arrow_svg_uses_mask_refinement_below_review_gate",
+      "old_status": "failed",
+      "old_seconds": 0.656,
+      "area": "Bereits aktualisierte native Qualitäts-Snapshots und Erwartungen vorhanden",
+      "verification": "Nicht ausgeführt; erneuter aktueller rest-Lauf erforderlich",
+      "old_log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261210-073852-8219cb68\\rest\\tests\\test_review_conversion_quality\\1\\pytest.log"
+    },
+    {
+      "nodeid": "tests/test_review_conversion_quality.py::test_ac0150_2_committed_svg_preserves_saturated_chevron_quality",
+      "old_status": "failed",
+      "old_seconds": 0.578,
+      "area": "Bereits aktualisierte native Qualitäts-Snapshots und Erwartungen vorhanden",
+      "verification": "Nicht ausgeführt; erneuter aktueller rest-Lauf erforderlich",
+      "old_log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261210-073852-8219cb68\\rest\\tests\\test_review_conversion_quality\\1\\pytest.log"
+    },
+    {
+      "nodeid": "tests/test_review_conversion_quality.py::test_ac0130_m_committed_svg_preserves_visible_vertical_partition_quality",
+      "old_status": "failed",
+      "old_seconds": 0.578,
+      "area": "Bereits aktualisierte native Qualitäts-Snapshots und Erwartungen vorhanden",
+      "verification": "Nicht ausgeführt; erneuter aktueller rest-Lauf erforderlich",
+      "old_log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261210-073852-8219cb68\\rest\\tests\\test_review_conversion_quality\\1\\pytest.log"
+    },
+    {
+      "nodeid": "tests/test_rounded_outlines.py::test_rounding_stays_bound_to_rectangles_alongside_an_outlined_circle",
+      "old_status": "failed",
+      "old_seconds": 5.391,
+      "area": "Registrierungsbudget im betroffenen Geometrietest korrigiert",
+      "verification": "Nicht ausgeführt; erneuter aktueller rest-Lauf erforderlich",
+      "old_log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261210-073852-8219cb68\\rest\\tests\\test_rounded_outlines\\1\\pytest.log"
+    },
+    {
+      "nodeid": "tests/test_sample_orientation.py::test_refine_fits_rotated_and_mirrored_samples[37-1-1-0.8-5.0--3.0]",
+      "old_status": "failed",
+      "old_seconds": 5.407,
+      "area": "Testvertrag für zulässige Farboptimierung korrigiert",
+      "verification": "Nicht ausgeführt; erneuter aktueller rest-Lauf erforderlich",
+      "old_log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261210-073852-8219cb68\\rest\\tests\\test_sample_orientation\\1\\pytest.log"
+    },
+    {
+      "nodeid": "tests/test_sample_start_regression.py::test_reported_pump_starts_through_real_gui_worker_and_drops_extra_template_lines",
+      "old_status": "failed",
+      "old_seconds": 31.375,
+      "area": "Vorzeitiges Lesen eines laufenden Workers korrigiert",
+      "verification": "Nicht ausgeführt; erneuter aktueller rest-Lauf erforderlich",
+      "old_log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261210-073852-8219cb68\\rest\\tests\\test_sample_start_regression\\1\\pytest.log"
+    },
+    {
+      "nodeid": "tests/test_satisfactory_regression_battery.py::test_satisfactory_baseline_has_pairs",
+      "old_status": "failed",
+      "old_seconds": 0.203,
+      "area": "Frühere Pfadauflösung für verschobene Eingaben vorhanden",
+      "verification": "Nicht ausgeführt; erneuter aktueller rest-Lauf erforderlich",
+      "old_log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261210-073852-8219cb68\\rest\\tests\\test_satisfactory_regression_battery\\1\\pytest.log"
+    },
+    {
+      "nodeid": "tests/test_svg_components.py::test_automatic_placement_passes_independent_pixel_gates",
+      "old_status": "failed",
+      "old_seconds": 6.25,
+      "area": "Abbruch am Renderer-Budgetende behandelt",
+      "verification": "Nicht ausgeführt; erneuter aktueller rest-Lauf erforderlich",
+      "old_log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261210-073852-8219cb68\\rest\\tests\\test_svg_components\\1\\pytest.log"
+    },
+    {
+      "nodeid": "tests/test_three_way_valve_runtime.py::test_real_auto_dispatch_is_filename_invariant_and_catalog_free",
+      "old_status": "timeout",
+      "old_seconds": 300,
+      "area": "Native Konstruktoren vor partieller generischer Rekonstruktion berücksichtigt",
+      "verification": "Nicht ausgeführt; erneuter aktueller rest-Lauf erforderlich",
+      "old_log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261210-073852-8219cb68\\rest\\tests\\test_three_way_valve_runtime\\1\\pytest.log"
+    },
+    {
+      "nodeid": "tests/test_three_wing_circle.py::test_real_worker_and_independent_renderer[quick-17]",
+      "old_status": "failed",
+      "old_seconds": 46.344,
+      "area": "Native Konstruktoren vor partieller generischer Rekonstruktion berücksichtigt",
+      "verification": "Nicht ausgeführt; erneuter aktueller rest-Lauf erforderlich",
+      "old_log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261210-073852-8219cb68\\rest\\tests\\test_three_wing_circle\\1\\pytest.log"
+    },
+    {
+      "nodeid": "tests/test_three_wing_circle.py::test_real_worker_and_independent_renderer[quick-18]",
+      "old_status": "failed",
+      "old_seconds": 46.015,
+      "area": "Native Konstruktoren vor partieller generischer Rekonstruktion berücksichtigt",
+      "verification": "Nicht ausgeführt; erneuter aktueller rest-Lauf erforderlich",
+      "old_log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261210-073852-8219cb68\\rest\\tests\\test_three_wing_circle\\1\\pytest.log"
+    },
+    {
+      "nodeid": "tests/test_three_wing_circle.py::test_real_worker_and_independent_renderer[normal-17]",
+      "old_status": "failed",
+      "old_seconds": 121.5,
+      "area": "Native Konstruktoren vor partieller generischer Rekonstruktion berücksichtigt",
+      "verification": "Nicht ausgeführt; erneuter aktueller rest-Lauf erforderlich",
+      "old_log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261210-073852-8219cb68\\rest\\tests\\test_three_wing_circle\\1\\pytest.log"
+    },
+    {
+      "nodeid": "tests/test_three_wing_circle.py::test_real_server_loop_runs_new_seeds_and_keeps_the_winner_on_stop",
+      "old_status": "failed",
+      "old_seconds": 92.547,
+      "area": "Native Konstruktoren vor partieller generischer Rekonstruktion berücksichtigt",
+      "verification": "Nicht ausgeführt; erneuter aktueller rest-Lauf erforderlich",
+      "old_log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261210-073852-8219cb68\\rest\\tests\\test_three_wing_circle\\1\\pytest.log"
+    },
+    {
+      "nodeid": "tests/test_three_wing_valve_description.py::test_real_gui_worker_discards_the_reported_incomplete_square",
+      "old_status": "failed",
+      "old_seconds": 47.25,
+      "area": "Native Konstruktoren vor partieller generischer Rekonstruktion berücksichtigt",
+      "verification": "Nicht ausgeführt; erneuter aktueller rest-Lauf erforderlich",
+      "old_log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261210-073852-8219cb68\\rest\\tests\\test_three_wing_valve_description\\1\\pytest.log"
+    },
+    {
+      "nodeid": "tests/test_two_way_valve_description.py::test_real_gui_worker_replaces_stale_circle_and_preserves_description[AC0201_M.jpg-Es ist ein motorgetriebenes Zweiwegventil. Die beiden Ventile sind horizontal angeordnet. Der Motor ist als Kelle mit Griff nach unten realisiert Bei den Ventilen werden die beiden Formen zusammengeh\\xe4ngt und ein Farb\\xfcbergang gezeichnet.]",
+      "old_status": "failed",
+      "old_seconds": 47.047,
+      "area": "Native Konstruktoren vor partieller generischer Rekonstruktion berücksichtigt",
+      "verification": "Nicht ausgeführt; erneuter aktueller rest-Lauf erforderlich",
+      "old_log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261210-073852-8219cb68\\rest\\tests\\test_two_way_valve_description\\1\\pytest.log"
+    },
+    {
+      "nodeid": "tests/test_two_way_valve_description.py::test_real_gui_worker_replaces_stale_circle_and_preserves_description[AC0201_S_sia.jpg-Es ist ein motorgetriebenes Zweiwegventil. Die beiden Ventile sind horizontal angeordnet. Der Motor ist als Quadrat mit einem Griff nach unten realisiert. Die Diagonalen des Quadrats sind dunkelgrau, genau gleich wie der Rand des Quadrats. Bei den Ventilen werden die beiden Formen zusammengeh\\xe4ngt und ein Farb\\xfcbergang gezeichnet.]",
+      "old_status": "failed",
+      "old_seconds": 46.0,
+      "area": "Native Konstruktoren vor partieller generischer Rekonstruktion berücksichtigt",
+      "verification": "Nicht ausgeführt; erneuter aktueller rest-Lauf erforderlich",
+      "old_log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261210-073852-8219cb68\\rest\\tests\\test_two_way_valve_description\\1\\pytest.log"
+    },
+    {
+      "nodeid": "tests/test_zigzag_panel_runtime.py::test_real_raster_and_standalone_description_pass[AC0130_S]",
+      "old_status": "timeout",
+      "old_seconds": 300,
+      "area": "Native Konstruktoren vor partieller generischer Rekonstruktion berücksichtigt",
+      "verification": "Nicht ausgeführt; erneuter aktueller rest-Lauf erforderlich",
+      "old_log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261210-073852-8219cb68\\rest\\tests\\test_zigzag_panel_runtime\\1\\pytest.log"
+    }
+  ]
+}

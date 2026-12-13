@@ -120,7 +120,9 @@ def test_labels_and_three_shared_apices_are_checked_on_the_output():
 def test_failed_population_replays_real_candidates_and_uses_larger_work_budget(tmp_path,text):
     # This independent raster cannot be explained by a single circle. A larger
     # work budget must continue the search, even when the incumbent stays equal.
-    raster=(np.indices((20,24)).sum(axis=0)%4<2).astype('uint8')*180+40
+    # Leave geometric room for the joined scene and its minimum-size label.
+    # A 20x24 canvas rejected every legal proposal before any rendering.
+    raster=(np.indices((80,96)).sum(axis=0)%4<2).astype('uint8')*180+40
     image=np.repeat(raster[:,:,None],3,axis=2)
     def run(seed,budget):
         calls=[]

@@ -438,6 +438,9 @@ def test_served_preview_protects_template_across_worker_handoffs(manager,monkeyp
     candidate.write_text(SVG.replace('cx="32"','cx="5"'))
     assert manager.preview_file(job['id'])==folder/'sample.svg'
     job['use_current_svg']=False
+    # Disabling automatic reuse does not disable an explicitly attached SVG.
+    assert manager.preview_file(job['id'])==folder/'sample.svg'
+    job['sample_disabled']=True
     assert manager.preview_file(job['id'])==candidate
 
 

@@ -153,9 +153,14 @@ function renderDescriptionCheck(job) {
     container.textContent = 'Beschreibung geändert. Für diesen Text liegt noch keine aktuelle Prüfung vor.';
     return;
   }
-  container.classList.toggle('quality-warning', report.status === 'mismatch');
+  container.classList.toggle('quality-warning', report.status === 'mismatch' || (report.wording_hints || []).length > 0);
   const message = document.createElement('strong'); message.textContent = report.message;
   container.append(message);
+  for (const hint of report.wording_hints || []) {
+    const line = document.createElement('p'); line.className = 'hint';
+    line.textContent = `Hinweis zur Schreibweise · ${hint.message}`;
+    container.append(line);
+  }
   for (const check of report.checks || []) {
     const line = document.createElement('p'); line.className = 'hint';
     line.textContent = `${check.status === 'mismatch' ? 'Abweichung' : 'Übereinstimmung'} · ${check.message}`;
@@ -245,7 +250,7 @@ function renderJob(job, select = false) {
   $("source-empty").hidden = true;
   $("file-info").textContent = `${job.name} · ${job.width} × ${job.height} px`;
   $("source-meta").textContent = `${job.width} × ${job.height} px`;
-  if ($("template-review").dataset.job !== job.id || $("template-review").dataset.revision !== (job.sample_revision || "") || $("template-review").dataset.description !== job.description) {
+  if ($("template-review").dataset.job !== job.id || $("template-review").dataset.revision !== reviewRevision(job, $("template-review").dataset.kind || "sample") || $("template-review").dataset.description !== job.description) {
     $("template-review").hidden = true;
     $("template-review-status").textContent = "";
   }
@@ -289,6 +294,7 @@ function renderJob(job, select = false) {
   $("elapsed").textContent = job.elapsed ? `${Math.round(job.elapsed)} s` : "";
   $("log").textContent = job.log || "Das Protokoll erscheint nach dem Start der Konvertierung.";
   $("review-template").disabled = running || !job.sample;
+  $("review-result").disabled = running || !canSave;
   $("approve-sample").disabled = running || !job.sample;
   $("approve-result").disabled = running || !canSave;
   $("remove-approval").hidden = !job.manual_approval;
@@ -679,24 +685,36 @@ for (const [id, kind] of [["approve-sample", "sample"], ["approve-result", "resu
   });
 }
 
-$("review-template").addEventListener("click", async () => {
+function reviewRevision(job, kind) {
+  return String(kind === "sample" ? (job.sample_revision || "") : (job.export_revision || job.preview_revision || job.elapsed || ""));
+}
+async function reviewVector(kind) {
   if (!current || activeId) return;
-  const jobId = current.id, revision = current.sample_revision, description = current.description;
+  const jobId = current.id, revision = reviewRevision(current, kind), description = current.description;
   $("review-template").disabled = true;
-  $("template-review-status").textContent = "Vorlage wird geprüft …";
+  $("review-result").disabled = true;
+  $("template-review-status").textContent = kind === "result" ? "Ergebnis wird geprüft …" : "Vorlage wird geprüft …";
   try {
-    const report = await post(`/api/jobs/${jobId}/review`, {});
-    if (current?.id !== jobId || current.sample_revision !== revision || current.description !== description) return;
+    const report = await post(`/api/jobs/${jobId}/review`, {kind});
+    if (current?.id !== jobId || reviewRevision(current, kind) !== revision || current.description !== description) return;
     $("template-review-status").textContent = report.message;
     const metric = q => q ? `IoU ${(100*q.foreground_iou).toFixed(1)} %, Pixelfehler ${q.normalized_mse.toFixed(6)}` : "nicht verfügbar";
     $("template-review-report").textContent = `Bildvergleich: ${metric(report.primary)} · Unabhängige Prüfung: ${metric(report.independent)} · Beschreibung: ${report.description_error || (report.description.trim() ? "bestanden" : "fehlt")} ${report.renderer_error || ""}`;
-    for (const name of ["original","rendered","difference","ink"]) $("review-"+name).src = `/api/jobs/${jobId}/review${name}?v=${Date.now()}`;
+    for (const name of ["original","rendered","difference","ink"]) $("review-"+name).src = `/api/jobs/${jobId}/review${name}?kind=${kind}&v=${Date.now()}`;
+    $("review-rendered-caption").textContent = kind === "result" ? "Gerendertes Ergebnis" : "Gerenderte Vorlage";
+    $("review-rendered").alt = kind === "result" ? "Gerendertes SVG-Ergebnis" : "Gerenderte SVG-Vorlage";
+    $("template-review").dataset.kind = kind;
     $("template-review").dataset.job = jobId;
     $("template-review").dataset.revision = revision || "";
     $("template-review").dataset.description = description;
     $("template-review").hidden = false;
   } catch (error) { $("template-review-status").textContent = error.message; }
-  finally { $("review-template").disabled = Boolean(activeId) || !current?.sample; }
-});
+  finally {
+    $("review-template").disabled = Boolean(activeId) || !current?.sample;
+    $("review-result").disabled = Boolean(activeId) || !(current?.export_available ?? current?.result);
+  }
+}
+$("review-template").addEventListener("click", () => reviewVector("sample"));
+$("review-result").addEventListener("click", () => reviewVector("result"));
 
 init();

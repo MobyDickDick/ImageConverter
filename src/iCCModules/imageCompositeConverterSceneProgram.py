@@ -195,7 +195,8 @@ def scene_program(description):
     # A quoted label belongs to the declared circle, not to a replacement
     # circle-only model. Consume the complete supported sentence before the
     # unsupported-language check, preserving the original letter case.
-    label_pattern = r'\bin der (?:kelle|kreisscheibe) ist ein ["„]([A-Za-z0-9])["“] geschrieben[.]?'
+    label_pattern = (r'\b(?:in der (?:kelle|kreisscheibe)|im kreis) ist (?:ein )?'
+                     r'["„]([A-Za-z0-9])["“] geschrieben[.]?')
     labels = re.findall(label_pattern, normalized, re.IGNORECASE)
     text = re.sub(label_pattern, '', normalized, flags=re.IGNORECASE).casefold()
     if len(labels) > 1 or re.search(r'["„“]', text):
@@ -245,7 +246,7 @@ def scene_program(description):
                     if obj['kind']==kind and 'side' not in obj:
                         obj['side']=section[1]
     stem_direction = None
-    match = re.search(r'\bgriff\s+(?:nach\s+)?(rechts|links|oben|unten)\b', text)
+    match = re.search(r'\bgriff\s+(?:(?:nach|gegen)\s+)?(rechts|links|oben|unten)\b', text)
     if match:
         stem_direction = dict(rechts=0., unten=math.pi/2, links=math.pi, oben=-math.pi/2)[match[1]]
     relations = []
@@ -450,7 +451,7 @@ def validate_program_svg(svg, program, tolerance=.01):
         kind=node.tag.rsplit('}',1)[-1]
         if identifier:
             if kind=='text':
-                size=float(node.get('font-size','0'))
+                size=float(node.get('font-size','0').removesuffix('px'))
                 import fitz
                 label=''.join(node.itertext())
                 width=fitz.Font('hebo').text_length(label,fontsize=size)

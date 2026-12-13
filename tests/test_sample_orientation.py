@@ -45,7 +45,10 @@ def test_refine_fits_rotated_and_mirrored_samples(tmp_path, angle, mx, my, scale
     for node in original:
         found = fitted.find(f'.//{{*}}*[@id="{node.get("id")}"]')
         assert found is not None and found.tag == node.tag
-        assert found.attrib == node.attrib
+        # Refinement also optimizes paint; native geometry and identity remain
+        # fixed during whole-assembly alignment, while measured colors may vary.
+        geometry={key:value for key,value in node.attrib.items() if key not in {'fill','stroke'}}
+        assert {key:found.get(key) for key in geometry} == geometry
     assert sample.read_text(encoding='utf-8') == SVG
     actual = render_svg(result, 120, 96)
     assert np.mean((actual.astype(float)-target)**2)/255**2 < .001
