@@ -379,6 +379,37 @@ def native_neighbor(svg, turn, *, grayscale=False, rng=None, broad=False):
     from xml.etree import ElementTree as ET
     from src.imageConverterSample import parameters, adjusted
     root = ET.fromstring(svg)
+    if broad:
+        from src.iCCModules.imageCompositeConverterArrowAssertions import _compose,_transform
+        from src.iCCModules.imageCompositeConverterRepresentation import EXCLUDED
+        view=[float(v) for v in root.get('viewBox','').replace(',',' ').split()]
+        width,height=float(root.get('width',64)),float(root.get('height',64))
+        x,y,width,height=view if len(view)==4 else (0.,0.,width,height)
+        content=[]
+        for node in list(root):
+            tag=node.tag.rsplit('}',1)[-1]
+            if tag in EXCLUDED or tag in {'title','desc','metadata'}:
+                continue
+            if tag=='rect' and (node.get('data-role')=='background' or
+                    node.get('width')==root.get('width') and node.get('height')==root.get('height')
+                    and node.get('stroke','none')=='none'):
+                continue
+            content.append(node)
+        if not content:
+            return None
+        if len(content)==1 and content[0].get('data-native-exploration')=='1':
+            group=content[0]
+        else:
+            group=ET.Element('{http://www.w3.org/2000/svg}g',{'data-native-exploration':'1'})
+            for node in content:
+                root.remove(node);group.append(node)
+            root.append(group)
+        dx,dy=rng.normal(0,.06,2)*[width,height]
+        factor=float(rng.uniform(.8,1.2));cx,cy=x+width/2,y+height/2
+        delta=f'translate({dx} {dy}) translate({cx} {cy}) scale({factor}) translate({-cx} {-cy})'
+        transform=_compose(_transform(delta),_transform(group.get('transform','')))
+        group.set('transform','matrix('+' '.join(f'{v:.12g}' for v in transform)+')')
+        return ET.tostring(root,encoding='unicode')
     if (not broad and turn%8 in (0,1)) or (broad and turn%8 in (0,3)):
         # Move a containing form and its following contents together. Shared
         # vertices, inner marks and parallel rails then survive the proposal;
@@ -493,6 +524,17 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
     from src.iCCModules.imageCompositeConverterCanvas import contain_svg
     session = current_search()
     assertions = description_assertions(description)
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import validate_search_inventory
+    def permitted_start(svg):
+        try:
+            validate_search_inventory(svg,assertions)
+            return True
+        except (ValueError,SyntaxError,TypeError):
+            return False
+    # Foreign historical parts must neither be rendered nor establish a
+    # topology floor that makes all correctly declared constructions fail.
+    initial_svg=initial_svg if initial_svg and permitted_start(initial_svg) else None
+    initial_svgs=[svg for svg in initial_svgs if permitted_start(svg)]
     executable = shutil.which('rsvg-convert')
     if not executable and Path('C:/msys64/ucrt64/bin/rsvg-convert.exe').is_file():
         executable = 'C:/msys64/ucrt64/bin/rsvg-convert.exe'
@@ -515,6 +557,7 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
     from src.imageConverterTemplateTopology import TemplateTopology
     topology = TemplateTopology(initial_svg,w,h) if initial_svg else None
     template_svg = template_quality = template_independent = None
+    template_raster = best_raster = None
     template_local_turn = template_local_proposals = template_free_proposals = 0
     best_rank = best_svg = free_best = best_model = None
     optimization_model = None
@@ -559,7 +602,8 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
     border = np.median(np.concatenate((image[0],image[-1],image[:,0],image[:,-1])),axis=0)
     optimization_weights = 1+5*np.max(abs(image.astype(float)-border),axis=2)/255.
     operators = dict(initial=0,coordinate=0,restart=0,font=0,font_refinement=0,text_match=0,text_probe=0,random_layout=0,incumbent_object_transfers=0,
-                     anchored_resize=0,anchored_resize_improvements=0)
+                     anchored_resize=0,anchored_resize_improvements=0,
+                     residual_resize=0,residual_resize_improvements=0)
     resize_actions={}
     strategies = {name:dict(proposals=0,evaluations=0,improvements=0) for name in ('free','local')}
     transitions = []
@@ -568,6 +612,7 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
 
     def measure(svg, strategy, changed=None, *, existing=False, model=None, allow_unrepaired=False):
         nonlocal template_svg, template_quality, template_independent
+        nonlocal template_raster,best_raster
         nonlocal evaluations,improvements,best_rank,best_svg,best_model,last_notice
         nonlocal optimization_model,optimization_loss,optimization_improvements
         nonlocal duplicate_candidates,duplicate_rasters
@@ -581,7 +626,7 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
             rejection_reasons['duplicate_svg'] += 1
             return None
         seen.add(identity)
-        if assertions.get('objects') and not (existing or allow_unrepaired):
+        if assertions.get('objects'):
             from src.iCCModules.imageCompositeConverterRepresentation import object_limit_excess
             if object_limit_excess(svg,assertions['objects'],
                     complete=assertions.get('objects_complete',False),
@@ -619,6 +664,7 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
             if template_quality is None or (checked_quality is not None and template_independent is not None and
                     vector_quality_improves(checked_quality,template_independent)):
                 template_svg,template_quality,template_independent = svg,quality.copy(),checked_quality
+                template_raster=raster.copy()
         evaluations += 1; trace.update(identity)
         strategies[strategy]['evaluations'] += 1
         if changed:
@@ -657,6 +703,7 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
                     previous_rank=best_rank,rank=rank,candidate=identity.hex(),
                     quality=quality.copy()))
             best_rank,best_svg = rank,svg
+            best_raster=raster.copy()
             best_model = model
             improvements += 1
             strategies[strategy]['improvements'] += 1
@@ -849,6 +896,22 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
                 transitions.append(dict(strategy=strategy,evaluations=evaluations,
                                         elapsed_seconds=round(time.monotonic()-started,4)))
             previous_strategy = strategy
+    def residual_proposal(parent,raster,turn):
+        if parent is None or raster is None:
+            return False
+        from src.imageConverterResidualResize import residual_resize
+        try:
+            proposal=residual_resize(parent,image,raster,turn)
+        except (ValueError,KeyError,TypeError,np.linalg.LinAlgError):
+            return False
+        if proposal is None:
+            return False
+        candidate,_=proposal
+        operators['residual_resize']+=1
+        before=improvements
+        measure(candidate,'local')
+        operators['residual_resize_improvements']+=int(improvements>before)
+        return True
     while time.time() < deadline and not (session and session.reason()):
         # Every iteration still proposes new work, even with millions of old
         # records. Check the deadline before requesting another streamed row.
@@ -868,6 +931,10 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
             record_strategy(strategy)
             if strategy == 'local':
                 template_local_proposals += 1
+                if template_local_turn%8==4 and residual_proposal(template_svg,template_raster,template_local_turn//8):
+                    template_local_turn+=1
+                    strategies['local']['proposals']+=1
+                    continue
                 candidate = native_neighbor(template_svg,template_local_turn,grayscale=grayscale,rng=rng)
                 # Repair exact declared relations at the measured template pose,
                 # rather than waiting for a random restart to rediscover it.
@@ -892,6 +959,9 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
         record_strategy(strategy)
         strategies[strategy]['proposals'] += 1
         if strategy == 'local':
+            if local_turn%8==4 and residual_proposal(best_svg,best_raster,local_turn//8):
+                local_turn+=1
+                continue
             if model_histories:
                 frontier = ('pixels' if optimization_model is not None and
                             (best_model is None or (cycle.switches//2)%2) else 'selection')
@@ -955,6 +1025,12 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
             continue
         # Alternate native broad moves with independent raster hypotheses.
         # This also explores composites the primitive compiler cannot encode.
+        if initial_svg and template_svg is not None and broad_turn%2==0:
+            candidate=native_neighbor(template_svg,broad_turn,grayscale=grayscale,rng=rng,broad=True)
+            broad_turn+=1;operators['restart']+=1
+            if candidate:
+                measure(candidate,strategy)
+            continue
         if not initial_svg and best_svg is not None and (not pool or (best_model is None and broad_turn % 4 == 3)):
             parent = native_svgs[int(native_history.draw(rng)[0])]
             candidate = native_neighbor(parent,broad_turn,grayscale=grayscale,rng=rng,broad=True)

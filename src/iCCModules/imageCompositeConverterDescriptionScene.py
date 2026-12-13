@@ -498,6 +498,10 @@ def native_scene_geometry(svg, viewport=None, *, ignore_canvas_background=False,
                                     kinds.add('square')
                             if np.ptp(lengths) < 1e-5:
                                 kinds.add('rhombus')
+                    if closed and len(points)>=3 and not kinds:
+                        # Retain a sheared quadrilateral for connectivity,
+                        # without certifying it as a geometric rectangle.
+                        kinds={'polygon'}
                     if kinds:
                         shape = dict(kinds=kinds, points=points, center=points.mean(axis=0))
                         if ('rect' in kinds and max(lengths)>3*min(lengths)
@@ -528,6 +532,8 @@ def native_scene_geometry(svg, viewport=None, *, ignore_canvas_background=False,
             raise ValueError('invalid_stroke_width')
         linear = np.array([[a,b],[c,d]])
         for shape in shapes[before:]:
+            if node.get('data-residual-key') is not None:
+                shape['residual_key']=node.get('data-residual-key')
             shape['stroke_tensor'] = width**2*linear.T@linear
             shape['paint']=dict(style)
             fill_opacity=style['fill-opacity']

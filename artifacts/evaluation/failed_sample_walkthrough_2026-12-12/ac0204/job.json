@@ -1,0 +1,45 @@
+{
+  "id": "03d17dd278ad4b42b3d0494a6f8a65c8",
+  "name": "AC0204_M_sia.jpg",
+  "width": 40,
+  "height": 30,
+  "description": "Links: quadratische Kelle mit Griff gegen rechts. Die Diagonale des Quadrats sind mit grauen Linien gezeichnet.\n\nRechts: Zwei gleichschenklige Dreiecke, welche sich im der der Spitze berühren. Das Ende der Kelle berührt ebenfalls die spitzen Ecken der drei Dreiecke.",
+  "status": "running",
+  "created": 1796487557.9299827,
+  "message": "Alle Elemente weiter variieren und die beste Kombination bis zum gewählten Zeitlimit suchen …",
+  "result": false,
+  "quality": "unknown",
+  "profile": "thorough",
+  "elapsed": 0,
+  "source_sha256": "00bf4628ddf49e0be4307250cd91ff09bf9c703de0bdce2e2fa6d8b8b1d92e05",
+  "description_origin": "user",
+  "description_check": {
+    "version": "raster_description_check_v1",
+    "description": "Links: quadratische Kelle mit Griff gegen rechts. Die Diagonale des Quadrats sind mit grauen Linien gezeichnet.\n\nRechts: Zwei gleichschenklige Dreiecke, welche sich im der der Spitze berühren. Das Ende der Kelle berührt ebenfalls die spitzen Ecken der drei Dreiecke.",
+    "image_sha256": "00bf4628ddf49e0be4307250cd91ff09bf9c703de0bdce2e2fa6d8b8b1d92e05",
+    "status": "unknown",
+    "checks": [],
+    "observations": null,
+    "limitations": "Geprüft werden einzelne deutsche Angaben zu einfachen Grundformen, Flächenfarbe, Rand und Hintergrund. Freitext, Schriftinhalt, Anordnung und komplexe Motive sind nicht vollständig prüfbar. Keine Konvertierungsfreigabe.",
+    "message": "Nicht sicher prüfbar: Das Motiv liegt ausserhalb der lokalen Grundformerkennung."
+  },
+  "search_seed": 5831394490887876609,
+  "sample_disabled": false,
+  "previous_job_id": "1e45e1837b8940008c87fd29b70c13d8",
+  "use_current_svg": false,
+  "catalog_background": false,
+  "description_resolution_error": "",
+  "started": 1796487557.9400394,
+  "seed_retry_root": "26f64c1b6c3e4cb6993407671a269da9",
+  "description_saved_at": 1796487557.9435542,
+  "description_save": {
+    "scope": "catalog",
+    "message": "Beschreibung gespeichert und für dieses Katalogbild übernommen.",
+    "files": [
+      "artifacts/images_to_convert/Finale_Wurzelformen_V3.xml",
+      "artifacts/descriptions/Finale_Wurzelformen_V3.xml"
+    ]
+  },
+  "conversion_policy": "description_guided_v1",
+  "starting_svg_count": 37
+}

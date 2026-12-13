@@ -1,7 +1,6 @@
 {
   "new": [
-    "tests/test_partial_start_completion.py",
-    "tests/test_result_review_without_template.py"
+    "tests/test_search_start_scope.py"
   ],
   "exclude_files": [
     "*plan_b*",

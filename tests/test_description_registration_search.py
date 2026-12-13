@@ -118,7 +118,8 @@ def test_generic_runtime_recovers_reported_image_even_without_special_square_fit
     monkeypatch.setattr(runtime, 'fit_square_stem', lambda *a, **k:None)
     monkeypatch.setattr(runtime, 'scene_reconstruction_fitters', lambda:())
     artifacts, params = [], {}
-    with search_configuration(mode='portfolio', adaptive=True,seed=seed,seconds=30,max_seconds=30):
+    with search_configuration(mode='portfolio', adaptive=True,seed=seed,seconds=30,max_seconds=30,
+                              primitive_exploration=True):
         with configured_image_search('anonymous') as session:
             session.description_assertions = description_assertions(DESCRIPTION)
             result = runtime.runNonCompositeIterationImpl(mode='auto',params=params,stripe_strategy=None,

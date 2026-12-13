@@ -1,0 +1,537 @@
+{
+  "pr": "https://github.com/MobyDickDick/ImageConverter/pull/2137",
+  "head_sha": "f5f6611ad283fb4747b61e561d20f9bfac9060aa",
+  "snapshot_only": true,
+  "not_waited_for_running_jobs": true,
+  "jobs": [
+    {
+      "id": 150996368354,
+      "run_id": 49087526516,
+      "workflow": "Description scene contract",
+      "name": "contract (windows-latest)",
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/49087526516/job/150996368354"
+    },
+    {
+      "id": 150996368631,
+      "run_id": 49087526516,
+      "workflow": "Description scene contract",
+      "name": "contract (ubuntu-24.04)",
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/49087526516/job/150996368631"
+    },
+    {
+      "id": 150996368679,
+      "run_id": 49087526544,
+      "workflow": "Free search inventory",
+      "name": "inventory (ubuntu-24.04)",
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/49087526544/job/150996368679"
+    },
+    {
+      "id": 150996368865,
+      "run_id": 49087526544,
+      "workflow": "Free search inventory",
+      "name": "inventory (windows-latest)",
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/49087526544/job/150996368865"
+    },
+    {
+      "id": 150996368541,
+      "run_id": 49087526519,
+      "workflow": "Variation and optimization audit",
+      "name": "evidence",
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/49087526519/job/150996368541"
+    },
+    {
+      "id": 150996368472,
+      "run_id": 49087526501,
+      "workflow": "Sample and complete search history",
+      "name": "contract (ubuntu-24.04)",
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/49087526501/job/150996368472"
+    },
+    {
+      "id": 150996368806,
+      "run_id": 49087526501,
+      "workflow": "Sample and complete search history",
+      "name": "contract (windows-latest)",
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/49087526501/job/150996368806"
+    },
+    {
+      "id": 150996368835,
+      "run_id": 49087526501,
+      "workflow": "Sample and complete search history",
+      "name": "baseline-comparison",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/49087526501/job/150996368835"
+    },
+    {
+      "id": 150996368499,
+      "run_id": 49087526512,
+      "workflow": "Stable conversion",
+      "name": "originals",
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/49087526512/job/150996368499"
+    },
+    {
+      "id": 150996368786,
+      "run_id": 49087526512,
+      "workflow": "Stable conversion",
+      "name": "regressions",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/49087526512/job/150996368786"
+    },
+    {
+      "id": 150996369152,
+      "run_id": 49087526595,
+      "workflow": "General element search",
+      "name": "complete-elements (ubuntu-24.04)",
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/49087526595/job/150996369152"
+    },
+    {
+      "id": 150996369308,
+      "run_id": 49087526595,
+      "workflow": "General element search",
+      "name": "regressions",
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/49087526595/job/150996369308"
+    },
+    {
+      "id": 150996369344,
+      "run_id": 49087526595,
+      "workflow": "General element search",
+      "name": "complete-elements (windows-latest)",
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/49087526595/job/150996369344"
+    },
+    {
+      "id": 150996368726,
+      "run_id": 49087526535,
+      "workflow": "Local completion checks",
+      "name": "fallback-structure",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/49087526535/job/150996368726"
+    },
+    {
+      "id": 150996368929,
+      "run_id": 49087526535,
+      "workflow": "Local completion checks",
+      "name": "shared-search-context",
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/49087526535/job/150996368929"
+    },
+    {
+      "id": 150996368968,
+      "run_id": 49087526535,
+      "workflow": "Local completion checks",
+      "name": "rounded-svg-renderer",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/49087526535/job/150996368968"
+    },
+    {
+      "id": 150996368976,
+      "run_id": 49087526535,
+      "workflow": "Local completion checks",
+      "name": "island-group-search",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/49087526535/job/150996368976"
+    },
+    {
+      "id": 150996369032,
+      "run_id": 49087526535,
+      "workflow": "Local completion checks",
+      "name": "svg-text-baseline",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/49087526535/job/150996369032"
+    },
+    {
+      "id": 150996369035,
+      "run_id": 49087526535,
+      "workflow": "Local completion checks",
+      "name": "dot-panel-registration",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/49087526535/job/150996369035"
+    },
+    {
+      "id": 150996369038,
+      "run_id": 49087526535,
+      "workflow": "Local completion checks",
+      "name": "disconnected-overlap-groups",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/49087526535/job/150996369038"
+    },
+    {
+      "id": 150996369052,
+      "run_id": 49087526535,
+      "workflow": "Local completion checks",
+      "name": "pytest-profile-matrix (core-green, 15, 0, 1)",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/49087526535/job/150996369052"
+    },
+    {
+      "id": 150996369062,
+      "run_id": 49087526535,
+      "workflow": "Local completion checks",
+      "name": "conversion-power (windows-latest)",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/49087526535/job/150996369062"
+    },
+    {
+      "id": 150996369065,
+      "run_id": 49087526535,
+      "workflow": "Local completion checks",
+      "name": "conversion-persistence (windows-latest)",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/49087526535/job/150996369065"
+    },
+    {
+      "id": 150996369067,
+      "run_id": 49087526535,
+      "workflow": "Local completion checks",
+      "name": "same-paint-overlap",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/49087526535/job/150996369067"
+    },
+    {
+      "id": 150996369103,
+      "run_id": 49087526535,
+      "workflow": "Local completion checks",
+      "name": "neural-elements-experiment",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/49087526535/job/150996369103"
+    },
+    {
+      "id": 150996369104,
+      "run_id": 49087526535,
+      "workflow": "Local completion checks",
+      "name": "conversion-persistence (ubuntu-latest)",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/49087526535/job/150996369104"
+    },
+    {
+      "id": 150996369127,
+      "run_id": 49087526535,
+      "workflow": "Local completion checks",
+      "name": "pytest-profile-matrix (extended, 60, 4, 8)",
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/49087526535/job/150996369127"
+    },
+    {
+      "id": 150996369138,
+      "run_id": 49087526535,
+      "workflow": "Local completion checks",
+      "name": "pytest-profile-matrix (extended, 60, 2, 8)",
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/49087526535/job/150996369138"
+    },
+    {
+      "id": 150996369145,
+      "run_id": 49087526535,
+      "workflow": "Local completion checks",
+      "name": "pytest-profile-matrix (extended, 60, 3, 8)",
+      "status": "in_progress",
+      "conclusion": null,
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/49087526535/job/150996369145"
+    },
+    {
+      "id": 150996369148,
+      "run_id": 49087526535,
+      "workflow": "Local completion checks",
+      "name": "pytest-profile-matrix (extended, 60, 1, 8)",
+      "status": "in_progress",
+      "conclusion": null,
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/49087526535/job/150996369148"
+    },
+    {
+      "id": 150996369150,
+      "run_id": 49087526535,
+      "workflow": "Local completion checks",
+      "name": "pytest-profile-matrix (extended, 60, 6, 8)",
+      "status": "in_progress",
+      "conclusion": null,
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/49087526535/job/150996369150"
+    },
+    {
+      "id": 150996369171,
+      "run_id": 49087526535,
+      "workflow": "Local completion checks",
+      "name": "conversion-power (ubuntu-latest)",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/49087526535/job/150996369171"
+    },
+    {
+      "id": 150996369181,
+      "run_id": 49087526535,
+      "workflow": "Local completion checks",
+      "name": "pytest-profile-matrix (extended, 60, 7, 8)",
+      "status": "in_progress",
+      "conclusion": null,
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/49087526535/job/150996369181"
+    },
+    {
+      "id": 150996369186,
+      "run_id": 49087526535,
+      "workflow": "Local completion checks",
+      "name": "fused-primitive-scenes",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/49087526535/job/150996369186"
+    },
+    {
+      "id": 150996369189,
+      "run_id": 49087526535,
+      "workflow": "Local completion checks",
+      "name": "pytest-profile-matrix (extended, 60, 0, 8)",
+      "status": "in_progress",
+      "conclusion": null,
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/49087526535/job/150996369189"
+    },
+    {
+      "id": 150996369190,
+      "run_id": 49087526535,
+      "workflow": "Local completion checks",
+      "name": "pytest-profile-matrix (extended, 60, 5, 8)",
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/49087526535/job/150996369190"
+    },
+    {
+      "id": 150996369213,
+      "run_id": 49087526535,
+      "workflow": "Local completion checks",
+      "name": "layered-primitive-scenes",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/49087526535/job/150996369213"
+    },
+    {
+      "id": 150996369220,
+      "run_id": 49087526535,
+      "workflow": "Local completion checks",
+      "name": "component-splits",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/49087526535/job/150996369220"
+    },
+    {
+      "id": 150996369224,
+      "run_id": 49087526535,
+      "workflow": "Local completion checks",
+      "name": "semantic-wording-robustness",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/49087526535/job/150996369224"
+    },
+    {
+      "id": 150996369239,
+      "run_id": 49087526535,
+      "workflow": "Local completion checks",
+      "name": "rounded-gradient-scenes",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/49087526535/job/150996369239"
+    },
+    {
+      "id": 150996369262,
+      "run_id": 49087526535,
+      "workflow": "Local completion checks",
+      "name": "rounded-outlines",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/49087526535/job/150996369262"
+    },
+    {
+      "id": 150996369281,
+      "run_id": 49087526535,
+      "workflow": "Local completion checks",
+      "name": "neural-real-regions-experiment",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/49087526535/job/150996369281"
+    },
+    {
+      "id": 150996369287,
+      "run_id": 49087526535,
+      "workflow": "Local completion checks",
+      "name": "mixed-overlap-composition",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/49087526535/job/150996369287"
+    }
+  ],
+  "failures": [
+    {
+      "job_id": 150996368354,
+      "failed_tests": [
+        "FAILED tests/test_description_scene.py::test_unfamiliar_modifiers_keep_the_quantity_reference_bound_to_its_noun[gleichschnkligen] - StopIteration"
+      ]
+    },
+    {
+      "job_id": 150996368631,
+      "failed_tests": [
+        "FAILED tests/test_description_scene.py::test_unfamiliar_modifiers_keep_the_quantity_reference_bound_to_its_noun[gleichschnkligen] - StopIteration"
+      ]
+    },
+    {
+      "job_id": 150996368679,
+      "failed_tests": [
+        "FAILED tests/test_free_search_inventory.py::test_continuation_discards_an_old_foreign_incumbent_before_rendering - src.iCCModules.imageCompositeConverterDescriptionLanguage.DescriptionRejected: unexpected_described_objects"
+      ]
+    },
+    {
+      "job_id": 150996368865,
+      "failed_tests": [
+        "FAILED tests/test_free_search_inventory.py::test_continuation_discards_an_old_foreign_incumbent_before_rendering - src.iCCModules.imageCompositeConverterDescriptionLanguage.DescriptionRejected: unexpected_described_objects"
+      ]
+    },
+    {
+      "job_id": 150996368541,
+      "failed_tests": [
+        "FAILED tests/test_variation_optimization_audit.py::test_anonymous_original_through_real_gui_worker - AssertionError: {'edge_alignment': 0.964374303817749, 'foreground_iou': 0.8012684989429175, 'foreground_iou_binary': 0.8012684989429175, 'foreground_mse': 0.002344260225072503, ...}",
+        "FAILED tests/test_free_search_inventory.py::test_continuation_discards_an_old_foreign_incumbent_before_rendering - src.iCCModules.imageCompositeConverterDescriptionLanguage.DescriptionRejected: unexpected_described_objects"
+      ]
+    },
+    {
+      "job_id": 150996368472,
+      "failed_tests": [
+        "FAILED tests/test_sample_search_start.py::test_display_and_export_preserve_explicit_baseline_until_a_suitable_improvement[better-running] - AssertionError: assert 'sample.svg' == 'manual-preview.svg'",
+        "FAILED tests/test_sample_search_start.py::test_display_and_export_preserve_explicit_baseline_until_a_suitable_improvement[better-error] - AssertionError: assert 'sample.svg' == 'manual-preview.svg'",
+        "FAILED tests/test_sample_search_start.py::test_display_and_export_preserve_explicit_baseline_until_a_suitable_improvement[equal-running] - AssertionError: assert 'sample.svg' == 'manual-preview.svg'",
+        "FAILED tests/test_sample_search_start.py::test_display_and_export_preserve_explicit_baseline_until_a_suitable_improvement[equal-error] - AssertionError: assert 'sample.svg' == 'manual-preview.svg'",
+        "FAILED tests/test_stable_conversion.py::test_real_gui_worker_uses_both_strategies_and_keeps_a_good_sample - FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/ImageConverter/ImageConverter/ci-evidence/regressions/test_real_gui_worker_uses_both0/jobs/6b013370d4cb4faa8f1c835d8e3e0e27/geometric-draft.json'",
+        "FAILED tests/test_stable_conversion.py::test_reported_originals_mix_strategies_and_preserve_their_start[AC0160_L.jpg] - AssertionError: {'anchored_resize_actions': {}, 'description_scene': {'coverage': 'native inventory and listed relations; legacy style... 'inventory': {'diagonal': 5, 'line': 4, 'rhombus': 1}, ...}, 'distinct_geometries': 113, 'distinct_rasters': 100, ...}",
+        "FAILED tests/test_stable_conversion.py::test_reported_originals_mix_strategies_and_preserve_their_start[AC0120_S.jpg] - AssertionError: {'anchored_resize_actions': {}, 'description_scene': {'coverage': 'native inventory and listed relations; legacy style...': 'rect_0'}], 'inventory': {'diagonal': 2, 'rect': 1}, ...}, 'distinct_geometries': 390, 'distinct_rasters': 325, ...}",
+        "FAILED tests/test_stable_conversion.py::test_reported_originals_mix_strategies_and_preserve_their_start[AC0130.jpg] - AssertionError: {'anchored_resize_actions': {}, 'description_scene': {'coverage': 'native inventory and listed relations; legacy style...': 'rect_0'}], 'inventory': {'diagonal': 2, 'rect': 1}, ...}, 'distinct_geometries': 443, 'distinct_rasters': 454, ...}",
+        "FAILED tests/test_stable_conversion.py::test_reported_originals_mix_strategies_and_preserve_their_start[AC0202_L_sia.jpg] - AssertionError: {'anchored_resize_actions': {}, 'description_scene': {'coverage': 'native inventory and listed relations; legacy style...{'diagonal': 2, 'line': 1, 'square': 1, 'triangle': 2}, ...}, 'distinct_geometries': 267, 'distinct_rasters': 249, ...}"
+      ]
+    },
+    {
+      "job_id": 150996368806,
+      "failed_tests": [
+        "FAILED tests/test_sample_search_start.py::test_display_and_export_preserve_explicit_baseline_until_a_suitable_improvement[better-running] - AssertionError: assert 'sample.svg' == 'manual-preview.svg'",
+        "FAILED tests/test_sample_search_start.py::test_display_and_export_preserve_explicit_baseline_until_a_suitable_improvement[better-error] - AssertionError: assert 'sample.svg' == 'manual-preview.svg'",
+        "FAILED tests/test_sample_search_start.py::test_display_and_export_preserve_explicit_baseline_until_a_suitable_improvement[equal-running] - AssertionError: assert 'sample.svg' == 'manual-preview.svg'",
+        "FAILED tests/test_sample_search_start.py::test_display_and_export_preserve_explicit_baseline_until_a_suitable_improvement[equal-error] - AssertionError: assert 'sample.svg' == 'manual-preview.svg'",
+        "FAILED tests/test_stable_conversion.py::test_real_gui_worker_uses_both_strategies_and_keeps_a_good_sample - KeyError: 'strategy_switches'",
+        "FAILED tests/test_stable_conversion.py::test_reported_originals_mix_strategies_and_preserve_their_start[AC0160_L.jpg] - AssertionError: {'anchored_resize_actions': {}, 'description_scene': {'coverage': 'native inventory and listed relations; legacy style...], 'inventory': {'diagonal': 5, 'line': 4, 'rhombus': 1}, ...}, 'distinct_geometries': 90, 'distinct_rasters': 79, ...}",
+        "FAILED tests/test_stable_conversion.py::test_reported_originals_mix_strategies_and_preserve_their_start[AC0120_S.jpg] - AssertionError: {'anchored_resize_actions': {}, 'description_scene': {'coverage': 'native inventory and listed relations; legacy style...': 'rect_0'}], 'inventory': {'diagonal': 2, 'rect': 1}, ...}, 'distinct_geometries': 299, 'distinct_rasters': 271, ...}",
+        "FAILED tests/test_stable_conversion.py::test_reported_originals_mix_strategies_and_preserve_their_start[AC0130.jpg] - AssertionError: {'anchored_resize_actions': {}, 'description_scene': {'coverage': 'native inventory and listed relations; legacy style...': 'rect_0'}], 'inventory': {'diagonal': 2, 'rect': 1}, ...}, 'distinct_geometries': 367, 'distinct_rasters': 376, ...}",
+        "FAILED tests/test_stable_conversion.py::test_reported_originals_mix_strategies_and_preserve_their_start[AC0202_L_sia.jpg] - AssertionError: {'anchored_resize_actions': {}, 'description_scene': {'coverage': 'native inventory and listed relations; legacy style...{'diagonal': 2, 'line': 1, 'square': 1, 'triangle': 2}, ...}, 'distinct_geometries': 152, 'distinct_rasters': 134, ...}"
+      ]
+    },
+    {
+      "job_id": 150996368499,
+      "failed_tests": [
+        "FAILED tests/test_stable_conversion.py::test_real_gui_worker_uses_both_strategies_and_keeps_a_good_sample - FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/ImageConverter/ImageConverter/ci-evidence/originals/test_real_gui_worker_uses_both0/jobs/f2af72b3d1d541b5a472348103aa9256/geometric-draft.json'",
+        "FAILED tests/test_stable_conversion.py::test_reported_originals_mix_strategies_and_preserve_their_start[AC0160_L.jpg] - AssertionError: {'anchored_resize_actions': {}, 'description_scene': {'coverage': 'native inventory and listed relations; legacy style...], 'inventory': {'diagonal': 5, 'line': 4, 'rhombus': 1}, ...}, 'distinct_geometries': 99, 'distinct_rasters': 88, ...}",
+        "FAILED tests/test_stable_conversion.py::test_reported_originals_mix_strategies_and_preserve_their_start[AC0120_S.jpg] - AssertionError: {'anchored_resize_actions': {}, 'description_scene': {'coverage': 'native inventory and listed relations; legacy style...': 'rect_0'}], 'inventory': {'diagonal': 2, 'rect': 1}, ...}, 'distinct_geometries': 362, 'distinct_rasters': 308, ...}",
+        "FAILED tests/test_stable_conversion.py::test_reported_originals_mix_strategies_and_preserve_their_start[AC0130.jpg] - AssertionError: {'anchored_resize_actions': {}, 'description_scene': {'coverage': 'native inventory and listed relations; legacy style...': 'rect_0'}], 'inventory': {'diagonal': 2, 'rect': 1}, ...}, 'distinct_geometries': 427, 'distinct_rasters': 433, ...}",
+        "FAILED tests/test_stable_conversion.py::test_reported_originals_mix_strategies_and_preserve_their_start[AC0202_L_sia.jpg] - AssertionError: {'anchored_resize_actions': {}, 'description_scene': {'coverage': 'native inventory and listed relations; legacy style...{'diagonal': 2, 'line': 1, 'square': 1, 'triangle': 2}, ...}, 'distinct_geometries': 294, 'distinct_rasters': 276, ...}"
+      ]
+    },
+    {
+      "job_id": 150996369152,
+      "failed_tests": [
+        "FAILED tests/test_general_element_search.py::test_real_gui_worker_preserves_and_searches_both_elements[17422043362057672654] - AssertionError: {'edge_alignment': 0.8421914577484131, 'foreground_iou': 0.794392523364486, 'foreground_iou_binary': 0.794392523364486, 'foreground_mse': 0.02552109584212303, ...}"
+      ]
+    },
+    {
+      "job_id": 150996369308,
+      "failed_tests": [
+        "FAILED tests/test_seed_search_effect.py::test_gui_template_worker_receives_selected_seed_and_keeps_exact_result - assert 401 == 1"
+      ]
+    },
+    {
+      "job_id": 150996369344,
+      "failed_tests": [
+        "FAILED tests/test_general_element_search.py::test_real_gui_worker_preserves_and_searches_both_elements[17422043362057672654] - AssertionError: {'edge_alignment': 0.8749152421951294, 'foreground_iou': 0.7897196261682243, 'foreground_iou_binary': 0.7897196261682243, 'foreground_mse': 0.020962389186024666, ...}"
+      ]
+    },
+    {
+      "job_id": 150996368929,
+      "failed_tests": [
+        "FAILED tests/test_description_registration_search.py::test_generic_runtime_recovers_reported_image_even_without_special_square_fitter[17] - KeyError: 'operators'",
+        "FAILED tests/test_description_registration_search.py::test_generic_runtime_recovers_reported_image_even_without_special_square_fitter[18] - KeyError: 'operators'",
+        "FAILED tests/test_seed_search_effect.py::test_gui_template_worker_receives_selected_seed_and_keeps_exact_result - assert 353 == 1"
+      ]
+    },
+    {
+      "job_id": 150996369127,
+      "failed_tests": [
+        "FAILED tests/test_description_registration_search.py::test_generic_runtime_recovers_reported_image_even_without_special_square_fitter[17] - KeyError: 'operators'",
+        "FAILED tests/test_description_registration_search.py::test_generic_runtime_recovers_reported_image_even_without_special_square_fitter[18] - KeyError: 'operators'",
+        "FAILED tests/test_image_composite_converter.py::test_ac08_regression_suite_preserves_previously_good_variants[AC0837_L-semantic_ok] - src.iCCModules.imageCompositeConverterDescriptionLanguage.DescriptionRejected: primitive_relation:description_scene:uncompiled_relations:symmetry"
+      ]
+    },
+    {
+      "job_id": 150996369138,
+      "failed_tests": [
+        "FAILED tests/test_line_cap_contacts.py::test_contact_uses_actual_cap_extent_under_shared_transforms[butt-True-matrix(1 .2 .4 1 3 2)] - assert False is True"
+      ]
+    },
+    {
+      "job_id": 150996369190,
+      "failed_tests": [
+        "FAILED tests/test_description_scene.py::test_unfamiliar_modifiers_keep_the_quantity_reference_bound_to_its_noun[gleichschnkligen] - StopIteration",
+        "FAILED tests/test_failed_sample_walkthrough_evidence.py::test_frozen_walkthrough_evidence_is_intact_and_does_not_claim_runtime_revision - FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/ImageConverter/ImageConverter/artifacts/evaluation/failed_sample_walkthrough_2026-12-12/ac0030/description.txt'",
+        "FAILED tests/test_failed_sample_walkthrough_evidence.py::test_walkthrough_distinguishes_successful_alignment_from_unconfirmed_draft - FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/ImageConverter/ImageConverter/artifacts/evaluation/failed_sample_walkthrough_2026-12-12/ac0030/report.json'",
+        "FAILED tests/test_seed_search_effect.py::test_gui_template_worker_receives_selected_seed_and_keeps_exact_result - assert 401 == 1"
+      ]
+    }
+  ],
+  "unique_failed_nodes": [
+    "tests/test_description_registration_search.py::test_generic_runtime_recovers_reported_image_even_without_special_square_fitter[17]",
+    "tests/test_description_registration_search.py::test_generic_runtime_recovers_reported_image_even_without_special_square_fitter[18]",
+    "tests/test_description_scene.py::test_unfamiliar_modifiers_keep_the_quantity_reference_bound_to_its_noun[gleichschnkligen]",
+    "tests/test_failed_sample_walkthrough_evidence.py::test_frozen_walkthrough_evidence_is_intact_and_does_not_claim_runtime_revision",
+    "tests/test_failed_sample_walkthrough_evidence.py::test_walkthrough_distinguishes_successful_alignment_from_unconfirmed_draft",
+    "tests/test_free_search_inventory.py::test_continuation_discards_an_old_foreign_incumbent_before_rendering",
+    "tests/test_general_element_search.py::test_real_gui_worker_preserves_and_searches_both_elements[17422043362057672654]",
+    "tests/test_image_composite_converter.py::test_ac08_regression_suite_preserves_previously_good_variants[AC0837_L-semantic_ok]",
+    "tests/test_line_cap_contacts.py::test_contact_uses_actual_cap_extent_under_shared_transforms[butt-True-matrix(1 .2 .4 1 3 2)]",
+    "tests/test_sample_search_start.py::test_display_and_export_preserve_explicit_baseline_until_a_suitable_improvement[better-error]",
+    "tests/test_sample_search_start.py::test_display_and_export_preserve_explicit_baseline_until_a_suitable_improvement[better-running]",
+    "tests/test_sample_search_start.py::test_display_and_export_preserve_explicit_baseline_until_a_suitable_improvement[equal-error]",
+    "tests/test_sample_search_start.py::test_display_and_export_preserve_explicit_baseline_until_a_suitable_improvement[equal-running]",
+    "tests/test_seed_search_effect.py::test_gui_template_worker_receives_selected_seed_and_keeps_exact_result",
+    "tests/test_stable_conversion.py::test_real_gui_worker_uses_both_strategies_and_keeps_a_good_sample",
+    "tests/test_stable_conversion.py::test_reported_originals_mix_strategies_and_preserve_their_start[AC0120_S.jpg]",
+    "tests/test_stable_conversion.py::test_reported_originals_mix_strategies_and_preserve_their_start[AC0130.jpg]",
+    "tests/test_stable_conversion.py::test_reported_originals_mix_strategies_and_preserve_their_start[AC0160_L.jpg]",
+    "tests/test_stable_conversion.py::test_reported_originals_mix_strategies_and_preserve_their_start[AC0202_L_sia.jpg]",
+    "tests/test_variation_optimization_audit.py::test_anonymous_original_through_real_gui_worker"
+  ]
+}
