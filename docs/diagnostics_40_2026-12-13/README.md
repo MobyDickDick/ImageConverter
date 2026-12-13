@@ -1,5 +1,10 @@
 # Auswertung der 40 ausgewählten Bilder
 
+Der inzwischen ausgeführte Diagnose-Batch ist separat ausgewertet:
+[40 Messungen abgeschlossen, drei Qualitätsprüfungen bestanden](../diagnostics_40_run_review_2026-12-13.md).
+Künftige Batch-Abschlusscodes unterscheiden Erfolg (0), Messfehler/Blockade (1)
+und abgeschlossene Messungen mit Qualitätsfehlschlägen (2).
+
 Nur gespeicherte Daten gelesen. Keine Konvertierung oder Prüfung gestartet.
 
 Zu den 40 Bildern wurden 759 gespeicherte Aufträge und 454 Entwurfs-/Vorlagenberichte zugeordnet. 28 Bilder besitzen solche Detailberichte; bei zwölf fehlen diese beiden Berichtstypen, jedoch existieren Batch-/Auftragsbelege. Nur bei fünf Bildern ist das ausgewählte Katalog-SVG bytegleich als Ergebnis eines textgleichen GUI-Laufs zugeordnet. Für die übrigen 35 ist seine genaue Entstehung damit nicht nachgewiesen.

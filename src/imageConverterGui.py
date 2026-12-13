@@ -336,6 +336,40 @@ class Jobs:
                 or not job.get('result') or job.get('quality') != 'passed'))
             if export:
                 job['export_revision'] = export.stat().st_mtime_ns
+                from src.imageConverterQualityStatus import export_evidence
+                content = export.read_bytes()
+                digest = hashlib.sha256(content).hexdigest()
+                key = (digest, hashlib.sha256((folder/'source.png').read_bytes()).hexdigest(),
+                       job.get('description', ''))
+                if job['status'] == 'running':
+                    evidence = dict(status='unverified', svg_sha256=digest,
+                                    independent_semantic_status='unverified')
+                elif stored.get('_export_evidence_key') != key:
+                    stored['_export_evidence'] = export_evidence(
+                        folder/'source.png', export, job.get('description', ''))
+                    stored['_export_evidence_key'] = key
+                    evidence = stored['_export_evidence']
+                else:
+                    evidence = stored['_export_evidence']
+                job['export_quality'] = evidence
+                job['export_sha256'] = digest
+                job['preview_sha256'] = (hashlib.sha256(preview.read_bytes()).hexdigest()
+                                         if preview.is_file() else None)
+                if evidence['status'] != 'passed':
+                    job['quality'] = 'warning'
+                    job['export_draft'] = True
+                    job['message'] = ('SVG verfügbar. Exportprüfung: '+evidence['status']+
+                        '. Vollständige fachliche Abnahme: ungeprüft.')
+                else:
+                    job['message'] = ('SVG verfügbar. Beide Renderer und unterstützte '
+                        'Runtime-Beschreibungsprüfungen bestanden. Vollständige fachliche Abnahme: ungeprüft.')
+            else:
+                job['export_quality'] = dict(status='no_export', independent_semantic_status='unverified')
+                if job.get('quality') == 'passed':
+                    job['quality'] = 'warning'
+                    job['message'] = 'Keine SVG-Ausgabe verfügbar. Exportprüfung: no_export.'
+            job.pop('_export_evidence_key', None)
+            job.pop('_export_evidence', None)
             from src.imageConverterPreview import AttemptJournal
             job['attempt_count'] = AttemptJournal(folder).count
             log = folder / "console.log"

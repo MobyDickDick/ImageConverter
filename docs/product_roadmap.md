@@ -1,6 +1,18 @@
 # Roadmap für nachvollziehbare und zuverlässige Konvertierungen
 
-## Verbindliche Reihenfolge ab 12.12.2026
+## Konkretisierung vom 13.12.2026
+
+Für die nächsten Umsetzungen gilt die
+[Reihenfolge KATALOG-01 bis KATALOG-06 mit Auftrag und Abnahme](next_arbeitspakete_2026-12-13_katalogkonvertierung.md):
+verlässlicher Qualitätsstatus, Beschreibungsquellen, SVG-Inventar, Beziehungen,
+verbleibende Rasterfehler und begleitende reale Nutzenabnahme.
+Grundlage ist der ausgeführte 40-Bilder-Lauf mit drei bestandenen Exporten;
+30 der 37 Fehlschläge haben einen Beschreibungskonflikt. Diese Befunde
+begründen keine neue Gesamtkatalogquote. Die folgenden allgemeinen Ziele
+bleiben bestehen; ihre nächsten konkreten Lieferungen stehen in den sechs
+Paketen und der [aktuellen Aufgabenliste](open_tasks.md).
+
+## Ausgangsreihenfolge vom 12.12.2026
 
 **Zuerst einen misslungenen Musterlauf erklären.** An welcher Stelle geht
 eine brauchbare Lösung verloren? Diese Frage entscheidet über die nächste
@@ -11,7 +23,7 @@ weder ein übergangenes SVG noch einen frühen Suchstopp. Die
 Unterschiede zwischen GUI und CLI. Deshalb beginnt die Diagnose dort, wo
 der Fehler auftritt, und verfolgt dieselbe Eingabe danach im zweiten Zugang.
 
-Diese Reihenfolge hat Vorrang vor allen älteren Paketlisten. Die folgenden
+Die Konkretisierung vom 13.12.2026 hat Vorrang bei der nächsten Umsetzung. Die folgenden
 Arbeiten sind offen. Die frühere Messreihe bleibt der Ausgangspunkt.
 
 ### 1. Den eigenen Lauf verstehen und gezielt ändern

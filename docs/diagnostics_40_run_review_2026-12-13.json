@@ -1,0 +1,1284 @@
+{
+  "source": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\diagnostics-40\\20261213-105021-a4aaca29",
+  "remaining": 0,
+  "records": [
+    {
+      "case": "01-AC0100_L",
+      "filename": "AC0100_L.jpg",
+      "lane": "gui-template",
+      "returncode": 0,
+      "status": "completed",
+      "elapsed_seconds": 122.953,
+      "initial_pass": false,
+      "export_pass": false,
+      "exports": 1,
+      "gui_status": "done",
+      "gui_message": "Vorlagenaufbau neu bearbeitet; Bildvergleich und Beschreibungsprüfung bestanden. Pixelprüfung bestanden. 1556 Bildkandidaten geprüft. Das strengere Suchziel wurde noch nicht erreicht.",
+      "quality_status": "failed",
+      "historical_export_pass": false,
+      "export_failures": [
+        {
+          "mupdf": [],
+          "librsvg": [
+            "foreground_iou_outside_limit"
+          ]
+        }
+      ],
+      "description_errors": []
+    },
+    {
+      "case": "02-AC0521_L",
+      "filename": "AC0521_L.jpg",
+      "lane": "gui-template",
+      "returncode": 0,
+      "status": "completed",
+      "elapsed_seconds": 125.0,
+      "initial_pass": false,
+      "export_pass": true,
+      "exports": 1,
+      "gui_status": "done",
+      "gui_message": "Unpassende Vorlage verworfen; neu aus der Bildbeschreibung konvertiert. Bester vorhandener Vektorentwurf aus der Suche erhalten. Die vollständige Modellprüfung ist noch offen; bitte den Entwurf prüfen. Das gewählte Zeitbudget wurde ausgeschöpft.",
+      "quality_status": "passed",
+      "historical_export_pass": true,
+      "export_failures": [
+        {
+          "mupdf": [],
+          "librsvg": []
+        }
+      ],
+      "description_errors": []
+    },
+    {
+      "case": "03-AC0536_1L_sia",
+      "filename": "AC0536_1L_sia.jpg",
+      "lane": "gui-template",
+      "returncode": 0,
+      "status": "completed",
+      "elapsed_seconds": 134.969,
+      "initial_pass": false,
+      "export_pass": false,
+      "exports": 1,
+      "gui_status": "done",
+      "gui_message": "Keine Verbesserung aller Bildmerkmale gefunden. Die Startlösung bleibt erhalten. Die Beschreibungsprüfung ist noch nicht bestanden. Das gewählte Zeitbudget wurde ausgeschöpft.",
+      "quality_status": "failed",
+      "historical_export_pass": false,
+      "export_failures": [
+        {
+          "mupdf": [
+            "normalized_mse_outside_limit",
+            "foreground_mse_outside_limit",
+            "edge_alignment_outside_limit",
+            "foreground_iou_outside_limit",
+            "description_mismatch"
+          ],
+          "librsvg": [
+            "normalized_mse_outside_limit",
+            "foreground_mse_outside_limit",
+            "edge_alignment_outside_limit",
+            "foreground_iou_outside_limit",
+            "description_mismatch"
+          ]
+        }
+      ],
+      "description_errors": [
+        "missing_described_object_inventory"
+      ]
+    },
+    {
+      "case": "04-AC0552_1_L",
+      "filename": "AC0552_1_L.jpg",
+      "lane": "gui-template",
+      "returncode": 0,
+      "status": "completed",
+      "elapsed_seconds": 131.188,
+      "initial_pass": false,
+      "export_pass": false,
+      "exports": 1,
+      "gui_status": "done",
+      "gui_message": "Keine Verbesserung aller Bildmerkmale gefunden. Die Startlösung bleibt erhalten. Die Beschreibungsprüfung ist noch nicht bestanden. Das gewählte Zeitbudget wurde ausgeschöpft.",
+      "quality_status": "failed",
+      "historical_export_pass": false,
+      "export_failures": [
+        {
+          "mupdf": [
+            "normalized_mse_outside_limit",
+            "edge_alignment_outside_limit",
+            "description_mismatch"
+          ],
+          "librsvg": [
+            "normalized_mse_outside_limit",
+            "edge_alignment_outside_limit",
+            "description_mismatch"
+          ]
+        }
+      ],
+      "description_errors": [
+        "missing_described_object_inventory"
+      ]
+    },
+    {
+      "case": "05-AC0722_1_L",
+      "filename": "AC0722_1_L.jpg",
+      "lane": "gui-template",
+      "returncode": 0,
+      "status": "completed",
+      "elapsed_seconds": 127.5,
+      "initial_pass": false,
+      "export_pass": false,
+      "exports": 1,
+      "gui_status": "done",
+      "gui_message": "Keine Verbesserung aller Bildmerkmale gefunden. Die Startlösung bleibt erhalten. Die Beschreibungsprüfung ist noch nicht bestanden. Das gewählte Zeitbudget wurde ausgeschöpft.",
+      "quality_status": "failed",
+      "historical_export_pass": false,
+      "export_failures": [
+        {
+          "mupdf": [
+            "normalized_mse_outside_limit",
+            "description_mismatch"
+          ],
+          "librsvg": [
+            "normalized_mse_outside_limit",
+            "description_mismatch"
+          ]
+        }
+      ],
+      "description_errors": [
+        "primitive_relation:description_scene:uncompiled_relations:symmetry"
+      ]
+    },
+    {
+      "case": "06-AC0901_L",
+      "filename": "AC0901_L.jpg",
+      "lane": "gui-template",
+      "returncode": 0,
+      "status": "completed",
+      "elapsed_seconds": 143.359,
+      "initial_pass": false,
+      "export_pass": false,
+      "exports": 1,
+      "gui_status": "done",
+      "gui_message": "Keine Verbesserung aller Bildmerkmale gefunden. Die Startlösung bleibt erhalten. Die Beschreibungsprüfung ist noch nicht bestanden. Das gewählte Zeitbudget wurde ausgeschöpft.",
+      "quality_status": "failed",
+      "historical_export_pass": false,
+      "export_failures": [
+        {
+          "mupdf": [
+            "foreground_mse_outside_limit",
+            "foreground_iou_outside_limit",
+            "description_mismatch"
+          ],
+          "librsvg": [
+            "foreground_mse_outside_limit",
+            "foreground_iou_outside_limit",
+            "description_mismatch"
+          ]
+        }
+      ],
+      "description_errors": [
+        "primitive_relation:description_scene:missing_related_objects"
+      ]
+    },
+    {
+      "case": "07-GE1403_L",
+      "filename": "GE1403_L.jpg",
+      "lane": "gui-template",
+      "returncode": 0,
+      "status": "completed",
+      "elapsed_seconds": 139.812,
+      "initial_pass": false,
+      "export_pass": false,
+      "exports": 1,
+      "gui_status": "done",
+      "gui_message": "Keine Verbesserung aller Bildmerkmale gefunden. Die Startlösung bleibt erhalten. Die Beschreibungsprüfung ist noch nicht bestanden. Das gewählte Zeitbudget wurde ausgeschöpft.",
+      "quality_status": "failed",
+      "historical_export_pass": false,
+      "export_failures": [
+        {
+          "mupdf": [
+            "edge_alignment_outside_limit",
+            "foreground_iou_outside_limit",
+            "description_mismatch"
+          ],
+          "librsvg": [
+            "edge_alignment_outside_limit",
+            "foreground_iou_outside_limit",
+            "description_mismatch"
+          ]
+        }
+      ],
+      "description_errors": [
+        "missing_described_object_inventory"
+      ]
+    },
+    {
+      "case": "08-SE0024",
+      "filename": "SE0024.jpg",
+      "lane": "gui-template",
+      "returncode": 0,
+      "status": "completed",
+      "elapsed_seconds": 124.485,
+      "initial_pass": false,
+      "export_pass": false,
+      "exports": 1,
+      "gui_status": "done",
+      "gui_message": "Unpassende Vorlage verworfen; neu aus der Bildbeschreibung konvertiert. Bester vorhandener Vektorentwurf aus der Suche erhalten. Die vollständige Modellprüfung ist noch offen; bitte den Entwurf prüfen. Das gewählte Zeitbudget wurde ausgeschöpft.",
+      "quality_status": "failed",
+      "historical_export_pass": false,
+      "export_failures": [
+        {
+          "mupdf": [
+            "foreground_iou_outside_limit"
+          ],
+          "librsvg": [
+            "foreground_iou_outside_limit"
+          ]
+        }
+      ],
+      "description_errors": []
+    },
+    {
+      "case": "09-SE0071",
+      "filename": "SE0071.jpg",
+      "lane": "gui-template",
+      "returncode": 0,
+      "status": "completed",
+      "elapsed_seconds": 124.047,
+      "initial_pass": false,
+      "export_pass": false,
+      "exports": 1,
+      "gui_status": "done",
+      "gui_message": "Keine Verbesserung aller Bildmerkmale gefunden. Die Startlösung bleibt erhalten. Die Beschreibungsprüfung ist noch nicht bestanden. Das gewählte Zeitbudget wurde ausgeschöpft.",
+      "quality_status": "failed",
+      "historical_export_pass": false,
+      "export_failures": [
+        {
+          "mupdf": [
+            "normalized_mse_outside_limit",
+            "foreground_mse_outside_limit",
+            "edge_alignment_outside_limit",
+            "foreground_iou_outside_limit",
+            "description_mismatch"
+          ],
+          "librsvg": [
+            "normalized_mse_outside_limit",
+            "foreground_mse_outside_limit",
+            "edge_alignment_outside_limit",
+            "foreground_iou_outside_limit",
+            "description_mismatch"
+          ]
+        }
+      ],
+      "description_errors": [
+        "logical_object_count:circle:1:0"
+      ]
+    },
+    {
+      "case": "10-WT_L",
+      "filename": "WT_L.jpg",
+      "lane": "gui-template",
+      "returncode": 0,
+      "status": "completed",
+      "elapsed_seconds": 126.578,
+      "initial_pass": false,
+      "export_pass": false,
+      "exports": 1,
+      "gui_status": "done",
+      "gui_message": "Keine Verbesserung aller Bildmerkmale gefunden. Die Startlösung bleibt erhalten. Die Beschreibungsprüfung ist noch nicht bestanden. Das gewählte Zeitbudget wurde ausgeschöpft.",
+      "quality_status": "failed",
+      "historical_export_pass": false,
+      "export_failures": [
+        {
+          "mupdf": [
+            "foreground_iou_outside_limit",
+            "description_mismatch"
+          ],
+          "librsvg": [
+            "foreground_iou_outside_limit",
+            "description_mismatch"
+          ]
+        }
+      ],
+      "description_errors": [
+        "primitive_relation:description_scene:missing_related_objects"
+      ]
+    },
+    {
+      "case": "11-AC0820_L",
+      "filename": "AC0820_L.jpg",
+      "lane": "gui-template",
+      "returncode": 0,
+      "status": "completed",
+      "elapsed_seconds": 127.266,
+      "initial_pass": false,
+      "export_pass": false,
+      "exports": 1,
+      "gui_status": "done",
+      "gui_message": "Keine Verbesserung aller Bildmerkmale gefunden. Die Startlösung bleibt erhalten. Die Beschreibungsprüfung ist noch nicht bestanden. Das gewählte Zeitbudget wurde ausgeschöpft.",
+      "quality_status": "failed",
+      "historical_export_pass": false,
+      "export_failures": [
+        {
+          "mupdf": [
+            "normalized_mse_outside_limit",
+            "foreground_mse_outside_limit",
+            "edge_alignment_outside_limit",
+            "foreground_iou_outside_limit",
+            "description_mismatch"
+          ],
+          "librsvg": [
+            "normalized_mse_outside_limit",
+            "foreground_mse_outside_limit",
+            "edge_alignment_outside_limit",
+            "foreground_iou_outside_limit",
+            "description_mismatch"
+          ]
+        }
+      ],
+      "description_errors": [
+        "logical_object_count:all:1:2"
+      ]
+    },
+    {
+      "case": "12-AC0838_L",
+      "filename": "AC0838_L.jpg",
+      "lane": "gui-template",
+      "returncode": 0,
+      "status": "completed",
+      "elapsed_seconds": 130.563,
+      "initial_pass": false,
+      "export_pass": false,
+      "exports": 1,
+      "gui_status": "done",
+      "gui_message": "Bester vorhandener Vektorentwurf aus der Suche erhalten. Die vollständige Modellprüfung ist noch offen; bitte den Entwurf prüfen. Das gewählte Zeitbudget wurde ausgeschöpft.",
+      "quality_status": "failed",
+      "historical_export_pass": false,
+      "export_failures": [
+        {
+          "mupdf": [
+            "normalized_mse_outside_limit",
+            "foreground_mse_outside_limit",
+            "edge_alignment_outside_limit",
+            "foreground_iou_outside_limit"
+          ],
+          "librsvg": [
+            "normalized_mse_outside_limit",
+            "foreground_mse_outside_limit",
+            "edge_alignment_outside_limit",
+            "foreground_iou_outside_limit"
+          ]
+        }
+      ],
+      "description_errors": []
+    },
+    {
+      "case": "13-AC0847_L",
+      "filename": "AC0847_L.jpg",
+      "lane": "gui-template",
+      "returncode": 0,
+      "status": "completed",
+      "elapsed_seconds": 130.016,
+      "initial_pass": false,
+      "export_pass": false,
+      "exports": 1,
+      "gui_status": "done",
+      "gui_message": "Keine Verbesserung aller Bildmerkmale gefunden. Die Startlösung bleibt erhalten. Die Beschreibungsprüfung ist noch nicht bestanden. Das gewählte Zeitbudget wurde ausgeschöpft.",
+      "quality_status": "failed",
+      "historical_export_pass": false,
+      "export_failures": [
+        {
+          "mupdf": [
+            "normalized_mse_outside_limit",
+            "foreground_mse_outside_limit",
+            "foreground_iou_outside_limit",
+            "description_mismatch"
+          ],
+          "librsvg": [
+            "normalized_mse_outside_limit",
+            "foreground_mse_outside_limit",
+            "foreground_iou_outside_limit",
+            "description_mismatch"
+          ]
+        }
+      ],
+      "description_errors": [
+        "missing_described_object_inventory"
+      ]
+    },
+    {
+      "case": "14-AC0881_M",
+      "filename": "AC0881_M.jpg",
+      "lane": "gui-template",
+      "returncode": 0,
+      "status": "completed",
+      "elapsed_seconds": 129.344,
+      "initial_pass": false,
+      "export_pass": false,
+      "exports": 1,
+      "gui_status": "done",
+      "gui_message": "Bester vorhandener Vektorentwurf aus der Suche erhalten. Die vollständige Modellprüfung ist noch offen; bitte den Entwurf prüfen. Das gewählte Zeitbudget wurde ausgeschöpft.",
+      "quality_status": "failed",
+      "historical_export_pass": false,
+      "export_failures": [
+        {
+          "mupdf": [],
+          "librsvg": [
+            "foreground_iou_outside_limit"
+          ]
+        }
+      ],
+      "description_errors": []
+    },
+    {
+      "case": "15-AC0914_L",
+      "filename": "AC0914_L.jpg",
+      "lane": "gui-template",
+      "returncode": 0,
+      "status": "completed",
+      "elapsed_seconds": 124.953,
+      "initial_pass": false,
+      "export_pass": false,
+      "exports": 1,
+      "gui_status": "done",
+      "gui_message": "Unpassende Vorlage verworfen; neu aus der Bildbeschreibung konvertiert. Bester vorhandener Vektorentwurf aus der Suche erhalten. Die vollständige Modellprüfung ist noch offen; bitte den Entwurf prüfen. Das gewählte Zeitbudget wurde ausgeschöpft.",
+      "quality_status": "failed",
+      "historical_export_pass": false,
+      "export_failures": [
+        {
+          "mupdf": [
+            "normalized_mse_outside_limit",
+            "foreground_mse_outside_limit",
+            "foreground_iou_outside_limit",
+            "description_mismatch"
+          ],
+          "librsvg": [
+            "normalized_mse_outside_limit",
+            "foreground_mse_outside_limit",
+            "foreground_iou_outside_limit",
+            "description_mismatch"
+          ]
+        }
+      ],
+      "description_errors": [
+        "logical_object_count:rect:1:0"
+      ]
+    },
+    {
+      "case": "16-AC0934_L",
+      "filename": "AC0934_L.jpg",
+      "lane": "gui-template",
+      "returncode": 0,
+      "status": "completed",
+      "elapsed_seconds": 130.734,
+      "initial_pass": false,
+      "export_pass": false,
+      "exports": 1,
+      "gui_status": "done",
+      "gui_message": "Keine Verbesserung aller Bildmerkmale gefunden. Die Startlösung bleibt erhalten. Die Beschreibungsprüfung ist noch nicht bestanden. Das gewählte Zeitbudget wurde ausgeschöpft.",
+      "quality_status": "failed",
+      "historical_export_pass": false,
+      "export_failures": [
+        {
+          "mupdf": [
+            "normalized_mse_outside_limit",
+            "edge_alignment_outside_limit",
+            "foreground_iou_outside_limit",
+            "description_mismatch"
+          ],
+          "librsvg": [
+            "normalized_mse_outside_limit",
+            "edge_alignment_outside_limit",
+            "foreground_iou_outside_limit",
+            "description_mismatch"
+          ]
+        }
+      ],
+      "description_errors": [
+        "primitive_relation:description_scene:missing_related_objects"
+      ]
+    },
+    {
+      "case": "17-AR0101",
+      "filename": "AR0101.jpg",
+      "lane": "gui-template",
+      "returncode": 0,
+      "status": "completed",
+      "elapsed_seconds": 124.11,
+      "initial_pass": false,
+      "export_pass": false,
+      "exports": 1,
+      "gui_status": "done",
+      "gui_message": "Keine Verbesserung aller Bildmerkmale gefunden. Die Startlösung bleibt erhalten. Die Beschreibungsprüfung ist noch nicht bestanden. Das gewählte Zeitbudget wurde ausgeschöpft.",
+      "quality_status": "failed",
+      "historical_export_pass": false,
+      "export_failures": [
+        {
+          "mupdf": [
+            "normalized_mse_outside_limit",
+            "foreground_mse_outside_limit",
+            "edge_alignment_outside_limit",
+            "foreground_iou_outside_limit",
+            "description_mismatch"
+          ],
+          "librsvg": [
+            "normalized_mse_outside_limit",
+            "foreground_mse_outside_limit",
+            "edge_alignment_outside_limit",
+            "foreground_iou_outside_limit",
+            "description_mismatch"
+          ]
+        }
+      ],
+      "description_errors": [
+        "logical_object_count:all:2:3"
+      ]
+    },
+    {
+      "case": "18-GE0351",
+      "filename": "GE0351.jpg",
+      "lane": "gui-template",
+      "returncode": 0,
+      "status": "completed",
+      "elapsed_seconds": 148.062,
+      "initial_pass": false,
+      "export_pass": false,
+      "exports": 1,
+      "gui_status": "done",
+      "gui_message": "Keine Verbesserung aller Bildmerkmale gefunden. Die Startlösung bleibt erhalten. Die Beschreibungsprüfung ist noch nicht bestanden. Das gewählte Zeitbudget wurde ausgeschöpft.",
+      "quality_status": "failed",
+      "historical_export_pass": false,
+      "export_failures": [
+        {
+          "mupdf": [
+            "normalized_mse_outside_limit",
+            "edge_alignment_outside_limit",
+            "description_mismatch"
+          ],
+          "librsvg": [
+            "normalized_mse_outside_limit",
+            "edge_alignment_outside_limit",
+            "description_mismatch"
+          ]
+        }
+      ],
+      "description_errors": [
+        "missing_described_object_inventory"
+      ]
+    },
+    {
+      "case": "19-SE0103",
+      "filename": "SE0103.jpg",
+      "lane": "gui-template",
+      "returncode": 0,
+      "status": "completed",
+      "elapsed_seconds": 130.328,
+      "initial_pass": false,
+      "export_pass": false,
+      "exports": 1,
+      "gui_status": "done",
+      "gui_message": "Keine Verbesserung aller Bildmerkmale gefunden. Die Startlösung bleibt erhalten. Die Beschreibungsprüfung ist noch nicht bestanden. Das gewählte Zeitbudget wurde ausgeschöpft.",
+      "quality_status": "failed",
+      "historical_export_pass": false,
+      "export_failures": [
+        {
+          "mupdf": [
+            "normalized_mse_outside_limit",
+            "foreground_mse_outside_limit",
+            "edge_alignment_outside_limit",
+            "foreground_iou_outside_limit",
+            "description_mismatch"
+          ],
+          "librsvg": [
+            "normalized_mse_outside_limit",
+            "foreground_mse_outside_limit",
+            "edge_alignment_outside_limit",
+            "foreground_iou_outside_limit",
+            "description_mismatch"
+          ]
+        }
+      ],
+      "description_errors": [
+        "missing_described_object_inventory"
+      ]
+    },
+    {
+      "case": "20-SE0124",
+      "filename": "SE0124.jpg",
+      "lane": "gui-template",
+      "returncode": 0,
+      "status": "completed",
+      "elapsed_seconds": 133.172,
+      "initial_pass": false,
+      "export_pass": false,
+      "exports": 1,
+      "gui_status": "done",
+      "gui_message": "Keine Verbesserung aller Bildmerkmale gefunden. Die Startlösung bleibt erhalten. Die Beschreibungsprüfung ist noch nicht bestanden. Das gewählte Zeitbudget wurde ausgeschöpft.",
+      "quality_status": "failed",
+      "historical_export_pass": false,
+      "export_failures": [
+        {
+          "mupdf": [
+            "normalized_mse_outside_limit",
+            "foreground_mse_outside_limit",
+            "edge_alignment_outside_limit",
+            "foreground_iou_outside_limit",
+            "description_mismatch"
+          ],
+          "librsvg": [
+            "normalized_mse_outside_limit",
+            "foreground_mse_outside_limit",
+            "edge_alignment_outside_limit",
+            "foreground_iou_outside_limit",
+            "description_mismatch"
+          ]
+        }
+      ],
+      "description_errors": [
+        "missing_described_object_inventory"
+      ]
+    },
+    {
+      "case": "21-btn_neutral",
+      "filename": "btn_neutral.jpg",
+      "lane": "gui-template",
+      "returncode": 0,
+      "status": "completed",
+      "elapsed_seconds": 142.234,
+      "initial_pass": false,
+      "export_pass": false,
+      "exports": 1,
+      "gui_status": "done",
+      "gui_message": "Keine Verbesserung aller Bildmerkmale gefunden. Die Startlösung bleibt erhalten. Die Beschreibungsprüfung ist noch nicht bestanden. Das gewählte Zeitbudget wurde ausgeschöpft.",
+      "quality_status": "failed",
+      "historical_export_pass": false,
+      "export_failures": [
+        {
+          "mupdf": [
+            "edge_alignment_outside_limit",
+            "foreground_iou_outside_limit",
+            "description_mismatch"
+          ],
+          "librsvg": [
+            "edge_alignment_outside_limit",
+            "foreground_iou_outside_limit",
+            "description_mismatch"
+          ]
+        }
+      ],
+      "description_errors": [
+        "missing_described_object_inventory"
+      ]
+    },
+    {
+      "case": "22-DLG0002",
+      "filename": "DLG0002.jpg",
+      "lane": "gui-template",
+      "returncode": 0,
+      "status": "completed",
+      "elapsed_seconds": 124.875,
+      "initial_pass": false,
+      "export_pass": false,
+      "exports": 1,
+      "gui_status": "done",
+      "gui_message": "Bester vorhandener Vektorentwurf aus der Suche erhalten. Die vollständige Modellprüfung ist noch offen; bitte den Entwurf prüfen. Das gewählte Zeitbudget wurde ausgeschöpft.",
+      "quality_status": "failed",
+      "historical_export_pass": false,
+      "export_failures": [
+        {
+          "mupdf": [
+            "edge_alignment_outside_limit"
+          ],
+          "librsvg": [
+            "edge_alignment_outside_limit"
+          ]
+        }
+      ],
+      "description_errors": []
+    },
+    {
+      "case": "23-DLG0030",
+      "filename": "DLG0030.jpg",
+      "lane": "gui-template",
+      "returncode": 0,
+      "status": "completed",
+      "elapsed_seconds": 124.625,
+      "initial_pass": false,
+      "export_pass": false,
+      "exports": 1,
+      "gui_status": "done",
+      "gui_message": "Bester vorhandener Vektorentwurf aus der Suche erhalten. Die vollständige Modellprüfung ist noch offen; bitte den Entwurf prüfen. Das gewählte Zeitbudget wurde ausgeschöpft.",
+      "quality_status": "failed",
+      "historical_export_pass": false,
+      "export_failures": [
+        {
+          "mupdf": [
+            "foreground_iou_outside_limit"
+          ],
+          "librsvg": [
+            "foreground_iou_outside_limit"
+          ]
+        }
+      ],
+      "description_errors": []
+    },
+    {
+      "case": "24-GE0035",
+      "filename": "GE0035.jpg",
+      "lane": "gui-template",
+      "returncode": 0,
+      "status": "completed",
+      "elapsed_seconds": 128.938,
+      "initial_pass": false,
+      "export_pass": false,
+      "exports": 1,
+      "gui_status": "done",
+      "gui_message": "Keine Verbesserung aller Bildmerkmale gefunden. Die Startlösung bleibt erhalten. Die Beschreibungsprüfung ist noch nicht bestanden. Das gewählte Zeitbudget wurde ausgeschöpft.",
+      "quality_status": "failed",
+      "historical_export_pass": false,
+      "export_failures": [
+        {
+          "mupdf": [
+            "normalized_mse_outside_limit",
+            "edge_alignment_outside_limit",
+            "description_mismatch"
+          ],
+          "librsvg": [
+            "normalized_mse_outside_limit",
+            "description_mismatch"
+          ]
+        }
+      ],
+      "description_errors": [
+        "missing_described_object_inventory"
+      ]
+    },
+    {
+      "case": "25-GE1000_L",
+      "filename": "GE1000_L.jpg",
+      "lane": "gui-template",
+      "returncode": 0,
+      "status": "completed",
+      "elapsed_seconds": 122.453,
+      "initial_pass": false,
+      "export_pass": false,
+      "exports": 1,
+      "gui_status": "done",
+      "gui_message": "Keine Verbesserung aller Bildmerkmale gefunden. Die Startlösung bleibt erhalten. Die Beschreibungsprüfung ist noch nicht bestanden. Das gewählte Zeitbudget wurde ausgeschöpft.",
+      "quality_status": "failed",
+      "historical_export_pass": false,
+      "export_failures": [
+        {
+          "mupdf": [
+            "edge_alignment_outside_limit",
+            "foreground_iou_outside_limit",
+            "description_mismatch"
+          ],
+          "librsvg": [
+            "edge_alignment_outside_limit",
+            "foreground_iou_outside_limit",
+            "description_mismatch"
+          ]
+        }
+      ],
+      "description_errors": [
+        "logical_object_count:square:1:0"
+      ]
+    },
+    {
+      "case": "26-GE1312_S",
+      "filename": "GE1312_S.jpg",
+      "lane": "gui-template",
+      "returncode": 0,
+      "status": "completed",
+      "elapsed_seconds": 124.671,
+      "initial_pass": false,
+      "export_pass": false,
+      "exports": 1,
+      "gui_status": "done",
+      "gui_message": "Unpassende Vorlage verworfen; neu aus der Bildbeschreibung konvertiert. Bester vorhandener Vektorentwurf aus der Suche erhalten. Die vollständige Modellprüfung ist noch offen; bitte den Entwurf prüfen. Das gewählte Zeitbudget wurde ausgeschöpft.",
+      "quality_status": "failed",
+      "historical_export_pass": false,
+      "export_failures": [
+        {
+          "mupdf": [
+            "edge_alignment_outside_limit",
+            "foreground_iou_outside_limit",
+            "description_mismatch"
+          ],
+          "librsvg": [
+            "edge_alignment_outside_limit",
+            "foreground_iou_outside_limit",
+            "description_mismatch"
+          ]
+        }
+      ],
+      "description_errors": [
+        "logical_object_count:diagonal:1:0"
+      ]
+    },
+    {
+      "case": "27-GE9001_2M",
+      "filename": "GE9001_2M.jpg",
+      "lane": "gui-template",
+      "returncode": 0,
+      "status": "completed",
+      "elapsed_seconds": 124.328,
+      "initial_pass": false,
+      "export_pass": true,
+      "exports": 1,
+      "gui_status": "done",
+      "gui_message": "Vorlagenaufbau neu bearbeitet; Bildvergleich und Beschreibungsprüfung bestanden. Pixelprüfung bestanden. 1990 Bildkandidaten geprüft. Das strengere Suchziel wurde noch nicht erreicht.",
+      "quality_status": "passed",
+      "historical_export_pass": true,
+      "export_failures": [
+        {
+          "mupdf": [],
+          "librsvg": []
+        }
+      ],
+      "description_errors": []
+    },
+    {
+      "case": "28-GE9005_1M",
+      "filename": "GE9005_1M.jpg",
+      "lane": "gui-template",
+      "returncode": 0,
+      "status": "completed",
+      "elapsed_seconds": 123.562,
+      "initial_pass": false,
+      "export_pass": false,
+      "exports": 1,
+      "gui_status": "done",
+      "gui_message": "Keine Verbesserung aller Bildmerkmale gefunden. Die Startlösung bleibt erhalten. Die Beschreibungsprüfung ist noch nicht bestanden. Das gewählte Zeitbudget wurde ausgeschöpft.",
+      "quality_status": "failed",
+      "historical_export_pass": false,
+      "export_failures": [
+        {
+          "mupdf": [
+            "normalized_mse_outside_limit",
+            "foreground_mse_outside_limit",
+            "edge_alignment_outside_limit",
+            "foreground_iou_outside_limit",
+            "description_mismatch"
+          ],
+          "librsvg": [
+            "normalized_mse_outside_limit",
+            "foreground_mse_outside_limit",
+            "edge_alignment_outside_limit",
+            "foreground_iou_outside_limit",
+            "description_mismatch"
+          ]
+        }
+      ],
+      "description_errors": [
+        "logical_object_count:square:1:0"
+      ]
+    },
+    {
+      "case": "29-RepAus",
+      "filename": "RepAus.jpg",
+      "lane": "gui-template",
+      "returncode": 0,
+      "status": "completed",
+      "elapsed_seconds": 131.719,
+      "initial_pass": false,
+      "export_pass": false,
+      "exports": 1,
+      "gui_status": "done",
+      "gui_message": "Keine Verbesserung aller Bildmerkmale gefunden. Die Startlösung bleibt erhalten. Die Beschreibungsprüfung ist noch nicht bestanden. Das gewählte Zeitbudget wurde ausgeschöpft.",
+      "quality_status": "failed",
+      "historical_export_pass": false,
+      "export_failures": [
+        {
+          "mupdf": [
+            "foreground_iou_outside_limit",
+            "description_mismatch"
+          ],
+          "librsvg": [
+            "foreground_iou_outside_limit",
+            "description_mismatch"
+          ]
+        }
+      ],
+      "description_errors": [
+        "missing_described_object_inventory"
+      ]
+    },
+    {
+      "case": "30-z_200",
+      "filename": "z_200.jpg",
+      "lane": "gui-template",
+      "returncode": 0,
+      "status": "completed",
+      "elapsed_seconds": 124.797,
+      "initial_pass": false,
+      "export_pass": true,
+      "exports": 1,
+      "gui_status": "done",
+      "gui_message": "Geometrischen SVG-Entwurf erstellt. Die vollständige Beschreibungsprüfung ist noch offen; bitte das Ergebnis prüfen. Das gewählte Zeitbudget wurde ausgeschöpft.",
+      "quality_status": "passed",
+      "historical_export_pass": true,
+      "export_failures": [
+        {
+          "mupdf": [],
+          "librsvg": []
+        }
+      ],
+      "description_errors": []
+    },
+    {
+      "case": "31-AC0202_M_sia",
+      "filename": "AC0202_M_sia.jpg",
+      "lane": "gui-template",
+      "returncode": 0,
+      "status": "completed",
+      "elapsed_seconds": 129.062,
+      "initial_pass": false,
+      "export_pass": false,
+      "exports": 1,
+      "gui_status": "done",
+      "gui_message": "Keine Verbesserung aller Bildmerkmale gefunden. Die Startlösung bleibt erhalten. Die Beschreibungsprüfung ist noch nicht bestanden. Das gewählte Zeitbudget wurde ausgeschöpft.",
+      "quality_status": "failed",
+      "historical_export_pass": false,
+      "export_failures": [
+        {
+          "mupdf": [
+            "normalized_mse_outside_limit",
+            "foreground_mse_outside_limit",
+            "edge_alignment_outside_limit",
+            "foreground_iou_outside_limit",
+            "description_mismatch"
+          ],
+          "librsvg": [
+            "normalized_mse_outside_limit",
+            "foreground_mse_outside_limit",
+            "edge_alignment_outside_limit",
+            "foreground_iou_outside_limit",
+            "description_mismatch"
+          ]
+        }
+      ],
+      "description_errors": [
+        "primitive_relation:description_scene:unresolved_triangle_attribute_scope"
+      ]
+    },
+    {
+      "case": "32-AC0211_M",
+      "filename": "AC0211_M.jpg",
+      "lane": "gui-template",
+      "returncode": 0,
+      "status": "completed",
+      "elapsed_seconds": 131.109,
+      "initial_pass": false,
+      "export_pass": false,
+      "exports": 1,
+      "gui_status": "done",
+      "gui_message": "Keine Verbesserung aller Bildmerkmale gefunden. Die Startlösung bleibt erhalten. Die Beschreibungsprüfung ist noch nicht bestanden. Das gewählte Zeitbudget wurde ausgeschöpft.",
+      "quality_status": "failed",
+      "historical_export_pass": false,
+      "export_failures": [
+        {
+          "mupdf": [
+            "normalized_mse_outside_limit",
+            "foreground_mse_outside_limit",
+            "edge_alignment_outside_limit",
+            "foreground_iou_outside_limit",
+            "description_mismatch"
+          ],
+          "librsvg": [
+            "normalized_mse_outside_limit",
+            "foreground_mse_outside_limit",
+            "edge_alignment_outside_limit",
+            "foreground_iou_outside_limit",
+            "description_mismatch"
+          ]
+        }
+      ],
+      "description_errors": [
+        "missing_described_object_inventory"
+      ]
+    },
+    {
+      "case": "33-AC0221_L",
+      "filename": "AC0221_L.jpg",
+      "lane": "gui-template",
+      "returncode": 0,
+      "status": "completed",
+      "elapsed_seconds": 124.515,
+      "initial_pass": false,
+      "export_pass": false,
+      "exports": 1,
+      "gui_status": "done",
+      "gui_message": "Keine Verbesserung aller Bildmerkmale gefunden. Die Startlösung bleibt erhalten. Die Beschreibungsprüfung ist noch nicht bestanden. Das gewählte Zeitbudget wurde ausgeschöpft.",
+      "quality_status": "failed",
+      "historical_export_pass": false,
+      "export_failures": [
+        {
+          "mupdf": [
+            "normalized_mse_outside_limit",
+            "foreground_mse_outside_limit",
+            "edge_alignment_outside_limit",
+            "foreground_iou_outside_limit",
+            "description_mismatch"
+          ],
+          "librsvg": [
+            "normalized_mse_outside_limit",
+            "foreground_mse_outside_limit",
+            "edge_alignment_outside_limit",
+            "foreground_iou_outside_limit",
+            "description_mismatch"
+          ]
+        }
+      ],
+      "description_errors": [
+        "logical_object_count:all:2:5"
+      ]
+    },
+    {
+      "case": "34-AC0224_M_sia",
+      "filename": "AC0224_M_sia.jpg",
+      "lane": "gui-template",
+      "returncode": 0,
+      "status": "completed",
+      "elapsed_seconds": 125.609,
+      "initial_pass": false,
+      "export_pass": false,
+      "exports": 1,
+      "gui_status": "done",
+      "gui_message": "Keine Verbesserung aller Bildmerkmale gefunden. Die Startlösung bleibt erhalten. Die Beschreibungsprüfung ist noch nicht bestanden. Das gewählte Zeitbudget wurde ausgeschöpft.",
+      "quality_status": "failed",
+      "historical_export_pass": false,
+      "export_failures": [
+        {
+          "mupdf": [
+            "normalized_mse_outside_limit",
+            "foreground_mse_outside_limit",
+            "edge_alignment_outside_limit",
+            "foreground_iou_outside_limit",
+            "description_mismatch"
+          ],
+          "librsvg": [
+            "normalized_mse_outside_limit",
+            "foreground_mse_outside_limit",
+            "edge_alignment_outside_limit",
+            "foreground_iou_outside_limit",
+            "description_mismatch"
+          ]
+        }
+      ],
+      "description_errors": [
+        "primitive_relation:description_scene:broken_relations"
+      ]
+    },
+    {
+      "case": "35-AC0242_L",
+      "filename": "AC0242_L.jpg",
+      "lane": "gui-template",
+      "returncode": 0,
+      "status": "completed",
+      "elapsed_seconds": 126.625,
+      "initial_pass": false,
+      "export_pass": false,
+      "exports": 1,
+      "gui_status": "done",
+      "gui_message": "Keine Verbesserung aller Bildmerkmale gefunden. Die Startlösung bleibt erhalten. Die Beschreibungsprüfung ist noch nicht bestanden. Das gewählte Zeitbudget wurde ausgeschöpft.",
+      "quality_status": "failed",
+      "historical_export_pass": false,
+      "export_failures": [
+        {
+          "mupdf": [
+            "normalized_mse_outside_limit",
+            "foreground_mse_outside_limit",
+            "edge_alignment_outside_limit",
+            "foreground_iou_outside_limit",
+            "description_mismatch"
+          ],
+          "librsvg": [
+            "normalized_mse_outside_limit",
+            "foreground_mse_outside_limit",
+            "edge_alignment_outside_limit",
+            "foreground_iou_outside_limit",
+            "description_mismatch"
+          ]
+        }
+      ],
+      "description_errors": [
+        "primitive_relation:description_scene:missing_related_objects"
+      ]
+    },
+    {
+      "case": "36-AR0021",
+      "filename": "AR0021.jpg",
+      "lane": "gui-template",
+      "returncode": 0,
+      "status": "completed",
+      "elapsed_seconds": 124.532,
+      "initial_pass": false,
+      "export_pass": false,
+      "exports": 1,
+      "gui_status": "done",
+      "gui_message": "Keine Verbesserung aller Bildmerkmale gefunden. Die Startlösung bleibt erhalten. Die Beschreibungsprüfung ist noch nicht bestanden. Das gewählte Zeitbudget wurde ausgeschöpft.",
+      "quality_status": "failed",
+      "historical_export_pass": false,
+      "export_failures": [
+        {
+          "mupdf": [
+            "normalized_mse_outside_limit",
+            "edge_alignment_outside_limit",
+            "foreground_iou_outside_limit",
+            "description_mismatch"
+          ],
+          "librsvg": [
+            "normalized_mse_outside_limit",
+            "edge_alignment_outside_limit",
+            "foreground_iou_outside_limit",
+            "description_mismatch"
+          ]
+        }
+      ],
+      "description_errors": [
+        "logical_object_count:triangle:1:3"
+      ]
+    },
+    {
+      "case": "37-AR0041",
+      "filename": "AR0041.jpg",
+      "lane": "gui-template",
+      "returncode": 0,
+      "status": "completed",
+      "elapsed_seconds": 126.985,
+      "initial_pass": false,
+      "export_pass": false,
+      "exports": 1,
+      "gui_status": "done",
+      "gui_message": "Keine Verbesserung aller Bildmerkmale gefunden. Die Startlösung bleibt erhalten. Die Beschreibungsprüfung ist noch nicht bestanden. Das gewählte Zeitbudget wurde ausgeschöpft.",
+      "quality_status": "failed",
+      "historical_export_pass": false,
+      "export_failures": [
+        {
+          "mupdf": [
+            "normalized_mse_outside_limit",
+            "foreground_mse_outside_limit",
+            "edge_alignment_outside_limit",
+            "foreground_iou_outside_limit",
+            "description_mismatch"
+          ],
+          "librsvg": [
+            "normalized_mse_outside_limit",
+            "foreground_mse_outside_limit",
+            "edge_alignment_outside_limit",
+            "foreground_iou_outside_limit",
+            "description_mismatch"
+          ]
+        }
+      ],
+      "description_errors": [
+        "logical_object_count:triangle:1:3"
+      ]
+    },
+    {
+      "case": "38-AR0044",
+      "filename": "AR0044.jpg",
+      "lane": "gui-template",
+      "returncode": 0,
+      "status": "completed",
+      "elapsed_seconds": 133.562,
+      "initial_pass": false,
+      "export_pass": false,
+      "exports": 1,
+      "gui_status": "done",
+      "gui_message": "Keine Verbesserung aller Bildmerkmale gefunden. Die Startlösung bleibt erhalten. Die Beschreibungsprüfung ist noch nicht bestanden. Das gewählte Zeitbudget wurde ausgeschöpft.",
+      "quality_status": "failed",
+      "historical_export_pass": false,
+      "export_failures": [
+        {
+          "mupdf": [
+            "normalized_mse_outside_limit",
+            "edge_alignment_outside_limit",
+            "foreground_iou_outside_limit",
+            "description_mismatch"
+          ],
+          "librsvg": [
+            "normalized_mse_outside_limit",
+            "edge_alignment_outside_limit",
+            "foreground_iou_outside_limit",
+            "description_mismatch"
+          ]
+        }
+      ],
+      "description_errors": [
+        "missing_described_object_inventory"
+      ]
+    },
+    {
+      "case": "39-AR0081",
+      "filename": "AR0081.jpg",
+      "lane": "gui-template",
+      "returncode": 0,
+      "status": "completed",
+      "elapsed_seconds": 129.281,
+      "initial_pass": false,
+      "export_pass": false,
+      "exports": 1,
+      "gui_status": "done",
+      "gui_message": "Geometrischen SVG-Entwurf erstellt. Die vollständige Beschreibungsprüfung ist noch offen; bitte das Ergebnis prüfen. Das gewählte Zeitbudget wurde ausgeschöpft.",
+      "quality_status": "failed",
+      "historical_export_pass": false,
+      "export_failures": [
+        {
+          "mupdf": [
+            "normalized_mse_outside_limit",
+            "foreground_mse_outside_limit",
+            "edge_alignment_outside_limit",
+            "foreground_iou_outside_limit"
+          ],
+          "librsvg": [
+            "normalized_mse_outside_limit",
+            "foreground_mse_outside_limit",
+            "edge_alignment_outside_limit",
+            "foreground_iou_outside_limit"
+          ]
+        }
+      ],
+      "description_errors": []
+    },
+    {
+      "case": "40-AR0084",
+      "filename": "AR0084.jpg",
+      "lane": "gui-template",
+      "returncode": 0,
+      "status": "completed",
+      "elapsed_seconds": 124.079,
+      "initial_pass": false,
+      "export_pass": false,
+      "exports": 1,
+      "gui_status": "done",
+      "gui_message": "Keine Verbesserung aller Bildmerkmale gefunden. Die Startlösung bleibt erhalten. Die Beschreibungsprüfung ist noch nicht bestanden. Das gewählte Zeitbudget wurde ausgeschöpft.",
+      "quality_status": "failed",
+      "historical_export_pass": false,
+      "export_failures": [
+        {
+          "mupdf": [
+            "normalized_mse_outside_limit",
+            "edge_alignment_outside_limit",
+            "foreground_iou_outside_limit",
+            "description_mismatch"
+          ],
+          "librsvg": [
+            "normalized_mse_outside_limit",
+            "edge_alignment_outside_limit",
+            "foreground_iou_outside_limit",
+            "description_mismatch"
+          ]
+        }
+      ],
+      "description_errors": [
+        "wrong_described_labels"
+      ]
+    }
+  ],
+  "measurements_completed": 40,
+  "quality_passed": 3,
+  "quality_failed": 37,
+  "quality_unverified": 0,
+  "full_semantic_certification": false
+}

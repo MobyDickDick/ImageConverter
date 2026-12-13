@@ -4,7 +4,23 @@ This checklist only tracks work that is actionable for the ImageConverter in the
 current repository snapshot. Older unrelated language/compiler/runtime tasks were removed so the list stays
 focused on the actual project scope.
 
-## Aktuelle Reihenfolge vom 12.12.2026
+## Nächste Arbeitspakete vom 13.12.2026
+
+Massgeblich für die nächsten Umsetzungen sind die
+[sechs Arbeitspakete aus dem ausgeführten 40-Bilder-Lauf](next_arbeitspakete_2026-12-13_katalogkonvertierung.md).
+Sie konkretisieren die bisherige Roadmap; die übergeordneten offenen
+Anforderungen bleiben bestehen. Alle Pakete sind offen.
+
+- [ ] **KATALOG-01 (P0, als Nächstes):** Vorbereitete Berichtskorrektur abnehmen und Qualitätsstatus von GUI bis Export an dieselben SVGs und beide Renderer binden.
+
+  **Zur manuellen Prüfung vorbereitet:** [Gemeinsame Exportstatuslogik und GUI-Hashbindung](katalog_01_quality_status_2026-12-13.md). Keine Tests oder neuen Konvertierungen gestartet; Runner-/GUI-Abnahme und begleitende reale Nutzenabnahme bleiben offen.
+- [ ] **KATALOG-02 (P0):** Die 30 Beschreibungskonflikte nach Ursache aufteilen; Quellen, Verweise, Varianten und Platzhalter nachvollziehbar behandeln.
+- [ ] **KATALOG-03 (P0):** Sichtbares, beschriebenes und im SVG erkanntes Inventar abgleichen; den belegten Import-/Kandidaten-/Prüferfehler allgemein beheben.
+- [ ] **KATALOG-04 (P0):** Beziehungen und Mehrdeutigkeiten im gemeinsamen Szenenvertrag behandeln; verstandene Kontakte und Symmetrien erhalten.
+- [ ] **KATALOG-05 (P1):** Die sieben Fehlschläge ohne Beschreibungskonflikt nach Renderer- und Rasterursache aufarbeiten und die grösste belegte gemeinsame Ursache beheben.
+- [ ] **KATALOG-06 (P1, ab Paket 1 begleitend):** Gepaarte reale Nutzenabnahme mit festen Budgets, Verlustkontrollen und getrennten zulässigen Prüffamilien vorbereiten; Abschluss nach den Verbesserungen.
+
+## Bisherige Reihenfolge vom 12.12.2026
 
 Massgeblich ist die [Roadmap mit Abnahmekriterien](product_roadmap.md).
 

@@ -35,6 +35,55 @@ def write(path, value):
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2, default=str)+'\n', encoding='utf-8')
 
 
+def quality_outcome(comparison):
+    """Require both independent renderer results; never trust a GUI message."""
+    from src.imageConverterQualityStatus import renderer_status
+    if not isinstance(comparison, dict) or not comparison.get('cases'):
+        return 'unverified'
+    outputs = comparison['cases'][1:]
+    if not outputs:
+        return 'no_export'
+    incomplete = False
+    for output in outputs:
+        status = renderer_status(output.get('renderers') or {})
+        if status == 'unverified':
+            incomplete = True
+            continue
+        if status == 'passed':
+            return 'passed'
+    return 'unverified' if incomplete else 'failed'
+
+
+def review_saved_run(folder):
+    """Read existing measurements only; keep the original run files intact."""
+    summary = read(folder/'summary.json')
+    records = []
+    for original in summary['records']:
+        record = dict(original)
+        path = folder/record['case']/'quality-comparison.json'
+        try:
+            comparison = read(path) if path.is_file() else None
+            record['quality_status'] = quality_outcome(comparison)
+            record['historical_export_pass'] = original.get('export_pass')
+            record['export_pass'] = record['quality_status'] == 'passed'
+            outputs = (comparison or {}).get('cases', [])[1:]
+            record['export_failures'] = [{name: value.get('failures', [])
+                for name, value in output.get('renderers', {}).items()} for output in outputs]
+            record['description_errors'] = sorted({value['description_error'] for output in outputs
+                for value in output.get('renderers', {}).values() if value.get('description_error')})
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            record.update(quality_status='unverified', export_pass=False, review_error=str(exc))
+        records.append(record)
+    result = dict(source=str(folder), remaining=summary.get('remaining'), records=records,
+        measurements_completed=sum(r['status'] == 'completed' for r in records),
+        quality_passed=sum(r['quality_status'] == 'passed' for r in records),
+        quality_failed=sum(r['quality_status'] == 'failed' for r in records),
+        quality_unverified=sum(r['quality_status'] not in {'passed', 'failed'} for r in records),
+        full_semantic_certification=False)
+    write(folder/'review.json', result)
+    return result
+
+
 def validate(manifest, case):
     from tools.run_catalog_conversion import reserved_inputs
     names, hashes = reserved_inputs(ROOT)
@@ -187,9 +236,16 @@ def main():
     parser.add_argument('--case', action='append', default=[])
     parser.add_argument('--list', action='store_true')
     parser.add_argument('--execute', action='store_true')
+    parser.add_argument('--review', type=Path, help='Only re-read a saved run; never start conversions')
     parser.add_argument('--worker', help=argparse.SUPPRESS)
     parser.add_argument('--destination', type=Path, help=argparse.SUPPRESS)
     args = parser.parse_args()
+    if args.review:
+        result = review_saved_run(args.review.resolve())
+        print(f'Measurements completed: {result["measurements_completed"]}; '
+              f'quality passed: {result["quality_passed"]}; failed: {result["quality_failed"]}; '
+              f'unverified/no export: {result["quality_unverified"]}')
+        return 0
     manifest = read(MANIFEST)
     cases = [c for c in manifest['cases'] if not args.case or c['id'] in args.case]
     unknown = set(args.case)-{c['id'] for c in cases}
@@ -254,9 +310,9 @@ def main():
                 quality_file = destination/'quality-comparison.json'
                 if quality_file.is_file():
                     comparison = read(quality_file)
+                    record['quality_status'] = quality_outcome(comparison)
                     record['initial_pass'] = comparison['initial_is_valid']
-                    record['export_pass'] = any(all(m.get('satisfactory') for m in q['renderers'].values())
-                                                for q in comparison['cases'][1:])
+                    record['export_pass'] = record['quality_status'] == 'passed'
                     record['exports'] = len(comparison['cases'])-1
                 gui_file = destination/'gui.json'
                 if gui_file.is_file():
@@ -269,18 +325,22 @@ def main():
                 record['error'] = 'Incomplete worker report: '+str(exc)
                 if record['status'] == 'completed':
                     record['status'] = 'blocked_or_error'
+            record.setdefault('quality_status', 'unverified')
             write(destination/'run-status.json', record)
             records.append(record)
             write(run/'summary.json', dict(records=records, remaining=len(cases)-len(records)))
             fields = ('case', 'filename', 'lane', 'status', 'elapsed_seconds', 'returncode',
-                      'initial_pass', 'export_pass', 'exports', 'gui_status', 'gui_message', 'error')
+                      'quality_status', 'initial_pass', 'export_pass', 'exports', 'gui_status', 'gui_message', 'error')
             with (run/'summary.csv').open('w', encoding='utf-8-sig', newline='') as stream:
                 writer = csv.DictWriter(stream, fieldnames=fields)
                 writer.writeheader()
                 writer.writerows(records)
-        print('  '+record['status'], flush=True)
-    print('Finished. Reports: '+str(run), flush=True)
-    return 1 if any(r['status'] != 'completed' for r in records) else 0
+        print('  measurement='+record['status']+'; quality='+record['quality_status'], flush=True)
+    passed = sum(r['quality_status'] == 'passed' for r in records)
+    print(f'Finished. Quality passed: {passed}/{len(records)}. Reports: {run}', flush=True)
+    if any(r['status'] != 'completed' for r in records):
+        return 1
+    return 0 if passed == len(records) else 2
 
 
 if __name__ == '__main__':

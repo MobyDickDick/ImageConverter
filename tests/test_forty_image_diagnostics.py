@@ -43,3 +43,29 @@ def test_changed_frozen_original_is_rejected(tmp_path, monkeypatch):
         description_path='description.txt', description_sha256='unused')
     with pytest.raises(ValueError, match='Frozen input/runtime changed: original.jpg'):
         runner.validate(dict(description_tables=[], runtime_sha256={}), case)
+
+
+def test_gui_success_message_cannot_override_independent_renderer_failure(tmp_path):
+    folder = tmp_path/'01-example'
+    folder.mkdir()
+    (tmp_path/'summary.json').write_text(json.dumps(dict(remaining=0, records=[dict(
+        case='01-example', status='completed', gui_message='Pixelprüfung bestanden.', export_pass=True)])),
+        encoding='utf-8')
+    (folder/'quality-comparison.json').write_text(json.dumps(dict(cases=[{}, dict(renderers=dict(
+        mupdf=dict(satisfactory=True, failures=[]), librsvg=dict(satisfactory=False,
+            failures=['foreground_iou_outside_limit'])))])), encoding='utf-8')
+    result = runner.review_saved_run(tmp_path)
+    assert result['measurements_completed'] == 1
+    assert result['quality_passed'] == 0
+    assert result['quality_failed'] == 1
+    assert result['records'][0]['quality_status'] == 'failed'
+
+
+def test_missing_second_renderer_is_unverified_even_if_first_passes():
+    assert runner.quality_outcome(dict(cases=[{}, dict(renderers=dict(
+        mupdf=dict(satisfactory=True)))])) == 'unverified'
+
+
+def test_no_export_does_not_count_as_a_quality_pass():
+    assert runner.quality_outcome(dict(cases=[dict(renderers=dict(
+        mupdf=dict(satisfactory=True), librsvg=dict(satisfactory=True)))])) == 'no_export'

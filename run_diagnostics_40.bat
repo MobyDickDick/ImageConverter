@@ -10,5 +10,7 @@ echo Ergebnisse: .tmp\diagnostics-40\ - maximal 5 Minuten je Fall.
 set "RESULT_CODE=%ERRORLEVEL%"
 echo.
 echo Abschlusscode: %RESULT_CODE%. Einzelheiten stehen im Ergebnisordner.
+echo 0 = alle Qualitaetspruefungen bestanden; 1 = Lauf blockiert/fehlerhaft.
+echo 2 = Messungen abgeschlossen, aber Konvertierungsqualitaet nicht durchgehend bestanden.
 pause
 exit /b %RESULT_CODE%
