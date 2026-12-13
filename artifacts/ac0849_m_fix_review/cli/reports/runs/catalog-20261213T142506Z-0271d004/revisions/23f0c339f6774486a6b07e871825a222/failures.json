@@ -1,0 +1,24 @@
+[
+  {
+    "artifacts": {
+      "descriptions": {
+        "path": "runs/catalog-20261213T142506Z-0271d004/objects/60956be41180da74570afe6105024b86628ece6de921d54eb407d59843d8f1fd",
+        "sha256": "60956be41180da74570afe6105024b86628ece6de921d54eb407d59843d8f1fd"
+      },
+      "log_file": {
+        "path": "runs/catalog-20261213T142506Z-0271d004/objects/a4462e0dd5cf7d7ac0159d3b653f94ab583b1728543600512f08fc8e750af20e",
+        "sha256": "a4462e0dd5cf7d7ac0159d3b653f94ab583b1728543600512f08fc8e750af20e"
+      },
+      "source": {
+        "path": "runs/catalog-20261213T142506Z-0271d004/objects/461d73a865706d0cbc5c9953de22c8a27535307cffd8163c06b50c06d42002e5",
+        "sha256": "461d73a865706d0cbc5c9953de22c8a27535307cffd8163c06b50c06d42002e5"
+      }
+    },
+    "details": "primitive_relation:description_scene:uncompiled_relations:symmetry",
+    "failed_svg": "",
+    "filename": "AC0849_M.jpg",
+    "log_file": "AC0849_M_element_validation.log",
+    "reason": "DescriptionRejected",
+    "status": "batch_error"
+  }
+]

@@ -1,6 +1,6 @@
 {
   "new": [
-    "tests/detailtests/test_cyclic_background_tests.py"
+    "tests/test_interior_circle_multichar_label.py::test_real_ac0849_m_raster_preserves_label_and_right_stem"
   ],
   "exclude_files": [
     "*plan_b*",

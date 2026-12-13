@@ -1,0 +1,28 @@
+{
+  "active_filename": "",
+  "batch_failure_count": 1,
+  "bestlist_count": 0,
+  "draft_count": 0,
+  "execution_status": "failed",
+  "filename": "AC0849_M.jpg",
+  "input_count": 1,
+  "last_event": {
+    "filename": "AC0849_M.jpg",
+    "stage": "initial_pass",
+    "state": "failed",
+    "variant": "AC0849_M",
+    "variant_index": 1
+  },
+  "pass_seed_offset": 1,
+  "processed_result_count": 0,
+  "result_map_path": "conversion_result_map.json",
+  "run_id": "catalog-20261213T142506Z-0271d004",
+  "run_seed": 1574370140,
+  "schema_version": "conversion_checkpoint_v1",
+  "stage": "initial_pass",
+  "started_at": "2026-12-13T14:25:06.720121Z",
+  "state": "failed",
+  "successful_count": 0,
+  "validated_count": 0,
+  "variant": "AC0849_M"
+}

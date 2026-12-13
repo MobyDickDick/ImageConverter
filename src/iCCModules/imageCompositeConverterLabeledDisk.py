@@ -27,15 +27,28 @@ def fit_labeled_disk(width, height, *, description, image, render_fn, error_fn):
                             for r in program['relations']))
     if top_stem:
         letter = next(o['label'] for o in program['objects'] if o['kind'] == 'text')
+    # The catalog also describes a horizontal stem and a mixed-case label.
+    # Accept only the complete supported vocabulary; do not discard extra claims.
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import normalize_description
+    normalized = normalize_description(text)
+    right_match = re.fullmatch(
+        r'Links Kreis mit dunkelgrauem Rand und hellgrauem Kreishintergrund\.\s*'
+        r'Rechts waagerechte dunkelgraue horizontale Linie\.\s*'
+        r'(?:Die Form ist spiegelsymmetrisch bez\u00fcglich einer horizontalen Symmetrieachse\.\s*)?'
+        r'Im Inneren des Kreises ist ["„]([A-Za-z0-9]+)["“] geschrieben\.',
+        normalized, re.IGNORECASE)
+    right_stem = right_match is not None
+    if right_stem:
+        letter = right_match[1]
     forbidden = ('zusätzlich', 'verlauf', 'zwei buchstaben', 'ohne buchstabe', 'dreieck', 'leitung')
-    if (letter is None or (not legacy and not top_stem and not all(t in words for t in
+    if (letter is None or (not legacy and not top_stem and not right_stem and not all(t in words for t in
             ('kreisscheibe', 'einfarbig', 'dunkle', 'randkontur', 'einzelne', 'serifenlos')))
             or any(t in words for t in forbidden)
-            or (not bottom_stem and not top_stem and ('griff' in words or not re.search(r'keine anschlüsse', words)))
+            or (not bottom_stem and not top_stem and not right_stem and ('griff' in words or not re.search(r'keine anschlüsse', words)))
             or (bottom_stem and any(t in words for t in ('keine anschlüsse', 'ohne griff', 'griff nach oben', 'griff nach links', 'griff nach rechts')))):
         return None
     label = letter
-    has_stem = bottom_stem or top_stem
+    has_stem = bottom_stem or top_stem or right_stem
     stem_sign = -1 if top_stem else 1
     pixels = _image(width, height, image)
     if pixels is None:
@@ -54,7 +67,12 @@ def fit_labeled_disk(width, height, *, description, image, render_fn, error_fn):
     if (not has_stem and (not .85 < w/h < 1.18 or silhouette.sum() < .65*w*h)
             or np.count_nonzero(mask & ~silhouette) > max(2, silhouette.sum()*.005)):
         return None
+    # Measure a right stem in transposed coordinates; text remains upright.
+    if right_stem:
+        x, y, w, h = y, x, h, w
     contour = outline[:, 0].astype(float)+.5
+    if right_stem:
+        contour = contour[:, ::-1]
     if has_stem:
         # Exclude the connector-facing cap when measuring the circular head.
         head_half = (contour[:, 1] > y+h-w*.5) if top_stem else (contour[:, 1] < y+w*.5)
@@ -69,8 +87,8 @@ def fit_labeled_disk(width, height, *, description, image, render_fn, error_fn):
         return None
     stem_end = stem_width = stem_color = None
     if has_stem:
-        stem_pixels = pixels[::-1] if top_stem else pixels
-        stem_mask = mask[::-1] if top_stem else mask
+        stem_pixels = pixels.transpose(1, 0, 2) if right_stem else pixels[::-1] if top_stem else pixels
+        stem_mask = mask.T if right_stem else mask[::-1] if top_stem else mask
         measured_cy = height-cy if top_stem else cy
         start = int(np.ceil(measured_cy+radius+1))
         sy, sx = np.where(stem_mask[start:])
@@ -85,11 +103,16 @@ def fit_labeled_disk(width, height, *, description, image, render_fn, error_fn):
         stem_color = np.percentile(stem_pixels[start:][stem_mask[start:].astype(bool)], 15, axis=0)
         if top_stem:
             stem_end = height-stem_end
+        if right_stem:
+            cx, cy = cy, cx
         yy0, xx0 = np.indices(mask.shape)
         allowed = (np.hypot(xx0+.5-cx, yy0+.5-cy) < radius+1.5)
         stem_rows = ((yy0+.5 <= cy) & (yy0+.5 >= stem_end) if top_stem
                      else (yy0 >= cy) & (yy0 < stem_end))
-        allowed |= (np.abs(xx0+.5-cx) <= stem_width/2+1) & stem_rows
+        if right_stem:
+            allowed |= (np.abs(yy0+.5-cy) <= stem_width/2+1) & (xx0 >= cx) & (xx0 < stem_end)
+        else:
+            allowed |= (np.abs(xx0+.5-cx) <= stem_width/2+1) & stem_rows
         if np.any(mask.astype(bool) & ~allowed):
             return None
     geometry_count = 9 if has_stem else 7
@@ -104,12 +127,21 @@ def fit_labeled_disk(width, height, *, description, image, render_fn, error_fn):
     count, glyph_labels, glyph_stats, _ = cv2.connectedComponentsWithStats(glyph_mask)
     if count < 2:
         return None
-    gi = 1+int(np.argmax(glyph_stats[1:, cv2.CC_STAT_AREA]))
-    gx, gy, gw, gh, ga = glyph_stats[gi]
+    if right_stem:
+        # Multiple letters have separate connected components.
+        gy0, gx0 = np.where(glyph_mask)
+        gx, gy = gx0.min(), gy0.min()
+        gw, gh = gx0.max()+1-gx, gy0.max()+1-gy
+        ga = len(gx0)
+        gi = None
+    else:
+        gi = 1+int(np.argmax(glyph_stats[1:, cv2.CC_STAT_AREA]))
+    if gi is not None:
+        gx, gy, gw, gh, ga = glyph_stats[gi]
     if (min(gw, gh) < 2 or ga < 4 or ga > 1.3*radius*radius
-            or sum(glyph_stats[i, cv2.CC_STAT_AREA] for i in range(1, count) if i != gi) > max(2, ga*.03)):
+            or (not right_stem and sum(glyph_stats[i, cv2.CC_STAT_AREA] for i in range(1, count) if i != gi) > max(2, ga*.03))):
         return None
-    color = np.percentile(pixels[glyph_labels == gi], 15, axis=0)
+    color = np.percentile(pixels[glyph_mask.astype(bool) if right_stem else glyph_labels == gi], 15, axis=0)
     dark = np.percentile(pixels[(radial > radius*.92) & (radial < radius*1.03)], 15, axis=0)
     if fill.mean() < dark.mean()+35:
         return None
@@ -120,7 +152,8 @@ def fit_labeled_disk(width, height, *, description, image, render_fn, error_fn):
         fill, dark, color = p[geometry_count:geometry_count+9].reshape(-1, 3)
         return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">'
                 f'<rect width="{width}" height="{height}" fill="#ffffff"/>'
-                + (f'<line x1="{cx:.4f}" y1="{cy+stem_sign*r:.4f}" x2="{cx:.4f}" y2="{p[7]:.4f}" stroke="{_hex(p[-3:])}" stroke-width="{p[8]:.4f}"/>' if has_stem else '')
+                + (f'<line x1="{cx+r:.4f}" y1="{cy:.4f}" x2="{p[7]:.4f}" y2="{cy:.4f}" stroke="{_hex(p[-3:])}" stroke-width="{p[8]:.4f}"/>' if right_stem else '')
+                + (f'<line x1="{cx:.4f}" y1="{cy+stem_sign*r:.4f}" x2="{cx:.4f}" y2="{p[7]:.4f}" stroke="{_hex(p[-3:])}" stroke-width="{p[8]:.4f}"/>' if has_stem and not right_stem else '')
                 + f'<circle cx="{cx:.4f}" cy="{cy:.4f}" r="{r:.4f}" fill="{_hex(fill)}" stroke="{_hex(dark)}" stroke-width="{stroke:.4f}"/>'
                 + ('' if blank else f'<text x="{tx:.4f}" y="{ty:.4f}" font-family="Arial" font-weight="700" font-size="{size:.4f}" text-anchor="middle" fill="{_hex(color)}">{label}</text>')+'</svg>\n')
 
@@ -150,7 +183,7 @@ def fit_labeled_disk(width, height, *, description, image, render_fn, error_fn):
         return (r > 4 and .15 <= stroke <= r*.2
                 and 0 <= cx-r-stroke/2 and cx+r+stroke/2 <= width and 0 <= cy-r-stroke/2 and cy+r+stroke/2 <= height
                 and abs(tx-cx) < r*.25 and cy < ty < cy+r*.8 and 3 <= size < r*1.9
-                and (not has_stem or (0 <= p[7] <= height and stem_sign*(p[7]-cy) > r+.5 and .3 <= p[8] < r*.45))
+                and (not has_stem or (0 <= p[7] <= (width if right_stem else height) and stem_sign*(p[7]-(cx if right_stem else cy)) > r+.5 and .3 <= p[8] < r*.45))
                 and np.isfinite(p).all() and np.all((p[geometry_count:] >= 0) & (p[geometry_count:] <= 255)))
 
     semantic_evaluations = 0
@@ -171,7 +204,8 @@ def fit_labeled_disk(width, height, *, description, image, render_fn, error_fn):
         return bool(distance[predicted].max()<=max(1.5,radius*.035) and exposed.any()
             and np.percentile(np.max(abs(pixels[exposed]-output[exposed]),axis=1),95)<=25)
 
-    model_name = ('raster_top_stem_letter_disk_v1' if top_stem else
+    model_name = ('raster_right_stem_label_disk_v1' if right_stem else
+                  'raster_top_stem_letter_disk_v1' if top_stem else
                   'raster_bottom_stem_letter_disk_v1' if bottom_stem else 'raster_labeled_disk_v1')
     fitted = _register(p, geometry_count, build, valid, image, render_fn, error_fn,
         model_name,
