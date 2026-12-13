@@ -145,3 +145,19 @@ htmlcov/
 !/artifacts/evaluation/segment_checker_v1/checker.py
 !/artifacts/evaluation/segment_checker_v1/strict_checker.py
 !/artifacts/evaluation/segment_checker_v1/evaluator.py
+
+# Frozen walkthrough inputs referenced by the committed manifest.
+!/artifacts/evaluation/failed_sample_walkthrough_2026-12-12/
+!/artifacts/evaluation/failed_sample_walkthrough_2026-12-12/ac0030/
+!/artifacts/evaluation/failed_sample_walkthrough_2026-12-12/ac0204/
+!/artifacts/evaluation/failed_sample_walkthrough_2026-12-12/ac0030/description.txt
+!/artifacts/evaluation/failed_sample_walkthrough_2026-12-12/ac0030/output.svg
+!/artifacts/evaluation/failed_sample_walkthrough_2026-12-12/ac0030/report.json
+!/artifacts/evaluation/failed_sample_walkthrough_2026-12-12/ac0030/sample.svg
+!/artifacts/evaluation/failed_sample_walkthrough_2026-12-12/ac0030/source.png
+!/artifacts/evaluation/failed_sample_walkthrough_2026-12-12/ac0204/first-attempt.json
+!/artifacts/evaluation/failed_sample_walkthrough_2026-12-12/ac0204/geometric-draft.json
+!/artifacts/evaluation/failed_sample_walkthrough_2026-12-12/ac0204/geometric-draft.svg
+!/artifacts/evaluation/failed_sample_walkthrough_2026-12-12/ac0204/job.json
+!/artifacts/evaluation/failed_sample_walkthrough_2026-12-12/ac0204/preview-description.txt
+!/artifacts/evaluation/failed_sample_walkthrough_2026-12-12/ac0204/source.png

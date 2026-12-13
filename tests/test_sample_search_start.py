@@ -117,7 +117,14 @@ def test_display_and_export_preserve_explicit_baseline_until_a_suitable_improvem
             loss=.1 if path.name=='sample.svg' or candidate=='equal' else .05 if candidate in {'better','broken'} else .4
             return dict(normalized_mse=loss,foreground_mse=loss,foreground_iou=1-loss,edge_alignment=1-loss,passed=False)
         monkeypatch.setattr(gui,'saved_svg_quality',quality)
-        expected='manual-preview.svg' if candidate in {'better','equal'} else 'sample.svg'
+        from src import imageConverterPreview as preview
+        def independent(target,svg):
+            loss=.05 if candidate in {'better','broken'} and 'data-test-variant' in svg else .4 if candidate=='worse' and 'data-test-variant' in svg else .1
+            return dict(normalized_mse=loss,foreground_mse=loss,foreground_iou=1-loss,edge_alignment=1-loss,passed=False)
+        monkeypatch.setattr(preview,'standards_quality',independent)
+        # Equal metrics on byte-different files do not establish a strict
+        # improvement. Both renderers must agree before replacing the start.
+        expected='manual-preview.svg' if candidate=='better' else 'sample.svg'
         assert manager.export_file(job['id']).name==expected
         assert (folder/'sample.svg').read_bytes()==original
     finally:

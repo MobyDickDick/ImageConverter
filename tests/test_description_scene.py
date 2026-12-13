@@ -303,6 +303,7 @@ def test_unfamiliar_modifiers_keep_the_quantity_reference_bound_to_its_noun(modi
     assert assertions['objects'] == {'triangle':2}
     assert not scene['issues']
     assert all(obj['isosceles'] for obj in scene['objects'])
-    reference = next(m for m in mentions(text) if modifier in m['attributes'])
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import normalize_description
+    reference = next(m for m in mentions(text) if normalize_description(modifier) in m['attributes'])
     assert reference['reference'] and reference['count'] == 2
     assert reference['evidence']['text'] == f'der zwei {modifier} Dreiecke'

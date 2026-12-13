@@ -1,0 +1,34 @@
+{
+  "initial_mse": 0.018046541139483452,
+  "final_mse": 0.0006080978200770915,
+  "initial_quality": {
+    "normalized_mse": 0.018046541139483452,
+    "foreground_mse": 0.02447611093521118,
+    "foreground_iou": 0.5210412147505423,
+    "foreground_iou_binary": 0.5210412147505423,
+    "edge_alignment": 0.5079128742218018,
+    "passed": false
+  },
+  "final_quality": {
+    "normalized_mse": 0.0006080978200770915,
+    "foreground_mse": 0.0005513379583135247,
+    "foreground_iou": 0.9182720373613543,
+    "foreground_iou_binary": 0.9182720373613543,
+    "edge_alignment": 0.9456167221069336,
+    "passed": true
+  },
+  "improved": true,
+  "evaluations": 261,
+  "accepted": 18,
+  "description_error": "",
+  "stop_reason": "sample_alignment_accepted",
+  "continuation": null,
+  "alignment": {
+    "translate_x": 0.5,
+    "translate_y": 0.25,
+    "scale_x": 0.896875,
+    "scale_y": 0.896875
+  },
+  "passed": true,
+  "elapsed": 0.62
+}
