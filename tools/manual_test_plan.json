@@ -1,7 +1,6 @@
 {
   "new": [
-    "tests/test_native_assembly_resize.py",
-    "tests/test_template_search_parent.py"
+    "tests/test_forty_image_diagnostics.py"
   ],
   "exclude_files": [
     "*plan_b*",
