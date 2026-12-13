@@ -3,6 +3,7 @@ from __future__ import annotations
 import importlib
 import os
 import re
+import hashlib
 from dataclasses import dataclass
 
 from src.iCCModules import imageCompositeConverterAudit as audit_helpers
@@ -118,7 +119,8 @@ class Reflection:
         description_fragments = _collect_description_fragments(self.raw_desc, base_name, img_filename)
         desc_raw = " ".join(fragment["text"] for fragment in description_fragments)
         similarity = resolve_similarity_description(desc_raw, self.raw_desc, base_name=_get_base_name_from_file)
-        desc_raw = similarity.text
+        worker_description = similarity.text
+        desc_raw = worker_description
         assertions = description_assertions(desc_raw)
         desc_raw = normalize_description(desc_raw)
         desc = desc_raw.lower().strip()
@@ -135,6 +137,8 @@ class Reflection:
             "documented_alias_refs": sorted(Reflection._extractDocumentedAliasRefs(desc)),
             "description_fragments": description_fragments,
             "similarity_references": list(similarity.references),
+            "worker_description": worker_description,
+            "worker_description_sha256": hashlib.sha256(worker_description.encode('utf-8')).hexdigest(),
             "effective_description": desc_raw if similarity.references else "",
             "language_assertions": assertions,
             "semantic_priority_order": ["family_rule", "layout_override", "description_heuristic"],

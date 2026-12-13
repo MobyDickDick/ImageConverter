@@ -1,0 +1,864 @@
+{
+  "scope": "Textaudit eingefrorener Belege; keine neue Konvertierung oder SVG-/Bildabnahme",
+  "table_sha256": "e53a582e24b9bf7a61c002746a7e122c997ce43388381d823de12b30f615da22",
+  "records": [
+    {
+      "case": "03-AC0536_1L_sia",
+      "category": "source_placeholder",
+      "category_is_provisional": true,
+      "historical_worker_text": "Unzugeordnete Wurzelform aus der Serie AC0536_1L_sia. Das Symbol liegt derzeit nur als einzelnes, noch nicht fachlich klassifiziertes Bildobjekt vor. Dokumentiert ist die dokumentierte Variante (sia). Bitte einer finalen Wurzelform-Kategorie zuordnen.",
+      "historical_worker_sha256": "2ea57779038cd522fac529b25f61f51bc7090eb4ae08b1c74f4e06b0dabc3331",
+      "source": {
+        "table": "docs\\diagnostics_40_2026-12-13\\catalog-0.xml",
+        "key": "AC0536_1L_sia",
+        "family_text": "Unzugeordnete Wurzelform aus der Serie AC0536_1L_sia. Das Symbol liegt derzeit nur als einzelnes, noch nicht fachlich klassifiziertes Bildobjekt vor. Dokumentiert ist die dokumentierte Variante (sia). Bitte einer finalen Wurzelform-Kategorie zuordnen.",
+        "variant": "AC0536_1L_sia.jpg",
+        "override": "",
+        "override_mode": "ergänzen",
+        "effective": "Unzugeordnete Wurzelform aus der Serie AC0536_1L_sia. Das Symbol liegt derzeit nur als einzelnes, noch nicht fachlich klassifiziertes Bildobjekt vor. Dokumentiert ist die dokumentierte Variante (sia). Bitte einer finalen Wurzelform-Kategorie zuordnen."
+      },
+      "inline_reference_mentions": [],
+      "references": [],
+      "errors": [
+        "missing_described_object_inventory"
+      ]
+    },
+    {
+      "case": "04-AC0552_1_L",
+      "category": "unresolved_reference",
+      "category_is_provisional": true,
+      "historical_worker_text": "Wie AC0551: Wie AC0150. Geometrische Variante: 90° nach rechts gedreht.",
+      "historical_worker_sha256": "751d6e045ffba57611882e402c6c7c9faae2648d73ea593c5600e45f5edb9c26",
+      "source": {
+        "table": "docs\\diagnostics_40_2026-12-13\\catalog-0.xml",
+        "key": "AC0552",
+        "family_text": "Wie AC0551: Wie AC0150. Geometrische Variante: 90° nach rechts gedreht.",
+        "variant": "AC0552_1_L.jpg",
+        "override": "",
+        "override_mode": "ergänzen",
+        "effective": "Wie AC0551: Wie AC0150. Geometrische Variante: 90° nach rechts gedreht."
+      },
+      "inline_reference_mentions": [
+        "AC0551",
+        "AC0150"
+      ],
+      "references": [
+        {
+          "requested": "AC0551",
+          "table": "docs\\diagnostics_40_2026-12-13\\catalog-0.xml",
+          "key": "AC0551",
+          "family_text": "Graues Rechteck hochkant, graue Umrandung, drei graue horizontale Linien, Farbverlauf dunkel-hell-dunkel, Graue Linien Oben-Mitte nach Rechts-Mitte nach Unten-Mitte",
+          "effective": "Graues Rechteck hochkant, graue Umrandung, drei graue horizontale Linien, Farbverlauf dunkel-hell-dunkel, Graue Linien Oben-Mitte nach Rechts-Mitte nach Unten-Mitte"
+        }
+      ],
+      "errors": [
+        "missing_described_object_inventory"
+      ]
+    },
+    {
+      "case": "05-AC0722_1_L",
+      "category": "possible_svg_or_checker_error",
+      "category_is_provisional": true,
+      "historical_worker_text": "Wie AC0701: Kelle, aber mit Quadrat anstelle von Kreis oben. Geometrische Variante: 90° nach links gedreht. Der Griff liegt auf einer Symmetrieachse des Kreises.",
+      "historical_worker_sha256": "be94d7cdd2126f46c8ce387e2f75458a9a9e2faf62454db06c67e24251a29615",
+      "source": {
+        "table": "docs\\diagnostics_40_2026-12-13\\catalog-0.xml",
+        "key": "AC0722",
+        "family_text": "Wie AC0701: Kelle, aber mit Quadrat anstelle von Kreis oben. Geometrische Variante: 90° nach links gedreht. Der Griff liegt auf einer Symmetrieachse des Kreises.",
+        "variant": "AC0722_1_L.jpg",
+        "override": "",
+        "override_mode": "ergänzen",
+        "effective": "Wie AC0701: Kelle, aber mit Quadrat anstelle von Kreis oben. Geometrische Variante: 90° nach links gedreht. Der Griff liegt auf einer Symmetrieachse des Kreises."
+      },
+      "inline_reference_mentions": [
+        "AC0701"
+      ],
+      "references": [
+        {
+          "requested": "AC0701",
+          "table": "docs\\diagnostics_40_2026-12-13\\catalog-0.xml",
+          "key": "AC0701",
+          "family_text": "Kelle, aber mit Quadrat anstelle von Kreis oben.",
+          "effective": "Kelle, aber mit Quadrat anstelle von Kreis oben."
+        }
+      ],
+      "errors": [
+        "primitive_relation:description_scene:uncompiled_relations:symmetry"
+      ]
+    },
+    {
+      "case": "06-AC0901_L",
+      "category": "source_placeholder",
+      "category_is_provisional": true,
+      "historical_worker_text": "Unzugeordnete Wurzelform aus der Serie AC0901. Dokumentiert ist die große Variante (L) als Einzelbild ohne finale Familienzuordnung. Geometrie-Hinweis: Grundform und Anbauteile sollten analog zu den bereits detaillierten Kreis-/Kellen-Familien beschrieben werden (zuerst Grundkörper wie Kreis/Ellipse/Rechteck/Polygon, danach Leitungen/Griffe/Dreiecke, anschließend vorhandene Zeichenkette im Symbol). Konverter-Hinweis: Bis zur fachlichen Zuordnung als \"manuell prüfen\" behandeln; automatische Nachzeichnung ist nur nach expliziter Geometrie- und Textklassifizierung belastbar. Der Griff liegt auf einer Symmetrieachse des Kreises.",
+      "historical_worker_sha256": "caa204490c9027f6e21c7daf1f77c770f6c1d4f834108ad2f926bfbcacbc4830",
+      "source": {
+        "table": "docs\\diagnostics_40_2026-12-13\\catalog-0.xml",
+        "key": "AC0901_L",
+        "family_text": "Unzugeordnete Wurzelform aus der Serie AC0901. Dokumentiert ist die große Variante (L) als Einzelbild ohne finale Familienzuordnung. Geometrie-Hinweis: Grundform und Anbauteile sollten analog zu den bereits detaillierten Kreis-/Kellen-Familien beschrieben werden (zuerst Grundkörper wie Kreis/Ellipse/Rechteck/Polygon, danach Leitungen/Griffe/Dreiecke, anschließend vorhandene Zeichenkette im Symbol). Konverter-Hinweis: Bis zur fachlichen Zuordnung als \"manuell prüfen\" behandeln; automatische Nachzeichnung ist nur nach expliziter Geometrie- und Textklassifizierung belastbar. Der Griff liegt auf einer Symmetrieachse des Kreises.",
+        "variant": "AC0901_L.jpg",
+        "override": "",
+        "override_mode": "ergänzen",
+        "effective": "Unzugeordnete Wurzelform aus der Serie AC0901. Dokumentiert ist die große Variante (L) als Einzelbild ohne finale Familienzuordnung. Geometrie-Hinweis: Grundform und Anbauteile sollten analog zu den bereits detaillierten Kreis-/Kellen-Familien beschrieben werden (zuerst Grundkörper wie Kreis/Ellipse/Rechteck/Polygon, danach Leitungen/Griffe/Dreiecke, anschließend vorhandene Zeichenkette im Symbol). Konverter-Hinweis: Bis zur fachlichen Zuordnung als \"manuell prüfen\" behandeln; automatische Nachzeichnung ist nur nach expliziter Geometrie- und Textklassifizierung belastbar. Der Griff liegt auf einer Symmetrieachse des Kreises."
+      },
+      "inline_reference_mentions": [
+        "Kreis"
+      ],
+      "references": [],
+      "errors": [
+        "primitive_relation:description_scene:missing_related_objects"
+      ]
+    },
+    {
+      "case": "07-GE1403_L",
+      "category": "unresolved_reference",
+      "category_is_provisional": true,
+      "historical_worker_text": "Wie GE1401: Wie AC0150, jedoch ist die kräftige graue Ecke/ Winkel unten statt rechts. . Geometrische Variante: 180° gedreht.",
+      "historical_worker_sha256": "18b80c94d6ad5d61828e90ec08cecaa3210246e30f10f75aee104b537b64f605",
+      "source": {
+        "table": "docs\\diagnostics_40_2026-12-13\\catalog-0.xml",
+        "key": "GE1403",
+        "family_text": "Wie GE1401: Wie AC0150, jedoch ist die kräftige graue Ecke/ Winkel unten statt rechts. . Geometrische Variante: 180° gedreht.",
+        "variant": "GE1403_L.jpg",
+        "override": "",
+        "override_mode": "ergänzen",
+        "effective": "Wie GE1401: Wie AC0150, jedoch ist die kräftige graue Ecke/ Winkel unten statt rechts. . Geometrische Variante: 180° gedreht."
+      },
+      "inline_reference_mentions": [
+        "GE1401",
+        "AC0150"
+      ],
+      "references": [
+        {
+          "requested": "GE1401",
+          "table": "docs\\diagnostics_40_2026-12-13\\catalog-0.xml",
+          "key": "GE1401",
+          "family_text": "Graues Rechteck hochkant, graue Umrandung, drei graue horizontale Linien, Farbverlauf dunkel-hell-dunkel, Graue Linien Oben-Mitte nach Rechts-Mitte nach Unten-Mitte Abweichung: ist die kräftige graue Ecke/ Winkel unten statt rechts.",
+          "effective": "Graues Rechteck hochkant, graue Umrandung, drei graue horizontale Linien, Farbverlauf dunkel-hell-dunkel, Graue Linien Oben-Mitte nach Rechts-Mitte nach Unten-Mitte Abweichung: ist die kräftige graue Ecke/ Winkel unten statt rechts."
+        }
+      ],
+      "errors": [
+        "missing_described_object_inventory"
+      ]
+    },
+    {
+      "case": "09-SE0071",
+      "category": "possible_svg_or_checker_error",
+      "category_is_provisional": true,
+      "historical_worker_text": "Wie AC0811, jecoch ist der Kreis viereckig anstatt rund gezeichnet.",
+      "historical_worker_sha256": "ca4e6549ddb5b1acf726666a3369b3fa10a1ca71c49c0105a4c4cfb25dbc5153",
+      "source": {
+        "table": "docs\\diagnostics_40_2026-12-13\\catalog-0.xml",
+        "key": "SE0071",
+        "family_text": "Wie AC0811, jecoch ist der Kreis viereckig anstatt rund gezeichnet.",
+        "variant": "SE0071.jpg",
+        "override": "",
+        "override_mode": "ergänzen",
+        "effective": "Wie AC0811, jecoch ist der Kreis viereckig anstatt rund gezeichnet."
+      },
+      "inline_reference_mentions": [
+        "AC0811"
+      ],
+      "references": [
+        {
+          "requested": "AC0811",
+          "table": "docs\\diagnostics_40_2026-12-13\\catalog-0.xml",
+          "key": "AC0811",
+          "family_text": "Kelle, ohne Text Kreis oben, Griff nach unten (dunkelgraue Liine). Der Griff liegt auf einer Symmetrieachse des Kreises.",
+          "effective": "Kelle, ohne Text Kreis oben, Griff nach unten (dunkelgraue Liine). Der Griff liegt auf einer Symmetrieachse des Kreises."
+        }
+      ],
+      "errors": [
+        "logical_object_count:circle:1:0"
+      ]
+    },
+    {
+      "case": "10-WT_L",
+      "category": "source_placeholder",
+      "category_is_provisional": true,
+      "historical_worker_text": "Unzugeordnete Wurzelform aus der Serie WT. Dokumentiert ist die große Variante (L) als Einzelbild ohne finale Familienzuordnung. Geometrie-Hinweis: Grundform und Anbauteile sollten analog zu den bereits detaillierten Kreis-/Kellen-Familien beschrieben werden (zuerst Grundkörper wie Kreis/Ellipse/Rechteck/Polygon, danach Leitungen/Griffe/Dreiecke, anschließend vorhandene Zeichenkette im Symbol). Konverter-Hinweis: Bis zur fachlichen Zuordnung als \"manuell prüfen\" behandeln; automatische Nachzeichnung ist nur nach expliziter Geometrie- und Textklassifizierung belastbar. Der Griff liegt auf einer Symmetrieachse des Kreises.",
+      "historical_worker_sha256": "f9cb39c387090870e62836ce6a3ee359fdbd7f866b021999017349460f8f8ced",
+      "source": {
+        "table": "docs\\diagnostics_40_2026-12-13\\catalog-0.xml",
+        "key": "WT_L",
+        "family_text": "Unzugeordnete Wurzelform aus der Serie WT. Dokumentiert ist die große Variante (L) als Einzelbild ohne finale Familienzuordnung. Geometrie-Hinweis: Grundform und Anbauteile sollten analog zu den bereits detaillierten Kreis-/Kellen-Familien beschrieben werden (zuerst Grundkörper wie Kreis/Ellipse/Rechteck/Polygon, danach Leitungen/Griffe/Dreiecke, anschließend vorhandene Zeichenkette im Symbol). Konverter-Hinweis: Bis zur fachlichen Zuordnung als \"manuell prüfen\" behandeln; automatische Nachzeichnung ist nur nach expliziter Geometrie- und Textklassifizierung belastbar. Der Griff liegt auf einer Symmetrieachse des Kreises.",
+        "variant": "WT_L.jpg",
+        "override": "",
+        "override_mode": "ergänzen",
+        "effective": "Unzugeordnete Wurzelform aus der Serie WT. Dokumentiert ist die große Variante (L) als Einzelbild ohne finale Familienzuordnung. Geometrie-Hinweis: Grundform und Anbauteile sollten analog zu den bereits detaillierten Kreis-/Kellen-Familien beschrieben werden (zuerst Grundkörper wie Kreis/Ellipse/Rechteck/Polygon, danach Leitungen/Griffe/Dreiecke, anschließend vorhandene Zeichenkette im Symbol). Konverter-Hinweis: Bis zur fachlichen Zuordnung als \"manuell prüfen\" behandeln; automatische Nachzeichnung ist nur nach expliziter Geometrie- und Textklassifizierung belastbar. Der Griff liegt auf einer Symmetrieachse des Kreises."
+      },
+      "inline_reference_mentions": [
+        "Kreis"
+      ],
+      "references": [],
+      "errors": [
+        "primitive_relation:description_scene:missing_related_objects"
+      ]
+    },
+    {
+      "case": "11-AC0820_L",
+      "category": "possible_svg_or_checker_error",
+      "category_is_provisional": true,
+      "historical_worker_text": "Wie AC0800, Text \"CO^2\" (Die 2 ist hochgestellt)",
+      "historical_worker_sha256": "7b45d40d8f75b62a7bdd9a16dca305361ad5482f54519e5983df2ab659ab291d",
+      "source": {
+        "table": "docs\\diagnostics_40_2026-12-13\\catalog-0.xml",
+        "key": "AC0820",
+        "family_text": "Wie AC0800, Text \"CO^2\" (Die 2 ist hochgestellt)",
+        "variant": "AC0820_L.jpg",
+        "override": "",
+        "override_mode": "ergänzen",
+        "effective": "Wie AC0800, Text \"CO^2\" (Die 2 ist hochgestellt)"
+      },
+      "inline_reference_mentions": [
+        "AC0800"
+      ],
+      "references": [
+        {
+          "requested": "AC0800",
+          "table": "docs\\diagnostics_40_2026-12-13\\catalog-0.xml",
+          "key": "AC0800",
+          "family_text": "Grauer Kreis mit grauem Rand und hellgrauem Hintergrund",
+          "effective": "Grauer Kreis mit grauem Rand und hellgrauem Hintergrund"
+        }
+      ],
+      "errors": [
+        "logical_object_count:all:1:2"
+      ]
+    },
+    {
+      "case": "13-AC0847_L",
+      "category": "unresolved_reference",
+      "category_is_provisional": true,
+      "historical_worker_text": "Wie AC0846, um 90° nach rechts rotiert; die Zeichenkette \"rH\" bleibt horizontal lesbar. Geometrische Beschreibung: Kreisring links, daran eine mittige horizontale Leitung nach rechts.",
+      "historical_worker_sha256": "4c5fc635da5b89fca496ef42c4e465a74e41874765fa4b72a93493b8916620e8",
+      "source": {
+        "table": "docs\\diagnostics_40_2026-12-13\\catalog-0.xml",
+        "key": "AC0847_L",
+        "family_text": "Wie AC0846, um 90° nach rechts rotiert; die Zeichenkette \"rH\" bleibt horizontal lesbar. Geometrische Beschreibung: Kreisring links, daran eine mittige horizontale Leitung nach rechts.",
+        "variant": "AC0847_L.jpg",
+        "override": "",
+        "override_mode": "ergänzen",
+        "effective": "Wie AC0846, um 90° nach rechts rotiert; die Zeichenkette \"rH\" bleibt horizontal lesbar. Geometrische Beschreibung: Kreisring links, daran eine mittige horizontale Leitung nach rechts."
+      },
+      "inline_reference_mentions": [
+        "AC0846"
+      ],
+      "references": [
+        {
+          "requested": "AC0846",
+          "issue": "missing_target"
+        }
+      ],
+      "errors": [
+        "missing_described_object_inventory"
+      ]
+    },
+    {
+      "case": "15-AC0914_L",
+      "category": "source_placeholder",
+      "category_is_provisional": true,
+      "historical_worker_text": "Unzugeordnete Wurzelform aus der Serie AC0914. Dokumentiert ist die große Variante (L) als Einzelbild ohne finale Familienzuordnung. Geometrie-Hinweis: Grundform und Anbauteile sollten analog zu den bereits detaillierten Kreis-/Kellen-Familien beschrieben werden (zuerst Grundkörper wie Kreis/Ellipse/Rechteck/Polygon, danach Leitungen/Griffe/Dreiecke, anschließend vorhandene Zeichenkette im Symbol). Konverter-Hinweis: Bis zur fachlichen Zuordnung als \"manuell prüfen\" behandeln; automatische Nachzeichnung ist nur nach expliziter Geometrie- und Textklassifizierung belastbar. Der Griff liegt auf einer Symmetrieachse des Kreises.",
+      "historical_worker_sha256": "047797810793593177d25f6e68e4076d9e15649bb4aea31c3db30b13dac96269",
+      "source": {
+        "table": "docs\\diagnostics_40_2026-12-13\\catalog-0.xml",
+        "key": "AC0914_L",
+        "family_text": "Unzugeordnete Wurzelform aus der Serie AC0914. Dokumentiert ist die große Variante (L) als Einzelbild ohne finale Familienzuordnung. Geometrie-Hinweis: Grundform und Anbauteile sollten analog zu den bereits detaillierten Kreis-/Kellen-Familien beschrieben werden (zuerst Grundkörper wie Kreis/Ellipse/Rechteck/Polygon, danach Leitungen/Griffe/Dreiecke, anschließend vorhandene Zeichenkette im Symbol). Konverter-Hinweis: Bis zur fachlichen Zuordnung als \"manuell prüfen\" behandeln; automatische Nachzeichnung ist nur nach expliziter Geometrie- und Textklassifizierung belastbar. Der Griff liegt auf einer Symmetrieachse des Kreises.",
+        "variant": "AC0914_L.jpg",
+        "override": "",
+        "override_mode": "ergänzen",
+        "effective": "Unzugeordnete Wurzelform aus der Serie AC0914. Dokumentiert ist die große Variante (L) als Einzelbild ohne finale Familienzuordnung. Geometrie-Hinweis: Grundform und Anbauteile sollten analog zu den bereits detaillierten Kreis-/Kellen-Familien beschrieben werden (zuerst Grundkörper wie Kreis/Ellipse/Rechteck/Polygon, danach Leitungen/Griffe/Dreiecke, anschließend vorhandene Zeichenkette im Symbol). Konverter-Hinweis: Bis zur fachlichen Zuordnung als \"manuell prüfen\" behandeln; automatische Nachzeichnung ist nur nach expliziter Geometrie- und Textklassifizierung belastbar. Der Griff liegt auf einer Symmetrieachse des Kreises."
+      },
+      "inline_reference_mentions": [
+        "Kreis"
+      ],
+      "references": [],
+      "errors": [
+        "logical_object_count:rect:1:0"
+      ]
+    },
+    {
+      "case": "16-AC0934_L",
+      "category": "source_placeholder",
+      "category_is_provisional": true,
+      "historical_worker_text": "Unzugeordnete Wurzelform aus der Serie AC0934. Dokumentiert ist die große Variante (L) als Einzelbild ohne finale Familienzuordnung. Geometrie-Hinweis: Grundform und Anbauteile sollten analog zu den bereits detaillierten Kreis-/Kellen-Familien beschrieben werden (zuerst Grundkörper wie Kreis/Ellipse/Rechteck/Polygon, danach Leitungen/Griffe/Dreiecke, anschließend vorhandene Zeichenkette im Symbol). Konverter-Hinweis: Bis zur fachlichen Zuordnung als \"manuell prüfen\" behandeln; automatische Nachzeichnung ist nur nach expliziter Geometrie- und Textklassifizierung belastbar. Der Griff liegt auf einer Symmetrieachse des Kreises.",
+      "historical_worker_sha256": "0e027c0c7e942922fc3c17e272fc61d4f18fbb7ec4da342c022bd983dc7b5502",
+      "source": {
+        "table": "docs\\diagnostics_40_2026-12-13\\catalog-0.xml",
+        "key": "AC0934_L",
+        "family_text": "Unzugeordnete Wurzelform aus der Serie AC0934. Dokumentiert ist die große Variante (L) als Einzelbild ohne finale Familienzuordnung. Geometrie-Hinweis: Grundform und Anbauteile sollten analog zu den bereits detaillierten Kreis-/Kellen-Familien beschrieben werden (zuerst Grundkörper wie Kreis/Ellipse/Rechteck/Polygon, danach Leitungen/Griffe/Dreiecke, anschließend vorhandene Zeichenkette im Symbol). Konverter-Hinweis: Bis zur fachlichen Zuordnung als \"manuell prüfen\" behandeln; automatische Nachzeichnung ist nur nach expliziter Geometrie- und Textklassifizierung belastbar. Der Griff liegt auf einer Symmetrieachse des Kreises.",
+        "variant": "AC0934_L.jpg",
+        "override": "",
+        "override_mode": "ergänzen",
+        "effective": "Unzugeordnete Wurzelform aus der Serie AC0934. Dokumentiert ist die große Variante (L) als Einzelbild ohne finale Familienzuordnung. Geometrie-Hinweis: Grundform und Anbauteile sollten analog zu den bereits detaillierten Kreis-/Kellen-Familien beschrieben werden (zuerst Grundkörper wie Kreis/Ellipse/Rechteck/Polygon, danach Leitungen/Griffe/Dreiecke, anschließend vorhandene Zeichenkette im Symbol). Konverter-Hinweis: Bis zur fachlichen Zuordnung als \"manuell prüfen\" behandeln; automatische Nachzeichnung ist nur nach expliziter Geometrie- und Textklassifizierung belastbar. Der Griff liegt auf einer Symmetrieachse des Kreises."
+      },
+      "inline_reference_mentions": [
+        "Kreis"
+      ],
+      "references": [],
+      "errors": [
+        "primitive_relation:description_scene:missing_related_objects"
+      ]
+    },
+    {
+      "case": "17-AR0101",
+      "category": "possible_svg_or_checker_error",
+      "category_is_provisional": true,
+      "historical_worker_text": "Wie AR0100, mit Griff nach unten (vertikale dunkegraue Linie). Der Griff liegt auf einer Symmetrieachse des Kreises.",
+      "historical_worker_sha256": "38fac3526232cd12b19ae89be6cd8f7623961d233b8e8420e7b67b3ae175bac5",
+      "source": {
+        "table": "docs\\diagnostics_40_2026-12-13\\catalog-0.xml",
+        "key": "AR0101",
+        "family_text": "Wie AR0100, mit Griff nach unten (vertikale dunkegraue Linie). Der Griff liegt auf einer Symmetrieachse des Kreises.",
+        "variant": "AR0101.jpg",
+        "override": "",
+        "override_mode": "ergänzen",
+        "effective": "Wie AR0100, mit Griff nach unten (vertikale dunkegraue Linie). Der Griff liegt auf einer Symmetrieachse des Kreises."
+      },
+      "inline_reference_mentions": [
+        "AR0100"
+      ],
+      "references": [
+        {
+          "requested": "AR0100",
+          "table": "docs\\diagnostics_40_2026-12-13\\catalog-0.xml",
+          "key": "AR0100",
+          "family_text": "Wie AC1000, mit waagrechter Strich rechts vom Kreis.",
+          "variant": "AR0100.jpg",
+          "override": "",
+          "override_mode": "ergänzen",
+          "effective": "Wie AC1000, mit waagrechter Strich rechts vom Kreis."
+        },
+        {
+          "requested": "AC1000",
+          "table": "docs\\diagnostics_40_2026-12-13\\catalog-0.xml",
+          "key": "AC1000",
+          "family_text": "Eine einfarbig gefüllte Kreisscheibe mit dünner dunkler Randkontur. Im Inneren steht mittig der einzelne dunkle Großbuchstabe \"M\" in fetter serifenloser Schrift. Weißer Hintergrund. Keine Anschlüsse und keine weiteren Objekte. Lage, Radius, Konturbreite, Schriftgröße und Farben ergeben sich aus dem Bild.",
+          "effective": "Eine einfarbig gefüllte Kreisscheibe mit dünner dunkler Randkontur. Im Inneren steht mittig der einzelne dunkle Großbuchstabe \"M\" in fetter serifenloser Schrift. Weißer Hintergrund. Keine Anschlüsse und keine weiteren Objekte. Lage, Radius, Konturbreite, Schriftgröße und Farben ergeben sich aus dem Bild."
+        }
+      ],
+      "errors": [
+        "logical_object_count:all:2:3"
+      ]
+    },
+    {
+      "case": "18-GE0351",
+      "category": "unsupported_or_incomplete_wording",
+      "category_is_provisional": true,
+      "historical_worker_text": "Info-Button. Hintergrund GE0999",
+      "historical_worker_sha256": "00e93da5dcb6fe520afb3d5ef914d9892fc7ea071b769f9ab99833675e394618",
+      "source": {
+        "table": "docs\\diagnostics_40_2026-12-13\\catalog-0.xml",
+        "key": "GE0351",
+        "family_text": "Info-Button. Hintergrund GE0999",
+        "variant": "GE0351.jpg",
+        "override": "",
+        "override_mode": "ergänzen",
+        "effective": "Info-Button. Hintergrund GE0999"
+      },
+      "inline_reference_mentions": [],
+      "references": [],
+      "errors": [
+        "missing_described_object_inventory"
+      ]
+    },
+    {
+      "case": "19-SE0103",
+      "category": "unresolved_reference",
+      "category_is_provisional": true,
+      "historical_worker_text": "Wie AC0831 (Anstelle von CO^2/ 2 hochgestellt sollte CO^2/ 2 tiefgestellt geschrieben werden. Abweichung: nach rechts gekippt. Der Text ist waagrecht geschrieben. Abweichung: nach rechts gekippt. Der Text ist waagrecht geschrieben.",
+      "historical_worker_sha256": "e5fa003c53903a4888dcd36baf9736a51e00c1310c0e5cc1d9855b4ad1722ef3",
+      "source": {
+        "table": "docs\\diagnostics_40_2026-12-13\\catalog-0.xml",
+        "key": "SE0103",
+        "family_text": "Wie AC0831 (Anstelle von CO^2/ 2 hochgestellt sollte CO^2/ 2 tiefgestellt geschrieben werden. Abweichung: nach rechts gekippt. Der Text ist waagrecht geschrieben. Abweichung: nach rechts gekippt. Der Text ist waagrecht geschrieben.",
+        "variant": "SE0103.jpg",
+        "override": "",
+        "override_mode": "ergänzen",
+        "effective": "Wie AC0831 (Anstelle von CO^2/ 2 hochgestellt sollte CO^2/ 2 tiefgestellt geschrieben werden. Abweichung: nach rechts gekippt. Der Text ist waagrecht geschrieben. Abweichung: nach rechts gekippt. Der Text ist waagrecht geschrieben."
+      },
+      "inline_reference_mentions": [
+        "AC0831"
+      ],
+      "references": [
+        {
+          "requested": "AC0831",
+          "table": "docs\\diagnostics_40_2026-12-13\\catalog-0.xml",
+          "key": "AC0831",
+          "family_text": "Eine einfarbig gefüllte Kreisscheibe mit dünner dunkler Randkontur. Am unteren Rand schließt mittig ein gerader senkrechter dunkler Griff nach unten an. Im Inneren steht die Beschriftung \"CO^2\" in dunkler serifenloser Schrift, mit kleinerer hochgestellter 2. Weißer Hintergrund. Keine weiteren Objekte. Lage, Radius, Konturbreite, Grifflänge, Griffbreite, Schriftgröße und Farben ergeben sich aus dem Bild.",
+          "effective": "Eine einfarbig gefüllte Kreisscheibe mit dünner dunkler Randkontur. Am unteren Rand schließt mittig ein gerader senkrechter dunkler Griff nach unten an. Im Inneren steht die Beschriftung \"CO^2\" in dunkler serifenloser Schrift, mit kleinerer hochgestellter 2. Weißer Hintergrund. Keine weiteren Objekte. Lage, Radius, Konturbreite, Grifflänge, Griffbreite, Schriftgröße und Farben ergeben sich aus dem Bild."
+        }
+      ],
+      "errors": [
+        "missing_described_object_inventory"
+      ]
+    },
+    {
+      "case": "20-SE0124",
+      "category": "unresolved_reference",
+      "category_is_provisional": true,
+      "historical_worker_text": "Wie SE0123, nach recht gedreht (1/4 Drehung), der Texgt \"P\" ist waagrecht geschrieben.",
+      "historical_worker_sha256": "876dd974b5f202ba09aaeeeac1a68ecca5c689cc28273a79d034cbd2b46fc236",
+      "source": {
+        "table": "docs\\diagnostics_40_2026-12-13\\catalog-0.xml",
+        "key": "SE0124",
+        "family_text": "Wie SE0123, nach recht gedreht (1/4 Drehung), der Texgt \"P\" ist waagrecht geschrieben.",
+        "variant": "SE0124.jpg",
+        "override": "",
+        "override_mode": "ergänzen",
+        "effective": "Wie SE0123, nach recht gedreht (1/4 Drehung), der Texgt \"P\" ist waagrecht geschrieben."
+      },
+      "inline_reference_mentions": [
+        "SE0123"
+      ],
+      "references": [
+        {
+          "requested": "SE0123",
+          "table": "docs\\diagnostics_40_2026-12-13\\catalog-0.xml",
+          "key": "SE0123",
+          "family_text": "Wie AC0842, jecoch nach rechts gedreht, Text immer noch horizontal",
+          "variant": "SE0123.jpg",
+          "override": "",
+          "override_mode": "ergänzen",
+          "effective": "Wie AC0842, jecoch nach rechts gedreht, Text immer noch horizontal"
+        },
+        {
+          "requested": "AC0842",
+          "table": "docs\\diagnostics_40_2026-12-13\\catalog-0.xml",
+          "key": "AC0842",
+          "family_text": "Grauer Kreis mit grauem Rand und hellgrauem Hintergrund Abweichung: mit Text \"rF\" (relative Feuchtigkeit) Abweichung: mit Griff (dunkelgraue Linie nach unten) Abweichung: nach rechts gedreht, Text immer noch horizontal. Der Griff liegt auf einer Symmetrieachse des Kreises.",
+          "effective": "Grauer Kreis mit grauem Rand und hellgrauem Hintergrund Abweichung: mit Text \"rF\" (relative Feuchtigkeit) Abweichung: mit Griff (dunkelgraue Linie nach unten) Abweichung: nach rechts gedreht, Text immer noch horizontal. Der Griff liegt auf einer Symmetrieachse des Kreises."
+        }
+      ],
+      "errors": [
+        "missing_described_object_inventory"
+      ]
+    },
+    {
+      "case": "21-btn_neutral",
+      "category": "source_placeholder",
+      "category_is_provisional": true,
+      "historical_worker_text": "Unzugeordnete Wurzelform aus der Serie btn_neutral. Das Symbol liegt derzeit nur als einzelnes, noch nicht fachlich klassifiziertes Bildobjekt vor. Dokumentiert ist die dokumentierte Variante (neutral). Bitte einer finalen Wurzelform-Kategorie zuordnen.",
+      "historical_worker_sha256": "926993e16cf70b9f88abb0031688812b9d78a001e13befb0a9281be11dfa21f0",
+      "source": {
+        "table": "docs\\diagnostics_40_2026-12-13\\catalog-0.xml",
+        "key": "btn_neutral",
+        "family_text": "Unzugeordnete Wurzelform aus der Serie btn_neutral. Das Symbol liegt derzeit nur als einzelnes, noch nicht fachlich klassifiziertes Bildobjekt vor. Dokumentiert ist die dokumentierte Variante (neutral). Bitte einer finalen Wurzelform-Kategorie zuordnen.",
+        "variant": "btn_neutral.jpg",
+        "override": "",
+        "override_mode": "ergänzen",
+        "effective": "Unzugeordnete Wurzelform aus der Serie btn_neutral. Das Symbol liegt derzeit nur als einzelnes, noch nicht fachlich klassifiziertes Bildobjekt vor. Dokumentiert ist die dokumentierte Variante (neutral). Bitte einer finalen Wurzelform-Kategorie zuordnen."
+      },
+      "inline_reference_mentions": [],
+      "references": [],
+      "errors": [
+        "missing_described_object_inventory"
+      ]
+    },
+    {
+      "case": "24-GE0035",
+      "category": "unresolved_reference",
+      "category_is_provisional": true,
+      "historical_worker_text": "Wie GE0026, ober ohne Hintergrund",
+      "historical_worker_sha256": "f0e1e54f0158c5354db06073a4a6f552dc09df470f141bc704268fe1871ccf97",
+      "source": {
+        "table": "docs\\diagnostics_40_2026-12-13\\catalog-0.xml",
+        "key": "GE0035",
+        "family_text": "Wie GE0026, ober ohne Hintergrund",
+        "variant": "GE0035.jpg",
+        "override": "",
+        "override_mode": "ergänzen",
+        "effective": "Wie GE0026, ober ohne Hintergrund"
+      },
+      "inline_reference_mentions": [
+        "GE0026"
+      ],
+      "references": [
+        {
+          "requested": "GE0026",
+          "table": "docs\\diagnostics_40_2026-12-13\\catalog-0.xml",
+          "key": "GE0026",
+          "family_text": "Hintergrund: GE0999. Halt-Button (Quadreat)",
+          "variant": "GE0026.jpg",
+          "override": "",
+          "override_mode": "ergänzen",
+          "effective": "Hintergrund: GE0999. Halt-Button (Quadreat)"
+        }
+      ],
+      "errors": [
+        "missing_described_object_inventory"
+      ]
+    },
+    {
+      "case": "25-GE1000_L",
+      "category": "possible_svg_or_checker_error",
+      "category_is_provisional": true,
+      "historical_worker_text": "Grau umrandetes Quadrat. Horizontaler Farbverlauf (links weiss, rechts grau)",
+      "historical_worker_sha256": "2d19da8f5d930f801ccabba5cc94e5455482b6c025d5ebdad94ffe3984ece10f",
+      "source": {
+        "table": "docs\\diagnostics_40_2026-12-13\\catalog-0.xml",
+        "key": "GE1000",
+        "family_text": "Grau umrandetes Quadrat. Horizontaler Farbverlauf (links weiss, rechts grau)",
+        "variant": "GE1000_L.jpg",
+        "override": "",
+        "override_mode": "ergänzen",
+        "effective": "Grau umrandetes Quadrat. Horizontaler Farbverlauf (links weiss, rechts grau)"
+      },
+      "inline_reference_mentions": [],
+      "references": [],
+      "errors": [
+        "logical_object_count:square:1:0"
+      ]
+    },
+    {
+      "case": "26-GE1312_S",
+      "category": "possible_svg_or_checker_error",
+      "category_is_provisional": true,
+      "historical_worker_text": "Wie AC0010: Heizelement, graues Rechteck, Plus-Minus-Zeichen oben links, Farbverlauf horizontal dunkel-hell-dunkel graue Diagonale oben rechts nach unten links. Geometrische Variante: identisch zur Referenz.",
+      "historical_worker_sha256": "299127912a8321fccc49106a78e9b6b2a856ab4cd15cf20c04fddd45168302eb",
+      "source": {
+        "table": "docs\\diagnostics_40_2026-12-13\\catalog-0.xml",
+        "key": "GE1312",
+        "family_text": "Wie AC0010: Heizelement, graues Rechteck, Plus-Minus-Zeichen oben links, Farbverlauf horizontal dunkel-hell-dunkel graue Diagonale oben rechts nach unten links. Geometrische Variante: identisch zur Referenz.",
+        "variant": "GE1312_S.jpg",
+        "override": "",
+        "override_mode": "ergänzen",
+        "effective": "Wie AC0010: Heizelement, graues Rechteck, Plus-Minus-Zeichen oben links, Farbverlauf horizontal dunkel-hell-dunkel graue Diagonale oben rechts nach unten links. Geometrische Variante: identisch zur Referenz."
+      },
+      "inline_reference_mentions": [
+        "AC0010"
+      ],
+      "references": [
+        {
+          "requested": "AC0010",
+          "table": "docs\\diagnostics_40_2026-12-13\\catalog-0.xml",
+          "key": "AC0010",
+          "family_text": "Heizelement, graues gerahmtes Rechteck mit horizontalem Farbverlauf dunkel-hell-dunkel. Ein dunkles Pluszeichen oben links und eine graue Diagonale von oben rechts nach unten links. Kein separates Minuszeichen.",
+          "variant": "AC0010.jpg",
+          "override": "graues Rechteck, Plus-Zeichen oben links, Farbverlauf horizontal dunkel-hell-dunkel graue Diagonale oben rechts nach unten links",
+          "override_mode": "ersetzen",
+          "effective": "graues Rechteck, Plus-Zeichen oben links, Farbverlauf horizontal dunkel-hell-dunkel graue Diagonale oben rechts nach unten links"
+        }
+      ],
+      "errors": [
+        "logical_object_count:diagonal:1:0"
+      ]
+    },
+    {
+      "case": "28-GE9005_1M",
+      "category": "possible_svg_or_checker_error",
+      "category_is_provisional": true,
+      "historical_worker_text": "Wie BackBottom: hellgraues Quadrat. . Geometrische Variante: identisch zur Referenz.",
+      "historical_worker_sha256": "6cb04502624bf22adb7070c2059744070841357e1e94df7220776c5b162fd3b2",
+      "source": {
+        "table": "docs\\diagnostics_40_2026-12-13\\catalog-0.xml",
+        "key": "GE9005",
+        "family_text": "Wie BackBottom: hellgraues Quadrat. . Geometrische Variante: identisch zur Referenz.",
+        "variant": "GE9005_1M.jpg",
+        "override": "",
+        "override_mode": "ergänzen",
+        "effective": "Wie BackBottom: hellgraues Quadrat. . Geometrische Variante: identisch zur Referenz."
+      },
+      "inline_reference_mentions": [
+        "BackBottom"
+      ],
+      "references": [
+        {
+          "requested": "BackBottom",
+          "table": "docs\\diagnostics_40_2026-12-13\\catalog-0.xml",
+          "key": "BackBottom",
+          "family_text": "hellgraues Quadrat.",
+          "variant": "BackBottom.jpg",
+          "override": "",
+          "override_mode": "ergänzen",
+          "effective": "hellgraues Quadrat."
+        }
+      ],
+      "errors": [
+        "logical_object_count:square:1:0"
+      ]
+    },
+    {
+      "case": "29-RepAus",
+      "category": "source_placeholder",
+      "category_is_provisional": true,
+      "historical_worker_text": "Unzugeordnete Wurzelform aus der Serie RepAus. Das Symbol liegt derzeit nur als einzelnes, noch nicht fachlich klassifiziertes Bildobjekt vor. Dokumentiert ist die dokumentierte Variante (—). Bitte einer finalen Wurzelform-Kategorie zuordnen.",
+      "historical_worker_sha256": "69487dd3887a387219372e5ecbe0787c9d4c0e9e4938cab18e75c3022ebe6691",
+      "source": {
+        "table": "docs\\diagnostics_40_2026-12-13\\catalog-0.xml",
+        "key": "RepAus",
+        "family_text": "Unzugeordnete Wurzelform aus der Serie RepAus. Das Symbol liegt derzeit nur als einzelnes, noch nicht fachlich klassifiziertes Bildobjekt vor. Dokumentiert ist die dokumentierte Variante (—). Bitte einer finalen Wurzelform-Kategorie zuordnen.",
+        "variant": "RepAus.jpg",
+        "override": "",
+        "override_mode": "ergänzen",
+        "effective": "Unzugeordnete Wurzelform aus der Serie RepAus. Das Symbol liegt derzeit nur als einzelnes, noch nicht fachlich klassifiziertes Bildobjekt vor. Dokumentiert ist die dokumentierte Variante (—). Bitte einer finalen Wurzelform-Kategorie zuordnen."
+      },
+      "inline_reference_mentions": [],
+      "references": [],
+      "errors": [
+        "missing_described_object_inventory"
+      ]
+    },
+    {
+      "case": "31-AC0202_M_sia",
+      "category": "ambiguous_or_unsupported_relation",
+      "category_is_provisional": true,
+      "historical_worker_text": "Links zwei gleichseitige Dreiecke, deren Spitzen nach oben und nach unten sich brerühren. Rechts quardratische Kelle: Quadrat mit dunkelgrau gezeichneten Diagonalen. Links an das Quadrat bis zur den verbundenen Spitzen der gleichseitigen Dreiecken, ist eine dicke horizontale Linie gezeichnet.\n\nDie Form ist symmetrisch bezüglich einer horiziontalen Symmetrieachse.\n\nDie gleichsschenkligen Dreiecke sind symmetrisch bezüglich einer vertikalen Symmetrieachse.",
+      "historical_worker_sha256": "09747e2594aef8df67f488950471d18bde914cfb2e0c74860018bd65a3c9da9a",
+      "source": {
+        "table": "docs\\diagnostics_40_2026-12-13\\catalog-0.xml",
+        "key": "AC0202",
+        "family_text": "Kompressor grau nach rechts",
+        "variant": "AC0202_M_sia.jpg",
+        "override": "Links zwei gleichseitige Dreiecke, deren Spitzen nach oben und nach unten sich brerühren. Rechts quardratische Kelle: Quadrat mit dunkelgrau gezeichneten Diagonalen. Links an das Quadrat bis zur den verbundenen Spitzen der gleichseitigen Dreiecken, ist eine dicke horizontale Linie gezeichnet.\n\nDie Form ist symmetrisch bezüglich einer horiziontalen Symmetrieachse.\n\nDie gleichsschenkligen Dreiecke sind symmetrisch bezüglich einer vertikalen Symmetrieachse.",
+        "override_mode": "ersetzen",
+        "effective": "Links zwei gleichseitige Dreiecke, deren Spitzen nach oben und nach unten sich brerühren. Rechts quardratische Kelle: Quadrat mit dunkelgrau gezeichneten Diagonalen. Links an das Quadrat bis zur den verbundenen Spitzen der gleichseitigen Dreiecken, ist eine dicke horizontale Linie gezeichnet.\n\nDie Form ist symmetrisch bezüglich einer horiziontalen Symmetrieachse.\n\nDie gleichsschenkligen Dreiecke sind symmetrisch bezüglich einer vertikalen Symmetrieachse."
+      },
+      "inline_reference_mentions": [],
+      "references": [],
+      "errors": [
+        "primitive_relation:description_scene:unresolved_triangle_attribute_scope"
+      ]
+    },
+    {
+      "case": "32-AC0211_M",
+      "category": "unsupported_or_incomplete_wording",
+      "category_is_provisional": true,
+      "historical_worker_text": "Kopressor grau nach oben",
+      "historical_worker_sha256": "d362998e77e8e3db3279547d5f28325dc672f8ee23dcfd0c9accf83bab8bc492",
+      "source": {
+        "table": "docs\\diagnostics_40_2026-12-13\\catalog-0.xml",
+        "key": "AC0211",
+        "family_text": "Kopressor grau nach oben",
+        "variant": "AC0211_M.jpg",
+        "override": "",
+        "override_mode": "ergänzen",
+        "effective": "Kopressor grau nach oben"
+      },
+      "inline_reference_mentions": [],
+      "references": [],
+      "errors": [
+        "missing_described_object_inventory"
+      ]
+    },
+    {
+      "case": "33-AC0221_L",
+      "category": "possible_svg_or_checker_error",
+      "category_is_provisional": true,
+      "historical_worker_text": "Wie AC0231, jedoch ohne \"M\" in der Kelle oben. Der Griff liegt auf einer Symmetrieachse des Kreises.",
+      "historical_worker_sha256": "69c7bceb9f72305fefbcc40c30414075711d52be663f536c95c3b75d2a786421",
+      "source": {
+        "table": "docs\\diagnostics_40_2026-12-13\\catalog-0.xml",
+        "key": "AC0221",
+        "family_text": "Wie AC0231, jedoch ohne \"M\" in der Kelle oben. Der Griff liegt auf einer Symmetrieachse des Kreises.",
+        "variant": "AC0221_L.jpg",
+        "override": "",
+        "override_mode": "ergänzen",
+        "effective": "Wie AC0231, jedoch ohne \"M\" in der Kelle oben. Der Griff liegt auf einer Symmetrieachse des Kreises."
+      },
+      "inline_reference_mentions": [
+        "AC0231"
+      ],
+      "references": [
+        {
+          "requested": "AC0231",
+          "table": "docs\\diagnostics_40_2026-12-13\\catalog-0.xml",
+          "key": "AC0231",
+          "family_text": "3-Weg Ventil ähnlich AC0211, um 90° im Uhrzeigersinn gedreht, \"M\" wird immer noch senkrecht geschrieben. Noch ein 3. spitzes Dreieck unten. Wieder Farbwechsel von Dunkelgrau nach hellgrau (von links unten nach rechts oben)",
+          "effective": "3-Weg Ventil ähnlich AC0211, um 90° im Uhrzeigersinn gedreht, \"M\" wird immer noch senkrecht geschrieben. Noch ein 3. spitzes Dreieck unten. Wieder Farbwechsel von Dunkelgrau nach hellgrau (von links unten nach rechts oben)"
+        }
+      ],
+      "errors": [
+        "logical_object_count:all:2:5"
+      ]
+    },
+    {
+      "case": "34-AC0224_M_sia",
+      "category": "ambiguous_or_unsupported_relation",
+      "category_is_provisional": true,
+      "historical_worker_text": "Links: quadratische Kelle mit Griff gegen rechts\n\nRechts: Drei gleichschenklige Dreieck, welche sich im der der Spitze berühren. Das Ende der Kelle berührt ebenfalls die spitzen Ecken der drei Dreiecke.",
+      "historical_worker_sha256": "1bb7cc7cb147cf8bdca30d2baa7ef670c8cfc07ecdccbc2a824c20211e2d991b",
+      "source": {
+        "table": "docs\\diagnostics_40_2026-12-13\\catalog-0.xml",
+        "key": "AC0224",
+        "family_text": "Wie AC0221: Wie AC0231, jedoch ohne \"M\" in der Kelle oben. Geometrische Variante: 90° nach rechts gedreht. Der Griff liegt auf einer Symmetrieachse des Kreises.",
+        "variant": "AC0224_M_sia.jpg",
+        "override": "Links: quadratische Kelle mit Griff gegen rechts\n\nRechts: Drei gleichschenklige Dreieck, welche sich im der der Spitze berühren. Das Ende der Kelle berührt ebenfalls die spitzen Ecken der drei Dreiecke.",
+        "override_mode": "ersetzen",
+        "effective": "Links: quadratische Kelle mit Griff gegen rechts\n\nRechts: Drei gleichschenklige Dreieck, welche sich im der der Spitze berühren. Das Ende der Kelle berührt ebenfalls die spitzen Ecken der drei Dreiecke."
+      },
+      "inline_reference_mentions": [],
+      "references": [],
+      "errors": [
+        "primitive_relation:description_scene:broken_relations"
+      ]
+    },
+    {
+      "case": "35-AC0242_L",
+      "category": "source_placeholder",
+      "category_is_provisional": true,
+      "historical_worker_text": "Unzugeordnete Wurzelform aus der Serie AC0242. Dokumentiert ist die große Variante (L) als Einzelbild ohne finale Familienzuordnung. Geometrie-Hinweis: Grundform und Anbauteile sollten analog zu den bereits detaillierten Kreis-/Kellen-Familien beschrieben werden (zuerst Grundkörper wie Kreis/Ellipse/Rechteck/Polygon, danach Leitungen/Griffe/Dreiecke, anschließend vorhandene Zeichenkette im Symbol). Konverter-Hinweis: Bis zur fachlichen Zuordnung als \"manuell prüfen\" behandeln; automatische Nachzeichnung ist nur nach expliziter Geometrie- und Textklassifizierung belastbar. Der Griff liegt auf einer Symmetrieachse des Kreises.",
+      "historical_worker_sha256": "c3f3c3cda5fef383c9a6a826ed5468f4b6791ea21f16421776bcf6a873b64309",
+      "source": {
+        "table": "docs\\diagnostics_40_2026-12-13\\catalog-0.xml",
+        "key": "AC0242_L",
+        "family_text": "Unzugeordnete Wurzelform aus der Serie AC0242. Dokumentiert ist die große Variante (L) als Einzelbild ohne finale Familienzuordnung. Geometrie-Hinweis: Grundform und Anbauteile sollten analog zu den bereits detaillierten Kreis-/Kellen-Familien beschrieben werden (zuerst Grundkörper wie Kreis/Ellipse/Rechteck/Polygon, danach Leitungen/Griffe/Dreiecke, anschließend vorhandene Zeichenkette im Symbol). Konverter-Hinweis: Bis zur fachlichen Zuordnung als \"manuell prüfen\" behandeln; automatische Nachzeichnung ist nur nach expliziter Geometrie- und Textklassifizierung belastbar. Der Griff liegt auf einer Symmetrieachse des Kreises.",
+        "variant": "AC0242_L.jpg",
+        "override": "",
+        "override_mode": "ergänzen",
+        "effective": "Unzugeordnete Wurzelform aus der Serie AC0242. Dokumentiert ist die große Variante (L) als Einzelbild ohne finale Familienzuordnung. Geometrie-Hinweis: Grundform und Anbauteile sollten analog zu den bereits detaillierten Kreis-/Kellen-Familien beschrieben werden (zuerst Grundkörper wie Kreis/Ellipse/Rechteck/Polygon, danach Leitungen/Griffe/Dreiecke, anschließend vorhandene Zeichenkette im Symbol). Konverter-Hinweis: Bis zur fachlichen Zuordnung als \"manuell prüfen\" behandeln; automatische Nachzeichnung ist nur nach expliziter Geometrie- und Textklassifizierung belastbar. Der Griff liegt auf einer Symmetrieachse des Kreises."
+      },
+      "inline_reference_mentions": [
+        "Kreis"
+      ],
+      "references": [],
+      "errors": [
+        "primitive_relation:description_scene:missing_related_objects"
+      ]
+    },
+    {
+      "case": "36-AR0021",
+      "category": "possible_svg_or_checker_error",
+      "category_is_provisional": true,
+      "historical_worker_text": "3-Weg Ventil ähnlich AC0211, um 90° im Uhrzeigersinn gedreht, \"M\" wird immer noch senkrecht geschrieben. Noch ein 3. spitzes Dreieck unten. Wieder Farbwechsel von Dunkelgrau nach hellgrau (von links unten nach rechts oben) Abweichung: ohne \"M\" in der Kelle oben. Der Griff liegt auf einer Symmetrieachse des Kreises.",
+      "historical_worker_sha256": "fd32ecff5bd7333ebd4f709ffbf74dbb2b5500307f28e8be1cff0e5f383b3a57",
+      "source": {
+        "table": "docs\\diagnostics_40_2026-12-13\\catalog-0.xml",
+        "key": "AR0021",
+        "family_text": "3-Weg Ventil ähnlich AC0211, um 90° im Uhrzeigersinn gedreht, \"M\" wird immer noch senkrecht geschrieben. Noch ein 3. spitzes Dreieck unten. Wieder Farbwechsel von Dunkelgrau nach hellgrau (von links unten nach rechts oben) Abweichung: ohne \"M\" in der Kelle oben. Der Griff liegt auf einer Symmetrieachse des Kreises.",
+        "variant": "AR0021.jpg",
+        "override": "",
+        "override_mode": "ergänzen",
+        "effective": "3-Weg Ventil ähnlich AC0211, um 90° im Uhrzeigersinn gedreht, \"M\" wird immer noch senkrecht geschrieben. Noch ein 3. spitzes Dreieck unten. Wieder Farbwechsel von Dunkelgrau nach hellgrau (von links unten nach rechts oben) Abweichung: ohne \"M\" in der Kelle oben. Der Griff liegt auf einer Symmetrieachse des Kreises."
+      },
+      "inline_reference_mentions": [],
+      "references": [],
+      "errors": [
+        "logical_object_count:triangle:1:3"
+      ]
+    },
+    {
+      "case": "37-AR0041",
+      "category": "possible_svg_or_checker_error",
+      "category_is_provisional": true,
+      "historical_worker_text": "3-Weg Ventil ähnlich AC0211, um 90° im Uhrzeigersinn gedreht, \"M\" wird immer noch senkrecht geschrieben. Noch ein 3. spitzes Dreieck unten. Wieder Farbwechsel von Dunkelgrau nach hellgrau (von links unten nach rechts oben)",
+      "historical_worker_sha256": "1cd5a513beebcc221c47b5e241b86640322e39f09670477d1bfb92924cd873cc",
+      "source": {
+        "table": "docs\\diagnostics_40_2026-12-13\\catalog-0.xml",
+        "key": "AR0041",
+        "family_text": "3-Weg Ventil ähnlich AC0211, um 90° im Uhrzeigersinn gedreht, \"M\" wird immer noch senkrecht geschrieben. Noch ein 3. spitzes Dreieck unten. Wieder Farbwechsel von Dunkelgrau nach hellgrau (von links unten nach rechts oben)",
+        "variant": "AR0041.jpg",
+        "override": "",
+        "override_mode": "ergänzen",
+        "effective": "3-Weg Ventil ähnlich AC0211, um 90° im Uhrzeigersinn gedreht, \"M\" wird immer noch senkrecht geschrieben. Noch ein 3. spitzes Dreieck unten. Wieder Farbwechsel von Dunkelgrau nach hellgrau (von links unten nach rechts oben)"
+      },
+      "inline_reference_mentions": [],
+      "references": [],
+      "errors": [
+        "logical_object_count:triangle:1:3"
+      ]
+    },
+    {
+      "case": "38-AR0044",
+      "category": "unresolved_reference",
+      "category_is_provisional": true,
+      "historical_worker_text": "Wie AR004, 3 nach rechts gerdreht, Texgt horizontal",
+      "historical_worker_sha256": "02db1d6aee53f4103c8fa068e360249c50aa00a0f75b8ed41a01e09ecc140637",
+      "source": {
+        "table": "docs\\diagnostics_40_2026-12-13\\catalog-0.xml",
+        "key": "AR0044",
+        "family_text": "Wie AR004, 3 nach rechts gerdreht, Texgt horizontal",
+        "variant": "AR0044.jpg",
+        "override": "",
+        "override_mode": "ergänzen",
+        "effective": "Wie AR004, 3 nach rechts gerdreht, Texgt horizontal"
+      },
+      "inline_reference_mentions": [
+        "AR004"
+      ],
+      "references": [
+        {
+          "requested": "AR004",
+          "issue": "missing_target"
+        }
+      ],
+      "errors": [
+        "missing_described_object_inventory"
+      ]
+    },
+    {
+      "case": "40-AR0084",
+      "category": "possible_svg_or_checker_error",
+      "category_is_provisional": true,
+      "historical_worker_text": "Wie AR0083, nach rechts gedreht, Text \"M\" horizontal",
+      "historical_worker_sha256": "5d5e2696cad11d5b430a571c2d8533556eb043ac3d30155e6021ba4de20dc44e",
+      "source": {
+        "table": "docs\\diagnostics_40_2026-12-13\\catalog-0.xml",
+        "key": "AR0084",
+        "family_text": "Wie AR0083, nach rechts gedreht, Text \"M\" horizontal",
+        "variant": "AR0084.jpg",
+        "override": "",
+        "override_mode": "ergänzen",
+        "effective": "Wie AR0083, nach rechts gedreht, Text \"M\" horizontal"
+      },
+      "inline_reference_mentions": [
+        "AR0083"
+      ],
+      "references": [
+        {
+          "requested": "AR0083",
+          "table": "docs\\diagnostics_40_2026-12-13\\catalog-0.xml",
+          "key": "AR0083",
+          "family_text": "Wie AR0082, nach rechts gedreht, Text \"M\" horizontal",
+          "variant": "AR0083.jpg",
+          "override": "",
+          "override_mode": "ergänzen",
+          "effective": "Wie AR0082, nach rechts gedreht, Text \"M\" horizontal"
+        },
+        {
+          "requested": "AR0082",
+          "table": "docs\\diagnostics_40_2026-12-13\\catalog-0.xml",
+          "key": "AR0082",
+          "family_text": "Wie AR0081, nach rechts gedreht, Text \"M\" horizontal",
+          "variant": "AR0082.jpg",
+          "override": "",
+          "override_mode": "ergänzen",
+          "effective": "Wie AR0081, nach rechts gedreht, Text \"M\" horizontal"
+        },
+        {
+          "requested": "AR0081",
+          "table": "docs\\diagnostics_40_2026-12-13\\catalog-0.xml",
+          "key": "AR0081",
+          "family_text": "Wie AR0061, mit Text \"M\"",
+          "variant": "AR0081.jpg",
+          "override": "",
+          "override_mode": "ergänzen",
+          "effective": "Wie AR0061, mit Text \"M\""
+        },
+        {
+          "requested": "AR0061",
+          "table": "docs\\diagnostics_40_2026-12-13\\catalog-0.xml",
+          "key": "AR0061",
+          "family_text": "Wie AR0021, ohne drittes spitzes Dreieck",
+          "variant": "AR0061.jpg",
+          "override": "",
+          "override_mode": "ergänzen",
+          "effective": "Wie AR0021, ohne drittes spitzes Dreieck"
+        },
+        {
+          "requested": "AR0021",
+          "table": "docs\\diagnostics_40_2026-12-13\\catalog-0.xml",
+          "key": "AR0021",
+          "family_text": "3-Weg Ventil ähnlich AC0211, um 90° im Uhrzeigersinn gedreht, \"M\" wird immer noch senkrecht geschrieben. Noch ein 3. spitzes Dreieck unten. Wieder Farbwechsel von Dunkelgrau nach hellgrau (von links unten nach rechts oben) Abweichung: ohne \"M\" in der Kelle oben. Der Griff liegt auf einer Symmetrieachse des Kreises.",
+          "variant": "AR0021.jpg",
+          "override": "",
+          "override_mode": "ergänzen",
+          "effective": "3-Weg Ventil ähnlich AC0211, um 90° im Uhrzeigersinn gedreht, \"M\" wird immer noch senkrecht geschrieben. Noch ein 3. spitzes Dreieck unten. Wieder Farbwechsel von Dunkelgrau nach hellgrau (von links unten nach rechts oben) Abweichung: ohne \"M\" in der Kelle oben. Der Griff liegt auf einer Symmetrieachse des Kreises."
+        }
+      ],
+      "errors": [
+        "wrong_described_labels"
+      ]
+    }
+  ]
+}

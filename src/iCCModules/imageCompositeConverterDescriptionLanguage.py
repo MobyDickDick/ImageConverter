@@ -187,6 +187,7 @@ def description_assertions(description: str) -> dict:
         flags=re.IGNORECASE) or re.search(
             r'\bin der (?:kelle|kreisscheibe) ist ein ["„][^"“\n]+["“] geschrieben|'
             r'\bim kreis ist (?:ein )?["„][^"“\n]+["“] geschrieben|'
+            r'\bin den kreis ist (?:ein )?["„][^"“\n]+["“] hineingeschrieben|'
             r'\bim inneren steht (?:mittig )?["„][^"“\n]+["“]\s+in\b[^.]*\bschrift\b|'
             r'\bim (?:kreis(?: der kelle)?|quadrat) steht ["„][^"“\n]+["“]',
             normalized, re.IGNORECASE))

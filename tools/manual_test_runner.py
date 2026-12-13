@@ -71,7 +71,10 @@ def fingerprint(root=ROOT):
     for directory in ('src', 'tests', 'tools'):
         files.extend(p for p in (root/directory).rglob('*') if p.is_file()
                      and '__pycache__' not in p.parts and p.suffix not in {'.pyc', '.pyo'})
-    files.extend(root/name for name in ('run_tests.bat', 'pytest.ini', 'requirements-dev.txt', 'requirements.txt'))
+    files.extend(root/name for name in ('run_tests.bat', 'startWebServer.cmd', 'pytest.ini',
+        'requirements-dev.txt', 'requirements.txt',
+        'artifacts/images_to_convert/Finale_Wurzelformen_V3.xml',
+        'artifacts/descriptions/Finale_Wurzelformen_V3.xml'))
     for path in sorted(set(files)):
         if path.is_file():
             digest.update(path.relative_to(root).as_posix().encode('utf-8')+b'\0')
@@ -148,8 +151,8 @@ def worker_environment(selection, events):
     return env
 
 
-def run_file(file, include, exclude, plan, folder, record):
-    done, collected = set(), None
+def run_file(file, include, exclude, plan, folder, record, completed=()):
+    done, collected = set(completed), None
     attempt = 0
     while True:
         attempt += 1
@@ -256,7 +259,7 @@ def format_test_report(report):
     return '\n'.join(lines)+'\n'
 
 
-def run_stage(stage, plan, *, show_report=False):
+def run_stage(stage, plan, *, show_report=False, resume=False):
     stamp = datetime.now().strftime('%Y%m%d-%H%M%S')+'-'+uuid.uuid4().hex[:8]
     folder = OUTPUT/stamp/stage
     folder.mkdir(parents=True)
@@ -270,7 +273,21 @@ def run_stage(stage, plan, *, show_report=False):
     report = dict(stage=stage, status='running', fingerprint=current, folder=str(folder),
                   timeout_seconds=SECONDS, excluded_policy=plan, results=[], files=files)
     latest = OUTPUT/f'latest-{stage}.json'
+    if resume and stage == 'rest' and latest.is_file():
+        previous = json.loads(latest.read_text(encoding='utf-8'))
+        if previous.get('fingerprint') == current and previous.get('status') in {'running', 'interrupted'}:
+            journal = Path(previous['folder'])/'results.jsonl'
+            if journal.is_file():
+                for line in journal.read_text(encoding='utf-8').splitlines():
+                    try:
+                        report['results'].append(json.loads(line))
+                    except ValueError:
+                        continue  # A hard stop may leave the final journal line incomplete.
+            report['resumed_from'] = previous['folder']
     write_json(latest, report)
+    for result in report['results']:
+        with (folder/'results.jsonl').open('a', encoding='utf-8') as stream:
+            stream.write(json.dumps(result, ensure_ascii=False)+'\n')
     failures = folder/'failures.txt'
 
     def record(result):
@@ -290,7 +307,9 @@ def run_stage(stage, plan, *, show_report=False):
             print(f'[{i}/{len(files)}] {file}', flush=True)
             try:
                 run_file(file, new[file] if stage == 'new' else [],
-                         new.get(file, []) if stage == 'rest' else [], plan, folder, record)
+                         new.get(file, []) if stage == 'rest' else [], plan, folder, record,
+                         completed=[r['nodeid'] for r in report['results']
+                                    if r['nodeid'].startswith(file+'::') and r['status'] != 'not_run'])
             except (OSError, ValueError) as exc:
                 record(dict(nodeid=file, status='error', detail=str(exc)))
         counts = Counter(r['status'] for r in report['results'])
@@ -319,6 +338,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('stage', choices=('new', 'rest', 'all', 'plan'), nargs='?', default='new')
     parser.add_argument('--report',action='store_true',help='Ausführlichen Abschlussbericht einschliesslich Skips anzeigen.')
+    parser.add_argument('--resume', action='store_true', help='Unterbrochenen rest-Lauf bei gleichem Code fortsetzen.')
     args = parser.parse_args(argv)
     try:
         plan = load_plan()
@@ -331,7 +351,17 @@ def main(argv=None):
         return 0
     if args.stage == 'all':
         result = run_stage('new', plan,show_report=args.report)
-        return result or run_stage('rest', plan,show_report=args.report)
+        return result or main(['rest', *(['--report'] if args.report else [])])
+    if args.stage == 'rest':
+        from tools.start_web_server import acquire_lock
+        lock = acquire_lock(OUTPUT/'rest.lock')
+        if lock is None:
+            print('Stufe rest läuft bereits; kein paralleler Restlauf gestartet.')
+            return 2
+        try:
+            return run_stage(args.stage, plan, show_report=args.report, **({'resume': True} if args.resume else {}))
+        finally:
+            lock.close()
     return run_stage(args.stage, plan,show_report=args.report)
 
 

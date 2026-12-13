@@ -1,0 +1,136 @@
+{
+  "cases": [
+    {
+      "path": "C:\\Users\\marku\\myCloud\\imageConverter\\docs\\diagnostics_40_2026-12-13\\02-AC0521_L\\selected.svg",
+      "sha256": "44931c2055f2298d44ee5b43f9bdcc5efde7e5726f2b13b583d73e786347d6ac",
+      "renderers": {
+        "mupdf": {
+          "satisfactory": false,
+          "failures": [
+            "normalized_mse_outside_limit",
+            "description_mismatch"
+          ],
+          "metrics": {
+            "normalized_mse": 0.012445011176168919,
+            "foreground_mse": 0.013218018226325512,
+            "edge_alignment": 0.7705690860748291,
+            "foreground_iou": 0.9136302294197031,
+            "foreground_iou_binary": 0.9136302294197031
+          },
+          "limits": {
+            "max_normalized_mse": 0.01,
+            "max_foreground_mse": 0.04,
+            "min_edge_alignment": 0.72,
+            "min_foreground_iou": 0.85,
+            "max_svg_elements": 80,
+            "max_path_commands": 160
+          },
+          "complexity": {
+            "parse_error": null,
+            "embedded_raster_count": 0,
+            "vector_element_count": 67,
+            "path_count": 0,
+            "path_command_count": 0,
+            "path_complexity_ratio": 0.0
+          },
+          "description_error": "logical_object_count:line:6:64"
+        },
+        "librsvg": {
+          "satisfactory": false,
+          "failures": [
+            "normalized_mse_outside_limit",
+            "description_mismatch"
+          ],
+          "metrics": {
+            "normalized_mse": 0.012718003243207932,
+            "foreground_mse": 0.013512746430933475,
+            "edge_alignment": 0.7727319002151489,
+            "foreground_iou": 0.9136302294197031,
+            "foreground_iou_binary": 0.9136302294197031
+          },
+          "limits": {
+            "max_normalized_mse": 0.01,
+            "max_foreground_mse": 0.04,
+            "min_edge_alignment": 0.72,
+            "min_foreground_iou": 0.85,
+            "max_svg_elements": 80,
+            "max_path_commands": 160
+          },
+          "complexity": {
+            "parse_error": null,
+            "embedded_raster_count": 0,
+            "vector_element_count": 67,
+            "path_count": 0,
+            "path_command_count": 0,
+            "path_complexity_ratio": 0.0
+          },
+          "description_error": "logical_object_count:line:6:64"
+        }
+      }
+    },
+    {
+      "path": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\diagnostics-40\\20261213-105021-a4aaca29\\02-AC0521_L\\jobs\\75b9803a41bd48e6ac60dee92bd262e7\\result.svg",
+      "sha256": "365cc5dde8b6f2de92f496f27c2d62f93e5c83f2c77130ff9dfb43cbd0e2288a",
+      "renderers": {
+        "mupdf": {
+          "satisfactory": true,
+          "failures": [],
+          "metrics": {
+            "normalized_mse": 0.005408087745308876,
+            "foreground_mse": 0.0058217099867761135,
+            "edge_alignment": 0.9618057012557983,
+            "foreground_iou": 0.9136302294197031,
+            "foreground_iou_binary": 0.9136302294197031
+          },
+          "limits": {
+            "max_normalized_mse": 0.01,
+            "max_foreground_mse": 0.04,
+            "min_edge_alignment": 0.72,
+            "min_foreground_iou": 0.85,
+            "max_svg_elements": 80,
+            "max_path_commands": 160
+          },
+          "complexity": {
+            "parse_error": null,
+            "embedded_raster_count": 0,
+            "vector_element_count": 8,
+            "path_count": 0,
+            "path_command_count": 0,
+            "path_complexity_ratio": 0.0
+          }
+        },
+        "librsvg": {
+          "satisfactory": true,
+          "failures": [],
+          "metrics": {
+            "normalized_mse": 0.005604522302746773,
+            "foreground_mse": 0.006017082836478949,
+            "edge_alignment": 0.8962638974189758,
+            "foreground_iou": 0.9136302294197031,
+            "foreground_iou_binary": 0.9136302294197031
+          },
+          "limits": {
+            "max_normalized_mse": 0.01,
+            "max_foreground_mse": 0.04,
+            "min_edge_alignment": 0.72,
+            "min_foreground_iou": 0.85,
+            "max_svg_elements": 80,
+            "max_path_commands": 160
+          },
+          "complexity": {
+            "parse_error": null,
+            "embedded_raster_count": 0,
+            "vector_element_count": 8,
+            "path_count": 0,
+            "path_command_count": 0,
+            "path_complexity_ratio": 0.0
+          }
+        }
+      }
+    }
+  ],
+  "initial_is_valid": false,
+  "complete_semantic_certification": false,
+  "elapsed_seconds": 123.79699999999139,
+  "limitation": "Runtime assertions and raster gates only; no independent per-object human oracle."
+}

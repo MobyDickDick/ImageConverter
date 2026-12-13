@@ -986,6 +986,13 @@ class Jobs:
                 preview_description = folder/'preview-description.txt'
                 preview_description.write_text(job['description'] if job.get('description_resolution_error')
                     else resolve_similarity_description(job['description'], catalog).text, encoding='utf-8')
+                worker_text = preview_description.read_text(encoding='utf-8')
+                job['worker_description'] = worker_text
+                job['worker_description_sha256'] = hashlib.sha256(worker_text.encode('utf-8')).hexdigest()
+                (folder/'worker-description.json').write_text(json.dumps(dict(
+                    text=worker_text, sha256=job['worker_description_sha256'],
+                    resolution_error=job.get('description_resolution_error', '')),
+                    ensure_ascii=False, indent=2), encoding='utf-8')
                 environment.update(ICC_GUI_PREVIEW_SOURCE=str(folder / 'source.png'),
                                    ICC_GUI_HISTORY_DATABASE=str(self.directory/'search-history.sqlite'),
                                    ICC_GUI_SOURCE_SHA256=job.get('source_sha256', ''),
@@ -1694,6 +1701,19 @@ def result_known_geometry_error(svg: Path, description: str) -> str:
     return ''
 
 
+def result_relation_report(svg: Path, description: str) -> dict:
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions
+    from src.iCCModules.imageCompositeConverterDescriptionScene import scene_relation_report
+    try:
+        resolved = resolve_similarity_description(description, catalog_descriptions())
+        scene = description_assertions(resolved.text)['description_scene']
+        return scene_relation_report(svg.read_text(encoding='utf-8'), scene)
+    except (OSError, ValueError, SyntaxError, KeyError, TypeError) as exc:
+        return dict(scope='compiled_scene_relations_only', translation_status='unsupported',
+                    geometry_status='unchecked', geometry_error=str(exc),
+                    complete_semantic_certification=False)
+
+
 def contain_result(path: Path, job: dict) -> None:
     """Normalize only a newly generated job artifact, never its uploaded sample."""
     from src.iCCModules.imageCompositeConverterSvgComponents import parse_components
@@ -1714,6 +1734,7 @@ def contain_result(path: Path, job: dict) -> None:
 
 
 def reject_description_result(result: Path, job: dict, *, previous_result: Path | None = None) -> bool:
+    job['relation_check'] = result_relation_report(result, job.get('description', ''))
     error = result_description_error(result, job.get('description', ''))
     known_error = result_known_geometry_error(result,job.get('description',''))
     job['known_geometry_error'] = known_error
@@ -1732,6 +1753,8 @@ def reject_description_result(result: Path, job: dict, *, previous_result: Path 
                            description_validation_version=DESCRIPTION_VALIDATION_VERSION,
                            message='Der neue Entwurf verletzt verstandene Geometrievorgaben. '
                                    'Das bisherige geometrisch geprüfte Ergebnis bleibt erhalten.')
+                job['rejected_relation_check'] = job['relation_check']
+                job['relation_check'] = result_relation_report(previous_result, job.get('description', ''))
                 return True
         job.update(status='error',result=False,quality='warning',geometric_draft=False,
                    result_rejection=('description_inventory' if result_inventory_error(result,job.get('description',''),require_description=True)

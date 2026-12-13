@@ -312,6 +312,8 @@ def scene_search_program(scene, fallback):
     result['symmetry_axes'] = deepcopy(scene.get('symmetry_axes',[]))
     result['relation_support'] = ('partial' if scene['issues'] or scene['uncompiled_relations']
                                   or scene.get('deferred_relations') else 'bounded')
+    ambiguous_triangles = any(issue['code'] == 'unresolved_triangle_attribute_scope'
+                              for issue in scene['issues'])
     indices, identifiers = {}, {}
     for obj in result['objects']:
         kind = 'diagonal' if obj.get('role')=='diagonal' else obj['kind']
@@ -319,7 +321,7 @@ def scene_search_program(scene, fallback):
         identifiers[f'{kind}_{index}'] = obj['id']
         if obj['kind']=='triangle':
             claim = next(o for o in scene['objects'] if o['id']==f'{kind}_{index}')
-            obj['equilateral'] = claim.get('equilateral',False)
+            obj['equilateral'] = claim.get('equilateral',False) and not ambiguous_triangles
         claim = next((o for o in scene['objects'] if o['id']==f'{kind}_{index}'),{})
         if 'orientation' in claim:
             obj['orientation'] = claim['orientation']
@@ -328,15 +330,14 @@ def scene_search_program(scene, fallback):
     for relation in scene['relations']:
         plain = {k:deepcopy(v) for k,v in relation.items() if k != 'evidence'}
         plain['objects'] = [identifiers[key] for key in plain['objects']]
-        if relation['kind'] != 'diagonal' and plain not in result['relations']:
+        if plain not in result['relations']:
             result['relations'].append(plain)
     if not any(r['kind'] == 'diagonal' for r in scene['relations']):
         return result
-    for obj in result['objects']:
-        if obj.get('role') == 'diagonal':
-            obj['owner'] = next(o['owner'] for o in scene['objects'] if o['id'] == obj['id'])
-    result['relations'].extend({k:deepcopy(v) for k,v in relation.items() if k != 'evidence'}
-                               for relation in scene['relations'] if relation['kind'] == 'diagonal')
+    for claim in scene['objects']:
+        if claim.get('owner'):
+            target = next(o for o in result['objects'] if o['id'] == identifiers[claim['id']])
+            target['owner'] = identifiers[claim['owner']]
     return result
 
 
@@ -352,13 +353,54 @@ def rebind_inherited_scene(description, assertions, parent_assertions):
                 obj['evidence'] = [dict(deepcopy(e), source_sha256=e.get('source_sha256',parent['source']['sha256']))
                                    for e in previous[obj['id']]['evidence']]
                 obj['evidence_status'] = 'inherited'
-        parent_relations = {(r['kind'],tuple(r['objects'])):r for r in parent['relations']}
         for relation in scene['relations']:
-            previous_relation = parent_relations.get((relation['kind'],tuple(relation['objects'])))
+            previous_relation = next((r for r in parent['relations'] if
+                {k:v for k,v in r.items() if k != 'evidence'} ==
+                {k:v for k,v in relation.items() if k != 'evidence'}), None)
             if previous_relation:
                 relation['evidence'] = [dict(deepcopy(e), source_sha256=e.get('source_sha256',parent['source']['sha256']))
                                         for e in previous_relation['evidence']]
         scene['uncompiled_relations'] = sorted(set(scene['uncompiled_relations']+parent['uncompiled_relations']))
+        # Rebuilding from an override's text cannot rediscover relationships
+        # stated only in the donor. Preserve their full predicates and source
+        # evidence when the inventory still identifies the same objects.
+        stable_inventory = scene['inventory'] == parent['inventory']
+        for relation in parent['relations']:
+            inherited = deepcopy(relation)
+            for evidence in inherited.get('evidence', []):
+                evidence.setdefault('source_sha256', parent['source']['sha256'])
+            if not stable_inventory:
+                scene.setdefault('deferred_relations', []).append(dict(
+                    inherited, reason='changed_inherited_inventory'))
+                scene['uncompiled_relations'] = sorted(set(
+                    scene['uncompiled_relations'] + ['inherited_' + relation['kind']]))
+            else:
+                predicate = {k:v for k,v in inherited.items() if k != 'evidence'}
+                incompatible = [r for r in scene['relations'] if r['kind'] == inherited['kind']
+                                and r['objects'] == inherited['objects']
+                                and any(r.get(key) is not None and inherited.get(key) is not None
+                                        and r[key] != inherited[key]
+                                        for key in ('anchors', 'corners', 'direction'))]
+                if incompatible:
+                    scene['issues'].append(dict(code='conflicting_inherited_relation',
+                        inherited=deepcopy(inherited), overrides=deepcopy(incompatible)))
+                if not any({k:v for k,v in r.items() if k != 'evidence'} == predicate
+                           for r in scene['relations']):
+                    scene['relations'].append(inherited)
+        if stable_inventory:
+            for obj in scene['objects']:
+                if obj['evidence_status'] == 'inherited':
+                    for key in ('owner', 'isosceles', 'equilateral', 'orientation', 'side'):
+                        if key in previous[obj['id']]:
+                            obj[key] = deepcopy(previous[obj['id']][key])
+            for group in parent.get('groups', []):
+                if group not in scene['groups']:
+                    scene['groups'].append(deepcopy(group))
+            scene['deferred_relations'] = [r for r in scene.get('deferred_relations', []) if not (
+                r.get('reason') == 'legacy_expanded_parent' and
+                all(any(known['kind'] == 'diagonal' and known['objects'] == [r['objects'][0], child]
+                        for known in scene['relations']) for child in r['objects'][1:]))]
+        scene.setdefault('deferred_relations', []).extend(deepcopy(parent.get('deferred_relations', [])))
         from src.iCCModules.imageCompositeConverterScopedFrames import KIND
         for relation in parent.get('native_relations',[]):
             if relation['kind']!=KIND:
@@ -382,8 +424,8 @@ def rebind_inherited_scene(description, assertions, parent_assertions):
                 # axis over newly added labels/objects.
                 scene['uncompiled_relations'] = sorted(set(scene['uncompiled_relations']+['symmetry']))
         scene['issues'].extend(deepcopy(parent['issues']))
-        if scene['issues'] or scene['uncompiled_relations']:
-            scene['translation_status'] = 'needs_review'
+        scene['translation_status'] = ('needs_review' if scene['issues'] or scene['uncompiled_relations']
+                                       or scene.get('deferred_relations') else 'bounded')
     return scene
 
 
@@ -563,6 +605,56 @@ def validate_known_geometry(svg, assertions, *, complete_inventory=False):
     if assertions.get('symmetric_circle_lines'):
         from src.iCCModules.imageCompositeConverterSymmetricCircleLines import validate_symmetric_circle_lines
         validate_symmetric_circle_lines(svg,assertions['symmetric_circle_lines'])
+
+
+def scene_relation_report(svg, scene):
+    """Describe translation gaps and compiled checks using the shared validator.
+
+    A passed compiled subset never certifies free prose, paint, or raster
+    quality. Translation ambiguity and a geometric violation can coexist.
+    """
+    ambiguities = [deepcopy(issue) for issue in scene['issues'] if
+                   issue['code'].startswith(('conflicting_', 'unresolved_'))]
+    unsupported = [dict(code='uncompiled_relation', kind=kind)
+                   for kind in scene['uncompiled_relations']]
+    unsupported.extend(dict(code='deferred_relation', relation=deepcopy(relation))
+                       for relation in scene.get('deferred_relations', []))
+    unsupported.extend(deepcopy(issue) for issue in scene['issues'] if
+                       not issue['code'].startswith(('conflicting_', 'unresolved_')))
+    report = dict(scope='compiled_scene_relations_only', source_sha256=scene['source']['sha256'],
+                  svg_sha256=hashlib.sha256(svg.encode('utf-8')).hexdigest(),
+                  conditions=dict(relations=deepcopy(scene['relations']),
+                                  symmetry_axes=deepcopy(scene.get('symmetry_axes', [])),
+                                  native_relations=deepcopy(scene.get('native_relations', []))),
+                  ambiguities=ambiguities, unsupported=unsupported,
+                  translation_status='ambiguous' if ambiguities else 'unsupported' if unsupported else 'bounded',
+                  geometry_status='unchecked', geometry_error='', complete_semantic_certification=False)
+    ambiguous_triangles = any(issue['code'] == 'unresolved_triangle_attribute_scope' for issue in ambiguities)
+    checks = (scene['relations'] or scene.get('symmetry_axes') or scene.get('native_relations')
+              or scene.get('native_hollow_cross') or any(
+                  ((obj.get('isosceles') or obj.get('equilateral')) and
+                   not (ambiguous_triangles and obj['kind'] == 'triangle'))
+                  or 'orientation' in obj or 'side' in obj
+                  for obj in scene['objects']))
+    if checks:
+        try:
+            validate_scene_relations(svg, scene, compiled_only=True)
+        except (ValueError, KeyError, TypeError, SyntaxError) as exc:
+            code = str(exc)
+            report['geometry_error'] = code
+            unknown_paths = False
+            if code.startswith(('broken_', 'missing_')):
+                from xml.etree import ElementTree as ET
+                from src.iCCModules.imageCompositeConverterRepresentation import drawing_nodes, path_points
+                unknown_paths = any(node.tag.rsplit('}', 1)[-1] == 'path' and not path_points(node)
+                                    for _, node in drawing_nodes(ET.fromstring(svg)))
+            if code.startswith(('broken_', 'missing_')) and not unknown_paths:
+                report['geometry_status'] = 'violated'
+            # Unsupported encodings, assignment limits and conflicting input
+            # leave the geometry unchecked instead of calling it incorrect.
+        else:
+            report['geometry_status'] = 'passed'
+    return report
 
 
 def validate_scene_relations(svg, scene, tolerance=.01, *, compiled_only=False):

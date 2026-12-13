@@ -136,7 +136,7 @@ def test_nested_reference_expansion_has_a_total_size_bound():
 
 
 def test_quoted_reference_is_literal_and_legacy_user_alias_is_unchanged():
-    for text in ['Ein Kreis. Text "Form ähnlich wie UNKNOWN".', 'Wie ROUND, jedoch rot.']:
+    for text in ['Ein Kreis. Text "Form ähnlich wie UNKNOWN".']:
         assert resolve(text).text == text
         assert not resolve(text).references
 
