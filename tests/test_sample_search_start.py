@@ -10,6 +10,72 @@ from src.iCCModules.imageCompositeConverterDescriptionLanguage import descriptio
 from src.iCCModules.imageCompositeConverterSceneProgram import STRIDE,sample_parameters,program_svg
 
 
+@pytest.mark.parametrize('tspan', [False, True])
+def test_labelled_template_import_repairs_connector_and_keeps_text_size_searchable(tspan):
+    from src.iCCModules.imageCompositeConverterDescriptionScene import validate_known_geometry
+    from src.imageConverterParameterSpace import active_fields
+    description = 'Kreisrunde Kelle mit Griff nach rechts. Im Kreis ist "rH" geschrieben.'
+    program = declared_program(description)
+    label = '<tspan x="25" y="34.2">rH</tspan>' if tspan else 'rH'
+    svg = ('<svg width="80" height="60" viewBox="0 0 80 60">'
+           '<circle cx="25" cy="30" r="20" fill="#eee" stroke="#777"/>'
+           '<line x1="44.9" y1="30.1" x2="75" y2="30.3" stroke="#777"/>'
+           '<text x="25" y="34.2" font-size="12px" font-family="Arial" '
+           'font-weight="bold" text-anchor="middle" fill="#555">'+label+'</text></svg>')
+    values = sample_parameters(program, svg, 80, 60, project=True)
+    assert values is not None
+    values = values.reshape(-1, STRIDE)
+    index = next(i for i,obj in enumerate(program['objects']) if obj['kind']=='text')
+    assert values[index,3] == pytest.approx(12/60)
+    assert 3 in active_fields(program, True)[index]
+    for size in (10., 12., 14.):
+        proposal = values.copy()
+        proposal[index,3] = size/60
+        candidate = program_svg(program, proposal, 80, 60)
+        validate_known_geometry(candidate, description_assertions(description))
+        validate_svg_assertions(candidate, description_assertions(description))
+
+
+@pytest.mark.parametrize('text', [
+    '<text x="25" y="34" font-size="12">XX</text>',
+    '<text x="25" y="34" font-size="12"><tspan dy="4">rH</tspan></text>',
+    '<text x="25" y="34" font-size="12" transform="rotate(15)">rH</text>',
+])
+def test_label_projection_declines_foreign_or_unsupported_text_runs(text):
+    description = 'Kreisrunde Kelle mit Griff nach rechts. Im Kreis ist "rH" geschrieben.'
+    svg = ('<svg width="80" height="60"><circle cx="25" cy="30" r="20"/>'
+           '<line x1="45" y1="30" x2="75" y2="30"/>'+text+'</svg>')
+    assert sample_parameters(declared_program(description), svg, 80, 60, project=True) is None
+
+
+def test_ac0849_l_template_can_enter_relation_preserving_search():
+    from pathlib import Path
+    from xml.etree import ElementTree as ET
+    from src.imageConverterSample import prepare_sample
+    from src.iCCModules.imageCompositeConverterDescriptionScene import validate_known_geometry
+    root = Path(__file__).resolve().parents[1]
+    description = next(node.get('beschreibung') for node in ET.parse(
+        root/'artifacts/images_to_convert/Finale_Wurzelformen_V3.xml').iter('bild')
+        if node.text == 'AC0849_L.jpg')
+    program = declared_program(description)
+    svg = prepare_sample((root/'artifacts/samples/AC0849_L.svg').read_bytes(), 45, 25)
+    values = sample_parameters(program, svg, 45, 25, project=True)
+    assert values is not None
+    candidate = program_svg(program, values, 45, 25)
+    validate_known_geometry(candidate, description_assertions(description))
+    validate_svg_assertions(candidate, description_assertions(description))
+
+
+def test_global_symmetry_of_labelled_kelle_is_not_silently_certified():
+    description = ('Kreisrunde Kelle mit Griff nach rechts. Im Kreis ist "rH" geschrieben. '
+                   'Die Form ist spiegelsymmetrisch bezüglich einer horizontalen Symmetrieachse.')
+    svg = ('<svg width="80" height="60"><circle cx="25" cy="30" r="20"/>'
+           '<line x1="45" y1="30" x2="75" y2="30"/>'
+           '<text x="25" y="34.2" text-anchor="middle" font-size="12">rH</text></svg>')
+    with pytest.raises(ValueError, match='uncompiled_relations:symmetry'):
+        validate_svg_assertions(svg, description_assertions(description))
+
+
 @pytest.mark.parametrize('noun,kind',[('Quadrat','square'),('Rechteck','rect'),('Raute','rhombus')])
 @pytest.mark.parametrize('adjective',['','dunkelgrauen ','gestrichelten '])
 def test_unquantified_qualified_parent_diagonals_mean_both_corners(noun,kind,adjective):

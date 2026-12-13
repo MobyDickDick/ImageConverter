@@ -232,6 +232,11 @@ def constrain_circle_lines(shapes, spec):
         direction = np.eye(2)[along]
     if direction[along]<0:
         direction = -direction
+    # A chord perpendicular to the symmetry axis reflects onto itself.
+    # Keep even degenerate/coincident proposals as two distinct chords.
+    if abs(direction[along]) < .01:
+        direction[along] = .01
+        direction /= np.linalg.norm(direction)
     normal = np.array([-direction[1],direction[0]])
     offset = float(np.clip(first[0]@normal,-radius*.9,radius*.9))
     if abs(offset)<radius*.08:

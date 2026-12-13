@@ -300,7 +300,7 @@ def description_scene(description, assertions, program=None):
     if labels and len(circles)!=1 and re.search(r'(?i:im (?:inneren des kreises|kreis)|in den kreis|in der kelle)',description):
         issues.append(dict(code='unresolved_interior_text_scope'))
     if len(circles)==1:
-        for match in re.finditer(r'(?i:im (?:inneren des kreises|kreis)|in den kreis|in der (?:kelle|kreisscheibe)) ist '
+        for match in re.finditer(r'(?i:im (?:inneren des kreises|kreis)|in den kreis|in der (?:kelle|kreisscheibe)) (?i:ist|wird) '
                                  r'(?:(?i:ein |der buchstabe ))?["\u201e]([^"\u201c]+)["\u201c] (?i:(?:hinein)?geschrieben)', description):
             index = next((i for i,label in enumerate(assertions.get('labels',[])) if label==match[1]),None)
             if index is not None and index<len(labels):

@@ -470,6 +470,13 @@ def _refine(source: Path, sample: Path, output: Path, description: str, seconds:
             candidate_svg, pixels = candidate['svg'], candidate['rendered']
             if topology.error(candidate_svg):
                 return 1000.
+            from src.iCCModules.imageCompositeConverterDescriptionScene import validate_known_geometry
+            try:
+                validate_known_geometry(candidate_svg, assertions)
+            except ValueError:
+                # A lower pixel loss is still useful for exploration, but a
+                # broken connector/text relation cannot become the checkpoint.
+                return
             error = ''
             try:
                 validate_svg_assertions(candidate_svg, assertions)

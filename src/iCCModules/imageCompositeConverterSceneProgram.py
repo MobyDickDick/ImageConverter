@@ -42,7 +42,9 @@ def sample_parameters(program, svg, width, height, *, project=False):
         tag=node.tag.rsplit('}',1)[-1]
         if tag in EXCLUDED:
             return
-        style=dict(inherited or {'fill':'black','stroke':'none','stroke-width':'1'})
+        style=dict(inherited or {'fill':'black','stroke':'none','stroke-width':'1',
+                                'font-size':'16','font-family':'Arial','font-weight':'400',
+                                'text-anchor':'start'})
         for key in style:
             style[key]=node.get(key,style[key])
         matrix=_compose(parent,_transform(node.get('transform','')))
@@ -55,6 +57,40 @@ def sample_parameters(program, svg, width, height, *, project=False):
                 raise ValueError('Deformed sample circle')
             center=mapped([[float(node.get('cx','0')),float(node.get('cy','0'))]])[0]
             sx=sy=2*float(node.get('r'))*math.hypot(a,b); angle=0.
+        elif tag=='text':
+            # Import simple native labels too, so relation-repair proposals
+            # retain the supplied text instead of abandoning the entire model.
+            # Complex positioned/styled runs and rotated text stay native.
+            if not project or abs(b)>1e-7 or abs(c)>1e-7 or min(a,d)<=0:
+                raise ValueError('Unsupported sample text transform')
+            if len(list(node.iter()))>2:
+                raise ValueError('Unsupported multiple sample text runs')
+            for child in node.iter():
+                if child is node:
+                    continue
+                if (child.tag.rsplit('}',1)[-1]!='tspan' or
+                        any(child.get(key) is not None and child.get(key)!=style[key]
+                            for key in style) or
+                        any(child.get(key) is not None and child.get(key)!=node.get(key,'0')
+                            for key in ('x','y')) or
+                        any(child.get(key) is not None for key in ('dx','dy','rotate','transform','textLength','lengthAdjust'))):
+                    raise ValueError('Unsupported positioned sample text')
+            if any(node.get(key) is not None for key in ('dx','dy','rotate','textLength','lengthAdjust')):
+                raise ValueError('Unsupported sample text layout')
+            from src.iCCModules.imageCompositeConverterTextGeometry import native_font
+            label=''.join(node.itertext())
+            size=float(style['font-size'].removesuffix('px'))
+            weight=700 if style['font-weight']=='bold' else 400 if style['font-weight']=='normal' else int(style['font-weight'])
+            advance=native_font(style['font-family'],weight).text_length(label,fontsize=size)
+            if min(size,advance)<=0:
+                raise ValueError('Empty sample text')
+            shift={'start':.5,'middle':0.,'end':-.5}.get(style['text-anchor'])
+            if shift is None:
+                raise ValueError('Unsupported sample text anchor')
+            center=mapped([[float(node.get('x','0'))+advance*shift,
+                            float(node.get('y','0'))-size*.35]])[0]
+            sx,sy,angle=advance*a,size*d,0.
+            points=label
         elif tag=='line':
             points=mapped([[float(node.get(k,'0')) for k in ('x1','y1')],
                            [float(node.get(k,'0')) for k in ('x2','y2')]])
@@ -157,6 +193,8 @@ def sample_parameters(program, svg, width, height, *, project=False):
         for obj in ordered:
             candidates = [i for i,(kind,row,points) in enumerate(found)
                           if kind==obj['kind'] or obj['kind']=='rect' and kind=='square']
+            if obj['kind']=='text':
+                candidates=[i for i in candidates if found[i][2]==obj.get('label')]
             if obj.get('role')=='diagonal':
                 from src.iCCModules.imageCompositeConverterSceneConstraints import is_parent_diagonal
                 relation = next(r for r in program['relations'] if r['kind']=='diagonal' and r['objects'][1]==obj['id'])
@@ -195,7 +233,7 @@ def scene_program(description):
     # A quoted label belongs to the declared circle, not to a replacement
     # circle-only model. Consume the complete supported sentence before the
     # unsupported-language check, preserving the original letter case.
-    label_pattern = (r'\b(?:in der (?:kelle|kreisscheibe)|im kreis|im inneren des kreises|in den kreis) ist (?:ein )?'
+    label_pattern = (r'\b(?:in der (?:kelle|kreisscheibe)|im kreis|im inneren des kreises|in den kreis) (?:ist|wird) (?:ein )?'
                      r'(?:der buchstabe )?["„]([A-Za-z0-9]+)["“] (?:hinein)?geschrieben[.]?')
     labels = re.findall(label_pattern, normalized, re.IGNORECASE)
     text = re.sub(label_pattern, '', normalized, flags=re.IGNORECASE).casefold()

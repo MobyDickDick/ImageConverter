@@ -89,3 +89,11 @@ def test_seed_changes_first_fresh_layout_and_same_seed_replays_it(monkeypatch):
     assert first and second and replay
     assert not np.array_equal(first[0], second[0])
     np.testing.assert_array_equal(first[0], replay[0])
+
+
+def test_saved_alternatives_receive_attempts_with_an_active_template(monkeypatch):
+    report, proposals, rendered, published = run_schedule(monkeypatch, 17)
+    assert report['operators']['initial'] > 0
+    assert any('cx="8.' in svg for svg in rendered)
+    assert report['operators']['random_layout'] > 0
+    assert len(rendered) < 200

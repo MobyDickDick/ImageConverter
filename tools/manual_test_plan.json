@@ -1,8 +1,6 @@
 {
   "new": [
-    "tests/test_layered_circle_lines.py::test_ac0203_catalog_compiles_green_disk_and_two_white_rim_chords",
-    "tests/test_layered_circle_lines.py::test_ac0203_extra_claims_do_not_enter_closed_circle_model",
-    "tests/test_layered_circle_lines.py::test_ac0203_rejects_missing_or_invisible_white_lines_and_wrong_fill"
+    "tests/test_sample_search_start.py::test_global_symmetry_of_labelled_kelle_is_not_silently_certified"
   ],
   "exclude_files": [
     "*plan_b*",

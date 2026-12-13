@@ -1014,6 +1014,7 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
         measure(candidate,'local',allow_unrepaired=True)
         operators['residual_resize_improvements']+=int(improvements>before)
         return True
+    saved_start_turn = 0
     while time.time() < deadline and not (session and session.reason()):
         # Every iteration still proposes new work, even with millions of old
         # records. Check the deadline before requesting another streamed row.
@@ -1028,6 +1029,21 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
             import_observation(row)
         if time.time() >= deadline or (session and session.reason()):
             break
+        # Saved alternatives also need measured attempts while a template is
+        # active. Neither its local branch nor its restart branch may starve
+        # this queue. Interleave one start with three ordinary search turns.
+        saved_start_turn += 1
+        if saved_start_turn % 4 == 0:
+            svg = next(deferred_starts, None)
+            if svg is not None:
+                parameters = sample_parameters(start_program,svg,w,h,project=True) if start_program else None
+                imported_native_models += int(parameters is not None)
+                model = (restored_typography(start_program,svg),parameters.reshape(-1,STRIDE)) if parameters is not None else None
+                measure(svg,'free',existing=True,model=model)
+                operators['initial'] += 1
+                if model is not None:
+                    pool.append(model)
+                continue
         if initial_svg and template_svg is not None:
             strategy = cycle.next(has_incumbent=True,template=True)
             record_strategy(strategy)
@@ -1079,7 +1095,7 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
                 # Repair exact declared relations at the measured template pose,
                 # rather than waiting for a random restart to rediscover it.
                 if (start_program is not None and (start_program.get('relations') or start_program.get('symmetry_axes'))
-                        and template_local_turn%8==0):
+                        and template_local_turn%8==3):
                     imported = sample_parameters(start_program,template_svg,w,h,project=True)
                     if imported is not None:
                         try:
@@ -1207,17 +1223,6 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
                 measure(candidate,strategy)
             continue
         broad_turn += 1
-        if not initial_svg and broad_turn % 2 == 0:
-            svg = next(deferred_starts, None)
-            if svg is not None:
-                parameters = sample_parameters(start_program,svg,w,h,project=True) if start_program else None
-                imported_native_models += int(parameters is not None)
-                model = (start_program,parameters.reshape(-1,STRIDE)) if parameters is not None else None
-                measure(svg,strategy,model=model)
-                operators['initial'] += 1
-                if model is not None:
-                    pool.append(model)
-                continue
         try:
             program,values,index,operator = next(free)
         except StopIteration:

@@ -90,6 +90,26 @@ def ac0203_description(folder='images_to_convert'):
     return next(e.get('beschreibung') for e in entries if e.text == 'AC0203_2.jpg')
 
 
+@pytest.mark.parametrize('axis,angle', [('vertikalen', .0), ('horizontalen', .25)])
+def test_perpendicular_start_chords_remain_distinct_after_projection(axis, angle):
+    description = DESCRIPTION.replace('vertikalen', axis)
+    program = declared_program(description)
+    values = np.full((3, STRIDE), .5)
+    values[1:, 4] = angle
+    svg = program_svg(program, values, 50, 50)
+    validate_symmetric_circle_lines(svg, program['symmetric_circle_lines'])
+
+
+def test_existing_ac0203_editor_svg_is_a_permitted_described_start():
+    from src.imageConverterSample import prepare_sample
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import validate_search_inventory
+    root = Path(__file__).resolve().parents[1]
+    svg = prepare_sample((root/'artifacts/samples/AC0203_2.svg').read_bytes(), 50, 50)
+    assertions = description_assertions(ac0203_description())
+    validate_search_inventory(svg, assertions)
+    validate_svg_assertions(svg, assertions)
+
+
 @pytest.mark.parametrize('folder', ['images_to_convert', 'descriptions'])
 def test_ac0203_catalog_compiles_green_disk_and_two_white_rim_chords(folder):
     description = ac0203_description(folder)
