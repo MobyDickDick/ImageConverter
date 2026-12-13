@@ -195,8 +195,8 @@ def scene_program(description):
     # A quoted label belongs to the declared circle, not to a replacement
     # circle-only model. Consume the complete supported sentence before the
     # unsupported-language check, preserving the original letter case.
-    label_pattern = (r'\b(?:in der (?:kelle|kreisscheibe)|im kreis|in den kreis) ist (?:ein )?'
-                     r'(?:der buchstabe )?["„]([A-Za-z0-9])["“] (?:hinein)?geschrieben[.]?')
+    label_pattern = (r'\b(?:in der (?:kelle|kreisscheibe)|im kreis|im inneren des kreises|in den kreis) ist (?:ein )?'
+                     r'(?:der buchstabe )?["„]([A-Za-z0-9]+)["“] (?:hinein)?geschrieben[.]?')
     labels = re.findall(label_pattern, normalized, re.IGNORECASE)
     text = re.sub(label_pattern, '', normalized, flags=re.IGNORECASE).casefold()
     if len(labels) > 1 or re.search(r'["„“]', text):

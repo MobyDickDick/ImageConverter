@@ -58,33 +58,30 @@ def background_tests(stopped):
         if stopped.is_set():
             runner.write_json(status, dict(status='stopped_before_start', log=str(log_path)))
             return
-        try:
-            previous = json.loads((runner.OUTPUT/'latest-rest.json').read_text(encoding='utf-8'))
-            current = runner.fingerprint()
-            if (previous.get('status') == 'passed' and previous.get('fingerprint') == current
-                    and previous.get('fingerprint_after') == current):
-                runner.write_json(status, dict(status='up_to_date', folder=previous['folder']))
-                print('Bestehende Tests sind für diesen Stand bereits grün.', flush=True)
-                return
-        except (OSError, ValueError, KeyError):
-            pass
         options = (dict(creationflags=subprocess.CREATE_NO_WINDOW | subprocess.BELOW_NORMAL_PRIORITY_CLASS)
                    if os.name == 'nt' else dict(start_new_session=True))
-        with log_path.open('wb') as log:
-            process = subprocess.Popen(
-                [sys.executable, '-u', '-m', 'tools.manual_test_runner', 'rest', '--report', '--resume'],
-                cwd=runner.ROOT, stdout=log, stderr=subprocess.STDOUT, **options)
-            runner.write_json(status, dict(status='running', pid=process.pid, log=str(log_path)))
-            print('Bestehende Tests laufen im Hintergrund. Protokoll: '+str(log_path), flush=True)
-            while process.poll() is None and not stopped.wait(1):
-                pass
-            if process.poll() is None:
-                runner.stop_worker(process)
-                state = 'interrupted'
-            else:
-                state = 'passed' if process.returncode == 0 else 'failed'
-            runner.write_json(status, dict(status=state, returncode=process.returncode, log=str(log_path)))
-            print('Hintergrundtests: '+state+'. Protokoll: '+str(log_path), flush=True)
+        while not stopped.is_set():
+            with log_path.open('ab') as log:
+                process = subprocess.Popen(
+                    [sys.executable, '-u', '-m', 'tools.cyclic_tests'],
+                    cwd=runner.ROOT, stdout=log, stderr=subprocess.STDOUT, **options)
+                runner.write_json(status, dict(status='running', pid=process.pid, log=str(log_path)))
+                while process.poll() is None and not stopped.wait(1):
+                    pass
+                if process.poll() is None:
+                    runner.stop_worker(process)
+                    break
+                if process.returncode == 2:
+                    runner.write_json(status, dict(status='waiting_for_new', log=str(log_path)))
+                elif process.returncode:
+                    runner.write_json(status, dict(status='error', returncode=process.returncode, log=str(log_path)))
+                    return
+                else:
+                    runner.write_json(status, dict(status='between_cycles', log=str(log_path)))
+            # Recheck the green gate before each round, even after source changes.
+            if stopped.wait(5):
+                break
+        runner.write_json(status, dict(status='stopped', log=str(log_path)))
     except Exception as exc:
         runner.write_json(status, dict(status='error', detail=str(exc), log=str(log_path)))
         print('Hintergrundtests konnten nicht ausgeführt werden: '+str(exc), flush=True)

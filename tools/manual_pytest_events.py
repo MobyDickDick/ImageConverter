@@ -28,6 +28,9 @@ def pytest_collection_modifyitems(config, items):
                     any(matches_selector(item.nodeid, p) for p in selection['exclude']) or
                     excluded_node(item.nodeid, selection['policy']))
         (kept if allowed and not excluded else removed).append(item)
+    if 'history' in selection:
+        from tools.cyclic_tests import order_key
+        kept.sort(key=lambda item: order_key(item.nodeid, selection['history']))
     items[:] = kept
     if removed:
         config.hook.pytest_deselected(items=removed)

@@ -1,0 +1,25 @@
+{
+  "descriptions": {
+    "path": "runs/catalog-20261213T125321Z-52b83329/objects/cad343c219cc9763690f70d1da0c9d39b0e1230a257f3d396612c83fdfff0da0",
+    "sha256": "cad343c219cc9763690f70d1da0c9d39b0e1230a257f3d396612c83fdfff0da0"
+  },
+  "execution_mode": "semantic-only",
+  "external_timeout_seconds": 0.0,
+  "files": [
+    "AC1003_M.jpg"
+  ],
+  "input_dir": "C:\\Users\\marku\\myCloud\\imageConverter\\artifacts\\ac1003_m_fix_review\\input",
+  "iterations": 64,
+  "resumed_from_run_id": null,
+  "run_id": "catalog-20261213T125321Z-52b83329",
+  "run_seed": 0,
+  "search_policy": {
+    "extension_seconds": 15.0,
+    "max_seconds": 120.0,
+    "minimum_seconds": 30.0,
+    "patience": 128,
+    "relative_gain": 0.01,
+    "seconds": 60.0
+  },
+  "started_at": "2026-12-13T12:53:21.936328Z"
+}

@@ -1,0 +1,33 @@
+{
+  "active_filename": "AC1003_M.jpg",
+  "attempt_reports_path": "runs/catalog-20261213T124904Z-b5068b84/revisions/67d3ffd62bac49ea815e6d6eb58129d2/attempt_reports.json",
+  "batch_failure_count": 0,
+  "bestlist_count": 1,
+  "completion_manifest_path": "runs/catalog-20261213T124904Z-b5068b84/revisions/67d3ffd62bac49ea815e6d6eb58129d2/conversion_run_manifest.json",
+  "draft_count": 1,
+  "failures_path": "runs/catalog-20261213T124904Z-b5068b84/revisions/67d3ffd62bac49ea815e6d6eb58129d2/failures.json",
+  "filename": "AC1003_M.jpg",
+  "input_count": 1,
+  "last_event": {
+    "candidate_index": 1,
+    "filename": "AC1003_M.jpg",
+    "pass_index": 1,
+    "stage": "quality_pass",
+    "state": "started",
+    "variant": "AC1003_M"
+  },
+  "pass_seed_offset": 100001,
+  "processed_result_count": 1,
+  "reports_path": "runs/catalog-20261213T124904Z-b5068b84/revisions/67d3ffd62bac49ea815e6d6eb58129d2/reports.json",
+  "result_map_path": "runs/catalog-20261213T124904Z-b5068b84/objects/7f4f3a8e3191d5078c2f99371e142bfa50720216b0fde014f7cd3a7be3a09b1c",
+  "result_map_sha256": "7f4f3a8e3191d5078c2f99371e142bfa50720216b0fde014f7cd3a7be3a09b1c",
+  "run_id": "catalog-20261213T124904Z-b5068b84",
+  "run_seed": 0,
+  "schema_version": "conversion_checkpoint_v2",
+  "stage": "quality_pass",
+  "started_at": "2026-12-13T12:49:04.642649Z",
+  "state": "started",
+  "updated_at": "2026-12-13T12:50:02.255656Z",
+  "validated_count": 0,
+  "variant": "AC1003_M"
+}

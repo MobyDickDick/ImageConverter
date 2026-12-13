@@ -36,3 +36,37 @@ Gesamtkonvertierung; insbesondere die Farbanpassung wurde nicht verändert.
 Vorhandene Änderungen anderer Aufgaben bleiben uncommittet erhalten.
 Die bisherige Auswahl `tests/test_catalog_relations.py` gehört für diese
 Aufgabe zur Stufe `rest`; `new` enthält ausschliesslich das neue Testmodul.
+
+
+## Nachbesserung mit ausdrücklicher Testfreigabe
+
+Der reale XML-Text enthielt den Schreibfehler `hineingschrieben` statt
+`hineingeschrieben`. Beide Katalogdateien sind korrigiert. Die Normalisierung
+akzeptiert zusätzlich die alte Schreibweise, ohne zitierte Beschriftungen zu ändern.
+Der bisherige Sprachtest verwendete den korrekt geschriebenen Text und deckte
+somit den tatsächlichen Katalogeintrag nicht ab.
+
+Die beschriftete Kreisscheibe unterstützt nun auch einen Griff nach oben aus
+einem vollständig erkannten Kreis-/Linien-/Textprogramm. Die Kreismessung blendet
+den schmalen Griff aus; Griffposition, Schriftlage und Farben werden aus dem
+Raster geschätzt und gemeinsam angepasst. Es gibt keine Sonderbehandlung nach
+Dateinamen und keine Übernahme einer Muster-SVG. Die bisherigen strikten Verträge
+für Kreisscheiben ohne Griff und mit Griff nach unten bleiben erhalten.
+
+Der erste reale Lauf mit alleiniger Schreibfehlerkorrektur schlug weiterhin fehl.
+Nach Erweiterung des vorhandenen Modells bestand ein vollständiger CLI-Lauf für
+AC1003_M mit Standardbudget und Seed 0 die Modell- und Rastervalidierung. Die
+Ausgabe enthält Hintergrund, Kreis, senkrechten Griff nach oben und natives M.
+Die reale Vorlage wurde für weitere Läufe in ein separates Eingabeverzeichnis
+kopiert, da der Konverter Eingaben beim Abschluss automatisch verschiebt.
+Die beim ersten Lauf verschobene Originalvorlage wurde zurückgelegt.
+
+Die gezielte Prüfung umfasst die vorhandenen Labeled-Disk-Regressionen sowie
+Katalogtext, beide Schreibweisen und Raster-/Geometrieprüfung von AC1003_M.
+Die vollständige übrige Testsuite bleibt zur manuellen Prüfung ausstehend.
+Änderungen bleiben auf `codex/ac1003-m-conversion-fix` uncommittet.
+
+Abschliessend: 51 gezielte Tests bestanden. Auch der wiederholte vollständige
+CLI-Lauf nach der letzten Codeänderung war erfolgreich. Die geprüfte SVG liegt
+zusätzlich unter `artifacts/converted_images/converted_svgs/AC1003_M.svg`.
+Messwerte und Laufprotokolle: `artifacts/ac1003_m_fix_review/`.

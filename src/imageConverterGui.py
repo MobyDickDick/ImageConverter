@@ -2310,6 +2310,9 @@ class Handler(BaseHTTPRequestHandler):
                       "/attempts.css": ("attempts.css", "text/css; charset=utf-8"),
                       "/style.css": ("style.css", "text/css; charset=utf-8")}
             if self.command == "GET":
+                if path == '/api/tests/background':
+                    from tools.cyclic_tests import payload
+                    return self.json(payload())
                 if path == '/api/config':
                     return self.json(dict(native_file_dialogs=os.name == 'nt',
                         application='imageconverter_gui', api_version=1,

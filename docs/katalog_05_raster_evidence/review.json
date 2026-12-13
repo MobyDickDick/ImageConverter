@@ -1,0 +1,1076 @@
+{
+  "records": [
+    {
+      "case": "01-AC0100_L",
+      "source": ".tmp\\diagnostics-40\\20261213-105021-a4aaca29\\01-AC0100_L\\quality-comparison.json",
+      "export_snapshot": "docs\\katalog_05_raster_evidence\\01-AC0100_L-export.svg",
+      "candidates": [
+        {
+          "role": "initial",
+          "path": "C:\\Users\\marku\\myCloud\\imageConverter\\docs\\diagnostics_40_2026-12-13\\01-AC0100_L\\selected.svg",
+          "sha256": "f013026fc947723bd532adea3b4e723812a24cbd1361c844090624aed4ea7be0",
+          "actual_sha256": "f013026fc947723bd532adea3b4e723812a24cbd1361c844090624aed4ea7be0",
+          "identity": "verified",
+          "group": "renderer_gate_disagreement",
+          "renderers": {
+            "mupdf": {
+              "satisfactory": true,
+              "failures": [],
+              "metrics": {
+                "normalized_mse": 0.0021273083984851837,
+                "foreground_mse": 0.002282847883179784,
+                "edge_alignment": 0.9172604084014893,
+                "foreground_iou": 0.8609397247271001,
+                "foreground_iou_binary": 0.8609397247271001
+              },
+              "limits": {
+                "max_normalized_mse": 0.01,
+                "max_foreground_mse": 0.04,
+                "min_edge_alignment": 0.72,
+                "min_foreground_iou": 0.85,
+                "max_svg_elements": 80,
+                "max_path_commands": 160
+              },
+              "complexity": {
+                "parse_error": null,
+                "embedded_raster_count": 0,
+                "vector_element_count": 5,
+                "path_count": 1,
+                "path_command_count": 7,
+                "path_complexity_ratio": 1.4
+              }
+            },
+            "librsvg": {
+              "satisfactory": false,
+              "failures": [
+                "foreground_iou_outside_limit"
+              ],
+              "metrics": {
+                "normalized_mse": 0.002540008630603552,
+                "foreground_mse": 0.0022207314614206553,
+                "edge_alignment": 0.911296546459198,
+                "foreground_iou": 0.774235807860262,
+                "foreground_iou_binary": 0.774235807860262
+              },
+              "limits": {
+                "max_normalized_mse": 0.01,
+                "max_foreground_mse": 0.04,
+                "min_edge_alignment": 0.72,
+                "min_foreground_iou": 0.85,
+                "max_svg_elements": 80,
+                "max_path_commands": 160
+              },
+              "complexity": {
+                "parse_error": null,
+                "embedded_raster_count": 0,
+                "vector_element_count": 5,
+                "path_count": 1,
+                "path_command_count": 7,
+                "path_complexity_ratio": 1.4
+              }
+            }
+          }
+        },
+        {
+          "role": "export",
+          "path": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\diagnostics-40\\20261213-105021-a4aaca29\\01-AC0100_L\\jobs\\0879da13870240f5bc27f782ffc00a6a\\result.svg",
+          "sha256": "f013026fc947723bd532adea3b4e723812a24cbd1361c844090624aed4ea7be0",
+          "actual_sha256": "f013026fc947723bd532adea3b4e723812a24cbd1361c844090624aed4ea7be0",
+          "identity": "verified",
+          "group": "renderer_gate_disagreement",
+          "renderers": {
+            "mupdf": {
+              "satisfactory": true,
+              "failures": [],
+              "metrics": {
+                "normalized_mse": 0.0021273083984851837,
+                "foreground_mse": 0.002282847883179784,
+                "edge_alignment": 0.9172604084014893,
+                "foreground_iou": 0.8609397247271001,
+                "foreground_iou_binary": 0.8609397247271001
+              },
+              "limits": {
+                "max_normalized_mse": 0.01,
+                "max_foreground_mse": 0.04,
+                "min_edge_alignment": 0.72,
+                "min_foreground_iou": 0.85,
+                "max_svg_elements": 80,
+                "max_path_commands": 160
+              },
+              "complexity": {
+                "parse_error": null,
+                "embedded_raster_count": 0,
+                "vector_element_count": 5,
+                "path_count": 1,
+                "path_command_count": 7,
+                "path_complexity_ratio": 1.4
+              }
+            },
+            "librsvg": {
+              "satisfactory": false,
+              "failures": [
+                "foreground_iou_outside_limit"
+              ],
+              "metrics": {
+                "normalized_mse": 0.002540008630603552,
+                "foreground_mse": 0.0022207314614206553,
+                "edge_alignment": 0.911296546459198,
+                "foreground_iou": 0.774235807860262,
+                "foreground_iou_binary": 0.774235807860262
+              },
+              "limits": {
+                "max_normalized_mse": 0.01,
+                "max_foreground_mse": 0.04,
+                "min_edge_alignment": 0.72,
+                "min_foreground_iou": 0.85,
+                "max_svg_elements": 80,
+                "max_path_commands": 160
+              },
+              "complexity": {
+                "parse_error": null,
+                "embedded_raster_count": 0,
+                "vector_element_count": 5,
+                "path_count": 1,
+                "path_command_count": 7,
+                "path_complexity_ratio": 1.4
+              }
+            }
+          }
+        }
+      ],
+      "export_count": 1,
+      "initial_equals_export": true,
+      "cause_proven": false,
+      "regional_evidence": "not_recorded",
+      "limitation": "Gate disagreement is not a renderer defect diagnosis or full semantic acceptance."
+    },
+    {
+      "case": "08-SE0024",
+      "source": ".tmp\\diagnostics-40\\20261213-105021-a4aaca29\\08-SE0024\\quality-comparison.json",
+      "export_snapshot": "docs\\katalog_05_raster_evidence\\08-SE0024-export.svg",
+      "candidates": [
+        {
+          "role": "initial",
+          "path": "C:\\Users\\marku\\myCloud\\imageConverter\\docs\\diagnostics_40_2026-12-13\\08-SE0024\\selected.svg",
+          "sha256": "90ba6fe8efe30591dac682182f0fcf9139913ded69d209ee542e3b871f052cea",
+          "actual_sha256": "90ba6fe8efe30591dac682182f0fcf9139913ded69d209ee542e3b871f052cea",
+          "identity": "verified",
+          "group": "both_renderers_failed",
+          "renderers": {
+            "mupdf": {
+              "satisfactory": false,
+              "failures": [
+                "normalized_mse_outside_limit",
+                "foreground_mse_outside_limit",
+                "edge_alignment_outside_limit",
+                "foreground_iou_outside_limit",
+                "description_mismatch"
+              ],
+              "metrics": {
+                "normalized_mse": 0.022221343591809273,
+                "foreground_mse": 0.14129820466041565,
+                "edge_alignment": 0.0,
+                "foreground_iou": 0.0,
+                "foreground_iou_binary": 0.0
+              },
+              "limits": {
+                "max_normalized_mse": 0.01,
+                "max_foreground_mse": 0.04,
+                "min_edge_alignment": 0.72,
+                "min_foreground_iou": 0.85,
+                "max_svg_elements": 80,
+                "max_path_commands": 160
+              },
+              "complexity": {
+                "parse_error": null,
+                "embedded_raster_count": 0,
+                "vector_element_count": 1,
+                "path_count": 0,
+                "path_command_count": 0,
+                "path_complexity_ratio": 0.0
+              },
+              "description_error": "logical_object_count:square:1:0"
+            },
+            "librsvg": {
+              "satisfactory": false,
+              "failures": [
+                "normalized_mse_outside_limit",
+                "foreground_mse_outside_limit",
+                "edge_alignment_outside_limit",
+                "foreground_iou_outside_limit",
+                "description_mismatch"
+              ],
+              "metrics": {
+                "normalized_mse": 0.02223340980708599,
+                "foreground_mse": 0.14134055376052856,
+                "edge_alignment": 0.0,
+                "foreground_iou": 0.0,
+                "foreground_iou_binary": 0.0
+              },
+              "limits": {
+                "max_normalized_mse": 0.01,
+                "max_foreground_mse": 0.04,
+                "min_edge_alignment": 0.72,
+                "min_foreground_iou": 0.85,
+                "max_svg_elements": 80,
+                "max_path_commands": 160
+              },
+              "complexity": {
+                "parse_error": null,
+                "embedded_raster_count": 0,
+                "vector_element_count": 1,
+                "path_count": 0,
+                "path_command_count": 0,
+                "path_complexity_ratio": 0.0
+              },
+              "description_error": "logical_object_count:square:1:0"
+            }
+          }
+        },
+        {
+          "role": "export",
+          "path": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\diagnostics-40\\20261213-105021-a4aaca29\\08-SE0024\\jobs\\f795776792ba4d0d8bc9f9a2a29fd0bc\\result.svg",
+          "sha256": "1f559fc6dc4c9d282a385c928a706aaaf401ccafd1391e7f6937cca36b30f446",
+          "actual_sha256": "1f559fc6dc4c9d282a385c928a706aaaf401ccafd1391e7f6937cca36b30f446",
+          "identity": "verified",
+          "group": "both_renderers_failed",
+          "renderers": {
+            "mupdf": {
+              "satisfactory": false,
+              "failures": [
+                "foreground_iou_outside_limit"
+              ],
+              "metrics": {
+                "normalized_mse": 0.005399901419878006,
+                "foreground_mse": 0.029114356264472008,
+                "edge_alignment": 0.947003185749054,
+                "foreground_iou": 0.7342657342657343,
+                "foreground_iou_binary": 0.7342657342657343
+              },
+              "limits": {
+                "max_normalized_mse": 0.01,
+                "max_foreground_mse": 0.04,
+                "min_edge_alignment": 0.72,
+                "min_foreground_iou": 0.85,
+                "max_svg_elements": 80,
+                "max_path_commands": 160
+              },
+              "complexity": {
+                "parse_error": null,
+                "embedded_raster_count": 0,
+                "vector_element_count": 2,
+                "path_count": 0,
+                "path_command_count": 0,
+                "path_complexity_ratio": 0.0
+              }
+            },
+            "librsvg": {
+              "satisfactory": false,
+              "failures": [
+                "foreground_iou_outside_limit"
+              ],
+              "metrics": {
+                "normalized_mse": 0.005657860077917576,
+                "foreground_mse": 0.03159520775079727,
+                "edge_alignment": 0.8959989547729492,
+                "foreground_iou": 0.7681159420289855,
+                "foreground_iou_binary": 0.7681159420289855
+              },
+              "limits": {
+                "max_normalized_mse": 0.01,
+                "max_foreground_mse": 0.04,
+                "min_edge_alignment": 0.72,
+                "min_foreground_iou": 0.85,
+                "max_svg_elements": 80,
+                "max_path_commands": 160
+              },
+              "complexity": {
+                "parse_error": null,
+                "embedded_raster_count": 0,
+                "vector_element_count": 2,
+                "path_count": 0,
+                "path_command_count": 0,
+                "path_complexity_ratio": 0.0
+              }
+            }
+          }
+        }
+      ],
+      "export_count": 1,
+      "initial_equals_export": false,
+      "cause_proven": false,
+      "regional_evidence": "not_recorded",
+      "limitation": "Gate disagreement is not a renderer defect diagnosis or full semantic acceptance."
+    },
+    {
+      "case": "12-AC0838_L",
+      "source": ".tmp\\diagnostics-40\\20261213-105021-a4aaca29\\12-AC0838_L\\quality-comparison.json",
+      "export_snapshot": "docs\\katalog_05_raster_evidence\\12-AC0838_L-export.svg",
+      "candidates": [
+        {
+          "role": "initial",
+          "path": "C:\\Users\\marku\\myCloud\\imageConverter\\docs\\diagnostics_40_2026-12-13\\12-AC0838_L\\selected.svg",
+          "sha256": "3b6256bfa18e76c73398ec6724e1ccbc497a037e5ff3d78d9db6393266adbedb",
+          "actual_sha256": "3b6256bfa18e76c73398ec6724e1ccbc497a037e5ff3d78d9db6393266adbedb",
+          "identity": "verified",
+          "group": "both_renderers_failed",
+          "renderers": {
+            "mupdf": {
+              "satisfactory": false,
+              "failures": [
+                "normalized_mse_outside_limit",
+                "foreground_mse_outside_limit",
+                "edge_alignment_outside_limit",
+                "foreground_iou_outside_limit"
+              ],
+              "metrics": {
+                "normalized_mse": 0.021375643089413643,
+                "foreground_mse": 0.04587428271770477,
+                "edge_alignment": 0.6429175734519958,
+                "foreground_iou": 0.4732824427480916,
+                "foreground_iou_binary": 0.4732824427480916
+              },
+              "limits": {
+                "max_normalized_mse": 0.01,
+                "max_foreground_mse": 0.04,
+                "min_edge_alignment": 0.72,
+                "min_foreground_iou": 0.85,
+                "max_svg_elements": 80,
+                "max_path_commands": 160
+              },
+              "complexity": {
+                "parse_error": null,
+                "embedded_raster_count": 0,
+                "vector_element_count": 3,
+                "path_count": 0,
+                "path_command_count": 0,
+                "path_complexity_ratio": 0.0
+              }
+            },
+            "librsvg": {
+              "satisfactory": false,
+              "failures": [
+                "normalized_mse_outside_limit",
+                "foreground_mse_outside_limit",
+                "edge_alignment_outside_limit",
+                "foreground_iou_outside_limit"
+              ],
+              "metrics": {
+                "normalized_mse": 0.021359283477067947,
+                "foreground_mse": 0.04592225328087807,
+                "edge_alignment": 0.6365074515342712,
+                "foreground_iou": 0.4665391969407266,
+                "foreground_iou_binary": 0.4665391969407266
+              },
+              "limits": {
+                "max_normalized_mse": 0.01,
+                "max_foreground_mse": 0.04,
+                "min_edge_alignment": 0.72,
+                "min_foreground_iou": 0.85,
+                "max_svg_elements": 80,
+                "max_path_commands": 160
+              },
+              "complexity": {
+                "parse_error": null,
+                "embedded_raster_count": 0,
+                "vector_element_count": 3,
+                "path_count": 0,
+                "path_command_count": 0,
+                "path_complexity_ratio": 0.0
+              }
+            }
+          }
+        },
+        {
+          "role": "export",
+          "path": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\diagnostics-40\\20261213-105021-a4aaca29\\12-AC0838_L\\jobs\\e3b7730654c84c5f93c69fbc8428ebce\\result.svg",
+          "sha256": "8024663ea1bbbf8aac135fc722466d69032135683d6812f6e2e8c08cfbb6c198",
+          "actual_sha256": "8024663ea1bbbf8aac135fc722466d69032135683d6812f6e2e8c08cfbb6c198",
+          "identity": "verified",
+          "group": "both_renderers_failed",
+          "renderers": {
+            "mupdf": {
+              "satisfactory": false,
+              "failures": [
+                "normalized_mse_outside_limit",
+                "foreground_mse_outside_limit",
+                "edge_alignment_outside_limit",
+                "foreground_iou_outside_limit"
+              ],
+              "metrics": {
+                "normalized_mse": 0.019949810579419136,
+                "foreground_mse": 0.042088378220796585,
+                "edge_alignment": 0.7065567970275879,
+                "foreground_iou": 0.4755639097744361,
+                "foreground_iou_binary": 0.4755639097744361
+              },
+              "limits": {
+                "max_normalized_mse": 0.01,
+                "max_foreground_mse": 0.04,
+                "min_edge_alignment": 0.72,
+                "min_foreground_iou": 0.85,
+                "max_svg_elements": 80,
+                "max_path_commands": 160
+              },
+              "complexity": {
+                "parse_error": null,
+                "embedded_raster_count": 0,
+                "vector_element_count": 3,
+                "path_count": 0,
+                "path_command_count": 0,
+                "path_complexity_ratio": 0.0
+              }
+            },
+            "librsvg": {
+              "satisfactory": false,
+              "failures": [
+                "normalized_mse_outside_limit",
+                "foreground_mse_outside_limit",
+                "edge_alignment_outside_limit",
+                "foreground_iou_outside_limit"
+              ],
+              "metrics": {
+                "normalized_mse": 0.01993975043296814,
+                "foreground_mse": 0.04223664477467537,
+                "edge_alignment": 0.7012375593185425,
+                "foreground_iou": 0.47735849056603774,
+                "foreground_iou_binary": 0.47735849056603774
+              },
+              "limits": {
+                "max_normalized_mse": 0.01,
+                "max_foreground_mse": 0.04,
+                "min_edge_alignment": 0.72,
+                "min_foreground_iou": 0.85,
+                "max_svg_elements": 80,
+                "max_path_commands": 160
+              },
+              "complexity": {
+                "parse_error": null,
+                "embedded_raster_count": 0,
+                "vector_element_count": 3,
+                "path_count": 0,
+                "path_command_count": 0,
+                "path_complexity_ratio": 0.0
+              }
+            }
+          }
+        }
+      ],
+      "export_count": 1,
+      "initial_equals_export": false,
+      "cause_proven": false,
+      "regional_evidence": "not_recorded",
+      "limitation": "Gate disagreement is not a renderer defect diagnosis or full semantic acceptance."
+    },
+    {
+      "case": "14-AC0881_M",
+      "source": ".tmp\\diagnostics-40\\20261213-105021-a4aaca29\\14-AC0881_M\\quality-comparison.json",
+      "export_snapshot": "docs\\katalog_05_raster_evidence\\14-AC0881_M-export.svg",
+      "candidates": [
+        {
+          "role": "initial",
+          "path": "C:\\Users\\marku\\myCloud\\imageConverter\\docs\\diagnostics_40_2026-12-13\\14-AC0881_M\\selected.svg",
+          "sha256": "34d8faeced20efd39c4f65f1ace509805a74adb8b9011b2611934167853a3bce",
+          "actual_sha256": "34d8faeced20efd39c4f65f1ace509805a74adb8b9011b2611934167853a3bce",
+          "identity": "verified",
+          "group": "renderer_gate_disagreement",
+          "renderers": {
+            "mupdf": {
+              "satisfactory": true,
+              "failures": [],
+              "metrics": {
+                "normalized_mse": 0.0010195054346695542,
+                "foreground_mse": 0.003160350490361452,
+                "edge_alignment": 0.9209933280944824,
+                "foreground_iou": 0.8978494623655914,
+                "foreground_iou_binary": 0.8978494623655914
+              },
+              "limits": {
+                "max_normalized_mse": 0.01,
+                "max_foreground_mse": 0.04,
+                "min_edge_alignment": 0.72,
+                "min_foreground_iou": 0.85,
+                "max_svg_elements": 80,
+                "max_path_commands": 160
+              },
+              "complexity": {
+                "parse_error": null,
+                "embedded_raster_count": 0,
+                "vector_element_count": 4,
+                "path_count": 0,
+                "path_command_count": 0,
+                "path_complexity_ratio": 0.0
+              }
+            },
+            "librsvg": {
+              "satisfactory": false,
+              "failures": [
+                "foreground_iou_outside_limit"
+              ],
+              "metrics": {
+                "normalized_mse": 0.001111850724555552,
+                "foreground_mse": 0.003510111942887306,
+                "edge_alignment": 0.9214047193527222,
+                "foreground_iou": 0.8162162162162162,
+                "foreground_iou_binary": 0.8162162162162162
+              },
+              "limits": {
+                "max_normalized_mse": 0.01,
+                "max_foreground_mse": 0.04,
+                "min_edge_alignment": 0.72,
+                "min_foreground_iou": 0.85,
+                "max_svg_elements": 80,
+                "max_path_commands": 160
+              },
+              "complexity": {
+                "parse_error": null,
+                "embedded_raster_count": 0,
+                "vector_element_count": 4,
+                "path_count": 0,
+                "path_command_count": 0,
+                "path_complexity_ratio": 0.0
+              }
+            }
+          }
+        },
+        {
+          "role": "export",
+          "path": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\diagnostics-40\\20261213-105021-a4aaca29\\14-AC0881_M\\jobs\\fc02186cf9f84d46801e5b4ee77610ff\\result.svg",
+          "sha256": "0658ecbcbf1c1fd80eef4530cad37e024aea41f6ecc70990e81036d070f5d34b",
+          "actual_sha256": "0658ecbcbf1c1fd80eef4530cad37e024aea41f6ecc70990e81036d070f5d34b",
+          "identity": "verified",
+          "group": "renderer_gate_disagreement",
+          "renderers": {
+            "mupdf": {
+              "satisfactory": true,
+              "failures": [],
+              "metrics": {
+                "normalized_mse": 0.0010189487366005778,
+                "foreground_mse": 0.003158255945891142,
+                "edge_alignment": 0.9257633686065674,
+                "foreground_iou": 0.8978494623655914,
+                "foreground_iou_binary": 0.8978494623655914
+              },
+              "limits": {
+                "max_normalized_mse": 0.01,
+                "max_foreground_mse": 0.04,
+                "min_edge_alignment": 0.72,
+                "min_foreground_iou": 0.85,
+                "max_svg_elements": 80,
+                "max_path_commands": 160
+              },
+              "complexity": {
+                "parse_error": null,
+                "embedded_raster_count": 0,
+                "vector_element_count": 4,
+                "path_count": 0,
+                "path_command_count": 0,
+                "path_complexity_ratio": 0.0
+              }
+            },
+            "librsvg": {
+              "satisfactory": false,
+              "failures": [
+                "foreground_iou_outside_limit"
+              ],
+              "metrics": {
+                "normalized_mse": 0.0011113234795629978,
+                "foreground_mse": 0.00350811704993248,
+                "edge_alignment": 0.9214047193527222,
+                "foreground_iou": 0.8162162162162162,
+                "foreground_iou_binary": 0.8162162162162162
+              },
+              "limits": {
+                "max_normalized_mse": 0.01,
+                "max_foreground_mse": 0.04,
+                "min_edge_alignment": 0.72,
+                "min_foreground_iou": 0.85,
+                "max_svg_elements": 80,
+                "max_path_commands": 160
+              },
+              "complexity": {
+                "parse_error": null,
+                "embedded_raster_count": 0,
+                "vector_element_count": 4,
+                "path_count": 0,
+                "path_command_count": 0,
+                "path_complexity_ratio": 0.0
+              }
+            }
+          }
+        }
+      ],
+      "export_count": 1,
+      "initial_equals_export": false,
+      "cause_proven": false,
+      "regional_evidence": "not_recorded",
+      "limitation": "Gate disagreement is not a renderer defect diagnosis or full semantic acceptance."
+    },
+    {
+      "case": "22-DLG0002",
+      "source": ".tmp\\diagnostics-40\\20261213-105021-a4aaca29\\22-DLG0002\\quality-comparison.json",
+      "export_snapshot": "docs\\katalog_05_raster_evidence\\22-DLG0002-export.svg",
+      "candidates": [
+        {
+          "role": "initial",
+          "path": "C:\\Users\\marku\\myCloud\\imageConverter\\docs\\diagnostics_40_2026-12-13\\22-DLG0002\\selected.svg",
+          "sha256": "5fe4114627da076aa7b7d6976f7f748f9672c4712671ba6bd54f4c6707071747",
+          "actual_sha256": "5fe4114627da076aa7b7d6976f7f748f9672c4712671ba6bd54f4c6707071747",
+          "identity": "verified",
+          "group": "both_renderers_failed",
+          "renderers": {
+            "mupdf": {
+              "satisfactory": false,
+              "failures": [
+                "edge_alignment_outside_limit"
+              ],
+              "metrics": {
+                "normalized_mse": 3.583709622034803e-05,
+                "foreground_mse": 4.236998938722536e-05,
+                "edge_alignment": 0.4171498119831085,
+                "foreground_iou": 0.9958737228189678,
+                "foreground_iou_binary": 0.9958737228189678
+              },
+              "limits": {
+                "max_normalized_mse": 0.01,
+                "max_foreground_mse": 0.04,
+                "min_edge_alignment": 0.72,
+                "min_foreground_iou": 0.85,
+                "max_svg_elements": 80,
+                "max_path_commands": 160
+              },
+              "complexity": {
+                "parse_error": null,
+                "embedded_raster_count": 0,
+                "vector_element_count": 1,
+                "path_count": 0,
+                "path_command_count": 0,
+                "path_complexity_ratio": 0.0
+              }
+            },
+            "librsvg": {
+              "satisfactory": false,
+              "failures": [
+                "edge_alignment_outside_limit"
+              ],
+              "metrics": {
+                "normalized_mse": 4.714273018180393e-05,
+                "foreground_mse": 4.997296855435707e-05,
+                "edge_alignment": 0.40151911973953247,
+                "foreground_iou": 0.9750016024613807,
+                "foreground_iou_binary": 0.9750016024613807
+              },
+              "limits": {
+                "max_normalized_mse": 0.01,
+                "max_foreground_mse": 0.04,
+                "min_edge_alignment": 0.72,
+                "min_foreground_iou": 0.85,
+                "max_svg_elements": 80,
+                "max_path_commands": 160
+              },
+              "complexity": {
+                "parse_error": null,
+                "embedded_raster_count": 0,
+                "vector_element_count": 1,
+                "path_count": 0,
+                "path_command_count": 0,
+                "path_complexity_ratio": 0.0
+              }
+            }
+          }
+        },
+        {
+          "role": "export",
+          "path": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\diagnostics-40\\20261213-105021-a4aaca29\\22-DLG0002\\jobs\\5a7c4764383346c4a17c0a87d8a416f0\\result.svg",
+          "sha256": "70904d48ec4e999200b4f1d4a6955ea74f9881abb568cf7abfb807d9b0f30845",
+          "actual_sha256": "70904d48ec4e999200b4f1d4a6955ea74f9881abb568cf7abfb807d9b0f30845",
+          "identity": "verified",
+          "group": "both_renderers_failed",
+          "renderers": {
+            "mupdf": {
+              "satisfactory": false,
+              "failures": [
+                "edge_alignment_outside_limit"
+              ],
+              "metrics": {
+                "normalized_mse": 3.5780700272880495e-05,
+                "foreground_mse": 4.236998938722536e-05,
+                "edge_alignment": 0.4186022877693176,
+                "foreground_iou": 0.9958737228189678,
+                "foreground_iou_binary": 0.9958737228189678
+              },
+              "limits": {
+                "max_normalized_mse": 0.01,
+                "max_foreground_mse": 0.04,
+                "min_edge_alignment": 0.72,
+                "min_foreground_iou": 0.85,
+                "max_svg_elements": 80,
+                "max_path_commands": 160
+              },
+              "complexity": {
+                "parse_error": null,
+                "embedded_raster_count": 0,
+                "vector_element_count": 1,
+                "path_count": 0,
+                "path_command_count": 0,
+                "path_complexity_ratio": 0.0
+              }
+            },
+            "librsvg": {
+              "satisfactory": false,
+              "failures": [
+                "edge_alignment_outside_limit"
+              ],
+              "metrics": {
+                "normalized_mse": 4.545297269942239e-05,
+                "foreground_mse": 4.74468179163523e-05,
+                "edge_alignment": 0.4019715487957001,
+                "foreground_iou": 0.9749375040061534,
+                "foreground_iou_binary": 0.9749375040061534
+              },
+              "limits": {
+                "max_normalized_mse": 0.01,
+                "max_foreground_mse": 0.04,
+                "min_edge_alignment": 0.72,
+                "min_foreground_iou": 0.85,
+                "max_svg_elements": 80,
+                "max_path_commands": 160
+              },
+              "complexity": {
+                "parse_error": null,
+                "embedded_raster_count": 0,
+                "vector_element_count": 1,
+                "path_count": 0,
+                "path_command_count": 0,
+                "path_complexity_ratio": 0.0
+              }
+            }
+          }
+        }
+      ],
+      "export_count": 1,
+      "initial_equals_export": false,
+      "cause_proven": false,
+      "regional_evidence": "not_recorded",
+      "limitation": "Gate disagreement is not a renderer defect diagnosis or full semantic acceptance."
+    },
+    {
+      "case": "23-DLG0030",
+      "source": ".tmp\\diagnostics-40\\20261213-105021-a4aaca29\\23-DLG0030\\quality-comparison.json",
+      "export_snapshot": "docs\\katalog_05_raster_evidence\\23-DLG0030-export.svg",
+      "candidates": [
+        {
+          "role": "initial",
+          "path": "C:\\Users\\marku\\myCloud\\imageConverter\\docs\\diagnostics_40_2026-12-13\\23-DLG0030\\selected.svg",
+          "sha256": "73483cfe5280f531c06ecd3375491e2e8d268526d165adacf7d32ab133bf1db1",
+          "actual_sha256": "73483cfe5280f531c06ecd3375491e2e8d268526d165adacf7d32ab133bf1db1",
+          "identity": "verified",
+          "group": "both_renderers_failed",
+          "renderers": {
+            "mupdf": {
+              "satisfactory": false,
+              "failures": [
+                "normalized_mse_outside_limit",
+                "foreground_mse_outside_limit",
+                "foreground_iou_outside_limit"
+              ],
+              "metrics": {
+                "normalized_mse": 0.023000840097665787,
+                "foreground_mse": 0.09100563079118729,
+                "edge_alignment": 0.7902714014053345,
+                "foreground_iou": 0.7083333333333334,
+                "foreground_iou_binary": 0.7083333333333334
+              },
+              "limits": {
+                "max_normalized_mse": 0.01,
+                "max_foreground_mse": 0.04,
+                "min_edge_alignment": 0.72,
+                "min_foreground_iou": 0.85,
+                "max_svg_elements": 80,
+                "max_path_commands": 160
+              },
+              "complexity": {
+                "parse_error": null,
+                "embedded_raster_count": 0,
+                "vector_element_count": 1,
+                "path_count": 0,
+                "path_command_count": 0,
+                "path_complexity_ratio": 0.0
+              }
+            },
+            "librsvg": {
+              "satisfactory": false,
+              "failures": [
+                "normalized_mse_outside_limit",
+                "foreground_mse_outside_limit",
+                "foreground_iou_outside_limit"
+              ],
+              "metrics": {
+                "normalized_mse": 0.02302064187824726,
+                "foreground_mse": 0.09100563079118729,
+                "edge_alignment": 0.7902714014053345,
+                "foreground_iou": 0.7083333333333334,
+                "foreground_iou_binary": 0.7083333333333334
+              },
+              "limits": {
+                "max_normalized_mse": 0.01,
+                "max_foreground_mse": 0.04,
+                "min_edge_alignment": 0.72,
+                "min_foreground_iou": 0.85,
+                "max_svg_elements": 80,
+                "max_path_commands": 160
+              },
+              "complexity": {
+                "parse_error": null,
+                "embedded_raster_count": 0,
+                "vector_element_count": 1,
+                "path_count": 0,
+                "path_command_count": 0,
+                "path_complexity_ratio": 0.0
+              }
+            }
+          }
+        },
+        {
+          "role": "export",
+          "path": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\diagnostics-40\\20261213-105021-a4aaca29\\23-DLG0030\\jobs\\735a34cd2576472eb633051736699a12\\result.svg",
+          "sha256": "66d61396fd1b98a9ac0c31c7c1fcc0866f3565e3dfe09e93faffb92a7e96c1fe",
+          "actual_sha256": "66d61396fd1b98a9ac0c31c7c1fcc0866f3565e3dfe09e93faffb92a7e96c1fe",
+          "identity": "verified",
+          "group": "both_renderers_failed",
+          "renderers": {
+            "mupdf": {
+              "satisfactory": false,
+              "failures": [
+                "foreground_iou_outside_limit"
+              ],
+              "metrics": {
+                "normalized_mse": 0.0028056958690285683,
+                "foreground_mse": 0.013392454944550991,
+                "edge_alignment": 0.9960052967071533,
+                "foreground_iou": 0.7333333333333333,
+                "foreground_iou_binary": 0.7333333333333333
+              },
+              "limits": {
+                "max_normalized_mse": 0.01,
+                "max_foreground_mse": 0.04,
+                "min_edge_alignment": 0.72,
+                "min_foreground_iou": 0.85,
+                "max_svg_elements": 80,
+                "max_path_commands": 160
+              },
+              "complexity": {
+                "parse_error": null,
+                "embedded_raster_count": 0,
+                "vector_element_count": 2,
+                "path_count": 0,
+                "path_command_count": 0,
+                "path_complexity_ratio": 0.0
+              }
+            },
+            "librsvg": {
+              "satisfactory": false,
+              "failures": [
+                "foreground_iou_outside_limit"
+              ],
+              "metrics": {
+                "normalized_mse": 0.0029497200157493353,
+                "foreground_mse": 0.01417545136064291,
+                "edge_alignment": 0.9871156811714172,
+                "foreground_iou": 0.7333333333333333,
+                "foreground_iou_binary": 0.7333333333333333
+              },
+              "limits": {
+                "max_normalized_mse": 0.01,
+                "max_foreground_mse": 0.04,
+                "min_edge_alignment": 0.72,
+                "min_foreground_iou": 0.85,
+                "max_svg_elements": 80,
+                "max_path_commands": 160
+              },
+              "complexity": {
+                "parse_error": null,
+                "embedded_raster_count": 0,
+                "vector_element_count": 2,
+                "path_count": 0,
+                "path_command_count": 0,
+                "path_complexity_ratio": 0.0
+              }
+            }
+          }
+        }
+      ],
+      "export_count": 1,
+      "initial_equals_export": false,
+      "cause_proven": false,
+      "regional_evidence": "not_recorded",
+      "limitation": "Gate disagreement is not a renderer defect diagnosis or full semantic acceptance."
+    },
+    {
+      "case": "39-AR0081",
+      "source": ".tmp\\diagnostics-40\\20261213-105021-a4aaca29\\39-AR0081\\quality-comparison.json",
+      "export_snapshot": "docs\\katalog_05_raster_evidence\\39-AR0081-export.svg",
+      "candidates": [
+        {
+          "role": "initial",
+          "path": "C:\\Users\\marku\\myCloud\\imageConverter\\docs\\diagnostics_40_2026-12-13\\39-AR0081\\selected.svg",
+          "sha256": "77c817f04fcfb456b4d6bd5909cf32c279d90521a8986c8193fdad1cc70c214d",
+          "actual_sha256": "77c817f04fcfb456b4d6bd5909cf32c279d90521a8986c8193fdad1cc70c214d",
+          "identity": "verified",
+          "group": "both_renderers_failed",
+          "renderers": {
+            "mupdf": {
+              "satisfactory": false,
+              "failures": [
+                "normalized_mse_outside_limit",
+                "foreground_mse_outside_limit",
+                "edge_alignment_outside_limit",
+                "foreground_iou_outside_limit",
+                "description_mismatch"
+              ],
+              "metrics": {
+                "normalized_mse": 0.0363803431391716,
+                "foreground_mse": 0.09424784034490585,
+                "edge_alignment": 0.3204341530799866,
+                "foreground_iou": 0.04316546762589928,
+                "foreground_iou_binary": 0.04316546762589928
+              },
+              "limits": {
+                "max_normalized_mse": 0.01,
+                "max_foreground_mse": 0.04,
+                "min_edge_alignment": 0.72,
+                "min_foreground_iou": 0.85,
+                "max_svg_elements": 80,
+                "max_path_commands": 160
+              },
+              "complexity": {
+                "parse_error": null,
+                "embedded_raster_count": 0,
+                "vector_element_count": 67,
+                "path_count": 0,
+                "path_command_count": 0,
+                "path_complexity_ratio": 0.0
+              },
+              "description_error": "wrong_described_labels"
+            },
+            "librsvg": {
+              "satisfactory": false,
+              "failures": [
+                "normalized_mse_outside_limit",
+                "foreground_mse_outside_limit",
+                "edge_alignment_outside_limit",
+                "foreground_iou_outside_limit",
+                "description_mismatch"
+              ],
+              "metrics": {
+                "normalized_mse": 0.03677365183830261,
+                "foreground_mse": 0.09536880254745483,
+                "edge_alignment": 0.3204341530799866,
+                "foreground_iou": 0.04316546762589928,
+                "foreground_iou_binary": 0.04316546762589928
+              },
+              "limits": {
+                "max_normalized_mse": 0.01,
+                "max_foreground_mse": 0.04,
+                "min_edge_alignment": 0.72,
+                "min_foreground_iou": 0.85,
+                "max_svg_elements": 80,
+                "max_path_commands": 160
+              },
+              "complexity": {
+                "parse_error": null,
+                "embedded_raster_count": 0,
+                "vector_element_count": 67,
+                "path_count": 0,
+                "path_command_count": 0,
+                "path_complexity_ratio": 0.0
+              },
+              "description_error": "wrong_described_labels"
+            }
+          }
+        },
+        {
+          "role": "export",
+          "path": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\diagnostics-40\\20261213-105021-a4aaca29\\39-AR0081\\jobs\\921eb57f07d348e8b66d33ae4a16dd35\\result.svg",
+          "sha256": "cce589ee2216032f24f2aed295ad05edf3ddcc7ca84a92204e99be8a12a40ffc",
+          "actual_sha256": "cce589ee2216032f24f2aed295ad05edf3ddcc7ca84a92204e99be8a12a40ffc",
+          "identity": "verified",
+          "group": "both_renderers_failed",
+          "renderers": {
+            "mupdf": {
+              "satisfactory": false,
+              "failures": [
+                "normalized_mse_outside_limit",
+                "foreground_mse_outside_limit",
+                "edge_alignment_outside_limit",
+                "foreground_iou_outside_limit"
+              ],
+              "metrics": {
+                "normalized_mse": 0.02726132981479168,
+                "foreground_mse": 0.07067864388227463,
+                "edge_alignment": 0.5109305381774902,
+                "foreground_iou": 0.19642857142857142,
+                "foreground_iou_binary": 0.19642857142857142
+              },
+              "limits": {
+                "max_normalized_mse": 0.01,
+                "max_foreground_mse": 0.04,
+                "min_edge_alignment": 0.72,
+                "min_foreground_iou": 0.85,
+                "max_svg_elements": 80,
+                "max_path_commands": 160
+              },
+              "complexity": {
+                "parse_error": null,
+                "embedded_raster_count": 0,
+                "vector_element_count": 2,
+                "path_count": 0,
+                "path_command_count": 0,
+                "path_complexity_ratio": 0.0
+              }
+            },
+            "librsvg": {
+              "satisfactory": false,
+              "failures": [
+                "normalized_mse_outside_limit",
+                "foreground_mse_outside_limit",
+                "edge_alignment_outside_limit",
+                "foreground_iou_outside_limit"
+              ],
+              "metrics": {
+                "normalized_mse": 0.02799905091524124,
+                "foreground_mse": 0.07328100502490997,
+                "edge_alignment": 0.5076095461845398,
+                "foreground_iou": 0.1963963963963964,
+                "foreground_iou_binary": 0.1963963963963964
+              },
+              "limits": {
+                "max_normalized_mse": 0.01,
+                "max_foreground_mse": 0.04,
+                "min_edge_alignment": 0.72,
+                "min_foreground_iou": 0.85,
+                "max_svg_elements": 80,
+                "max_path_commands": 160
+              },
+              "complexity": {
+                "parse_error": null,
+                "embedded_raster_count": 0,
+                "vector_element_count": 2,
+                "path_count": 0,
+                "path_command_count": 0,
+                "path_complexity_ratio": 0.0
+              }
+            }
+          }
+        }
+      ],
+      "export_count": 1,
+      "initial_equals_export": false,
+      "cause_proven": false,
+      "regional_evidence": "not_recorded",
+      "limitation": "Gate disagreement is not a renderer defect diagnosis or full semantic acceptance."
+    }
+  ],
+  "new_measurements": false,
+  "runtime_gain_proven": false
+}

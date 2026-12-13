@@ -24,6 +24,9 @@ Anforderungen bleiben bestehen. Alle Pakete sind offen.
 
   **Zur manuellen Prüfung vorbereitet:** [Relationsbilanz der sieben Fälle, Erhalt geerbter Kontakte und Eigentümer, einheitliche Such-ID-Zuordnung sowie getrennte Relationsstatus](katalog_04_relations_2026-12-13.md). Konkrete Ersatztexte vorgeschlagen, nicht übernommen. Keine Tests oder Konvertierungen gestartet; fachliche Quellenfreigabe und reale Nutzenabnahme bleiben offen.
 - [ ] **KATALOG-05 (P1):** Die sieben Fehlschläge ohne Beschreibungskonflikt nach Renderer- und Rasterursache aufarbeiten und die grösste belegte gemeinsame Ursache beheben.
+
+  **Diagnose zur manuellen Prüfung vorbereitet:** [Sieben hashgebundene Exportbefunde und nächste Fehlerstufen](katalog_05_rasterdiagnose_2026-12-13.md). Zwei Renderer-Gate-Konflikte, zwei Quellen-/Inventarlücken und unterschiedliche weitere Rasterfehler getrennt ausgewiesen. Keine gemeinsame Rasterursache bewiesen; keine spekulative Runtimeänderung. Testausführung, regionale Isolierung und reale Nutzenabnahme bleiben offen.
+
 - [ ] **KATALOG-06 (P1, ab Paket 1 begleitend):** Gepaarte reale Nutzenabnahme mit festen Budgets, Verlustkontrollen und getrennten zulässigen Prüffamilien vorbereiten; Abschluss nach den Verbesserungen.
 
 ## Bisherige Reihenfolge vom 12.12.2026

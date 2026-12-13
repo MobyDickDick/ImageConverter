@@ -1,0 +1,28 @@
+{
+  "active_filename": "",
+  "batch_failure_count": 0,
+  "bestlist_count": 1,
+  "draft_count": 0,
+  "execution_status": "completed",
+  "filename": "AC1003_M.jpg",
+  "input_count": 1,
+  "last_event": {
+    "filename": "AC1003_M.jpg",
+    "stage": "initial_pass",
+    "state": "completed",
+    "variant": "AC1003_M",
+    "variant_index": 1
+  },
+  "pass_seed_offset": 1,
+  "processed_result_count": 1,
+  "result_map_path": "conversion_result_map.json",
+  "run_id": "catalog-20261213T125108Z-5a1472b8",
+  "run_seed": 0,
+  "schema_version": "conversion_checkpoint_v1",
+  "stage": "initial_pass",
+  "started_at": "2026-12-13T12:51:08.008552Z",
+  "state": "completed",
+  "successful_count": 1,
+  "validated_count": 1,
+  "variant": "AC1003_M"
+}

@@ -151,7 +151,7 @@ def worker_environment(selection, events):
     return env
 
 
-def run_file(file, include, exclude, plan, folder, record, completed=()):
+def run_file(file, include, exclude, plan, folder, record, completed=(), *, test_files=None, history=None):
     done, collected = set(completed), None
     attempt = 0
     while True:
@@ -160,11 +160,14 @@ def run_file(file, include, exclude, plan, folder, record, completed=()):
         attempt_dir.mkdir(parents=True, exist_ok=True)
         selection, events = attempt_dir/'selection.json', attempt_dir/'events.jsonl'
         log = attempt_dir/'pytest.log'
-        write_json(selection, dict(include=include, exclude=exclude, done=sorted(done), policy=plan))
+        selected = dict(include=include, exclude=exclude, done=sorted(done), policy=plan)
+        if history is not None:
+            selected['history'] = history
+        write_json(selection, selected)
         command = [sys.executable, '-u', '-m', 'pytest', '-p', 'tools.manual_pytest_events',
                    '-o', 'addopts=', '--maxfail=0', '-vv', '--tb=short', '-ra', '--color=no',
                    f'--basetemp={attempt_dir / "artifacts"}',
-                   f'--junitxml={attempt_dir / "junit.xml"}', file]
+                   f'--junitxml={attempt_dir / "junit.xml"}', *(test_files or [file])]
         before = len(done)
         active, since = None, time.monotonic()
         reader = EventTail(events)
@@ -292,6 +295,11 @@ def run_stage(stage, plan, *, show_report=False, resume=False):
 
     def record(result):
         report['results'].append(result)
+        from tools.cyclic_tests import read_json, remember
+        history_path = OUTPUT/'cycle-history.json'
+        history = read_json(history_path, {})
+        remember(history, result)
+        write_json(history_path, history)
         status, node = result['status'], result['nodeid']
         print(f'  {status.upper():8} {node}', flush=True)
         if status in BAD:
