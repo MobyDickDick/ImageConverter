@@ -99,6 +99,17 @@ def test_native_template_pair_preserves_zero_stroke_and_discrete_text():
     assert len(variants)==12
 
 
+def test_native_template_grayscale_pair_preserves_color():
+    svg=('<svg xmlns="http://www.w3.org/2000/svg"><rect fill="#123456" '
+         'x="20" y="30" width="20" height="10"/></svg>')
+    candidate,operator=native_combined(svg,[],[],0,grayscale=True)
+    node=next(node for node in ET.fromstring(candidate).iter() if node.tag.endswith('}rect'))
+    assert operator=='coordinate_pair'
+    assert float(node.get('x'))==19.5 and float(node.get('y'))==29.5
+    assert node.get('fill')=='#123456'
+    assert node.get('width')=='20' and node.get('height')=='10'
+
+
 def test_native_template_learns_a_measured_direction():
     def svg(x,y):
         return f'<svg xmlns="http://www.w3.org/2000/svg"><rect x="{x}" y="{y}" width="20" height="10"/></svg>'

@@ -6,12 +6,11 @@ import numpy as np
 from src.iCCModules.imageCompositeConverterSearchCycle import SearchCycle
 
 
-def test_failed_incumbent_cannot_hold_exploration_off_for_more_than_four_proposals():
-    # Even a random source always preferring refinement must yield fresh work.
+def test_failed_incumbent_does_not_force_extra_exploration():
+    # 20% is a probability, not an additional forced restart every fifth turn.
     cycle = SearchCycle(rng=SimpleNamespace(random=lambda: .99))
     phases = [cycle.next(has_incumbent=True) for _ in range(31)]
-    assert phases[0] == 'free'
-    assert all('free' in phases[i:i+5] for i in range(len(phases)-4))
+    assert phases == ['local'] * 31
 
 
 def run_schedule(monkeypatch, seed):
@@ -48,7 +47,7 @@ def run_schedule(monkeypatch, seed):
     original_svg = module.program_svg
     monkeypatch.setattr(module, 'SearchCycle', BoundedCycle)
     monkeypatch.setattr(module, 'time', SimpleNamespace(
-        time=lambda: 2. if steps['count'] >= 16 else 0., monotonic=lambda: 0.))
+        time=lambda: 2. if steps['count'] >= 128 else 0., monotonic=lambda: 0.))
     monkeypatch.setattr(module, 'hypotheses', lambda *args: [(program, base.copy()) for _ in range(100)])
     monkeypatch.setattr(module, 'program_svg', observe)
     monkeypatch.setattr(samples, 'render_svg', render)

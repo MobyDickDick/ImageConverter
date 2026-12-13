@@ -30,12 +30,10 @@ def description(name):
         ROOT/'artifacts/descriptions/Finale_Wurzelformen_V3.xml').iter('bild') if e.text == name)
 
 
-def test_seeded_exploration_keeps_a_bounded_refinement_streak():
+def test_seeded_exploration_keeps_the_requested_probability():
     phases = SearchCycle(rng=np.random.default_rng(17))
     observed = [phases.next(has_incumbent=True) for _ in range(10000)]
-    # Forced exploration after four local proposals raises the free share;
-    # it prevents long refinement-only stretches on a failed incumbent.
-    assert .28 < observed.count('free')/len(observed) < .32
+    assert .18 < observed.count('free')/len(observed) < .22
     assert observed[:100] == replay(17,100)
 
 
@@ -84,7 +82,8 @@ def test_native_neighborhood_moves_connected_contents_with_the_enclosure(broad):
         candidate = native_neighbor(svg,turn,grayscale=True,broad=broad,rng=np.random.default_rng(17+turn))
         validate_svg_assertions(candidate,assertions)
         root = ET.fromstring(candidate)
-        group = next(node for node in root if node.get('data-native-refinement')=='1')
+        marker = 'data-native-exploration' if broad else 'data-native-refinement'
+        group = next(node for node in root if node.get(marker)=='1')
         assert len(group)==3 and group.get('transform')
 
 

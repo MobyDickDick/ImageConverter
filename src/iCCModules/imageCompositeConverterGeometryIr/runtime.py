@@ -401,7 +401,12 @@ def buildGeometryIrFromDescriptionImpl(description: str) -> list[dict[str, objec
             ),
         )
     )
-    pump_symbol_hint = (
+    outline_triangle_hint = (
+        "kreis" in desc and "dreieck" in desc
+        and _has_any(desc, ("ohne füllung", "ungefüllt", "offenes dreieck"))
+        and _has_any(desc, ("im kreis", "enthält"))
+    )
+    pump_symbol_hint = outline_triangle_hint or (
         "pumpensymbol" in desc and "kreis" in desc and "dreieck" in desc
     ) or _has_any(desc, _profile_tokens("dark_circle_background"))
     pump_rotated_180_hint = pump_symbol_hint and _has_any(
@@ -1447,6 +1452,8 @@ def buildGeometryIrFromDescriptionImpl(description: str) -> list[dict[str, objec
 
     if pump_symbol_hint:
         circle_fill = "#de2048" if darker_pump_circle_hint else "#e42a4f"
+        if outline_triangle_hint:
+            circle_fill = "#50a55a" if "grün" in desc else "#d2d2d2"
         triangle_points = (
             [[0.18, 0.24], [0.82, 0.24], [0.50, 0.90]]
             if pump_rotated_180_hint
@@ -1466,7 +1473,7 @@ def buildGeometryIrFromDescriptionImpl(description: str) -> list[dict[str, objec
                     "id": "pump_circle",
                     "bbox": [0.015, 0.015, 0.97, 0.97],
                     "fill": circle_fill,
-                    "stroke": "#9a7d82",
+                    "stroke": "#8d8d8d" if outline_triangle_hint else "#9a7d82",
                     "stroke_width": 0.018,
                 },
                 {
@@ -1474,7 +1481,8 @@ def buildGeometryIrFromDescriptionImpl(description: str) -> list[dict[str, objec
                     "id": "pump_triangle",
                     "circle_ref": "pump_circle",
                     "points": triangle_points,
-                    "fill": "#e7e7e7",
+                    "fill": "none" if outline_triangle_hint else "#e7e7e7",
+                    **({"stroke": "#ffffff", "stroke_width": 0.025} if outline_triangle_hint else {}),
                 },
             ]
         )
@@ -2236,7 +2244,10 @@ def renderGeometryIrToSvgElementsImpl(w: int, h: int, geometry_ir: list[dict[str
                         )
             if len(points) == 3:
                 point_text = " ".join(f"{_fmt(px)},{_fmt(py)}" for px, py in points)
-                svg.append(f'  <polygon id="{element_id}" points="{point_text}" fill="{fill}"/>')
+                stroke = html.escape(str(element.get("stroke", "none")))
+                sw = float(element.get("stroke_width", 0.0)) * min(w, h)
+                svg.append(f'  <polygon id="{element_id}" points="{point_text}" fill="{fill}" '
+                           f'stroke="{stroke}" stroke-width="{_fmt(sw)}" stroke-linejoin="round"/>')
         elif kind in {
             "UpwardCompressorGlyph",
             "RightwardCompressorGlyph",

@@ -25,6 +25,7 @@ def fit_pump_geometry(geometry_ir, *, image, description, render_fn, error_fn):
     if kinds != ['CircleBackground', 'PumpTriangleGlyph']:
         return None
     text = str(description).casefold()
+    outline = geometry_ir[1].get('fill') == 'none'
     if any(word in text for word in ('text', 'beschrift', 'buchstab', 'griff', 'anschluss', 'verlauf')):
         return None
     description_supported()
@@ -69,8 +70,15 @@ def fit_pump_geometry(geometry_ir, *, image, description, render_fn, error_fn):
     all_labels = np.argmin(np.sum((pixels[:, :, None]-centers)**2, axis=3), axis=2)
     triangles = []
     for label in (0, 1):
-        mask = ((all_labels == label) & (radial < .91)).astype(np.uint8)
+        mask = ((all_labels == label) & (radial < (1.01 if outline else .91))).astype(np.uint8)
         regions, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        if outline:
+            if np.mean(centers[label]) < 180:
+                continue
+            contours_with_holes, hierarchy = cv2.findContours(mask, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_SIMPLE)
+            regions = [] if hierarchy is None else [
+                c for c, h in zip(contours_with_holes, hierarchy[0]) if h[3] >= 0
+            ]
         for region in regions:
             hull = cv2.convexHull(region)
             polygon = cv2.approxPolyDP(hull, cv2.arcLength(hull, True)*.06, True)
@@ -86,6 +94,10 @@ def fit_pump_geometry(geometry_ir, *, image, description, render_fn, error_fn):
     if len(triangles) != 1:
         return None
     _, triangle_label, vertices = triangles[0]
+    if outline:
+        # Hole vertices describe the inside edge; seed the stroke centre.
+        center = vertices.mean(axis=0)
+        vertices = center + (vertices-center)*1.05
     # Absolute directions are hard constraints; historical relative rotation
     # prose is not reinterpreted as an absolute direction without a base pose.
     direction = re.search(r'(?:spitze|zeigt|weisend)[^.;]*?nach\s+(rechts|links|oben|unten)', text)
@@ -106,9 +118,24 @@ def fit_pump_geometry(geometry_ir, *, image, description, render_fn, error_fn):
         result = copy.deepcopy(geometry_ir)
         result[0].update(bbox=[(x-r)/width, (y-r)/height, 2*r/width, 2*r/height],
                          fill=_color(palette[0]), stroke=_color(palette[1]), stroke_width=sw/min(width, height))
+        vertex_points = np.asarray(p[4:]).reshape(3, 2)
+        if outline and direction and re.search(r'(?:vertikal|senkrecht)\w* symmetrieachse', text):
+            if direction[1] in ('unten', 'oben'):
+                tip = int(np.argmax(sign*vertex_points[:, 1]))
+                base_indices = [i for i in range(3) if i != tip]
+                span = np.mean(np.abs(vertex_points[base_indices, 0]-x))
+                base_y = np.mean(vertex_points[base_indices, 1])
+                vertex_points = vertex_points.copy()
+                vertex_points[tip, 0] = x
+                vertex_points[base_indices] = [[x-span, base_y], [x+span, base_y]]
+        if outline and re.search(r'(?:spitzen|ecken)[^.]*berühren den kreisrand', text):
+            offsets = vertex_points - [x, y]
+            vertex_points = [x, y] + offsets*r/np.linalg.norm(offsets, axis=1)[:, None]
         result[1].update(points=[[float((px-(x-r))/(2*r)), float((py-(y-r))/(2*r))]
-                                 for px, py in np.asarray(p[4:]).reshape(3, 2)], fill=_color(palette[2]),
+                                 for px, py in vertex_points], fill='none' if outline else _color(palette[2]),
                          source='raster_circle_triangle_v1')
+        if outline:
+            result[1].update(stroke=_color(palette[2]), stroke_width=sw/min(width, height))
         return result
 
     def measure(p, palette):

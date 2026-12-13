@@ -14,7 +14,7 @@ STEPS = (.04,.006,.0005,.015,.002,.000125)
 def local_history(histories,incumbent,turn,rng):
     """Reserve refinement for the incumbent, retain other historical basins."""
     key = json.dumps(incumbent[0],sort_keys=True) if incumbent is not None else None
-    if key in histories and turn%4!=3:
+    if key in histories:
         return (*histories[key],True)
     entries = list(histories.values())
     weights = np.array([history.total_weight/len(history) for program,history in entries])
@@ -111,7 +111,7 @@ def local_schedule_key(program):
     return json.dumps(dict(program,objects=objects),sort_keys=True)
 
 
-def anchored_resize(program,base,turn,grayscale,*,viewport):
+def anchored_resize(program,base,turn,grayscale,*,viewport,conservative=False):
     """Resize geometry against an observed opposite side or outer outline.
 
     A single centre or size coordinate moves both sides. Coupling them lets
@@ -134,7 +134,7 @@ def anchored_resize(program,base,turn,grayscale,*,viewport):
         return None
     i,axis,fixed=schedule[(turn//2)%len(schedule)]
     sweep=turn//(2*len(schedule))
-    pixels=(.5,1.,.25,2.,.125,4.,.0625,8.)[sweep%8]
+    pixels=(.5,.25,.125,.0625)[min(sweep,3)] if conservative else (.5,1.,.25,2.,.125,4.,.0625,8.)[sweep%8]
     delta=(-1 if turn%2==0 else 1)*pixels
     width,height=viewport
     obj=program['objects'][i]
@@ -161,8 +161,13 @@ def anchored_resize(program,base,turn,grayscale,*,viewport):
     return candidate,i,dict(axis=axis,fixed_side=fixed,pixels=delta,mode='opposite_side')
 
 
-def local_parameter(program,base,turn,grayscale,history,rng,*,viewport=None):
+def local_parameter(program,base,turn,grayscale,history,rng,*,viewport=None,conservative=False):
     fields = active_fields(program,grayscale)
+    if conservative:
+        # Discrete paint modes and symmetry-preserving half turns are still
+        # large visual changes. They belong to the independent exploration.
+        fields = [tuple(f for f in row if f != 15 and
+                        not (f == 4 and program.get('symmetry_axes'))) for row in fields]
     # Round-robin over objects. Each coordinate receives both signs before
     # advancing; subsequent sweeps vary the resolution.
     schedule = [(i,row[j]) for j in range(max(map(len,fields),default=0))
@@ -190,11 +195,20 @@ def local_parameter(program,base,turn,grayscale,history,rng,*,viewport=None):
         elif field==5:
             step = pixels/(.1*min(width,height))
         elif field in range(6,15):
-            step = (2.,4.,1.,8.,.5,16.,.5,32.)[sweep%8]/255.
+            step = ((2.,1.,.5,.25)[min(sweep,3)] if conservative else
+                    (2.,4.,1.,8.,.5,16.,.5,32.)[sweep%8])/255.
+    if conservative:
+        if viewport is None:
+            step = min(step,.005)
+        if field in (4,16):
+            step = min(step,1./720.)
+        # Bounded stochastic neighborhoods stay anchored to the measured best.
+        # No historical donor can drag a local proposal into a distant basin.
+        step *= float(rng.uniform(.8,1.))
     # An incumbent's signed finite differences share the same measured anchor.
     # Historical basins still compete through local_history; random movement
     # belongs to their explicit restarts and the independent free strategy.
-    learned = base if viewport is not None else history.proposal(rng,anchor=base,radius=step*.25)
+    learned = base if conservative or viewport is not None else history.proposal(rng,anchor=base,radius=step*.25)
     values = base.copy()
     values[i,field] = learned[i,field]+step*sign
     obj = program['objects'][i]

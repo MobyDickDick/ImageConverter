@@ -93,10 +93,11 @@ def trace_function(frame, event, arg):
         _log.flush()
 
 
-def start():
+def start(*, enabled=False):
+    """Record function calls only when explicitly enabled by the caller."""
     global _log
 
-    if _log is not None:
+    if not enabled or _log is not None:
         return
 
     call_counts.clear()
@@ -113,6 +114,9 @@ def start():
 
 def stop():
     global _log
+
+    if _log is None:
+        return
 
     sys.setprofile(None)
     threading.setprofile(None)
