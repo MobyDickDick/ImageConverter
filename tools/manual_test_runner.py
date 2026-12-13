@@ -17,6 +17,7 @@ from pathlib import Path
 import signal
 import subprocess
 import sys
+import tempfile
 import time
 import uuid
 
@@ -24,7 +25,9 @@ ROOT = Path(__file__).resolve().parents[1]
 PLAN = ROOT/'tools/manual_test_plan.json'
 OUTPUT = ROOT/'.tmp/manual-tests'
 SECONDS = 300
-BAD = {'failed', 'error', 'timeout', 'not_run'}
+BAD = {'failed', 'error'}
+BLOCKED = {'timeout', 'not_run', 'blocked'}
+PROBLEMS = BAD | BLOCKED
 
 
 def matches_selector(node, selector):
@@ -98,9 +101,79 @@ def green_gate(report, current):
 
 def write_json(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_suffix(path.suffix+'.tmp')
-    temporary.write_text(json.dumps(value, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
-    temporary.replace(path)
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', dir=path.parent,
+                                         prefix=path.name+'.', suffix='.tmp', delete=False) as stream:
+            temporary = Path(stream.name)
+            stream.write(json.dumps(value, ensure_ascii=False, indent=2)+'\n')
+            stream.flush()
+            os.fsync(stream.fileno())
+        for attempt in range(8):
+            try:
+                temporary.replace(path)
+                break
+            except PermissionError:
+                if attempt == 7:
+                    raise
+                time.sleep(.05 * (attempt+1))
+    finally:
+        if temporary is not None:
+            try:
+                temporary.unlink(missing_ok=True)
+            except OSError:
+                pass  # Cleanup must not hide the actual write/replace error.
+
+
+class ResultJournal:
+    """Keep the run journal before updating the shared web history.
+
+    A locked history must never terminate a worker or lose its remaining events.
+    Pending updates are retried on the next result and at stage completion.
+    """
+    def __init__(self, folder, history_path):
+        self.path = folder/'results.jsonl'
+        self.history_path = history_path
+        self.pending = []
+        self.errors = []
+        self.history_error = None
+
+    def record(self, result):
+        try:
+            with self.path.open('a', encoding='utf-8') as stream:
+                stream.write(json.dumps(result, ensure_ascii=False)+'\n')
+                stream.flush()
+                os.fsync(stream.fileno())
+        except OSError as exc:
+            self.errors.append('Ergebnisjournal: '+str(exc))
+            print(self.errors[-1], file=sys.stderr, flush=True)
+        self.pending.append(dict(result))
+        self.flush()
+
+    def flush(self):
+        if not self.pending:
+            return
+        from tools.cyclic_tests import read_json, remember
+        try:
+            history = read_json(self.history_path, {})
+            for result in self.pending:
+                remember(history, result)
+            write_json(self.history_path, history)
+        except (OSError, ValueError, TypeError, KeyError) as exc:
+            self.history_error = 'Web-Testhistorie: '+str(exc)
+            print(self.history_error+'; Ergebnisse bleiben im Laufprotokoll.', file=sys.stderr, flush=True)
+        else:
+            self.pending.clear()
+            self.history_error = None
+
+
+def stage_status(results):
+    counts = Counter(r['status'] for r in results)
+    if any(counts[s] for s in BAD):
+        return 'failed'
+    if any(counts[s] for s in BLOCKED) or counts['passed']+counts['xpassed'] == 0:
+        return 'incomplete'
+    return 'passed'
 
 
 class EventTail:
@@ -245,10 +318,12 @@ def format_test_report(report):
     """The report of this invocation, including skips and failure log paths."""
     counts = report.get('counts',{})
     lines = [f'=== Testbericht: {report["stage"]} / {report["status"]} ===']
-    for result in report.get('results',[]):
+    results = report.get('results', [])
+    for result in sorted(results, key=lambda r: (r['status'] in BLOCKED, r['status'] not in PROBLEMS)):
         if result['status']=='passed':
             continue
-        lines.append(f'[{result["status"].upper()}] {result["nodeid"]}')
+        label = 'BLOCKIERT / '+result['status'].upper() if result['status'] in BLOCKED else result['status'].upper()
+        lines.append(f'[{label}] {result["nodeid"]}')
         detail = result.get('detail','').strip()
         if detail:
             lines.append(detail)
@@ -259,6 +334,7 @@ def format_test_report(report):
     lines.extend([f'Ergebnis: {report["stage"]} / {report["status"]}',
                   ', '.join(f'{key}: {value}' for key,value in sorted(counts.items())) or 'Keine Testergebnisse.',
                   'Berichtsordner: '+report['folder']])
+    lines.extend('Protokollfehler: '+error for error in report.get('logging_errors', []))
     return '\n'.join(lines)+'\n'
 
 
@@ -292,22 +368,22 @@ def run_stage(stage, plan, *, show_report=False, resume=False):
         with (folder/'results.jsonl').open('a', encoding='utf-8') as stream:
             stream.write(json.dumps(result, ensure_ascii=False)+'\n')
     failures = folder/'failures.txt'
+    blocked = folder/'blocked.txt'
+    journal = ResultJournal(folder, OUTPUT/'cycle-history.json')
 
     def record(result):
         report['results'].append(result)
-        from tools.cyclic_tests import read_json, remember
-        history_path = OUTPUT/'cycle-history.json'
-        history = read_json(history_path, {})
-        remember(history, result)
-        write_json(history_path, history)
+        journal.record(result)
         status, node = result['status'], result['nodeid']
         print(f'  {status.upper():8} {node}', flush=True)
-        if status in BAD:
-            with failures.open('a', encoding='utf-8') as stream:
-                stream.write(f'[{status.upper()}] {node}\n{result.get("detail", "")}\nLog: {result.get("log", "")}\n\n')
-            print('    Details: '+str(failures), flush=True)
-        with (folder/'results.jsonl').open('a', encoding='utf-8') as stream:
-            stream.write(json.dumps(result, ensure_ascii=False)+'\n')
+        if status in PROBLEMS:
+            target = blocked if status in BLOCKED else failures
+            try:
+                with target.open('a', encoding='utf-8') as stream:
+                    stream.write(f'[{status.upper()}] {node}\n{result.get("detail", "")}\nLog: {result.get("log", "")}\n\n')
+            except OSError as exc:
+                journal.errors.append('Detailprotokoll: '+str(exc))
+            print('    Details: '+str(target), flush=True)
 
     print(f'Stufe {stage}: {len(files)} Module; je Test {SECONDS}s. Protokolle: {folder}', flush=True)
     try:
@@ -320,9 +396,7 @@ def run_stage(stage, plan, *, show_report=False, resume=False):
                                     if r['nodeid'].startswith(file+'::') and r['status'] != 'not_run'])
             except (OSError, ValueError) as exc:
                 record(dict(nodeid=file, status='error', detail=str(exc)))
-        counts = Counter(r['status'] for r in report['results'])
-        report['status'] = ('failed' if any(counts[s] for s in BAD)
-                            or counts['passed']+counts['xpassed'] == 0 else 'passed')
+        report['status'] = stage_status(report['results'])
     except KeyboardInterrupt:
         report['status'] = 'interrupted'
         print('Manueller Abbruch; weitere Tests werden nicht gestartet.')
@@ -331,15 +405,20 @@ def run_stage(stage, plan, *, show_report=False, resume=False):
         if report['fingerprint_after'] != current:
             report['status'] = 'failed'
             record(dict(nodeid='source_state', status='error', detail='Quellcode/Testplan während des Laufs verändert.'))
+        journal.flush()
+        report['logging_errors'] = journal.errors + ([journal.history_error] if journal.history_error else [])
+        if report['logging_errors']:
+            report['status'] = 'failed'
         report['counts'] = dict(Counter(r['status'] for r in report['results']))
         write_json(folder/'summary.json', report)
         write_json(latest, report)
-        summary = f'Stufe {stage}: {report["status"]}\n{report["counts"]}\nDetails: {failures}\n'
+        summary = (f'Stufe {stage}: {report["status"]}\n{report["counts"]}\nFehler: {failures}\n'
+                   f'Blockiert: {blocked}\n'+'\n'.join(report['logging_errors'])+'\n')
         (folder/'summary.txt').write_text(summary, encoding='utf-8')
         print(summary, flush=True)
         if show_report:
             print(format_test_report(report),flush=True)
-    return 0 if report['status'] == 'passed' else 1
+    return 0 if report['status'] == 'passed' else 3 if report['status'] == 'incomplete' else 1
 
 
 def main(argv=None):
@@ -358,13 +437,13 @@ def main(argv=None):
         print('Ausschlüsse: '+json.dumps({k:v for k,v in plan.items() if k != 'new'}))
         return 0
     if args.stage == 'all':
-        result = run_stage('new', plan,show_report=args.report)
+        result = main(['new', *(['--report'] if args.report else [])])
         return result or main(['rest', *(['--report'] if args.report else [])])
-    if args.stage == 'rest':
+    if args.stage in {'new', 'rest'}:
         from tools.start_web_server import acquire_lock
         lock = acquire_lock(OUTPUT/'rest.lock')
         if lock is None:
-            print('Stufe rest läuft bereits; kein paralleler Restlauf gestartet.')
+            print('Ein Testlauf ist bereits aktiv; kein paralleler Lauf gestartet.')
             return 2
         try:
             return run_stage(args.stage, plan, show_report=args.report, **({'resume': True} if args.resume else {}))

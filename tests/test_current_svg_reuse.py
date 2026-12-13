@@ -27,6 +27,34 @@ def upload(jobs,name='picture.png'):
     return jobs.jobs[result['id']]
 
 
+@pytest.mark.parametrize('stem,expected', [
+    ('AC0304_M_sia', ['AC0304_M_sia', 'AC0304_L_sia', 'AC0304_S_sia']),
+    ('AC0304_1M_sia', ['AC0304_1M_sia', 'AC0304_1L_sia', 'AC0304_1S_sia']),
+    ('AC0561_sia_M', ['AC0561_sia_M', 'AC0561_sia_L', 'AC0561_sia_S']),
+    ('picture', ['picture']),
+])
+def test_sample_size_candidates_keep_numbered_and_standard_variants(tmp_path, stem, expected):
+    assert gui.sample_size_candidates(tmp_path, stem) == [tmp_path/(name+'.svg') for name in expected]
+
+
+def test_larger_size_sample_enters_gui_start_selection(manager, monkeypatch, tmp_path):
+    monkeypatch.setattr(gui, 'ROOT', tmp_path)
+    job = upload(manager, 'AC0304_M_sia.jpg')
+    sample = tmp_path/'artifacts/samples/AC0304_L_sia.svg'
+    sample.parent.mkdir(parents=True, exist_ok=True)
+    # Same drawing in a larger coordinate system: preparation must retain
+    # the viewBox and let the renderer map it onto the smaller source.
+    larger = SVG.replace('width="32" height="24"',
+                         'width="64" height="48" viewBox="0 0 32 24"')
+    sample.write_text(larger, encoding='utf-8')
+    manager.use_best_svg(job)
+    assert job['sample']
+    assert job['sample_name'] == sample.name
+    assert job['sample_origin'] == 'Vorhandenes SVG'
+    assert job['starting_svg_quality']['passed']
+    assert (manager.folder(job['id'])/'sample.svg').read_text(encoding='utf-8') == larger
+
+
 def test_better_history_is_used_even_when_a_current_project_svg_exists(manager):
     old = upload(manager)
     (manager.folder(old['id'])/'result.svg').write_text(SVG,encoding='utf-8')

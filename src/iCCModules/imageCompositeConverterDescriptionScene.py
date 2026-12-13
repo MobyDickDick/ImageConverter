@@ -284,7 +284,9 @@ def description_scene(description, assertions, program=None):
     circles = [o for o in objects if o['kind']=='circle']
     triangles_in_circle = [o for o in objects if o['kind']=='triangle']
     triangle_contact = re.search(
-        r'(?i:die (?:drei )?(?:spitzen|ecken) des dreiecks berühren den kreisrand)', description)
+        r'(?i:die (?:drei )?(?:spitzen|ecken) des dreiecks berühren den kreisrand'
+        r'|\bdreieck\s*,?\s*(?:welches|das)\s+den kreisrand mit den (?:drei )?(?:spitzen|ecken) berührt\b)',
+        description)
     if triangle_contact and len(circles) == len(triangles_in_circle) == 1:
         relations.append(dict(kind='vertices_on_circle',
                               objects=[circles[0]['id'], triangles_in_circle[0]['id']],

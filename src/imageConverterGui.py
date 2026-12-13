@@ -46,6 +46,19 @@ PROFILES = {"quick": (35, 45), "normal": (60, 120), "thorough": (120, 240),
 DESCRIPTION_VALIDATION_VERSION = 22
 
 
+def sample_size_candidates(directory: Path, stem: str) -> list[Path]:
+    """Reuse only size siblings, preserving numbered and standard variants."""
+    names = [stem]
+    match = re.fullmatch(r'((?:AC|SE)\d{4}_(?:\d+)?)([LMS])(_sia)?', stem, re.I)
+    if not match:
+        match = re.fullmatch(r'((?:AC|SE)\d{4}_sia_)([LMS])', stem, re.I)
+    if match:
+        suffix = (match[3] or '') if match.lastindex == 3 else ''
+        names.extend(match[1]+size+suffix for size in ('L', 'M', 'S')
+                     if size.casefold() != match[2].casefold())
+    return [directory/(name+'.svg') for name in names]
+
+
 def source_revision():
     """Identify the Python sources a newly started server would load."""
     digest = hashlib.sha256()
@@ -754,8 +767,9 @@ class Jobs:
         if job.get('sample') and (folder/'sample.svg').is_file():
             origin=job.get('sample_origin') or ('Geladene Vorlage' if explicit_sample_selected(job) else 'Bisheriges Ergebnis')
             candidates.append((folder/'sample.svg',origin))
-        candidates.extend([(self.project_svg(job),'Gespeichertes Projekt-SVG'),
-                           (ROOT/'artifacts/samples'/(Path(job['name']).stem+'.svg'),'Vorhandenes SVG')])
+        candidates.append((self.project_svg(job),'Gespeichertes Projekt-SVG'))
+        candidates.extend((path, 'Vorhandenes SVG') for path in sample_size_candidates(
+            ROOT/'artifacts/samples', Path(job['name']).stem))
         approved = self.approved_svg(job)
         if approved is not None:
             candidates.insert(0, (approved, 'Manuell als gelungen bestätigt'))

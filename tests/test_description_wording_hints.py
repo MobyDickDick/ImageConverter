@@ -1,4 +1,4 @@
-import numpy as np
+from PIL import Image
 
 from src.imageConverterDescriptionCheck import check_description, wording_hints
 
@@ -22,7 +22,7 @@ def test_wording_hint_survives_unknown_raster_check_without_rewriting_input(monk
     monkeypatch.setattr(module,'plain_shape',lambda image:None)
     monkeypatch.setattr(module,'_primary_outline',lambda image:None)
     text='Zwei gleichschnkliche Dreiecke.'
-    report=check_description(np.full((10,10,3),255,dtype=np.uint8),text)
+    report=check_description(Image.new('RGB',(10,10),'white'),text)
     assert report['status']=='unknown'
     assert report['description']==text
     assert report['wording_hints'][0]['suggestion']=='gleichschenklige'

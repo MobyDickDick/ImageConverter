@@ -84,7 +84,8 @@ def background_tests(stopped):
                 result = 'stopped'
             else:
                 result = ('passed' if process.returncode == 0 else
-                          'waiting_for_new' if process.returncode == 2 else 'failed')
+                          'waiting_for_new' if process.returncode == 2 else
+                          'incomplete' if process.returncode == 3 else 'failed')
             runner.write_json(status, dict(status=result, returncode=process.returncode,
                                            log=str(log_path)))
     except Exception as exc:

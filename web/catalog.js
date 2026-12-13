@@ -306,9 +306,12 @@ async function poll() {
   try {
     try {
       const tests = await api('/api/tests/background');
-      const states = {running: 'läuft', waiting_for_new: 'wartet auf grüne neue Tests', between_cycles: 'nächste Runde wird vorbereitet', stopped: 'gestoppt', not_started: 'noch nicht gestartet', error: 'Dienstfehler', stopped_before_start: 'vor dem Start gestoppt'};
-      el('tests-status').textContent = `Hintergrundtests: ${states[tests.state.status] || tests.state.status}. ${tests.attempted} Testfälle protokolliert; ${tests.failures.length} Fehler/blockiert.` + (tests.state.detail ? ' '+tests.state.detail : '');
-      el('tests-failures').textContent = tests.failures.map(r => `[${r.status}] ${r.nodeid}\nLetzter Versuch: ${new Date(r.finished_at*1000).toLocaleString()}\n${r.detail || ''}\nLog: ${r.log || ''}`).join('\n\n') || 'Keine protokollierten Fehler.';
+      const states = {running: 'läuft', passed: 'bestanden', failed: 'fehlgeschlagen', incomplete: 'unvollständig', up_to_date: 'aktuell', waiting_for_new: 'wartet auf grüne neue Tests', between_cycles: 'nächste Runde wird vorbereitet', stopped: 'gestoppt', not_started: 'noch nicht gestartet', error: 'Dienstfehler', stopped_before_start: 'vor dem Start gestoppt'};
+      const blocked = tests.blocked || [];
+      const formatTests = rows => rows.map(r => `[${r.status}] ${r.nodeid}\nLetzter Versuch: ${new Date(r.finished_at*1000).toLocaleString()}\n${r.detail || ''}\nLog: ${r.log || ''}`).join('\n\n');
+      el('tests-status').textContent = `Hintergrundtests: ${states[tests.state.status] || tests.state.status}. ${tests.attempted} Testfälle protokolliert; ${tests.failures.length} Fehler; ${blocked.length} blockiert.` + (tests.state.detail ? ' '+tests.state.detail : '');
+      el('tests-failures').textContent = formatTests(tests.failures) || 'Keine protokollierten Fehler.';
+      el('tests-blocked').textContent = formatTests(blocked) || 'Keine protokollierten Blockierungen.';
     } catch (error) { el('tests-status').textContent = 'Teststatus nicht verfügbar: '+error.message; }
     const [jobResult, serviceResult] = await Promise.allSettled([api('/api/catalog'),api('/api/catalog/conversion')]);
     if (serviceResult.status === 'fulfilled') {
