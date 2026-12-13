@@ -1,0 +1,29 @@
+{
+  "active_filename": "",
+  "attempt_reports_path": "runs/catalog-20261213T142706Z-e2bfca38/revisions/66849ab7384840e58a01d4f7c1afb2fa/attempt_reports.json",
+  "batch_failure_count": 0,
+  "bestlist_count": 0,
+  "completion_manifest_path": "runs/catalog-20261213T142706Z-e2bfca38/revisions/66849ab7384840e58a01d4f7c1afb2fa/conversion_run_manifest.json",
+  "draft_count": 0,
+  "failures_path": "runs/catalog-20261213T142706Z-e2bfca38/revisions/66849ab7384840e58a01d4f7c1afb2fa/failures.json",
+  "filename": "",
+  "input_count": 1,
+  "last_event": {
+    "stage": "run",
+    "state": "started"
+  },
+  "pass_seed_offset": 0,
+  "processed_result_count": 0,
+  "reports_path": "runs/catalog-20261213T142706Z-e2bfca38/revisions/66849ab7384840e58a01d4f7c1afb2fa/reports.json",
+  "result_map_path": "runs/catalog-20261213T142706Z-e2bfca38/objects/44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+  "result_map_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+  "run_id": "catalog-20261213T142706Z-e2bfca38",
+  "run_seed": 73056869,
+  "schema_version": "conversion_checkpoint_v2",
+  "stage": "run",
+  "started_at": "2026-12-13T14:27:06.891418Z",
+  "state": "started",
+  "updated_at": "2026-12-13T14:27:07.010594Z",
+  "validated_count": 0,
+  "variant": ""
+}

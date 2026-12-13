@@ -70,7 +70,9 @@ def scene_reconstruction_fitters():
     Models remain proposals; source pixels and description checks decide.
     Keep this separate from local edits so templates can change topology.
     """
+    from src.iCCModules.imageCompositeConverterPrimitiveAssembly import fit_primitive_assembly
     return (
+        (fit_primitive_assembly, "primitive_assembly"),
         (fit_described_dot_panel, "non_composite_raster_dot_panel"),
         (fit_piecewise_scene, "non_composite_raster_piecewise_scene"),
         (fit_inset_panel, "non_composite_raster_inset_panel"),

@@ -4,7 +4,32 @@ This checklist only tracks work that is actionable for the ImageConverter in the
 current repository snapshot. Older unrelated language/compiler/runtime tasks were removed so the list stays
 focused on the actual project scope.
 
-## Aktuelle Reihenfolge vom 12.12.2026
+## Nächste Arbeitspakete vom 13.12.2026
+
+Massgeblich für die nächsten Umsetzungen sind die
+[sechs Arbeitspakete aus dem ausgeführten 40-Bilder-Lauf](next_arbeitspakete_2026-12-13_katalogkonvertierung.md).
+Sie konkretisieren die bisherige Roadmap; die übergeordneten offenen
+Anforderungen bleiben bestehen. Alle Pakete sind offen.
+
+- [ ] **KATALOG-01 (P0, als Nächstes):** Vorbereitete Berichtskorrektur abnehmen und Qualitätsstatus von GUI bis Export an dieselben SVGs und beide Renderer binden.
+
+  **Zur manuellen Prüfung vorbereitet:** [Gemeinsame Exportstatuslogik und GUI-Hashbindung](katalog_01_quality_status_2026-12-13.md). Keine Tests oder neuen Konvertierungen gestartet; Runner-/GUI-Abnahme und begleitende reale Nutzenabnahme bleiben offen.
+- [ ] **KATALOG-02 (P0):** Die 30 Beschreibungskonflikte nach Ursache aufteilen; Quellen, Verweise, Varianten und Platzhalter nachvollziehbar behandeln.
+
+  **Zur manuellen Prüfung vorbereitet:** [Textbefunde, gemeinsame Verweisauflösung und Hintergrundtests](katalog_02_implementation_2026-12-13.md). Alle 30 Herkunftsbelege gesichert; führende Vollverweise und Platzhalter explizit behandelt. Offene Variantenänderungen, fachliche Ersatztexte und GUI-/CLI-Abnahme bleiben ausgewiesen. Keine Tests oder Konvertierungen gestartet.
+- [ ] **KATALOG-03 (P0):** Sichtbares, beschriebenes und im SVG erkanntes Inventar abgleichen; den belegten Import-/Kandidaten-/Prüferfehler allgemein beheben.
+
+  **Teilweise zur manuellen Prüfung vorbereitet:** [Drei-Inventar-Annotation, alter/neuer AC0521-Beleg und allgemeine Quadrat-Panel-Konstruktion](katalog_03_svg_inventory_2026-12-13.md). Keine Tests oder Konvertierungen gestartet. Quellenentscheidung für SE0071, alte Verlaufsstreifen, vollständige Labelprüfung und reale Nutzenabnahme bleiben offen; keine vollständige Prüfer-/Paketabnahme.
+- [ ] **KATALOG-04 (P0):** Beziehungen und Mehrdeutigkeiten im gemeinsamen Szenenvertrag behandeln; verstandene Kontakte und Symmetrien erhalten.
+
+  **Zur manuellen Prüfung vorbereitet:** [Relationsbilanz der sieben Fälle, Erhalt geerbter Kontakte und Eigentümer, einheitliche Such-ID-Zuordnung sowie getrennte Relationsstatus](katalog_04_relations_2026-12-13.md). Konkrete Ersatztexte vorgeschlagen, nicht übernommen. Keine Tests oder Konvertierungen gestartet; fachliche Quellenfreigabe und reale Nutzenabnahme bleiben offen.
+- [ ] **KATALOG-05 (P1):** Die sieben Fehlschläge ohne Beschreibungskonflikt nach Renderer- und Rasterursache aufarbeiten und die grösste belegte gemeinsame Ursache beheben.
+
+  **Diagnose zur manuellen Prüfung vorbereitet:** [Sieben hashgebundene Exportbefunde und nächste Fehlerstufen](katalog_05_rasterdiagnose_2026-12-13.md). Zwei Renderer-Gate-Konflikte, zwei Quellen-/Inventarlücken und unterschiedliche weitere Rasterfehler getrennt ausgewiesen. Keine gemeinsame Rasterursache bewiesen; keine spekulative Runtimeänderung. Testausführung, regionale Isolierung und reale Nutzenabnahme bleiben offen.
+
+- [ ] **KATALOG-06 (P1, ab Paket 1 begleitend):** Gepaarte reale Nutzenabnahme mit festen Budgets, Verlustkontrollen und getrennten zulässigen Prüffamilien vorbereiten; Abschluss nach den Verbesserungen.
+
+## Bisherige Reihenfolge vom 12.12.2026
 
 Massgeblich ist die [Roadmap mit Abnahmekriterien](product_roadmap.md).
 

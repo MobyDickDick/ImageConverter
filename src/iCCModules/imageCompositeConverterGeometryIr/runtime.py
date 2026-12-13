@@ -1612,6 +1612,12 @@ def buildGeometryIrFromDescriptionImpl(description: str) -> list[dict[str, objec
         heat_exchanger_profile, "diagonal_stroke_width", 0.068
     )
 
+    # Preserve the named primitive in displayed coordinates, including on a
+    # non-square canvas. Normalized equal extents alone do not make a square.
+    from src.iCCModules.imageCompositeConverterRepresentation import description_object_limits
+    panel_inventory = description_object_limits(description)
+    square_panel = panel_inventory.get('square') == 1 and not any(
+        panel_inventory.get(kind) for kind in ('rect', 'circle', 'ellipse', 'triangle', 'rhombus'))
     if gradient_hint:
         elements.append(
             {
@@ -1624,6 +1630,7 @@ def buildGeometryIrFromDescriptionImpl(description: str) -> list[dict[str, objec
                     else ["#8f8f8f", "#dedede", "#8f8f8f"]
                 ),
                 "constraint": "inside_rect_border",
+                **({"shape": "square"} if square_panel else {}),
             }
         )
 
@@ -1651,6 +1658,7 @@ def buildGeometryIrFromDescriptionImpl(description: str) -> list[dict[str, objec
                 "fill": "none" if gradient_hint else ("#e8e8e8" if backbottom_hint else "#d8d8d8"),
                 "stroke": "#666666" if not backbottom_hint else "none",
                 "stroke_width": 0.035 if not backbottom_hint else 0.0,
+                **({"shape": "square"} if square_panel else {}),
                 **({
                     "role": "reference_light_grey_square",
                     "primitive_decomposition": {
@@ -1764,6 +1772,9 @@ def _scaled_bbox(element: dict[str, object], w: int, h: int) -> tuple[float, flo
     if not isinstance(raw_bbox, list) or len(raw_bbox) != 4:
         raw_bbox = [0.18, 0.24, 0.64, 0.56]
     x, y, bw, bh = [float(v) for v in raw_bbox]
+    if element.get("shape") == "square":
+        side = min(bw * w, bh * h)
+        return (x + bw / 2) * w - side / 2, (y + bh / 2) * h - side / 2, side, side
     return x * w, y * h, bw * w, bh * h
 
 

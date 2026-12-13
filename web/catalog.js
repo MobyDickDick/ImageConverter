@@ -304,6 +304,12 @@ async function completeServiceOverview(service, catalogJob) {
 async function poll() {
   if (polling) return; polling = true;
   try {
+    try {
+      const tests = await api('/api/tests/background');
+      const states = {running: 'läuft', waiting_for_new: 'wartet auf grüne neue Tests', between_cycles: 'nächste Runde wird vorbereitet', stopped: 'gestoppt', not_started: 'noch nicht gestartet', error: 'Dienstfehler', stopped_before_start: 'vor dem Start gestoppt'};
+      el('tests-status').textContent = `Hintergrundtests: ${states[tests.state.status] || tests.state.status}. ${tests.attempted} Testfälle protokolliert; ${tests.failures.length} Fehler/blockiert.` + (tests.state.detail ? ' '+tests.state.detail : '');
+      el('tests-failures').textContent = tests.failures.map(r => `[${r.status}] ${r.nodeid}\nLetzter Versuch: ${new Date(r.finished_at*1000).toLocaleString()}\n${r.detail || ''}\nLog: ${r.log || ''}`).join('\n\n') || 'Keine protokollierten Fehler.';
+    } catch (error) { el('tests-status').textContent = 'Teststatus nicht verfügbar: '+error.message; }
     const [jobResult, serviceResult] = await Promise.allSettled([api('/api/catalog'),api('/api/catalog/conversion')]);
     if (serviceResult.status === 'fulfilled') {
       showConversion(await completeServiceOverview(serviceResult.value,jobResult.status === 'fulfilled' ? jobResult.value : null));

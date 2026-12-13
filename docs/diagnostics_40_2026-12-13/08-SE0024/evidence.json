@@ -1,0 +1,524 @@
+{
+  "id": "08-SE0024",
+  "filename": "SE0024.jpg",
+  "class_id": "panel_marks",
+  "image": "artifacts/images_to_convert/SE0024.jpg",
+  "image_sha256": "a6f4f3755029f394117f2ff31e0d57a99df07c36c1b9272bd4afb6cef0d42f2f",
+  "selected": {
+    "svg": "artifacts/converted_images/converted_svg_failed/SE0024.svg",
+    "svg_sha256": "90ba6fe8efe30591dac682182f0fcf9139913ded69d209ee542e3b871f052cea",
+    "all_paths": [
+      "artifacts/converted_images/converted_svg_failed/SE0024.svg",
+      "artifacts/converted_images/reports/conversion_bestlist_snapshots/SE0024.svg"
+    ],
+    "measurement": {
+      "measured_at": "2026-12-11T20:05:42.054863+00:00",
+      "renderers": {
+        "mupdf": {
+          "satisfactory": false,
+          "failures": [
+            "normalized_mse_outside_limit",
+            "foreground_mse_outside_limit",
+            "edge_alignment_outside_limit",
+            "foreground_iou_outside_limit"
+          ],
+          "metrics": {
+            "normalized_mse": 0.022221343591809273,
+            "foreground_mse": 0.14129820466041565,
+            "edge_alignment": 0.0,
+            "foreground_iou": 0.0,
+            "foreground_iou_binary": 0.0
+          },
+          "limits": {
+            "max_normalized_mse": 0.01,
+            "max_foreground_mse": 0.04,
+            "min_edge_alignment": 0.72,
+            "min_foreground_iou": 0.85,
+            "max_svg_elements": 80,
+            "max_path_commands": 160
+          },
+          "complexity": {
+            "parse_error": null,
+            "embedded_raster_count": 0,
+            "vector_element_count": 1,
+            "path_count": 0,
+            "path_command_count": 0,
+            "path_complexity_ratio": 0.0
+          }
+        },
+        "librsvg": {
+          "satisfactory": false,
+          "failures": [
+            "normalized_mse_outside_limit",
+            "foreground_mse_outside_limit",
+            "edge_alignment_outside_limit",
+            "foreground_iou_outside_limit"
+          ],
+          "metrics": {
+            "normalized_mse": 0.02223340980708599,
+            "foreground_mse": 0.14134055376052856,
+            "edge_alignment": 0.0,
+            "foreground_iou": 0.0,
+            "foreground_iou_binary": 0.0
+          },
+          "limits": {
+            "max_normalized_mse": 0.01,
+            "max_foreground_mse": 0.04,
+            "min_edge_alignment": 0.72,
+            "min_foreground_iou": 0.85,
+            "max_svg_elements": 80,
+            "max_path_commands": 160
+          },
+          "complexity": {
+            "parse_error": null,
+            "embedded_raster_count": 0,
+            "vector_element_count": 1,
+            "path_count": 0,
+            "path_command_count": 0,
+            "path_complexity_ratio": 0.0
+          }
+        }
+      },
+      "width": 35,
+      "height": 24
+    }
+  },
+  "description_path": "docs/diagnostics_40_2026-12-13/08-SE0024/description.txt",
+  "description_sha256": "6cb04502624bf22adb7070c2059744070841357e1e94df7220776c5b162fd3b2",
+  "description": "Wie BackBottom: hellgraues Quadrat. . Geometrische Variante: identisch zur Referenz.",
+  "classification": {
+    "schema": "catalog_geometry_classes_v1",
+    "class_id": "panel_marks",
+    "label": "Rechteck mit Linien, Kreuz, Zeichen oder Anschluss",
+    "basis": "visual_audit",
+    "reason": "Quadrat mit Randkontur und einem geraden mittigen Anschluss oben, unten, links oder rechts; ohne Innenzeichen.",
+    "subclass_id": "square_single_stem",
+    "review_evidence": {
+      "batch": "full_catalog_2026-11-13",
+      "sheet": "page_12.png",
+      "sheet_sha256": "6c36f1d3638101d0d2beb42c83122b033484d625bcf7fb64ac81a4fe820c76ec",
+      "cell": 4
+    },
+    "description_issue": null,
+    "model_modules": [
+      "HeatPanel",
+      "CrossedGradientPanel",
+      "DiagonalCrossPanel",
+      "PairedLinePanel",
+      "ZigzagPanel",
+      "SprayPanel",
+      "SquareStem"
+    ],
+    "model_limit": "Mehrere native Panelmodelle, begrenzte Sprühgruppen-Komposition; beliebige Innenzeichen/Gelenke nicht vollständig abgedeckt.",
+    "model_scope": "partial",
+    "conversion_proven": false,
+    "review_status": "agent_visual_audit"
+  },
+  "failures": {
+    "mupdf": [
+      "normalized_mse_outside_limit",
+      "foreground_mse_outside_limit",
+      "edge_alignment_outside_limit",
+      "foreground_iou_outside_limit"
+    ],
+    "librsvg": [
+      "normalized_mse_outside_limit",
+      "foreground_mse_outside_limit",
+      "edge_alignment_outside_limit",
+      "foreground_iou_outside_limit"
+    ]
+  },
+  "input_notes": [
+    "Wiederverweis im Katalogtext; aufgelöster Workertext muss geprüft werden."
+  ],
+  "gui_jobs": [
+    {
+      "path": "artifacts/gui/bb085df360fc4039974e5be04005d0ec/job.json",
+      "sha256": "9700d75885e4919770a7545a07b8b4b2962da9f7a4ff427a6d78dba6aef4f925",
+      "created": 1797018462.5099344,
+      "status": "error",
+      "quality": "warning",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": "",
+      "profile": "normal",
+      "seed": 10352946846306177258,
+      "selected_svg_matches": [],
+      "source_sha256": "863a8ad6885f97d35e78abcaebc912144b0f2c5f8ab3b56cda0444f357b042f7",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/b62dd05875a94ee999adca69cbd38dd8/job.json",
+      "sha256": "b8d093cdee0922e5dda216ada427755a2a2b855777803a34287834b3cb5f4c5b",
+      "created": 1797018439.121188,
+      "status": "error",
+      "quality": "warning",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": "",
+      "profile": "normal",
+      "seed": 10173110902860457274,
+      "selected_svg_matches": [],
+      "source_sha256": "863a8ad6885f97d35e78abcaebc912144b0f2c5f8ab3b56cda0444f357b042f7",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/5651b162a6d34146879cdd6840fef230/job.json",
+      "sha256": "18402e4c11ecc4a3eacd004ae6c594e27045fe894b8ab21f8f49bdd6f4fa4118",
+      "created": 1797018420.324656,
+      "status": "error",
+      "quality": "warning",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": "",
+      "profile": "normal",
+      "seed": 8900222477327622222,
+      "selected_svg_matches": [],
+      "source_sha256": "863a8ad6885f97d35e78abcaebc912144b0f2c5f8ab3b56cda0444f357b042f7",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/dbb6c828a0bc4e83b1bfad73f6f837df/job.json",
+      "sha256": "2568ff4ff4ca5768db5abb931944d81e2313d327e7d29bc57264c1ecb2cf3d63",
+      "created": 1796496178.5802863,
+      "status": "error",
+      "quality": "warning",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": "",
+      "profile": "normal",
+      "seed": 510107549440881981,
+      "selected_svg_matches": [],
+      "source_sha256": "863a8ad6885f97d35e78abcaebc912144b0f2c5f8ab3b56cda0444f357b042f7",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/866d14079b0d4985bd56f4bc6bc39fae/job.json",
+      "sha256": "750dca66b1740821c5afe55c78e827eb2cb7809b298f0e7f3a317118153ebe44",
+      "created": 1796496161.4262705,
+      "status": "error",
+      "quality": "warning",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": "",
+      "profile": "normal",
+      "seed": 13594201252404338201,
+      "selected_svg_matches": [],
+      "source_sha256": "863a8ad6885f97d35e78abcaebc912144b0f2c5f8ab3b56cda0444f357b042f7",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/8da4cf4220bc4b32bf400f73a5099bc9/job.json",
+      "sha256": "de190786e5c3e1766c1e219697b0c78161030460459aff73b0f7a56e4cea855f",
+      "created": 1796496147.9477232,
+      "status": "error",
+      "quality": "warning",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": "",
+      "profile": "normal",
+      "seed": 8717859313649645968,
+      "selected_svg_matches": [],
+      "source_sha256": "863a8ad6885f97d35e78abcaebc912144b0f2c5f8ab3b56cda0444f357b042f7",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/74b4c08fd5b3405481e46f72d599558d/job.json",
+      "sha256": "e95c4a6a67c8bdc2147d8e4dabacde4571352139be5499e953ffce4c5fec0691",
+      "created": 1796241760.7689059,
+      "status": "error",
+      "quality": "warning",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": "",
+      "profile": "normal",
+      "seed": 13214307402815911886,
+      "selected_svg_matches": [],
+      "source_sha256": "863a8ad6885f97d35e78abcaebc912144b0f2c5f8ab3b56cda0444f357b042f7",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/d51dbbcc07924241897d666a18a7670f/job.json",
+      "sha256": "581833aed7a37b2b54b2098f3a64a89097827e7ea68322a8ca368009c0e23145",
+      "created": 1796241745.5457907,
+      "status": "error",
+      "quality": "warning",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": "",
+      "profile": "normal",
+      "seed": 13843459402700762469,
+      "selected_svg_matches": [],
+      "source_sha256": "863a8ad6885f97d35e78abcaebc912144b0f2c5f8ab3b56cda0444f357b042f7",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/7e43437a1f89438d8c835833ca8c663b/job.json",
+      "sha256": "32b1b9a93af5bc5ca0d03bba888dbdf2e7bd5a7a92952347aa30f32cb2b89c19",
+      "created": 1796241728.901296,
+      "status": "error",
+      "quality": "warning",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": "",
+      "profile": "normal",
+      "seed": 2648587222443819340,
+      "selected_svg_matches": [],
+      "source_sha256": "863a8ad6885f97d35e78abcaebc912144b0f2c5f8ab3b56cda0444f357b042f7",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/3465bfc444f34145966fd47b2ce2e560/job.json",
+      "sha256": "94d1a4db83beb2abd760b73c7d194a1d470279a0644b209834d47ea2cc719af7",
+      "created": 1795719401.3673172,
+      "status": "error",
+      "quality": "warning",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 14548416042323418059,
+      "selected_svg_matches": [],
+      "source_sha256": "863a8ad6885f97d35e78abcaebc912144b0f2c5f8ab3b56cda0444f357b042f7",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/8c6a95e58e574f8a8a786d3eb3ab124d/job.json",
+      "sha256": "278c2feb38beb3a0501581584b18f6b08c2ad89595b0d4ba9b9a22a07a9ae683",
+      "created": 1795719398.164013,
+      "status": "error",
+      "quality": "warning",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 1523607851329363639,
+      "selected_svg_matches": [],
+      "source_sha256": "863a8ad6885f97d35e78abcaebc912144b0f2c5f8ab3b56cda0444f357b042f7",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/245794776f0843bba47d8c0d96533ba1/job.json",
+      "sha256": "1013562b8ade4828b48e5fdaa5daa2b269bd24a39563ce4df166bb245cba781b",
+      "created": 1795719394.8303664,
+      "status": "error",
+      "quality": "warning",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 12718615359185884910,
+      "selected_svg_matches": [],
+      "source_sha256": "863a8ad6885f97d35e78abcaebc912144b0f2c5f8ab3b56cda0444f357b042f7",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/4acde1edc6d64c579473dbe14f821466/job.json",
+      "sha256": "2535f5200066ddc86ba4e034c93d542660b05bd6380dcdece6a1ed362ac12823",
+      "created": 1795347735.5058324,
+      "status": "error",
+      "quality": "warning",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 8226981522207781225,
+      "selected_svg_matches": [],
+      "source_sha256": "863a8ad6885f97d35e78abcaebc912144b0f2c5f8ab3b56cda0444f357b042f7",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/6d4e1f9b56404ff0acb766f2aaabb48e/job.json",
+      "sha256": "a533ff45ed5e9d3b69fc969100b87b6424330006f533495817ceb967a5324b4f",
+      "created": 1795347730.8255303,
+      "status": "error",
+      "quality": "warning",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 13299785490140531366,
+      "selected_svg_matches": [],
+      "source_sha256": "863a8ad6885f97d35e78abcaebc912144b0f2c5f8ab3b56cda0444f357b042f7",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/5104300b9dd24f2f8bee5c0430024a0d/job.json",
+      "sha256": "13d7a2432699dd2be050838fdc74ad3dcd30e7fc8c61a085e4e25a24dc1c30bb",
+      "created": 1795347724.6218588,
+      "status": "error",
+      "quality": "warning",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 1392600830377807880,
+      "selected_svg_matches": [],
+      "source_sha256": "863a8ad6885f97d35e78abcaebc912144b0f2c5f8ab3b56cda0444f357b042f7",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/ec1b35bcf4b448a9b2967b32feffe250/job.json",
+      "sha256": "3dbc7fa255c0eb8a32a684903161ac1f94d56f8f1930f98a76706dd0bd7f4aab",
+      "created": 1795271852.217217,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 6095179380940639402,
+      "selected_svg_matches": [],
+      "source_sha256": "863a8ad6885f97d35e78abcaebc912144b0f2c5f8ab3b56cda0444f357b042f7",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/5ce5d447207243f2b29e5a45e89f5132/job.json",
+      "sha256": "600adcb515812147c8b5d7ac5a11d7a5c0717fe4f3e022ea946c6ec24371f19e",
+      "created": 1795271848.9159737,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 14690285239938149429,
+      "selected_svg_matches": [],
+      "source_sha256": "863a8ad6885f97d35e78abcaebc912144b0f2c5f8ab3b56cda0444f357b042f7",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/1524c8e90ddc427f89e4508c2dac444d/job.json",
+      "sha256": "b4ce87c3f9e465f4eccee17591a15ccd68d78753aee237297928bb2c6a20d23b",
+      "created": 1795271845.6731794,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 14515473791172551867,
+      "selected_svg_matches": [],
+      "source_sha256": "863a8ad6885f97d35e78abcaebc912144b0f2c5f8ab3b56cda0444f357b042f7",
+      "reports": []
+    }
+  ],
+  "cli_variant_files": [],
+  "cause_status": "empty_output",
+  "missing": [
+    "Keine bytegleiche Ergebniszuordnung des ausgewählten SVGs zu einem gleich beschriebenen GUI-Lauf",
+    "Aktuelle Runtimebindung und unabhängige Unterscheidung: Text / Kandidat / Prüfer",
+    "Zeit bis zum gültigen Export und CLI-Gegenüberstellung"
+  ],
+  "latest_same_description_job": "artifacts/gui/bb085df360fc4039974e5be04005d0ec/job.json",
+  "evidenced_findings": [
+    "Modellphase: models_exhausted, 183 Renderings, 11.921 s",
+    "GUI verwirft Ausgabe als leer/ausserhalb der Zeichenfläche"
+  ],
+  "detailed_evidence": [
+    {
+      "path": "artifacts/gui/bb085df360fc4039974e5be04005d0ec/output/reports/batch_failure_summary.csv",
+      "sha256": "531f406d6507b55e102a7c9df7c8a88baf2ee562f1057567df7a444c425cd93a",
+      "rows": []
+    },
+    {
+      "path": "artifacts/gui/bb085df360fc4039974e5be04005d0ec/output/reports/conversion_run_manifest.json",
+      "sha256": "5fff56a094ab9ba0dbdee96062ed84654670e2697f75a824de3a6a5c471e2d51",
+      "data": {
+        "completed_at": "2026-12-11T19:48:04.737992Z",
+        "domain_failure_count": 0,
+        "draft_count": 1,
+        "execution_status": "finished",
+        "failure_count": 0,
+        "input_count": 1,
+        "pending_count": 0,
+        "processed_result_count": 1,
+        "resumed_result_count": 0,
+        "run_id": "catalog-20261211T194752Z-813b1697",
+        "run_seed": 10352946846306177258,
+        "schema_version": "conversion_run_manifest_v1",
+        "stage": "complete",
+        "started_at": "2026-12-11T19:47:52.103827Z",
+        "successful_count": 0,
+        "technical_failure_count": 0,
+        "timeout_count": 0,
+        "validated_count": 0
+      }
+    },
+    {
+      "path": "artifacts/gui/bb085df360fc4039974e5be04005d0ec/output/search/progress.jsonl",
+      "sha256": "0cdf455b12cf52c45acfb081ac2672c9bf0c513330ebb13c0ca1d994966ab540",
+      "terminal_events": [
+        {
+          "source": "description_ir_registration",
+          "event": "registration_finished",
+          "mode": "description_geometry_ir_multistart",
+          "evaluations": 181,
+          "rejected_candidates": 97,
+          "rejection_reasons": {
+            "logical_object_count:square:1:0": 97
+          },
+          "cache_hits": 140,
+          "restarts": 8,
+          "accepted": 5,
+          "stop_reason": "parameter_stagnation"
+        },
+        {
+          "source": "C:\\Users\\marku\\myCloud\\imageConverter\\artifacts\\gui\\bb085df360fc4039974e5be04005d0ec\\input\\UPLOAD.png",
+          "scope": "intermediate",
+          "candidate_source": "model",
+          "event": "image_search_work_finished",
+          "elapsed_seconds": 11.859,
+          "limit_seconds": 60.0,
+          "minimum_seconds": 30.0,
+          "max_seconds": 120.0,
+          "time_extensions": 0,
+          "candidate_evaluations": 182,
+          "model_evaluations": 181,
+          "render_cache_hits": 0,
+          "renderings": 182,
+          "render_budget": 4096,
+          "render_failures": 0,
+          "global_stop_reason": null,
+          "full_scene_validations": 0,
+          "search_seed": "10352946846306177258",
+          "render_sequence_sha256": "da18b7e49153727bef80673852350d1cf37694fc2b9bbdaa395e29144e0120d4"
+        },
+        {
+          "source": "C:\\Users\\marku\\myCloud\\imageConverter\\artifacts\\gui\\bb085df360fc4039974e5be04005d0ec\\input\\UPLOAD.png",
+          "scope": "intermediate",
+          "candidate_source": "model",
+          "event": "image_search_context_finished",
+          "satisfactory": false,
+          "stop_reason": "models_exhausted",
+          "elapsed_seconds": 11.921,
+          "limit_seconds": 60.0,
+          "minimum_seconds": 30.0,
+          "max_seconds": 120.0,
+          "time_extensions": 0,
+          "candidate_evaluations": 183,
+          "model_evaluations": 181,
+          "render_cache_hits": 1,
+          "renderings": 183,
+          "render_budget": 4096,
+          "render_failures": 0,
+          "global_stop_reason": null,
+          "full_scene_validations": 0,
+          "search_seed": "10352946846306177258",
+          "render_sequence_sha256": "43cc32ebdd1adfc659bc070e8b83932207ca61d5af552018343cdf381a80385e"
+        }
+      ],
+      "model_outcomes": {
+        "unsupported": 42
+      }
+    }
+  ],
+  "citations": [
+    "artifacts/gui/bb085df360fc4039974e5be04005d0ec/job.json",
+    "artifacts/gui/bb085df360fc4039974e5be04005d0ec/output/reports/batch_failure_summary.csv",
+    "artifacts/gui/bb085df360fc4039974e5be04005d0ec/output/reports/conversion_run_manifest.json",
+    "artifacts/gui/bb085df360fc4039974e5be04005d0ec/output/search/progress.jsonl"
+  ],
+  "frozen_image": "docs/diagnostics_40_2026-12-13/08-SE0024/original.jpg",
+  "frozen_svg": "docs/diagnostics_40_2026-12-13/08-SE0024/selected.svg"
+}

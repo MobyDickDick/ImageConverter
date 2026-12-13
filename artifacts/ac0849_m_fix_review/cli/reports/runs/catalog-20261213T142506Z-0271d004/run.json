@@ -1,0 +1,25 @@
+{
+  "descriptions": {
+    "path": "runs/catalog-20261213T142506Z-0271d004/objects/60956be41180da74570afe6105024b86628ece6de921d54eb407d59843d8f1fd",
+    "sha256": "60956be41180da74570afe6105024b86628ece6de921d54eb407d59843d8f1fd"
+  },
+  "execution_mode": "semantic-only",
+  "external_timeout_seconds": 0.0,
+  "files": [
+    "AC0849_M.jpg"
+  ],
+  "input_dir": "C:\\Users\\marku\\myCloud\\imageConverter\\artifacts\\images_to_convert",
+  "iterations": 64,
+  "resumed_from_run_id": null,
+  "run_id": "catalog-20261213T142506Z-0271d004",
+  "run_seed": 1574370140,
+  "search_policy": {
+    "extension_seconds": 15.0,
+    "max_seconds": 120.0,
+    "minimum_seconds": 30.0,
+    "patience": 128,
+    "relative_gain": 0.01,
+    "seconds": 60.0
+  },
+  "started_at": "2026-12-13T14:25:06.720121Z"
+}

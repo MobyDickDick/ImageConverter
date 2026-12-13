@@ -21,7 +21,7 @@ import numpy as np
 from src.iCCModules.imageCompositeConverterSceneProgram import STRIDE, VERSION, program_svg
 from src.iCCModules.imageCompositeConverterSearchCycle import SearchCycle
 from src.imageConverterParameterSpace import (
-    BroadParameters, ParameterVisits, active_fields, anchored_resize, local_parameter, local_history, local_schedule_key, repair_parameters,
+    BroadParameters, ParameterVisits, active_fields, anchored_resize, combined_parameter, local_parameter, local_history, local_schedule_key, repair_parameters,
 )
 
 KINDS = ('circle', 'ellipse', 'rect', 'square', 'rhombus', 'triangle', 'line')
@@ -44,6 +44,87 @@ def font_neighbor(program, values, turn):
     return variant,values.copy(),index
 
 
+def typography_neighbor(program, values, turn):
+    """Stable Cartesian schedule, unaffected by changes to the incumbent font."""
+    labels = [i for i,obj in enumerate(program['objects']) if obj['kind']=='text']
+    if not labels:
+        return None
+    index = labels[turn%len(labels)]
+    slot = (turn//len(labels)) % (len(FONTS)*2)
+    family,weight = FONTS[slot%len(FONTS)]
+    variant = copy.deepcopy(program)
+    variant['objects'][index].update(font_family=family,font_weight=weight,
+                                    text_decoration='underline' if slot//len(FONTS) else 'none')
+    return variant,values.copy(),index
+
+
+def restored_typography(program, svg):
+    """Retain discrete text variants when importing archived observations."""
+    from xml.etree import ElementTree as ET
+    nodes = {node.get('id'):node for node in ET.fromstring(svg).iter()
+             if node.tag.rsplit('}',1)[-1]=='text'}
+    variant = copy.deepcopy(program)
+    for obj in variant['objects']:
+        node = nodes.get(obj['id'])
+        if obj['kind']=='text' and node is not None:
+            for field in ('font_family','font_weight','text_decoration'):
+                value = node.get(field.replace('_','-'))
+                if value is not None:
+                    obj[field] = int(value) if field=='font_weight' else value
+    return variant
+
+
+def native_typography(svg, turn):
+    from xml.etree import ElementTree as ET
+    root = ET.fromstring(svg)
+    labels = [node for node in root.iter() if node.tag.rsplit('}',1)[-1]=='text']
+    if not labels:
+        return None
+    stub = dict(objects=[dict(id=str(i),kind='text') for i in range(len(labels))])
+    variant,_,index = typography_neighbor(stub,np.zeros((len(labels),STRIDE)),turn)
+    for field in ('font_family','font_weight','text_decoration'):
+        labels[index].set(field.replace('_','-'),str(variant['objects'][index][field]))
+    return ET.tostring(root,encoding='unicode')
+
+
+def native_combined(svg, observations, losses, turn, *, grayscale=False):
+    """Coupled scalar proposals for templates that have no primitive model."""
+    from xml.etree import ElementTree as ET
+    from src.imageConverterSample import parameters, adjusted, NUMBER
+    def vector(source):
+        root = ET.fromstring(source)
+        fields = [f for f in parameters(root) if not (grayscale and f[2]=='color')]
+        locations = {node:i for i,node in enumerate(root.iter())}
+        schema = ([(locations[node],attr,kind,index) for node,attr,kind,index in fields],
+                  [(node.tag,node.get('id'),node.get('font-family'),node.get('font-weight'),
+                    node.get('text-decoration')) for node in root.iter()])
+        values = np.array([int(node.get(attr)[1+index*2:3+index*2],16) if kind=='color'
+                           else float(NUMBER.findall(node.get(attr))[index])
+                           for node,attr,kind,index in fields])
+        return root,fields,schema,values
+    root,fields,schema,base = vector(svg)
+    if len(fields)<2:
+        return None
+    # Scale geometry and paint separately before the shared regression.
+    scales = np.array([1. if kind=='color' else .02 if attr.endswith('opacity')
+                       else .5 for _,attr,kind,_ in fields])
+    history = SearchHistory()
+    for source,loss in zip(observations[-64:],losses[-64:]):
+        try:
+            _,_,other_schema,values = vector(source)
+            if other_schema==schema:
+                history.add(values/scales,loss)
+        except (ValueError,TypeError,IndexError):
+            continue
+    from src.imageConverterParameterSpace import combined_vector
+    proposal,operator = combined_vector(base/scales,scales=np.ones(len(fields)),
+                                       turn=turn,rows=history.rows,losses=history.losses)
+    for (node,attr,kind,index),delta in zip(fields,(proposal-base/scales)*scales):
+        if abs(delta)>1e-12:
+            node.set(attr,adjusted(node.get(attr),kind,index,float(delta),attr))
+    return ET.tostring(root,encoding='unicode'),operator
+
+
 def transfer_object_proposal(incumbent, program, values, index):
     """Fit one proposed object into the measured scene, preserving its peers."""
     if incumbent is None:
@@ -60,7 +141,7 @@ def transfer_object_proposal(incumbent, program, values, index):
     # Constraints, layer order and other objects stay with the measured scene.
     # Typography belongs to the proposed label; geometry is repaired and the
     # whole SVG is independently checked by the ordinary measurement path.
-    for name in ('font_family','font_weight'):
+    for name in ('font_family','font_weight','text_decoration'):
         if name in source:
             variant['objects'][target][name]=source[name]
         else:
@@ -557,6 +638,7 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
     from src.imageConverterTemplateTopology import TemplateTopology
     topology = TemplateTopology(initial_svg,w,h) if initial_svg else None
     template_svg = template_quality = template_independent = None
+    template_rank = template_checked_rank = None
     template_raster = best_raster = None
     template_local_turn = template_local_proposals = template_free_proposals = 0
     best_rank = best_svg = free_best = best_model = None
@@ -588,7 +670,7 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
         if model is None and start_program:
             imported = sample_parameters(start_program,svg,w,h)
             if imported is not None:
-                model = (start_program,imported.reshape(-1,STRIDE))
+                model = (restored_typography(start_program,svg),imported.reshape(-1,STRIDE))
                 imported_native_models += 1
         if model is not None:
             program, values = model
@@ -602,9 +684,11 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
     border = np.median(np.concatenate((image[0],image[-1],image[:,0],image[:,-1])),axis=0)
     optimization_weights = 1+5*np.max(abs(image.astype(float)-border),axis=2)/255.
     operators = dict(initial=0,coordinate=0,restart=0,font=0,font_refinement=0,text_match=0,text_probe=0,random_layout=0,incumbent_object_transfers=0,
-                     anchored_resize=0,anchored_resize_improvements=0,
-                     residual_resize=0,residual_resize_improvements=0)
+                     anchored_resize=0,anchored_resize_improvements=0,coordinate_pair=0,learned_direction=0,
+                     residual_resize=0,residual_resize_improvements=0,
+                     native_resize=0,native_resize_improvements=0)
     resize_actions={}
+    native_resize_actions={}
     strategies = {name:dict(proposals=0,evaluations=0,improvements=0) for name in ('free','local')}
     transitions = []
     element_evaluations = {}
@@ -612,6 +696,7 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
 
     def measure(svg, strategy, changed=None, *, existing=False, model=None, allow_unrepaired=False):
         nonlocal template_svg, template_quality, template_independent
+        nonlocal template_rank,template_checked_rank
         nonlocal template_raster,best_raster
         nonlocal evaluations,improvements,best_rank,best_svg,best_model,last_notice
         nonlocal optimization_model,optimization_loss,optimization_improvements
@@ -658,12 +743,19 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
         rasters.add(raster_id)
         rendered_rasters.add(raster_id)
         quality = vector_candidate_quality(image,raster,svg)
-        if initial_svg and (template_quality is None or vector_quality_improves(quality, template_quality)):
+        rank = candidate_rank(svg,quality,assertions)
+        # This is a search parent, not publication of a replacement template.
+        # A repaired semantic contract may need temporarily worse raster scores.
+        # Keep the same description-first ordering as the global search.
+        if initial_svg and (template_rank is None or rank < template_rank):
             checked = independent(svg,w,h) if executable else None
             checked_quality = pixel_quality(image,checked) if checked is not None else None
-            if template_quality is None or (checked_quality is not None and template_independent is not None and
-                    vector_quality_improves(checked_quality,template_independent)):
+            checked_rank = candidate_rank(svg,dict(quality,**checked_quality),assertions) if checked_quality is not None else None
+            independent_improves = (checked_rank is not None and
+                                    (template_checked_rank is None or checked_rank < template_checked_rank))
+            if template_rank is None or independent_improves or not executable:
                 template_svg,template_quality,template_independent = svg,quality.copy(),checked_quality
+                template_rank,template_checked_rank=rank,checked_rank
                 template_raster=raster.copy()
         evaluations += 1; trace.update(identity)
         strategies[strategy]['evaluations'] += 1
@@ -719,6 +811,7 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
     def snapshot(reason):
         return dict(template_local_proposals=template_local_proposals, template_free_proposals=template_free_proposals,
                     template_free_probability=.2 if initial_svg else None,
+                    template_parent_rank=template_rank,
                     description_scene=assertions.get('description_scene'),
                     stop_reason=reason,evaluations=evaluations,distinct_geometries=len(geometries),
                     distinct_rasters=len(rendered_rasters),improvement_history=improvement_history,
@@ -738,9 +831,12 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
                     proposed_parameter_ranges=proposed_parameters.report(),
                     rendered_parameter_ranges=rendered_parameters.report(),
                     parameter_coverage='marginal samples only; no joint space coverage proof',
-                    parameter_space_version=4,
+                    parameter_space_version=5,
+                    coupled_search='signed_pairs_and_local_ridge_directions',
+                    typography_variants_per_label=len(FONTS)*2,
                     local_coordinate_units='source_pixels_and_paint_channels',
                     anchored_resize_actions=copy.deepcopy(resize_actions),
+                    native_resize_actions=copy.deepcopy(native_resize_actions),
                     parameter_history_observations=sum(len(entry[1]) for entry in model_histories.values()),
                     element_evaluations=element_evaluations,operators=operators,
                     strategy=cycle.phase,strategy_switches=cycle.switches,
@@ -799,7 +895,7 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
             break
         parameters = sample_parameters(start_program,svg,w,h,project=True) if start_program else None
         imported_native_models += int(parameters is not None)
-        model = (start_program,parameters.reshape(-1,STRIDE)) if parameters is not None else None
+        model = (restored_typography(start_program,svg),parameters.reshape(-1,STRIDE)) if parameters is not None else None
         measure(svg,'local',existing=True,model=model)
         if model is not None:
             start_models.append(model)
@@ -865,6 +961,8 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
     free = free_candidates()
     local_turn = broad_turn = 0
     parameter_turns = {}
+    combined_turns = {}
+    native_combined_turn = native_font_turn = 0
     font_turns = {}
     resize_turns = {}
     from src.iCCModules.imageCompositeConverterSceneConstraints import InfeasibleSceneProposal
@@ -909,7 +1007,7 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
         candidate,_=proposal
         operators['residual_resize']+=1
         before=improvements
-        measure(candidate,'local')
+        measure(candidate,'local',allow_unrepaired=True)
         operators['residual_resize_improvements']+=int(improvements>before)
         return True
     while time.time() < deadline and not (session and session.reason()):
@@ -931,6 +1029,44 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
             record_strategy(strategy)
             if strategy == 'local':
                 template_local_proposals += 1
+                if template_local_turn%8==0:
+                    candidate = native_typography(template_svg,native_font_turn)
+                    if candidate is not None:
+                        native_font_turn += 1
+                        template_local_turn += 1
+                        operators['font_refinement'] += 1
+                        operators['font'] += 1
+                        strategies['local']['proposals'] += 1
+                        measure(candidate,'local',allow_unrepaired=True)
+                        continue
+                if template_local_turn%4==1:
+                    proposal = native_combined(template_svg,native_svgs,native_history.losses,
+                                               native_combined_turn,grayscale=grayscale)
+                    native_combined_turn += 1
+                    if proposal is not None:
+                        candidate,operator = proposal
+                        template_local_turn += 1
+                        operators[operator] += 1
+                        strategies['local']['proposals'] += 1
+                        measure(candidate,'local',allow_unrepaired=True)
+                        continue
+                if template_local_turn%8 in (2,6):
+                    from src.imageConverterResidualResize import native_resize
+                    proposal=native_resize(template_svg,w,h,(template_local_turn//8)*2+int(template_local_turn%8==6))
+                    if proposal is not None:
+                        candidate,_=proposal
+                        action=native_resize_actions.setdefault(str(proposal[1]['part']),dict(proposals=0,improvements=0,min_scale=1.,max_scale=1.))
+                        action['proposals']+=1
+                        action['min_scale']=min(action['min_scale'],proposal[1]['scale'])
+                        action['max_scale']=max(action['max_scale'],proposal[1]['scale'])
+                        template_local_turn+=1
+                        operators['native_resize']+=1
+                        strategies['local']['proposals']+=1
+                        before=improvements
+                        measure(candidate,'local',allow_unrepaired=True)
+                        operators['native_resize_improvements']+=int(improvements>before)
+                        action['improvements']+=int(improvements>before)
+                        continue
                 if template_local_turn%8==4 and residual_proposal(template_svg,template_raster,template_local_turn//8):
                     template_local_turn+=1
                     strategies['local']['proposals']+=1
@@ -969,7 +1105,7 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
                 if incumbent is not None and local_turn%8==0:
                     key = (tuple(obj['id'] for obj in incumbent[0]['objects'] if obj['kind']=='text'),frontier)
                     turn = font_turns.get(key,0)
-                    neighbor = font_neighbor(*incumbent,turn)
+                    neighbor = typography_neighbor(*incumbent,turn)
                     if neighbor is not None:
                         font_turns[key] = turn+1
                         program,values,obj = neighbor
@@ -1008,6 +1144,16 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
                 if incumbent is not None and json.dumps(incumbent[0],sort_keys=True)==json.dumps(program,sort_keys=True):
                     base = incumbent[1]
                 cursor = (local_schedule_key(program),frontier)
+                if local_turn%4==1:
+                    combined_turn = combined_turns.get(cursor,0)
+                    combined_turns[cursor] = combined_turn+1
+                    proposal = combined_parameter(program,base,combined_turn,grayscale,history,viewport=(w,h))
+                    if proposal is not None:
+                        values,operator = proposal
+                        operators[operator] += 1
+                        measure_program(program,values,strategy,None)
+                        local_turn += 1
+                        continue
                 parameter_turn = parameter_turns.get(cursor,0)
                 # Separate cursors preserve complete signed sweeps while the
                 # cycle gives both frontiers bounded, interleaved local work.
@@ -1018,6 +1164,25 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
                 continue
             operators['coordinate'] += 1
             parent = native_svgs[int(native_history.draw(rng)[0])]
+            if local_turn%8==0:
+                candidate = native_typography(parent,native_font_turn)
+                if candidate is not None:
+                    native_font_turn += 1
+                    local_turn += 1
+                    operators['font'] += 1
+                    operators['font_refinement'] += 1
+                    measure(candidate,strategy)
+                    continue
+            if local_turn%4==1:
+                proposal = native_combined(parent,native_svgs,native_history.losses,
+                                           native_combined_turn,grayscale=grayscale)
+                native_combined_turn += 1
+                if proposal is not None:
+                    candidate,operator = proposal
+                    local_turn += 1
+                    operators[operator] += 1
+                    measure(candidate,strategy)
+                    continue
             candidate = native_neighbor(parent,local_turn,grayscale=grayscale)
             local_turn += 1
             if candidate:

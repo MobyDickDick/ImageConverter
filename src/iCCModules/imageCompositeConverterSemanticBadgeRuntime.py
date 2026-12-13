@@ -5,6 +5,7 @@ from src.iCCModules.imageCompositeConverterShortLabelDisk import fit_short_label
 from src.iCCModules.imageCompositeConverterMotorValve import fit_motor_valve
 from src.iCCModules.imageCompositeConverterStemDisk import fit_stem_disk
 from src.iCCModules.imageCompositeConverterPlainDisk import fit_plain_disk
+from src.iCCModules.imageCompositeConverterPrimitiveAssembly import fit_primitive_assembly
 from src.iCCModules.imageCompositeConverterSearchPortfolio import validated_result
 
 
@@ -154,7 +155,8 @@ def runSemanticBadgeIterationImpl(
     original_description = params.get('effective_description') or ' '.join(str(f.get('text', '')) for f in params.get('description_fragments', []) if isinstance(f, dict)) or description
     from src.iCCModules.imageCompositeConverterNonCompositeRuntime import scene_reconstruction_fitters
     from src.iCCModules.imageCompositeConverterModelSelection import ModelSelection
-    fitters = [(fit_plain_disk, 'semantic_raster_plain_disk', 'plain_disk_registration')]
+    fitters = [(fit_primitive_assembly, 'primitive_assembly', 'primitive_assembly_registration'),
+               (fit_plain_disk, 'semantic_raster_plain_disk', 'plain_disk_registration')]
     fitters.extend((
         (fit_stem_disk, 'semantic_raster_stem_disk', 'stem_disk_registration'),
         (fit_motor_valve, 'semantic_raster_motor_valve', 'labeled_disk_registration'),

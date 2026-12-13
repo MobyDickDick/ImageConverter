@@ -1,0 +1,25 @@
+{
+  "descriptions": {
+    "path": "runs/catalog-20261213T124904Z-b5068b84/objects/65a4d87a7f5eca6eb97a5d94a44d082e3bc777763f8d9125bfffddc8d2f86ec5",
+    "sha256": "65a4d87a7f5eca6eb97a5d94a44d082e3bc777763f8d9125bfffddc8d2f86ec5"
+  },
+  "execution_mode": "semantic-only",
+  "external_timeout_seconds": 0.0,
+  "files": [
+    "AC1003_M.jpg"
+  ],
+  "input_dir": "C:\\Users\\marku\\myCloud\\imageConverter\\artifacts\\images_to_convert",
+  "iterations": 64,
+  "resumed_from_run_id": null,
+  "run_id": "catalog-20261213T124904Z-b5068b84",
+  "run_seed": 0,
+  "search_policy": {
+    "extension_seconds": 15.0,
+    "max_seconds": 120.0,
+    "minimum_seconds": 30.0,
+    "patience": 128,
+    "relative_gain": 0.01,
+    "seconds": 60.0
+  },
+  "started_at": "2026-12-13T12:49:04.642649Z"
+}

@@ -1,0 +1,360 @@
+{
+  "id": "19-SE0103",
+  "filename": "SE0103.jpg",
+  "class_id": "disk_label",
+  "image": "artifacts/images_to_convert/SE0103.jpg",
+  "image_sha256": "2cabc12a8c0232bcb0a1945826d6a8ae1a46711a087000e2a76a08be6f518a62",
+  "selected": {
+    "svg": "artifacts/converted_images/converted_svg_failed/SE0103.svg",
+    "svg_sha256": "eae309f22215c9c1363c5428a7ac479db526b16d8ff12acc7d31ce1f67589d00",
+    "all_paths": [
+      "artifacts/converted_images/converted_svg_failed/SE0103.svg"
+    ],
+    "measurement": {
+      "measured_at": "2026-12-11T20:05:51.423452+00:00",
+      "renderers": {
+        "mupdf": {
+          "satisfactory": false,
+          "failures": [
+            "normalized_mse_outside_limit",
+            "foreground_mse_outside_limit",
+            "edge_alignment_outside_limit",
+            "foreground_iou_outside_limit"
+          ],
+          "metrics": {
+            "normalized_mse": 0.07015486806631088,
+            "foreground_mse": 0.14809273183345795,
+            "edge_alignment": 0.244252011179924,
+            "foreground_iou": 0.09403669724770643,
+            "foreground_iou_binary": 0.09403669724770643
+          },
+          "limits": {
+            "max_normalized_mse": 0.01,
+            "max_foreground_mse": 0.04,
+            "min_edge_alignment": 0.72,
+            "min_foreground_iou": 0.85,
+            "max_svg_elements": 80,
+            "max_path_commands": 160
+          },
+          "complexity": {
+            "parse_error": null,
+            "embedded_raster_count": 0,
+            "vector_element_count": 3,
+            "path_count": 1,
+            "path_command_count": 14,
+            "path_complexity_ratio": 4.6667
+          }
+        },
+        "librsvg": {
+          "satisfactory": false,
+          "failures": [
+            "normalized_mse_outside_limit",
+            "foreground_mse_outside_limit",
+            "edge_alignment_outside_limit",
+            "foreground_iou_outside_limit"
+          ],
+          "metrics": {
+            "normalized_mse": 0.06954982131719589,
+            "foreground_mse": 0.14935867488384247,
+            "edge_alignment": 0.23161305487155914,
+            "foreground_iou": 0.0911214953271028,
+            "foreground_iou_binary": 0.0911214953271028
+          },
+          "limits": {
+            "max_normalized_mse": 0.01,
+            "max_foreground_mse": 0.04,
+            "min_edge_alignment": 0.72,
+            "min_foreground_iou": 0.85,
+            "max_svg_elements": 80,
+            "max_path_commands": 160
+          },
+          "complexity": {
+            "parse_error": null,
+            "embedded_raster_count": 0,
+            "vector_element_count": 3,
+            "path_count": 1,
+            "path_command_count": 14,
+            "path_complexity_ratio": 4.6667
+          }
+        }
+      },
+      "width": 24,
+      "height": 39
+    }
+  },
+  "description_path": "docs/diagnostics_40_2026-12-13/19-SE0103/description.txt",
+  "description_sha256": "e5fa003c53903a4888dcd36baf9736a51e00c1310c0e5cc1d9855b4ad1722ef3",
+  "description": "Wie AC0831 (Anstelle von CO^2/ 2 hochgestellt sollte CO^2/ 2 tiefgestellt geschrieben werden. Abweichung: nach rechts gekippt. Der Text ist waagrecht geschrieben. Abweichung: nach rechts gekippt. Der Text ist waagrecht geschrieben.",
+  "classification": {
+    "schema": "catalog_geometry_classes_v1",
+    "class_id": "disk_label",
+    "label": "Kreis/Ellipse mit Text und optionalen Anschlüssen",
+    "basis": "visual_audit",
+    "reason": "Kreis mit Randkontur und Beschriftung CO mit hochgestellter Ziffer; je nach sichtbarer Variante ohne Anschluss oder mit einem geraden mittigen Anschluss.",
+    "subclass_id": "circle_label_co_mit_hochgestellter_ziffer",
+    "review_evidence": {
+      "batch": "full_catalog_2026-11-13",
+      "sheet": "page_12.png",
+      "sheet_sha256": "6c36f1d3638101d0d2beb42c83122b033484d625bcf7fb64ac81a4fe820c76ec",
+      "cell": 31
+    },
+    "description_issue": "reference_or_vague",
+    "model_modules": [
+      "SemanticBadgeRuntime",
+      "ShortLabelDisk",
+      "LabeledDisk"
+    ],
+    "model_limit": "Kreis und Kurztext vorhanden; Ellipsen, beliebige Labels und Anbauten nur teilweise.",
+    "model_scope": "partial",
+    "conversion_proven": false,
+    "review_status": "agent_visual_audit"
+  },
+  "failures": {
+    "mupdf": [
+      "normalized_mse_outside_limit",
+      "foreground_mse_outside_limit",
+      "edge_alignment_outside_limit",
+      "foreground_iou_outside_limit"
+    ],
+    "librsvg": [
+      "normalized_mse_outside_limit",
+      "foreground_mse_outside_limit",
+      "edge_alignment_outside_limit",
+      "foreground_iou_outside_limit"
+    ]
+  },
+  "input_notes": [
+    "Wiederverweis im Katalogtext; aufgelöster Workertext muss geprüft werden."
+  ],
+  "gui_jobs": [
+    {
+      "path": "artifacts/gui/62604d5ddbca4065b8e55e0876d93cf5/job.json",
+      "sha256": "1b15038f0ee178ca3d38587a5f429e022a435dfd150d94519c1d8eb52cd745fa",
+      "created": 1796677062.0567157,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": "",
+      "profile": "normal",
+      "seed": 9273537074399226891,
+      "selected_svg_matches": [],
+      "source_sha256": "5fe7b19a8a92cbcd38ca5f5ea458793cee5755fa22f02183c5ac848f098abf5e",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/c014ecc0f7234890bff631d2e1465f8b/job.json",
+      "sha256": "4301fa90dfa0bf56eb73b382dc50d8aaa5988b97443a9719ec736f90518a7cfe",
+      "created": 1796677057.8590286,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": "",
+      "profile": "normal",
+      "seed": 9392164823895416789,
+      "selected_svg_matches": [],
+      "source_sha256": "5fe7b19a8a92cbcd38ca5f5ea458793cee5755fa22f02183c5ac848f098abf5e",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/a0f12b0107ba44cb96157c1b78f0a534/job.json",
+      "sha256": "af3d7f9ddcab6565ad77b35af108094c108cff3cf905e9625022a44112d0f724",
+      "created": 1796677054.0332968,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": "",
+      "profile": "normal",
+      "seed": 10083727800241336435,
+      "selected_svg_matches": [],
+      "source_sha256": "5fe7b19a8a92cbcd38ca5f5ea458793cee5755fa22f02183c5ac848f098abf5e",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/ab01bad5595d415cad38f7cdeb75c696/job.json",
+      "sha256": "1555982d834584f42251820135ebad126e3a3f7b97b5233bd92e2a7c315de23a",
+      "created": 1796403984.307903,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": "",
+      "profile": "normal",
+      "seed": 9219727643366154185,
+      "selected_svg_matches": [],
+      "source_sha256": "5fe7b19a8a92cbcd38ca5f5ea458793cee5755fa22f02183c5ac848f098abf5e",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/339c1d23d8b640c5b32d5a7a8a0a8197/job.json",
+      "sha256": "6259a6237c9d7a6741f4ee95cc7fcd6c82fd717c23511535fae667a8a02e25b4",
+      "created": 1796403980.8432267,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": "",
+      "profile": "normal",
+      "seed": 12208188579684865827,
+      "selected_svg_matches": [],
+      "source_sha256": "5fe7b19a8a92cbcd38ca5f5ea458793cee5755fa22f02183c5ac848f098abf5e",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/132ee8f28f344d60a072a5e21af4b27b/job.json",
+      "sha256": "f9e902d50488b66cb0db41fa77aa3f60fbb24ff9639a073864947b19d83bd7fe",
+      "created": 1796403977.3766475,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": "",
+      "profile": "normal",
+      "seed": 861180458542867439,
+      "selected_svg_matches": [],
+      "source_sha256": "5fe7b19a8a92cbcd38ca5f5ea458793cee5755fa22f02183c5ac848f098abf5e",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/bf5bb0cdd4d64a4a8786c16833c24363/job.json",
+      "sha256": "189e63fda4edc575df81deb89b2d9604b68deace09ee3fb33cbf52e721d3df2f",
+      "created": 1795956311.2959788,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": "",
+      "profile": "normal",
+      "seed": 3287243918488460569,
+      "selected_svg_matches": [],
+      "source_sha256": "5fe7b19a8a92cbcd38ca5f5ea458793cee5755fa22f02183c5ac848f098abf5e",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/a86e4341889e474ebe3f8d00145a78d9/job.json",
+      "sha256": "cb84c4843d7e0f757cc3145fa8b5ce2c7fc4efa1c6056297143280a70884278a",
+      "created": 1795956307.468457,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": "",
+      "profile": "normal",
+      "seed": 10732885414785348170,
+      "selected_svg_matches": [],
+      "source_sha256": "5fe7b19a8a92cbcd38ca5f5ea458793cee5755fa22f02183c5ac848f098abf5e",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/7fd88cf3e20341d99b76a1ee232ee532/job.json",
+      "sha256": "f9d8ce83f64d43b5654b04cc1c30217328ee691a2945578f0eb15366c0e514e1",
+      "created": 1795956299.5377152,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": "",
+      "profile": "normal",
+      "seed": 9746563661252005223,
+      "selected_svg_matches": [],
+      "source_sha256": "5fe7b19a8a92cbcd38ca5f5ea458793cee5755fa22f02183c5ac848f098abf5e",
+      "reports": []
+    }
+  ],
+  "cli_variant_files": [],
+  "cause_status": "no_valid_candidate",
+  "missing": [
+    "Keine bytegleiche Ergebniszuordnung des ausgewählten SVGs zu einem gleich beschriebenen GUI-Lauf",
+    "Aktuelle Runtimebindung und unabhängige Unterscheidung: Text / Kandidat / Prüfer",
+    "Zeit bis zum gültigen Export und CLI-Gegenüberstellung"
+  ],
+  "latest_same_description_job": "artifacts/gui/62604d5ddbca4065b8e55e0876d93cf5/job.json",
+  "evidenced_findings": [
+    "Gespeicherter Batchstatus: batch_error",
+    "Modellphase: models_exhausted, 1 Renderings, 1.5 s"
+  ],
+  "detailed_evidence": [
+    {
+      "path": "artifacts/gui/62604d5ddbca4065b8e55e0876d93cf5/output/reports/batch_failure_summary.csv",
+      "sha256": "fbaf34f2e96a3f75c6b9225dde07401a2c9bb414003f606be81fce200d9c9e3a",
+      "rows": [
+        {
+          "filename": "UPLOAD.png",
+          "status": "batch_error",
+          "reason": "DescriptionRejected",
+          "details": "missing_described_object_inventory",
+          "log_file": "UPLOAD_element_validation.log",
+          "reachability_reason": "stagnation",
+          "report_code": "NR001",
+          "exit_code": "20"
+        }
+      ]
+    },
+    {
+      "path": "artifacts/gui/62604d5ddbca4065b8e55e0876d93cf5/output/reports/conversion_run_manifest.json",
+      "sha256": "ce744f484607664b39d4096e8156c0f3459d54ba9486a4f33877c43d5343fc16",
+      "data": {
+        "completed_at": "2026-12-07T20:57:45.334973Z",
+        "domain_failure_count": 0,
+        "draft_count": 0,
+        "execution_status": "finished",
+        "failure_count": 1,
+        "input_count": 1,
+        "pending_count": 0,
+        "processed_result_count": 0,
+        "resumed_result_count": 0,
+        "run_id": "catalog-20261207T205743Z-17952c71",
+        "run_seed": 9273537074399226891,
+        "schema_version": "conversion_run_manifest_v1",
+        "stage": "complete",
+        "started_at": "2026-12-07T20:57:43.450251Z",
+        "successful_count": 0,
+        "technical_failure_count": 1,
+        "timeout_count": 0,
+        "validated_count": 0
+      }
+    },
+    {
+      "path": "artifacts/gui/62604d5ddbca4065b8e55e0876d93cf5/output/search/progress.jsonl",
+      "sha256": "9ec6cf80e0ef98ea8cbadc5a7b36173a6860679c90fd3f7b07372cb55703ca4c",
+      "terminal_events": [
+        {
+          "source": "C:\\Users\\marku\\myCloud\\imageConverter\\artifacts\\gui\\62604d5ddbca4065b8e55e0876d93cf5\\input\\UPLOAD.png",
+          "scope": "intermediate",
+          "candidate_source": "model",
+          "event": "image_search_context_finished",
+          "satisfactory": false,
+          "stop_reason": "models_exhausted",
+          "elapsed_seconds": 1.5,
+          "limit_seconds": 60.0,
+          "minimum_seconds": 30.0,
+          "max_seconds": 120.0,
+          "time_extensions": 0,
+          "candidate_evaluations": 1,
+          "model_evaluations": 0,
+          "render_cache_hits": 0,
+          "renderings": 1,
+          "render_budget": 4096,
+          "render_failures": 0,
+          "global_stop_reason": null,
+          "full_scene_validations": 0,
+          "search_seed": "9273537074399226891",
+          "render_sequence_sha256": "162bd7937ebd7670a3265daa99fa2f526d7618950dc4f6353d75bbfc0d4e4aff"
+        }
+      ],
+      "model_outcomes": {
+        "unsupported": 41
+      }
+    }
+  ],
+  "citations": [
+    "artifacts/gui/62604d5ddbca4065b8e55e0876d93cf5/job.json",
+    "artifacts/gui/62604d5ddbca4065b8e55e0876d93cf5/output/reports/batch_failure_summary.csv",
+    "artifacts/gui/62604d5ddbca4065b8e55e0876d93cf5/output/reports/conversion_run_manifest.json",
+    "artifacts/gui/62604d5ddbca4065b8e55e0876d93cf5/output/search/progress.jsonl"
+  ],
+  "frozen_image": "docs/diagnostics_40_2026-12-13/19-SE0103/original.jpg",
+  "frozen_svg": "docs/diagnostics_40_2026-12-13/19-SE0103/selected.svg"
+}

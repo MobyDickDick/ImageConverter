@@ -46,6 +46,21 @@ PROFILES = {"quick": (35, 45), "normal": (60, 120), "thorough": (120, 240),
 DESCRIPTION_VALIDATION_VERSION = 22
 
 
+def source_revision():
+    """Identify the Python sources a newly started server would load."""
+    digest = hashlib.sha256()
+    for path in sorted((ROOT / 'src').rglob('*.py')):
+        digest.update(path.relative_to(ROOT).as_posix().encode('utf-8'))
+        digest.update(b'\0')
+        digest.update(path.read_bytes())
+    return digest.hexdigest()
+
+
+# Capture once: re-reading files in /api/config would mislabel old imports
+# as current after an edit while the server is still running.
+LOADED_SOURCE_REVISION = source_revision()
+
+
 def explicit_sample_selected(job):
     """A deliberate attachment takes precedence over automatic reuse settings."""
     return bool(job.get('sample') and not job.get('sample_disabled') and (
@@ -321,6 +336,40 @@ class Jobs:
                 or not job.get('result') or job.get('quality') != 'passed'))
             if export:
                 job['export_revision'] = export.stat().st_mtime_ns
+                from src.imageConverterQualityStatus import export_evidence
+                content = export.read_bytes()
+                digest = hashlib.sha256(content).hexdigest()
+                key = (digest, hashlib.sha256((folder/'source.png').read_bytes()).hexdigest(),
+                       job.get('description', ''))
+                if job['status'] == 'running':
+                    evidence = dict(status='unverified', svg_sha256=digest,
+                                    independent_semantic_status='unverified')
+                elif stored.get('_export_evidence_key') != key:
+                    stored['_export_evidence'] = export_evidence(
+                        folder/'source.png', export, job.get('description', ''))
+                    stored['_export_evidence_key'] = key
+                    evidence = stored['_export_evidence']
+                else:
+                    evidence = stored['_export_evidence']
+                job['export_quality'] = evidence
+                job['export_sha256'] = digest
+                job['preview_sha256'] = (hashlib.sha256(preview.read_bytes()).hexdigest()
+                                         if preview.is_file() else None)
+                if evidence['status'] != 'passed':
+                    job['quality'] = 'warning'
+                    job['export_draft'] = True
+                    job['message'] = ('SVG verfügbar. Exportprüfung: '+evidence['status']+
+                        '. Vollständige fachliche Abnahme: ungeprüft.')
+                else:
+                    job['message'] = ('SVG verfügbar. Beide Renderer und unterstützte '
+                        'Runtime-Beschreibungsprüfungen bestanden. Vollständige fachliche Abnahme: ungeprüft.')
+            else:
+                job['export_quality'] = dict(status='no_export', independent_semantic_status='unverified')
+                if job.get('quality') == 'passed':
+                    job['quality'] = 'warning'
+                    job['message'] = 'Keine SVG-Ausgabe verfügbar. Exportprüfung: no_export.'
+            job.pop('_export_evidence_key', None)
+            job.pop('_export_evidence', None)
             from src.imageConverterPreview import AttemptJournal
             job['attempt_count'] = AttemptJournal(folder).count
             log = folder / "console.log"
@@ -937,6 +986,13 @@ class Jobs:
                 preview_description = folder/'preview-description.txt'
                 preview_description.write_text(job['description'] if job.get('description_resolution_error')
                     else resolve_similarity_description(job['description'], catalog).text, encoding='utf-8')
+                worker_text = preview_description.read_text(encoding='utf-8')
+                job['worker_description'] = worker_text
+                job['worker_description_sha256'] = hashlib.sha256(worker_text.encode('utf-8')).hexdigest()
+                (folder/'worker-description.json').write_text(json.dumps(dict(
+                    text=worker_text, sha256=job['worker_description_sha256'],
+                    resolution_error=job.get('description_resolution_error', '')),
+                    ensure_ascii=False, indent=2), encoding='utf-8')
                 environment.update(ICC_GUI_PREVIEW_SOURCE=str(folder / 'source.png'),
                                    ICC_GUI_HISTORY_DATABASE=str(self.directory/'search-history.sqlite'),
                                    ICC_GUI_SOURCE_SHA256=job.get('source_sha256', ''),
@@ -1645,6 +1701,19 @@ def result_known_geometry_error(svg: Path, description: str) -> str:
     return ''
 
 
+def result_relation_report(svg: Path, description: str) -> dict:
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions
+    from src.iCCModules.imageCompositeConverterDescriptionScene import scene_relation_report
+    try:
+        resolved = resolve_similarity_description(description, catalog_descriptions())
+        scene = description_assertions(resolved.text)['description_scene']
+        return scene_relation_report(svg.read_text(encoding='utf-8'), scene)
+    except (OSError, ValueError, SyntaxError, KeyError, TypeError) as exc:
+        return dict(scope='compiled_scene_relations_only', translation_status='unsupported',
+                    geometry_status='unchecked', geometry_error=str(exc),
+                    complete_semantic_certification=False)
+
+
 def contain_result(path: Path, job: dict) -> None:
     """Normalize only a newly generated job artifact, never its uploaded sample."""
     from src.iCCModules.imageCompositeConverterSvgComponents import parse_components
@@ -1665,6 +1734,7 @@ def contain_result(path: Path, job: dict) -> None:
 
 
 def reject_description_result(result: Path, job: dict, *, previous_result: Path | None = None) -> bool:
+    job['relation_check'] = result_relation_report(result, job.get('description', ''))
     error = result_description_error(result, job.get('description', ''))
     known_error = result_known_geometry_error(result,job.get('description',''))
     job['known_geometry_error'] = known_error
@@ -1683,6 +1753,8 @@ def reject_description_result(result: Path, job: dict, *, previous_result: Path 
                            description_validation_version=DESCRIPTION_VALIDATION_VERSION,
                            message='Der neue Entwurf verletzt verstandene Geometrievorgaben. '
                                    'Das bisherige geometrisch geprüfte Ergebnis bleibt erhalten.')
+                job['rejected_relation_check'] = job['relation_check']
+                job['relation_check'] = result_relation_report(previous_result, job.get('description', ''))
                 return True
         job.update(status='error',result=False,quality='warning',geometric_draft=False,
                    result_rejection=('description_inventory' if result_inventory_error(result,job.get('description',''),require_description=True)
@@ -2238,9 +2310,13 @@ class Handler(BaseHTTPRequestHandler):
                       "/attempts.css": ("attempts.css", "text/css; charset=utf-8"),
                       "/style.css": ("style.css", "text/css; charset=utf-8")}
             if self.command == "GET":
+                if path == '/api/tests/background':
+                    from tools.cyclic_tests import payload
+                    return self.json(payload())
                 if path == '/api/config':
                     return self.json(dict(native_file_dialogs=os.name == 'nt',
                         application='imageconverter_gui', api_version=1,
+                        source_revision=LOADED_SOURCE_REVISION,
                         workbench_native_exports=True,
                         workbench_description_updates=True,
                         parallel_background_conversion=True,
@@ -2519,7 +2595,12 @@ def existing_gui(port: int, directory: Path, *, warn_outdated: bool = False) -> 
                 and isinstance(config.get('data_directory'), str)
                 and Path(config['project_root']).resolve() == ROOT.resolve()
                 and Path(config['data_directory']).resolve() == directory.resolve()):
-            if warn_outdated and not config.get('parallel_background_conversion'):
+            if warn_outdated and config.get('source_revision') != source_revision():
+                print('Der laufende Webserver verwendet einen älteren oder unbekannten '
+                      'Code-Stand. Korrekturen auf der Festplatte sind dort noch nicht aktiv. '
+                      'Bitte stopWebServer.cmd und danach startWebServer.cmd ausführen; '
+                      'anschliessend die Browserseite neu laden.', flush=True)
+            elif warn_outdated and not config.get('parallel_background_conversion'):
                 print('Der laufende Webserver verwendet noch eine ältere Version, die '
                       'manuelle Konvertierungen während des Hintergrunddienstes blockieren kann. '
                       'Bitte stopWebServer.cmd und danach startWebServer.cmd ausführen; '

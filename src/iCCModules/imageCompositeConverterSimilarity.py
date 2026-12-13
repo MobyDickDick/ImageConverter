@@ -9,6 +9,7 @@ from dataclasses import dataclass
 import re
 from collections.abc import Callable, Mapping
 from pathlib import Path
+import hashlib
 
 
 class SimilarityReferenceError(ValueError):
@@ -26,7 +27,7 @@ _REFERENCE = re.compile(
     r'farbverlauf|farbgebung|farbe[n]?)\s*(?::\s*)?(?:(?:ist|sind)\s+)?'
     r'(?:(?:ähnlich|aehnlich|gleich)\s+)?wie\s+(?:(?:in|bei|bild)\s+)?'
     r'(?P<name>(?!'+_PROSE_NAME+r'\b(?![.-]\w))'+_NAME+r')(?![\w/\\-]|\.\w)', re.I)
-_ALIAS = re.compile(r'^\s*wie\s+(?P<name>'+_NAME+r')\s*[,.:;]?\s*', re.I)
+_ALIAS = re.compile(r'^\s*wie\s+(?P<name>(?!'+_PROSE_NAME+r'\b(?![.-]\w))'+_NAME+r')\s*[,.:;]?\s*', re.I)
 _COLOR = re.compile(
     r'(?<!\w)(?:#[0-9a-f]{6}\b|(?:hell|dunkel)?(?:grau|blau|grün|gruen|rot|gelb|'
     r'braun|violett|schwarz|weiß|weiss)(?:e[nrms]?)?\b|rosa\b|orange(?:n|s|r|m)?\b)', re.I)
@@ -215,13 +216,15 @@ def resolve_similarity_description(
     base_name: Callable[[str], str] | None = None,
     _visited: tuple[str, ...] = (), _legacy: bool = False,
 ) -> SimilarityDescription:
-    """Expand scoped references; leave existing unscoped user aliases unchanged.
+    """Expand scoped references and leading catalog aliases.
 
     Exact variant names win over a family fallback. Resolution has a hard depth
     and size bound, preserves quoted labels, and never accesses image files.
     """
     matches = list(_REFERENCE.finditer(_outside_quotes(text)))
-    alias = _ALIAS.match(_outside_quotes(text)) if _legacy else None
+    if re.search(r'unzugeordnete wurzelform|bis zur fachlichen zuordnung', _outside_quotes(text), re.I):
+        raise SimilarityReferenceError('Platzhalterbeschreibung: fachliche Beschreibung fehlt.')
+    alias = _ALIAS.match(_outside_quotes(text))
     if not matches and not alias:
         return SimilarityDescription(text)
     if len(_visited) >= 16 or len(text) > 48000:
@@ -230,8 +233,8 @@ def resolve_similarity_description(
     refs = []
     sources = {}
     own = text
-    if alias and not matches:
-        matches = [alias]
+    if alias:
+        matches = [alias, *matches]
     for match in reversed(matches):
         prefix = _outside_quotes(text[:match.start()])
         if re.search(r'\b(?:nicht|keine?)\s*$', prefix, re.I):
@@ -254,13 +257,32 @@ def resolve_similarity_description(
             if dimension in sources and sources[dimension][0] != key:
                 raise SimilarityReferenceError('Bitte pro Form bzw. Farbe nur eine Referenz angeben.')
             sources[dimension] = (key, resolved.text)
-            refs.append(dict(aspect=dimension, requested=requested, key=key, description=resolved.text))
+            refs.append(dict(aspect=dimension, requested=requested, key=key, description=resolved.text,
+                             original_description=donor,
+                             description_sha256=hashlib.sha256(resolved.text.encode('utf-8')).hexdigest()))
         refs.extend(resolved.references)
         if len(refs) > 64:
             raise SimilarityReferenceError('Die Beschreibung enthält zu viele verschachtelte Bildreferenzen (maximal 64).')
         own = own[:match.start()]+own[match.end():]
-    own = re.sub(r'^[\s,.;:]*(?:(?:aber|jedoch)\s+)?', '', own, flags=re.I).strip(' ;,')
-    own = re.sub(r'[.;,]\s*[.;,]+', '.', own).strip(' ;,.')
+    own = _unquoted_sub(r'^[\s,.;:]*(?:(?:aber|jedoch)\s+)?', '', own).strip(' ;,')
+    own = _unquoted_sub(r'[.;,]\s*[.;,]+', '.', own).strip(' ;,.')
+    if alias:
+        if len(matches) > 1:
+            raise SimilarityReferenceError('Vollreferenz und Aspektreferenz sind nicht eindeutig kombinierbar.')
+        if _ALIAS.match(_outside_quotes(own)) or re.search(
+                r'gedreht|rotiert|drehlage|gekippt|drehung|anstelle|anstatt', _outside_quotes(own), re.I):
+            raise SimilarityReferenceError(
+                f'Referenz „{alias["name"]}“ aufgelöst; Variantenänderung noch offen: {own}')
+        # Full aliases inherit all prose, including topology and quoted labels.
+        # Scoped references below deliberately project only the requested aspect.
+        inherited = _exceptions(sources['shape'][1], own)
+        if _paint(own):
+            inherited = _apply_paint(_shape_text(inherited),
+                                     {**_paint(inherited), **_paint(own)}, {})
+        effective = _space('. '.join(p.strip(' .;,') for p in (inherited, own) if p.strip(' .;,'))+'.')
+        if len(effective) > 48000:
+            raise SimilarityReferenceError('Die aufgelöste Bildbeschreibung ist zu lang.')
+        return SimilarityDescription(effective, tuple(reversed(refs)))
     shape = _exceptions(_shape_text(sources['shape'][1]), own) if 'shape' in sources else ''
     if 'shape' in sources and not shape.strip(' .;,'):
         raise SimilarityReferenceError('Die Formreferenz ergibt nach den Ausnahmen keine Formbeschreibung. Bitte die gewünschte Form konkret beschreiben.')
@@ -293,8 +315,8 @@ def resolve_similarity_description(
 
 def resolve_catalog_similarity_description(text: str, root: Path) -> SimilarityDescription:
     """Resolve at standalone input boundaries; ordinary prose needs no catalog."""
-    if not _REFERENCE.search(_outside_quotes(text)):
-        return SimilarityDescription(text)
+    if not (_REFERENCE.search(_outside_quotes(text)) or _ALIAS.match(_outside_quotes(text))):
+        return resolve_similarity_description(text, {})
     from src.iCCModules.imageCompositeConverterDescriptions import loadCatalogDescriptionMappingImpl
     from src.iCCModules.imageCompositeConverterNaming import getBaseNameFromFileImpl
     return resolve_similarity_description(text, loadCatalogDescriptionMappingImpl(root),

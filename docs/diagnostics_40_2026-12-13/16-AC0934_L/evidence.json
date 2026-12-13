@@ -1,0 +1,973 @@
+{
+  "id": "16-AC0934_L",
+  "filename": "AC0934_L.jpg",
+  "class_id": "disk_label",
+  "image": "artifacts/images_to_convert/AC0934_L.jpg",
+  "image_sha256": "d3dd4aa419e7d59c30822d6a833cb7321d7003fc84cf382978dcbee07c864483",
+  "selected": {
+    "svg": "artifacts/converted_images/converted_svgs/AC0934_L.svg",
+    "svg_sha256": "04ec75bbc7b4b4887a71c6964fcbadacf78e72294e9fefbf8d86164d974bc27a",
+    "all_paths": [
+      "artifacts/converted_images/converted_svgs/AC0934_L.svg"
+    ],
+    "measurement": {
+      "measured_at": "2026-12-11T20:00:49.857010+00:00",
+      "renderers": {
+        "mupdf": {
+          "satisfactory": false,
+          "failures": [
+            "normalized_mse_outside_limit",
+            "edge_alignment_outside_limit",
+            "foreground_iou_outside_limit"
+          ],
+          "metrics": {
+            "normalized_mse": 0.023373303934931755,
+            "foreground_mse": 0.037499718368053436,
+            "edge_alignment": 0.3259078562259674,
+            "foreground_iou": 0.26804123711340205,
+            "foreground_iou_binary": 0.26804123711340205
+          },
+          "limits": {
+            "max_normalized_mse": 0.01,
+            "max_foreground_mse": 0.04,
+            "min_edge_alignment": 0.72,
+            "min_foreground_iou": 0.85,
+            "max_svg_elements": 80,
+            "max_path_commands": 160
+          },
+          "complexity": {
+            "parse_error": null,
+            "embedded_raster_count": 0,
+            "vector_element_count": 4,
+            "path_count": 0,
+            "path_command_count": 0,
+            "path_complexity_ratio": 0.0
+          }
+        },
+        "librsvg": {
+          "satisfactory": false,
+          "failures": [
+            "normalized_mse_outside_limit",
+            "edge_alignment_outside_limit",
+            "foreground_iou_outside_limit"
+          ],
+          "metrics": {
+            "normalized_mse": 0.023463554680347443,
+            "foreground_mse": 0.03766654059290886,
+            "edge_alignment": 0.3259078562259674,
+            "foreground_iou": 0.26804123711340205,
+            "foreground_iou_binary": 0.26804123711340205
+          },
+          "limits": {
+            "max_normalized_mse": 0.01,
+            "max_foreground_mse": 0.04,
+            "min_edge_alignment": 0.72,
+            "min_foreground_iou": 0.85,
+            "max_svg_elements": 80,
+            "max_path_commands": 160
+          },
+          "complexity": {
+            "parse_error": null,
+            "embedded_raster_count": 0,
+            "vector_element_count": 4,
+            "path_count": 0,
+            "path_command_count": 0,
+            "path_complexity_ratio": 0.0
+          }
+        }
+      },
+      "width": 45,
+      "height": 25
+    }
+  },
+  "description_path": "docs/diagnostics_40_2026-12-13/16-AC0934_L/description.txt",
+  "description_sha256": "0e027c0c7e942922fc3c17e272fc61d4f18fbb7ec4da342c022bd983dc7b5502",
+  "description": "Unzugeordnete Wurzelform aus der Serie AC0934. Dokumentiert ist die große Variante (L) als Einzelbild ohne finale Familienzuordnung. Geometrie-Hinweis: Grundform und Anbauteile sollten analog zu den bereits detaillierten Kreis-/Kellen-Familien beschrieben werden (zuerst Grundkörper wie Kreis/Ellipse/Rechteck/Polygon, danach Leitungen/Griffe/Dreiecke, anschließend vorhandene Zeichenkette im Symbol). Konverter-Hinweis: Bis zur fachlichen Zuordnung als \"manuell prüfen\" behandeln; automatische Nachzeichnung ist nur nach expliziter Geometrie- und Textklassifizierung belastbar. Der Griff liegt auf einer Symmetrieachse des Kreises.",
+  "classification": {
+    "schema": "catalog_geometry_classes_v1",
+    "class_id": "disk_label",
+    "label": "Kreis/Ellipse mit Text und optionalen Anschlüssen",
+    "basis": "visual_audit",
+    "reason": "Runder beschrifteter Messkreis (Lux, Q oder V), je nach Variante mit geradem Anschluss oben, unten, links oder rechts.",
+    "subclass_id": null,
+    "review_evidence": null,
+    "description_issue": "placeholder",
+    "model_modules": [
+      "SemanticBadgeRuntime",
+      "ShortLabelDisk",
+      "LabeledDisk"
+    ],
+    "model_limit": "Kreis und Kurztext vorhanden; Ellipsen, beliebige Labels und Anbauten nur teilweise.",
+    "model_scope": "partial",
+    "conversion_proven": false,
+    "review_status": "agent_visual_audit"
+  },
+  "failures": {
+    "mupdf": [
+      "normalized_mse_outside_limit",
+      "edge_alignment_outside_limit",
+      "foreground_iou_outside_limit"
+    ],
+    "librsvg": [
+      "normalized_mse_outside_limit",
+      "edge_alignment_outside_limit",
+      "foreground_iou_outside_limit"
+    ]
+  },
+  "input_notes": [
+    "Platzhalter statt vollständiger geometrischer Beschreibung vorhanden; Wirkung im Lauf nicht belegt.",
+    "Wiederverweis im Katalogtext; aufgelöster Workertext muss geprüft werden."
+  ],
+  "gui_jobs": [
+    {
+      "path": "artifacts/gui/53c756b6e0bc416cbbb38099aabecaaf/job.json",
+      "sha256": "6b217b7aa75a8f17f28ef6c674d04e0a7473f9cb30ad2497622cbc5b12077637",
+      "created": 1797064425.7645333,
+      "status": "error",
+      "quality": "warning",
+      "description_matches": true,
+      "description_error": "primitive_relation:description_scene:missing_related_objects",
+      "description_resolution_error": "",
+      "profile": "normal",
+      "seed": 4412506223598722793,
+      "selected_svg_matches": [
+        "sample.svg"
+      ],
+      "source_sha256": "ea0fd738cf6f76b859fb20527aab3898b684b854dd69b20ce10fcf32d016e7e8",
+      "reports": [
+        {
+          "path": "artifacts/gui/53c756b6e0bc416cbbb38099aabecaaf/output/refined.json",
+          "sha256": "23b7dd48b135be1a642bb9b4726436ae2dd1932c62a35d791d7cc50ed3fd97b8",
+          "phases": [
+            {
+              "phase": "report",
+              "stop_reason": "description_fit_failed",
+              "evaluations": 2,
+              "elapsed_seconds": null,
+              "passed": false,
+              "model_confirmed": null,
+              "description_error": "primitive_relation:description_scene:missing_related_objects",
+              "result": false,
+              "operators": null,
+              "native_resize_actions": null,
+              "translation_status": null,
+              "issues": null,
+              "uncompiled_relations": null,
+              "model_state": null,
+              "model_reason": null,
+              "model_attempts": 0,
+              "model_outcomes": {},
+              "first_improvement": null,
+              "last_improvement": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "artifacts/gui/a83ceee3d80b4183b277b1b285d6f9e0/job.json",
+      "sha256": "c98769ecea0e60ddbdd3b6e6c3feec687bcc715f0defaa0d09868ffa3edfe028",
+      "created": 1797064416.0591738,
+      "status": "error",
+      "quality": "warning",
+      "description_matches": true,
+      "description_error": "primitive_relation:description_scene:missing_related_objects",
+      "description_resolution_error": "",
+      "profile": "normal",
+      "seed": 14795359638141974664,
+      "selected_svg_matches": [
+        "sample.svg"
+      ],
+      "source_sha256": "ea0fd738cf6f76b859fb20527aab3898b684b854dd69b20ce10fcf32d016e7e8",
+      "reports": [
+        {
+          "path": "artifacts/gui/a83ceee3d80b4183b277b1b285d6f9e0/output/refined.json",
+          "sha256": "b21269ebf4d9a74e2222579423cf50f4e68e406b54ec20a422527fc4489a18cc",
+          "phases": [
+            {
+              "phase": "report",
+              "stop_reason": "description_fit_failed",
+              "evaluations": 2,
+              "elapsed_seconds": null,
+              "passed": false,
+              "model_confirmed": null,
+              "description_error": "primitive_relation:description_scene:missing_related_objects",
+              "result": false,
+              "operators": null,
+              "native_resize_actions": null,
+              "translation_status": null,
+              "issues": null,
+              "uncompiled_relations": null,
+              "model_state": null,
+              "model_reason": null,
+              "model_attempts": 0,
+              "model_outcomes": {},
+              "first_improvement": null,
+              "last_improvement": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "artifacts/gui/422f270246b74292a80627e706567357/job.json",
+      "sha256": "8dbbf2cebeb6f7f656bdca41f46b1bf169b2c7183fcec504e7cab6e6a38ec671",
+      "created": 1797064406.7845185,
+      "status": "error",
+      "quality": "warning",
+      "description_matches": true,
+      "description_error": "primitive_relation:description_scene:missing_related_objects",
+      "description_resolution_error": "",
+      "profile": "normal",
+      "seed": 13785567591319876675,
+      "selected_svg_matches": [
+        "sample.svg"
+      ],
+      "source_sha256": "ea0fd738cf6f76b859fb20527aab3898b684b854dd69b20ce10fcf32d016e7e8",
+      "reports": [
+        {
+          "path": "artifacts/gui/422f270246b74292a80627e706567357/output/refined.json",
+          "sha256": "623f4982fa27707d84bad9336164a6f7a008a45871d7cdddeeffbf2300507989",
+          "phases": [
+            {
+              "phase": "report",
+              "stop_reason": "description_fit_failed",
+              "evaluations": 2,
+              "elapsed_seconds": null,
+              "passed": false,
+              "model_confirmed": null,
+              "description_error": "primitive_relation:description_scene:missing_related_objects",
+              "result": false,
+              "operators": null,
+              "native_resize_actions": null,
+              "translation_status": null,
+              "issues": null,
+              "uncompiled_relations": null,
+              "model_state": null,
+              "model_reason": null,
+              "model_attempts": 0,
+              "model_outcomes": {},
+              "first_improvement": null,
+              "last_improvement": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "artifacts/gui/de37414c87ef4a088f2f00b4bcab5008/job.json",
+      "sha256": "fbd41156a123278787d089174f63b6e6e21fb670a8becca399f4cdb960cba47d",
+      "created": 1796544838.7725713,
+      "status": "error",
+      "quality": "warning",
+      "description_matches": true,
+      "description_error": "logical_object_count:circle:1:0",
+      "description_resolution_error": "",
+      "profile": "normal",
+      "seed": 5865943376569943357,
+      "selected_svg_matches": [],
+      "source_sha256": "ea0fd738cf6f76b859fb20527aab3898b684b854dd69b20ce10fcf32d016e7e8",
+      "reports": [
+        {
+          "path": "artifacts/gui/de37414c87ef4a088f2f00b4bcab5008/output/refined.json",
+          "sha256": "9c1a2f3564cc2527e326433848d99bf03dfad809b926eae42a1ea970159265d6",
+          "phases": [
+            {
+              "phase": "report",
+              "stop_reason": "description_fit_failed",
+              "evaluations": 2,
+              "elapsed_seconds": null,
+              "passed": false,
+              "model_confirmed": null,
+              "description_error": "logical_object_count:circle:1:0",
+              "result": false,
+              "operators": null,
+              "native_resize_actions": null,
+              "translation_status": null,
+              "issues": null,
+              "uncompiled_relations": null,
+              "model_state": null,
+              "model_reason": null,
+              "model_attempts": 0,
+              "model_outcomes": {},
+              "first_improvement": null,
+              "last_improvement": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "artifacts/gui/9b306e0bf8454355b39c94650cf0d940/job.json",
+      "sha256": "ebba979c1dede73b4e2f3200fdf08263cf2f4e01a7d473a37fa7596217c3fbe3",
+      "created": 1796544833.6947384,
+      "status": "error",
+      "quality": "warning",
+      "description_matches": true,
+      "description_error": "logical_object_count:circle:1:0",
+      "description_resolution_error": "",
+      "profile": "normal",
+      "seed": 1560339507138322649,
+      "selected_svg_matches": [],
+      "source_sha256": "ea0fd738cf6f76b859fb20527aab3898b684b854dd69b20ce10fcf32d016e7e8",
+      "reports": [
+        {
+          "path": "artifacts/gui/9b306e0bf8454355b39c94650cf0d940/output/refined.json",
+          "sha256": "30abcae0b79b7297c3c033d5089373a6c600f69e1ec88e0a91cecb5f931d4c56",
+          "phases": [
+            {
+              "phase": "report",
+              "stop_reason": "description_fit_failed",
+              "evaluations": 2,
+              "elapsed_seconds": null,
+              "passed": false,
+              "model_confirmed": null,
+              "description_error": "logical_object_count:circle:1:0",
+              "result": false,
+              "operators": null,
+              "native_resize_actions": null,
+              "translation_status": null,
+              "issues": null,
+              "uncompiled_relations": null,
+              "model_state": null,
+              "model_reason": null,
+              "model_attempts": 0,
+              "model_outcomes": {},
+              "first_improvement": null,
+              "last_improvement": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "artifacts/gui/04f99123dc5844a3adb33cb059f0df39/job.json",
+      "sha256": "7fa19556e20950d8f86985f48c4d4dcd0a85f3b36c2fd67f3365fd2926a51788",
+      "created": 1796544828.253668,
+      "status": "error",
+      "quality": "warning",
+      "description_matches": true,
+      "description_error": "logical_object_count:circle:1:0",
+      "description_resolution_error": "",
+      "profile": "normal",
+      "seed": 7289292641079403492,
+      "selected_svg_matches": [],
+      "source_sha256": "ea0fd738cf6f76b859fb20527aab3898b684b854dd69b20ce10fcf32d016e7e8",
+      "reports": [
+        {
+          "path": "artifacts/gui/04f99123dc5844a3adb33cb059f0df39/output/refined.json",
+          "sha256": "41d59e949d498a9eef7c4a96ad262e5a0971487adb7aee874f20074aec6aa243",
+          "phases": [
+            {
+              "phase": "report",
+              "stop_reason": "description_fit_failed",
+              "evaluations": 2,
+              "elapsed_seconds": null,
+              "passed": false,
+              "model_confirmed": null,
+              "description_error": "logical_object_count:circle:1:0",
+              "result": false,
+              "operators": null,
+              "native_resize_actions": null,
+              "translation_status": null,
+              "issues": null,
+              "uncompiled_relations": null,
+              "model_state": null,
+              "model_reason": null,
+              "model_attempts": 0,
+              "model_outcomes": {},
+              "first_improvement": null,
+              "last_improvement": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "artifacts/gui/2879da01d6574c3ba48cdbce88e8b202/job.json",
+      "sha256": "7af29cd3dec5d77306680095e3e31b916fcbfa56c1da46ea8c0eec5385fb915a",
+      "created": 1796331858.3556328,
+      "status": "error",
+      "quality": "warning",
+      "description_matches": true,
+      "description_error": "logical_object_count:circle:1:0",
+      "description_resolution_error": "",
+      "profile": "normal",
+      "seed": 2753739075426133384,
+      "selected_svg_matches": [],
+      "source_sha256": "ea0fd738cf6f76b859fb20527aab3898b684b854dd69b20ce10fcf32d016e7e8",
+      "reports": [
+        {
+          "path": "artifacts/gui/2879da01d6574c3ba48cdbce88e8b202/output/refined.json",
+          "sha256": "6a69d6e7e45c451f8d3bf021cce95099bb6b1adf2312b97fe16148c119d4b569",
+          "phases": [
+            {
+              "phase": "report",
+              "stop_reason": "description_fit_failed",
+              "evaluations": 2,
+              "elapsed_seconds": null,
+              "passed": false,
+              "model_confirmed": null,
+              "description_error": "logical_object_count:circle:1:0",
+              "result": false,
+              "operators": null,
+              "native_resize_actions": null,
+              "translation_status": null,
+              "issues": null,
+              "uncompiled_relations": null,
+              "model_state": null,
+              "model_reason": null,
+              "model_attempts": 0,
+              "model_outcomes": {},
+              "first_improvement": null,
+              "last_improvement": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "artifacts/gui/9e95f2c277284b04839bc6bf2fc60224/job.json",
+      "sha256": "5ed4aa2019f976d30b849859a83cca6c3202996f80c36ffb8a29b68ad4cb45e7",
+      "created": 1796331837.6098876,
+      "status": "error",
+      "quality": "warning",
+      "description_matches": true,
+      "description_error": "logical_object_count:circle:1:0",
+      "description_resolution_error": "",
+      "profile": "normal",
+      "seed": 2398076041725882909,
+      "selected_svg_matches": [],
+      "source_sha256": "ea0fd738cf6f76b859fb20527aab3898b684b854dd69b20ce10fcf32d016e7e8",
+      "reports": [
+        {
+          "path": "artifacts/gui/9e95f2c277284b04839bc6bf2fc60224/output/refined.json",
+          "sha256": "ebaf0890192cabe5b062891698808e2e59514eaf82d9f6a062e0602d88504b94",
+          "phases": [
+            {
+              "phase": "report",
+              "stop_reason": "description_fit_failed",
+              "evaluations": 2,
+              "elapsed_seconds": null,
+              "passed": false,
+              "model_confirmed": null,
+              "description_error": "logical_object_count:circle:1:0",
+              "result": false,
+              "operators": null,
+              "native_resize_actions": null,
+              "translation_status": null,
+              "issues": null,
+              "uncompiled_relations": null,
+              "model_state": null,
+              "model_reason": null,
+              "model_attempts": 0,
+              "model_outcomes": {},
+              "first_improvement": null,
+              "last_improvement": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "artifacts/gui/1be645962bfc4904a98ec214cbe169fe/job.json",
+      "sha256": "d01ec7c1dda82e47442a0d8bb1bd555c3d5e46ed1c275100d108962c84c7e9f1",
+      "created": 1796331820.9063478,
+      "status": "error",
+      "quality": "warning",
+      "description_matches": true,
+      "description_error": "logical_object_count:circle:1:0",
+      "description_resolution_error": "",
+      "profile": "normal",
+      "seed": 13977992417797747960,
+      "selected_svg_matches": [],
+      "source_sha256": "ea0fd738cf6f76b859fb20527aab3898b684b854dd69b20ce10fcf32d016e7e8",
+      "reports": [
+        {
+          "path": "artifacts/gui/1be645962bfc4904a98ec214cbe169fe/output/refined.json",
+          "sha256": "513ebb3a3a380a6a860e1912ea0180d70d092451a23376bacec6d6d033d882ad",
+          "phases": [
+            {
+              "phase": "report",
+              "stop_reason": "description_fit_failed",
+              "evaluations": 2,
+              "elapsed_seconds": null,
+              "passed": false,
+              "model_confirmed": null,
+              "description_error": "logical_object_count:circle:1:0",
+              "result": false,
+              "operators": null,
+              "native_resize_actions": null,
+              "translation_status": null,
+              "issues": null,
+              "uncompiled_relations": null,
+              "model_state": null,
+              "model_reason": null,
+              "model_attempts": 0,
+              "model_outcomes": {},
+              "first_improvement": null,
+              "last_improvement": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "artifacts/gui/db4086568f3c4f55801f6a57c2af09ea/job.json",
+      "sha256": "38ebd624fff4122e3e3c2ed5c74c4e69bf5805bfeb81a6830239f41f4ab50e7d",
+      "created": 1795719784.6705709,
+      "status": "error",
+      "quality": "warning",
+      "description_matches": true,
+      "description_error": "logical_object_count:circle:1:0",
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 8147258978370800204,
+      "selected_svg_matches": [
+        "sample.svg"
+      ],
+      "source_sha256": "ea0fd738cf6f76b859fb20527aab3898b684b854dd69b20ce10fcf32d016e7e8",
+      "reports": [
+        {
+          "path": "artifacts/gui/db4086568f3c4f55801f6a57c2af09ea/output/refined.json",
+          "sha256": "e60df17abe047b460c671a69b3da484155d2b9471d53bb4f116eefd7ad2decbe",
+          "phases": [
+            {
+              "phase": "report",
+              "stop_reason": "description_fit_failed",
+              "evaluations": 2,
+              "elapsed_seconds": null,
+              "passed": false,
+              "model_confirmed": null,
+              "description_error": "logical_object_count:circle:1:0",
+              "result": false,
+              "operators": null,
+              "native_resize_actions": null,
+              "translation_status": null,
+              "issues": null,
+              "uncompiled_relations": null,
+              "model_state": null,
+              "model_reason": null,
+              "model_attempts": 0,
+              "model_outcomes": {},
+              "first_improvement": null,
+              "last_improvement": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "artifacts/gui/19da81adfb3849baabc4c499bf123abb/job.json",
+      "sha256": "d85b924fbbb614ddf5a72ebe7beb57205071df5731674cd198f9caa001fedd5d",
+      "created": 1795719779.8830047,
+      "status": "error",
+      "quality": "warning",
+      "description_matches": true,
+      "description_error": "logical_object_count:circle:1:0",
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 4675053422903132256,
+      "selected_svg_matches": [
+        "sample.svg"
+      ],
+      "source_sha256": "ea0fd738cf6f76b859fb20527aab3898b684b854dd69b20ce10fcf32d016e7e8",
+      "reports": [
+        {
+          "path": "artifacts/gui/19da81adfb3849baabc4c499bf123abb/output/refined.json",
+          "sha256": "8409cfa541d675c60e3ffab50c01f7c8990bf3f1b83eb063808abb1e9c7ae0cf",
+          "phases": [
+            {
+              "phase": "report",
+              "stop_reason": "description_fit_failed",
+              "evaluations": 2,
+              "elapsed_seconds": null,
+              "passed": false,
+              "model_confirmed": null,
+              "description_error": "logical_object_count:circle:1:0",
+              "result": false,
+              "operators": null,
+              "native_resize_actions": null,
+              "translation_status": null,
+              "issues": null,
+              "uncompiled_relations": null,
+              "model_state": null,
+              "model_reason": null,
+              "model_attempts": 0,
+              "model_outcomes": {},
+              "first_improvement": null,
+              "last_improvement": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "artifacts/gui/13d2b996e9e24ff2a2a86a7a555a57ef/job.json",
+      "sha256": "6512db5d609b287f51069dad407684e44a1e9b885fd3e7f4a5705c5a32b1c619",
+      "created": 1795719776.9307876,
+      "status": "error",
+      "quality": "warning",
+      "description_matches": true,
+      "description_error": "logical_object_count:circle:1:0",
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 1849365276868079908,
+      "selected_svg_matches": [
+        "sample.svg"
+      ],
+      "source_sha256": "ea0fd738cf6f76b859fb20527aab3898b684b854dd69b20ce10fcf32d016e7e8",
+      "reports": [
+        {
+          "path": "artifacts/gui/13d2b996e9e24ff2a2a86a7a555a57ef/output/refined.json",
+          "sha256": "8df9f4b6b2c4a913ce50d24a9c9416a0af2b2097106aa4e3a1c665f6c378d2b6",
+          "phases": [
+            {
+              "phase": "report",
+              "stop_reason": "description_fit_failed",
+              "evaluations": 2,
+              "elapsed_seconds": null,
+              "passed": false,
+              "model_confirmed": null,
+              "description_error": "logical_object_count:circle:1:0",
+              "result": false,
+              "operators": null,
+              "native_resize_actions": null,
+              "translation_status": null,
+              "issues": null,
+              "uncompiled_relations": null,
+              "model_state": null,
+              "model_reason": null,
+              "model_attempts": 0,
+              "model_outcomes": {},
+              "first_improvement": null,
+              "last_improvement": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "artifacts/gui/1b5c92371a714717a8b3ddd5dbb7f8e5/job.json",
+      "sha256": "23ed342a4d93d1eccfba35c5e172489d438232d521fae110d778fbfc854196ea",
+      "created": 1795348273.332487,
+      "status": "error",
+      "quality": "warning",
+      "description_matches": true,
+      "description_error": "",
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 13496976386206868745,
+      "selected_svg_matches": [
+        "sample.svg"
+      ],
+      "source_sha256": "ea0fd738cf6f76b859fb20527aab3898b684b854dd69b20ce10fcf32d016e7e8",
+      "reports": [
+        {
+          "path": "artifacts/gui/1b5c92371a714717a8b3ddd5dbb7f8e5/output/refined.json",
+          "sha256": "ab4c53db3d961193ab40e7d15918163f572c668ec8083a4f49c927a4d865ff6c",
+          "phases": [
+            {
+              "phase": "report",
+              "stop_reason": "description_fit_failed",
+              "evaluations": 1,
+              "elapsed_seconds": null,
+              "passed": false,
+              "model_confirmed": null,
+              "description_error": "",
+              "result": false,
+              "operators": null,
+              "native_resize_actions": null,
+              "translation_status": null,
+              "issues": null,
+              "uncompiled_relations": null,
+              "model_state": null,
+              "model_reason": null,
+              "model_attempts": 0,
+              "model_outcomes": {},
+              "first_improvement": null,
+              "last_improvement": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "artifacts/gui/04c13c3d9ba946d0925280a81cf8afe4/job.json",
+      "sha256": "b0e3d1e484f9be22fc94f0f40f22d48b78e0ef4bc529e2beef32ef9a9ce6849b",
+      "created": 1795348269.7674458,
+      "status": "error",
+      "quality": "warning",
+      "description_matches": true,
+      "description_error": "",
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 2372367071467572019,
+      "selected_svg_matches": [
+        "sample.svg"
+      ],
+      "source_sha256": "ea0fd738cf6f76b859fb20527aab3898b684b854dd69b20ce10fcf32d016e7e8",
+      "reports": [
+        {
+          "path": "artifacts/gui/04c13c3d9ba946d0925280a81cf8afe4/output/refined.json",
+          "sha256": "674886f6ae24240cd422e575e2656d5f03f4e755b85bc14887a1c1759c6c7ee5",
+          "phases": [
+            {
+              "phase": "report",
+              "stop_reason": "description_fit_failed",
+              "evaluations": 1,
+              "elapsed_seconds": null,
+              "passed": false,
+              "model_confirmed": null,
+              "description_error": "",
+              "result": false,
+              "operators": null,
+              "native_resize_actions": null,
+              "translation_status": null,
+              "issues": null,
+              "uncompiled_relations": null,
+              "model_state": null,
+              "model_reason": null,
+              "model_attempts": 0,
+              "model_outcomes": {},
+              "first_improvement": null,
+              "last_improvement": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "artifacts/gui/3419964dc5724fa693a36881b088b672/job.json",
+      "sha256": "653b6f7fbf65d888103a154b51374707f57d383f026df483a945ef7adb3835fb",
+      "created": 1795348265.896522,
+      "status": "error",
+      "quality": "warning",
+      "description_matches": true,
+      "description_error": "",
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 2696521873665657588,
+      "selected_svg_matches": [
+        "sample.svg"
+      ],
+      "source_sha256": "ea0fd738cf6f76b859fb20527aab3898b684b854dd69b20ce10fcf32d016e7e8",
+      "reports": [
+        {
+          "path": "artifacts/gui/3419964dc5724fa693a36881b088b672/output/refined.json",
+          "sha256": "cafa79219fc2e450092ab2ebab8d2f0ce32d44b1f15359268d4749ec2d9e07ae",
+          "phases": [
+            {
+              "phase": "report",
+              "stop_reason": "description_fit_failed",
+              "evaluations": 1,
+              "elapsed_seconds": null,
+              "passed": false,
+              "model_confirmed": null,
+              "description_error": "",
+              "result": false,
+              "operators": null,
+              "native_resize_actions": null,
+              "translation_status": null,
+              "issues": null,
+              "uncompiled_relations": null,
+              "model_state": null,
+              "model_reason": null,
+              "model_attempts": 0,
+              "model_outcomes": {},
+              "first_improvement": null,
+              "last_improvement": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "artifacts/gui/2caad3bd47da4018bf188d58b36d3e6e/job.json",
+      "sha256": "ea7d1e563c5d895ab945709b46e23951f0ec6d197dcf13e3725b62bf14df7748",
+      "created": 1795272310.2006028,
+      "status": "error",
+      "quality": "warning",
+      "description_matches": true,
+      "description_error": "",
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 7793312419878530393,
+      "selected_svg_matches": [
+        "sample.svg"
+      ],
+      "source_sha256": "ea0fd738cf6f76b859fb20527aab3898b684b854dd69b20ce10fcf32d016e7e8",
+      "reports": [
+        {
+          "path": "artifacts/gui/2caad3bd47da4018bf188d58b36d3e6e/output/refined.json",
+          "sha256": "a9897620004cee5feed5f6e851298e41038c9db8f4740f6e460765e68143361f",
+          "phases": [
+            {
+              "phase": "report",
+              "stop_reason": "description_fit_failed",
+              "evaluations": 0,
+              "elapsed_seconds": null,
+              "passed": false,
+              "model_confirmed": null,
+              "description_error": "",
+              "result": false,
+              "operators": null,
+              "native_resize_actions": null,
+              "translation_status": null,
+              "issues": null,
+              "uncompiled_relations": null,
+              "model_state": null,
+              "model_reason": null,
+              "model_attempts": 0,
+              "model_outcomes": {},
+              "first_improvement": null,
+              "last_improvement": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "artifacts/gui/38a749db9ceb4dea87b6076511ae45eb/job.json",
+      "sha256": "ed826faff855b7674f71e767fa88380f4a21d669f3f3353f3dc8979d6f5230e6",
+      "created": 1795272305.2098844,
+      "status": "error",
+      "quality": "warning",
+      "description_matches": true,
+      "description_error": "",
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 1897146909620115819,
+      "selected_svg_matches": [
+        "sample.svg"
+      ],
+      "source_sha256": "ea0fd738cf6f76b859fb20527aab3898b684b854dd69b20ce10fcf32d016e7e8",
+      "reports": [
+        {
+          "path": "artifacts/gui/38a749db9ceb4dea87b6076511ae45eb/output/refined.json",
+          "sha256": "7b845e74165a841a0bcb89b92de178cd059a36402e85496be7f7c38b1c013e06",
+          "phases": [
+            {
+              "phase": "report",
+              "stop_reason": "description_fit_failed",
+              "evaluations": 0,
+              "elapsed_seconds": null,
+              "passed": false,
+              "model_confirmed": null,
+              "description_error": "",
+              "result": false,
+              "operators": null,
+              "native_resize_actions": null,
+              "translation_status": null,
+              "issues": null,
+              "uncompiled_relations": null,
+              "model_state": null,
+              "model_reason": null,
+              "model_attempts": 0,
+              "model_outcomes": {},
+              "first_improvement": null,
+              "last_improvement": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "artifacts/gui/ed5eb0f0915442ba89c41c4c15f7707e/job.json",
+      "sha256": "2aa7ce59671eeb535e851d32303319075ef2f3ac50a2d184f07b57bd78ef4eb0",
+      "created": 1795272301.012505,
+      "status": "error",
+      "quality": "warning",
+      "description_matches": true,
+      "description_error": "",
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 14579973767578198372,
+      "selected_svg_matches": [
+        "sample.svg"
+      ],
+      "source_sha256": "ea0fd738cf6f76b859fb20527aab3898b684b854dd69b20ce10fcf32d016e7e8",
+      "reports": [
+        {
+          "path": "artifacts/gui/ed5eb0f0915442ba89c41c4c15f7707e/output/refined.json",
+          "sha256": "1b5ba8cea239dfa7034e0c7e86c24ed826e4f6f009d84f88a447e20db4b87c10",
+          "phases": [
+            {
+              "phase": "report",
+              "stop_reason": "description_fit_failed",
+              "evaluations": 0,
+              "elapsed_seconds": null,
+              "passed": false,
+              "model_confirmed": null,
+              "description_error": "",
+              "result": false,
+              "operators": null,
+              "native_resize_actions": null,
+              "translation_status": null,
+              "issues": null,
+              "uncompiled_relations": null,
+              "model_state": null,
+              "model_reason": null,
+              "model_attempts": 0,
+              "model_outcomes": {},
+              "first_improvement": null,
+              "last_improvement": null
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "cli_variant_files": [],
+  "cause_status": "contract_rejection",
+  "missing": [
+    "Keine bytegleiche Ergebniszuordnung des ausgewählten SVGs zu einem gleich beschriebenen GUI-Lauf",
+    "Aktuelle Runtimebindung und unabhängige Unterscheidung: Text / Kandidat / Prüfer",
+    "Zeit bis zum gültigen Export und CLI-Gegenüberstellung"
+  ],
+  "latest_same_description_job": "artifacts/gui/53c756b6e0bc416cbbb38099aabecaaf/job.json",
+  "evidenced_findings": [
+    "Vorlagen-/Beschreibungsprüfung: primitive_relation:description_scene:missing_related_objects",
+    "Neusuche endet mit models_exhausted nach 2 Renderings / 4.172 s (Limit 118.37859034538269 s)",
+    "Modellphase: models_exhausted, 2 Renderings, 4.672 s"
+  ],
+  "detailed_evidence": [
+    {
+      "path": "artifacts/gui/53c756b6e0bc416cbbb38099aabecaaf/output/search/progress.jsonl",
+      "sha256": "a1019c816c22d4ee0bb5b4c1283c652c907ef8c822fc43656da491ea40721b60",
+      "terminal_events": [
+        {
+          "source": "C:\\Users\\marku\\myCloud\\imageConverter\\artifacts\\gui\\53c756b6e0bc416cbbb38099aabecaaf\\source.png",
+          "scope": "intermediate",
+          "candidate_source": "model",
+          "event": "image_search_context_finished",
+          "satisfactory": false,
+          "stop_reason": "models_exhausted",
+          "elapsed_seconds": 4.672,
+          "limit_seconds": 119.28100000000268,
+          "minimum_seconds": 0.0,
+          "max_seconds": 119.28100000000268,
+          "time_extensions": 0,
+          "candidate_evaluations": 2,
+          "model_evaluations": 0,
+          "render_cache_hits": 1,
+          "renderings": 2,
+          "render_budget": 384,
+          "render_failures": 0,
+          "global_stop_reason": null,
+          "full_scene_validations": 0,
+          "search_seed": "4412506223598722793",
+          "render_sequence_sha256": "b64846193fac7b86bf7596bad9146f5e545bcc15b4a2ec6a6529ffd807233789"
+        }
+      ],
+      "model_outcomes": {}
+    }
+  ],
+  "citations": [
+    "artifacts/gui/53c756b6e0bc416cbbb38099aabecaaf/job.json",
+    "artifacts/gui/53c756b6e0bc416cbbb38099aabecaaf/output/search/progress.jsonl",
+    "artifacts/gui/53c756b6e0bc416cbbb38099aabecaaf/output/refined.json"
+  ],
+  "frozen_image": "docs/diagnostics_40_2026-12-13/16-AC0934_L/original.jpg",
+  "frozen_svg": "docs/diagnostics_40_2026-12-13/16-AC0934_L/selected.svg"
+}

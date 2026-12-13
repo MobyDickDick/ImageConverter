@@ -16,6 +16,12 @@
   <main>
     <div class="intro"><div><p class="eyebrow">DER GESAMTE KATALOG</p><h1>Konvertierungsqualität</h1><p>Alle Bitmaps, gespeicherte SVGs und ihre überprüfte Rasterqualität an einem Ort.</p></div></div>
     <div id="notice" role="alert" hidden></div>
+    <section class="card" aria-labelledby="tests-title">
+      <h2 id="tests-title">Hintergrundtests</h2>
+      <p id="tests-status" role="status">Teststatus wird geladen …</p>
+      <p class="hint">Zyklisch: zuerst noch nie ausgeführte Tests, danach der älteste Versuch. Fehler bleiben bis zum nächsten erfolgreichen Versuch sichtbar. Übersprungene Tests sind kein Erfolgsnachweis.</p>
+      <details><summary>Fehlgeschlagene oder blockierte Tests – zum Rückmelden kopieren</summary><pre id="tests-failures"></pre></details>
+    </section>
     <section class="card">
       <div class="catalog-actions">
         <button id="refresh" class="primary">Qualitätsliste aktualisieren</button>

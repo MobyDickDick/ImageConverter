@@ -104,6 +104,7 @@ def normalize_description(description: str, *, orientations: bool = False) -> st
             # Bounded repeated-letter typos in head directions, never labels.
             (r'\b(spitze\s+nach\s+)u+n+t+e+n+\b', r'\1unten'),
             (r'\b(spitze\s+nach\s+)o+b+e+n+\b', r'\1oben'),
+            (r'\bhineingschrieben\b', 'hineingeschrieben'),
             (r'\bminnus\b', 'Minus'),
             (r'\b(?:linen|lininen)\b', 'Linien'),
             (r'\bdunelgrau([enrms]*)\b', r'dunkelgrau\1'),
@@ -186,7 +187,8 @@ def description_assertions(description: str) -> dict:
         r'["“][^.?!]{0,100}\bals\b[^.?!]{0,40}\b(?:beschriftung|aufschrift|text|label)\b', normalized,
         flags=re.IGNORECASE) or re.search(
             r'\bin der (?:kelle|kreisscheibe) ist ein ["„][^"“\n]+["“] geschrieben|'
-            r'\bim kreis ist (?:ein )?["„][^"“\n]+["“] geschrieben|'
+            r'\bim (?:kreis|inneren des kreises) ist (?:ein )?["„][^"“\n]+["“] geschrieben|'
+            r'\bin den kreis ist (?:ein )?["„][^"“\n]+["“] hineingeschrieben|'
             r'\bim inneren steht (?:mittig )?["„][^"“\n]+["“]\s+in\b[^.]*\bschrift\b|'
             r'\bim (?:kreis(?: der kelle)?|quadrat) steht ["„][^"“\n]+["“]',
             normalized, re.IGNORECASE))

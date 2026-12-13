@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="46" height="33" viewBox="0 0 46 33">
+  <defs>
+    <linearGradient id="panelGradient" gradientUnits="userSpaceOnUse" x1="2.300" y1="1.140" x2="43.700" y2="1.140">
+      <stop offset="7.953538%" stop-color="#cdcac0" />
+      <stop offset="60.542428%" stop-color="#dae2e4" />
+      <stop offset="95.244533%" stop-color="#cdcac0" />
+    </linearGradient>
+  <clipPath id="innerRect"><rect x="2.3" y="1.1400000000000001" width="41.4" height="30.72" /></clipPath>
+  </defs>
+  <g transform="translate(-0.560813 -0.239104) scale(1.018948)"><rect x="0" y="0" width="46" height="33" fill="#ffffff" stroke="none" />
+  <rect x="2.300" y="1.140" width="41.400" height="30.720" fill="url(#panelGradient)" stroke="none" />
+  <rect x="2.3" y="1.1400000000000001" width="41.4" height="30.72" fill="none" stroke="#b8b8be" stroke-width="0.622941" />
+</g></svg>

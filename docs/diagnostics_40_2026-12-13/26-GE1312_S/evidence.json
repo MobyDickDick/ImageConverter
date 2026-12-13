@@ -1,0 +1,513 @@
+{
+  "id": "26-GE1312_S",
+  "filename": "GE1312_S.jpg",
+  "class_id": "panel_plain",
+  "image": "artifacts/images_to_convert/GE1312_S.jpg",
+  "image_sha256": "1808853c070a12dbafc9fbad19d1d83b62a6b32414030b9f03c2f602d6b37168",
+  "selected": {
+    "svg": "artifacts/converted_images/reports/conversion_bestlist_snapshots/GE1312_S.svg",
+    "svg_sha256": "3133d28e337737ed27061ed1d8a2b0ea6f197faa12aa0c3c154a4330563cb01e",
+    "all_paths": [
+      "artifacts/converted_images/reports/conversion_bestlist_snapshots/GE1312_S.svg"
+    ],
+    "measurement": {
+      "measured_at": "2026-12-11T20:03:47.662886+00:00",
+      "renderers": {
+        "mupdf": {
+          "satisfactory": false,
+          "failures": [
+            "normalized_mse_outside_limit",
+            "edge_alignment_outside_limit",
+            "foreground_iou_outside_limit"
+          ],
+          "metrics": {
+            "normalized_mse": 0.011875015683472157,
+            "foreground_mse": 0.012521020136773586,
+            "edge_alignment": 0.0,
+            "foreground_iou": 0.6276381909547739,
+            "foreground_iou_binary": 0.6276381909547739
+          },
+          "limits": {
+            "max_normalized_mse": 0.01,
+            "max_foreground_mse": 0.04,
+            "min_edge_alignment": 0.72,
+            "min_foreground_iou": 0.85,
+            "max_svg_elements": 80,
+            "max_path_commands": 160
+          },
+          "complexity": {
+            "parse_error": null,
+            "embedded_raster_count": 0,
+            "vector_element_count": 1,
+            "path_count": 0,
+            "path_command_count": 0,
+            "path_complexity_ratio": 0.0
+          }
+        },
+        "librsvg": {
+          "satisfactory": false,
+          "failures": [
+            "normalized_mse_outside_limit",
+            "edge_alignment_outside_limit",
+            "foreground_iou_outside_limit"
+          ],
+          "metrics": {
+            "normalized_mse": 0.011875015683472157,
+            "foreground_mse": 0.012521020136773586,
+            "edge_alignment": 0.0,
+            "foreground_iou": 0.6276381909547739,
+            "foreground_iou_binary": 0.6276381909547739
+          },
+          "limits": {
+            "max_normalized_mse": 0.01,
+            "max_foreground_mse": 0.04,
+            "min_edge_alignment": 0.72,
+            "min_foreground_iou": 0.85,
+            "max_svg_elements": 80,
+            "max_path_commands": 160
+          },
+          "complexity": {
+            "parse_error": null,
+            "embedded_raster_count": 0,
+            "vector_element_count": 1,
+            "path_count": 0,
+            "path_command_count": 0,
+            "path_complexity_ratio": 0.0
+          }
+        }
+      },
+      "width": 210,
+      "height": 20
+    }
+  },
+  "description_path": "docs/diagnostics_40_2026-12-13/26-GE1312_S/description.txt",
+  "description_sha256": "299127912a8321fccc49106a78e9b6b2a856ab4cd15cf20c04fddd45168302eb",
+  "description": "Wie AC0010: Heizelement, graues Rechteck, Plus-Minus-Zeichen oben links, Farbverlauf horizontal dunkel-hell-dunkel graue Diagonale oben rechts nach unten links. Geometrische Variante: identisch zur Referenz.",
+  "classification": {
+    "schema": "catalog_geometry_classes_v1",
+    "class_id": "panel_plain",
+    "label": "Rechteck/Quadrat mit Kontur, Füllung oder Verlauf",
+    "basis": "visual_audit",
+    "reason": "Ungefüllter beziehungsweise weiß gefüllter rechteckiger Rahmen mit dünner grauer oder blauer Kontur.",
+    "subclass_id": "empty_rectangular_frame",
+    "review_evidence": {
+      "batch": "full_catalog_2026-11-13",
+      "sheet": "page_09.png",
+      "sheet_sha256": "82eaf492041a4b0c000719689538756c06d7f203ea53887caa5226f0602343ad",
+      "cell": 21
+    },
+    "description_issue": null,
+    "model_modules": [
+      "AxialPanel",
+      "FramedPanel",
+      "GradientScene",
+      "LayeredScene"
+    ],
+    "model_limit": "Native Rechteckmodelle einschließlich Rundung; Verlaufsart und Beschreibung müssen passen.",
+    "model_scope": "partial",
+    "conversion_proven": false,
+    "review_status": "agent_visual_audit"
+  },
+  "failures": {
+    "mupdf": [
+      "normalized_mse_outside_limit",
+      "edge_alignment_outside_limit",
+      "foreground_iou_outside_limit"
+    ],
+    "librsvg": [
+      "normalized_mse_outside_limit",
+      "edge_alignment_outside_limit",
+      "foreground_iou_outside_limit"
+    ]
+  },
+  "input_notes": [
+    "Wiederverweis im Katalogtext; aufgelöster Workertext muss geprüft werden."
+  ],
+  "gui_jobs": [
+    {
+      "path": "artifacts/gui/c3c06fce4811473d9b0c777ea38ae70d/job.json",
+      "sha256": "d1f5e68f3f69eb2fc3ac7241d43336a32d2061194b07971db27c4ecb211236cd",
+      "created": 1796935864.0534217,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": "",
+      "profile": "normal",
+      "seed": 11985955141357730573,
+      "selected_svg_matches": [],
+      "source_sha256": "9d11af7012c9d555b27f728f9e5645cd692784c887c3b88599d8f9ef44458239",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/db3efe119e6c4117b16fe99a98bbf552/job.json",
+      "sha256": "55c410101e702a956020a9b0848a2de6aeb091cc4fe9f3090b11b0a93780748d",
+      "created": 1796935782.7962873,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": "",
+      "profile": "normal",
+      "seed": 12974919799989150550,
+      "selected_svg_matches": [],
+      "source_sha256": "9d11af7012c9d555b27f728f9e5645cd692784c887c3b88599d8f9ef44458239",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/4babb176be054d52b053fc4cf47891a0/job.json",
+      "sha256": "abc9ce87cf7b550b72b211b8f646db368b7e36af8c9d845e952b71865a97c0a8",
+      "created": 1796929792.9052758,
+      "status": "cancelled",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": "",
+      "profile": "normal",
+      "seed": 5770426626882065389,
+      "selected_svg_matches": [],
+      "source_sha256": "9d11af7012c9d555b27f728f9e5645cd692784c887c3b88599d8f9ef44458239",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/74af829c044144c1b9446fd603111e98/job.json",
+      "sha256": "ee509091a834a28e486c3604a16d190cd1ba56172991f452b0ae922d21d33b8f",
+      "created": 1796927593.626237,
+      "status": "running",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": "",
+      "profile": "thorough",
+      "seed": 4030814086086011545,
+      "selected_svg_matches": [],
+      "source_sha256": "9d11af7012c9d555b27f728f9e5645cd692784c887c3b88599d8f9ef44458239",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/3bc805f571f041738cecbdf282fa4b34/job.json",
+      "sha256": "6649ebcd9b7759c3c81cc105dd61a31cc14ab2eb2eb998b0d381a4655fa832dc",
+      "created": 1796927471.3451061,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": "",
+      "profile": "thorough",
+      "seed": 13855111382625548741,
+      "selected_svg_matches": [],
+      "source_sha256": "9d11af7012c9d555b27f728f9e5645cd692784c887c3b88599d8f9ef44458239",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/181fe6e5d34b45baa2665ed5f3169790/job.json",
+      "sha256": "cc5a5d4cfab2355df4700eb8e1c4960225705afbaae53b48d284bab42cbff80b",
+      "created": 1796420624.9360864,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": "",
+      "profile": "normal",
+      "seed": 12827842842004622525,
+      "selected_svg_matches": [],
+      "source_sha256": "9d11af7012c9d555b27f728f9e5645cd692784c887c3b88599d8f9ef44458239",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/89a728c4e5714b57800f7762fa5db52f/job.json",
+      "sha256": "126236c3ec4835c20ce0d136fd1801651954721094937a022a4c76bb2ea67982",
+      "created": 1796420532.4663434,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": "",
+      "profile": "normal",
+      "seed": 8463384314430379107,
+      "selected_svg_matches": [],
+      "source_sha256": "9d11af7012c9d555b27f728f9e5645cd692784c887c3b88599d8f9ef44458239",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/d432b95141b540a08caa8a326e95e228/job.json",
+      "sha256": "06a18bb72ab3e382dc2f61e06dc79c4c186b5efb6f4a1d4e5fde3c4609864748",
+      "created": 1796420454.98006,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": "",
+      "profile": "normal",
+      "seed": 7775374952358974536,
+      "selected_svg_matches": [],
+      "source_sha256": "9d11af7012c9d555b27f728f9e5645cd692784c887c3b88599d8f9ef44458239",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/101d42e0250b4f069cf7ff1c2a4836e1/job.json",
+      "sha256": "1f202703b21ddc02697345c635cbcb4a3015c6da9fdcd917b56e392b1b3d1387",
+      "created": 1796143110.4019396,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": "",
+      "profile": "normal",
+      "seed": 3034290156781162506,
+      "selected_svg_matches": [],
+      "source_sha256": "9d11af7012c9d555b27f728f9e5645cd692784c887c3b88599d8f9ef44458239",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/a8a67f80fdfc4a888f08cbdd2bd25b52/job.json",
+      "sha256": "0e1176cbb894f786191adaaef8f4bcc4afcacc351aa06973261c15eb0fcd1212",
+      "created": 1796143044.1836154,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": "",
+      "profile": "normal",
+      "seed": 9996826767361005191,
+      "selected_svg_matches": [],
+      "source_sha256": "9d11af7012c9d555b27f728f9e5645cd692784c887c3b88599d8f9ef44458239",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/970461fea7354d6b975358d3811f34f8/job.json",
+      "sha256": "d19beb9d66169c4cefd89b8388563061c58694f3cc0fba4b1fa53e705d67acd3",
+      "created": 1796142922.5796497,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": "",
+      "profile": "normal",
+      "seed": 4440818993342358366,
+      "selected_svg_matches": [],
+      "source_sha256": "9d11af7012c9d555b27f728f9e5645cd692784c887c3b88599d8f9ef44458239",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/ec8ccf2ae66b4f0581f6b7ea4b12a9eb/job.json",
+      "sha256": "a57ee0c67a84c0ed094a4e13b12f4227fa6c8b9cb85e6d8adda2345d3b184dd8",
+      "created": 1795457424.097727,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 10433760529114629275,
+      "selected_svg_matches": [],
+      "source_sha256": "9d11af7012c9d555b27f728f9e5645cd692784c887c3b88599d8f9ef44458239",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/c97c4b020fe74a81b6061ffa49718a5b/job.json",
+      "sha256": "843d539ce0257ddbc5f36ac432e1ce98748d8a7e24dba27b6156b0fceb811ef0",
+      "created": 1795457422.000111,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 7520371819791770078,
+      "selected_svg_matches": [],
+      "source_sha256": "9d11af7012c9d555b27f728f9e5645cd692784c887c3b88599d8f9ef44458239",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/e9020d26b8b54b13956655bb3763c261/job.json",
+      "sha256": "8584467ee4e831a069500e8eb5035174177005ceeba99efd344077e2431f80c5",
+      "created": 1795457419.7156405,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 8141661028721406778,
+      "selected_svg_matches": [],
+      "source_sha256": "9d11af7012c9d555b27f728f9e5645cd692784c887c3b88599d8f9ef44458239",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/b291fef2dabd481b88474d733ccce06c/job.json",
+      "sha256": "c6f7cbc6a2c7d0fe3dcb927906fa4a2d388e432413354aef6fae1450224b87bd",
+      "created": 1795296576.255741,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 14145052292549294011,
+      "selected_svg_matches": [],
+      "source_sha256": "9d11af7012c9d555b27f728f9e5645cd692784c887c3b88599d8f9ef44458239",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/94f9f2cc80c84decaad94dec23fa83b5/job.json",
+      "sha256": "82379e683c6bae460d8da5a8957f87a727a3246f168ca4f50a6cf00aedddeee4",
+      "created": 1795296573.0047288,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 9187655873031135743,
+      "selected_svg_matches": [],
+      "source_sha256": "9d11af7012c9d555b27f728f9e5645cd692784c887c3b88599d8f9ef44458239",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/63f93ef60a0847f0b2d76981de7fd0be/job.json",
+      "sha256": "a2952a916c17439134842f5fb88f93afd0001e6894fd1be0004fc4a4f03b647b",
+      "created": 1795296570.2151978,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 11061853649726903516,
+      "selected_svg_matches": [],
+      "source_sha256": "9d11af7012c9d555b27f728f9e5645cd692784c887c3b88599d8f9ef44458239",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/7f2b6e16ebcb4365b63cde455329276c/job.json",
+      "sha256": "b67a88be611cb0b2bdb73102e3be4f322691a42dc5795f57207caeea87452681",
+      "created": 1795255591.4012086,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 14802488760539884851,
+      "selected_svg_matches": [],
+      "source_sha256": "9d11af7012c9d555b27f728f9e5645cd692784c887c3b88599d8f9ef44458239",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/1842d5bd01714ccf8b7b76c04f499dd0/job.json",
+      "sha256": "f9ab26660587f973d3e830025cb4b8467655ba5d5bfa24a1d248dea2762de46c",
+      "created": 1795255586.6552842,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 13727974106519626010,
+      "selected_svg_matches": [],
+      "source_sha256": "9d11af7012c9d555b27f728f9e5645cd692784c887c3b88599d8f9ef44458239",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/b404e6e6990f47489740821a795e5ad0/job.json",
+      "sha256": "df688e5b89206f67a27925e87ab81445e524db4fd4901d1a610c3a05cadadfa8",
+      "created": 1795255581.4106421,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 10898560018901176067,
+      "selected_svg_matches": [],
+      "source_sha256": "9d11af7012c9d555b27f728f9e5645cd692784c887c3b88599d8f9ef44458239",
+      "reports": []
+    }
+  ],
+  "cli_variant_files": [],
+  "cause_status": "timeout_without_valid_output",
+  "missing": [
+    "Keine bytegleiche Ergebniszuordnung des ausgewählten SVGs zu einem gleich beschriebenen GUI-Lauf",
+    "Aktuelle Runtimebindung und unabhängige Unterscheidung: Text / Kandidat / Prüfer",
+    "Zeit bis zum gültigen Export und CLI-Gegenüberstellung"
+  ],
+  "latest_same_description_job": "artifacts/gui/c3c06fce4811473d9b0c777ea38ae70d/job.json",
+  "evidenced_findings": [
+    "Gespeicherter Batchstatus: batch_error",
+    "Batch protokolliert TimeoutError; welcher Suchschritt die gültige Lösung verhindert, bleibt offen"
+  ],
+  "detailed_evidence": [
+    {
+      "path": "artifacts/gui/c3c06fce4811473d9b0c777ea38ae70d/output/reports/batch_failure_summary.csv",
+      "sha256": "ab20a0670cf41e869de13b8daf428b1fc41ac9bd549abefde749f200b8c08bc3",
+      "rows": [
+        {
+          "filename": "UPLOAD.png",
+          "status": "batch_error",
+          "reason": "TimeoutError",
+          "details": "{\"elapsed_seconds\": 75.047, \"limit_seconds\": 75.0, \"minimum_seconds\": 30.0, \"max_seconds\": 120.0, \"time_extensions\": 1, \"candidate_evaluations\": 454, \"model_evaluations\": 0, \"render_cache_hits\": 0, \"renderings\": 454, \"render_budget\": 4096, \"render_failures\": 0, \"global_stop_reason\": null, \"full_scene_validations\": 0, \"search_seed\": \"11985955141357730573\", \"render_sequence_sha256\": \"b258b4b953f18965d3f30aef8b0f87c23746ea7a48e40cbfec217d2a6d5ecc6e\", \"stop_reason\": \"time_limit\", \"isolated\": true, \"timing_trace\": \"UPLOAD_timing.jsonl\", \"observation_interruptions\": [], \"external_max_seconds\": 120.0, \"recovered_checkpoint\": false, \"retained_output\": false}",
+          "log_file": "UPLOAD_deadline.json",
+          "reachability_reason": "budget_exceeded",
+          "report_code": "NR002",
+          "exit_code": "21"
+        }
+      ]
+    },
+    {
+      "path": "artifacts/gui/c3c06fce4811473d9b0c777ea38ae70d/output/reports/conversion_run_manifest.json",
+      "sha256": "d67f6154c402ab247f51851f76206c390f8a4fc5ee4bd916676d8df848c2bc5e",
+      "data": {
+        "completed_at": "2026-12-10T20:52:21.023396Z",
+        "domain_failure_count": 0,
+        "draft_count": 0,
+        "execution_status": "finished",
+        "failure_count": 1,
+        "input_count": 1,
+        "pending_count": 0,
+        "processed_result_count": 0,
+        "resumed_result_count": 0,
+        "run_id": "catalog-20261210T205105Z-362bf7f8",
+        "run_seed": 11985955141357730573,
+        "schema_version": "conversion_run_manifest_v1",
+        "stage": "complete",
+        "started_at": "2026-12-10T20:51:05.454547Z",
+        "successful_count": 0,
+        "technical_failure_count": 1,
+        "timeout_count": 1,
+        "validated_count": 0
+      }
+    },
+    {
+      "path": "artifacts/gui/c3c06fce4811473d9b0c777ea38ae70d/output/search/progress.jsonl",
+      "sha256": "d127ef3eb6588e2d60cf8e497805ecd1b27eae11fe1e84c473271fc65468cb4f",
+      "terminal_events": [
+        {
+          "source": "description_ir_registration",
+          "event": "registration_finished",
+          "mode": "description_geometry_ir_multistart",
+          "evaluations": 453,
+          "rejected_candidates": 267,
+          "rejection_reasons": {
+            "logical_object_count:rect:1:2": 267
+          },
+          "cache_hits": 500,
+          "restarts": 8,
+          "accepted": 37,
+          "stop_reason": "time_limit"
+        }
+      ],
+      "model_outcomes": {
+        "unsupported": 42
+      }
+    }
+  ],
+  "citations": [
+    "artifacts/gui/c3c06fce4811473d9b0c777ea38ae70d/job.json",
+    "artifacts/gui/c3c06fce4811473d9b0c777ea38ae70d/output/reports/batch_failure_summary.csv",
+    "artifacts/gui/c3c06fce4811473d9b0c777ea38ae70d/output/reports/conversion_run_manifest.json",
+    "artifacts/gui/c3c06fce4811473d9b0c777ea38ae70d/output/search/progress.jsonl"
+  ],
+  "frozen_image": "docs/diagnostics_40_2026-12-13/26-GE1312_S/original.jpg",
+  "frozen_svg": "docs/diagnostics_40_2026-12-13/26-GE1312_S/selected.svg"
+}

@@ -1,0 +1,1592 @@
+{
+  "id": "34-AC0224_M_sia",
+  "filename": "AC0224_M_sia.jpg",
+  "class_id": "valve",
+  "image": "artifacts/images_to_convert/AC0224_M_sia.jpg",
+  "image_sha256": "b2147a946d67fa99776b4aeefc41346886606c43c65f48686cff09acec67dfbf",
+  "selected": {
+    "svg": "artifacts/converted_images/reports/conversion_bestlist_snapshots/AC0224_M_SIA.svg",
+    "svg_sha256": "1137b27c02b31e7b15ea9595849ad25df2538698336a77e05b6c68c44d62ed26",
+    "all_paths": [
+      "artifacts/converted_images/reports/conversion_bestlist_snapshots/AC0224_M_SIA.svg"
+    ],
+    "measurement": {
+      "measured_at": "2026-12-11T19:52:55.856552+00:00",
+      "renderers": {
+        "mupdf": {
+          "satisfactory": false,
+          "failures": [
+            "normalized_mse_outside_limit",
+            "foreground_mse_outside_limit",
+            "edge_alignment_outside_limit",
+            "foreground_iou_outside_limit"
+          ],
+          "metrics": {
+            "normalized_mse": 0.030473601073026657,
+            "foreground_mse": 0.05603567883372307,
+            "edge_alignment": 0.5684306621551514,
+            "foreground_iou": 0.5896032831737346,
+            "foreground_iou_binary": 0.5896032831737346
+          },
+          "limits": {
+            "max_normalized_mse": 0.01,
+            "max_foreground_mse": 0.04,
+            "min_edge_alignment": 0.72,
+            "min_foreground_iou": 0.85,
+            "max_svg_elements": 80,
+            "max_path_commands": 160
+          },
+          "complexity": {
+            "parse_error": null,
+            "embedded_raster_count": 0,
+            "vector_element_count": 7,
+            "path_count": 3,
+            "path_command_count": 11,
+            "path_complexity_ratio": 1.5714
+          }
+        },
+        "librsvg": {
+          "satisfactory": false,
+          "failures": [
+            "normalized_mse_outside_limit",
+            "foreground_mse_outside_limit",
+            "edge_alignment_outside_limit",
+            "foreground_iou_outside_limit"
+          ],
+          "metrics": {
+            "normalized_mse": 0.03046443872153759,
+            "foreground_mse": 0.05651522055268288,
+            "edge_alignment": 0.5689502954483032,
+            "foreground_iou": 0.5966850828729282,
+            "foreground_iou_binary": 0.5966850828729282
+          },
+          "limits": {
+            "max_normalized_mse": 0.01,
+            "max_foreground_mse": 0.04,
+            "min_edge_alignment": 0.72,
+            "min_foreground_iou": 0.85,
+            "max_svg_elements": 80,
+            "max_path_commands": 160
+          },
+          "complexity": {
+            "parse_error": null,
+            "embedded_raster_count": 0,
+            "vector_element_count": 7,
+            "path_count": 3,
+            "path_command_count": 11,
+            "path_complexity_ratio": 1.5714
+          }
+        }
+      },
+      "width": 45,
+      "height": 30
+    }
+  },
+  "description_path": "docs/diagnostics_40_2026-12-13/34-AC0224_M_sia/description.txt",
+  "description_sha256": "576d856ffbe06fabc218e17e2786842cf94c36dc47143da98e654925e71a077d",
+  "description": "Links: quadratische Kelle mit Griff gegen rechts\n\nRechts: Drei gleichschenklige Dreieck, welche sich im der der Spitze berühren. Das Ende der Kelle berührt ebenfalls die spitzen Ecken der drei Dreiecke.",
+  "classification": {
+    "schema": "catalog_geometry_classes_v1",
+    "class_id": "valve",
+    "label": "Ventil / Dreiecksflügel mit Stellglied",
+    "basis": "visual_audit",
+    "reason": "Drei zur gemeinsamen Mitte gerichtete Ventildreiecke mit geradem Anschluss und rundem oder quadratischem Stellglied.",
+    "subclass_id": "three_way_actuator",
+    "review_evidence": {
+      "batch": "full_catalog_2026-11-13",
+      "sheet": "page_01.png",
+      "sheet_sha256": "719eb62d3b9cd80dfb264a384cb3fa7782d706b1f4093144c206fe6fda462cc7",
+      "cell": 16
+    },
+    "description_issue": null,
+    "model_modules": [
+      "ThreeWayValve",
+      "MotorValve",
+      "GeometryIr/runtime"
+    ],
+    "model_limit": "Zwei-/Dreiwegmodelle vorhanden; Quadratstellglieder und Kombinationen teilweise.",
+    "model_scope": "partial",
+    "conversion_proven": false,
+    "review_status": "agent_visual_audit"
+  },
+  "failures": {
+    "mupdf": [
+      "normalized_mse_outside_limit",
+      "foreground_mse_outside_limit",
+      "edge_alignment_outside_limit",
+      "foreground_iou_outside_limit"
+    ],
+    "librsvg": [
+      "normalized_mse_outside_limit",
+      "foreground_mse_outside_limit",
+      "edge_alignment_outside_limit",
+      "foreground_iou_outside_limit"
+    ]
+  },
+  "input_notes": [],
+  "gui_jobs": [
+    {
+      "path": "artifacts/gui/0db404ea65bd473aa141228b07c2d3c6/job.json",
+      "sha256": "4e6edb4f9c67890e602467399a39f9a93fc777bfd5d05ef61147520226dac5e8",
+      "created": 1795461681.3268003,
+      "status": "cancelled",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 4788203497301322342,
+      "selected_svg_matches": [
+        "sample.svg"
+      ],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/117d07ff16844d79b4953c2c86bbca79/job.json",
+      "sha256": "c6c28a64416213bf845aba0f562e47a33dbc8ffe1b1ed1fa3904e22ab39f5ac0",
+      "created": 1795461678.811168,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 15198451111940177361,
+      "selected_svg_matches": [
+        "sample.svg"
+      ],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/a8b0c4c033a941d2b8237eb963efaa02/job.json",
+      "sha256": "202cbc0e8e5ab84065992e5be93e39720659b548f115222b284c7b28640e2aff",
+      "created": 1795461676.228103,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 3087583364062271777,
+      "selected_svg_matches": [
+        "sample.svg"
+      ],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/8989f572b9b04188a22b92ca050e824e/job.json",
+      "sha256": "312b90132d07867970335e235b9623561196f00b5903cf882fd459285ef2eb38",
+      "created": 1795461673.855603,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 749113992185121282,
+      "selected_svg_matches": [
+        "sample.svg"
+      ],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/1f6df6a01de246e2a958350e8a760cc0/job.json",
+      "sha256": "0ddf38d87571a21b2cbb673701574662f7eeda39ec866609225e1a7408000cb3",
+      "created": 1795461671.7626617,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 3496118059697516966,
+      "selected_svg_matches": [
+        "sample.svg"
+      ],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/dbaaa39ba99241d381763245306790c2/job.json",
+      "sha256": "ddc832089bb8eb5e323a5a5ccf6753a54e09c65bb366dc1d35ffc55107552a7d",
+      "created": 1795461669.4776037,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 9427273678393284022,
+      "selected_svg_matches": [
+        "sample.svg"
+      ],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/8e512629034940da9a01bbd040abad6f/job.json",
+      "sha256": "7b0a9cb8816a7e257742a9442a7d91e906219e00df8f35b2e697e4f705cfdedf",
+      "created": 1795461667.356949,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 207728374080575280,
+      "selected_svg_matches": [
+        "sample.svg"
+      ],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/1703dcdba61847f4bb4a748654f3f347/job.json",
+      "sha256": "31e4947b4f39ce03573fec87581bae3b2f9510ae51c3806605e5ce59c9f15668",
+      "created": 1795461665.1275012,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 4132154521167712954,
+      "selected_svg_matches": [
+        "sample.svg"
+      ],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/03c68efec02c4a6a9c3390bc2e2434bf/job.json",
+      "sha256": "5666d59eee0ebbccad01e591d7a8bae45d34827ee8edcb0ba0d45e813a5e2069",
+      "created": 1795461663.0546997,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 7185574689569286653,
+      "selected_svg_matches": [
+        "sample.svg"
+      ],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/4b7a163c400447ca978bffbd4249ca1c/job.json",
+      "sha256": "e1314a7d90d9051e9a335d76176287c7bfa60c7b32bac55791a0d304bde1e4a3",
+      "created": 1795461660.7464845,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 16119026115142495014,
+      "selected_svg_matches": [
+        "sample.svg"
+      ],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/6ba2a6e171be4688a7eb1fb927705498/job.json",
+      "sha256": "0c98e6aa42e751387d5df608fffaad7ba03726a7d4d2e4db9e10f2a66776935c",
+      "created": 1795461658.4261339,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 2312194569835530603,
+      "selected_svg_matches": [
+        "sample.svg"
+      ],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/a34265f37a2c41e8b2d694059069501b/job.json",
+      "sha256": "9e68edaf54fcd1c8c2eb1e9e0f15e855ad8e233b187ca8cc64a0d385297edb3e",
+      "created": 1795461656.2438018,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 13708247244167168223,
+      "selected_svg_matches": [
+        "sample.svg"
+      ],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/49fb22014fa8457bb3307dd44b9c93fc/job.json",
+      "sha256": "56886cd11f434625cebb6d1bb0f269730a014760e6d0f32859d3689637378c5a",
+      "created": 1795461653.78962,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 15428368846674711096,
+      "selected_svg_matches": [
+        "sample.svg"
+      ],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/dd1ed9903ce24e2590f90891f9bf43ec/job.json",
+      "sha256": "23316715f9a3a4055424624602c8f1cb0f4f135df67063793863a165b856a346",
+      "created": 1795461651.610154,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 11384496904996122670,
+      "selected_svg_matches": [
+        "sample.svg"
+      ],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/c71757bcb15e41c1bebdd4974ce7cf16/job.json",
+      "sha256": "6397224a9d44bc33deb78c28b70af1288ba55b55e65ed409117ef41db744faf7",
+      "created": 1795461649.2868912,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 2782072543833795249,
+      "selected_svg_matches": [
+        "sample.svg"
+      ],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/128a3cd50edc4dab82610e2f4b27b8fa/job.json",
+      "sha256": "345d5538828d8a95bfcb5c70c41dee733df973942c3f0902e3611d60bae66066",
+      "created": 1795461647.2049966,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 17310926245838167101,
+      "selected_svg_matches": [
+        "sample.svg"
+      ],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/600fa584dd1d4933bb31a78c00ba3662/job.json",
+      "sha256": "aceb349de65c131c4cc4f0e8346dc60c552d9411180d7f9f8a6167d643d9bd25",
+      "created": 1795461644.8080766,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 7306186065887411844,
+      "selected_svg_matches": [
+        "sample.svg"
+      ],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/95b5c49bc1e74098bf2cf1b62fc2784a/job.json",
+      "sha256": "3ee01f5d0cdf2e4c1445f3624df32aa9cd468887534cc4f502aba85cda810414",
+      "created": 1795461642.3955226,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 13744749112602685118,
+      "selected_svg_matches": [
+        "sample.svg"
+      ],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/326838c8058b429bbd8ae135e2c66fc9/job.json",
+      "sha256": "82c7ab14968a94bb642da18d4045d9ed6ec6f0d69cf30ac1e2e592a93adcc6d1",
+      "created": 1795461639.9152706,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 7225181579150559826,
+      "selected_svg_matches": [
+        "sample.svg"
+      ],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/898a10f8baee46359bcb7f453fb0e4c9/job.json",
+      "sha256": "7d91902f95e8ed6ec138ae1fa07210121d34c2cc74b64779283fa219f9dff2b1",
+      "created": 1795461637.8059528,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 17893705615803026442,
+      "selected_svg_matches": [
+        "sample.svg"
+      ],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/25aa32d0a3b1449dbe427a56ec1f81ca/job.json",
+      "sha256": "68e7ee8f4a8cea34badcaa3fa4d02288ed7ac127ca0fb6d36238e0d1269a9768",
+      "created": 1795461634.980583,
+      "status": "error",
+      "quality": "warning",
+      "description_matches": true,
+      "description_error": "logical_object_count:line:1:3",
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 9696235788076751780,
+      "selected_svg_matches": [
+        "sample.svg"
+      ],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": [
+        {
+          "path": "artifacts/gui/25aa32d0a3b1449dbe427a56ec1f81ca/output/refined.json",
+          "sha256": "2f5504436b906afbd292f40cba1d86b47e779fc2d5dc49e96101160dc73f77f9",
+          "phases": [
+            {
+              "phase": "report",
+              "stop_reason": "description_fit_failed",
+              "evaluations": 2,
+              "elapsed_seconds": null,
+              "passed": false,
+              "model_confirmed": null,
+              "description_error": "logical_object_count:line:1:3",
+              "result": false,
+              "operators": null,
+              "native_resize_actions": null,
+              "translation_status": null,
+              "issues": null,
+              "uncompiled_relations": null,
+              "model_state": null,
+              "model_reason": null,
+              "model_attempts": 0,
+              "model_outcomes": {},
+              "first_improvement": null,
+              "last_improvement": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "artifacts/gui/8c4c4761dbe848b487070bde7848c2d4/job.json",
+      "sha256": "fae748f3dd532b5aa47a85f63d467f850e0ab3c4916ab24d801739a33729659b",
+      "created": 1795461351.9052281,
+      "status": "error",
+      "quality": "warning",
+      "description_matches": true,
+      "description_error": "logical_object_count:line:1:3",
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 5953685440616879056,
+      "selected_svg_matches": [
+        "sample.svg"
+      ],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": [
+        {
+          "path": "artifacts/gui/8c4c4761dbe848b487070bde7848c2d4/output/refined.json",
+          "sha256": "5127cc6f1229682fa42cd8e838e964835585d585718ff7a23c117b0c698c9edb",
+          "phases": [
+            {
+              "phase": "report",
+              "stop_reason": "description_fit_failed",
+              "evaluations": 2,
+              "elapsed_seconds": null,
+              "passed": false,
+              "model_confirmed": null,
+              "description_error": "logical_object_count:line:1:3",
+              "result": false,
+              "operators": null,
+              "native_resize_actions": null,
+              "translation_status": null,
+              "issues": null,
+              "uncompiled_relations": null,
+              "model_state": null,
+              "model_reason": null,
+              "model_attempts": 0,
+              "model_outcomes": {},
+              "first_improvement": null,
+              "last_improvement": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "artifacts/gui/bc44463a1dbf401da835cb030a29df7c/job.json",
+      "sha256": "1de1534cf0056d099dc951363911a250ec6529fa1652af97f174e00fe1536334",
+      "created": 1795458002.100142,
+      "status": "running",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 14162025242753379553,
+      "selected_svg_matches": [
+        "sample.svg"
+      ],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/b423041164504020acfb92bfd6694a62/job.json",
+      "sha256": "54a5a1c41621378d3ac14c6bf1ff6622d681a9757effaaf4d5ac41077e79ed45",
+      "created": 1795457999.251186,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 7252452948590450423,
+      "selected_svg_matches": [
+        "sample.svg"
+      ],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/e7b3acef128b4af9a1a7bf1098833632/job.json",
+      "sha256": "a0e5cc36e92b9aa69e343bd7098fae364481d5fddc3a55adca6736bacbf367ac",
+      "created": 1795457996.765741,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 5647050180576091288,
+      "selected_svg_matches": [
+        "sample.svg"
+      ],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/f47c37ad460344e3b2c9d7ee61d09c45/job.json",
+      "sha256": "912a27940c297b1ca1aceaa120f69b218abf325621e3a1e383c905055f64c243",
+      "created": 1795457994.3698533,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 7784764116082828312,
+      "selected_svg_matches": [
+        "sample.svg"
+      ],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/8928ae2f27ba473f9987393399868891/job.json",
+      "sha256": "5dc4af930f5247a55c4703bd06e3f124c682b53eebdf0af8371ffe2ae5b220cb",
+      "created": 1795457991.2859304,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 8621164058215852719,
+      "selected_svg_matches": [
+        "sample.svg"
+      ],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/cb4c3fd3c6474a63b886b3c8ff692574/job.json",
+      "sha256": "dcc540aae5c4b1187fa81b3616a16b162ac9fac362fb42adcd853c23401064a8",
+      "created": 1795457988.5002444,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 13787387957715477515,
+      "selected_svg_matches": [
+        "sample.svg"
+      ],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/e2465bd920cc429f82720c6f26f44a72/job.json",
+      "sha256": "71f314c4672569ef14b9e63f941c9d4d963393a128637a16a369730220e99f18",
+      "created": 1795457985.550554,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 1147234356123223146,
+      "selected_svg_matches": [
+        "sample.svg"
+      ],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/2b74f5a6530543278d3b594275d19277/job.json",
+      "sha256": "cfecb70af29bbadd6831b00c6b8c4895b99b8073d176a9e59e35eeb8a7cb36e4",
+      "created": 1795457982.9402454,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 9582879916508315048,
+      "selected_svg_matches": [
+        "sample.svg"
+      ],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/31032333d8b24c26b2c756a28db4c766/job.json",
+      "sha256": "e5d96eecf55483702b35eeb2bcb3ca0bbf833b039a615b9574ec216eed5208d7",
+      "created": 1795457980.3855436,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 15531066854532901752,
+      "selected_svg_matches": [
+        "sample.svg"
+      ],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/154f48a5145f43e4aa62614b45f06962/job.json",
+      "sha256": "f1f4db9f8a3eb5a08faed05889c4090e22a704871d3bccbfc562214284504ec7",
+      "created": 1795457977.9803922,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 3313006100990986428,
+      "selected_svg_matches": [
+        "sample.svg"
+      ],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/e84fced39e35441d91aeb19f8a1bc3ac/job.json",
+      "sha256": "139b36adae010d3966da44b76961948658878969eccec9ad1f540db6da0f1e50",
+      "created": 1795457974.3333395,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 3562476419061098898,
+      "selected_svg_matches": [
+        "sample.svg"
+      ],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/f78b4fdebeb04681816011124ccb235e/job.json",
+      "sha256": "96cdca734d508590e1056f93a73ddded40b21c1056c5492c26ff7aecb6763e46",
+      "created": 1795457970.9504304,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 4354315741083979855,
+      "selected_svg_matches": [
+        "sample.svg"
+      ],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/8cf5af9c3617470eae1e8baf443ccc7f/job.json",
+      "sha256": "d2f9b7ccb0f1957100728f0e1b00fafdbd0abb735f1734d9f6ba55fd6dbc1485",
+      "created": 1795457967.169629,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 3279993006539400103,
+      "selected_svg_matches": [
+        "sample.svg"
+      ],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/2533f4a4f5c3469781e33d31033140ff/job.json",
+      "sha256": "19d4ed70dca5eebf29c60a0a44e645b645928e8fec43b61dd480eeff2e9862ca",
+      "created": 1795457964.3506353,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 10131255562400172136,
+      "selected_svg_matches": [
+        "sample.svg"
+      ],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/98ede76357834ebbad4e2c23f20e185b/job.json",
+      "sha256": "70b5806aaeb7dcc2d85672c6b324adaf39c59f5c9b1b2e30f589a3c0b0bddaf9",
+      "created": 1795457961.5072813,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 12437745343489703355,
+      "selected_svg_matches": [
+        "sample.svg"
+      ],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/51c5daf056d941d4a6a5abd6fa5e6e32/job.json",
+      "sha256": "47f3ae1ae32f3c67248bd4a6846b64baece8bd0d3f4659e0f748b8a5d345ba25",
+      "created": 1795457672.8441226,
+      "status": "cancelled",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 4172088394914348931,
+      "selected_svg_matches": [
+        "sample.svg"
+      ],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/2dc703cdfd7f4ab48d5f7f94eb829fed/job.json",
+      "sha256": "e52cf4e70142429215d9f173fb5063ba3f156ea3ee302d4ce031fafb68d23109",
+      "created": 1795457670.4010227,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 12405870831351656570,
+      "selected_svg_matches": [
+        "sample.svg"
+      ],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/17fe709552684acf8fe546932471edc9/job.json",
+      "sha256": "54421b9d956eb3ebaeea97297742b01c93eee4ea004008f73948da078c7c4d29",
+      "created": 1795457667.716129,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 7609663360760999666,
+      "selected_svg_matches": [
+        "sample.svg"
+      ],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/74b0ebbc153c48b786e389fd800cec83/job.json",
+      "sha256": "9a02090f319d8d6c78510fec336fd9790dce14180d02761739b0c81128140940",
+      "created": 1795457665.1849875,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 6529253657427703275,
+      "selected_svg_matches": [
+        "sample.svg"
+      ],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/424a96f537cc460f8279823d3d590ddf/job.json",
+      "sha256": "bf4823e39a9ad626de917fc3af23b7b633cd1703c1da2a073a7735e9cdac962e",
+      "created": 1795457662.4509609,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 9197275189102943836,
+      "selected_svg_matches": [
+        "sample.svg"
+      ],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/b8453e2d08354faabbe268af15f26683/job.json",
+      "sha256": "759c23731c8a0f4cccc047ab2dc018cb5fe263b26759fdbcba21d8eadd0107cd",
+      "created": 1795457659.8781984,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 16536642829379352092,
+      "selected_svg_matches": [
+        "sample.svg"
+      ],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/4da735f19ee3408aa0411d43ba50baef/job.json",
+      "sha256": "d93ffc54c0a0e82b56943bfebafe54f5d3ecd2fce58b625190cb7481c935e3fe",
+      "created": 1795457657.126691,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 18120175095853193845,
+      "selected_svg_matches": [
+        "sample.svg"
+      ],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/17804695d83a44119fbab421c30fac67/job.json",
+      "sha256": "406e7fa829464e675dbf169dc89f3e5067cd9d21e219d32524c2aaed539c2cef",
+      "created": 1795457653.9514713,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 17231484105920595159,
+      "selected_svg_matches": [
+        "sample.svg"
+      ],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/a99ff823f0cc43e1ab83f806d430fee0/job.json",
+      "sha256": "e8658b264f7c5d81cf30c6d0f0408a3d656ed2df0f03f5558826352c57cd1452",
+      "created": 1795457651.240751,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 1125940068385996955,
+      "selected_svg_matches": [
+        "sample.svg"
+      ],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/f17711969b76429b81cf594b97a8f995/job.json",
+      "sha256": "1192638bef3f6ece693b69e371c01c6a164e67111d57b4a8b56f03d73c1f366a",
+      "created": 1795457648.5651684,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 16106053781963344053,
+      "selected_svg_matches": [
+        "sample.svg"
+      ],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/530c0dec722d41798596668771167057/job.json",
+      "sha256": "6b0aff416fe1f0195226d5ca04804965ac1e409efce612aa06c2e7fdb845cf47",
+      "created": 1795457645.9767957,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 700372826465145649,
+      "selected_svg_matches": [
+        "sample.svg"
+      ],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/56ce95897d39490297488a6c6f438836/job.json",
+      "sha256": "08c9467ceb3b0e7709809e186175fa60a5584e0b13c41f1365c8ff288c401dc9",
+      "created": 1795457643.6117232,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 1612108933785149033,
+      "selected_svg_matches": [
+        "sample.svg"
+      ],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/34316b89f2604bf2a03ddbaf2c4a727f/job.json",
+      "sha256": "2fcfc6bc2160bf5115bcc8ee5621121a2a4b811f0f94cbb7f55750cb53da6a7f",
+      "created": 1795457640.577308,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 15508792616931921865,
+      "selected_svg_matches": [
+        "sample.svg"
+      ],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/4893c57b89424929bcf880e7d117ecea/job.json",
+      "sha256": "c26aab26ea15e78bfb4efed2dfe86852ee8fa081191c3ece81df94aaba44ad0c",
+      "created": 1795457637.6208065,
+      "status": "error",
+      "quality": "warning",
+      "description_matches": true,
+      "description_error": "logical_object_count:line:1:3",
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 12437745343489703355,
+      "selected_svg_matches": [
+        "sample.svg"
+      ],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": [
+        {
+          "path": "artifacts/gui/4893c57b89424929bcf880e7d117ecea/output/refined.json",
+          "sha256": "5a572db7cd848210a8a32f7f9fdc06bbfc30a48e0ea4db7d48c412ba9f7b6121",
+          "phases": [
+            {
+              "phase": "report",
+              "stop_reason": "description_fit_failed",
+              "evaluations": 2,
+              "elapsed_seconds": null,
+              "passed": false,
+              "model_confirmed": null,
+              "description_error": "logical_object_count:line:1:3",
+              "result": false,
+              "operators": null,
+              "native_resize_actions": null,
+              "translation_status": null,
+              "issues": null,
+              "uncompiled_relations": null,
+              "model_state": null,
+              "model_reason": null,
+              "model_attempts": 0,
+              "model_outcomes": {},
+              "first_improvement": null,
+              "last_improvement": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "artifacts/gui/dc6a0773b6fa43cea0aaf8f246535476/job.json",
+      "sha256": "4818f0b724040fdb17d803d4082d133a34e8d2b5e39e8f54a25366970ca20120",
+      "created": 1795457620.2297463,
+      "status": "cancelled",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 5065192986930087519,
+      "selected_svg_matches": [],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/7406154fb63a4e31a08112689cdc4e3e/job.json",
+      "sha256": "3bb8705ff651ab6e1721059181f318382e44a9c974e2024be69bf37c7c8b8394",
+      "created": 1795457617.8225718,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 797016947033591842,
+      "selected_svg_matches": [],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/7b60bdf3ceba492bb65db28339adef5c/job.json",
+      "sha256": "0a72910de0f090e89221c5fe3cf1a71c03ca8facb230778e6d013e87eb6ea416",
+      "created": 1795457614.529835,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 16872477948341724078,
+      "selected_svg_matches": [],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/161ede785ac94803ac000f7e0358f2ca/job.json",
+      "sha256": "6c25f9a923601dacb77564cc5daa28f696542be82c00707d6c6b238721498f67",
+      "created": 1795457612.1149428,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 2273641760189028895,
+      "selected_svg_matches": [],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/377f548ab7d141aab5d1a00d48111128/job.json",
+      "sha256": "2838f0868dc0204f7988c35003b9a2a99ec9a160a4d4a68fd74445e74fd14c34",
+      "created": 1795457608.40601,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 15141054233908290202,
+      "selected_svg_matches": [],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/29df68cb41ac45998933e300f1365e7f/job.json",
+      "sha256": "4b539613bbc7673661eb8aa0df5a9aa492a5bcbd0bc696f8bc761bcfc36908dd",
+      "created": 1795457598.883447,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 12437745343489703355,
+      "selected_svg_matches": [],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/39f94da5fcc7448f96546617ae5feea5/job.json",
+      "sha256": "04479de635ad798065d545d76b00732caa0af691f9b8f785acf996a8a497a62f",
+      "created": 1795378765.108358,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "thorough",
+      "seed": 2915535233507831830,
+      "selected_svg_matches": [],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/bd027a803f14402585ef130520d9ad9a/job.json",
+      "sha256": "4434468f2296e8082925c50f46c5cdcd223d9cb94f67f8f90e2f3d0327ce1854",
+      "created": 1795378649.6946626,
+      "status": "cancelled",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "thorough",
+      "seed": 15911878141953997197,
+      "selected_svg_matches": [],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/1ed81c4139854ec8b85113c57b4da469/job.json",
+      "sha256": "de8a149cf364adeaac080ce4bd9c7b3b855df1c9ae3e1d0adb4c1379121f7b6d",
+      "created": 1795378647.1128926,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "thorough",
+      "seed": 4871538129005425767,
+      "selected_svg_matches": [],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/61d18e322e2e445d8e834690a477a2e8/job.json",
+      "sha256": "1abb67ed185ecdfef940fdde12e4644e435db8cbf947a7eadd2555551e5b8bba",
+      "created": 1795378644.7172139,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "thorough",
+      "seed": 18376493541978530398,
+      "selected_svg_matches": [],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/aef07bcc67dd47378ed950485a800278/job.json",
+      "sha256": "ee6201ff6bcbd189a4474df4673a4b18213c29ecb854651d5fd193b4490d640c",
+      "created": 1795378642.237682,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "thorough",
+      "seed": 11875971872734278477,
+      "selected_svg_matches": [],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/a5864aed0ba04304af68199b90c5f82d/job.json",
+      "sha256": "9dd4e175b4b08fa5ae10c708bf2a53aa5f17e765e475874130e2ec80d00b09f8",
+      "created": 1795378639.4355817,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "thorough",
+      "seed": 7670360118670711429,
+      "selected_svg_matches": [],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/d585a8b206f84396b852c4e70ea16e5c/job.json",
+      "sha256": "a5f82f4cf4bcce976b11fd4d668708b3b28ef8ccb5a57fa91cb7ebef7691a789",
+      "created": 1795378636.8924334,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "thorough",
+      "seed": 978526657813898578,
+      "selected_svg_matches": [],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/c9e788cf470e4c68b372bd90ce06069d/job.json",
+      "sha256": "ce2cbc50ff942ef92e1d3f31360c1a7a940f82de3979ecc90fd67520deb8edaf",
+      "created": 1795378634.7608974,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "thorough",
+      "seed": 9017078339758835586,
+      "selected_svg_matches": [],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/3a3301ae72f842fda7552efb23c7540a/job.json",
+      "sha256": "c44bea0607f8053b40ce91ef799c5b8735681dc60913463e060a8d000784db0e",
+      "created": 1795378632.4861283,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "thorough",
+      "seed": 4155009226118742593,
+      "selected_svg_matches": [],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/adcb2b88f2b74cc494eaccfb6aaac606/job.json",
+      "sha256": "b536561fd62ca9e284dad7cc556e7c490c136f679dfad0dce0bf24f165204953",
+      "created": 1795378622.2387736,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "thorough",
+      "seed": 4155009226118742593,
+      "selected_svg_matches": [],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/d91ef8da607f40dabcc48a4dade76153/job.json",
+      "sha256": "da55961fc82d18b6cc47c2c73ef901fd68cc28f4ae781cab916c868072dc125e",
+      "created": 1795378606.6723123,
+      "status": "cancelled",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "thorough",
+      "seed": 5186202020771078610,
+      "selected_svg_matches": [],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/8feb0bd1929b40a0bc3212dc567789ff/job.json",
+      "sha256": "4f00dfb858166f6551ed77b6f40d0e54e112bd22319e3db42dc03715cffe9300",
+      "created": 1795378604.288709,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "thorough",
+      "seed": 6467393950932135790,
+      "selected_svg_matches": [],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/cc04ca475d2b4add8858ecd9876eecc2/job.json",
+      "sha256": "6795ce15dd9add2ee713d7dc7885d6b6ed444e9bf936b36959155acaa916d196",
+      "created": 1795378601.7853515,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "thorough",
+      "seed": 12318573015189901243,
+      "selected_svg_matches": [],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/c4e9298a214d4e2fac3108d3a0a952d8/job.json",
+      "sha256": "a20e7f7902e239873c90ed53fb8677282df59ff1a4e705ed4d8833190e186b6b",
+      "created": 1795378599.2452595,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "thorough",
+      "seed": 2644110692277613672,
+      "selected_svg_matches": [],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/51a71534e08b437599dd0462301ae400/job.json",
+      "sha256": "cb7c38e2fa9e010d9c040278c006fdb8177426e6fbaf6690759b4dccd1b29d28",
+      "created": 1795378596.6500401,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "thorough",
+      "seed": 13894885190290963281,
+      "selected_svg_matches": [],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/b3f643f017584d1bba997a8e6a5c0f4d/job.json",
+      "sha256": "a3b0125acfd57da427eefffd9cd03156e1fb12a99cabd063b8d590a2314ef8c9",
+      "created": 1795378594.1974194,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "thorough",
+      "seed": 931995753461326530,
+      "selected_svg_matches": [],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/0a45805736364f3692caa16ca1f5a6ec/job.json",
+      "sha256": "255d4b2d0dadc2bdc21c26b8d258448af040712863a1646717a9019418cda577",
+      "created": 1795378591.8145325,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "thorough",
+      "seed": 5538361172608338431,
+      "selected_svg_matches": [],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/c25131678a3646eb9478a6e023a1a6cf/job.json",
+      "sha256": "2408ef7931c3276a2188812a272f30830c7e0ff544b6aee6d629d33f2ef90e9a",
+      "created": 1795378589.4761167,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "thorough",
+      "seed": 16870969412766357700,
+      "selected_svg_matches": [],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/06749052cc5f41ac84258a8de8cac28c/job.json",
+      "sha256": "923b8419859b366b4f70f7704c415fce927ca9238eb611560543ad1757e8b518",
+      "created": 1795378586.971492,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "thorough",
+      "seed": 1652644486089690729,
+      "selected_svg_matches": [],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/188705f7acc14f80b9ed2de8eb7f3921/job.json",
+      "sha256": "bc3fc2ac7e76566ead3ac942279c917e17d8e5cd4691e31f7a8d3e27d97f12e1",
+      "created": 1795378584.1472263,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "thorough",
+      "seed": 6179512561514275728,
+      "selected_svg_matches": [],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/d173aa9ae18b4838961218919697ca32/job.json",
+      "sha256": "a605f03ffd1c6c5242257f089ac7afcc608de92f29de402800184482fa234ec9",
+      "created": 1795378581.3419335,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "thorough",
+      "seed": 5632472257052770943,
+      "selected_svg_matches": [],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/dd8623ab7ac54f99a3e1da8d9dd2ea1b/job.json",
+      "sha256": "081c5005196a45590a4233181d2a71e71c754d7c554996e237b2957a1a879632",
+      "created": 1795378578.7716265,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "thorough",
+      "seed": 17180260453143545342,
+      "selected_svg_matches": [],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/3865982bbd7a4d83bd5e2feb678e8704/job.json",
+      "sha256": "63dd56503eb280c5ad0b2536b25305a23551b570fd26a1976d87fdaae0ec9216",
+      "created": 1795378576.608947,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "thorough",
+      "seed": 8166648850699245448,
+      "selected_svg_matches": [],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/6ea9a1828f704ca29dfb1098a22c28e3/job.json",
+      "sha256": "430b3c737cbc5b2bb677cb92bc9c8f873c82fd2ba25e060748fa00b1747509e1",
+      "created": 1795378574.4796872,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "thorough",
+      "seed": 4125732322997811456,
+      "selected_svg_matches": [],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/b79d45414cb0422c95529100bbe8f123/job.json",
+      "sha256": "c6d6d0d431e765525c305748ab2a4b1640c4e944d5a47b883aa189810db7de0e",
+      "created": 1795378365.343008,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": true,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "thorough",
+      "seed": 18172312650348683991,
+      "selected_svg_matches": [],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/c0cbdd4556c241a5b48ea3c6a4f783ff/job.json",
+      "sha256": "a83a52eb14ea1109bb5b0cd402f614d9b9ca9fbb4a66957a2a21fe6019c2e3cd",
+      "created": 1795378276.5865004,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": false,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 343952853331800383,
+      "selected_svg_matches": [],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    },
+    {
+      "path": "artifacts/gui/f1ded9ab015940ca88805ecb135d7187/job.json",
+      "sha256": "08316f26d422bb0385681c3b61a7dbf390f17f46961a4661a1c6d41623e31e52",
+      "created": 1795377224.1461165,
+      "status": "error",
+      "quality": "unknown",
+      "description_matches": false,
+      "description_error": null,
+      "description_resolution_error": null,
+      "profile": "normal",
+      "seed": 3317714600533046163,
+      "selected_svg_matches": [],
+      "source_sha256": "6c238631d7487c5ed3fd8ef8e56f3876aa6f84f31c506a561c48ac029714da87",
+      "reports": []
+    }
+  ],
+  "cli_variant_files": [],
+  "cause_status": "cancelled",
+  "missing": [
+    "Keine bytegleiche Ergebniszuordnung des ausgewählten SVGs zu einem gleich beschriebenen GUI-Lauf",
+    "Aktuelle Runtimebindung und unabhängige Unterscheidung: Text / Kandidat / Prüfer",
+    "Zeit bis zum gültigen Export und CLI-Gegenüberstellung"
+  ],
+  "latest_same_description_job": "artifacts/gui/0db404ea65bd473aa141228b07c2d3c6/job.json",
+  "evidenced_findings": [
+    "Jüngster Auftrag wurde abgebrochen; kein vollständiger Suchnachweis"
+  ],
+  "detailed_evidence": [],
+  "citations": [
+    "artifacts/gui/0db404ea65bd473aa141228b07c2d3c6/job.json"
+  ],
+  "frozen_image": "docs/diagnostics_40_2026-12-13/34-AC0224_M_sia/original.jpg",
+  "frozen_svg": "docs/diagnostics_40_2026-12-13/34-AC0224_M_sia/selected.svg"
+}

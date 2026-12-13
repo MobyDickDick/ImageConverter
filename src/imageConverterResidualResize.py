@@ -32,12 +32,29 @@ def residual_resize(svg,target,rendered,turn):
     Native paint/gradients are retained. Existing construction validators decide
     whether the proposed edit preserves the complete scene contract.
     """
+    h,w=target.shape[:2]
+    return _resize(svg,w,h,turn,lambda center,bounds,count: residual_scale(target,rendered,center,bounds))
+
+
+def native_resize(svg,width,height,turn):
+    """Sweep every closed assembly in both size directions, without a raster guess.
+
+    Exhaust all parts before advancing the signed subpixel/pixel step. Small
+    parts therefore receive the same proposal coverage as the largest one.
+    """
+    steps=(-.25,.25,-.5,.5,-1.,1.,-2.,2.)
+    def choose_step(center,bounds,count):
+        extent=max(1.,float(np.max(bounds[1]-bounds[0])))
+        return float(np.clip(steps[(turn//count)%len(steps)]/extent,-.08,.08))
+    return _resize(svg,width,height,turn,choose_step)
+
+
+def _resize(svg,w,h,turn,choose_step):
     from src.iCCModules.imageCompositeConverterDescriptionScene import native_scene_geometry
     from src.iCCModules.imageCompositeConverterArrowAssertions import _compose,_transform
     from src.iCCModules.imageCompositeConverterCanvas import _dimensions,_mapping
     root=ET.fromstring(svg)
     nodes={};parents={};counter=0
-    h,w=target.shape[:2]
     width,height,view=_dimensions(root,w,h)
     sx,sy,ox,oy=_mapping(root,width,height,view)
     def matrix(values):
@@ -62,7 +79,7 @@ def residual_resize(svg,target,rendered,turn):
     points=np.asarray(_segments(shape)).reshape(-1,2)
     bounds=np.array([points.min(axis=0),points.max(axis=0)])
     center=shape['center']
-    step=residual_scale(target,rendered,center,bounds)
+    step=choose_step(center,bounds,len(closed))
     if step is None:
         return None
     scale=1+step

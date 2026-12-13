@@ -1,0 +1,21 @@
+{
+  "elapsed_seconds": 31.594,
+  "limit_seconds": 60.0,
+  "minimum_seconds": 30.0,
+  "max_seconds": 120.0,
+  "time_extensions": 0,
+  "candidate_evaluations": 1382,
+  "model_evaluations": 1261,
+  "render_cache_hits": 69,
+  "renderings": 1382,
+  "render_budget": 4096,
+  "render_failures": 0,
+  "global_stop_reason": null,
+  "full_scene_validations": 1,
+  "search_seed": "0",
+  "render_sequence_sha256": "e9e6810ebf9d3b3a3958bafb049d741b2bc9593de0acc49c2347fc8d0ce4607d",
+  "isolated": true,
+  "timing_trace": "AC1003_M_timing.jsonl",
+  "observation_interruptions": [],
+  "stop_reason": "completed"
+}

@@ -1,0 +1,24 @@
+[
+  {
+    "artifacts": {
+      "descriptions": {
+        "path": "runs/catalog-20261213T124904Z-b5068b84/objects/65a4d87a7f5eca6eb97a5d94a44d082e3bc777763f8d9125bfffddc8d2f86ec5",
+        "sha256": "65a4d87a7f5eca6eb97a5d94a44d082e3bc777763f8d9125bfffddc8d2f86ec5"
+      },
+      "log_file": {
+        "path": "runs/catalog-20261213T124904Z-b5068b84/objects/9f52bdfc68231700e46ac9bbbb31feab72c956d59462753f4b86c6780c18a874",
+        "sha256": "9f52bdfc68231700e46ac9bbbb31feab72c956d59462753f4b86c6780c18a874"
+      },
+      "source": {
+        "path": "runs/catalog-20261213T124904Z-b5068b84/objects/747dab32e62a089d0c77901457307fc8072b5b5b35f499cad4587192228d879d",
+        "sha256": "747dab32e62a089d0c77901457307fc8072b5b5b35f499cad4587192228d879d"
+      }
+    },
+    "details": "{\"elapsed_seconds\": 60.048, \"limit_seconds\": 60.0, \"minimum_seconds\": 30.0, \"max_seconds\": 120.0, \"time_extensions\": 0, \"candidate_evaluations\": 52, \"model_evaluations\": 50, \"render_cache_hits\": 1, \"renderings\": 52, \"render_budget\": 4096, \"render_failures\": 0, \"global_stop_reason\": null, \"full_scene_validations\": 0, \"search_seed\": \"0\", \"render_sequence_sha256\": \"b9d6b5391df451c35175060915b75ec5078173a0973f0be10e793a7a300203c0\", \"stop_reason\": \"time_limit\", \"isolated\": true, \"timing_trace\": \"AC1003_M_timing.jsonl\", \"observation_interruptions\": [], \"external_max_seconds\": null, \"recovered_checkpoint\": false, \"retained_output\": true}",
+    "failed_svg": "",
+    "filename": "AC1003_M.jpg",
+    "log_file": "AC1003_M_deadline.json",
+    "reason": "TimeoutError",
+    "status": "batch_error"
+  }
+]
