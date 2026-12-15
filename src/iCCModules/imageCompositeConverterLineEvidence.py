@@ -94,11 +94,18 @@ class LineEvidence:
             signature = _core_signature(source_pixels,core_maps)
             signature_energy = float(np.mean(signature**2))
             signature_noise = float(np.mean(np.diff(signature,axis=0)**2))/2
+            core_pixels = cv2.remap(source_pixels,*core_maps,cv2.INTER_LINEAR)
+            # Curvature distinguishes neighbouring stroke ridges, but a
+            # monotone boundary has no ridge to preserve. Its second derivative
+            # can change sign merely through antialiasing or a stronger edge.
+            ridge = float(np.mean((core_pixels[:,1]-core_pixels[:,0])
+                                  *(core_pixels[:,1]-core_pixels[:,2])))
             self.lines.append(dict(points=points, unit=unit, normal=normal,
                                    maps=maps, profile=profile, energy=energy,
                                    core_maps=core_maps,signature=signature,
                                    reliable_geometry=length>=3.,
-                                   reliable_core=signature_energy>max(1.,signature_noise)))
+                                   reliable_core=(signature_energy>max(1.,signature_noise)
+                                                  and ridge>1.)))
             if len(self.lines) >= 128:
                 break
         self._prepare_measurements()
@@ -128,7 +135,11 @@ class LineEvidence:
     @staticmethod
     def _section_scores(actual,line,key):
         reference=line[key]
-        errors=np.mean(np.square(actual-reference[None,...]).reshape(len(actual),len(reference),-1),axis=2)
+        # This gate measures lost source signal. Stronger matching ink is not
+        # erasure: symmetric squared error wrongly rejected intact, sharper
+        # contours. Extra paint remains subject to the independent pixel gates.
+        missing=np.maximum(0.,np.abs(reference[None,...])-np.sign(reference[None,...])*actual)
+        errors=np.mean(np.square(missing).reshape(len(actual),len(reference),-1),axis=2)
         sections=np.add.reduceat(errors,line['starts'],axis=1)/line['counts'][None,:]
         return np.max(sections/line[key+'_energy'][None,:],axis=1)
 

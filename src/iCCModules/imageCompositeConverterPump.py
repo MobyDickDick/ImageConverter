@@ -112,12 +112,16 @@ def fit_pump_geometry(geometry_ir, *, image, description, render_fn, error_fn):
     stroke = np.median(pixels[outer], axis=0)
     params = [cx+.5, cy+.5, radius, max(.5, radius*.06), *vertices.reshape(-1)+.5]
     colors = [centers[1-triangle_label], stroke, centers[triangle_label]]
+    from src.iCCModules.imageCompositeConverterPrimitivePaint import primitive_paint_claims
+    gray_rim = any(claim.get('kind') == 'circle' and claim.get('stroke_family') == 'gray'
+                   for claim in primitive_paint_claims(description))
 
     def build(p, palette):
         x, y, r, sw = p[:4]
         result = copy.deepcopy(geometry_ir)
+        rim = np.full(3, np.mean(palette[1])) if gray_rim else palette[1]
         result[0].update(bbox=[(x-r)/width, (y-r)/height, 2*r/width, 2*r/height],
-                         fill=_color(palette[0]), stroke=_color(palette[1]), stroke_width=sw/min(width, height))
+                         fill=_color(palette[0]), stroke=_color(rim), stroke_width=sw/min(width, height))
         vertex_points = np.asarray(p[4:]).reshape(3, 2)
         if outline and direction and re.search(r'(?:vertikal|senkrecht)\w* symmetrieachse', text):
             if direction[1] in ('unten', 'oben'):

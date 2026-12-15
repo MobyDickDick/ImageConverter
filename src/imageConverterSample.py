@@ -635,7 +635,12 @@ def _refine(source: Path, sample: Path, output: Path, description: str, seconds:
         def consider_neighbor(svg, _quality):
             if time.monotonic() >= hard_deadline or current_search().reason():
                 return
-            validate_svg_assertions(svg, assertions)
+            try:
+                validate_svg_assertions(svg, assertions)
+            except ValueError:
+                # A rejected exploration proposal must not abort conversion
+                # or replace the last valid deliverable.
+                return
             pixels = render_svg(svg, width, height)
             if pixels is not None:
                 save_checkpoint(dict(svg=svg, rendered=pixels))

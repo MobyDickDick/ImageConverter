@@ -14,6 +14,22 @@ from src.iCCModules.imageCompositeConverterFilledSymbols import _hex, _image, _r
 def symmetric_circle_lines_spec(description):
     from src.iCCModules.imageCompositeConverterDescriptionLanguage import normalize_description
     text = ' '.join(normalize_description(description).casefold().split())
+    # A bounded three-object construction, independent of catalogue names.
+    # Consume every clause: extra objects and negated contacts must not acquire
+    # a false complete contract just because a circle/line phrase was found.
+    converging = re.fullmatch(
+        r'(?:ein )?kreis mit (?:einem )?(?:grauem|dunkelgrauem|hellgrauem) rand und '
+        r'zwei (?:dunkelgrauen|grauen|schwarzen) linien, deren enden den kreisrand berühren[.;] '
+        r'die linien laufen (?:gegen|nach) (?P<near>oben|unten|links|rechts) aufeinander zu[.;] '
+        r'die form ist symmetrisch (?:in bezug auf|bezüglich) eine[r]? '
+        r'(?P<axis>vertikale|vertikalen|senkrechte|senkrechten|horizontale|horizontalen|waagerechte|waagerechten) '
+        r'symmetrieachse[.;]?', text)
+    if converging:
+        horizontal = converging['axis'].startswith(('horizontal', 'waagerecht'))
+        if converging['near'] not in (('links', 'rechts') if horizontal else ('oben', 'unten')):
+            return None
+        return dict(axis='horizontal' if horizontal else 'vertical',
+                    touches_rim=True, narrower=converging['near'])
     # The foreground rim is the same circle's outline, not a second object.
     # Consume the complete layered construction, including repeated references
     # to the same pair. Unknown additions must still leave this model closed.

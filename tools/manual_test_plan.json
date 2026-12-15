@@ -1,7 +1,6 @@
 {
   "new": [
-    "tests/test_isosceles_triangle_refinement.py",
-    "tests/test_line_evidence_confidence.py"
+    "tests/test_converging_circle_line_contract.py"
   ],
   "exclude_files": [
     "*plan_b*",

@@ -324,6 +324,16 @@ def description_scene(description, assertions, program=None):
                               evidence=[dict(start=m.start(),end=m.end(),text=m[0]) for m in triangle_contacts]))
     lines = [o for o in objects if o['kind']=='line']
     labels = [o for o in objects if o['kind']=='text']
+    handle = re.search(
+        r'(?i:\bvon der gemeinsam\w* spitze führt\b[^.]*?\bgriff\b[^.]*?'
+        r'\bzur (linken|rechten|oberen|unteren) seite\b[^.]*?\b(?:kreisscheibe|kreis)\b)', description)
+    if handle and len(circles)==len(lines)==1 and len(triangles) in {2,3}:
+        evidence=[dict(start=handle.start(),end=handle.end(),text=handle[0])]
+        direction=dict(linken=math.pi,rechten=0.,oberen=-math.pi/2,unteren=math.pi/2)[handle[1].casefold()]
+        relations.append(dict(kind='attached',objects=[circles[0]['id'],lines[0]['id']],
+                              direction=direction,evidence=evidence))
+        relations.append(dict(kind='coincident',objects=[lines[0]['id'],triangles[0]],
+                              anchors=['end','apex'],evidence=evidence))
     attachment = re.search(r'(?i:\bdie linie setzt (rechts|links|oben|unten) am kreisrand an\b)', description)
     if attachment and (len(circles)!=1 or len(lines)!=1):
         issues.append(dict(code='unresolved_circle_attachment_scope'))
