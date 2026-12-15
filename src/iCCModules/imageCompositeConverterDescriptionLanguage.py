@@ -98,6 +98,9 @@ def normalize_description(description: str, *, orientations: bool = False) -> st
             # Common triangle spellings and a head-direction synonym. Keep
             # quoted labels untouched, just like the rest of this vocabulary.
             (r'\b(?:dreick|dreiek)(e)?\b', r'Dreieck\1'),
+            (r'\bkresi\b', 'Kreis'),
+            (r'\b(dreieck[^.!?;]*?)\bohne hintergrund\b', r'\1ohne Füllung'),
+            (r'\b(?:einer? )?ecke nach (oben|unten)\b', r'Spitze nach \1'),
             (r'\b(dreieck|pfeil)\s+zeigt\s+nach\s+(oben|unten)\b', r'\1 mit Spitze nach \2'),
             (r'\b(pfeil|dreieck)\s+nach\s+(oben|unten)\b', r'\1 mit Spitze nach \2'),
             (r'\bspitze?\s+(?:gegen|nach)\s+(oben|unten)\b', r'Spitze nach \1'),

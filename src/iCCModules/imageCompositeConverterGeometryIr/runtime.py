@@ -45,7 +45,8 @@ def _profile_tokens(name: str, fallback: list[object] | None = None) -> tuple[st
 
 
 def _normalize_text(text: str) -> str:
-    return re.sub(r"\s+", " ", str(text or "").lower()).strip()
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import normalize_description
+    return re.sub(r"\s+", " ", normalize_description(text).lower()).strip()
 
 
 def _has_any(text: str, tokens: Iterable[str]) -> bool:

@@ -189,15 +189,42 @@ def validate_proposal_geometry(svg, assertions, *, compiled_only=False):
         validate_scene_relations(svg,assertions['description_scene'])
 
 
+def constrain_search_proposal(svg, program, assertions, width, height, background=(255,255,255)):
+    """Project importable native edits, then validate the exact contained SVG."""
+    from src.iCCModules.imageCompositeConverterCanvas import contain_svg
+    svg = contain_svg(svg,width,height)
+    try:
+        validate_proposal_geometry(svg,assertions,compiled_only=True)
+        return svg, None
+    except ValueError as original:
+        from src.iCCModules.imageCompositeConverterSceneProgram import sample_parameters
+        values = sample_parameters(program,svg,width,height,project=True) if program else None
+        if values is None:
+            raise original
+        values = values.reshape(-1,STRIDE)
+        repaired = contain_svg(program_svg(program,values,width,height,background),width,height)
+        validate_proposal_geometry(repaired,assertions,compiled_only=True)
+        return repaired, (program,values)
+
+
 def hypotheses(image, description, rng):
     """Propose small native inventories from separated raster regions and hints."""
     h, w = image.shape[:2]
     background = np.median(np.concatenate((image[0], image[-1], image[:, 0], image[:, -1])), axis=0)
     mask = (np.max(abs(image.astype(float)-background), axis=2) > 25).astype('uint8')
     proposals = {kind: [] for kind in (*KINDS, 'text')}
+    from src.iCCModules.imageCompositeConverterLineEvidence import line_evidence
+    detected_lines = line_evidence(image).lines
     foreground = np.argwhere(mask)
     if not len(foreground):
-        return []
+        if not detected_lines:
+            return []
+        # A faint line may be measurable locally without crossing the global
+        # foreground threshold. Do not discard its detection at this gate.
+        for evidence in detected_lines:
+            a,b = np.rint(evidence['points']).astype(int)
+            cv2.line(mask,tuple(a),tuple(b),1,2)
+        foreground = np.argwhere(mask)
     y0, x0 = foreground.min(axis=0); y1, x1 = foreground.max(axis=0)+1
     ink = np.percentile(image[mask.astype(bool)], 20, axis=0)[::-1]/255
 
@@ -268,13 +295,10 @@ def hypotheses(image, description, rng):
                         core = rim[contrast >= max(25.,float(np.percentile(contrast,75)))]
                         candidate[9:12] = np.median(core,axis=0)[::-1]/255
                     proposals[kind].append(candidate)
-    edges = cv2.Canny(image,40,120)
-    lines = cv2.HoughLinesP(edges,1,np.pi/180,threshold=max(3,min(w,h)//5),
-                            minLineLength=max(3,min(w,h)//6),maxLineGap=2)
-    if lines is not None:
-        for x1,y1,x2,y2 in lines[:,0][:24]:
-            proposals['line'].append(row((x1+x2)/2,(y1+y2)/2,math.hypot(x2-x1,y2-y1),1,
-                                         math.atan2(y2-y1,x2-x1)))
+    for evidence in detected_lines:
+        (x1,y1),(x2,y2) = evidence['points']
+        proposals['line'].append(row((x1+x2)/2,(y1+y2)/2,math.hypot(x2-x1,y2-y1),1,
+                                     math.atan2(y2-y1,x2-x1)))
     # Independent contrast components propose text boxes anywhere on the
     # canvas. No enclosing circle, catalog ID or particular letter is assumed.
     gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
@@ -611,7 +635,7 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
     from src.iCCModules.imageCompositeConverterDescriptionLanguage import validate_search_inventory
     def permitted_start(svg):
         try:
-            validate_search_inventory(svg,assertions)
+            validate_proposal_geometry(svg,assertions,compiled_only=True)
             return True
         except (ValueError,SyntaxError,TypeError):
             return False
@@ -640,11 +664,14 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
     evaluations = improvements = 0
     from src.imageConverterTemplateTopology import TemplateTopology
     topology = TemplateTopology(initial_svg,w,h) if initial_svg else None
+    from src.iCCModules.imageCompositeConverterLineEvidence import UnresolvedTemplateLines, line_evidence
+    unresolved_lines = UnresolvedTemplateLines(image,initial_svg) if initial_svg else None
     template_svg = template_quality = template_independent = None
     template_rank = template_checked_rank = None
     template_raster = best_raster = None
     template_local_turn = template_local_proposals = template_free_proposals = 0
     best_rank = best_svg = free_best = best_model = None
+    best_selection_quality = None
     optimization_model = None
     optimization_loss = float('inf')
     optimization_improvements = 0
@@ -700,12 +727,27 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
         nonlocal template_svg, template_quality, template_independent
         nonlocal template_rank,template_checked_rank
         nonlocal template_raster,best_raster
-        nonlocal evaluations,improvements,best_rank,best_svg,best_model,last_notice
+        nonlocal evaluations,improvements,best_rank,best_svg,best_model,last_notice,best_selection_quality
         nonlocal optimization_model,optimization_loss,optimization_improvements
         nonlocal duplicate_candidates,duplicate_rasters
-        svg = contain_svg(svg,w,h)
+        try:
+            svg, repaired_model = constrain_search_proposal(svg,start_program,assertions,w,h,background)
+        except ValueError as exc:
+            rejection_reasons['geometry_contract:'+str(exc).split(':')[0]] += 1
+            return None
+        if repaired_model is not None:
+            model = repaired_model
+        elif model is not None:
+            # Histories describe the exact contained SVG, including fitted
+            # stroke widths and projected paint, rather than its raw mutation.
+            measured_values = sample_parameters(model[0],svg,w,h,project=True)
+            model = ((model[0],measured_values.reshape(-1,STRIDE))
+                     if measured_values is not None else None)
         if topology is not None and topology.error(svg):
             rejection_reasons['template_topology'] += 1
+            return None
+        if unresolved_lines is not None and unresolved_lines.error(svg):
+            rejection_reasons['unresolved_template_line'] += 1
             return None
         identity = bytes.fromhex(candidate_identity(svg))
         if identity in seen and not existing:
@@ -723,7 +765,8 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
                 # attempt stream or displace the declared inventory.
                 rejection_reasons['inventory'] += 1
                 return None
-        if start_program is not None and not (existing or allow_unrepaired):
+        # Starts, native edits and repaired models share the same pre-render gate.
+        if assertions:
             try:
                 validate_proposal_geometry(svg,assertions,compiled_only=True)
             except ValueError as exc:
@@ -751,7 +794,7 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
         # Keep the same description-first ordering as the global search.
         if initial_svg and (template_rank is None or rank < template_rank):
             checked = independent(svg,w,h) if executable else None
-            checked_quality = pixel_quality(image,checked) if checked is not None else None
+            checked_quality = vector_candidate_quality(image,checked,svg) if checked is not None else None
             checked_rank = candidate_rank(svg,dict(quality,**checked_quality),assertions) if checked_quality is not None else None
             independent_improves = (checked_rank is not None and
                                     (template_checked_rank is None or checked_rank < template_checked_rank))
@@ -774,6 +817,7 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
         rank = candidate_rank(svg,quality,assertions)
         loss = float(np.mean(np.square(raster.astype(float)-image).mean(axis=2)*optimization_weights)/255**2)
         loss += .1*quality.get('regional_geometry',{}).get('loss',0.)
+        loss += .1*quality.get('line_structure',{}).get('loss',0.)
         # Pixel acceptance is a final gate, not a unit penalty on continuous
         # draft fitness: adding one to every unfinished draft erased almost
         # all selection pressure between good and poor historical layouts.
@@ -786,12 +830,16 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
             reference = independent(svg,w,h)
             if reference is None:
                 return rank
-            checked = pixel_quality(image,reference)
+            checked = vector_candidate_quality(image,reference,svg)
             quality['independent_quality'] = checked
             quality['passed'] = bool(quality['passed'] and checked['passed'])
             quality['selection_score'] = max(rank[-1],vector_quality_score(checked))
             rank = candidate_rank(svg,quality,assertions)
         if best_rank is None or rank < best_rank:
+            from src.iCCModules.imageCompositeConverterAdaptiveSearch import _preserves_supported_lines
+            if best_selection_quality and not _preserves_supported_lines(quality,best_selection_quality):
+                rejection_reasons['supported_line_regression'] += 1
+                return rank
             if len(improvement_history)<256:
                 improvement_history.append(dict(evaluation=evaluations,strategy=strategy,
                     previous_rank=best_rank,rank=rank,candidate=identity.hex(),
@@ -799,6 +847,7 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
             best_rank,best_svg = rank,svg
             best_raster=raster.copy()
             best_model = model
+            best_selection_quality = quality.copy()
             improvements += 1
             strategies[strategy]['improvements'] += 1
             consider(svg,quality)
@@ -812,6 +861,8 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
     started = time.monotonic()
     def snapshot(reason):
         return dict(template_local_proposals=template_local_proposals, template_free_proposals=template_free_proposals,
+                    line_detection=dict(detected_segments=len(line_evidence(image).lines),
+                        unresolved_template_lines=unresolved_lines.unresolved if unresolved_lines else []),
                     template_free_probability=.2 if initial_svg else None,
                     template_parent_rank=template_rank,
                     description_scene=assertions.get('description_scene'),
@@ -871,17 +922,8 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
             historical_seen.add(identity)
             from src.iCCModules.imageCompositeConverterDescriptionLanguage import validate_search_inventory, validate_svg_assertions
             validate_search_inventory(svg,assertions)
-            penalty = 0
-            try:
-                from src.iCCModules.imageCompositeConverterDescriptionScene import validate_known_geometry
-                validate_known_geometry(svg,assertions)
-            except ValueError:
-                penalty += 1
-            try:
-                validate_svg_assertions(svg,assertions)
-            except ValueError:
-                penalty += 1
-            record_history(svg,None,loss+penalty)
+            validate_proposal_geometry(svg,assertions,compiled_only=True)
+            record_history(svg,None,loss)
             seen.add(identity)
             if row.get('raster_sha256'):
                 rasters.add(row['raster_sha256'])
@@ -985,6 +1027,10 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
                 last_notice = time.time()
                 progress(snapshot('searching'))
             return None,p
+        svg = contain_svg(svg,w,h)
+        measured_values = sample_parameters(program,svg,w,h,project=True)
+        if measured_values is not None:
+            p = measured_values.reshape(-1,STRIDE)
         changed = program['objects'][index]['id'] if index is not None else None
         return measure(svg,strategy,changed,model=(program,p.copy())),p
 

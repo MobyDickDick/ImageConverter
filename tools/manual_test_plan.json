@@ -1,6 +1,7 @@
 {
   "new": [
-    "tests/test_sample_search_start.py::test_global_symmetry_of_labelled_kelle_is_not_silently_certified"
+    "tests/test_isosceles_triangle_refinement.py",
+    "tests/test_line_evidence_confidence.py"
   ],
   "exclude_files": [
     "*plan_b*",

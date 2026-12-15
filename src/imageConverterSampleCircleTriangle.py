@@ -6,7 +6,7 @@ from types import SimpleNamespace
 import numpy as np
 
 
-def fit_template(svg, width, height, consider, *, deadline, session):
+def fit_template(svg, width, height, consider, *, deadline, session, assertions=None):
     from src.iCCModules.imageCompositeConverterDescriptionScene import native_scene_geometry
     from src.iCCModules.imageCompositeConverterFallbackCurves import _simplex
     try:
@@ -22,14 +22,14 @@ def fit_template(svg, width, height, consider, *, deadline, session):
     if triangle['paint']['fill'] != 'none':
         return
     from PIL import ImageColor
-    def gray(paint):
-        rgb = ImageColor.getrgb(paint)
-        if len(rgb)!=3 or max(rgb)!=min(rgb):
-            raise ValueError('non_neutral_template')
-        return rgb[0]
+    def rgb(paint):
+        value = ImageColor.getrgb(paint)
+        if len(value) != 3:
+            raise ValueError('unsupported_template_paint')
+        return value
     try:
-        fill = gray((ellipses[0] if ellipses else circle)['paint']['fill'])
-        rim, ink = gray(circle['paint']['stroke']), gray(triangle['paint']['stroke'])
+        fill = rgb((ellipses[0] if ellipses else circle)['paint']['fill'])
+        rim, ink = rgb(circle['paint']['stroke']), rgb(triangle['paint']['stroke'])
     except ValueError:
         return
     def stroke(shape):
@@ -45,17 +45,35 @@ def fit_template(svg, width, height, consider, *, deadline, session):
         angle = round(angle/90)*90
     ratio = (np.linalg.norm(ellipses[0]['ellipse_axes'][1])/
              np.linalg.norm(ellipses[0]['ellipse_axes'][0])) if ellipses else 1.
-    start = np.array([*center,radius,60.,radius,stroke(circle),stroke(triangle),fill,rim,ink])
+    scene = (assertions or {}).get('description_scene', {})
+    contact = any(r['kind']=='vertices_on_circle' for r in scene.get('relations', []))
+    claim = next((o for o in scene.get('objects', []) if o['kind']=='triangle'), {})
+    if 'tip_direction' in claim:
+        angle = math.degrees(claim['tip_direction'])
+    white = any(c['kind']=='triangle' and c.get('white_stroke') for c in (assertions or {}).get('scoped_paint', []))
+    start = np.array([*center,radius,60.,radius,stroke(circle),stroke(triangle),*fill,*rim,*ink])
     def objective(p):
         if time.monotonic()>=deadline or session.reason():
             return 1000.
-        x,y,r,base_angle,tr,sw,tw,bg,edge,line = p
+        x,y,r,base_angle,tr,sw,tw = p[:7]
+        bg,edge,line = p[7:10],p[10:13],p[13:16]
+        if contact:
+            tr = r
+        if white:
+            line = np.array([255.,255.,255.])
+        from src.iCCModules.imageCompositeConverterPrimitivePaint import project_color_family
+        for paint_claim in (assertions or {}).get('scoped_paint', []):
+            if paint_claim['kind']=='circle':
+                if paint_claim.get('stroke_family'):
+                    edge = project_color_family(edge/255,paint_claim['stroke_family'])*255
+                if paint_claim.get('fill_family'):
+                    bg = project_color_family(bg/255,paint_claim['fill_family'])*255
         if (min(r,tr,sw,tw)<=0 or max(sw,tw)>r*.25 or not 20<base_angle<85
-                or min(bg,edge,line)<0 or max(bg,edge,line)>255):
+                or np.min(p[7:])<0 or np.max(p[7:])>255):
             return 1000.
         angles = np.radians([angle,angle+180-base_angle,angle+180+base_angle])
         vertices = np.array([x,y])+tr*np.column_stack((np.cos(angles),np.sin(angles)))
-        color = lambda v: '#'+f'{round(v):02x}'*3
+        color = lambda v: '#'+''.join(f'{round(channel):02x}' for channel in v)
         backing = (f'<ellipse cx="{x}" cy="{y}" rx="{r}" ry="{r*ratio}" fill="{color(bg)}"/>'
                    if ellipses else '')
         polygon = ' '.join(f'{px},{py}' for px,py in vertices)
@@ -81,4 +99,4 @@ def fit_template(svg, width, height, consider, *, deadline, session):
             seeds.append((objective(p),p))
     start = min(seeds,key=lambda item:item[0])[1]
     stop = SimpleNamespace(time_reason=lambda: time.monotonic()>=deadline or session.reason())
-    _simplex(start,np.array([.5,.5,.5,1.,.5,.2,.2,4.,4.,4.]),objective,stop,limit=1400)
+    _simplex(start,np.array([.5,.5,.5,1.,.5,.2,.2]+[4.]*9),objective,stop,limit=1400)

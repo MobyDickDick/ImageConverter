@@ -188,6 +188,23 @@ def triangle_claims(description, count):
     return claims, issues
 
 
+def unresolved_contact(description, relations):
+    """One understood contact must not suppress unrelated contact clauses."""
+    text = re.sub(r'"[^"\n]*"|„[^“\n]*“', lambda m: ' '*len(m[0]), description)
+    chars = list(text)
+    for relation in relations:
+        if relation['kind'] not in {'coincident','vertices_on_circle','attached'}:
+            continue
+        for evidence in relation.get('evidence', []):
+            start,end = evidence['start'],evidence['end']
+            chars[start:end] = ' '*(end-start)
+    remaining = ''.join(chars)
+    for match in re.finditer(r'\bberühr\w*|\bgemeinsam\w*\s+spitze', remaining, re.I):
+        if not re.search(r'\b(?:nicht|kein\w*|ohne)\s*$', remaining[:match.start()], re.I):
+            return True
+    return False
+
+
 def description_scene(description, assertions, program=None):
     """One serializable contract consumed by selection, search and export.
 
@@ -205,6 +222,16 @@ def description_scene(description, assertions, program=None):
                     groups=[], relations=[], paint_claims=[], issues=[dict(code='inventory_too_large')],
                     uncompiled_relations=[], translation_status='needs_review', coverage='inventory limit')
     triangle_constraints, triangle_issues = triangle_claims(description,inventory.get('triangle',0))
+    paint_modes, paint_issues = {}, []
+    for claim in assertions.get('scoped_paint', []):
+        if claim['claim'] == 'unresolved_paint_scope':
+            paint_issues.append(dict(code='unresolved_paint_scope', kind=claim['kind']))
+        if claim['claim'] == 'primitive_paint':
+            for index in claim['indices']:
+                if claim['fill'] != 'unspecified':
+                    paint_modes.setdefault((claim['kind'],index), set()).add(claim['fill'])
+    if any(len(modes)>1 or 'conflicting' in modes for modes in paint_modes.values()):
+        paint_issues.append(dict(code='conflicting_paint_claims'))
     for kind, count in inventory.items():
         evidence = [m['evidence'] for m in analysis['mentions'] if m['kind'] == kind]
         if kind == 'text':
@@ -271,27 +298,30 @@ def description_scene(description, assertions, program=None):
                 if not any(r['kind']=='coincident' and r['objects']==[triangles[0],other] for r in relations):
                     relations.append(dict(kind='coincident', objects=[triangles[0],other], anchors=['apex','apex'],
                                           evidence=[dict(start=clause['start'],end=clause['end'],text=clause['text'])]))
-    issues = analysis['issues']+triangle_issues
+    issues = analysis['issues']+triangle_issues+paint_issues
     if diagonals and (len(parents) != 1 or len(diagonals) != 2):
         issues.append(dict(code='unresolved_diagonal_ownership', evidence=[o['evidence'] for o in diagonals]))
     from src.iCCModules.imageCompositeConverterSceneConstraints import symmetry_axes, orientations, corner_attachment, unresolved_symmetry, axial_relations
     axes = symmetry_axes(description,objects)
-    orientations(description,objects)
+    issues.extend(orientations(description,objects))
+    if any(o.get('tip_direction_conflict') for o in objects):
+        issues.append(dict(code='conflicting_tip_direction'))
     relations.extend(corner_attachment(description,objects))
     relations.extend(axial_relations(description,objects))
     # Interior writing and a rim attachment describe relationships between
     # primitives, independently of paint vocabulary or a symbol family.
     circles = [o for o in objects if o['kind']=='circle']
     triangles_in_circle = [o for o in objects if o['kind']=='triangle']
-    triangle_contact = re.search(
-        r'(?i:die (?:drei )?(?:spitzen|ecken) des dreiecks berühren den kreisrand'
+    contact_text = re.sub(r'"[^"\n]*"|„[^“\n]*“', lambda m: ' '*len(m[0]), description)
+    triangle_contacts = [m for m in re.finditer(
+        r'(?i:(?:die|alle) (?:drei )?(?:spitzen|ecken) des dreiecks berühren den kreisrand'
+        r'|\bim kreis eingeschrieben ist (?:ein )?dreieck\b'
         r'|\bdreieck\s*,?\s*(?:welches|das)\s+den kreisrand mit den (?:drei )?(?:spitzen|ecken) berührt\b)',
-        description)
-    if triangle_contact and len(circles) == len(triangles_in_circle) == 1:
+        contact_text) if not re.search(r'\b(?:nicht|kein\w*)\s*$', contact_text[:m.start()], re.I)]
+    if triangle_contacts and len(circles) == len(triangles_in_circle) == 1:
         relations.append(dict(kind='vertices_on_circle',
                               objects=[circles[0]['id'], triangles_in_circle[0]['id']],
-                              evidence=[dict(start=triangle_contact.start(), end=triangle_contact.end(),
-                                             text=triangle_contact[0])]))
+                              evidence=[dict(start=m.start(),end=m.end(),text=m[0]) for m in triangle_contacts]))
     lines = [o for o in objects if o['kind']=='line']
     labels = [o for o in objects if o['kind']=='text']
     attachment = re.search(r'(?i:\bdie linie setzt (rechts|links|oben|unten) am kreisrand an\b)', description)
@@ -328,13 +358,12 @@ def description_scene(description, assertions, program=None):
     for name, pattern in (('symmetry', r'\bsymmetr\w*|\bformsymmetrie\b|\bspiegelachse\w*'), ('parallel', r'\bparallel\w*'),
                           ('contact', r'\bberühr\w*|\bgemeinsam\w*\s+spitze')):
         pending=(unresolved_symmetry(description,axes,relations) if name=='symmetry' else
-                 unresolved_parallel(description,frame_claims) if name=='parallel' else re.search(pattern,words))
+                 unresolved_parallel(description,frame_claims) if name=='parallel' else unresolved_contact(description,relations))
         if pending and not (
                 name == 'symmetry' and assertions.get('symmetric_circle_lines') or
                 name == 'symmetry' and assertions.get('anchor_relations', {}).get('symmetry') or
                 name == 'parallel' and assertions.get('hollow_cross_panel') or
-                name == 'contact' and assertions.get('symmetric_circle_lines', {}).get('touches_rim') or
-                name == 'contact' and any(r['kind'] in {'coincident', 'vertices_on_circle'} for r in relations)):
+                name == 'contact' and assertions.get('symmetric_circle_lines', {}).get('touches_rim')):
             uncompiled.append(name)
     return dict(schema=SCHEMA, source=dict(text=description,
                 sha256=hashlib.sha256(description.encode('utf-8')).hexdigest()),
@@ -353,6 +382,7 @@ def scene_search_program(scene, fallback):
     result = deepcopy(fallback)
     # Scene identity is stable across selection, proposals and validation.
     result['description_scene'] = deepcopy(scene)
+    result['paint_claims'] = deepcopy(scene.get('paint_claims', []))
     result['symmetry_axes'] = deepcopy(scene.get('symmetry_axes',[]))
     result['relation_support'] = ('partial' if scene['issues'] or scene['uncompiled_relations']
                                   or scene.get('deferred_relations') else 'bounded')
@@ -366,9 +396,12 @@ def scene_search_program(scene, fallback):
         if obj['kind']=='triangle':
             claim = next(o for o in scene['objects'] if o['id']==f'{kind}_{index}')
             obj['equilateral'] = claim.get('equilateral',False) and not ambiguous_triangles
+            obj['isosceles'] = claim.get('isosceles',False) and not ambiguous_triangles
         claim = next((o for o in scene['objects'] if o['id']==f'{kind}_{index}'),{})
         if 'orientation' in claim:
             obj['orientation'] = claim['orientation']
+        if 'tip_direction' in claim:
+            obj['tip_direction'] = claim['tip_direction']
         if 'side' in claim:
             obj['side'] = claim['side']
     for relation in scene['relations']:
@@ -473,7 +506,8 @@ def rebind_inherited_scene(description, assertions, parent_assertions):
     return scene
 
 
-def native_scene_geometry(svg, viewport=None, *, ignore_canvas_background=False, split_open_paths=False):
+def native_scene_geometry(svg, viewport=None, *, ignore_canvas_background=False, split_open_paths=False, include_nodes=False,
+                          include_canvas_background=False):
     """Read native displayed primitives, including inherited SVG transforms."""
     import math
     import numpy as np
@@ -483,6 +517,27 @@ def native_scene_geometry(svg, viewport=None, *, ignore_canvas_background=False,
     from src.iCCModules.imageCompositeConverterSvgStyles import inline_simple_svg_styles
 
     root = ET.fromstring(inline_simple_svg_styles(svg))
+    from PIL import ImageColor
+    gradient_colors = {}
+    for gradient in root.iter():
+        if gradient.tag.rsplit('}',1)[-1] not in {'linearGradient','radialGradient'}:
+            continue
+        colors = []
+        try:
+            for stop in gradient:
+                if stop.tag.rsplit('}',1)[-1]=='stop':
+                    opacity = stop.get('stop-opacity','1')
+                    if float(opacity.removesuffix('%')) <= 0:
+                        colors = []
+                        break
+                    rgb = ImageColor.getrgb(stop.get('stop-color','black'))
+                    if len(rgb)!=3:
+                        colors = []
+                        break
+                    colors.append(np.asarray(rgb,dtype=float)/255)
+        except (ValueError,TypeError):
+            colors = []
+        gradient_colors[gradient.get('id')] = colors
     mapping = (1.,0.,0.,1.,0.,0.)
     view = None
     if viewport is not None:
@@ -560,7 +615,7 @@ def native_scene_geometry(svg, viewport=None, *, ignore_canvas_background=False,
             if tag=='rect' and view is not None and style['stroke']=='none' and (neutral_background or ignore_canvas_background):
                 x,y,w,h = [float(node.get(key,0)) for key in ('x','y','width','height')]
                 background |= x<=view[0] and y<=view[1] and x+w>=view[0]+view[2] and y+h>=view[1]+view[3]
-            if not background:
+            if not background or include_canvas_background:
                 paths = path_points(node)
                 if tag == 'line':
                     paths = [(np.array([[float(node.get(k, 0)) for k in ('x1','y1')],
@@ -630,8 +685,15 @@ def native_scene_geometry(svg, viewport=None, *, ignore_canvas_background=False,
                 shape['residual_key']=node.get('data-residual-key')
             shape['stroke_tensor'] = width**2*linear.T@linear
             shape['paint']=dict(style)
+            match = re.fullmatch(r'url\(#([^)]*)\)', style['fill'])
+            if match:
+                shape['fill_colors'] = gradient_colors.get(match[1], [])
+            if include_nodes:
+                shape['_node'] = node
             fill_opacity=style['fill-opacity']
             shape['fill_opacity']=opacity*float(fill_opacity.removesuffix('%'))/(100 if fill_opacity.endswith('%') else 1)
+            stroke_opacity=style['stroke-opacity']
+            shape['stroke_opacity']=opacity*float(stroke_opacity.removesuffix('%'))/(100 if stroke_opacity.endswith('%') else 1)
             shape['paint_visible']=style['visibility'] not in {'hidden','collapse'}
         for child in node:
             visit(child, matrix, style, opacity)
@@ -647,6 +709,8 @@ def validate_known_geometry(svg, assertions, *, complete_inventory=False):
         raise ValueError(assertions['inventory_error'])
     from src.iCCModules.imageCompositeConverterDescriptionLanguage import validate_search_inventory
     validate_search_inventory(svg,assertions)
+    from src.iCCModules.imageCompositeConverterScopedPaint import validate_scoped_paint
+    validate_scoped_paint(svg, assertions.get('scoped_paint'))
     if complete_inventory and assertions.get('objects'):
         from src.iCCModules.imageCompositeConverterRepresentation import validate_object_limits
         validate_object_limits(svg,assertions['objects'],complete=True,
@@ -686,7 +750,7 @@ def scene_relation_report(svg, scene):
               or scene.get('native_hollow_cross') or any(
                   ((obj.get('isosceles') or obj.get('equilateral')) and
                    not (ambiguous_triangles and obj['kind'] == 'triangle'))
-                  or 'orientation' in obj or 'side' in obj
+                  or 'orientation' in obj or 'tip_direction' in obj or 'side' in obj
                   for obj in scene['objects']))
     if checks:
         try:
@@ -714,6 +778,8 @@ def validate_scene_relations(svg, scene, tolerance=.01, *, compiled_only=False):
     import math
     import numpy as np
     ambiguous_triangles = any(issue['code']=='unresolved_triangle_attribute_scope' for issue in scene['issues'])
+    if not compiled_only and any(i['code']=='unresolved_tip_direction_scope' for i in scene['issues']):
+        raise ValueError('unresolved_tip_direction_scope')
     if ambiguous_triangles and not compiled_only:
         raise ValueError('unresolved_triangle_attribute_scope')
     if scene['uncompiled_relations'] and not compiled_only:
@@ -737,7 +803,16 @@ def validate_scene_relations(svg, scene, tolerance=.01, *, compiled_only=False):
     relations = scene['relations']
     from src.iCCModules.imageCompositeConverterScopedFrames import KIND,validate_parallel_frames
     validate_parallel_frames(svg,[r for r in scene.get('native_relations',[]) if r['kind']==KIND],tolerance)
-    shape_claims = {o['id'] for o in scene['objects'] if o.get('isosceles') or o.get('equilateral') or 'orientation' in o or 'side' in o}
+    shape_claims = {o['id'] for o in scene['objects'] if o.get('isosceles') or o.get('equilateral') or 'orientation' in o or 'tip_direction' in o or 'side' in o}
+    from src.iCCModules.imageCompositeConverterPrimitivePaint import primitive_paint_accepts
+    paint_by_object = {}
+    for claim in scene.get('paint_claims', []):
+        if claim['claim'] == 'unresolved_paint_scope':
+            raise ValueError('scoped_paint:unresolved_scope')
+        if claim['claim'] == 'primitive_paint':
+            for index in claim['indices']:
+                paint_by_object.setdefault(f"{claim['kind']}_{index}", []).append(claim)
+    shape_claims |= set(paint_by_object)
     if not relations and not shape_claims and not scene.get('symmetry_axes'):
         return
     # Keep declared rectangles in relation matching. Only scenes without a
@@ -769,7 +844,18 @@ def validate_scene_relations(svg, scene, tolerance=.01, *, compiled_only=False):
     shapes = variants
     objects = {o['id']:o for o in scene['objects']}
     required = {key for rel in relations for key in rel['objects']} | shape_claims
+    if any(key not in objects for key in required):
+        raise ValueError('scoped_paint:missing_objects')
+    def tip_matches(shape, angle):
+        points = shape['points']
+        vector = points[0]-(points[1]+points[2])/2
+        direction = np.array([math.cos(angle),math.sin(angle)])
+        return (vector@direction > 0 and abs(vector[0]*direction[1]-vector[1]*direction[0]) <= tolerance
+                and abs((points[2]-points[1])@direction) <= tolerance)
+
     choices = {key:[i for i,s in enumerate(shapes) if objects[key]['kind'] in s['kinds']
+                    and all(primitive_paint_accepts(s,c) for c in paint_by_object.get(key, []))
+                    and ('tip_direction' not in objects[key] or tip_matches(s,objects[key]['tip_direction']))
                     and (not objects[key].get('isosceles') or s.get('isosceles'))
                     and (not objects[key].get('equilateral') or s.get('equilateral'))
                     and ('orientation' not in objects[key] or
@@ -801,6 +887,11 @@ def validate_scene_relations(svg, scene, tolerance=.01, *, compiled_only=False):
                 return bool(np.all(np.linalg.norm(second['corners']-first['center'],axis=1)<=first['radius']+tolerance))
             return np.linalg.norm(first['center']-second['center'])+second['radius'] <= first['radius']+tolerance
         if kind == 'vertices_on_circle':
+            # A filled parent painted afterwards would hide the glyph while
+            # leaving its mathematical geometry apparently correct.
+            if (first['paint']['fill'] not in {'none','transparent'}
+                    and first['fill_opacity'] >= .99 and first['physical'] > second['physical']):
+                return False
             # The description names the visible rim, not its mathematical
             # centreline. A vertex within the painted stroke still touches it.
             tensor = first.get('stroke_tensor', np.zeros((2, 2)))

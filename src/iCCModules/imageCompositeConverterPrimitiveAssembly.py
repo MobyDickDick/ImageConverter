@@ -194,6 +194,8 @@ def fit_primitive_assembly(width,height,*,description,image,render_fn,error_fn):
     if proposal is None:
         return None
     observed,background = proposal
+    from src.iCCModules.imageCompositeConverterLineEvidence import line_evidence
+    line_reference=line_evidence(pixels)
     objects = program['objects']; count = len(objects); geometry_count = 6*count
     positions = {obj['id']:i for i,obj in enumerate(objects)}
     pose = []; paint = []
@@ -276,6 +278,8 @@ def fit_primitive_assembly(width,height,*,description,image,render_fn,error_fn):
                 raster = render_fn(build(candidate),width,height)
                 if raster is None or not valid(candidate):
                     continue
+                # Compare lettering at equal observed bounds. Shared body
+                # edges must not choose a font by accidental ribbon overlap.
                 loss = float(np.square(pixels-raster).mean())
                 if best is None or loss<best[0]:
                     best = loss,candidate,family,weight
@@ -287,7 +291,8 @@ def fit_primitive_assembly(width,height,*,description,image,render_fn,error_fn):
     def satisfactory(p,measured):
         from src.iCCModules.imageCompositeConverterAdaptiveSearch import pixel_quality
         quality = pixel_quality(image,measured[3])
-        return valid(p) and quality['foreground_iou']>=.90 and quality['edge_alignment']>=.88
+        return (valid(p) and quality['foreground_iou']>=.90 and quality['edge_alignment']>=.88
+                and line_reference.measure(measured[3])['passed'])
 
     fitted = _register(seed,geometry_count,build,valid,image,render_fn,error_fn,
                        'primitive_assembly_v1',satisfactory_fn=satisfactory,

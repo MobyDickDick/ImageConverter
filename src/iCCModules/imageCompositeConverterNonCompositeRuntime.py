@@ -1422,7 +1422,8 @@ def runNonCompositeIterationImpl(
     program = scene_program(original_description)
     from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions
     declared = description_assertions(original_description)
-    from src.iCCModules.imageCompositeConverterSceneConstraints import continuous_program
+    from src.iCCModules.imageCompositeConverterSceneConstraints import continuous_program, strict_declared_scene_program
+    strict_program = strict_declared_scene_program(original_description, declared)
     native_program = continuous_program(original_description)
     general_scene = native_program is not None
     if general_scene:
@@ -1457,7 +1458,7 @@ def runNonCompositeIterationImpl(
     # Explicit exploration remains available. An inferred generic program
     # must first let existing complete native models compete through the same
     # model/pixel gates; it is otherwise capable of suppressing them entirely.
-    if (settings() or {}).get('primitive_exploration'):
+    if (settings() or {}).get('primitive_exploration') or strict_program is not None:
         return primitive_reconstruction()
     from src.iCCModules.imageCompositeConverterSymmetricCircleLines import symmetric_circle_lines_spec, fit_symmetric_circle_lines
     from src.iCCModules.imageCompositeConverterPartitionedRhombus import partitioned_rhombus_spec, fit_partitioned_rhombus
@@ -1489,7 +1490,9 @@ def runNonCompositeIterationImpl(
             preferred_fitters.append((fitter, name))
     # A coarse review classification cannot suppress a complete closed badge
     # hypothesis. The ordinary inventory and pixel gates still decide it.
-    if preferred_fitters or closed_badge or mode in {"non_composite", "auto"} or (
+    from src.iCCModules.imageCompositeConverterPrimitiveAssembly import assembly_program
+    bounded_assembly = mode in {'manual_review','insufficient_description'} and assembly_program(description) is not None
+    if preferred_fitters or closed_badge or bounded_assembly or mode in {"non_composite", "auto"} or (
         mode == "insufficient_description" and (panel_contract(description) is not None or tube_contract(description) or inset_panel_contract(description) or piecewise_contract(description) or hollow_cross_contract(description) or anchor_relations(description))
     ):
         square_ir = geometry_ir_helpers.buildGeometryIrFromDescriptionImpl(original_description)

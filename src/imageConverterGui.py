@@ -87,6 +87,27 @@ def sample_reference_active(job):
         explicit_sample_selected(job) or job.get('use_current_svg', True)))
 
 
+def template_structure_error(source, reference, candidate, width, height):
+    """Recheck structure at preview/export boundaries, including old workers."""
+    from src.imageConverterSample import prepare_sample
+    from src.imageConverterTemplateTopology import TemplateTopology
+    from src.iCCModules.imageCompositeConverterLineEvidence import UnresolvedTemplateLines
+    import numpy as np
+    from PIL import Image
+    original = prepare_sample(reference.read_bytes(),width,height)
+    changed = prepare_sample(candidate.read_bytes(),width,height)
+    error = TemplateTopology(original,width,height).error(changed)
+    if error:
+        return error
+    if source.is_file():
+        with Image.open(source) as image:
+            target = np.asarray(image.convert('RGB'))
+    else:
+        # Missing source evidence cannot authorize erasing an uploaded line.
+        target = np.zeros((height,width,3),dtype='uint8')
+    return UnresolvedTemplateLines(target,original).error(changed)
+
+
 def continuous_scene_program(description):
     """Use one full-budget worker for supported native relationship scenes."""
     from src.iCCModules.imageCompositeConverterSceneConstraints import continuous_program
@@ -441,9 +462,7 @@ class Jobs:
         left,right = candidate.read_bytes(),reference.read_bytes()
         if left==right:
             return True
-        from src.imageConverterTemplateTopology import TemplateTopology
-        if TemplateTopology(prepare_sample(right,job['width'],job['height']),job['width'],job['height']).error(
-                prepare_sample(left,job['width'],job['height'])):
+        if template_structure_error(folder/'source.png',reference,candidate,job['width'],job['height']):
             return False
         identity = tuple(hashlib.sha256(data).hexdigest() for data in
                          ((folder/'source.png').read_bytes(),left,right))
@@ -475,7 +494,8 @@ class Jobs:
         reference=folder/'sample.svg'
         reference_quality=None
         valid_reference=False
-        if sample_reference_active(job) and reference.is_file():
+        if (sample_reference_active(job) and reference.is_file()
+            and not result_known_geometry_error(reference,job.get('description',''))):
             try:
                 prepare_sample(reference.read_bytes(),job['width'],job['height'])
                 valid_reference=True
@@ -491,9 +511,7 @@ class Jobs:
             # unchecked observation instead of a valid active template.
             if reference_quality is None:
                 return False
-            from src.imageConverterTemplateTopology import TemplateTopology
-            if TemplateTopology(reference.read_text(encoding='utf-8'),job['width'],job['height']).error(
-                    candidate.read_text(encoding='utf-8')):
+            if template_structure_error(folder/'source.png',reference,candidate,job['width'],job['height']):
                 return False
             if result_known_geometry_error(candidate,job.get('description','')):
                 return False
@@ -1433,7 +1451,9 @@ def retain_best_preview(folder: Path, job: dict) -> None:
     # A usable start remains the image-quality floor even when the new scene
     # contract finds an unresolved relation. Keep that failure visible; it is
     # not permission to replace the start with a visibly worse construction.
-    reference_eligible = bool(reference_quality and (relaxed or not reference_error)
+    reference_eligible = bool(reference_quality
+                              and not result_known_geometry_error(reference,job.get('description',''))
+                              and (relaxed or not reference_error)
                               and (explicit_sample_selected(job) or not result_inventory_error(reference,job.get('description',''))))
     from src.iCCModules.imageCompositeConverterAdaptiveSearch import vector_quality_improves
     reference_independent, reference_target = None, None
@@ -1452,7 +1472,7 @@ def retain_best_preview(folder: Path, job: dict) -> None:
             from src.imageConverterTemplateTopology import TemplateTopology
             original = prepare_sample(reference.read_bytes(),job['width'],job['height'])
             changed = prepare_sample(candidate.read_bytes(),job['width'],job['height'])
-            if TemplateTopology(original,job['width'],job['height']).error(changed):
+            if template_structure_error(folder/'source.png',reference,candidate,job['width'],job['height']):
                 return False
             measured = standards_quality(reference_target,
                 prepare_sample(candidate.read_bytes(), job['width'], job['height']))
@@ -1602,10 +1622,10 @@ def collect_sample_result(folder: Path, job: dict, returncode: int) -> None:
                    message=report.get('message') or 'Kein passendes SVG aus der Beschreibung erzeugt. Details stehen im Protokoll.')
         return
     reference = folder/'sample.svg'
-    if sample_reference_active(job) and reference.is_file():
+    if (sample_reference_active(job) and reference.is_file()
+            and not result_known_geometry_error(reference,job.get('description',''))):
         from src.imageConverterTemplateTopology import TemplateTopology
-        error = TemplateTopology(reference.read_text(encoding='utf-8'),job['width'],job['height']).error(
-            result.read_text(encoding='utf-8'))
+        error = template_structure_error(folder/'source.png',reference,result,job['width'],job['height'])
         if error:
             shutil.copyfile(reference,result)
             report.update(passed=False,improved=False,stop_reason='template_contacts_retained',
@@ -1705,6 +1725,8 @@ def result_description_error(svg: Path, description: str) -> str:
 
 
 def result_known_geometry_error(svg: Path, description: str) -> str:
+    if not description.strip():
+        return ''  # No compiled geometry claim can invalidate an explicit start.
     from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions
     from src.iCCModules.imageCompositeConverterDescriptionScene import validate_known_geometry
     try:
@@ -1810,10 +1832,10 @@ def collect_geometric_draft(folder: Path, job: dict) -> None:
                        message='Entwurf mit zusätzlichen, nicht beschriebenen Formen verworfen. Bitte die Beschreibung mit dem Original vergleichen.')
         return
     reference = folder/'sample.svg'
-    if sample_reference_active(job) and reference.is_file():
+    if (sample_reference_active(job) and reference.is_file()
+            and not result_known_geometry_error(reference,job.get('description',''))):
         from src.imageConverterTemplateTopology import TemplateTopology
-        topology_error = TemplateTopology(reference.read_text(encoding='utf-8'),job['width'],job['height']).error(
-            candidate.read_text(encoding='utf-8'))
+        topology_error = template_structure_error(folder/'source.png',reference,candidate,job['width'],job['height'])
         if topology_error:
             job['rejected_template_topology'] = topology_error
             return

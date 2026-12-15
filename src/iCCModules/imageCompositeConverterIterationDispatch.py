@@ -33,10 +33,12 @@ def runPreparedIterationModeImpl(
 ) -> tuple[str, str, dict[str, object], int, float] | None:
     from src.iCCModules.imageCompositeConverterSearchPortfolio import settings
     from src.iCCModules.imageCompositeConverterSceneProgram import scene_program
+    from src.iCCModules.imageCompositeConverterSceneConstraints import strict_declared_scene_program
     program=scene_program(description)
     if ((settings() or {}).get('primitive_exploration')
             or (program is not None and (program.get('paint_claims')
-                or any(o['kind']=='text' for o in program['objects'])))):
+                or any(o['kind']=='text' for o in program['objects'])))
+            or strict_declared_scene_program(description) is not None):
         mode = 'non_composite'
     if mode == "semantic_badge":
         semantic_result = run_semantic_badge_iteration_fn(

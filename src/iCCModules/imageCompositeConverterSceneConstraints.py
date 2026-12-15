@@ -84,8 +84,43 @@ def has_native_model_contract(description):
         'MainDiagonalMirroredSquareKelleGlyph'}
 
 
+def strict_declared_scene_program(description, assertions=None):
+    """A completely compiled painted assembly needs one shared search contract."""
+    if assertions is None:
+        from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions
+        assertions = description_assertions(description)
+    scene = assertions.get('description_scene', {})
+    if (assertions.get('inventory_error') or scene.get('translation_status')!='bounded'
+            or not scene.get('relations') or not scene.get('paint_claims')):
+        return None
+    # Do not replace native color models with a search contract that only
+    # understands a subset of their explicitly described fill colors.
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import normalize_description
+    words = re.sub(r'"[^"\n]*"|„[^“\n]*“','',normalize_description(description)).casefold()
+    fill_colors = re.findall(r'\b((?:hell|dunkel)?(?:grau|rot|blau|grün|gelb|weiss|schwarz|orange|violett))[enrms]*'
+                             r'\s+(?:füllung|hintergrund)\b',words)
+    if any(color!='rot' for color in fill_colors):
+        return None
+    # Bounded translation is not proof that the generic constructor can
+    # project a dedicated model's extra topology, labels or native relations.
+    dedicated = ('two_way_valve','three_wing_valve','partitioned_rhombus',
+                 'symmetric_circle_lines','anchor_relations','svg_component_description')
+    if (scene.get('native_relations') or scene.get('native_hollow_cross')
+            or any(assertions.get(key) for key in dedicated)
+            or any(r['kind'] not in {'coincident','attached','axial','diagonal','vertices_on_circle'}
+                   for r in scene['relations'])
+            or any(a.get('scope','scene')!='scene' and a.get('kind')!='triangle'
+                   for a in scene.get('symmetry_axes', []))):
+        return None
+    from src.imageConverterDraftSearch import declared_program
+    return declared_program(description)
+
+
 def continuous_program(description):
     """Shared GUI/CLI dispatch for newly supported native scene constraints."""
+    strict = strict_declared_scene_program(description)
+    if strict is not None:
+        return strict
     if has_native_model_contract(description):
         return None
     from src.imageConverterDraftSearch import declared_program
@@ -194,6 +229,33 @@ def axial_relations(description, objects):
 
 def orientations(description, objects):
     from src.iCCModules.imageCompositeConverterDescriptionScene import mentions
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import normalize_description
+    description = normalize_description(description)
+    description = re.sub(r'"[^"\n]*"|„[^“\n]*“', lambda m: ' '*len(m[0]), description)
+    triangles = [o for o in objects if o['kind']=='triangle']
+    found = mentions(description)
+    triangle_index = 0
+    issues = []
+    for i, mention in enumerate(found):
+        if mention['kind']!='triangle':
+            continue
+        end = found[i+1]['evidence']['start'] if i+1<len(found) else len(description)
+        clause = description[mention['evidence']['start']:end].split('.')[0]
+        direction = re.search(r'(?i)\bspitze\s+(?:zeigt\s+)?nach\s+(oben|unten|links|rechts)\b', clause)
+        count = mention['count'] or 1
+        universal = mention['universal'] or mention['count']==len(triangles)
+        targets = triangles if len(triangles)==1 or mention['reference'] and universal else (
+            triangles[triangle_index:triangle_index+count] if not mention['reference'] else [])
+        if direction and not targets:
+            issues.append(dict(code='unresolved_tip_direction_scope', evidence=mention['evidence']))
+        if direction:
+            for obj in targets:
+                angle = dict(oben=-math.pi/2, unten=math.pi/2, links=math.pi, rechts=0.)[direction[1].casefold()]
+                if 'tip_direction' in obj and obj['tip_direction'] != angle:
+                    obj['tip_direction_conflict'] = True
+                obj['tip_direction'] = angle
+        if not mention['reference']:
+            triangle_index += count
     lines = [o for o in objects if o['kind']=='line']
     declarations = [m for m in mentions(description) if m['kind']=='line' and not m['reference']]
     values = []
@@ -210,6 +272,7 @@ def orientations(description, objects):
         for obj in objects:
             if obj['kind'] in kinds:
                 obj.setdefault('side',dict(oben='oben',unten='unten',links='links',rechts='rechts')[section[1].casefold()])
+    return issues
 
 
 def corner_attachment(description, objects):
@@ -413,6 +476,27 @@ def constrain_geometry(program, shapes):
         for key,move in zip(keys,delta.reshape(-1,2)):
             shapes[key]['center'] += move
             shapes[key]['points'] += move
+    for obj in objects.values():
+        if 'tip_direction' in obj:
+            shape = shapes[obj['id']]
+            _reframe(shape, shape['center'], shape['size'], obj['tip_direction'])
+    for rel in program.get('relations', []):
+        if rel['kind'] != 'vertices_on_circle':
+            continue
+        circle, triangle = (shapes[key] for key in rel['objects'])
+        if circle['kind'] != 'circle' or triangle['kind'] != 'triangle':
+            raise InfeasibleSceneProposal('unsupported_inscribed_primitives')
+        sx, sy = triangle['size']
+        if min(sx,sy) <= 1e-12:
+            raise InfeasibleSceneProposal('degenerate_inscribed_triangle')
+        # Circumcentre of the native isosceles triangle, in its local frame.
+        # Scaling around it puts all three vertices on the parent circle.
+        offset = -sy*sy/(8*sx)
+        circumradius = sx/2-offset
+        scale = (circle['size'][0]/2)/circumradius
+        direction = np.array([math.cos(triangle['angle']), math.sin(triangle['angle'])])
+        center = circle['center']-offset*scale*direction
+        _reframe(triangle, center, np.asarray(triangle['size'])*scale, triangle['angle'])
     return shapes
 
 
