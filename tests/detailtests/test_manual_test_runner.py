@@ -121,9 +121,11 @@ def test_final_report_shows_failures_skips_and_the_current_run_folder():
 
 
 def test_report_flag_keeps_stage_gate_and_exit_status(monkeypatch):
-    from tools import manual_test_runner as runner
+    from types import SimpleNamespace
+    from tools import manual_test_runner as runner, start_web_server
     calls=[]
     monkeypatch.setattr(runner,'load_plan',lambda:{})
+    monkeypatch.setattr(start_web_server, 'acquire_lock', lambda _: SimpleNamespace(close=lambda: None))
     def stage(name,plan,*,show_report=False):
         calls.append((name,show_report))
         return 1
@@ -165,3 +167,123 @@ def test_failed_worker_keeps_generated_evidence_next_to_its_log(tmp_path,monkeyp
     assert len(results)==1 and results[0]['status']=='failed'
     assert evidence[0].read_text(encoding='utf-8')=='<svg/>'
     assert evidence[0].parent==Path(results[0]['log']).parent/'artifacts'
+
+
+@pytest.mark.parametrize('statuses,expected', [
+    (['passed'], 'passed'),
+    (['passed', 'timeout'], 'incomplete'),
+    (['not_run'], 'incomplete'),
+    (['skipped'], 'incomplete'),
+    (['passed', 'failed', 'timeout'], 'failed'),
+    (['error'], 'failed'),
+])
+def test_stage_classifies_incomplete_separately_from_failed(statuses, expected):
+    from tools.manual_test_runner import stage_status
+    assert stage_status([dict(status=status) for status in statuses]) == expected
+
+
+def test_atomic_json_retries_sharing_violation_with_a_private_temporary_file(tmp_path, monkeypatch):
+    from pathlib import Path
+    from tools import manual_test_runner as runner
+    target = tmp_path/'history.json'
+    target.write_text('{"old": true}', encoding='utf-8')
+    # A stale temporary file from another writer must not be overwritten.
+    stale = tmp_path/'history.json.tmp'
+    stale.write_text('other writer', encoding='utf-8')
+    replace = Path.replace
+    attempts = []
+    def transient(source, destination):
+        attempts.append(source)
+        if len(attempts) < 3:
+            assert json.loads(target.read_text(encoding='utf-8')) == {'old': True}
+            raise PermissionError('sharing violation')
+        return replace(source, destination)
+    monkeypatch.setattr(Path, 'replace', transient)
+    monkeypatch.setattr(runner.time, 'sleep', lambda _: None)
+    runner.write_json(target, {'new': 'ä'})
+    assert json.loads(target.read_text(encoding='utf-8')) == {'new': 'ä'}
+    assert len(attempts) == 3 and len(set(attempts)) == 1
+    assert attempts[0] != stale and not attempts[0].exists()
+    assert stale.read_text(encoding='utf-8') == 'other writer'
+
+
+def test_atomic_json_preserves_previous_history_on_permanent_denial(tmp_path, monkeypatch):
+    from pathlib import Path
+    from tools import manual_test_runner as runner
+    target = tmp_path/'history.json'
+    target.write_text('{"old": true}', encoding='utf-8')
+    def denied(*_):
+        raise PermissionError('locked')
+    monkeypatch.setattr(Path, 'replace', denied)
+    monkeypatch.setattr(runner.time, 'sleep', lambda _: None)
+    with pytest.raises(PermissionError):
+        runner.write_json(target, {'new': True})
+    assert json.loads(target.read_text(encoding='utf-8')) == {'old': True}
+    assert list(tmp_path.iterdir()) == [target]
+
+
+def test_history_retry_keeps_journal_results_and_unrelated_entries(tmp_path, monkeypatch):
+    from tools import manual_test_runner as runner
+    history = tmp_path/'cycle-history.json'
+    runner.write_json(history, {'untouched': dict(nodeid='untouched', status='failed', finished_at=1)})
+    write = runner.write_json
+    calls = []
+    def transient(path, value):
+        calls.append(path)
+        if len(calls) == 1:
+            raise PermissionError('locked history')
+        return write(path, value)
+    monkeypatch.setattr(runner, 'write_json', transient)
+    journal = runner.ResultJournal(tmp_path, history)
+    journal.record(dict(nodeid='a', status='passed'))
+    assert journal.pending and journal.history_error
+    assert json.loads(journal.path.read_text(encoding='utf-8'))['nodeid'] == 'a'
+    journal.record(dict(nodeid='b', status='failed'))
+    saved = json.loads(history.read_text(encoding='utf-8'))
+    assert set(saved) == {'untouched', 'a', 'b'}
+    assert saved['a']['attempts'] == 1 and saved['b']['attempts'] == 1
+    assert saved['untouched']['status'] == 'failed'
+    assert not journal.pending and journal.history_error is None
+    assert len(journal.path.read_text(encoding='utf-8').splitlines()) == 2
+
+
+def test_locked_history_does_not_abort_modules_or_invent_test_failures(tmp_path, monkeypatch):
+    from pathlib import Path
+    from tools import manual_test_runner as runner
+    monkeypatch.setattr(runner, 'OUTPUT', tmp_path)
+    monkeypatch.setattr(runner, 'fingerprint', lambda: 'stable')
+    monkeypatch.setattr(runner, 'stage_files', lambda *_: (['a.py', 'b.py'], {'a.py': [], 'b.py': []}))
+    write = runner.write_json
+    def locked_history(path, value):
+        if path.name == 'cycle-history.json':
+            raise PermissionError('locked history')
+        return write(path, value)
+    monkeypatch.setattr(runner, 'write_json', locked_history)
+    visited = []
+    def completed(file, include, exclude, plan, folder, record, **kwargs):
+        visited.append(file)
+        record(dict(nodeid=file+'::test_one', status='passed'))
+    monkeypatch.setattr(runner, 'run_file', completed)
+    assert runner.run_stage('new', {}) == 1
+    report = json.loads((tmp_path/'latest-new.json').read_text(encoding='utf-8'))
+    assert visited == ['a.py', 'b.py']
+    assert report['counts'] == {'passed': 2}
+    assert report['logging_errors'] and report['status'] == 'failed'
+    assert len((Path(report['folder'])/'results.jsonl').read_text(encoding='utf-8').splitlines()) == 2
+
+
+@pytest.mark.parametrize('stage', ['new', 'rest'])
+def test_manual_stages_share_the_history_writer_lock(stage, tmp_path, monkeypatch):
+    from tools import manual_test_runner as runner, start_web_server
+    monkeypatch.setattr(runner, 'OUTPUT', tmp_path)
+    monkeypatch.setattr(runner, 'load_plan', lambda: {})
+    locks = []
+    def busy(path):
+        locks.append(path)
+        return None
+    monkeypatch.setattr(start_web_server, 'acquire_lock', busy)
+    def unexpected(*args, **kwargs):
+        raise AssertionError('A second stage must not start while history is locked')
+    monkeypatch.setattr(runner, 'run_stage', unexpected)
+    assert runner.main([stage]) == 2
+    assert locks == [tmp_path/'rest.lock']

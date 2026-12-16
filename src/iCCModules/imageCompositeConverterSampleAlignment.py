@@ -181,6 +181,57 @@ def framed_surface_variants(root):
                     yield candidate
 
 
+def inscribed_triangle_variants(root, degrees):
+    """Move paired vertices along their circle, retaining rim contacts."""
+    from src.iCCModules.imageCompositeConverterArrowAssertions import _compose, _transform
+    from src.iCCModules.imageCompositeConverterRepresentation import path_points
+    circles, triangles = [], []
+    nodes = list(root.iter())
+    def visit(node, parent=(1., 0., 0., 1., 0., 0.)):
+        tag = node.tag.rsplit('}', 1)[-1]
+        if tag in {'defs', 'clipPath', 'mask', 'pattern', 'metadata'}:
+            return
+        matrix = _compose(parent, _transform(node.get('transform', '')))
+        a,b,c,d,x,y = matrix
+        affine = np.array([[a,c,x],[b,d,y],[0.,0.,1.]])
+        if tag == 'circle':
+            circles.append((node, affine))
+        if tag in {'path', 'polygon', 'polyline'}:
+            paths = path_points(node)
+            if len(paths) == 1 and paths[0][1] and len(paths[0][0]) == 3:
+                triangles.append((node, affine, paths[0][0]))
+        for child in node:
+            visit(child, matrix)
+    visit(root)
+    if len(circles) != 1 or len(triangles) != 1:
+        return
+    circle, circle_matrix = circles[0]
+    triangle, triangle_matrix, points = triangles[0]
+    try:
+        mapping = np.linalg.inv(triangle_matrix) @ circle_matrix
+    except np.linalg.LinAlgError:
+        return
+    center = (mapping @ [float(circle.get('cx',0)),float(circle.get('cy',0)),1.])[:2]
+    radii = np.linalg.norm(points-center, axis=1)
+    radius = float(circle.get('r'))*np.linalg.norm(mapping[:2,0])
+    if np.max(abs(radii-radius)) > .02 or radius <= 0:
+        return
+    angles = np.arctan2((points-center)[:,1], (points-center)[:,0])
+    for anchor in range(3):
+        for sign in (-1, 1):
+            adjusted_angles = angles.copy()
+            adjusted_angles[(anchor+1)%3] += math.radians(degrees)*sign
+            adjusted_angles[(anchor+2)%3] -= math.radians(degrees)*sign
+            moved = center+radius*np.column_stack((np.cos(adjusted_angles),np.sin(adjusted_angles)))
+            candidate = copy.deepcopy(root)
+            node = list(candidate.iter())[nodes.index(triangle)]
+            if node.tag.rsplit('}',1)[-1] == 'path':
+                node.set('d', 'M '+' L '.join(f'{x:.8f},{y:.8f}' for x,y in moved)+' Z')
+            else:
+                node.set('points', ' '.join(f'{x:.8f},{y:.8f}' for x,y in moved))
+            yield candidate
+
+
 def align_sample(root, target, render_fn, *, deadline, initial, assertions=None, seed=0):
     from src.iCCModules.imageCompositeConverterSearchPortfolio import standalone_image_search
     with standalone_image_search('template_alignment', seconds=max(.001, deadline-time.monotonic()), seed=seed) as session:

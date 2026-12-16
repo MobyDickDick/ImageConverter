@@ -23,7 +23,7 @@ def remember(history, result, now=None):
     history[result['nodeid']] = dict(result, finished_at=time.time() if now is None else now,
                                     attempts=previous.get('attempts', 0)+(result['status'] != 'not_run'))
     problem = (dict(result, finished_at=history[result['nodeid']]['finished_at'])
-               if result['status'] in runner.BAD else previous.get('problem'))
+               if result['status'] in runner.PROBLEMS else previous.get('problem'))
     if result['status'] in {'passed', 'xpassed'}:
         problem = None
     if problem:
@@ -35,12 +35,15 @@ def payload(output=None):
     try:
         history = read_json(output/'cycle-history.json', {})
         state = read_json(output/'background-status.json', {'status': 'not_started'})
-        failures = [dict(value, **value['problem']) if value.get('problem') else value
-                    for value in history.values() if value.get('problem') or value['status'] in runner.BAD]
+        problems = [dict(value, **value['problem']) if value.get('problem') else value
+                    for value in history.values() if value.get('problem') or value['status'] in runner.PROBLEMS]
         return dict(state=state, attempted=len(history),
-                    failures=sorted(failures, key=lambda r: r['finished_at'], reverse=True))
+                    failures=sorted((r for r in problems if r['status'] in runner.BAD),
+                                    key=lambda r: r['finished_at'], reverse=True),
+                    blocked=sorted((r for r in problems if r['status'] in runner.BLOCKED),
+                                   key=lambda r: r['finished_at'], reverse=True))
     except (OSError, ValueError, KeyError, TypeError) as exc:
-        return dict(state=dict(status='error', detail=str(exc)), attempted=0, failures=[])
+        return dict(state=dict(status='error', detail=str(exc)), attempted=0, failures=[], blocked=[])
 
 
 def run_cycle(plan):
@@ -53,17 +56,17 @@ def run_cycle(plan):
     files, new = runner.stage_files('rest', plan)
     folder = runner.OUTPUT/('cycle-'+str(time.time_ns()))
     folder.mkdir(parents=True)
+    journal = runner.ResultJournal(folder, history_path)
 
     def record(result):
         remember(history, result)
-        runner.write_json(history_path, history)
-        with (folder/'results.jsonl').open('a', encoding='utf-8') as stream:
-            stream.write(json.dumps(result, ensure_ascii=False)+'\n')
+        journal.record(result)
 
     if files:
         runner.run_file('cycle.py', [], [s for values in new.values() for s in values],
                         plan, folder, record, test_files=files, history=history)
-    return 0
+    journal.flush()
+    return int(bool(journal.errors or journal.history_error))
 
 
 def main():
