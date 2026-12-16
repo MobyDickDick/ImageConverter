@@ -36,13 +36,13 @@ def residual_resize(svg,target,rendered,turn):
     return _resize(svg,w,h,turn,lambda center,bounds,count: residual_scale(target,rendered,center,bounds))
 
 
-def native_resize(svg,width,height,turn):
+def native_resize(svg,width,height,turn,*,conservative=False):
     """Sweep every closed assembly in both size directions, without a raster guess.
 
     Exhaust all parts before advancing the signed subpixel/pixel step. Small
     parts therefore receive the same proposal coverage as the largest one.
     """
-    steps=(-.25,.25,-.5,.5,-1.,1.,-2.,2.)
+    steps=(-.5,.5,-.25,.25,-.125,.125,-.0625,.0625) if conservative else (-.25,.25,-.5,.5,-1.,1.,-2.,2.)
     def choose_step(center,bounds,count):
         extent=max(1.,float(np.max(bounds[1]-bounds[0])))
         return float(np.clip(steps[(turn//count)%len(steps)]/extent,-.08,.08))

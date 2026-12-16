@@ -282,6 +282,14 @@ def description_scene(description, assertions, program=None):
     # Interior writing and a rim attachment describe relationships between
     # primitives, independently of paint vocabulary or a symbol family.
     circles = [o for o in objects if o['kind']=='circle']
+    triangles_in_circle = [o for o in objects if o['kind']=='triangle']
+    triangle_contact = re.search(
+        r'(?i:die (?:drei )?(?:spitzen|ecken) des dreiecks berühren den kreisrand)', description)
+    if triangle_contact and len(circles) == len(triangles_in_circle) == 1:
+        relations.append(dict(kind='vertices_on_circle',
+                              objects=[circles[0]['id'], triangles_in_circle[0]['id']],
+                              evidence=[dict(start=triangle_contact.start(), end=triangle_contact.end(),
+                                             text=triangle_contact[0])]))
     lines = [o for o in objects if o['kind']=='line']
     labels = [o for o in objects if o['kind']=='text']
     attachment = re.search(r'(?i:\bdie linie setzt (rechts|links|oben|unten) am kreisrand an\b)', description)
@@ -324,7 +332,7 @@ def description_scene(description, assertions, program=None):
                 name == 'symmetry' and assertions.get('anchor_relations', {}).get('symmetry') or
                 name == 'parallel' and assertions.get('hollow_cross_panel') or
                 name == 'contact' and assertions.get('symmetric_circle_lines', {}).get('touches_rim') or
-                name == 'contact' and any(r['kind'] == 'coincident' for r in relations)):
+                name == 'contact' and any(r['kind'] in {'coincident', 'vertices_on_circle'} for r in relations)):
             uncompiled.append(name)
     return dict(schema=SCHEMA, source=dict(text=description,
                 sha256=hashlib.sha256(description.encode('utf-8')).hexdigest()),
@@ -519,8 +527,11 @@ def native_scene_geometry(svg, viewport=None, *, ignore_canvas_background=False,
             rx,ry = float(node.get('rx',0)),float(node.get('ry',0))
             if not math.isfinite(rx+ry) or min(rx,ry)<=0:
                 raise ValueError('invalid_ellipse')
-            shapes.append(dict(kinds={'ellipse'},center=center,
-                               ellipse_axes=np.array([[rx*a,rx*b],[ry*c,ry*d]])))
+            axes = np.array([[rx*a,rx*b],[ry*c,ry*d]])
+            lengths = np.linalg.norm(axes, axis=1)
+            circular = abs(lengths[0]-lengths[1]) < 1e-7 and abs(np.dot(*axes)) < 1e-7
+            shapes.append(dict(kinds={'ellipse', 'circle'} if circular else {'ellipse'}, center=center,
+                               ellipse_axes=axes, **({'radius': float(lengths[0])} if circular else {})))
         elif tag == 'text':
             from src.iCCModules.imageCompositeConverterTextGeometry import text_bounds
             size = float(style['font-size'].removesuffix('px'))
@@ -787,6 +798,9 @@ def validate_scene_relations(svg, scene, tolerance=.01, *, compiled_only=False):
             if 'corners' in second:
                 return bool(np.all(np.linalg.norm(second['corners']-first['center'],axis=1)<=first['radius']+tolerance))
             return np.linalg.norm(first['center']-second['center'])+second['radius'] <= first['radius']+tolerance
+        if kind == 'vertices_on_circle':
+            return bool(np.all(np.abs(np.linalg.norm(second['points']-first['center'], axis=1)
+                                      - first['radius']) <= tolerance))
         if kind == 'attached':
             radius = first['radius']
             direction = rel.get('direction')

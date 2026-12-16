@@ -560,13 +560,13 @@ def evolve_primitives(image, description, render_fn, *, seconds=None, max_evalua
                     # while the remaining operators continue exploring basins.
                     from src.imageConverterParameterSpace import anchored_resize,local_parameter
                     anchor=best['parameters'].reshape(count,STRIDE)
-                    coupled=anchored_resize(program,anchor,resize_turn,gray,viewport=(w,h)) if local_turn%4==3 else None
+                    coupled=anchored_resize(program,anchor,resize_turn,gray,viewport=(w,h),conservative=True) if local_turn%4==3 else None
                     if local_turn%4==3:
                         resize_turn+=1
                     if coupled is not None:
                         child=coupled[0].ravel(); operator='anchored_resize'
                     else:
-                        child,_,_=local_parameter(program,anchor,local_turn-local_turn//4,gray,history,rng,viewport=(w,h))
+                        child,_,_=local_parameter(program,anchor,local_turn-local_turn//4,gray,history,rng,viewport=(w,h),conservative=True)
                         child=child.ravel(); operator='coordinate_refinement'
                     local_turn+=1
                     parent=min(range(len(population)),key=lambda i:population[i]['score'])

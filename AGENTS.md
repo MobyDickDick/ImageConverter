@@ -15,3 +15,8 @@
   Keine künstlichen Timeout-Prüfläufe in diesen Ablauf aufnehmen.
 - Änderungen uncommittet zur Prüfung bereitstellen; der Benutzer führt nach
   grünen Tests den finalen Commit aus. Ausstehende Prüfungen ausdrücklich nennen.
+- Nach jeder Korrektur fehlgeschlagener Tests die bearbeiteten Fehlereinträge
+  aus der Anzeige entfernen (zugehörige Einträge in
+  `.tmp/manual-tests/cycle-history.json`). Andere Fehlereinträge beibehalten.
+  Nicht während eines aktiven Testlaufs bereinigen und die entfernten Einträge
+  nicht als bestandene Tests markieren. Die erneute Testprüfung bleibt ausstehend.

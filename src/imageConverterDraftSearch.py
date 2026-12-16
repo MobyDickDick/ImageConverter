@@ -20,6 +20,7 @@ import numpy as np
 
 from src.iCCModules.imageCompositeConverterSceneProgram import STRIDE, VERSION, program_svg
 from src.iCCModules.imageCompositeConverterSearchCycle import SearchCycle
+from src.imageConverterSearchHistory import SearchHistory
 from src.imageConverterParameterSpace import (
     BroadParameters, ParameterVisits, active_fields, anchored_resize, combined_parameter, local_parameter, local_history, local_schedule_key, repair_parameters,
 )
@@ -579,7 +580,9 @@ def native_neighbor(svg, turn, *, grayscale=False, rng=None, broad=False):
         cycle = turn//(2*len(groups))
         for node,attr,kind,index in group:
             paint = kind in {'gray','color'}
-            step = ((1.,2.,4.,8.) if paint else (.5,.25,.125,.0625,1.,2.))[cycle % (4 if paint else 6)]
+            step = ((2.,1.,.5,.25) if paint else (.5,.25,.125,.0625))[min(cycle,3)]
+            if rng is not None:
+                step *= float(rng.uniform(.8,1.))
             delta = step*(-1 if turn%2 == 0 else 1)
             if broad:
                 delta = float(rng.normal(0,20 if paint else 5))
@@ -645,7 +648,6 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
     optimization_model = None
     optimization_loss = float('inf')
     optimization_improvements = 0
-    from src.imageConverterSearchHistory import SearchHistory
     model_histories = {}
     native_history = SearchHistory()
     native_svgs = []
@@ -831,7 +833,9 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
                     proposed_parameter_ranges=proposed_parameters.report(),
                     rendered_parameter_ranges=rendered_parameters.report(),
                     parameter_coverage='marginal samples only; no joint space coverage proof',
-                    parameter_space_version=5,
+                    parameter_space_version=6,
+                    exploration_probability=.2,
+                    refinement_policy='best_incumbent_bounded_neighborhood',
                     coupled_search='signed_pairs_and_local_ridge_directions',
                     typography_variants_per_label=len(FONTS)*2,
                     local_coordinate_units='source_pixels_and_paint_channels',
@@ -1052,7 +1056,7 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
                         continue
                 if template_local_turn%8 in (2,6):
                     from src.imageConverterResidualResize import native_resize
-                    proposal=native_resize(template_svg,w,h,(template_local_turn//8)*2+int(template_local_turn%8==6))
+                    proposal=native_resize(template_svg,w,h,(template_local_turn//8)*2+int(template_local_turn%8==6),conservative=True)
                     if proposal is not None:
                         candidate,_=proposal
                         action=native_resize_actions.setdefault(str(proposal[1]['part']),dict(proposals=0,improvements=0,min_scale=1.,max_scale=1.))
@@ -1098,10 +1102,9 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
             if local_turn%8==4 and residual_proposal(best_svg,best_raster,local_turn//8):
                 local_turn+=1
                 continue
-            if model_histories:
-                frontier = ('pixels' if optimization_model is not None and
-                            (best_model is None or (cycle.switches//2)%2) else 'selection')
-                incumbent = optimization_model if frontier=='pixels' else best_model
+            if model_histories and best_model is not None:
+                frontier = 'selection'
+                incumbent = best_model
                 if incumbent is not None and local_turn%8==0:
                     key = (tuple(obj['id'] for obj in incumbent[0]['objects'] if obj['kind']=='text'),frontier)
                     turn = font_turns.get(key,0)
@@ -1118,7 +1121,7 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
                 if incumbent is not None and local_turn%4==2:
                     key=(local_schedule_key(incumbent[0]),frontier)
                     turn,repeats=resize_turns.get(key,(0,0))
-                    resized=anchored_resize(*incumbent,turn,grayscale,viewport=(w,h))
+                    resized=anchored_resize(*incumbent,turn,grayscale,viewport=(w,h),conservative=True)
                     if resized is not None:
                         values,obj,action=resized
                         before=optimization_improvements if frontier=='pixels' else improvements
@@ -1158,12 +1161,12 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
                 # Separate cursors preserve complete signed sweeps while the
                 # cycle gives both frontiers bounded, interleaved local work.
                 parameter_turns[cursor] = parameter_turn+1
-                values,obj,field = local_parameter(program,base,parameter_turn,grayscale,history,rng,viewport=(w,h))
+                values,obj,field = local_parameter(program,base,parameter_turn,grayscale,history,rng,viewport=(w,h),conservative=True)
                 measure_program(program,values,strategy,obj)
                 local_turn += 1
                 continue
             operators['coordinate'] += 1
-            parent = native_svgs[int(native_history.draw(rng)[0])]
+            parent = best_svg
             if local_turn%8==0:
                 candidate = native_typography(parent,native_font_turn)
                 if candidate is not None:
@@ -1183,7 +1186,7 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
                     operators[operator] += 1
                     measure(candidate,strategy)
                     continue
-            candidate = native_neighbor(parent,local_turn,grayscale=grayscale)
+            candidate = native_neighbor(parent,local_turn,grayscale=grayscale,rng=rng)
             local_turn += 1
             if candidate:
                 measure(candidate,strategy)

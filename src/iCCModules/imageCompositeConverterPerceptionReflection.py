@@ -12,7 +12,7 @@ from src.iCCModules import imageCompositeConverterDualArrowBadge as dual_arrow_b
 from src.iCCModules import imageCompositeConverterGeometryIr as geometry_ir_helpers
 from src.iCCModules import imageCompositeConverterSemantic as semantic_helpers
 from src.iCCModules.imageCompositeConverterDescriptionLanguage import normalize_description, description_assertions
-from src.iCCModules.imageCompositeConverterSimilarity import resolve_similarity_description
+from src.iCCModules.imageCompositeConverterSimilarity import SimilarityDescription, resolve_similarity_description
 
 
 def _get_base_name_from_file(filename: str) -> str:
@@ -118,7 +118,16 @@ class Reflection:
         _visited.add(canonical_base)
         description_fragments = _collect_description_fragments(self.raw_desc, base_name, img_filename)
         desc_raw = " ".join(fragment["text"] for fragment in description_fragments)
-        similarity = resolve_similarity_description(desc_raw, self.raw_desc, base_name=_get_base_name_from_file)
+        # Catalog aliases retain the legacy geometry/inheritance path. They may
+        # describe a complete variant even when the donor is absent. Explicit
+        # aspect references still use the strict similarity resolver.
+        legacy_alias = re.match(r"^\s*wie\s+[a-z]{2}\d{3,4}\b", desc_raw, re.IGNORECASE)
+        scoped_reference = re.search(
+            r"\b(?:form(?:en)?|geometrie|farbverlauf|farbgebung|farbe[n]?)"
+            r"(?:\s+und\s+farbe[n]?)?\s*(?::\s*)?(?:(?:ist|sind)\s+)?"
+            r"(?:(?:ähnlich|aehnlich|gleich)\s+)?wie\s+", desc_raw, re.IGNORECASE)
+        similarity = (SimilarityDescription(desc_raw) if legacy_alias and not scoped_reference
+                      else resolve_similarity_description(desc_raw, self.raw_desc, base_name=_get_base_name_from_file))
         worker_description = similarity.text
         desc_raw = worker_description
         assertions = description_assertions(desc_raw)

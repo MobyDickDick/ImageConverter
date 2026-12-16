@@ -82,13 +82,28 @@ def test_tracing_writes_outside_runtime_and_creates_directory(tmp_path, monkeypa
     log = tmp_path/'new'/'traces'/'worker.log'
     monkeypatch.setattr(function_tracer, 'LOG_FILE', log)
     try:
-        function_tracer.start()
+        function_tracer.start(enabled=True)
         # A traced project call supplies actual log contents, not just a path.
         Paint()
     finally:
         function_tracer.stop()
     assert log.is_file() and log.stat().st_size > 0
     assert evaluation.source_hashes() == before
+
+
+def test_function_tracing_is_disabled_by_default(tmp_path, monkeypatch):
+    from src import function_tracer
+    log = tmp_path/'traces'/'worker.log'
+    monkeypatch.setattr(function_tracer, 'LOG_FILE', log)
+    profile_calls = []
+    monkeypatch.setattr(function_tracer.sys, 'setprofile', profile_calls.append)
+    monkeypatch.setattr(function_tracer.threading, 'setprofile', profile_calls.append)
+
+    function_tracer.start()
+    function_tracer.stop()
+
+    assert not log.parent.exists()
+    assert profile_calls == []
 
 
 def test_unchanged_runtime_preserves_original_failure_and_evidence(tmp_path, monkeypatch):

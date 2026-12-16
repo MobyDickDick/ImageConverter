@@ -1462,6 +1462,23 @@ def runNonCompositeIterationImpl(
     from src.iCCModules.imageCompositeConverterSymmetricCircleLines import symmetric_circle_lines_spec, fit_symmetric_circle_lines
     from src.iCCModules.imageCompositeConverterPartitionedRhombus import partitioned_rhombus_spec, fit_partitioned_rhombus
     preferred_fitters = []
+    outline_ir = geometry_ir_helpers.buildGeometryIrFromDescriptionImpl(original_description)
+    if ([e.get('kind') for e in outline_ir] == ['CircleBackground', 'PumpTriangleGlyph']
+            and outline_ir[1].get('fill') == 'none'):
+        def fit_circle_triangle_outline(width, height, *, description, image, render_fn, error_fn):
+            fitted = fit_pump_geometry(
+                outline_ir, image=image, description=description,
+                render_fn=lambda candidate: render_fn(
+                    geometry_ir_helpers.renderGeometryIrToSvgImpl(width, height, candidate), width, height),
+                error_fn=lambda raster: error_fn(image, raster),
+            )
+            if fitted is None:
+                return None
+            return dict(fitted, svg=geometry_ir_helpers.renderGeometryIrToSvgImpl(
+                width, height, fitted['geometry_ir']), error=fitted['final_error'])
+        # Try the explicitly declared closed topology before free scene search.
+        # It still passes the ordinary description and full-image pixel gates.
+        preferred_fitters.append((fit_circle_triangle_outline, 'description_circle_triangle_outline'))
     for supported, fitter, name in (
         (partitioned_rhombus_spec(description), fit_partitioned_rhombus, 'description_partitioned_rhombus'),
         (symmetric_circle_lines_spec(description), fit_symmetric_circle_lines, 'description_symmetric_circle_lines'),
