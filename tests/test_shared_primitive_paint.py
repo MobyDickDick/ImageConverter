@@ -210,3 +210,18 @@ def test_unquantified_summary_does_not_shift_the_explicit_paint_ordinal(summary)
     validate_primitive_paint(svg,claims)
     with pytest.raises(ValueError,match='scoped_paint:primitive_obligation'):
         validate_primitive_paint(svg.replace('fill="#aaaaaa"','fill="none"'),claims)
+
+
+def test_two_unquantified_rectangles_keep_distinct_paint_obligations():
+    from src.iCCModules.imageCompositeConverterPrimitivePaint import primitive_paint_claims,validate_primitive_paint
+    text = ('Hochkantiges Rechteck mit grauer Kontur. Rechts steht ein schmales, hohes, '
+            'ungefülltes Rechteck mit grauer Kontur.')
+    claims = primitive_paint_claims(text)
+    assert [c['indices'] for c in claims] == [[0],[1]]
+    assert [c['fill'] for c in claims] == ['unspecified','outline']
+    svg = ('<svg width="70" height="90"><rect x="5" y="5" width="50" height="75" fill="#aaaaaa" stroke="#777777"/>'
+           '<rect x="35" y="15" width="10" height="45" fill="none" stroke="#777777"/></svg>')
+    validate_primitive_paint(svg,claims)
+    for changed in (svg.replace('fill="none"','fill="#aaaaaa"'),svg.replace('fill="#aaaaaa" stroke="#777777"','fill="#aaaaaa" stroke="#ff0000"')):
+        with pytest.raises(ValueError,match='scoped_paint:primitive_obligation'):
+            validate_primitive_paint(changed,claims)
