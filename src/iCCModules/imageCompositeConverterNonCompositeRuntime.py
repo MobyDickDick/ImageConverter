@@ -1436,12 +1436,16 @@ def runNonCompositeIterationImpl(
     implicit_primitives = bool(general_scene or program is not None and (program.get('paint_claims')
         or any(o['kind']=='text' for o in program['objects'])))
     def primitive_reconstruction():
-        from src.iCCModules.imageCompositeConverterPrimitiveEvolution import evolve_primitives
+        from src.iCCModules.imageCompositeConverterPrimitiveEvolution import evolve_primitives,evolution_program
         from src.imageConverterPreview import publish_preview
         from src.iCCModules.imageCompositeConverterSceneInitialization import observed_scene_parameters,observed_scene_proposals
-        initial = observed_scene_parameters(program, perc_img) if program else None
-        proposals=(observed_scene_proposals(program,perc_img,original_description,
-                    seed=(settings() or {}).get('seed',0)) if initial is None and program else [])
+        # Native dispatch can leave its own program unset while the generic
+        # fallback still has a complete declared inventory. Seed the exact
+        # program that evolution will use, with the same object order.
+        reconstruction_program = evolution_program(original_description)
+        initial = observed_scene_parameters(reconstruction_program, perc_img) if reconstruction_program else None
+        proposals=(observed_scene_proposals(reconstruction_program,perc_img,original_description,
+                    seed=(settings() or {}).get('seed',0)) if initial is None and reconstruction_program else [])
         fitted = evolve_primitives(perc_img, original_description, render_svg_to_numpy_fn,
                                   initial_parameters=initial,initial_proposals=proposals,on_improvement=publish_preview)
         if fitted is None:
