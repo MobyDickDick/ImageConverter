@@ -94,3 +94,19 @@ def test_section_sides_bind_individual_occurrences_of_the_same_kind():
     objects = [dict(id=f'circle_{i}',kind='circle') for i in range(2)]
     assert orientations('Links ein Kreis, rechts ein Kreis.',objects)==[]
     assert [obj['side'] for obj in objects]==['links','rechts']
+
+
+@pytest.mark.parametrize('details', [
+    'Links ein blaues Dreieck mit Spitze nach oben. Rechts ein rotes Dreieck mit Spitze nach oben.',
+    'Rechts ein rotes Dreieck mit Spitze nach oben. Links ein blaues Dreieck mit Spitze nach oben.',
+])
+def test_count_summary_keeps_named_triangle_direction_bindings(details):
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions,validate_svg_assertions
+    assertions = description_assertions('Zwei Dreiecke. '+details)
+    scene = assertions['description_scene']
+    assert not any(issue['code']=='unresolved_tip_direction_scope' for issue in scene['issues'])
+    svg = ('<svg width="100" height="60"><polygon points="25,10 15,30 35,30" fill="blue"/>'
+           '<polygon points="75,10 65,30 85,30" fill="red"/></svg>')
+    validate_svg_assertions(svg,assertions)
+    with pytest.raises(ValueError):
+        validate_svg_assertions(svg.replace('25,10','25,40'),assertions)

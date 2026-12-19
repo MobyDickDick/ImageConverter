@@ -214,8 +214,13 @@ class UnresolvedTemplateLines:
             from src.imageConverterTemplateTopology import _segments, _point_inside, _opaque_fill
             shapes = native_scene_geometry(svg, viewport=(self.width,self.height),
                         ignore_canvas_background=False, split_open_paths=True, include_canvas_background=True)
-            vertices = [np.asarray(_segments(s)).reshape(-1,2) for s in shapes if 'text' not in s['kinds']]
-            span = np.linalg.norm(np.ptp(np.concatenate(vertices),axis=0)) if vertices else 1.
+            motif = native_scene_geometry(svg,viewport=(self.width,self.height),split_open_paths=True)
+            vertices = [np.asarray(_segments(s)).reshape(-1,2) for s in motif if 'text' not in s['kinds']]
+            # Canvas paint stays fixed while the motif is aligned. Its scale
+            # must not make a preserved connector appear to shrink. A radius
+            # about the vertex centroid also remains invariant under rotation.
+            points = np.concatenate(vertices) if vertices else np.zeros((1,2))
+            span = 2*float(np.linalg.norm(points-points.mean(axis=0),axis=1).max())
             result = []
             for i,s in enumerate(shapes):
                 if 'line' not in s['kinds'] or len(s.get('points',[])) != 2:

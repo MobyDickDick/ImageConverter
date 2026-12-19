@@ -220,6 +220,17 @@ def axial_relations(description, objects):
         return []
     result = []
     for clause in subject_clauses(description):
+        text = _axis_scope_text(clause['text'])
+        form_axis = re.fullmatch(r'die\s+form\s+ist\s+(?:spiegel|achsen)?symmetrisch\s+'
+            r'(?:bezüglich|in\s+bezug\s+auf)\s+eine[r]?\s+'
+            r'(horizontal[enrms]*|waagerecht[enrms]*|vertikal[enrms]*|senkrecht[enrms]*)\s+symmetrieachse',text)
+        if (form_axis and any(o['kind']=='text' for o in objects)
+                and all(o['kind'] in {'circle','line','text'} for o in objects)):
+            angle = math.pi/2 if re.match(r'vertikal|senkrecht',form_axis[1]) else 0.
+            orientation = lines[0].get('orientation')
+            if orientation is not None and abs(math.sin(orientation-angle))<1e-8:
+                result.append(dict(kind='axial',objects=[circles[0]['id'],lines[0]['id']],
+                    evidence=[dict(start=clause['start'],end=clause['end'],text=clause['text'])]))
         if re.fullmatch(r'(?:der|die)\s+(?:griff|linie)\s+liegt\s+auf\s+einer\s+'
                         r'symmetrieachse\s+des\s+kreises',clause['text'],re.I):
             result.append(dict(kind='axial',objects=[circles[0]['id'],lines[0]['id']],
@@ -253,7 +264,7 @@ def orientations(description, objects):
             if side and count==1 and declared_index<len(triangles):
                 triangles[declared_index].setdefault('side', side)
             declared_index += count
-    named = {named_side(m) for m in found if m['kind']=='triangle' and m['reference']}
+    named = {named_side(m) for m in found if m['kind']=='triangle'}
     if len(triangles)==2 and {'links', 'rechts'} <= named:
         for side in ('links', 'rechts'):
             if not any(o.get('side')==side for o in triangles):
@@ -272,7 +283,7 @@ def orientations(description, objects):
         universal = mention['universal'] or mention['count']==len(triangles)
         targets = triangles if len(triangles)==1 or mention['reference'] and universal else (
             triangles[triangle_index:triangle_index+count] if not mention['reference'] else [])
-        if mention['reference'] and not universal and len(triangles)>1:
+        if not universal and len(triangles)>1 and (mention['reference'] or named_side(mention)):
             side = named_side(mention)
             matching = [o for o in triangles if side and o.get('side')==side]
             targets = matching if len(matching)==count else []

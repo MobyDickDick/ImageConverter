@@ -201,3 +201,17 @@ def test_display_and_export_preserve_explicit_baseline_until_a_suitable_improvem
         if 'job' in locals():
             job['status']='error'
         manager.close()
+
+
+def test_pre_alignment_keeps_rigidly_rotated_native_geometry():
+    from src.imageConverterSample import repair_sample_contract
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions,validate_svg_assertions
+    description = 'Eine vertikale Linie.'
+    svg = ('<svg width="40" height="40"><g transform="rotate(37 20 20)">'
+           '<line x1="20" y1="5" x2="20" y2="35" stroke="black"/></g></svg>')
+    assert repair_sample_contract(svg,description,40,40)==svg
+    with pytest.raises(ValueError):
+        validate_svg_assertions(svg,description_assertions(description))
+    extra = svg.replace('</svg>','<line x1="5" y1="5" x2="5" y2="35" stroke="black"/></svg>')
+    with pytest.raises(ValueError,match='logical_object_count'):
+        repair_sample_contract(extra,description,40,40)

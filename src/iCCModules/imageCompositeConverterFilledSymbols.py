@@ -449,7 +449,8 @@ def fit_disk_bar(width, height, *, description, image, render_fn, error_fn):
                 and abs(x+w/2-cx) < r*.12 and abs(y+h/2-cy) < r*.12
                 and all((px-cx)**2+(py-cy)**2 < (r-sw)**2 for px in (x, x+w) for py in (y, y+h)))
 
-    return _register(p, 9, build, valid, image, render_fn, error_fn, 'raster_disk_bar_v1')
+    return _register(p, 9, build, valid, image, render_fn, error_fn, 'raster_disk_bar_v1',
+                     preserve_initial_error=True)
 
 
 def fit_solid_arrow(width, height, *, description, image, render_fn, error_fn):

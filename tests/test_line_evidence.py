@@ -119,6 +119,25 @@ def test_unresolved_ink_survives_shared_pose(monkeypatch):
     assert not guard.error(ET.tostring(root,encoding='unicode'))
 
 
+@pytest.mark.parametrize('backdrop', ['', '<rect width="96" height="96" fill="white"/>'])
+def test_unresolved_connectors_keep_their_relative_scale_during_rigid_pose(monkeypatch,backdrop):
+    from src.iCCModules.imageCompositeConverterSampleAlignment import orient_assembly
+    detector(monkeypatch,[])
+    lines._cached.cache_clear()
+    reference = np.full((96,96,3),235,np.uint8)
+    reference[10,10] = 234
+    svg = ('<svg width="96" height="96" viewBox="0 0 96 96">'+backdrop+
+           '<rect x="20" y="20" width="56" height="56" fill="#aaaaaa"/>'
+           '<line x1="25" y1="48" x2="70" y2="48" stroke="black" stroke-width="2"/>'
+           '<line x1="40" y1="25" x2="40" y2="70" stroke="blue" stroke-width="2"/></svg>')
+    guard = lines.UnresolvedTemplateLines(reference,svg)
+    assert len(guard.unresolved)==2
+    posed = orient_assembly(ET.fromstring(svg),96,96,sx=.8,sy=.8,angle=25)
+    assert not guard.error(ET.tostring(posed,encoding='unicode'))
+    assert guard.error(svg.replace('x2="70"','x2="60"'))
+    assert guard.error(svg.replace('stroke="blue"','stroke="#eeeeee"'))
+
+
 def test_detected_lines_have_no_template_width_or_color_floor(monkeypatch):
     detector(monkeypatch, [[12,48,84,48]])
     lines._cached.cache_clear()

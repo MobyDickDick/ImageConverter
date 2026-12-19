@@ -478,8 +478,22 @@ def _align_sample(root, target, render_fn, *, deadline, initial, assertions=None
         points = np.column_stack((xs+.5, ys+.5))-center
         anchor = np.array(values, dtype=float)
         for mirrored in (False, True):
-            for pose_index, angle in enumerate(orientation_angles(root, width, height, mirrored=mirrored)):
-                if time.monotonic() >= deadline or audit.reason() or mse <= 1e-12:
+            angles = orientation_angles(root,width,height,mirrored=mirrored)
+            guides = sorted((line for line in line_reference.lines if line['reliable_geometry']),
+                            key=lambda line:-np.linalg.norm(line['points'][1]-line['points'][0]))
+            observed_angles = []
+            for line in guides:
+                direction = line['points'][1]-line['points'][0]
+                guide = round(math.degrees(math.atan2(direction[1],direction[0]))*4)/4 % 90
+                if guide not in observed_angles:
+                    observed_angles.append(guide)
+                if len(observed_angles)==2:
+                    break
+            precise = [round((guide+angle)%360,8) for guide in observed_angles for angle in angles[:16]]
+            angles = list(dict.fromkeys(precise+angles))
+            for pose_index, angle in enumerate(angles):
+                if (time.monotonic() >= deadline or audit.reason() or mse <= 1e-12
+                        or math.isfinite(best) and best_quality['passed']):
                     break
                 radians = math.radians(angle)
                 c, s = math.cos(radians), math.sin(radians)
