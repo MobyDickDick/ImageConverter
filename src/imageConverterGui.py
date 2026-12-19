@@ -392,9 +392,10 @@ class Jobs:
                 if evidence['status'] != 'passed':
                     job['quality'] = 'warning'
                     job['export_draft'] = True
-                    job['message'] = ('SVG verfügbar. Exportprüfung: '+evidence['status']+
-                        '. Vollständige fachliche Abnahme: ungeprüft.')
-                else:
+                    if job['status'] != 'error':
+                        job['message'] = ('SVG verfügbar. Exportprüfung: '+evidence['status']+
+                            '. Vollständige fachliche Abnahme: ungeprüft.')
+                elif job['status'] != 'error':
                     job['message'] = ('SVG verfügbar. Beide Renderer und unterstützte '
                         'Runtime-Beschreibungsprüfungen bestanden. Vollständige fachliche Abnahme: ungeprüft.')
             else:

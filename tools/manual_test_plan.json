@@ -2,7 +2,8 @@
   "new": [
     "tests/test_native_model_search_adapters.py::test_satisfactory_pump_keeps_historical_analytic_bytes",
     "tests/test_triangle_reference_binding.py::test_unpunctuated_head_positions_do_not_assign_both_shafts_to_the_left",
-    "tests/test_triangle_reference_binding.py::test_section_sides_bind_individual_occurrences_of_the_same_kind"
+    "tests/test_triangle_reference_binding.py::test_section_sides_bind_individual_occurrences_of_the_same_kind",
+    "tests/test_export_quality_status.py::test_export_snapshot_preserves_the_conversion_failure_message"
   ],
   "exclude_files": [
     "*plan_b*",
