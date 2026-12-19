@@ -74,7 +74,8 @@ def _register_steps(parameters, geometry_count, build, valid, image, render_fn, 
     progress(source, event='registration_started', evaluations=0)
 
     def reconsider():
-        if (session and render_cache and ((session.validated and session.render_budget-session.renderings<=12)
+        if (session and session.is_reference(image) and render_cache
+                and ((session.validated and session.render_budget-session.renderings<=12)
                 or min(session.limit,session.policy.max_seconds)-session.elapsed<=.5)):
             # Every measured candidate still needs its final full-scene check.
             # Reserve time within the existing deadline, without a fresh budget.

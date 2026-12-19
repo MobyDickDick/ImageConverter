@@ -1,6 +1,6 @@
 {
   "new": [
-    "tests/test_converging_circle_line_contract.py"
+    "tests/test_registration_work_quantum.py::test_intermediate_registration_does_not_reserve_full_scene_finalization_time"
   ],
   "exclude_files": [
     "*plan_b*",
