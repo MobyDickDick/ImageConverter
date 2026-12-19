@@ -13,7 +13,8 @@
     "tests/test_line_evidence.py::test_unresolved_connectors_keep_their_relative_scale_during_rigid_pose",
     "tests/test_interior_circle_multichar_label.py::test_form_symmetry_binds_the_stem_axis_without_mirroring_text",
     "tests/test_partial_geometry_contract.py::test_circle_attachment_accepts_the_painted_rim_and_rejects_a_gap",
-    "tests/test_partial_geometry_contract.py::test_shared_triangle_apex_connects_to_the_named_box_side"
+    "tests/test_partial_geometry_contract.py::test_shared_triangle_apex_connects_to_the_named_box_side",
+    "tests/test_triangle_reference_binding.py::test_postnominal_sides_bind_heads_without_consuming_the_crossbar"
   ],
   "exclude_files": [
     "*plan_b*",

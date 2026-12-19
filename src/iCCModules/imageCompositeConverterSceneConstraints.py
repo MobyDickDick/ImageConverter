@@ -254,6 +254,12 @@ def orientations(description, objects):
             return next(iter(sides)) if len(sides)==1 else None
         prefix = description[:mention['evidence']['start']]
         side = re.search(r'\b(oben|unten|links|rechts)\s*:?\s*$',prefix,re.I)
+        if side:
+            return side[1].casefold()
+        if mention['count'] is not None and mention['count']!=1:
+            return None
+        suffix = description[mention['evidence']['end']:]
+        side = re.match(r'\s+(links|rechts)\b',suffix,re.I)
         return side[1].casefold() if side else None
 
     declared_index = 0
@@ -311,11 +317,16 @@ def orientations(description, objects):
     # A section position belongs to its declaration, not every later object
     # of the same kind in the sentence (which may omit punctuation entirely).
     indices = {}
+    batches = set()
     for mention in found:
         if mention['reference']:
             continue
         kind = mention['kind']; count = mention['count'] or 1
         index = indices.get(kind,0); indices[kind] = index+count
+        if count>1:
+            batches.add(kind)
+        if mention['count'] is None and kind in batches:
+            continue  # an unquantified side reference cannot consume the next declared object
         side = named_side(mention)
         if side:
             peers = [o for o in objects if o['kind']==kind]

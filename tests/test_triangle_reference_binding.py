@@ -110,3 +110,14 @@ def test_count_summary_keeps_named_triangle_direction_bindings(details):
     validate_svg_assertions(svg,assertions)
     with pytest.raises(ValueError):
         validate_svg_assertions(svg.replace('25,10','25,40'),assertions)
+
+
+def test_postnominal_sides_bind_heads_without_consuming_the_crossbar():
+    objects = [dict(id=f'line_{i}',kind='line') for i in range(3)]+triangles()
+    text = ('Zwei vertikale Linien und zwei Dreiecke. Dreieck links Spitze nach unten. '
+            'Dreieck rechts Spitze nach oben. Linkes Dreieck und linke vertikale Linie zentriert. '
+            'Rechtes Dreieck und rechte vertikale Linie zentriert. Eine horizontale Linie.')
+    assert orientations(text,objects)==[]
+    assert [obj.get('side') for obj in objects[:3]]==[None,None,None]
+    assert {obj['side']:obj['tip_direction'] for obj in objects[3:]}=={
+        'links':math.pi/2,'rechts':-math.pi/2}
