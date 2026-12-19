@@ -1,6 +1,8 @@
 {
   "new": [
-    "tests/test_registration_work_quantum.py::test_intermediate_registration_does_not_reserve_full_scene_finalization_time"
+    "tests/test_triangle_reference_binding.py",
+    "tests/test_form_model_comparison.py::test_preserved_seed_error_cannot_be_overridden_by_a_passing_alternative",
+    "tests/test_stable_conversion.py::test_native_neighborhood_keeps_scaled_viewbox_backing_on_the_canvas"
   ],
   "exclude_files": [
     "*plan_b*",

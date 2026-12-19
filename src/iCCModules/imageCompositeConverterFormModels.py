@@ -76,6 +76,10 @@ def compare_form_models(models, *, image, render_fn, error_fn, validate_fn,
             loss, error, svg, raster = measured
             if state['initial_error'] is None:
                 state['initial_error'] = error
+            # Some adapters promise that refinement preserves the measured
+            # analytic seed. Passing other gates cannot waive that promise.
+            if model.get('preserve_initial_error') and error > state['initial_error']+1e-9:
+                return
             if (state['best'] is not None and state['quality']['passed']
                     and error >= state['best']['error']):
                 return
@@ -128,6 +132,7 @@ def compare_form_models(models, *, image, render_fn, error_fn, validate_fn,
         return _register_steps(model['parameters'], model['geometry_count'],
             model['build'], model['valid'], image, counted, error_fn, source+'_'+name,
             max_evaluations=render_budget, allow_portfolio=False, on_candidate=observed,
+            loss_fn=model.get('loss_fn'),
             reconsider_after=0,
             avoid_candidate=(lambda p: memory.avoids(name, p, model['geometry_count'])) if memory else None)
 

@@ -401,7 +401,9 @@ def test_existing_template_reaches_measurement_before_relation_repair(monkeypatc
     observed = []
     original = draft.validate_proposal_geometry
     def reject_start(svg, assertions, **kwargs):
-        if 'r="20"' in svg:
+        # An unmet relation does not make the template's inventory foreign.
+        # Structural admission must still see the original valid circle.
+        if 'r="20"' in svg and not kwargs.get('compiled_only', False):
             raise ValueError('relation_needs_repair')
         return original(svg,assertions,**kwargs)
     monkeypatch.setattr(draft,'validate_proposal_geometry',reject_start)

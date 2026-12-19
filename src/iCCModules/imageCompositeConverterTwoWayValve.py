@@ -145,7 +145,7 @@ def validate_two_way_valve(svg, spec=None):
         line=lines[0][0]
     if (np.max(abs(line[:,0]-apex[0]))>1e-4 or abs(center[0]-apex[0])>1e-4
             or center[1]+radius>=min(base[:,1].min() for base in bases)
-            or min(line[:,1])>center[1]+radius or max(line[:,1])<apex[1]-1e-4):
+            or min(line[:,1])>center[1]+radius+1e-4 or max(line[:,1])<apex[1]-1e-4):
         raise ValueError('two_way_valve_disconnected_handle')
     match=re.fullmatch(r'url\(#([^)]+)\)',paint)
     gradient=next((e for e in root.iter() if match and e.get('id')==match[1]
@@ -285,7 +285,7 @@ def fit_two_way_valve(width, height, *, description, image, render_fn, error_fn,
                 f'x2="{end[0]:.5f}" y2="{end[1]:.5f}"><stop offset="0" stop-color="{_hex(low)}"/>'
                 f'<stop offset="1" stop-color="{_hex(high)}"/></linearGradient></defs>'
                 f'<rect width="{width}" height="{height}" fill="{_hex(bg)}"/>'
-                f'<line x1="{cx:.5f}" y1="{cy:.5f}" x2="{cx:.5f}" y2="{ay:.5f}" stroke="{_hex(stem)}" stroke-width="{cw:.5f}"/>'
+                f'<line x1="{cx:.5f}" y1="{cy+r:.5f}" x2="{cx:.5f}" y2="{ay:.5f}" stroke="{_hex(stem)}" stroke-width="{cw:.5f}"/>'
                 +wings+motor+'</svg>')
 
     def valid(v):

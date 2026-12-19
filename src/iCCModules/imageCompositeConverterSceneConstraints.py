@@ -234,6 +234,28 @@ def orientations(description, objects):
     description = re.sub(r'"[^"\n]*"|„[^“\n]*“', lambda m: ' '*len(m[0]), description)
     triangles = [o for o in objects if o['kind']=='triangle']
     found = mentions(description)
+    # Preserve declaration order when individual triangles have names. A pair
+    # introduced together can acquire identities from complementary side names.
+    def named_side(mention):
+        sides = {side for stem, side in (('link', 'links'), ('recht', 'rechts'))
+                 if re.search(r'\b'+stem+r'[enrms]*\b', mention['attributes'])}
+        return next(iter(sides)) if len(sides)==1 else None
+
+    declared_index = 0
+    for mention in found:
+        if mention['kind']=='triangle' and not mention['reference']:
+            count = mention['count'] or 1
+            side = named_side(mention)
+            if side and count==1 and declared_index<len(triangles):
+                triangles[declared_index].setdefault('side', side)
+            declared_index += count
+    named = {named_side(m) for m in found if m['kind']=='triangle' and m['reference']}
+    if len(triangles)==2 and {'links', 'rechts'} <= named:
+        for side in ('links', 'rechts'):
+            if not any(o.get('side')==side for o in triangles):
+                available = [o for o in triangles if 'side' not in o]
+                if available:
+                    available[0]['side'] = side
     triangle_index = 0
     issues = []
     for i, mention in enumerate(found):
@@ -241,11 +263,15 @@ def orientations(description, objects):
             continue
         end = found[i+1]['evidence']['start'] if i+1<len(found) else len(description)
         clause = description[mention['evidence']['start']:end].split('.')[0]
-        direction = re.search(r'(?i)\bspitze\s+(?:zeigt\s+)?nach\s+(oben|unten|links|rechts)\b', clause)
+        direction = re.search(r'(?i)\b(?:spitze\s+(?:zeigt\s+)?|zeigt\s+)nach\s+(oben|unten|links|rechts)\b', clause)
         count = mention['count'] or 1
         universal = mention['universal'] or mention['count']==len(triangles)
         targets = triangles if len(triangles)==1 or mention['reference'] and universal else (
             triangles[triangle_index:triangle_index+count] if not mention['reference'] else [])
+        if mention['reference'] and not universal and len(triangles)>1:
+            side = named_side(mention)
+            matching = [o for o in triangles if side and o.get('side')==side]
+            targets = matching if len(matching)==count else []
         if direction and not targets:
             issues.append(dict(code='unresolved_tip_direction_scope', evidence=mention['evidence']))
         if direction:

@@ -37,6 +37,23 @@ def test_later_model_wins_over_valid_but_insufficient_first_candidate():
     assert any(svg.startswith('late:') for svg in calls)
 
 
+def test_preserved_seed_error_cannot_be_overridden_by_a_passing_alternative(monkeypatch):
+    from src.iCCModules import imageCompositeConverterFormModels as comparison
+    target = np.full((16, 16, 3), 100, np.uint8)
+    monkeypatch.setattr(comparison, 'prepare_pixel_quality', lambda image: lambda raster: {
+        'passed': bool(raster.mean()>100), 'normalized_mse': 0.01,
+        'foreground_mse': 0.01, 'foreground_iou': 1., 'edge_alignment': 1.})
+    seeded = model('seed', 100)
+    seeded.update(preserve_initial_error=True, loss_fn=lambda a,b: -float(b.mean()))
+    result = compare_form_models([seeded], image=target,
+        render_fn=lambda svg,*_: np.full_like(target, float(svg.split(':')[1])),
+        error_fn=lambda a,b: float(np.square(a.astype(float)-b).mean()),
+        validate_fn=lambda svg: True, source='preserved_seed', render_budget=8,
+        probe_renderings=2)
+    assert result['error'] == result['initial_error'] == 0.
+    assert not result['model_comparison']['satisfactory']
+
+
 def test_pixel_perfect_candidate_with_wrong_geometry_cannot_win():
     result, _ = compare([model('valid', 130), model('wrong', 100)],
                          validate=lambda svg: not svg.startswith('wrong:'))

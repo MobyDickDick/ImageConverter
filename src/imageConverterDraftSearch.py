@@ -405,9 +405,9 @@ def text_matches(image, pool, render, deadline, *, yield_probes=False):
             size = candidate[index,2:4]
             if not any(np.allclose(size, old) for old in sizes):
                 sizes.append(size.copy())
-        for family, weight in FONTS:
-            for size in sizes[:4]:
-                for scale in (.8,1.,1.25):
+        for size in sizes[:4]:
+            for scale in (.8,1.,1.25):
+                for family, weight in FONTS:
                     if time.time() >= deadline:
                         return
                     glyph = dict(obj, font_family=family, font_weight=weight)
@@ -485,20 +485,42 @@ def native_neighbor(svg, turn, *, grayscale=False, rng=None, broad=False):
     from xml.etree import ElementTree as ET
     from src.imageConverterSample import parameters, adjusted
     root = ET.fromstring(svg)
+    view = [float(v) for v in root.get('viewBox','').replace(',',' ').split()]
+    canvas = view if len(view)==4 else (0.,0.,float(root.get('width',64)),float(root.get('height',64)))
+    def canvas_backing(node):
+        if node.tag.rsplit('}',1)[-1]!='rect' or node.get('stroke','none')!='none':
+            return False
+        if node.get('data-role')=='background':
+            return True
+        try:
+            return (not node.get('transform') and np.allclose(
+                [float(node.get(k,'0')) for k in ('x','y','width','height')],canvas,
+                rtol=0.,atol=1e-9))
+        except ValueError:
+            return False
+    # Exporters often wrap the drawing in identity groups. Lift only a leading
+    # backing through wrappers that carry no paint, clipping or other context.
+    from src.iCCModules.imageCompositeConverterArrowAssertions import _transform
+    leading = next((node for node in root if node.tag.rsplit('}',1)[-1] not in
+                    {'defs','style','title','desc','metadata'}), None)
+    parent, node = root, leading
+    while node is not None and node.tag.rsplit('}',1)[-1]=='g':
+        if set(node.attrib)-{'transform'} or not np.allclose(_transform(node.get('transform','')), (1,0,0,1,0,0)):
+            break
+        parent, node = node, next(iter(node), None)
+    if node is not None and parent is not root and canvas_backing(node):
+        parent.remove(node)
+        root.insert(list(root).index(leading),node)
     if broad:
         from src.iCCModules.imageCompositeConverterArrowAssertions import _compose,_transform
         from src.iCCModules.imageCompositeConverterRepresentation import EXCLUDED
-        view=[float(v) for v in root.get('viewBox','').replace(',',' ').split()]
-        width,height=float(root.get('width',64)),float(root.get('height',64))
-        x,y,width,height=view if len(view)==4 else (0.,0.,width,height)
+        x,y,width,height=canvas
         content=[]
         for node in list(root):
             tag=node.tag.rsplit('}',1)[-1]
             if tag in EXCLUDED or tag in {'title','desc','metadata'}:
                 continue
-            if tag=='rect' and (node.get('data-role')=='background' or
-                    node.get('width')==root.get('width') and node.get('height')==root.get('height')
-                    and node.get('stroke','none')=='none'):
+            if canvas_backing(node):
                 continue
             content.append(node)
         if not content:
@@ -527,8 +549,7 @@ def native_neighbor(svg, turn, *, grayscale=False, rng=None, broad=False):
             kind = node.tag.rsplit('}',1)[-1]
             if kind == 'rect':
                 x,y,w,h = (float(node.get(k,'0')) for k in ('x','y','width','height'))
-                if (node.get('stroke','none')=='none' and node.get('width')==root.get('width')
-                        and node.get('height')==root.get('height')):
+                if canvas_backing(node):
                     continue
                 bounds = np.array([[x,y],[x+w,y+h]])
             elif kind in {'circle','ellipse'}:
@@ -806,6 +827,11 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
         strategies[strategy]['evaluations'] += 1
         if changed:
             element_evaluations[changed] = element_evaluations.get(changed,0)+1
+        elif model is not None:
+            # Complete parameter proposals measure every declared object too;
+            # they are not unvisited merely because no single object changed.
+            for obj in model[0]['objects']:
+                element_evaluations[obj['id']] = element_evaluations.get(obj['id'],0)+1
         from xml.etree import ElementTree as ET
         geometry_fields = {'x','y','cx','cy','r','rx','ry','x1','y1','x2','y2','width','height',
                            'points','d','transform','stroke-width','font-size'}
@@ -814,7 +840,6 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
         geometries.add(hashlib.sha256(repr(geometry).encode()).digest())
         # A missing detail may remain an honest draft. Extra objects cannot
         # outrank a construction that stays within the declared inventory.
-        rank = candidate_rank(svg,quality,assertions)
         loss = float(np.mean(np.square(raster.astype(float)-image).mean(axis=2)*optimization_weights)/255**2)
         loss += .1*quality.get('regional_geometry',{}).get('loss',0.)
         loss += .1*quality.get('line_structure',{}).get('loss',0.)
@@ -834,7 +859,9 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
             quality['independent_quality'] = checked
             quality['passed'] = bool(quality['passed'] and checked['passed'])
             quality['selection_score'] = max(rank[-1],vector_quality_score(checked))
-            rank = candidate_rank(svg,quality,assertions)
+            # The SVG and its description checks have not changed. Reuse
+            # those predicates instead of parsing the same native scene again.
+            rank = (*rank[:2], not quality['passed'], quality['selection_score'])
         if best_rank is None or rank < best_rank:
             from src.iCCModules.imageCompositeConverterAdaptiveSearch import _preserves_supported_lines
             if best_selection_quality and not _preserves_supported_lines(quality,best_selection_quality):
@@ -971,15 +998,17 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
             return variant,values[permutation]
         # A new seed must affect the first free proposal, even when hundreds
         # of deterministic raster hypotheses or archived starts are present.
-        for index in rng.permutation(len(pool)):
+        for ordinal,index in enumerate(rng.permutation(len(pool))):
             program,values = pool[index]
             variant,placed = random_layout(program,values)
             yield variant,placed,None,'random_layout'
             yield program,values,None,'initial'
-        text_deadline = min(deadline,time.time()+max(.1,(deadline-time.time())*.35))
-        if pool:
-            for program,values,index in text_matches(image,pool,glyph_render,text_deadline,yield_probes=True):
-                yield program,values,index,'text_probe' if program is None else 'text_match'
+            if ordinal==0:
+                # Do not exhaust every layout/font start before fitting the
+                # first label. Short image budgets otherwise never reach it.
+                text_deadline = min(deadline,time.time()+max(.1,(deadline-time.time())*.35))
+                for matched,candidate,obj in text_matches(image,pool,glyph_render,text_deadline,yield_probes=True):
+                    yield matched,candidate,obj,'text_probe' if matched is None else 'text_match'
         while pool:
             if free_best is not None and rng.random() < .5:
                 program,base = free_best[1:]

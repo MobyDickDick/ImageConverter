@@ -436,8 +436,8 @@ def test_zigzag_panel_inventory_preserves_both_rectangles_and_the_continuous_cur
                    'Rechts ein schmales hohes ungefülltes Rechteck. Keine Schriftzeichen.')
     assertions = description_assertions(description)
     assert assertions['objects'] == {'rect': 2, 'zigzag': 1}
-    shapes = ('<rect x="2" y="2" width="36" height="76"/>'
-              '<rect x="25" y="10" width="8" height="60"/>'
+    shapes = ('<rect x="2" y="2" width="36" height="76" fill="none" stroke="#888"/>'
+              '<rect x="25" y="10" width="8" height="60" fill="none" stroke="#555"/>'
               '<polyline points="5,5 12,15 5,25 12,35 5,45" fill="none"/>')
     svg = '<svg width="40" height="80">'+shapes+'</svg>'
     validate_svg_assertions(svg, assertions)
@@ -463,7 +463,7 @@ def test_reference_inheritance_keeps_the_head_when_adding_a_scripted_label():
     assertions = params['language_assertions']
     assert assertions['objects'] == {'circle': 1, 'text': 1}
     assert assertions['labels'] == ['CO^2']
-    validate_svg_assertions('<svg width="48" height="48"><circle cx="24" cy="24" r="18"/>'
+    validate_svg_assertions('<svg width="48" height="48"><circle cx="24" cy="24" r="18" fill="#aaa" stroke="#777"/>'
         '<text x="12" y="28" font-size="12">CO</text>'
         '<text x="28" y="22" font-size="7">2</text></svg>', assertions)
 
