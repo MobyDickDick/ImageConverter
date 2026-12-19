@@ -78,3 +78,46 @@ def test_side_bound_directions_validate_saved_geometry_and_reject_swapped_heads(
         '45,20 35,0 55,0', '45,0 35,20 55,20')
     with pytest.raises(ValueError):
         validate_scene_relations(swapped, scene)
+
+
+def test_unpunctuated_head_positions_do_not_assign_both_shafts_to_the_left():
+    objects = [dict(id=f'line_{i}',kind='line') for i in range(3)]+triangles()
+    text = ('zwei vertikale Striche links rot, rechts, blau, unten links Dreieck rot '
+            'links Spitze nach oben, rechtes Dreieck rechts blau, Spitze nach unten, '
+            'unteres Drittel rote horizontale Linie.')
+    assert orientations(text,objects)==[]
+    assert [obj.get('side') for obj in objects[:3]] == [None,None,None]
+    assert [obj['side'] for obj in objects[3:]] == ['links','rechts']
+
+
+def test_section_sides_bind_individual_occurrences_of_the_same_kind():
+    objects = [dict(id=f'circle_{i}',kind='circle') for i in range(2)]
+    assert orientations('Links ein Kreis, rechts ein Kreis.',objects)==[]
+    assert [obj['side'] for obj in objects]==['links','rechts']
+
+
+@pytest.mark.parametrize('details', [
+    'Links ein blaues Dreieck mit Spitze nach oben. Rechts ein rotes Dreieck mit Spitze nach oben.',
+    'Rechts ein rotes Dreieck mit Spitze nach oben. Links ein blaues Dreieck mit Spitze nach oben.',
+])
+def test_count_summary_keeps_named_triangle_direction_bindings(details):
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions,validate_svg_assertions
+    assertions = description_assertions('Zwei Dreiecke. '+details)
+    scene = assertions['description_scene']
+    assert not any(issue['code']=='unresolved_tip_direction_scope' for issue in scene['issues'])
+    svg = ('<svg width="100" height="60"><polygon points="25,10 15,30 35,30" fill="blue"/>'
+           '<polygon points="75,10 65,30 85,30" fill="red"/></svg>')
+    validate_svg_assertions(svg,assertions)
+    with pytest.raises(ValueError):
+        validate_svg_assertions(svg.replace('25,10','25,40'),assertions)
+
+
+def test_postnominal_sides_bind_heads_without_consuming_the_crossbar():
+    objects = [dict(id=f'line_{i}',kind='line') for i in range(3)]+triangles()
+    text = ('Zwei vertikale Linien und zwei Dreiecke. Dreieck links Spitze nach unten. '
+            'Dreieck rechts Spitze nach oben. Linkes Dreieck und linke vertikale Linie zentriert. '
+            'Rechtes Dreieck und rechte vertikale Linie zentriert. Eine horizontale Linie.')
+    assert orientations(text,objects)==[]
+    assert [obj.get('side') for obj in objects[:3]]==[None,None,None]
+    assert {obj['side']:obj['tip_direction'] for obj in objects[3:]}=={
+        'links':math.pi/2,'rechts':-math.pi/2}

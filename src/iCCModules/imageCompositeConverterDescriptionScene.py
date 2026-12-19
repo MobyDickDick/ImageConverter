@@ -334,6 +334,19 @@ def description_scene(description, assertions, program=None):
                               direction=direction,evidence=evidence))
         relations.append(dict(kind='coincident',objects=[lines[0]['id'],triangles[0]],
                               anchors=['end','apex'],evidence=evidence))
+    box_handle = re.search(
+        r'(?i:\bvon der gemeinsam\w* spitze führt\b[^.]*?\bgriff\b[^.]*?'
+        r'\bzur (linken|rechten|oberen|unteren) seite\b[^.]*?\b(quadrat\w*|rechteck\w*)\b)',description)
+    if box_handle and not re.search(r'\b(?:kein\w*|ohne|nicht)\b',box_handle[0],re.I):
+        kind = 'square' if box_handle[2].casefold().startswith('quadrat') else 'rect'
+        parents = [o for o in objects if o['kind']==kind]
+        if len(parents)==len(lines)==1 and len(triangles) in {2,3}:
+            side = dict(linken='left',rechten='right',oberen='top',unteren='bottom')[box_handle[1].casefold()]
+            evidence = [dict(start=box_handle.start(),end=box_handle.end(),text=box_handle[0])]
+            relations.append(dict(kind='coincident',objects=[parents[0]['id'],lines[0]['id']],
+                                  anchors=[side,'start'],evidence=evidence))
+            relations.append(dict(kind='coincident',objects=[lines[0]['id'],triangles[0]],
+                                  anchors=['end','apex'],evidence=evidence))
     attachment = re.search(r'(?i:\bdie linie setzt (rechts|links|oben|unten) am kreisrand an\b)', description)
     if attachment and (len(circles)!=1 or len(lines)!=1):
         issues.append(dict(code='unresolved_circle_attachment_scope'))
@@ -356,7 +369,7 @@ def description_scene(description, assertions, program=None):
             # when paint qualifiers prevent the minimal scene grammar matching.
             kelle = re.search(r'(?i:\bkelle\b)',description)
             if kelle:
-                handle = re.search(r'(?i:\bgriff\s+(?:(?:nach|gegen)\s+)?(rechts|links|oben|unten)\b)',description)
+                handle = re.search(r'(?i:\b(?:griff|linie)\s+(?:(?:nach|gegen)\s+)?(rechts|links|oben|unten)\b)',description)
                 claims.append((handle or kelle,directions[handle[1].casefold()] if handle else None))
             for match,direction in claims:
                 relation = dict(kind='attached',objects=[circles[0]['id'],lines[0]['id']],direction=direction)
@@ -717,15 +730,15 @@ def validate_known_geometry(svg, assertions, *, complete_inventory=False):
         return
     if assertions.get('inventory_error'):
         raise ValueError(assertions['inventory_error'])
-    from src.iCCModules.imageCompositeConverterDescriptionLanguage import validate_search_inventory
-    validate_search_inventory(svg,assertions)
-    from src.iCCModules.imageCompositeConverterScopedPaint import validate_scoped_paint
-    validate_scoped_paint(svg, assertions.get('scoped_paint'))
     if complete_inventory and assertions.get('objects'):
         from src.iCCModules.imageCompositeConverterRepresentation import validate_object_limits
         validate_object_limits(svg,assertions['objects'],complete=True,
                                symbol_strokes=assertions.get('symbol_strokes',0),
                                text_count=len(assertions['labels']) if assertions.get('labels') else None)
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import validate_search_inventory
+    validate_search_inventory(svg,assertions)
+    from src.iCCModules.imageCompositeConverterScopedPaint import validate_scoped_paint
+    validate_scoped_paint(svg, assertions.get('scoped_paint'))
     if assertions.get('description_scene'):
         validate_scene_relations(svg,assertions['description_scene'],compiled_only=True)
     if assertions.get('symmetric_circle_lines'):
@@ -913,12 +926,17 @@ def validate_scene_relations(svg, scene, tolerance=.01, *, compiled_only=False):
             direction = rel.get('direction')
             points = second['points']
             start, end = points
-            if abs(np.linalg.norm(start-first['center'])-radius) > tolerance:
+            tensor = first.get('stroke_tensor',np.zeros((2,2)))
+            visible_rim = (first.get('paint',{}).get('stroke','none').casefold() not in {'none','transparent'}
+                           and first.get('stroke_opacity',1.)>0)
+            rim = .5*math.sqrt(max(0.,float(np.linalg.eigvalsh(tensor).max()))) if visible_rim else 0.
+            contact_tolerance = tolerance+rim
+            if abs(np.linalg.norm(start-first['center'])-radius) > contact_tolerance:
                 return False
             if direction is None:
                 return True
             unit = np.array([math.cos(direction), math.sin(direction)])
-            return (np.linalg.norm(start-first['center']-radius*unit) <= tolerance
+            return (np.linalg.norm(start-first['center']-radius*unit) <= contact_tolerance
                     and np.linalg.norm(end-start-np.linalg.norm(end-start)*unit) <= tolerance)
         raise ValueError('unsupported_relation:'+kind)
 

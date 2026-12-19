@@ -124,6 +124,20 @@ def repair_sample_contract(svg, description, width, height):
         validate_known_geometry(svg, assertions, complete_inventory=True)
         return svg
     except ValueError as original:
+        scene = assertions.get('description_scene',{})
+        pose_fields = {'orientation','tip_direction','side'}
+        if any(pose_fields & obj.keys() for obj in scene.get('objects',[])):
+            # Absolute directions can be repaired by the assembly pose search.
+            # Keep its original geometry when all pose-invariant obligations
+            # already hold; full assertions still gate every aligned result.
+            pose_scene = dict(scene,objects=[{k:v for k,v in obj.items() if k not in pose_fields}
+                                            for obj in scene['objects']])
+            try:
+                validate_known_geometry(svg,dict(assertions,description_scene=pose_scene),complete_inventory=True)
+            except ValueError:
+                pass
+            else:
+                return svg
         from src.imageConverterDraftSearch import declared_program
         from src.iCCModules.imageCompositeConverterSceneProgram import sample_parameters, program_svg, STRIDE
         program = declared_program(description)

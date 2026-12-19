@@ -101,7 +101,7 @@ def description_object_limits(text):
     square_head = bool(re.search(r'\bquadrat\s+(?:anstelle von|statt(?:\s+eines)?)\s+(?:dem\s+|einem\s+)?kreis(?:es)?\b', words))
     if square_head:
         words = re.sub(r'\b(?:anstelle von|statt(?:\s+eines)?)\s+(?:dem\s+|einem\s+)?kreis(?:es)?\b', '', words)
-    numbers = dict(ein=1, eine=1, einen=1, einem=1, einer=1, eins=1, zwei=2, drei=3, vier=4,
+    numbers = dict(ein=1, eine=1, einen=1, einem=1, einer=1, eines=1, eins=1, zwei=2, drei=3, vier=4,
                    fünf=5, sechs=6, sieben=7, acht=8, neun=9, zehn=10, beide=2, beiden=2)
     count = r'('+ '|'.join(numbers)+r'|[0-9]+)'
     adjective = (r'(?:(?:gerad|horizontal|vertikal|waagerecht|waagrecht|senkrecht|diagonal|'
@@ -109,9 +109,10 @@ def description_object_limits(text):
                  r'durchgehend|gestrichelt|dünn|schmal|breit|klein|gross|groß|ungefüllt|gefüllt|'
                  r'ganz|sehr|fein|hochkant(?:ig)?|hoh|lang)[enrms]*[,\s]+|'
                  r'(?!(?:liegen|stehen|sitzen|verlaufen|enthalten|haben|zeigen|tragen|berühren|'
-                 r'zwischen|neben|hinter|unter|über|oder|sowie|untereinander|nebeneinander)\b)'
+                 r'zwischen|neben|hinter|unter|über|oder|sowie|untereinander|nebeneinander|'
+                 r'der|des|dessen|deren|ein|eine|eines|einer|einem|einen)\b)'
                  r'[a-zäöüß-]+(?:en|er|es|em|e)[,\s]+){0,6}?')
-    noun = r'(kreis(?:scheiben?|e[n]?)?|rechteck(?:e[n]?)?|quadrat(?:e[n]?)?|rauten?|ellipsen?|dreieck(?:e[n]?)?|geraden?|linien?|diagonalen?|querstriche?|striche?|balken|griff(?:e[n]?)?)'
+    noun = r'(kreis(?:scheiben?|es|e[n]?)?|rechteck(?:es|s|e[n]?)?|quadrat(?:es|s|e[n]?)?|rauten?|ellipsen?|dreieck(?:es|s|e[n]?)?|geraden?|linien?|diagonalen?|querstriche?|striche?|balken|griff(?:e[n]?)?)'
     limits, covered = {}, []
     quantified_diagonals=False
     for match in re.finditer(r'\b'+count+r'\s+'+adjective+noun+r'\b', words):

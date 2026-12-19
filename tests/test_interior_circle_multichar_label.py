@@ -117,3 +117,22 @@ def test_real_ac0849_m_raster_preserves_label_and_right_stem():
     assert abs(float(line.get('x1')) - float(circle.get('cx')) - float(circle.get('r'))) < .001
     assert fit_primitive_assembly(w, h, description=description+' Ein Dreieck.', image=image,
         render_fn=render, error_fn=lambda a, b: 0.) is None
+
+
+@pytest.mark.parametrize('label',['rH','AB'])
+def test_form_symmetry_binds_the_stem_axis_without_mirroring_text(label):
+    from src.iCCModules.imageCompositeConverterPrimitiveAssembly import assembly_program
+    description = ('Kreisrunde Kelle mit einem waagerechten Griff nach rechts. '
+                   f'Im Kreis wird "{label}" geschrieben. '
+                   'Die Form ist spiegelsymmetrisch bezüglich einer horizontalen Symmetrieachse.')
+    program = assembly_program(description)
+    assert program is not None and not program.get('symmetry_axes')
+    assert any(relation['kind']=='axial' for relation in program['relations'])
+    svg = ('<svg width="40" height="25"><circle cx="10" cy="10" r="8" fill="#dddddd"/>'
+           '<line x1="18" y1="10" x2="30" y2="10" stroke="black"/>'
+           f'<text x="10" y="12" font-size="4" text-anchor="middle">{label}</text></svg>')
+    validate_svg_assertions(svg,description_assertions(description))
+    with pytest.raises(ValueError):
+        validate_svg_assertions(svg.replace('y2="10"','y2="12"'),description_assertions(description))
+    with pytest.raises(ValueError):
+        validate_svg_assertions(svg,description_assertions(description.replace('horizontalen','vertikalen')))

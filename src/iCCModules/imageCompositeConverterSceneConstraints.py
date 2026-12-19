@@ -220,6 +220,17 @@ def axial_relations(description, objects):
         return []
     result = []
     for clause in subject_clauses(description):
+        text = _axis_scope_text(clause['text'])
+        form_axis = re.fullmatch(r'die\s+form\s+ist\s+(?:spiegel|achsen)?symmetrisch\s+'
+            r'(?:bezüglich|in\s+bezug\s+auf)\s+eine[r]?\s+'
+            r'(horizontal[enrms]*|waagerecht[enrms]*|vertikal[enrms]*|senkrecht[enrms]*)\s+symmetrieachse',text)
+        if (form_axis and any(o['kind']=='text' for o in objects)
+                and all(o['kind'] in {'circle','line','text'} for o in objects)):
+            angle = math.pi/2 if re.match(r'vertikal|senkrecht',form_axis[1]) else 0.
+            orientation = lines[0].get('orientation')
+            if orientation is not None and abs(math.sin(orientation-angle))<1e-8:
+                result.append(dict(kind='axial',objects=[circles[0]['id'],lines[0]['id']],
+                    evidence=[dict(start=clause['start'],end=clause['end'],text=clause['text'])]))
         if re.fullmatch(r'(?:der|die)\s+(?:griff|linie)\s+liegt\s+auf\s+einer\s+'
                         r'symmetrieachse\s+des\s+kreises',clause['text'],re.I):
             result.append(dict(kind='axial',objects=[circles[0]['id'],lines[0]['id']],
@@ -239,7 +250,17 @@ def orientations(description, objects):
     def named_side(mention):
         sides = {side for stem, side in (('link', 'links'), ('recht', 'rechts'))
                  if re.search(r'\b'+stem+r'[enrms]*\b', mention['attributes'])}
-        return next(iter(sides)) if len(sides)==1 else None
+        if sides:
+            return next(iter(sides)) if len(sides)==1 else None
+        prefix = description[:mention['evidence']['start']]
+        side = re.search(r'\b(oben|unten|links|rechts)\s*:?\s*$',prefix,re.I)
+        if side:
+            return side[1].casefold()
+        if mention['count'] is not None and mention['count']!=1:
+            return None
+        suffix = description[mention['evidence']['end']:]
+        side = re.match(r'\s+(links|rechts)\b',suffix,re.I)
+        return side[1].casefold() if side else None
 
     declared_index = 0
     for mention in found:
@@ -249,7 +270,7 @@ def orientations(description, objects):
             if side and count==1 and declared_index<len(triangles):
                 triangles[declared_index].setdefault('side', side)
             declared_index += count
-    named = {named_side(m) for m in found if m['kind']=='triangle' and m['reference']}
+    named = {named_side(m) for m in found if m['kind']=='triangle'}
     if len(triangles)==2 and {'links', 'rechts'} <= named:
         for side in ('links', 'rechts'):
             if not any(o.get('side')==side for o in triangles):
@@ -268,7 +289,7 @@ def orientations(description, objects):
         universal = mention['universal'] or mention['count']==len(triangles)
         targets = triangles if len(triangles)==1 or mention['reference'] and universal else (
             triangles[triangle_index:triangle_index+count] if not mention['reference'] else [])
-        if mention['reference'] and not universal and len(triangles)>1:
+        if not universal and len(triangles)>1 and (mention['reference'] or named_side(mention)):
             side = named_side(mention)
             matching = [o for o in triangles if side and o.get('side')==side]
             targets = matching if len(matching)==count else []
@@ -293,11 +314,24 @@ def orientations(description, objects):
         for obj,value in zip(lines,values):
             if value is not None:
                 obj['orientation'] = value
-    for section in re.finditer(r'\b(oben|unten|links|rechts)\s*:?\s+(?!am\b|an\b)([^.;!?\n]+)',description,re.I):
-        kinds = {m['kind'] for m in mentions(section[2]) if not m['reference']}
-        for obj in objects:
-            if obj['kind'] in kinds:
-                obj.setdefault('side',dict(oben='oben',unten='unten',links='links',rechts='rechts')[section[1].casefold()])
+    # A section position belongs to its declaration, not every later object
+    # of the same kind in the sentence (which may omit punctuation entirely).
+    indices = {}
+    batches = set()
+    for mention in found:
+        if mention['reference']:
+            continue
+        kind = mention['kind']; count = mention['count'] or 1
+        index = indices.get(kind,0); indices[kind] = index+count
+        if count>1:
+            batches.add(kind)
+        if mention['count'] is None and kind in batches:
+            continue  # an unquantified side reference cannot consume the next declared object
+        side = named_side(mention)
+        if side:
+            peers = [o for o in objects if o['kind']==kind]
+            for obj in peers[index:index+count]:
+                obj.setdefault('side',side)
     return issues
 
 

@@ -190,7 +190,12 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
                 rows = [np.where(mask&region)[0] for mask in (observed,predicted)]
                 a, b = observed&region, predicted&region
                 character_overlap = np.count_nonzero(a&b)/max(1,np.count_nonzero(a|b))
+                core = region & (radial<radius*.8)
+                signal = np.square(pixels[core]-blank[core].astype(float)).sum()
+                residual = np.square(pixels[core]-fitted['rendered'][core].astype(float)).sum()
+                relative_error = float(residual/max(1,signal))
                 glyph_diagnostics['characters'].append(dict(overlap=float(character_overlap),
+                    relative_error=relative_error,
                     observed_rows=[int(rows[0].min()),int(rows[0].max())] if len(rows[0]) else None,
                     rendered_rows=[int(rows[1].min()),int(rows[1].max())] if len(rows[1]) else None))
                 if (any(not len(row) for row in rows) or
@@ -198,6 +203,12 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
                     accepted = False
                     break
                 if character_overlap < max(.65,1-4/radius):
+                    accepted = False
+                    break
+                # A similar binary silhouette can still substitute a different
+                # letter. Each glyph must explain its own measured ink signal:
+                # RMS residual at most half the unlabelled body's residual.
+                if relative_error > .25:
                     accepted = False
                     break
         return overlap, bool(accepted)
@@ -320,7 +331,9 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
                                            # Four font constructions must leave room for the
                                            # independently localized glyph model below.
                                            max_evaluations=font_render_limit,
-                                           loss_fn=script_loss if script else None,standalone_satisfactory=bool(script))
+                                           loss_fn=(script_loss if script else
+                                               lambda a,b:float(np.mean(np.square(a.astype(float)-b.astype(float))))),
+                                           standalone_satisfactory=bool(script))
         if fitted is None:
             return None
         fitted['evaluations'] += semantic_evaluations
@@ -518,7 +531,7 @@ def _refine_glyphs_steps(candidate, width, height, label, weight, image, render_
         f'short_label_disk_glyph_offsets_{weight}', initial_error_bound=error_bound,
         satisfactory_fn=satisfactory if glyph_validator is not None and current_search() else None,
         eager_satisfactory=bool(current_search()), initial_candidates=starts, reconsider_after=0,
-        loss_fn=glyph_loss if observed_mask is not None and current_search() else None,
+        loss_fn=glyph_loss if observed_mask is not None else None,
         seeded_order=False if current_search() else True)
     if fitted is None:
         return None

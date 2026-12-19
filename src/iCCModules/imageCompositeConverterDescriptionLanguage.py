@@ -500,6 +500,28 @@ def _visible_assertion_nodes(element):
         yield from _visible_assertion_nodes(child)
 
 
+def _validate_explicit_counts(root, claims):
+    nodes = list(_visible_assertion_nodes(root))
+    for assertion in claims:
+        if assertion['kind']=='triangle':
+            def is_triangle(element):
+                if element.tag.rsplit('}',1)[-1]!='polygon':
+                    return False
+                try:
+                    values = [float(v) for v in re.split(r'[\s,]+',element.get('points','').strip())]
+                except ValueError:
+                    return False
+                if len(values)!=6 or not all(math.isfinite(v) for v in values):
+                    return False
+                ax,ay,bx,by,cx,cy = values
+                return abs((bx-ax)*(cy-ay)-(by-ay)*(cx-ax))>1e-9
+            actual = sum(is_triangle(e) for e in nodes)
+        else:
+            actual = sum(e.tag.rsplit('}',1)[-1]==assertion['kind'] for e in nodes)
+        if actual!=assertion['count']:
+            raise DescriptionRejected(f"object_count:{assertion['kind']}:{assertion['count']}:{actual}")
+
+
 def validate_svg_assertions(svg: str, assertions: dict | None) -> None:
     # A direct text prohibition remains actionable even when another relation
     # is unresolved or its objects are missing from a failed draft.
@@ -536,6 +558,12 @@ def validate_svg_assertions(svg: str, assertions: dict | None) -> None:
         return
     if assertions and assertions.get('inventory_error'):
         raise DescriptionRejected(assertions['inventory_error'])
+    if assertions and assertions.get('arrow_heads'):
+        # Report missing heads before trying to assign their scene relations.
+        from src.iCCModules.imageCompositeConverterArrowAssertions import validate_arrow_heads
+        arrow_root = ET.fromstring(svg)
+        _validate_explicit_counts(arrow_root,assertions.get('counts',[]))
+        validate_arrow_heads(arrow_root, assertions['arrow_heads'])
     if assertions and assertions.get('description_scene') and not assertions.get('objects_partial'):
         from src.iCCModules.imageCompositeConverterDescriptionScene import validate_scene_relations
         try:
@@ -602,32 +630,9 @@ def validate_svg_assertions(svg: str, assertions: dict | None) -> None:
             raise DescriptionRejected('unsupported_inventory_element')
     if assertions.get('labels'):
         _validate_labels(root, assertions['labels'])
-    nodes = list(_visible_assertion_nodes(root))
     # Only the native contract can prove an explicit count. Do not claim a
     # count of semantic circles from arbitrary paths, use instances or clipping.
-    for assertion in assertions.get('counts', []):
-        if assertion['kind'] == 'triangle':
-            # Native, nondegenerate triangles prove the requested heads. A
-            # circle, arbitrary path or four-sided polygon cannot stand in.
-            def is_triangle(element):
-                if element.tag.rsplit('}', 1)[-1] != 'polygon':
-                    return False
-                try:
-                    values = [float(v) for v in re.split(r'[\s,]+', element.get('points', '').strip())]
-                except ValueError:
-                    return False
-                if len(values) != 6 or not all(math.isfinite(v) for v in values):
-                    return False
-                ax, ay, bx, by, cx, cy = values
-                return abs((bx-ax)*(cy-ay)-(by-ay)*(cx-ax)) > 1e-9
-            actual = sum(is_triangle(e) for e in nodes)
-        else:
-            actual = sum(e.tag.rsplit('}',1)[-1] == assertion['kind'] for e in nodes)
-        if actual != assertion['count']:
-            raise DescriptionRejected(f"object_count:{assertion['kind']}:{assertion['count']}:{actual}")
-    if assertions.get('arrow_heads'):
-        from src.iCCModules.imageCompositeConverterArrowAssertions import validate_arrow_heads
-        validate_arrow_heads(root, assertions['arrow_heads'])
+    _validate_explicit_counts(root,assertions.get('counts',[]))
     if assertions.get('horizontal_bar'):
         from PIL import ImageColor
         from src.iCCModules.imageCompositeConverterArrowAssertions import _compose, _transform

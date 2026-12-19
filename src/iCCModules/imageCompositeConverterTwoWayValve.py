@@ -297,7 +297,8 @@ def fit_two_way_valve(width, height, *, description, image, render_fn, error_fn,
 
     p[12:] = np.clip(p[12:],0,255)
     result = _register(p,12,build,valid,image,render_fn,error_fn,'description_two_way_valve_v1',
-                       allow_portfolio=False,max_evaluations=1800,reconsider_after=0)
+                       allow_portfolio=False,max_evaluations=1800,reconsider_after=0,
+                       loss_fn=error_fn,preserve_initial_error=True)
     if result is None:
         return None
     quality = pixel_quality(image,result['rendered'])

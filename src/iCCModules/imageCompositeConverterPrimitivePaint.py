@@ -37,12 +37,24 @@ def primitive_paint_claims(text):
     text = re.sub(r'"[^"\n]*"|„[^“\n]*“', lambda m: ' '*len(m[0]), text).casefold()
     found = mentions(text)
     declarations, bindings = {}, {}
+    from src.iCCModules.imageCompositeConverterRepresentation import description_object_limits
+    inventory = description_object_limits(text)
+    explicit = {}
+    for mention in found:
+        if not mention['reference'] and mention['count'] is not None:
+            explicit[mention['kind']] = explicit.get(mention['kind'],0)+mention['count']
+    implicit = {kind:max(0,count-explicit.get(kind,0)) for kind,count in inventory.items()}
     for i, mention in enumerate(found):
         kind = mention['kind']
         if kind not in CLOSED:
             continue
         if not mention['reference']:
-            count = mention['count'] or (0 if kind in declarations else 1)
+            # An unquantified summary may precede the actual declaration.
+            # It must not reserve an extra ordinal ahead of "Ein ...".
+            count = mention['count']
+            if count is None:
+                count = min(1,implicit.get(kind,0))
+                implicit[kind] = implicit.get(kind,0)-count
             start = declarations.get(kind, 0)
             if start+count > 64:
                 return [dict(kind=kind, claim='unresolved_paint_scope')]
@@ -73,6 +85,8 @@ def primitive_paint_claims(text):
         if not outline and not filled and not white_stroke and not stroke_gray and not fill_red:
             continue
         indices = bindings.get(i, [])
+        if not indices and mention['count'] is None and declarations.get(kind)==1:
+            indices = [0]
         universal = mention['universal'] or (mention['count'] is not None and
                     mention['count'] == declarations.get(kind))
         if mention['reference']:

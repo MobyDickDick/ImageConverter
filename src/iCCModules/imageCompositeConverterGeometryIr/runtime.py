@@ -2247,8 +2247,11 @@ def renderGeometryIrToSvgElementsImpl(w: int, h: int, geometry_ir: list[dict[str
                 point_text = " ".join(f"{_fmt(px)},{_fmt(py)}" for px, py in points)
                 stroke = html.escape(str(element.get("stroke", "none")))
                 sw = float(element.get("stroke_width", 0.0)) * min(w, h)
-                svg.append(f'  <polygon id="{element_id}" points="{point_text}" fill="{fill}" '
-                           f'stroke="{stroke}" stroke-width="{_fmt(sw)}" stroke-linejoin="round"/>')
+                # Preserve filled-pump serialization; only visible outlines
+                # require stroke attributes.
+                outline_attrs = (f' stroke="{stroke}" stroke-width="{_fmt(sw)}" stroke-linejoin="round"'
+                                 if stroke not in {'none','transparent'} and sw>0 else '')
+                svg.append(f'  <polygon id="{element_id}" points="{point_text}" fill="{fill}"{outline_attrs}/>')
         elif kind in {
             "UpwardCompressorGlyph",
             "RightwardCompressorGlyph",
