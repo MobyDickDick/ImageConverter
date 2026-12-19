@@ -78,3 +78,19 @@ def test_side_bound_directions_validate_saved_geometry_and_reject_swapped_heads(
         '45,20 35,0 55,0', '45,0 35,20 55,20')
     with pytest.raises(ValueError):
         validate_scene_relations(swapped, scene)
+
+
+def test_unpunctuated_head_positions_do_not_assign_both_shafts_to_the_left():
+    objects = [dict(id=f'line_{i}',kind='line') for i in range(3)]+triangles()
+    text = ('zwei vertikale Striche links rot, rechts, blau, unten links Dreieck rot '
+            'links Spitze nach oben, rechtes Dreieck rechts blau, Spitze nach unten, '
+            'unteres Drittel rote horizontale Linie.')
+    assert orientations(text,objects)==[]
+    assert [obj.get('side') for obj in objects[:3]] == [None,None,None]
+    assert [obj['side'] for obj in objects[3:]] == ['links','rechts']
+
+
+def test_section_sides_bind_individual_occurrences_of_the_same_kind():
+    objects = [dict(id=f'circle_{i}',kind='circle') for i in range(2)]
+    assert orientations('Links ein Kreis, rechts ein Kreis.',objects)==[]
+    assert [obj['side'] for obj in objects]==['links','rechts']

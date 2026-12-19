@@ -7,6 +7,15 @@ import runpy
 import numpy as np
 import pytest
 
+
+def test_satisfactory_pump_keeps_historical_analytic_bytes():
+    import hashlib
+    _, image, fit = scenario('Pump')
+    result = fit(image)
+    assert result is not None
+    svg = geometry.renderGeometryIrToSvgImpl(image.shape[1], image.shape[0], result['geometry_ir'])
+    assert hashlib.sha256(svg.encode()).hexdigest() == '8016c8273ae72e0bd926c510fe7c1b6c6ad523b8114c8a04ee4f7b60730c1b0d'
+
 from src.iCCModules import imageCompositeConverterGeometryIr as geometry
 from src.iCCModules.imageCompositeConverterAdaptiveSearch import ImageSearch, SearchPolicy, image_search, pixel_quality
 from tools.run_plan_b_variations import render

@@ -239,7 +239,11 @@ def orientations(description, objects):
     def named_side(mention):
         sides = {side for stem, side in (('link', 'links'), ('recht', 'rechts'))
                  if re.search(r'\b'+stem+r'[enrms]*\b', mention['attributes'])}
-        return next(iter(sides)) if len(sides)==1 else None
+        if sides:
+            return next(iter(sides)) if len(sides)==1 else None
+        prefix = description[:mention['evidence']['start']]
+        side = re.search(r'\b(oben|unten|links|rechts)\s*:?\s*$',prefix,re.I)
+        return side[1].casefold() if side else None
 
     declared_index = 0
     for mention in found:
@@ -293,11 +297,19 @@ def orientations(description, objects):
         for obj,value in zip(lines,values):
             if value is not None:
                 obj['orientation'] = value
-    for section in re.finditer(r'\b(oben|unten|links|rechts)\s*:?\s+(?!am\b|an\b)([^.;!?\n]+)',description,re.I):
-        kinds = {m['kind'] for m in mentions(section[2]) if not m['reference']}
-        for obj in objects:
-            if obj['kind'] in kinds:
-                obj.setdefault('side',dict(oben='oben',unten='unten',links='links',rechts='rechts')[section[1].casefold()])
+    # A section position belongs to its declaration, not every later object
+    # of the same kind in the sentence (which may omit punctuation entirely).
+    indices = {}
+    for mention in found:
+        if mention['reference']:
+            continue
+        kind = mention['kind']; count = mention['count'] or 1
+        index = indices.get(kind,0); indices[kind] = index+count
+        side = named_side(mention)
+        if side:
+            peers = [o for o in objects if o['kind']==kind]
+            for obj in peers[index:index+count]:
+                obj.setdefault('side',side)
     return issues
 
 
