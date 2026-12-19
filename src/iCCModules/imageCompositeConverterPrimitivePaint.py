@@ -37,12 +37,15 @@ def primitive_paint_claims(text):
     text = re.sub(r'"[^"\n]*"|„[^“\n]*“', lambda m: ' '*len(m[0]), text).casefold()
     found = mentions(text)
     declarations, bindings = {}, {}
+    explicit = {m['kind'] for m in found if not m['reference'] and m['count'] is not None}
     for i, mention in enumerate(found):
         kind = mention['kind']
         if kind not in CLOSED:
             continue
         if not mention['reference']:
-            count = mention['count'] or (0 if kind in declarations else 1)
+            # An unquantified summary may precede the actual declaration.
+            # It must not reserve an extra ordinal ahead of "Ein ...".
+            count = mention['count'] or (0 if kind in declarations or kind in explicit else 1)
             start = declarations.get(kind, 0)
             if start+count > 64:
                 return [dict(kind=kind, claim='unresolved_paint_scope')]
@@ -73,6 +76,8 @@ def primitive_paint_claims(text):
         if not outline and not filled and not white_stroke and not stroke_gray and not fill_red:
             continue
         indices = bindings.get(i, [])
+        if not indices and mention['count'] is None and declarations.get(kind)==1:
+            indices = [0]
         universal = mention['universal'] or (mention['count'] is not None and
                     mention['count'] == declarations.get(kind))
         if mention['reference']:

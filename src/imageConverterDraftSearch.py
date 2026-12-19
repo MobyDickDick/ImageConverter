@@ -207,6 +207,50 @@ def constrain_search_proposal(svg, program, assertions, width, height, backgroun
         return repaired, (program,values)
 
 
+def rectangle_rim_geometry(image, bounds, fill, rim, background):
+    """Recover centerline edges from the two antialiased sides of a rim."""
+    x,y,w,h = bounds
+    edges = []
+    widths = []
+    for axis,start,length,other,span in ((0,x,w,y,h),(1,y,h,x,w)):
+        region = image[other+span//4:other+3*span//4] if axis==0 else image[:,other+span//4:other+3*span//4].transpose(1,0,2)
+        profile = np.median(region,axis=0).astype(float)
+        for side in (-1,1):
+            indices = np.arange(max(0,start-2),min(len(profile),start+length+2))
+            if side==1:
+                indices = indices[::-1]
+            indices = indices[:min(len(indices),max(6,length//4))]
+            samples = profile[indices]
+            darkness = np.linalg.norm(samples-fill,axis=1)
+            peak = int(np.argmax(darkness))
+            if peak<1 or peak+1>=len(indices):
+                return None
+            def crossing(a,b,origin,target):
+                delta = target-origin
+                energy = float(delta@delta)
+                if energy<25:
+                    return None
+                values = ((samples-origin)@delta)/energy
+                for i in range(a,b):
+                    if values[i]<=.5<values[i+1]:
+                        fraction=(.5-values[i])/(values[i+1]-values[i])
+                        return indices[i]+.5+fraction*(indices[i+1]-indices[i])
+                return None
+            outer = crossing(0,peak,background,rim)
+            inner = crossing(peak,len(indices)-1,rim,fill)
+            if outer is None or inner is None:
+                return None
+            thickness = abs(inner-outer)
+            if not .35<=thickness<=min(w,h)*.15:
+                return None
+            edges.append((outer+inner)/2)
+            widths.append(thickness)
+    left,right,top,bottom = edges
+    if min(right-left,bottom-top)<=0:
+        return None
+    return ((left+right)/2,(top+bottom)/2,right-left,bottom-top,float(np.median(widths)))
+
+
 def hypotheses(image, description, rng):
     """Propose small native inventories from separated raster regions and hints."""
     h, w = image.shape[:2]
@@ -280,6 +324,12 @@ def hypotheses(image, description, rng):
                 if len(rim) and contrast.max() > 25:
                     core = rim[contrast >= max(25.,float(np.percentile(contrast,75)))]
                     candidate[9:12] = np.median(core,axis=0)[::-1]/255
+                    geometry = rectangle_rim_geometry(image,(x,y,bw,bh),fill,
+                        candidate[9:12][::-1]*255,background)
+                    if geometry is not None:
+                        cx,cy,sx,sy,sw = geometry
+                        candidate[:4] = [cx/w,cy/h,sx/w,sy/h]
+                        candidate[5] = sw/(min(w,h)*.1)
                 proposals['rect'].append(candidate)
             if len(contour) >= 5:
                 (cx,cy),(sx,sy),angle = cv2.fitEllipse(contour)
@@ -385,6 +435,36 @@ def hypotheses(image, description, rng):
             result.append((variant, values.copy()))
     from src.iCCModules.imageCompositeConverterSceneConstraints import constraint_variants
     return [(variant,values.copy()) for program,values in result for variant in constraint_variants(program)]
+
+
+def observed_text_starts(pool,width,height,deadline):
+    """Try observed glyph boxes without perturbing the seeded layout prefix."""
+    from src.iCCModules.imageCompositeConverterTextGeometry import parameters_from_ink_box
+    seen = {}
+    for program,values in pool:
+        for index,obj in enumerate(program['objects']):
+            if obj['kind']!='text':
+                continue
+            boxes = seen.setdefault(obj['id'],set())
+            key = tuple(values[index,:4])
+            if key in boxes or len(boxes)>=4:
+                continue
+            boxes.add(key)
+            center = values[index,:2]*[width,height]
+            extent = values[index,2:4]*[width,height*.72]
+            for family,weight in FONTS:
+                for margin in (0.,.5):
+                    if time.time()>=deadline:
+                        return
+                    variant = copy.deepcopy(program)
+                    variant['objects'][index].update(font_family=family,font_weight=weight)
+                    candidate = values.copy()
+                    try:
+                        candidate[index,:4] = parameters_from_ink_box(obj['label'],
+                            [*(center-extent/2-margin),*(center+extent/2+margin)],width,height,family,weight)
+                    except ValueError:
+                        continue
+                    yield variant,candidate,index
 
 
 def text_matches(image, pool, render, deadline, *, yield_probes=False):
@@ -842,7 +922,8 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
         # outrank a construction that stays within the declared inventory.
         loss = float(np.mean(np.square(raster.astype(float)-image).mean(axis=2)*optimization_weights)/255**2)
         loss += .1*quality.get('regional_geometry',{}).get('loss',0.)
-        loss += .1*quality.get('line_structure',{}).get('loss',0.)
+        lines = quality.get('line_structure',{})
+        loss += .1*lines.get('violation',lines.get('loss',0.))
         # Pixel acceptance is a final gate, not a unit penalty on continuous
         # draft fitness: adding one to every unfinished draft erased almost
         # all selection pressure between good and poor historical layouts.
@@ -1007,6 +1088,8 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
                 # Do not exhaust every layout/font start before fitting the
                 # first label. Short image budgets otherwise never reach it.
                 text_deadline = min(deadline,time.time()+max(.1,(deadline-time.time())*.35))
+                for matched,candidate,obj in observed_text_starts(pool,w,h,text_deadline):
+                    yield matched,candidate,obj,'text_match'
                 for matched,candidate,obj in text_matches(image,pool,glyph_render,text_deadline,yield_probes=True):
                     yield matched,candidate,obj,'text_probe' if matched is None else 'text_match'
         while pool:
@@ -1227,7 +1310,7 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
                         action_report['improvements']+=int(changed)
                         # Follow measured progress at the same edge/scale,
                         # bounded so every other edge keeps getting proposals.
-                        resize_turns[key]=(turn,repeats+1) if changed and repeats<7 else (turn+1,0)
+                        resize_turns[key]=(turn,repeats+1) if changed and repeats<1 else (turn+1,0)
                         local_turn+=1
                         continue
                     resize_turns[key]=(turn+1,0)

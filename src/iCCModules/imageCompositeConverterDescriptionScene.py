@@ -717,15 +717,15 @@ def validate_known_geometry(svg, assertions, *, complete_inventory=False):
         return
     if assertions.get('inventory_error'):
         raise ValueError(assertions['inventory_error'])
-    from src.iCCModules.imageCompositeConverterDescriptionLanguage import validate_search_inventory
-    validate_search_inventory(svg,assertions)
-    from src.iCCModules.imageCompositeConverterScopedPaint import validate_scoped_paint
-    validate_scoped_paint(svg, assertions.get('scoped_paint'))
     if complete_inventory and assertions.get('objects'):
         from src.iCCModules.imageCompositeConverterRepresentation import validate_object_limits
         validate_object_limits(svg,assertions['objects'],complete=True,
                                symbol_strokes=assertions.get('symbol_strokes',0),
                                text_count=len(assertions['labels']) if assertions.get('labels') else None)
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import validate_search_inventory
+    validate_search_inventory(svg,assertions)
+    from src.iCCModules.imageCompositeConverterScopedPaint import validate_scoped_paint
+    validate_scoped_paint(svg, assertions.get('scoped_paint'))
     if assertions.get('description_scene'):
         validate_scene_relations(svg,assertions['description_scene'],compiled_only=True)
     if assertions.get('symmetric_circle_lines'):

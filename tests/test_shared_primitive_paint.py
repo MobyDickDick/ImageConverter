@@ -201,3 +201,12 @@ def test_quoted_direction_does_not_become_a_geometric_obligation():
 def test_opposite_tip_directions_are_reported_as_a_conflict():
     assertions=description_assertions('Ein Dreieck mit Spitze nach oben. Das Dreieck mit Spitze nach unten.')
     assert 'conflicting' in assertions['inventory_error']
+@pytest.mark.parametrize('summary', ['Quadrat oben. ', 'Kelle mit Quadrat oben und Griff nach unten. '])
+def test_unquantified_summary_does_not_shift_the_explicit_paint_ordinal(summary):
+    from src.iCCModules.imageCompositeConverterPrimitivePaint import primitive_paint_claims,validate_primitive_paint
+    claims = primitive_paint_claims(summary+'Ein gefülltes Quadrat mit Kontur.')
+    assert claims == [dict(kind='square',claim='primitive_paint',indices=[0],fill='filled')]
+    svg = '<svg width="30" height="30"><rect x="5" y="5" width="20" height="20" fill="#aaaaaa" stroke="#222222"/></svg>'
+    validate_primitive_paint(svg,claims)
+    with pytest.raises(ValueError,match='scoped_paint:primitive_obligation'):
+        validate_primitive_paint(svg.replace('fill="#aaaaaa"','fill="none"'),claims)
