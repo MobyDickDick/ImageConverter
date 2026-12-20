@@ -295,7 +295,7 @@ def fit_primitive_assembly(width,height,*,description,image,render_fn,error_fn):
                 and line_reference.measure(measured[3])['passed'])
 
     fitted = _register(seed,geometry_count,build,valid,image,render_fn,error_fn,
-                       'primitive_assembly_v1',satisfactory_fn=satisfactory,
+                       'primitive_assembly_v1',loss_fn=error_fn,satisfactory_fn=satisfactory,
                        eager_satisfactory=True,reconsider_after=0,preserve_initial_error=True,
                        max_evaluations=1400)
     if fitted:
