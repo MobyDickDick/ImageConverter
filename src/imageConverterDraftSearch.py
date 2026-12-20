@@ -347,8 +347,22 @@ def hypotheses(image, description, rng):
                     proposals[kind].append(candidate)
     for evidence in detected_lines:
         (x1,y1),(x2,y2) = evidence['points']
-        proposals['line'].append(row((x1+x2)/2,(y1+y2)/2,math.hypot(x2-x1,y2-y1),1,
-                                     math.atan2(y2-y1,x2-x1)))
+        candidate = row((x1+x2)/2,(y1+y2)/2,math.hypot(x2-x1,y2-y1),1,
+                        math.atan2(y2-y1,x2-x1))
+        # A thin stroke can occupy much less of the source than its backing
+        # surface. Observe its local contrast core instead of the global
+        # foreground percentile, which mostly measures that surface's paint.
+        direction = np.asarray([x2-x1,y2-y1],dtype=float)
+        normal = np.asarray([-direction[1],direction[0]])/np.linalg.norm(direction)
+        centers = np.asarray([x1,y1])+np.linspace(.15,.85,32)[:,None]*direction
+        grid = centers[:,None,:]+np.asarray([-3.,-1.,-.5,0.,.5,1.,3.])[None,:,None]*normal
+        patch = cv2.remap(image.astype('float32'),grid[:,:,0].astype('float32'),
+                          grid[:,:,1].astype('float32'),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
+        backing = (patch[:,0]+patch[:,-1])/2
+        core = patch[:,1:-1]
+        strongest = np.argmax(np.max(abs(core-backing[:,None,:]),axis=2),axis=1)
+        candidate[9:12] = np.median(core[np.arange(len(core)),strongest],axis=0)[::-1]/255
+        proposals['line'].append(candidate)
     # Independent contrast components propose text boxes anywhere on the
     # canvas. No enclosing circle, catalog ID or particular letter is assumed.
     gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)

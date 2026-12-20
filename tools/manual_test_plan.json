@@ -1,5 +1,6 @@
 {
   "new": [
+    "tests/test_general_element_search.py::test_thin_line_starts_observe_their_local_paint_on_a_large_surface",
     "tests/test_simple_form_representation.py::test_narrow_window_cross_inventory_is_independent_of_paint",
     "tests/test_simple_form_representation.py::test_broad_gradient_fields_cannot_satisfy_a_missing_line",
     "tests/test_system_font_rendering.py",

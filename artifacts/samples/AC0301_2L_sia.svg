@@ -1,32 +1,27 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <svg
-   width="31"
-   height="31"
-   viewBox="0 0 31 31"
-   preserveAspectRatio="xMidYMid meet"
+   width="80.922592"
+   height="80.922592"
+   viewBox="0 0 80.922592 80.922592"
+   preserveAspectRatio="xMidYMid"
    overflow="hidden"
    version="1.1"
    id="svg1"
+   xml:space="preserve"
    xmlns="http://www.w3.org/2000/svg"
-   xmlns:svg="http://www.w3.org/2000/svg">
-  <defs
-     id="defs1" />
-  <g
-     transform="matrix(0.9465647,0,0,-0.9465647,0.9465678,23.253311)"
-     id="g1">
-    <circle
-       id="pump_circle"
-       cx="15.5"
-       cy="8.283"
-       fill="#68ab74"
-       stroke="#afb7aa"
-       stroke-width="0.844"
-       r="15.829" />
-    <polygon
-       id="pump_triangle"
-       points="26.872,-0.338 4.39,-0.338 15.631,22.846 "
-       fill="#e1e9e1"
-       transform="matrix(1.1604415,0,0,0.96774627,-2.7495593,1.0308034)"
-       style="fill:none;stroke:#e1e9e1;stroke-opacity:1" />
-  </g>
-</svg>
+   xmlns:svg="http://www.w3.org/2000/svg"><defs
+     id="defs1" /><circle
+     id="pump_circle"
+     cx="40.461296"
+     cy="-40.461296"
+     fill="#68ab74"
+     stroke="#afb7aa"
+     stroke-width="2.07741"
+     r="38.961296"
+     transform="scale(1,-1)"
+     style="fill:#4da859;fill-opacity:1;stroke:#848683;stroke-width:3;stroke-dasharray:none;stroke-opacity:1" /><polygon
+     id="pump_triangle"
+     points="26.872,-0.338 4.39,-0.338 15.631,22.846 "
+     fill="#e1e9e1"
+     transform="matrix(2.8562955,0,0,-2.381998,-4.4579317,58.311759)"
+     style="fill:none;stroke:#e1e9e1;stroke-opacity:1" /></svg>
