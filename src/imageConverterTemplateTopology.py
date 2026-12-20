@@ -131,13 +131,34 @@ def _inside_endpoint(line, closed, tolerance):
     if len(vertices) < 3:
         return None
     result = []
+    direction = line['points'][1]-line['points'][0]
+    length = np.linalg.norm(direction)
+    unit = direction/max(length,1e-20)
+    transverse = np.array([-unit[1],unit[0]])
+    tensor = line.get('stroke_tensor',np.zeros((2,2)))
+    if line.get('paint',{}).get('stroke','none')=='none':
+        tensor = np.zeros((2,2))
+    thickness = float(transverse@tensor@transverse)
+    offset = tensor@transverse/(2*np.sqrt(thickness)) if thickness>1e-20 else np.zeros(2)
+    cap = line.get('paint',{}).get('stroke-linecap','butt')
     for point in line['points']:
         a, b = edges[:, 0], edges[:, 1]
         delta = b-a
         t = np.clip(np.sum((point-a)*delta, axis=1)/np.maximum(1e-20,np.sum(delta*delta,axis=1)),0,1)
-        distance = np.min(np.linalg.norm(point-a-t[:,None]*delta,axis=1))
+        vectors = point-a-t[:,None]*delta
+        distances = np.linalg.norm(vectors,axis=1)
+        nearest = int(np.argmin(distances))
+        distance = distances[nearest]
+        normal = vectors[nearest]/max(distance,1e-20)
+        if cap in {'butt','square'}:
+            extent = abs(float(normal@offset))
+            if cap=='square' and thickness>1e-20:
+                extension = unit*np.sqrt(max(0.,float(np.linalg.det(tensor)))/thickness)/2
+                extent += abs(float(normal@extension))
+        else:
+            extent = .5*np.sqrt(max(0.,float(normal@tensor@normal)))
         inside = _point_inside(point,edges)
-        result.append(bool(inside and distance>tolerance))
+        result.append(bool(inside and distance>tolerance+extent))
     return tuple(sorted(result))
 
 
@@ -151,7 +172,7 @@ def _endpoint_attachments(shapes):
         for j,closed in enumerate(shapes):
             if i == j or 'line' in closed['kinds'] or 'text' in closed['kinds']:
                 continue
-            role = _inside_endpoint(line,closed,radii[i]+radii[j]+.1)
+            role = _inside_endpoint(line,closed,radii[j]+.1)
             if role is not None:
                 # A connector drawn underneath an opaque panel may end well
                 # inside it without painting through its visible surface.
