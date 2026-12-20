@@ -43,7 +43,7 @@ MAX_PIXELS = 20_000_000
 # Leave room after the 30-second effort floor for model comparison/finalization.
 PROFILES = {"quick": (35, 45), "normal": (60, 120), "thorough": (120, 240),
             "explore5": (300, 315), "explore10": (600, 615)}
-DESCRIPTION_VALIDATION_VERSION = 22
+DESCRIPTION_VALIDATION_VERSION = 23
 
 
 def sample_size_candidates(directory: Path, stem: str) -> list[Path]:

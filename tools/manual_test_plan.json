@@ -5,7 +5,11 @@
     "tests/test_system_font_rendering.py",
     "tests/test_house_disk_runtime.py::test_observed_facade_highlight_preserves_native_house_inventory",
     "tests/test_adaptive_catalogue.py::test_placeholder_description_remains_a_failed_input_without_aborting_other_cases",
-    "tests/test_adaptive_catalogue.py::test_unresolved_variant_reference_preserves_its_exact_frozen_description"
+    "tests/test_adaptive_catalogue.py::test_unresolved_variant_reference_preserves_its_exact_frozen_description",
+    "tests/test_left_stem_labeled_square_runtime.py::test_normalized_text_exclusions_do_not_restore_a_native_glyph",
+    "tests/test_left_stem_labeled_square_runtime.py::test_system_font_fit_preserves_contours_in_the_actual_output_axes",
+    "tests/test_similarity_references.py::test_local_handle_direction_replaces_only_the_inherited_handle_claim",
+    "tests/test_similarity_references.py::test_single_handle_edit_does_not_rewrite_two_distinct_inherited_handles"
   ],
   "exclude_files": [
     "*plan_b*",
