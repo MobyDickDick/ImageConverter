@@ -16,6 +16,29 @@ def model(name, shade):
         build=lambda p: f'{name}:{p[0]}', valid=lambda p: 0 <= p[0] <= 255)
 
 
+@pytest.mark.parametrize('count', [1, 2])
+def test_model_checkpoints_require_the_complete_original_description(count):
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions
+    svg = ('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32">'
+           '<rect width="32" height="32" fill="white"/>'
+           '<circle cx="16" cy="16" r="10" fill="#999999" stroke="#555555"/></svg>')
+    image = render(svg, 32, 32)
+    checkpoints = []
+    session = ImageSearch(SearchPolicy(), render_budget=8)
+    session.bind_reference(image)
+    session.description_assertions = description_assertions('Ein Kreis.' if count == 1 else 'Zwei Kreise.')
+    session.on_validated = lambda *args: checkpoints.append(args)
+    candidate = dict(name='circle', parameters=[10.], geometry_count=1,
+                     build=lambda p: svg, valid=lambda p: p[0] == 10.)
+    with image_search(session):
+        result = compare_form_models([candidate], image=image, render_fn=render,
+            error_fn=lambda a,b: float(np.square(a.astype(float)-b).mean()),
+            validate_fn=lambda candidate: True, source='checkpoint_inventory', render_budget=8)
+    assert result is not None and result['error'] == 0
+    assert bool(checkpoints) is (count == 1)
+    assert bool(session.validated) is (count == 1)
+
+
 def compare(models, *, budget=20, validate=lambda svg: True, session=None):
     calls = []
     target = np.full((16, 16, 3), 100, np.uint8)
