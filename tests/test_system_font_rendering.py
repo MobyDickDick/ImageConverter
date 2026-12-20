@@ -1,0 +1,34 @@
+"""Installed font measurements must agree with independently rendered SVGs."""
+import numpy as np
+import pytest
+
+from src.iCCModules import imageCompositeConverterSystemFonts as fonts
+from tools.evaluate_svg_text_baseline import render_librsvg
+
+
+@pytest.mark.parametrize('family', ['Arial', 'Times New Roman', 'Courier New'])
+@pytest.mark.parametrize('weight', [400, 700])
+def test_installed_fonts_match_independent_svg_pixels(family, weight):
+    svg = ('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="64">'
+           '<defs><clipPath id="crop"><rect x="4" y="3" width="72" height="57"/></clipPath></defs>'
+           '<g clip-path="url(#crop)" transform="translate(1.25 -0.5)">'
+           '<rect x="9" y="7" width="60" height="48" fill="#4488cc" opacity="0.3"/>'
+           f'<text x="38" y="44" text-anchor="middle" font-family="{family}" '
+           f'font-weight="{weight}" font-size="29.3" fill="#553377">RK</text></g></svg>')
+    actual = fonts.render_system_fonts(svg, 80, 64)
+    if actual is None:
+        pytest.skip('Optional installed librsvg/Cairo libraries unavailable')
+    expected = render_librsvg(svg, 80, 64)
+    np.testing.assert_array_equal(actual, expected)
+
+
+def test_missing_system_font_renderer_allows_existing_fallback(monkeypatch):
+    monkeypatch.setattr(fonts, '_libraries', lambda: None)
+    assert fonts.render_system_fonts('<svg/>', 16, 16) is None
+
+
+def test_invalid_svg_is_rejected_by_system_font_renderer():
+    if fonts._libraries() is None:
+        pytest.skip('Optional installed librsvg/Cairo libraries unavailable')
+    with pytest.raises(ValueError, match='Invalid SVG'):
+        fonts.render_system_fonts('<svg', 16, 16)

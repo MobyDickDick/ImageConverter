@@ -940,6 +940,11 @@ def render_svg_to_numpy_inprocess(
         from src.iCCModules.imageCompositeConverterSvgComponents import render_components
         pixels = render_components(svg_string,size_w,size_h)
         return None if pixels is None else cv2_module.cvtColor(pixels,cv2_module.COLOR_RGB2BGR)
+    if os.name == 'nt' and re.search(r'<(?:[\w.-]+:)?text(?:\s|>)', renderer_svg):
+        from src.iCCModules.imageCompositeConverterSystemFonts import render_system_fonts
+        pixels = render_system_fonts(svg_string, size_w, size_h)
+        if pixels is not None:
+            return pixels
     attempts = [renderer_svg]
     normalized_svg = re.sub(r">\s+<", "><", renderer_svg.strip())
     if normalized_svg and normalized_svg != renderer_svg:
