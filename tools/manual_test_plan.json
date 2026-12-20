@@ -16,7 +16,8 @@
     "tests/test_partial_geometry_contract.py::test_shared_triangle_apex_connects_to_the_named_box_side",
     "tests/test_triangle_reference_binding.py::test_postnominal_sides_bind_heads_without_consuming_the_crossbar",
     "tests/test_warning_disk_runtime.py::test_shared_search_finalizes_a_complete_warning_before_the_deadline",
-    "tests/test_description_language.py::test_crossbar_declarations_are_not_lost_when_a_previous_line_pair_is_referenced"
+    "tests/test_description_language.py::test_crossbar_declarations_are_not_lost_when_a_previous_line_pair_is_referenced",
+    "tests/test_checkbox_checkmark_runtime.py::test_cropped_independent_checkmark_keeps_visible_branches"
   ],
   "exclude_files": [
     "*plan_b*",
