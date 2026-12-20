@@ -75,6 +75,24 @@ def test_an_existing_study_snapshot_cannot_be_overwritten(tmp_path, monkeypatch)
     assert snapshot.read_bytes() == original
 
 
+def test_placeholder_description_remains_a_failed_input_without_aborting_other_cases():
+    text = 'Unzugeordnete Wurzelform bis zur fachlichen Zuordnung.'
+    mapping = {'CASE1000': text, 'CASE1001': 'Ein grauer Kreis.'}
+    description, error = catalogue.case_description(mapping, 'CASE1000_L.png')
+    assert description == text
+    assert error and 'Platzhalterbeschreibung' in error
+    valid, error = catalogue.case_description(mapping, 'CASE1001_M.png')
+    assert valid == 'ein grauer kreis.'
+    assert error is None
+
+
+def test_unresolved_variant_reference_preserves_its_exact_frozen_description():
+    text = 'Form wie CASE9999_L.svg.'
+    description, error = catalogue.case_description({'CASE1000': text}, 'CASE1000_S.png')
+    assert description == text
+    assert error
+
+
 @pytest.mark.parametrize('damage', ['missing', 'duplicate', 'description', 'pixels'])
 def test_incomplete_or_mismatched_pairs_are_rejected(damage):
     manifest, report = fixture()

@@ -3,7 +3,9 @@
     "tests/test_simple_form_representation.py::test_narrow_window_cross_inventory_is_independent_of_paint",
     "tests/test_simple_form_representation.py::test_broad_gradient_fields_cannot_satisfy_a_missing_line",
     "tests/test_system_font_rendering.py",
-    "tests/test_house_disk_runtime.py::test_observed_facade_highlight_preserves_native_house_inventory"
+    "tests/test_house_disk_runtime.py::test_observed_facade_highlight_preserves_native_house_inventory",
+    "tests/test_adaptive_catalogue.py::test_placeholder_description_remains_a_failed_input_without_aborting_other_cases",
+    "tests/test_adaptive_catalogue.py::test_unresolved_variant_reference_preserves_its_exact_frozen_description"
   ],
   "exclude_files": [
     "*plan_b*",
