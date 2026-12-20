@@ -32,7 +32,10 @@ def _detect(gray):
     """Analyse tiny rasters at a useful detector scale, without inventing ink."""
     scale = max(1., min(4., 96/max(1,min(gray.shape))))
     enlarged = cv2.resize(gray, None, fx=scale, fy=scale, interpolation=cv2.INTER_CUBIC) if scale>1 else gray
-    detected = cv2.createLineSegmentDetector(cv2.LSD_REFINE_STD).detect(enlarged)[0]
+    # Require the detector's statistical support as well as its geometric fit.
+    # JPEG ringing on a pale curved rim can otherwise form short, oblique
+    # segments that do not correspond to a source stroke.
+    detected = cv2.createLineSegmentDetector(cv2.LSD_REFINE_ADV).detect(enlarged)[0]
     return [] if detected is None else (detected[:,0].reshape(-1,2,2)+.5)/scale-.5
 
 

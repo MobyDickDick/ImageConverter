@@ -135,6 +135,39 @@ def fit_warning_disk(width, height, *, description, image, render_fn, error_fn):
     p = np.r_[cx,cy,radius+.5,1.,ax,ay,lx,rx,by,sw,
               bx+bw/2,by0+bw/2,by0+bh-bw/2,bw,dx+dw/2,dy+dh/2,(dw+dh)/4,
               background,colors.ravel(),rim,triangle_color,light,ink]
+    # A pale neutral rim can blend into the canvas at the foreground cutoff.
+    # Chroma locates the colored interior independently; its surrounding band
+    # supplies an alternate native circle seed, still subject to every gate.
+    rim_candidates = []
+    chroma = np.ptp(pixels-background,axis=2)
+    if np.percentile(chroma,90)>30:
+        colored = (chroma>max(15.,np.percentile(chroma,90)*.4)).astype(np.uint8)
+        boundaries = cv2.findContours(colored,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE)[0]
+        if boundaries:
+            boundary = max(boundaries,key=cv2.contourArea)[:,0].astype(float)+.5
+            coefficients = np.linalg.lstsq(np.c_[2*boundary,np.ones(len(boundary))],
+                                           np.square(boundary).sum(axis=1),rcond=None)[0]
+            center = coefficients[:2]
+            inner_radius = np.sqrt(max(0.,coefficients[2]+center@center))
+            if (inner_radius>9 and
+                    np.percentile(abs(np.linalg.norm(boundary-center,axis=1)-inner_radius),95)<.8):
+                radial = np.hypot(xx+.5-center[0],yy+.5-center[1])
+                band = (radial>inner_radius+.75)&(radial<inner_radius+2.75)
+                if band.sum()>15:
+                    pale = np.median(pixels[band],axis=0)
+                    if np.ptp(pale)<12 and np.max(abs(pale-background))>5:
+                        candidate = p.copy()
+                        candidate[:4] = [*center,inner_radius+1.5,3.]
+                        candidate[26:29] = pale
+                        rim_candidates.append(candidate)
+                        vertices = np.array([[ax,ay],[lx,by],[rx,by]])
+                        available = candidate[2]-candidate[3]/2-sw/2
+                        factor = min(1.,available*.995/np.linalg.norm(vertices-center,axis=1).max())
+                        if factor<1:
+                            contained = candidate.copy()
+                            vertices = center+(vertices-center)*factor
+                            contained[4:9] = [*vertices[0],vertices[1,0],vertices[2,0],vertices[1,1]]
+                            rim_candidates.append(contained)
 
     def build(p):
         cx,cy,r,rs,ax,ay,lx,rx,by,sw,bx,y1,y2,bw,dx,dy,dr = p[:17]
@@ -166,13 +199,19 @@ def fit_warning_disk(width, height, *, description, image, render_fn, error_fn):
                 return False
         return True
 
+    def explained(measured):
+        difference = np.max(np.abs(pixels-np.asarray(measured,dtype=float)),axis=2)
+        unexplained = cv2.erode((difference>45).astype(np.uint8),np.ones((3,3),np.uint8))
+        return np.count_nonzero(unexplained)<=max(2,area*.001)
+
     result = _register(p,17,build,valid,pixels.astype(np.uint8),render_fn,error_fn,
-                       'raster_warning_disk_registration',preserve_initial_error=True)
+                       'raster_warning_disk_registration',preserve_initial_error=True,
+                       satisfactory_fn=lambda parameters,measured:explained(measured[3]),
+                       reconsider_after=0,loss_fn=error_fn,
+                       initial_candidates=rim_candidates)
     if result is None:
         return None
     # Unexplained connected regions catch foreign marks and wrong topology.
-    difference = np.max(np.abs(pixels-np.asarray(result['rendered'],dtype=float)),axis=2)
-    unexplained = cv2.erode((difference>45).astype(np.uint8),np.ones((3,3),np.uint8))
-    if np.count_nonzero(unexplained)>max(2,area*.001):
+    if not explained(result['rendered']):
         return None
     return result

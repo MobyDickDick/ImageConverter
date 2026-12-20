@@ -18,7 +18,7 @@ NUMBERS = dict(ein=1, eine=1, einen=1, einem=1, einer=1, eines=1, eins=1,
                neun=9, zehn=10, beide=2, beiden=2)
 NOUNS = (r'kreis(?:scheib(?:e|en)|es|en|e)?|rechteck(?:es|s|en|e)?|'
          r'quadrat(?:es|s|en|e)?|ellipse[n]?|dreieck(?:es|s|en|e)?|'
-         r'raute[n]?|diagonale[n]?|linie[n]?|strich(?:es|en|e)?|griff(?:es|s|en|e)?|kelle[n]?')
+         r'raute[n]?|diagonale[n]?|linie[n]?|(?:quer)?strich(?:es|en|e)?|griff(?:es|s|en|e)?|kelle[n]?')
 ADJECTIVE = (r'(?:quadratisch|rechteckig|elliptisch|rund|dreieckig|gleichschenklig|'
              r'gleichseitig|rechtwinklig|grau|dunkelgrau|hellgrau|rot|blau|grün|gelb|'
              r'weiss|weiß|schwarz|gefüllt|ungefüllt|klein|gross|groß|dünn|breit|'

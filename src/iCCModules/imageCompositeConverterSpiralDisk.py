@@ -265,7 +265,8 @@ def _fit_up(width, height, *, pixels, render_fn, error_fn):
     scales[14] = .03
     scales[11] = .01
     result = _register(p/scales,17,lambda q: build(q*scales),lambda q: valid(q*scales),
-                       pixels.astype(np.uint8),render_fn,error_fn,'raster_spiral_disk_registration')
+                       pixels.astype(np.uint8),render_fn,error_fn,'raster_spiral_disk_registration',
+                       preserve_initial_error=True)
     if result is not None:
         result['parameters'] = (np.array(result['parameters'])*scales).tolist()
     if result is None:

@@ -455,6 +455,22 @@ def test_genitive_circle_reference_declares_the_head_without_adding_another_head
     assert description_assertions('Ein Rechteck ohne Zickzacklinie.')['objects'] == {'rect': 1}
 
 
+def test_crossbar_declarations_are_not_lost_when_a_previous_line_pair_is_referenced():
+    description = ('Zwei schräge Linien. Beide Linien sind grau. '
+                   'Ein waagerechter Querstrich und ein senkrechter Strich.')
+    assertions = description_assertions(description)
+    assert assertions['objects']=={'line':4}
+    assert any('Querstrich' in evidence['text']
+               for obj in assertions['description_scene']['objects'] for evidence in obj['evidence'])
+    svg = ('<svg width="60" height="40"><line x1="5" y1="5" x2="15" y2="35" stroke="gray"/>'
+           '<line x1="55" y1="5" x2="45" y2="35" stroke="gray"/>'
+           '<line x1="20" y1="10" x2="40" y2="10" stroke="gray"/>'
+           '<line x1="30" y1="10" x2="30" y2="30" stroke="gray"/></svg>')
+    validate_svg_assertions(svg,assertions)
+    with pytest.raises(DescriptionRejected):
+        validate_svg_assertions(svg.replace('<line x1="30" y1="10" x2="30" y2="30" stroke="gray"/>',''),assertions)
+
+
 def test_reference_inheritance_keeps_the_head_when_adding_a_scripted_label():
     from src.iCCModules.imageCompositeConverterPerceptionReflection import Reflection
     reflection = Reflection({'ZZ1234': 'Ein grauer Kreis mit grauem Rand.',

@@ -115,6 +115,11 @@ def fit_striped_panel_disk(width, height, *, description, image, render_fn, erro
     if not outside.any() or np.mean(np.max(np.abs(pixels[outside]-field[outside]), axis=1) > 30) > .02:
         return None
     rim = np.median(pixels[(distance > radius*.94) & (distance < radius*1.01)], axis=0)
+    rim_band = (distance>radius*.94)&(distance<radius*1.01)&mask.astype(bool)
+    if rim_band.sum()>12:
+        residual = np.max(abs(pixels-field),axis=2)
+        core = rim_band&(residual>=np.percentile(residual[rim_band],75))
+        rim = np.median(pixels[core],axis=0)
     p = np.r_[cx, cy, radius-.3, 1., bx, by, bw, bh, first, second,
               colors.ravel(), rim, np.asarray(bands).ravel()]
 
@@ -144,4 +149,4 @@ def fit_striped_panel_disk(width, height, *, description, image, render_fn, erro
                 and all((px-panel_cx)**2+(py-panel_cy)**2 < (r-sw)**2 for px in (x,x+w) for py in (y,y+h)))
 
     return _register(p, 10, build, valid, pixels.astype(np.uint8), render_fn, error_fn,
-                     'raster_striped_panel_disk_registration')
+                     'raster_striped_panel_disk_registration',preserve_initial_error=True,loss_fn=error_fn)

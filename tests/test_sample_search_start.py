@@ -63,11 +63,11 @@ def test_ac0849_l_template_can_enter_relation_preserving_search():
     assert values is not None
     candidate = program_svg(program, values, 45, 25)
     validate_known_geometry(candidate, description_assertions(description))
-    # Admission to relation-preserving search checks the compiled geometry.
-    # The catalogue also claims whole-scene symmetry, including an asymmetric
-    # label. That unresolved claim must still prevent final certification.
-    with pytest.raises(ValueError, match='uncompiled_relations:symmetry'):
-        validate_svg_assertions(candidate, description_assertions(description))
+    # The explicit horizontal stem compiles the form's axis without applying
+    # mirror symmetry to its asymmetric label.
+    assert not program.get('symmetry_axes')
+    assert any(relation['kind']=='axial' for relation in program['relations'])
+    validate_svg_assertions(candidate, description_assertions(description))
 
 
 def test_global_symmetry_of_labelled_kelle_is_not_silently_certified():
