@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 from pathlib import Path
 import re
 import time
@@ -199,6 +200,11 @@ def render_svg(svg, width, height):
     import fitz
     import numpy as np
     import cv2
+    if os.name == 'nt':
+        from src.iCCModules.imageCompositeConverterSystemFonts import render_system_fonts
+        pixels = render_system_fonts(svg, width, height)
+        if pixels is not None:
+            return cv2.cvtColor(pixels, cv2.COLOR_BGR2RGB)
     from src.iCCModules.imageCompositeConverterRendering import render_svg_to_numpy_inprocess
     # Use the same private gradient adapters as the converter: this PyMuPDF
     # build otherwise paints native SVG gradients black during GUI validation.
@@ -601,6 +607,10 @@ def _refine(source: Path, sample: Path, output: Path, description: str, seconds:
         from src.iCCModules.imageCompositeConverterAdaptiveSearch import current_search
         active = current_search()
         if active is not None:
+            if deliverable['quality']['passed'] and not deliverable['error']:
+                from src.iCCModules.imageCompositeConverterAdaptiveSearch import candidate_scope
+                with candidate_scope('full_scene', 'template_checkpoint'):
+                    active.validate(dict(svg=deliverable['svg']), target)
             progress['continuation'] = active.report()
             progress['evaluations'] += active.evaluations
         atomic_svg(output, deliverable['svg'])
