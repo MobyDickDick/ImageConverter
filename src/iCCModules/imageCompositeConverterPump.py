@@ -111,11 +111,17 @@ def fit_pump_geometry(geometry_ir, *, image, description, render_fn, error_fn, s
     outer = (radial > .9) & (radial < 1.02)
     stroke = np.median(pixels[outer], axis=0)
     params = [cx+.5, cy+.5, radius, max(.5, radius*.06), *vertices.reshape(-1)+.5]
+    if outline:
+        params.append(params[3])
+    geometry_count = len(params)
     colors = [centers[1-triangle_label], stroke, centers[triangle_label]]
     from src.iCCModules.imageCompositeConverterPrimitivePaint import primitive_paint_claims
     gray_rim = any(claim.get('kind') == 'circle' and claim.get('stroke_family') == 'gray'
                    for claim in primitive_paint_claims(description))
     bind_tip_axis = bool(strict_direction)
+    horizontal_symmetry = bool(re.search(r'(?:horizontal|waagerecht)\w* symmetrieachse', text))
+    vertical_symmetry = bool(re.search(r'(?:vertikal|senkrecht)\w* symmetrieachse', text))
+    symmetry_axis = (0 if horizontal_symmetry else 1) if horizontal_symmetry != vertical_symmetry else None
 
     def build(p, palette):
         x, y, r, sw = p[:4]
@@ -123,7 +129,7 @@ def fit_pump_geometry(geometry_ir, *, image, description, render_fn, error_fn, s
         rim = np.full(3, np.mean(palette[1])) if gray_rim else palette[1]
         result[0].update(bbox=[(x-r)/width, (y-r)/height, 2*r/width, 2*r/height],
                          fill=_color(palette[0]), stroke=_color(rim), stroke_width=sw/min(width, height))
-        vertex_points = np.asarray(p[4:]).reshape(3, 2)
+        vertex_points = np.asarray(p[4:10]).reshape(3, 2)
         # Bind the declared tip axis and its perpendicular base before
         # scoring; independent vertex probes must not rotate that contract.
         if bind_tip_axis and direction and not outline:
@@ -132,15 +138,19 @@ def fit_pump_geometry(geometry_ir, *, image, description, render_fn, error_fn, s
             base_indices = [i for i in range(3) if i != tip]
             vertex_points[tip,1-axis] = np.mean(vertex_points[base_indices,1-axis])
             vertex_points[base_indices,axis] = np.mean(vertex_points[base_indices,axis])
-        if outline and direction and re.search(r'(?:vertikal|senkrecht)\w* symmetrieachse', text):
-            if direction[1] in ('unten', 'oben'):
-                tip = int(np.argmax(sign*vertex_points[:, 1]))
+        if outline and symmetry_axis is not None:
+            if direction is None or axis == symmetry_axis:
+                center = np.array([x, y])
+                perpendicular = 1-symmetry_axis
+                tip = (int(np.argmax(sign*vertex_points[:, axis])) if direction else
+                       int(np.argmin(abs(vertex_points[:, perpendicular]-center[perpendicular]))))
                 base_indices = [i for i in range(3) if i != tip]
-                span = np.mean(np.abs(vertex_points[base_indices, 0]-x))
-                base_y = np.mean(vertex_points[base_indices, 1])
+                span = np.mean(abs(vertex_points[base_indices, perpendicular]-center[perpendicular]))
+                base_axis = np.mean(vertex_points[base_indices, symmetry_axis])
                 vertex_points = vertex_points.copy()
-                vertex_points[tip, 0] = x
-                vertex_points[base_indices] = [[x-span, base_y], [x+span, base_y]]
+                vertex_points[tip, perpendicular] = center[perpendicular]
+                vertex_points[base_indices, symmetry_axis] = base_axis
+                vertex_points[base_indices, perpendicular] = center[perpendicular]+np.array([-span, span])
         if outline and re.search(r'(?:spitzen|ecken)[^.]*berühren den kreisrand', text):
             offsets = vertex_points - [x, y]
             vertex_points = [x, y] + offsets*r/np.linalg.norm(offsets, axis=1)[:, None]
@@ -148,13 +158,15 @@ def fit_pump_geometry(geometry_ir, *, image, description, render_fn, error_fn, s
                                  for px, py in vertex_points], fill='none' if outline else _color(palette[2]),
                          source='raster_circle_triangle_v1')
         if outline:
-            result[1].update(stroke=_color(palette[2]), stroke_width=sw/min(width, height))
+            result[1].update(stroke=_color(palette[2]), stroke_width=p[10]/min(width, height))
         return result
 
     def measure(p, palette):
         x, y, r, sw = p[:4]
-        verts = np.asarray(p[4:]).reshape(3, 2)
+        verts = np.asarray(p[4:10]).reshape(3, 2)
         if r <= 2 or sw < 0 or sw > r*.25 or np.any(np.linalg.norm(verts-[x,y], axis=1) > r*1.03):
+            return None
+        if outline and not .1 <= p[10] <= r*.25:
             return None
         if direction:
             tip = int(np.argmax(sign*verts[:, axis]))
@@ -221,10 +233,12 @@ def fit_pump_geometry(geometry_ir, *, image, description, render_fn, error_fn, s
                             colors,best=palette,measured
     coordinates = np.r_[params, np.asarray(colors).ravel()]
     coordinates, best, adapter = register_native(coordinates, best,
-        lambda v: measure(v[:10], v[10:].reshape(3, 3)), image=image, source='pump',
+        lambda v: measure(v[:geometry_count], v[geometry_count:].reshape(3, 3)), image=image, source='pump',
         names=('circle_x', 'circle_y', 'radius', 'stroke',
                *(f'triangle_{i}_{axis}' for i in range(3) for axis in ('x', 'y')),
+               *(('triangle_stroke',) if outline else ()),
                *(f'{role}_{c}' for role in ('body', 'rim', 'triangle') for c in 'bgr')),
-        steps=[1.]*10+[8.]*9, valid=lambda v: np.all((v[10:] >= 0) & (v[10:] <= 255)))
+        steps=[1.]*geometry_count+[8.]*9,
+        valid=lambda v: np.all((v[geometry_count:] >= 0) & (v[geometry_count:] <= 255)))
     return {'geometry_ir': best[1], 'rendered': best[2], 'final_error': best[0],
             'initial_error': initial_error, 'source': 'raster_circle_triangle_v1', 'search_adapter': adapter}

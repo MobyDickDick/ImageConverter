@@ -314,7 +314,7 @@ def description_scene(description, assertions, program=None):
     triangles_in_circle = [o for o in objects if o['kind']=='triangle']
     contact_text = re.sub(r'"[^"\n]*"|„[^“\n]*“', lambda m: ' '*len(m[0]), description)
     triangle_contacts = [m for m in re.finditer(
-        r'(?i:(?:die|alle) (?:drei )?(?:spitzen|ecken) des dreiecks berühren den kreisrand'
+        r'(?i:(?:die|alle) (?:drei )?(?:spitzen|ecken) des dreiecks? berühren den kreisrand'
         r'|\bim kreis eingeschrieben ist (?:ein )?dreieck\b'
         r'|\bdreieck\s*,?\s*(?:welches|das)\s+den kreisrand mit den (?:drei )?(?:spitzen|ecken) berührt\b)',
         contact_text) if not re.search(r'\b(?:nicht|kein\w*)\s*$', contact_text[:m.start()], re.I)]

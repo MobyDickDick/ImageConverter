@@ -10,6 +10,48 @@ from src.iCCModules.imageCompositeConverterDescriptionLanguage import descriptio
 from src.iCCModules.imageCompositeConverterSymmetricCircleLines import symmetric_circle_lines_spec
 
 
+@pytest.mark.parametrize('noun', ['Dreieck', 'Dreiecks'])
+def test_triangle_vertex_contact_keeps_both_observed_genitive_spellings(noun):
+    text = f'Ein Kreis und ein Dreieck. Die drei Spitzen des {noun} berühren den Kreisrand.'
+    scene = description_assertions(text)['description_scene']
+    assert not scene['uncompiled_relations']
+    assert [r['kind'] for r in scene['relations']] == ['vertices_on_circle']
+    svg = ('<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40">'
+           '<circle cx="20" cy="20" r="15" fill="#dddddd"/>'
+           '<polygon points="20,5 7.009619,27.5 32.990381,27.5" fill="#777777"/></svg>')
+    validate_svg_assertions(svg, description_assertions(text))
+    with pytest.raises(ValueError):
+        validate_svg_assertions(svg.replace('20,5', '20,8'), description_assertions(text))
+
+
+@pytest.mark.parametrize('angle,axis', [(0.,'horizontalen'), (np.pi,'horizontalen'),
+                                      (np.pi/2,'vertikalen'), (-np.pi/2,'vertikalen')])
+def test_outline_symmetry_is_bound_without_inventing_a_tip_direction(angle, axis):
+    from src.iCCModules import imageCompositeConverterGeometryIr as geometry
+    from src.iCCModules.imageCompositeConverterPump import fit_pump_geometry
+    from src.iCCModules.imageCompositeConverterModelSelection import ModelSelection
+    from tools.run_plan_b_variations import render
+    points=np.array([[-18.,0.],[9.,np.sqrt(243.)],[9.,-np.sqrt(243.)]])
+    rotation=np.array([[np.cos(angle),-np.sin(angle)],[np.sin(angle),np.cos(angle)]])
+    points=points@rotation.T+25.
+    coordinates=' '.join(f'{x:.8f},{y:.8f}' for x,y in points)
+    svg=('<svg xmlns="http://www.w3.org/2000/svg" width="50" height="50">'
+         '<rect width="50" height="50" fill="white"/>'
+         '<circle cx="25" cy="25" r="18" fill="#599a64" stroke="#888888" stroke-width="1"/>'
+         f'<polygon points="{coordinates}" fill="none" stroke="white" stroke-width="1.3"/></svg>')
+    image=render(svg,50,50)
+    text=('Kreis mit grauem Rand und grünem Hintergrund. Im Kreis ist ein weisses Dreieck ohne Hintergrund enthalten. '
+          'Die Spitzen des Dreiecks berühren den Kreisrand. '
+          f'Die Figur ist symmetrisch bezüglich einer {axis} Symmetrieachse.')
+    fitted=fit_pump_geometry(geometry.buildGeometryIrFromDescriptionImpl(text), image=image, description=text,
+        render_fn=lambda candidate:render(geometry.renderGeometryIrToSvgImpl(50,50,candidate),50,50),
+        error_fn=lambda raster:float(np.square(image.astype(float)-raster).mean()))
+    assert fitted is not None
+    content=geometry.renderGeometryIrToSvgImpl(50,50,fitted['geometry_ir'])
+    validate_svg_assertions(content,description_assertions(text))
+    assert ModelSelection(image,text,render).consider('outline',dict(fitted,svg=content)).state=='passed'
+
+
 def description(direction='unten', axis='vertikale'):
     return ('Kreis mit grauem Rand und zwei dunkelgrauen Linien, deren Enden den Kreisrand berühren. '
             f'Die Linien laufen gegen {direction} aufeinander zu. '

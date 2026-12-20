@@ -95,3 +95,18 @@ def test_model_selection_cannot_publish_a_draft_that_loses_a_supported_line(monk
     chooser.consider('first',dict(svg=svg))
     chooser.consider('later',dict(svg=svg.replace('data-case="first"','data-case="later"')))
     assert chooser.best.model=='first'
+
+
+def test_smoothing_jpeg_head_noise_preserves_geometry_but_removing_the_shaft_does_not():
+    from pathlib import Path
+    source=cv2.imread(str(Path(__file__).resolve().parents[1]/'artifacts/images_to_convert/GE9011_6M.jpg'))
+    height,width=source.shape[:2]
+    mask=np.zeros((height,width),dtype='uint8')
+    cv2.fillPoly(mask,[np.array([[width//2,0],[0,width],[width,width]])],1)
+    mask=cv2.erode(mask,np.ones((3,3),dtype='uint8')).astype(bool)
+    cleaned=source.copy()
+    cleaned[mask]=np.median(source[mask],axis=0)
+    evidence=lines.LineEvidence(source)
+    assert evidence.measure(cleaned)['passed']
+    cleaned[width+2:,width//4:3*width//4]=255
+    assert not evidence.measure(cleaned)['passed']

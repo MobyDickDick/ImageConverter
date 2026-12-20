@@ -108,7 +108,11 @@ class LineEvidence:
                                    core_maps=core_maps,signature=signature,
                                    reliable_geometry=length>=3.,
                                    reliable_core=(signature_energy>max(1.,signature_noise)
-                                                  and ridge>1.)))
+                                                  # Ridge curvature must exceed the
+                                                  # measured along-stroke noise too.
+                                                  # A weak JPEG ripple beside a real
+                                                  # edge is not a second sure core.
+                                                  and ridge>max(1.,signature_noise))))
             if len(self.lines) >= 128:
                 break
         self._prepare_measurements()

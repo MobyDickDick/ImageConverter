@@ -7,6 +7,13 @@ from src.iCCModules.imageCompositeConverterDescriptionLanguage import (
 )
 
 
+def test_misspelled_background_preserves_triangle_fill_negation_and_quoted_label():
+    text = 'Ein Dreieck ohne Hintegrund. Beschriftung "Hintegrund".'
+    normalized = normalize_description(text)
+    assert normalized == 'Ein Dreieck ohne Füllung. Beschriftung "Hintegrund".'
+    assert normalize_description(normalized) == normalized
+
+
 @pytest.mark.parametrize('text', ['Ohne Beschriftung.', 'Schriftzeichen fehlen.', 'Kein Text.'])
 def test_absence_is_canonical_without_turning_into_present_label(text):
     assert normalize_description(text).casefold() == 'keine schriftzeichen.'
