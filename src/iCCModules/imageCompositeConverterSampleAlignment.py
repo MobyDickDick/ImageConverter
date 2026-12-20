@@ -241,6 +241,7 @@ def align_sample(root, target, render_fn, *, deadline, initial, assertions=None,
 
 
 def _align_sample(root, target, render_fn, *, deadline, initial, assertions=None, seed=0):
+    from src.iCCModules.imageCompositeConverterCanvas import contain_svg
     from PIL import ImageColor
     from src.iCCModules.imageCompositeConverterStrokeConstraints import constrain_stroke_width, width_bindings
     from src.iCCModules.imageCompositeConverterSearchPortfolio import proposal_rng
@@ -293,8 +294,12 @@ def _align_sample(root, target, render_fn, *, deadline, initial, assertions=None
                 elements[index].set(attribute, color)
         candidate = orient_assembly(candidate, width, height, dx=p[0], dy=p[1],
                                     sx=p[2]/100, sy=p[3]/100, angle=p[4], mirrored=p[5] < 0)
-        return constrain_stroke_width(ET.tostring(candidate, encoding='unicode'), assertions,
-                                      width=p[6] if bindings else None)
+        constrained = constrain_stroke_width(ET.tostring(candidate, encoding='unicode'), assertions,
+                                             width=p[6] if bindings else None)
+        # Measure and retain the same bounded bytes. The template renderer
+        # contains overflowing paint before rasterization; returning the
+        # unbounded pose would export geometry that was never scored.
+        return contain_svg(constrained, width, height)
 
     def valid(p):
         if (not np.isfinite(p).all() or not (10 <= p[2] <= 400 and 10 <= p[3] <= 400)
