@@ -970,7 +970,11 @@ class Jobs:
                 # for new native constructions after a declined or poor fit.
                 model_deadline = min(model_deadline,time.monotonic()+min(25.,maximum/4))
                 model_seconds = max(.01,model_deadline-time.monotonic())
-                command += ['--search-seconds',str(model_seconds),'--search-max-seconds',str(model_seconds)]
+                # A fully checked native solution can finish this short
+                # phase immediately. The CLI's default minimum would consume
+                # the entire slice before its supervisor can publish it.
+                command += ['--search-seconds',str(model_seconds),'--search-max-seconds',str(model_seconds),
+                            '--search-min-seconds','0']
             else:
                 model_seconds = max(.01,model_deadline-time.monotonic())
             complete_scene = program is not None and any(o['kind']=='text' for o in program['objects'])

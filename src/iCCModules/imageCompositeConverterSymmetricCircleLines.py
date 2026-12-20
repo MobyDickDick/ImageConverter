@@ -393,6 +393,7 @@ def fit_symmetric_circle_lines(width, height, *, description, image, render_fn, 
     result = _register(initial, 9, build, valid, image, render_fn, error_fn,
                        'description_symmetric_circle_lines_v1', allow_portfolio=False,
                        max_evaluations=1800, reconsider_after=0,
+                       satisfactory_fn=lambda p, m: valid(p), seeded_order=False,
                        refinement_steps=(4., 2., 1., .5, .25, .125, .0625, .03125))
     if result is not None and not pixel_quality(image, result['rendered'])['passed']:
         def quality_loss(a, b):
@@ -402,6 +403,7 @@ def fit_symmetric_circle_lines(width, height, *, description, image, render_fn, 
         refined = _register(result['parameters'], 9, build, valid, image, render_fn, error_fn,
                             'description_symmetric_circle_lines_quality', allow_portfolio=False,
                             max_evaluations=900, reconsider_after=0, loss_fn=quality_loss,
+                            satisfactory_fn=lambda p, m: valid(p), seeded_order=False,
                             initial_error_bound=result['initial_error'],
                             refinement_steps=(.5, .25, .125, .0625, .03125))
         if refined is not None:
