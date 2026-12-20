@@ -361,7 +361,12 @@ def hypotheses(image, description, rng):
         backing = (patch[:,0]+patch[:,-1])/2
         core = patch[:,1:-1]
         strongest = np.argmax(np.max(abs(core-backing[:,None,:]),axis=2),axis=1)
-        candidate[9:12] = np.median(core[np.arange(len(core)),strongest],axis=0)[::-1]/255
+        local_ink = np.median(core[np.arange(len(core)),strongest],axis=0)[::-1]/255
+        # Sampling an antialiased edge can bias its core slightly toward the
+        # backing. Keep a compatible foreground estimate; replace it when the
+        # local stroke demonstrates a distinct paint instead of that surface.
+        if np.max(abs(local_ink-ink)) > 16/255:
+            candidate[9:12] = local_ink
         proposals['line'].append(candidate)
     # Independent contrast components propose text boxes anywhere on the
     # canvas. No enclosing circle, catalog ID or particular letter is assumed.
