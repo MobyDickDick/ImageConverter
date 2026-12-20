@@ -593,9 +593,11 @@ def logical_inventory(svg, limits, symbol_strokes=0, diagonal_rails=False):
                         and max(width, height) > 1.5*min(width, height)
                         and ('rect' not in limits or min(width, height) <= max(narrow, min(vw, vh)*.2))):
                     kind = 'bar'
+                # A narrow native strip remains a line with gradient paint;
+                # its geometry, not the paint server, determines its role.
                 elif (node.get('stroke', 'none') == 'none' and node.get('fill', 'black') != 'none'
                         and ('line' in limits or 'diagonal' in limits)
-                        and 'url(' not in node.get('fill', '') and (area <= 0 or width*height < area*.5)
+                        and (area <= 0 or width*height < area*.5)
                         and 0 < min(width, height) <= narrow
                         and max(width, height) > 3*min(width, height)):
                     kind = 'line'
