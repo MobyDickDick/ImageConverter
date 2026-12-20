@@ -1063,16 +1063,10 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
     def glyph_render(svg,width,height):
         # Font subproblems are measured work, not complete-scene attempts for
         # the GUI journal. Only full inventories enter that attempt stream.
-        import os
-        if os.name == 'nt':
-            from src.iCCModules.imageCompositeConverterSystemFonts import render_system_fonts
-            pixels = render_system_fonts(svg,width,height)
-            if pixels is not None:
-                return pixels[:,:,::-1].copy()
         import fitz
         from src.iCCModules.imageCompositeConverterRendering import render_svg_to_numpy_inprocess
         pixels = render_svg_to_numpy_inprocess(svg,width,height,
-            fitz_module=fitz,np_module=np,cv2_module=cv2,constrain_canvas=True)
+            fitz_module=fitz,np_module=np,cv2_module=cv2,constrain_canvas=True,prefer_standards=True)
         return None if pixels is None else pixels[:,:,::-1].copy()
 
     def free_candidates():

@@ -884,6 +884,7 @@ def render_svg_to_numpy_inprocess(
     np_module,
     cv2_module,
     constrain_canvas=False,
+    prefer_standards=False,
 ):
     """Render the declared SVG viewport without changing candidate geometry.
 
@@ -914,6 +915,13 @@ def render_svg_to_numpy_inprocess(
             svg_string = contain_svg(svg_string, size_w, size_h)
         except (ValueError, ET.ParseError):
             return None
+
+    if (prefer_standards and os.name == 'nt'
+            and re.search(r'<(?:[\w.-]+:)?(?:text|linearGradient|radialGradient)(?:\s|>)', svg_string)):
+        from src.iCCModules.imageCompositeConverterSystemFonts import render_system_fonts
+        pixels = render_system_fonts(svg_string, size_w, size_h)
+        if pixels is not None:
+            return pixels
 
     from src.iCCModules.imageCompositeConverterCanvas import without_redundant_viewport_crop
     renderer_svg = inline_simple_svg_styles(without_redundant_viewport_crop(svg_string))
