@@ -123,6 +123,14 @@ def fit_pump_geometry(geometry_ir, *, image, description, render_fn, error_fn):
         result[0].update(bbox=[(x-r)/width, (y-r)/height, 2*r/width, 2*r/height],
                          fill=_color(palette[0]), stroke=_color(rim), stroke_width=sw/min(width, height))
         vertex_points = np.asarray(p[4:]).reshape(3, 2)
+        # Bind the declared tip axis and its perpendicular base before
+        # scoring; independent vertex probes must not rotate that contract.
+        if direction and not outline:
+            vertex_points = vertex_points.copy()
+            tip = int(np.argmax(sign*vertex_points[:, axis]))
+            base_indices = [i for i in range(3) if i != tip]
+            vertex_points[tip,1-axis] = np.mean(vertex_points[base_indices,1-axis])
+            vertex_points[base_indices,axis] = np.mean(vertex_points[base_indices,axis])
         if outline and direction and re.search(r'(?:vertikal|senkrecht)\w* symmetrieachse', text):
             if direction[1] in ('unten', 'oben'):
                 tip = int(np.argmax(sign*vertex_points[:, 1]))
@@ -178,6 +186,27 @@ def fit_pump_geometry(geometry_ir, *, image, description, render_fn, error_fn):
                     measured = measure(params, palette)
                     if measured is not None and measured[0] < best[0]-1e-9:
                         colors, best = palette, measured
+    from src.iCCModules.imageCompositeConverterAdaptiveSearch import pixel_quality
+    # Small subpixel/paint residuals can miss a foreground gate even when
+    # whole-image error is low. Refine only unfinished fits, within the
+    # existing source budget and the same native parameterization.
+    if not pixel_quality(arr,best[2])['passed']:
+        for step in (.125,.0625):
+            for index in range(len(params)):
+                for delta in (-step,step):
+                    candidate=params.copy();candidate[index]+=delta
+                    measured=measure(candidate,colors)
+                    if measured is not None and measured[0]<best[0]-1e-9:
+                        params,best=candidate,measured
+        for step in (2.,1.):
+            for color_index in range(3):
+                for channel in range(3):
+                    for delta in (-step,step):
+                        palette=[color.copy() for color in colors]
+                        palette[color_index][channel]=np.clip(palette[color_index][channel]+delta,0,255)
+                        measured=measure(params,palette)
+                        if measured is not None and measured[0]<best[0]-1e-9:
+                            colors,best=palette,measured
     coordinates = np.r_[params, np.asarray(colors).ravel()]
     coordinates, best, adapter = register_native(coordinates, best,
         lambda v: measure(v[:10], v[10:].reshape(3, 3)), image=image, source='pump',

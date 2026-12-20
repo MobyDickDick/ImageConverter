@@ -17,6 +17,25 @@ def circle_triangle_semantics(svg: str, direction: str = 'rechts') -> float:
     if direction not in {'rechts', 'links', 'oben', 'unten'}:
         raise ValueError('unsupported triangle direction')
     root = ET.fromstring(svg)
+    # A source-bound viewport crop is publication metadata, not a third
+    # painted rectangle. Decode only an exact intrinsic viewport clip;
+    # smaller, transformed or object-space clips still fail the inventory.
+    reference = root.get('clip-path', '')
+    if reference.startswith('url(#') and reference.endswith(')') and not root.get('transform'):
+        for definitions in root:
+            if definitions.tag.rsplit('}', 1)[-1] != 'defs':
+                continue
+            for clip in list(definitions):
+                if (clip.tag.rsplit('}', 1)[-1] != 'clipPath'
+                        or clip.attrib != {'id': reference[5:-1]} or len(clip) != 1):
+                    continue
+                rect = clip[0]
+                if (rect.tag.rsplit('}', 1)[-1] == 'rect' and not list(rect)
+                        and rect.attrib == {'x': '0', 'y': '0', 'width': root.get('width'),
+                                           'height': root.get('height')}
+                        and root.get('viewBox') in {None, f'0 0 {root.get("width")} {root.get("height")}'}):
+                    root.attrib.pop('clip-path')
+                    definitions.remove(clip)
     shapes = [e for e in root.iter() if e.tag.rsplit('}', 1)[-1] in
               {'ellipse', 'circle', 'polygon', 'rect', 'path', 'line', 'text', 'image', 'polyline'}]
     if sorted(e.tag.rsplit('}', 1)[-1] for e in shapes) != ['ellipse', 'polygon']:

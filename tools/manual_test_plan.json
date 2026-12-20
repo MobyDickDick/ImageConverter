@@ -1,5 +1,6 @@
 {
   "new": [
+    "tests/test_pump_runtime.py::test_independent_pump_decoder_distinguishes_viewport_crop_from_hidden_geometry",
     "tests/test_plain_disk_runtime.py::test_production_error_preserves_the_declared_gray_rim_across_search_seeds",
     "tests/test_general_element_search.py::test_thin_line_starts_observe_their_local_paint_on_a_large_surface",
     "tests/test_simple_form_representation.py::test_narrow_window_cross_inventory_is_independent_of_paint",

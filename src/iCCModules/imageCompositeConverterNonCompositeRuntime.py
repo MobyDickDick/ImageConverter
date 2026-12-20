@@ -1468,9 +1468,8 @@ def runNonCompositeIterationImpl(
     from src.iCCModules.imageCompositeConverterPartitionedRhombus import partitioned_rhombus_spec, fit_partitioned_rhombus
     preferred_fitters = []
     outline_ir = geometry_ir_helpers.buildGeometryIrFromDescriptionImpl(original_description)
-    if ([e.get('kind') for e in outline_ir] == ['CircleBackground', 'PumpTriangleGlyph']
-            and outline_ir[1].get('fill') == 'none'):
-        def fit_circle_triangle_outline(width, height, *, description, image, render_fn, error_fn):
+    if [e.get('kind') for e in outline_ir] == ['CircleBackground', 'PumpTriangleGlyph']:
+        def fit_circle_triangle(width, height, *, description, image, render_fn, error_fn):
             fitted = fit_pump_geometry(
                 outline_ir, image=image, description=description,
                 render_fn=lambda candidate: render_fn(
@@ -1483,7 +1482,8 @@ def runNonCompositeIterationImpl(
                 width, height, fitted['geometry_ir']), error=fitted['final_error'])
         # Try the explicitly declared closed topology before free scene search.
         # It still passes the ordinary description and full-image pixel gates.
-        preferred_fitters.append((fit_circle_triangle_outline, 'description_circle_triangle_outline'))
+        preferred_fitters.append((fit_circle_triangle, 'description_circle_triangle_outline'
+                                  if outline_ir[1].get('fill') == 'none' else 'description_circle_triangle'))
     for supported, fitter, name in (
         (partitioned_rhombus_spec(description), fit_partitioned_rhombus, 'description_partitioned_rhombus'),
         (symmetric_circle_lines_spec(description), fit_symmetric_circle_lines, 'description_symmetric_circle_lines'),
@@ -1616,7 +1616,14 @@ def runNonCompositeIterationImpl(
                         })
                 # The selection's improvement callback has already saved the
                 # exact winning bytes, including its final rendering.
-                write_validation_log_fn([f"status={status}", "model_state="+selected.state])
+                validation_lines = [f"status={status}", "model_state="+selected.state]
+                if status == 'description_circle_triangle':
+                    params['pump_registration'] = {
+                        key: value for key, value in fitted.items()
+                        if key not in {'geometry_ir', 'svg', 'rendered'}
+                    }
+                    validation_lines.append('non_composite_selection=semantic_description_geometry')
+                write_validation_log_fn(validation_lines)
                 return base_name, description, params, 1, fitted['error']
     if declared.get('native_composition_draft'):
         from src.iCCModules.imageCompositeConverterFallbackComposition import observed_composition_draft
