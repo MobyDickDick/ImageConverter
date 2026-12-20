@@ -13,7 +13,7 @@ def _color(bgr):
     return '#' + ''.join(f'{int(v):02x}' for v in np.clip(np.rint(bgr[::-1]), 0, 255))
 
 
-def fit_pump_geometry(geometry_ir, *, image, description, render_fn, error_fn):
+def fit_pump_geometry(geometry_ir, *, image, description, render_fn, error_fn, strict_direction=False):
     """Infer colors/geometry, then accept only improving render comparisons.
 
     This deliberately narrow hypothesis requires an elliptical outer contour
@@ -115,6 +115,7 @@ def fit_pump_geometry(geometry_ir, *, image, description, render_fn, error_fn):
     from src.iCCModules.imageCompositeConverterPrimitivePaint import primitive_paint_claims
     gray_rim = any(claim.get('kind') == 'circle' and claim.get('stroke_family') == 'gray'
                    for claim in primitive_paint_claims(description))
+    bind_tip_axis = bool(strict_direction)
 
     def build(p, palette):
         x, y, r, sw = p[:4]
@@ -125,7 +126,7 @@ def fit_pump_geometry(geometry_ir, *, image, description, render_fn, error_fn):
         vertex_points = np.asarray(p[4:]).reshape(3, 2)
         # Bind the declared tip axis and its perpendicular base before
         # scoring; independent vertex probes must not rotate that contract.
-        if direction and not outline:
+        if bind_tip_axis and direction and not outline:
             vertex_points = vertex_points.copy()
             tip = int(np.argmax(sign*vertex_points[:, axis]))
             base_indices = [i for i in range(3) if i != tip]
@@ -187,6 +188,17 @@ def fit_pump_geometry(geometry_ir, *, image, description, render_fn, error_fn):
                     if measured is not None and measured[0] < best[0]-1e-9:
                         colors, best = palette, measured
     from src.iCCModules.imageCompositeConverterAdaptiveSearch import pixel_quality
+    # Keep already satisfactory analytic registrations byte-identical for
+    # existing callers. Complete scene selection can request the exact tip
+    # axis; unfinished raster fits also benefit from that constrained repair.
+    if (not bind_tip_axis and direction and not outline
+            and not pixel_quality(arr,best[2])['passed']):
+        bind_tip_axis = True
+        repaired = measure(params, colors)
+        if repaired is not None and repaired[0] <= initial_error+1e-9:
+            best = repaired
+        else:
+            bind_tip_axis = False
     # Small subpixel/paint residuals can miss a foreground gate even when
     # whole-image error is low. Refine only unfinished fits, within the
     # existing source budget and the same native parameterization.

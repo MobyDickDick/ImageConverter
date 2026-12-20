@@ -1472,6 +1472,7 @@ def runNonCompositeIterationImpl(
         def fit_circle_triangle(width, height, *, description, image, render_fn, error_fn):
             fitted = fit_pump_geometry(
                 outline_ir, image=image, description=description,
+                strict_direction=True,
                 render_fn=lambda candidate: render_fn(
                     geometry_ir_helpers.renderGeometryIrToSvgImpl(width, height, candidate), width, height),
                 error_fn=lambda raster: error_fn(image, raster),
