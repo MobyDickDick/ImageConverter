@@ -1,11 +1,37 @@
 """The measurement must reject unfair pairs and preserve negative findings."""
 import copy
 import json
+import subprocess
 
 import pytest
 
 from tools import evaluate_adaptive_catalogue as catalogue
 from tools.evaluate_adaptive_catalogue import ARMS, MANIFEST, compare, validate_manifest
+
+
+def test_librsvg_timeout_is_retried(monkeypatch):
+    from tools.evaluate_svg_text_baseline import render_librsvg
+
+    calls = []
+
+    class Completed:
+        stdout = b'png'
+
+    def run(command, **kwargs):
+        calls.append(kwargs)
+        if len(calls) == 1:
+            raise subprocess.TimeoutExpired(command, kwargs['timeout'])
+        return Completed()
+
+    monkeypatch.setattr('tools.evaluate_svg_text_baseline.find_librsvg',
+                        lambda: 'rsvg-convert')
+    monkeypatch.setattr('tools.evaluate_svg_text_baseline.cv2.imdecode',
+                        lambda *args: __import__('numpy').zeros((20, 20, 3), dtype='uint8'))
+    monkeypatch.setattr(subprocess, 'run', run)
+
+    render_librsvg('<svg/>', 20, 20)
+    assert len(calls) == 2
+    assert all(call['timeout'] == 60 for call in calls)
 
 
 def fixture():
