@@ -515,7 +515,7 @@ def _refine(source: Path, sample: Path, output: Path, description: str, seconds:
         from src.iCCModules.imageCompositeConverterSampleAlignment import align_sample
         # Description-only conversion has no second raster reconstruction.
         # Alignment uses the original image deadline, including initial work.
-        alignment_deadline = time.monotonic()+max(0., hard_deadline-time.monotonic())*.5
+        alignment_deadline = time.monotonic()+max(0., hard_deadline-time.monotonic())*.75
         fitted = align_sample(root, target, render_svg, deadline=alignment_deadline, initial=rendered,
                               assertions=assertions,seed=effective_seed)
         final_svg, rendered, best_mse = fitted['svg'], fitted['rendered'], fitted['error']
