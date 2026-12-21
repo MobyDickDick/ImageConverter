@@ -1,12 +1,12 @@
 # Fortschritt der Modell- und Schriftfehlerbereinigung
 
-Ausgangsbasis: [vollständige eingefrorene Fehlerliste](2026-12-21-frozen-test-baseline.md), Commit `4c7500ab3`.
+Ausgangsbasis: [eingefrorene Fehlerliste mit vollständigem CI-Nachtrag](2026-12-21-frozen-test-baseline.md), Quellcommit `ce1f3f97e`; erstmals gesichert in `4c7500ab3`.
 
 Die historische Ausgangsliste bleibt unverändert. Statusangaben unten beschreiben gezielte Nachprüfungen; sie ersetzen keinen abschliessenden regulären Gesamtlauf.
 
 | Gruppe | Stand |
 |---|---|
-| G01 – Gemeinsame Ausrichtung und Erhalt der Vorlagenteile | 37 gezielte Prüfungen grün; erneute CI-Prüfung ausstehend |
+| G01 – Gemeinsame Ausrichtung und Erhalt der Vorlagenteile | 37 lokale Prüfungen sowie aktuelle Windows-/Linux-CI grün |
 | G02 – Vergleich und Auswahl von Vorlagenkandidaten | Gezielter Kreuzpanel-Test lokal grün; ursprünglicher CI-Fehler noch nicht durch neue CI geschlossen |
 | G03 – Katalogbeschreibung und veraltete Texterwartungen | 31 Tests beider Module lokal grün; eigener Commit, noch nicht gepusht |
 | G04 – CMD-Start/Stop und Python-Testumgebung | 35 Server-Tests lokal grün; eigener Commit, noch nicht gepusht |
@@ -30,6 +30,8 @@ Die historische Ausgangsliste bleibt unverändert. Statusangaben unten beschreib
 | G22 – Dreiwegeventil: Auto-Routing und Suchdauer | offen |
 | G23 – Dreiflügel-Kreis: Kontaktrelation und GUI-Abschluss | offen |
 | G24 – Anonymer GUI-Upload: unabhängige Bildqualität | offen |
+| G25 – Schriftmessung: beobachtete rH-Ausdehnung unter Linux | offen |
+| G26 – Vorhandener CI-Workbench-Test: SVG-Abmessungen | offen |
 
 ## G01: ursprüngliche Reserve für gemeinsame Ausrichtung wiederhergestellt
 
@@ -60,3 +62,9 @@ AC0402 und AC0402_1 beschreiben inzwischen zwei eigenständige Linien im Kreis. 
 Die Suche prüft Startvorlagen vor der Topologie über `validate_proposal_geometry(..., compiled_only=True)`. Der alte Test ersetzte noch `validate_search_inventory`; seine absichtlich nicht als SVG ausgeführten Startplatzhalter wurden deshalb vorher von der echten Geometrieprüfung verworfen. Das bestehende Testdouble ersetzt jetzt den tatsächlich verwendeten Guard und verlangt ausdrücklich `compiled_only=True` sowie das übersetzte Quadrat-Inventar. Erlaubte und verbotene Starts müssen weiterhin vor Topologieaufbau beziehungsweise Neuprogrammierung geprüft werden. Der Produktfilter bleibt unverändert.
 
 **Alle 75 Tests in `tests/test_search_start_scope.py`, `tests/test_partial_geometry_contract.py` und `tests/test_sample_history_contract.py` bestanden**. Die zusätzlichen bestehenden Module prüfen echte bekannte Geometrie und den Schutz vor fremden Startvorlagen. Quellfingerabdruck vor/nach identisch: `93a70d072191b17d16e8acf3a1215145de37241d14c1053b5c87b94e5dcdf161`. Genau zwei zugehörige alte Fehleranzeigen wurden vor der echten Nachprüfung bei freier Testsperre entfernt. Keine neuen Testfälle für Stufe `new`. Lokale Nachweise: `.tmp/group-fixes/G05/`.
+
+## CI-Abdeckungsprüfung und G01-Bestätigung
+
+Die spezialisierte Jobabfrage war auf die ersten 30 Jobs begrenzt. Der anschliessende Audit aller 18 alten Workflow-Läufe erfasst vollständig 105 Jobs und 13 fehlgeschlagene Jobs. Vier zusätzlich eingelesene Jobprotokolle ergänzen zwei weitere unterschiedliche Fehler (Schriftmessung G25 und vorhandener Workbench-Einzelfall G26). Die Ausgangsliste wurde auf 58 unterschiedliche Fälle in 26 Gruppen vervollständigt; lokale Ergebnisse und ursprünglicher Quellfingerabdruck bleiben unverändert. Der Nachtrag dokumentiert die zunächst unvollständige Abfrage ausdrücklich.
+
+[Sample seed diversity für c67fced16](https://github.com/MobyDickDick/ImageConverter/actions/runs/50880427302) ist vollständig grün: aktuelle Revision und historische Vergleichsrevision jeweils unter Windows und Linux. Damit ist G01 zusätzlich zur gezielten lokalen Prüfung plattformübergreifend bestätigt. G02 bleibt bis zur erneuten eigenen CI-Prüfung offen.

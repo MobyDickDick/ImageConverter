@@ -4,7 +4,7 @@ Ausgangscommit: `ce1f3f97e64595c904b20348b1ecc1dbf984dafd`. Quellfingerabdruck: 
 
 Der bestehende reguläre Rest-Lauf ist abgeschlossen: **{'passed': 9385, 'skipped': 60, 'failed': 44, 'timeout': 2}**. Vorher: **109 neue Tests bestanden**. Vorhandene GitHub-CI: **13 Prüfgruppen erfolgreich, 5 fehlgeschlagen**.
 
-Erfasst sind **46 lokale Fehler-/Timeout-Einträge**, **56 unterschiedliche Test- oder CI-Vergleichsfälle** und die **14 Unterfälle** des bereits enthaltenen CI-Archiv-Sammeltests. Die 24 Gruppen beschreiben Symptome und Arbeitsbereiche; sie sind keine Behauptung über die Zahl der Ursachen.
+Erfasst sind **46 lokale Fehler-/Timeout-Einträge**, **58 unterschiedliche Test- oder CI-Vergleichsfälle** und die **14 Unterfälle** des bereits enthaltenen CI-Archiv-Sammeltests. Die 26 Gruppen beschreiben Symptome und Arbeitsbereiche; sie sind keine Behauptung über die Zahl der Ursachen.
 
 Der Quellfingerabdruck vor und nach dem Lauf sowie bei Abschluss der Bestandsaufnahme ist identisch. Während des abschliessenden Laufabschnitts wurden keine Produkt-, Test-, Plan- oder Katalogkorrekturen vorgenommen. Vorbestehende reine Zeilenendungsänderungen sind privat bytegetreu gesichert. Benutzeränderungen im Hauptcheckout wurden nicht übernommen oder überschrieben.
 
@@ -40,16 +40,19 @@ Zuerst G01 (eigene Ausrichtungsregression), dann jeweils eine abgegrenzte Gruppe
 | G22 – Dreiwegeventil: Auto-Routing und Suchdauer | 1 |
 | G23 – Dreiflügel-Kreis: Kontaktrelation und GUI-Abschluss | 4 |
 | G24 – Anonymer GUI-Upload: unabhängige Bildqualität | 1 |
+| G25 – Schriftmessung: beobachtete rH-Ausdehnung unter Linux | 1 |
+| G26 – Vorhandener CI-Workbench-Test: SVG-Abmessungen | 1 |
 
 ## G01 – Gemeinsame Ausrichtung und Erhalt der Vorlagenteile
 
 Eigene Regression zuerst prüfen; isolierter Vorversuch zur ursprünglichen Zeitreserve vorhanden, im eingefrorenen Stand unverändert.
 
 - **failed** `tests/test_sample_orientation.py::test_mirrored_colors_are_not_calibrated_at_the_wrong_positions`
-  Meldung: E   AssertionError: {'accepted': 4, 'alignment': {'mirror_axis': None, 'mirrored': False, 'rotation_degrees': 0.0, 'scale_x': 1.0, ...}, 'alignment_search': {'candidate_evaluations': 74, 'elapsed_seconds': 2.578, 'frame_adjustments': 0, 'full_scene_validations': 0, ...}, 'continuation': {'anchored_resize_actions': {}, 
+  Meldung: E   AssertionError: {'accepted': 4, 'alignment': {'mirror_axis': None, 'mirrored': False, 'rotation_degrees': 0.0, 'scale_x': 1.0, ...}, 'alignment_search': {'candidate_evaluations': 74, 'elapsed_seconds': 2.578, 'frame_adjustments': 0, 'full_scene_validations': 0, ...}, 'continuation': {'anchored_resize_actions': {},
 - **failed** `tests/test_sample_orientation.py::test_refine_fits_rotated_and_mirrored_samples[123--1-1-0.9--4.0-2.0]`
   Meldung: E   AssertionError: {'accepted': 4, 'alignment': {'mirror_axis': None, 'mirrored': False, 'rotation_degrees': 0.0, 'scale_x': 0.25, ...}, 'alignment_search': {'candidate_evaluations': 85, 'elapsed_seconds': 2.578, 'frame_adjustments': 0, 'full_scene_validations': 0, ...}, 'continuation': {'anchored_resize_actions': {},
   CI: [Sample seed diversity / sample-seeds (windows-latest, current)](https://github.com/MobyDickDick/ImageConverter/actions/runs/50816641607/job/156828428308) – AssertionError: assert {'cx': '43', ...rk', 'r': '4'} == {'cx': '43', ...rk', 'r': '4'}
+  CI: [Local completion checks / pytest-profile-matrix (extended, 60, 3, 8)](https://github.com/MobyDickDick/ImageConverter/actions/runs/50816641644/job/156828467941) – AssertionError: assert {'id': 'head'... 59,57 42,66'} == {'id': 'head'... 59,57 42,66'}
 - **failed** `tests/test_sample_orientation.py::test_refine_fits_rotated_and_mirrored_samples[37-1-1-0.8-5.0--3.0]`
   Meldung: E   AssertionError: assert {'id': 'frame', 'x': '35', 'y': '20', 'width': '32', 'height': '50.47715', 'stroke-width': '2'} == {'id': 'frame', 'x': '35', 'y': '20', 'width': '32', 'height': '50', 'stroke-width': '2'}
 - **failed** `tests/test_sample_orientation.py::test_white_canvas_backing_stays_on_canvas_during_rotation[90]`
@@ -74,8 +77,10 @@ Aktuelle Bilder/Beschreibungen gegen die alten Testannahmen prüfen; keine Katal
   CI: [Local completion checks / pytest-profile-matrix (extended, 60, 0, 8)](https://github.com/MobyDickDick/ImageConverter/actions/runs/50816641644/job/156828467552) – AssertionError: assert 'ohne füllung' in 'kreis mit grauem rand und grünem hintergrund. im kreis ist ein weisses dreieck ohne hintegrund enthalten, die rechte ...die spitzen des dreieck berühren den kreisrand. die figur ist symmetrisch bezüglich eine
 - **failed** `tests/test_right_pump_recheck.py::test_xml_separates_filled_and_outline_topologies_without_catalog_references[descriptions]`
   Meldung: E   AssertionError: assert 'Kontur eines nach rechts' in 'Ein gef\xfcllter Kreis mit Kontur enth\xe4lt zwei schr\xe4ge Linien, die bis an den Kreisrand reichen und sich nach rechts ann\xe4hern. Die Form ist symmetrisch bez\xfcglich einer horizontalen Symmetrieachse. Wei\xdfer Hintergrund. Lage, Abmessungen, Strichbreit
+  CI: [Local completion checks / pytest-profile-matrix (extended, 60, 4, 8)](https://github.com/MobyDickDick/ImageConverter/actions/runs/50816641644/job/156828467776) – AssertionError: assert 'Kontur eines nach rechts' in 'Ein gefüllter Kreis mit Kontur enthält zwei schräge Linien, die bis an den Kreisrand reichen und sich nach rechts ann...orizontalen Symmetrieachse. Weißer Hintergrund. Lage, Abmessungen, Strichbre
 - **failed** `tests/test_right_pump_recheck.py::test_xml_separates_filled_and_outline_topologies_without_catalog_references[images_to_convert]`
   Meldung: E   AssertionError: assert 'Kontur eines nach rechts' in 'Ein gef\xfcllter Kreis mit Kontur enth\xe4lt zwei schr\xe4ge Linien, die bis an den Kreisrand reichen und sich nach rechts ann\xe4hern. Die Form ist symmetrisch bez\xfcglich einer horizontalen Symmetrieachse. Wei\xdfer Hintergrund. Lage, Abmessungen, Strichbreit
+  CI: [Local completion checks / pytest-profile-matrix (extended, 60, 4, 8)](https://github.com/MobyDickDick/ImageConverter/actions/runs/50816641644/job/156828467776) – AssertionError: assert 'Kontur eines nach rechts' in 'Ein gefüllter Kreis mit Kontur enthält zwei schräge Linien, die bis an den Kreisrand reichen und sich nach rechts ann...orizontalen Symmetrieachse. Weißer Hintergrund. Lage, Abmessungen, Strichbre
 
 ## G04 – CMD-Start/Stop und Python-Testumgebung
 
@@ -176,6 +181,7 @@ GE0280 besteht über primitive_assembly, Test verlangt namentlich die Spezialrou
 
 - **failed** `tests/test_radial_disk_runtime.py::test_runtime_bypasses_samples_and_embedding_and_is_rename_invariant[GE0280]`
   Meldung: E   AssertionError: assert [['status=primitive_assembly', 'model_state=passed']] == [['status=non_composite_raster_radial_disk', 'model_state=passed']]
+  CI: [Local completion checks / pytest-profile-matrix (extended, 60, 2, 8)](https://github.com/MobyDickDick/ImageConverter/actions/runs/50816641644/job/156828467753) – AssertionError: assert [['status=pri...tate=passed']] == [['status=non...tate=passed']]
 
 ## G13 – Radialmodell: fehlender vollständiger Nachweis
 
@@ -183,6 +189,7 @@ GE0281 liefert draft statt passed; getrennt vom blossen Routennamen prüfen.
 
 - **failed** `tests/test_radial_disk_runtime.py::test_runtime_bypasses_samples_and_embedding_and_is_rename_invariant[GE0281]`
   Meldung: E   AssertionError: assert [['status=non_composite_raster_radial_disk', 'model_state=draft']] == [['status=non_composite_raster_radial_disk', 'model_state=passed']]
+  CI: [Local completion checks / pytest-profile-matrix (extended, 60, 2, 8)](https://github.com/MobyDickDick/ImageConverter/actions/runs/50816641644/job/156828467753) – AssertionError: assert [['status=non...state=draft']] == [['status=non...tate=passed']]
 
 ## G14 – GUI-Meldung nach erfolgreicher Vorlagenkorrektur
 
@@ -279,9 +286,9 @@ Bestehende Kontrollwerte: `{"complete": true, "pairs": 2, "helpful_capability_de
 Zwei Suchläufe für dieselbe gemeinsame Strichbreite bleiben erfolglos; Zeitaufteilung, gemeinsame Parameter und Abschlussnachweis getrennt prüfen.
 
 - **failed** `tests/test_stroke_constraints.py::test_sample_search_fits_one_common_width_and_preserves_uploaded_file`
-  Meldung: E   AssertionError: {'accepted': 1, 'alignment': {'mirror_axis': None, 'mirrored': False, 'rotation_degrees': 0.0, 'scale_x': 1.0, ...}, 'alignment_search': {'candidate_evaluations': 32, 'elapsed_seconds': 1.063, 'frame_adjustments': 0, 'full_scene_validations': 0, ...}, 'continuation': {'anchored_resize_actions': {}, 
+  Meldung: E   AssertionError: {'accepted': 1, 'alignment': {'mirror_axis': None, 'mirrored': False, 'rotation_degrees': 0.0, 'scale_x': 1.0, ...}, 'alignment_search': {'candidate_evaluations': 32, 'elapsed_seconds': 1.063, 'frame_adjustments': 0, 'full_scene_validations': 0, ...}, 'continuation': {'anchored_resize_actions': {},
 - **failed** `tests/test_stroke_constraints.py::test_vector_search_fits_one_width_instead_of_separate_lines`
-  Meldung: E   AssertionError: {'accepted': 1, 'alignment': {'mirror_axis': None, 'mirrored': False, 'rotation_degrees': 0.0, 'scale_x': 1.0, ...}, 'alignment_search': {'candidate_evaluations': 30, 'elapsed_seconds': 0.516, 'frame_adjustments': 0, 'full_scene_validations': 0, ...}, 'continuation': {'anchored_resize_actions': {}, 
+  Meldung: E   AssertionError: {'accepted': 1, 'alignment': {'mirror_axis': None, 'mirrored': False, 'rotation_degrees': 0.0, 'scale_x': 1.0, ...}, 'alignment_search': {'candidate_evaluations': 30, 'elapsed_seconds': 0.516, 'frame_adjustments': 0, 'full_scene_validations': 0, ...}, 'continuation': {'anchored_resize_actions': {},
 
 ## G22 – Dreiwegeventil: Auto-Routing und Suchdauer
 
@@ -309,6 +316,20 @@ Der unabhängige Bildvergleich scheitert nach realem GUI-Lauf: foreground_iou et
 
 - **failed** `tests/test_variation_optimization_audit.py::test_anonymous_original_through_real_gui_worker`
   Meldung: E   AssertionError: {'edge_alignment': 0.9529958963394165, 'foreground_iou': 0.8114035087719298, 'foreground_iou_binary': 0.8114035087719298, 'foreground_mse': 0.0023191373329609632, ...}
+
+## G25 – Schriftmessung: beobachtete rH-Ausdehnung unter Linux
+
+Bereits vorhandenes erweitertes CI: Courier New, Gewicht 700, Text rH. Lokal im Ausgangslauf grün; plattformspezifische native Textausdehnung prüfen.
+
+- **nur CI** `tests/test_observed_text_geometry.py::test_observed_ink_box_reconstructs_rendered_native_text_extent[rH-Courier New-700]`
+  CI: [Local completion checks / pytest-profile-matrix (extended, 60, 2, 8)](https://github.com/MobyDickDick/ImageConverter/actions/runs/50816641644/job/156828467753) – AssertionError:
+
+## G26 – Vorhandener CI-Workbench-Test: SVG-Abmessungen
+
+Vorhandener CI-Einzelfall erwartet (47,61), gemessen wird (61,47). Keine neue Plan-B-Konvertierungs- oder Archivkampagne starten.
+
+- **nur CI** `tests/detailtests/test_plan_b_workbench.py::test_inspect_catalog_svg_with_local_inherited_gradient`
+  CI: [Local completion checks / pytest-profile-matrix (extended, 60, 5, 8)](https://github.com/MobyDickDick/ImageConverter/actions/runs/50816641644/job/156828467835) – assert (61, 47) == (47, 61)
 
 ## Umfang und übersprungene Prüfungen
 
@@ -376,6 +397,10 @@ Der eingefrorene Rest-Plan wählt 475 Module; bereits separat geprüfte neue Fä
 - `tests/test_scene_failure_reproduction.py::test_frozen_gradient_quality[gradient_04]`: Opt-in targeted Actions conversion probes
 - `tests/test_scene_failure_reproduction.py::test_frozen_same_paint_quality`: Opt-in targeted Actions conversion probes
 - `tests/test_test_data_lifecycle.py::test_cleanup_refuses_a_workspace_link_to_outside_before_any_removal`: Creating symlinks requires Windows developer privileges
+
+## Vollständigkeitsnachtrag zur CI-Abfrage
+
+Die erste spezialisierte GitHub-Abfrage war auf 30 Jobs begrenzt. Die nachfolgende vollständige Abfrage aller 18 Workflow-Läufe erfasst 105 Jobs und 13 fehlgeschlagene Jobs; die gelieferte Zahl stimmt bei jedem Lauf mit der Gesamtzahl überein. Vier ergänzte Jobprotokolle liefern zwei zusätzliche Testfälle (G25/G26) und weitere Belege zu bekannten Fehlern. Deshalb umfasst die vollständige CI-Bestandsaufnahme 58 statt der zuerst berichteten 56 unterschiedlichen Fälle und 26 statt 24 Arbeitsgruppen. Der lokale Rest-Lauf und sein unveränderter Fingerabdruck bleiben dieselben; es wurde kein zusätzlicher Testlauf angehängt. Die Abdeckungsprüfung ist lokal in `ci-job-coverage.json` gespeichert.
 
 ## Lokale Belege
 
