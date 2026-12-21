@@ -1,6 +1,13 @@
 {
   "new": [
+    "tests/test_svg_components.py::test_component_letter_is_refitted_as_native_text_without_rewriting_donor",
+    "tests/test_svg_components.py::test_colored_canvas_backing_still_counts_as_physical_paint",
+    "tests/test_svg_components.py::test_component_viewport_crop_cannot_hide_a_changed_canvas",
+    "tests/test_svg_components.py::test_generated_canvas_margin_preserves_original_paint_and_visible_pose",
+    "tests/test_svg_components.py::test_component_text_fit_does_not_authorize_other_mutations",
+    "tests/test_svg_components.py::test_native_component_text_fit_preserves_label_face_and_source_geometry",
     "tests/test_description_scene.py::test_connector_direction_keeps_the_declared_circle_attachment_side",
+    "tests/test_svg_components.py::test_scaled_text_component_localization_keeps_original_svg_and_pixel_gates",
     "tests/test_partitioned_rhombus.py::test_production_objective_retains_a_complete_rhombus_checkpoint",
     "tests/test_description_scene.py::test_explicit_rotation_rebinds_only_the_inherited_handle_direction",
     "tests/test_description_scene.py::test_handle_apposition_does_not_duplicate_or_remove_a_separate_line",

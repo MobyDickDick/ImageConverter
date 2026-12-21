@@ -68,6 +68,15 @@ def render_system_fonts(svg, width, height):
     SVG text remains native in saved bytes. MuPDF's Base-14 substitutions are
     unsuitable for measuring installed Windows fonts during native fitting.
     """
+    return _render_surface(svg, width, height, transparent=False)
+
+
+def render_svg_rgba(svg, width, height):
+    """Render straight-alpha RGBA with the same installed librsvg/Cairo pair."""
+    return _render_surface(svg, width, height, transparent=True)
+
+
+def _render_surface(svg, width, height, *, transparent):
     import numpy as np
     libraries = _libraries()
     if libraries is None:
@@ -87,8 +96,9 @@ def render_system_fonts(svg, width, height):
         context = functions['context'](surface)
         if not context or functions['status'](context):
             raise ValueError('SVG render context unavailable')
-        functions['source'](context, 1., 1., 1.)
-        functions['paint'](context)
+        if not transparent:
+            functions['source'](context, 1., 1., 1.)
+            functions['paint'](context)
         viewport = _Viewport(0, 0, width, height)
         if not functions['render'](handle, context, ctypes.byref(viewport), None):
             raise ValueError('SVG system-font rendering failed')
@@ -102,6 +112,12 @@ def render_system_fonts(svg, width, height):
         # Cairo stores native-endian, premultiplied ARGB, unlike PNG RGBA.
         channels = [0, 1, 2] if sys.byteorder == 'little' else [3, 2, 1]
         alpha = raw[:, :, 3:4] if sys.byteorder == 'little' else raw[:, :, :1]
+        if transparent:
+            # PNG/Pillow use straight RGB; Cairo stores premultiplied channels.
+            premultiplied = raw[:, :, channels[::-1]].astype(np.uint32)
+            divisor = np.maximum(alpha.astype(np.uint32), 1)
+            rgb = np.minimum(255, (premultiplied*255+divisor//2)//divisor).astype(np.uint8)
+            return np.concatenate((rgb, alpha), axis=2)
         return (raw[:, :, channels].astype(np.uint16)+255-alpha).clip(0, 255).astype(np.uint8)
     finally:
         if context:

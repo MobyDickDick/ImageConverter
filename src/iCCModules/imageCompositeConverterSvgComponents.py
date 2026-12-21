@@ -1,7 +1,7 @@
-"""Explicit, immutable SVG components with raster-based placement.
+"""Reusable SVG components with source-preserving, raster-based placement.
 
-Component directives are a complete inventory, separate from free-form prose.
-Only placement and uniform scale may change; donor geometry and paint survive.
+Component directives are a complete inventory. Native text may be resized or
+repositioned in the composed output; other donor geometry and paint survive.
 """
 from __future__ import annotations
 
@@ -138,7 +138,7 @@ def load_component(name, index, root=None):
     return prepared, width, height, path
 
 
-def placed_component(component, x, y, scale):
+def placed_component(component, x, y, scale, *, text_adjustments=None):
     from src.iCCModules.imageCompositeConverterCanvas import _mapping
     from src.imageConverterSample import NUMBER
     node, width, height, _ = component
@@ -148,6 +148,24 @@ def placed_component(component, x, y, scale):
     # coordinate/paint handling in MuPDF. Preserve root presentation attributes.
     donor = copy.deepcopy(node)
     view = list(map(float, NUMBER.findall(donor.get('viewBox'))))
+    if text_adjustments:
+        texts=[n for n in donor.iter() if n.tag.rsplit('}',1)[-1]=='text']
+        for index,values in text_adjustments.items():
+            index=int(index)
+            if index<0 or index>=len(texts) or len(values)!=4:
+                raise ValueError('Ungültige Textanpassung im SVG-Bauteil.')
+            dx,dy,sx,sy=map(float,values)
+            if (not all(math.isfinite(v) for v in (dx,dy,sx,sy))
+                    or not .5<=sx<=2 or not .5<=sy<=2
+                    or abs(dx)>view[2]*.25 or abs(dy)>view[3]*.25):
+                raise ValueError('Textanpassung liegt ausserhalb des Bauteilbereichs.')
+            text=texts[index]
+            ax,ay=float(text.get('x','0')),float(text.get('y','0'))
+            original=text.get('transform','')
+            text.set('transform',(original+f' translate({dx:.9g} {dy:.9g}) '
+                f'translate({ax:.9g} {ay:.9g}) scale({sx:.9g} {sy:.9g}) '
+                f'translate({-ax:.9g} {-ay:.9g})').strip())
+            text.set('data-svg-text-fit',' '.join(f'{v:.9g}' for v in (dx,dy,sx,sy)))
     sx, sy, ox, oy = _mapping(donor, width, height, view)
     donor.tag = f'{{{NS}}}g'
     for key in ('width', 'height', 'viewBox', 'preserveAspectRatio', 'overflow', 'version', 'x', 'y'):
@@ -193,6 +211,10 @@ def _render_rgba_pixels(svg, width, height):
     import subprocess
     from PIL import Image
     import numpy as np
+    from src.iCCModules.imageCompositeConverterSystemFonts import render_svg_rgba
+    pixels = render_svg_rgba(svg, width, height)
+    if pixels is not None:
+        return pixels
     executable = shutil.which('rsvg-convert')
     if not executable and Path('C:/msys64/ucrt64/bin/rsvg-convert.exe').is_file():
         executable = 'C:/msys64/ucrt64/bin/rsvg-convert.exe'
@@ -229,6 +251,27 @@ def _painted_bounds(svg, width, height):
     # Empty viewport margins may leave the target; painted content may not.
     zoom = min(4., 4096/max(width, height), math.sqrt(2_000_000/(width*height)))
     w, h = max(1, math.ceil(width*zoom)), max(1, math.ceil(height*zoom))
+    # Generated neutral canvas backing is a viewport, not a motif margin.
+    # Keep it in the delivered SVG; only its non-motif extent may be clipped.
+    drawing=ET.fromstring(svg)
+    from src.imageConverterSample import NUMBER
+    from PIL import ImageColor
+    view=list(map(float,NUMBER.findall(drawing.get('viewBox',f'0 0 {width} {height}'))))
+    paint=[n for n in drawing if n.tag.rsplit('}',1)[-1]!='defs']
+    if paint:
+        node=paint[0]
+        try:
+            ink=ImageColor.getrgb(node.get('fill',''))
+            backing=(node.tag.rsplit('}',1)[-1]=='rect' and node.get('data-role')=='background'
+                and not node.get('style') and not node.get('transform')
+                and node.get('stroke','none')=='none' and node.get('opacity','1')=='1'
+                and len(ink)==3 and min(ink)>=245 and max(ink)-min(ink)<=2
+                and [float(node.get(k,'0')) for k in ('x','y','width','height')]==view)
+        except (ValueError,TypeError):
+            backing=False
+        if backing:
+            drawing.remove(node)
+            svg=ET.tostring(drawing,encoding='unicode')
     box = _render_rgba(svg, w, h).getchannel('A').getbbox()
     if box is None:
         raise ValueError('Ein leeres SVG kann nicht als Bauteil platziert werden.')
@@ -280,6 +323,15 @@ def validate_components(svg, description, root=None):
     prepare_sample(svg.encode('utf-8'), 1, 1)
     specs = parse_components(description)
     drawing = ET.fromstring(svg)
+    if drawing.get('clip-path'):
+        from src.iCCModules.imageCompositeConverterCanvas import _unclipped_intrinsic_viewport
+        unclipped=_unclipped_intrinsic_viewport(svg,drawing,float(drawing.get('width','0')),float(drawing.get('height','0')))
+        if unclipped==svg:
+            raise ValueError('Unzulässiger Zuschnitt der SVG-Bauteil-Zeichenfläche.')
+        drawing=ET.fromstring(unclipped)
+        for node in list(drawing):
+            if node.tag.rsplit('}',1)[-1]=='defs' and not node.attrib and not list(node):
+                drawing.remove(node)
     if drawing.tag != f'{{{NS}}}svg' or len(drawing) != len(specs):
         raise ValueError('Die SVG-Bauteilliste ist unvollständig oder enthält zusätzliche Elemente.')
     allowed = {'width', 'height', 'viewBox', 'overflow'}
@@ -318,10 +370,86 @@ def validate_components(svg, description, root=None):
                                      for a, b in zip((x, y, scale), spec['placement'])):
             raise ValueError('Die vorgegebene Bauteilposition wurde verändert.')
         expected = placed_component(component, x, y, scale)
+        original_texts=[n for n in expected.iter() if n.tag.rsplit('}',1)[-1]=='text']
+        actual_texts=[n for n in actual.iter() if n.tag.rsplit('}',1)[-1]=='text']
+        fits={}
+        for index,(old,new) in enumerate(zip(original_texts,actual_texts)):
+            value=new.get('data-svg-text-fit')
+            if value is not None and value!=old.get('data-svg-text-fit'):
+                if not re.fullmatch(COORD+r'(?: '+COORD+r'){3}',value):
+                    raise ValueError('Ungültige Textanpassung im SVG-Bauteil.')
+                fits[index]=list(map(float,value.split()))
+        expected=placed_component(component,x,y,scale,text_adjustments=fits)
         if _canonical(actual) != _canonical(expected):
             raise ValueError(f'Das SVG-Bauteil „{spec["name"]}“ wurde verändert oder ersetzt.')
+        if fits:
+            from src.iCCModules.imageCompositeConverterDescriptionScene import native_scene_geometry
+            wrapper=ET.Element(f'{{{NS}}}svg',width=f'{width:g}',height=f'{height:g}',
+                               viewBox=f'0 0 {width:g} {height:g}')
+            wrapper.append(copy.deepcopy(actual))
+            shapes=native_scene_geometry(ET.tostring(wrapper,encoding='unicode'),include_nodes=True)
+            for shape in shapes:
+                if 'text' not in shape['kinds'] or not shape['_node'].get('data-svg-text-fit'):
+                    continue
+                corners=shape['corners']
+                lower=(max(0.,x),max(0.,y));upper=(min(width,x+w),min(height,y+h))
+                if (corners.min(axis=0)<[v-1e-6 for v in lower]).any() or (corners.max(axis=0)>[v+1e-6 for v in upper]).any():
+                    raise ValueError('Angepasster Bauteiltext darf nicht an der Zeichenfläche abgeschnitten werden.')
     if not _allows_order(order, specs):
         raise ValueError('Die vorgegebene Reihenfolge „vor/hinter“ der SVG-Bauteile wurde verletzt.')
+
+
+
+def _circle_placement_proposals(component, target):
+    """Use a donor's native circle as a rigid scale/translation anchor."""
+    import cv2
+    import numpy as np
+    from src.iCCModules.imageCompositeConverterDescriptionScene import native_scene_geometry
+    node, width, height, _ = component
+    try:
+        shapes = native_scene_geometry(ET.tostring(node, encoding='unicode'),
+            viewport=(width, height), ignore_canvas_background=True)
+    except (ValueError, KeyError, TypeError):
+        return []
+    circles = [shape for shape in shapes if 'circle' in shape['kinds']]
+    if len(circles)!=1:
+        return []
+    donor = circles[0]
+    gray = cv2.cvtColor(target.astype(np.uint8), cv2.COLOR_RGB2GRAY)
+    observed = cv2.HoughCircles(gray, cv2.HOUGH_GRADIENT, 1, max(5, min(gray.shape)*.05),
+        param1=100, param2=18, minRadius=4, maxRadius=max(4,min(gray.shape)//2))
+    if observed is None:
+        return []
+    gy, gx = cv2.Sobel(gray, cv2.CV_32F, 0, 1), cv2.Sobel(gray, cv2.CV_32F, 1, 0)
+    ey, ex = np.nonzero(cv2.Canny(gray, 50, 140))
+    points = np.column_stack((ex+.5, ey+.5))
+    gradients = np.column_stack((gx[ey,ex],gy[ey,ex]))
+    magnitude = np.linalg.norm(gradients,axis=1)
+    proposals = []
+    for cx, cy, radius in observed[0][:8]:
+        center = np.array([cx,cy],dtype=float)
+        for _ in range(3):
+            delta = points-center
+            distance = np.linalg.norm(delta,axis=1)
+            radial = abs(np.sum(delta*gradients,axis=1))/np.maximum(1e-9,distance*magnitude)
+            supported = (abs(distance-radius)<max(2.,radius*.18)) & (radial>.8)
+            if supported.sum()<20:
+                break
+            ring = points[supported]
+            directions = np.arctan2(*(ring-center)[:,::-1].T)
+            if len(np.unique(np.floor((directions+np.pi)/(np.pi/4))))<6:
+                break
+            matrix = np.column_stack((2*ring,np.ones(len(ring))))
+            x,y,constant = np.linalg.lstsq(matrix,np.square(ring).sum(axis=1),rcond=None)[0]
+            fitted = constant+x*x+y*y
+            if fitted<=0:
+                break
+            center = np.array([x,y]);radius = np.sqrt(fitted)
+        else:
+            scale = float(radius/donor['radius'])
+            origin = center-scale*donor['center']
+            proposals.append((float(origin[0]),float(origin[1]),scale))
+    return proposals
 
 
 def locate_component(component, target, deadline, *, candidate_limit=1):
@@ -398,13 +526,44 @@ def locate_component(component, target, deadline, *, candidate_limit=1):
         if best is not None and best[0] < 1e-8:
             break
     if best is not None and best[0] >= 1e-8:
-        for scale in np.linspace(best[3]*.94, min(max_scale, best[3]*1.06), 25):
-            measure(scale)
+        centers=[best[3]]
+        if candidate_limit>1 and candidates:
+            lo=min(c[3] for c in candidates);hi=max(c[3] for c in candidates)
+            if hi>lo*1.5:
+                boundaries=np.geomspace(lo,hi,min(3,candidate_limit)+1)
+                for lower,upper in zip(boundaries,boundaries[1:]):
+                    bucket=[c for c in candidates if lower-1e-9<=c[3]<=upper+1e-9]
+                    if bucket:
+                        center=min(bucket)[3]
+                        if all(abs(center-old)>1e-9 for old in centers):centers.append(center)
+        for center in centers:
+            for scale in np.linspace(center*.94,min(max_scale,center*1.06),25):
+                measure(scale)
     if best is None:
         raise ValueError('Zeitlimit vor der Bauteilplatzierung erreicht.')
     if candidate_limit == 1:
         return best[1:], evaluations
+    anchors=[]
+    if time.monotonic()<deadline:
+        for x,y,scale in _circle_placement_proposals(component,target):
+            if scale>0 and (bx1-bx0)*scale<=tw and (by1-by0)*scale<=th:
+                x=float(np.clip(x,-bx0*scale,tw-bx1*scale))
+                y=float(np.clip(y,-by0*scale,th-by1*scale))
+            if (scale>0 and x+bx0*scale>=0 and y+by0*scale>=0
+                    and x+bx1*scale<=tw and y+by1*scale<=th):
+                anchors.append((x,y,scale))
     selected = []
+    if candidate_limit>1 and candidates:
+        # Keep plausible large donors alongside small local lookalikes. Joint
+        # assembly validation, rather than template area, chooses the winner.
+        lo=min(c[3] for c in candidates);hi=max(c[3] for c in candidates)
+        if hi>lo*1.5:
+            boundaries=np.geomspace(lo,hi, min(3,candidate_limit)+1)
+            for lower,upper in zip(boundaries,boundaries[1:]):
+                bucket=[c for c in candidates if lower-1e-9<=c[3]<=upper+1e-9]
+                if bucket:
+                    placement=min(bucket)[1:]
+                    if placement not in selected:selected.append(placement)
     for candidate in sorted(candidates):
         placement = candidate[1:]
         if all(sum((a-b)**2 for a,b in zip(placement[:2], old[:2])) > 1.
@@ -412,6 +571,8 @@ def locate_component(component, target, deadline, *, candidate_limit=1):
             selected.append(placement)
         if len(selected) == candidate_limit:
             break
+    if anchors:
+        selected=selected[:max(0,candidate_limit-1)]+anchors[:1]
     return selected, evaluations
 
 
@@ -455,12 +616,13 @@ def _compose_components(description, target, *, seconds=30., root=None):
         references.append(dict(name=spec['name'], source=str(component[3].relative_to(root)),
                                sha256=hashlib.sha256(component[3].read_bytes()).hexdigest(),
                                placement=list(placement), automatic=spec['placement'] is None,
-                               placement_candidates=[list(p) for p in placements]))
+                               placement_candidates=[list(p) for p in placements],text_adjustments={}))
     ET.register_namespace('', NS)
     layer_order = _ordered_indices(specs)
 
     def rebuild():
-        assembly[:] = [placed_component(components[i], *references[i]['placement']) for i in layer_order]
+        assembly[:] = [placed_component(components[i], *references[i]['placement'],
+            text_adjustments=references[i]['text_adjustments']) for i in layer_order]
 
     rebuild()
     # Template matching locates each donor independently. Refine subpixel
@@ -478,7 +640,58 @@ def _compose_components(description, target, *, seconds=30., root=None):
                 return True,float('inf')
             raise
         evaluations += 1
-        return not quality['passed'], vector_quality_score(quality)+quality['overlap_mse']
+        # Intermediates may have the right donor slightly displaced. A large
+        # local line penalty can rank that worse than omitting it entirely.
+        # Search by whole-scene raster fit; acceptance still requires every
+        # original vector, line, region and overlap gate above.
+        raster_score=(quality['normalized_mse']+.2*(1-quality['edge_alignment'])
+                      +.1*(1-quality['foreground_iou']))
+        return not quality['passed'], raster_score+quality['overlap_mse']
+
+    def refine_native_text():
+        nonlocal best
+        from src.iCCModules.imageCompositeConverterCanvas import _mapping
+        from src.imageConverterSample import NUMBER
+        for fraction in (2.,1.,.5,.25):
+            for sweep in range(3):
+                changed=False
+                for index,(component,ref) in enumerate(zip(components,references)):
+                    node,cw,ch,_=component
+                    view=list(map(float,NUMBER.findall(node.get('viewBox'))))
+                    mx,my,_,_=_mapping(node,cw,ch,view)
+                    scale=ref['placement'][2]
+                    texts=[n for n in node.iter() if n.tag.rsplit('}',1)[-1]=='text']
+                    for text_index,text in enumerate(texts):
+                        try:
+                            size=float(text.get('font-size','16').removesuffix('px'))
+                            float(text.get('x','0'));float(text.get('y','0'))
+                        except ValueError:
+                            continue
+                        steps=(fraction/max(abs(mx*scale),1e-9),fraction/max(abs(my*scale),1e-9),
+                               fraction/max(abs(mx*scale*size),1e-9),fraction/max(abs(my*scale*size),1e-9))
+                        for axis,step in enumerate(steps):
+                            for sign in (-1,1):
+                                if not best[0] or time.monotonic()>=deadline or (session and session.reason()):
+                                    return
+                                previous=ref['text_adjustments'].get(text_index)
+                                values=list(previous or (0.,0.,1.,1.))
+                                values[axis]+=sign*step
+                                trial=dict(ref['text_adjustments']);trial[text_index]=values
+                                try:
+                                    candidate=placed_component(component,*ref['placement'],text_adjustments=trial)
+                                except ValueError:
+                                    continue
+                                layer=layer_order.index(index)
+                                assembly[layer]=candidate
+                                score=rank()
+                                if score<best:
+                                    ref['text_adjustments']=trial
+                                    best,changed=score,True
+                                else:
+                                    assembly[layer]=placed_component(component,*ref['placement'],
+                                        text_adjustments=ref['text_adjustments'])
+                if not changed:
+                    break
 
     if time.monotonic() < deadline:
         best = rank()
@@ -500,12 +713,18 @@ def _compose_components(description, target, *, seconds=30., root=None):
                     rebuild()
                     score = rank()
                     expanded.append((score, trial))
+                    if not score[0]:
+                        break  # Complete assembly already passes every pixel gate.
+                if expanded and not min(expanded,key=lambda item:item[0])[0][0]:
+                    break
             if expanded:
                 beam = sorted([*beam, *expanded], key=lambda item:item[0])[:4]
             best, state = beam[0]
             for item, value in zip(references, state):
                 item['placement'] = list(value)
             rebuild()
+            if not best[0]:
+                break
         if session:
             session.record(event='component_joint_localization', beam_width=4,
                 alternatives=[len(ref['placement_candidates']) for ref in references],
@@ -533,6 +752,8 @@ def _compose_components(description, target, *, seconds=30., root=None):
                         rebuild()
             if not changed or time.monotonic() >= deadline:
                 break
+        if best[0]:
+            refine_native_text()
         for fraction in (1., .5, .25):
             if not best[0]:
                 break
@@ -549,20 +770,36 @@ def _compose_components(description, target, *, seconds=30., root=None):
                                 break
                             trial = list(ref['placement'])
                             trial[axis] += sign*step
+                            if axis==2:
+                                # Scaling around the painted centre avoids
+                                # coupling a size correction to a large shift.
+                                trial[0]-=(bx0+bx1)*.5*sign*step
+                                trial[1]-=(by0+by1)*.5*sign*step
                             x, y, scale = trial
                             if (scale <= 0 or x+bx0*scale < 0 or y+by0*scale < 0
                                     or x+bx1*scale > width or y+by1*scale > height):
                                 continue
                             layer = layer_order.index(index)
-                            assembly[layer] = placed_component(component, *trial)
+                            assembly[layer] = placed_component(component, *trial, text_adjustments=ref['text_adjustments'])
                             score = rank()
                             if score < best:
                                 ref['placement'], best, changed = trial, score, True
                             else:
-                                assembly[layer] = placed_component(component, *ref['placement'])
+                                assembly[layer] = placed_component(component, *ref['placement'], text_adjustments=ref['text_adjustments'])
                 if not changed or not best[0] or time.monotonic() >= deadline:
                     break
+        if best[0] and time.monotonic()<deadline:
+            refine_native_text()
     svg = ET.tostring(assembly, encoding='unicode')
+    if any(ref['placement'][0]<0 or ref['placement'][1]<0
+           or ref['placement'][0]+component[1]*ref['placement'][2]>width
+           or ref['placement'][1]+component[2]*ref['placement'][2]>height
+           for component,ref in zip(components,references)):
+        # Keep the checked foreground pose when only viewport/backing margins
+        # extend beyond the observed canvas. The exact root clip also makes
+        # the atomic exporter retain these measured native bytes unchanged.
+        from src.iCCModules.imageCompositeConverterCanvas import observed_viewport_crop
+        svg=observed_viewport_crop(svg,width,height)
     for index, ref in enumerate(references):
         ref['layer'] = layer_order.index(index)
     validate_components(svg, description, root)
