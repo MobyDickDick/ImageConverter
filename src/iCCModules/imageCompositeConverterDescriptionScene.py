@@ -53,7 +53,7 @@ def mask_symmetry_line_references(text):
     the symmetry predicate avoids treating ordinary horizontal lines as axes.
     """
     pattern = (r'\bsymmetr\w*\s+(?:bezüglich|in\s+bezug\s+auf|zu)\s+'
-               r'(?P<axis>(?:der|die|einer|eine)\s+'
+               r'(?P<axis>(?:(?:der|die|einer|eine)\s+)?'
                r'(?:horizontal|vertikal|waagerecht|senkrecht)[enrms]*\s+linie)\b')
     chars = list(text)
     for match in re.finditer(pattern,text,re.I):
