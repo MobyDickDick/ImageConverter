@@ -1,5 +1,9 @@
 {
   "new": [
+    "tests/test_pump_draft_retention.py::test_symmetry_reference_without_article_keeps_the_pump_start",
+    "tests/test_pump_draft_retention.py::test_axis_mask_preserves_an_independently_declared_painted_line",
+    "tests/test_pump_draft_retention.py::test_progress_publication_retries_a_windows_reader_lock",
+    "tests/test_pump_draft_retention.py::test_passing_pump_start_outranks_a_poor_draft_with_unresolved_symmetry",
     "tests/test_svg_components.py::test_component_letter_is_refitted_as_native_text_without_rewriting_donor",
     "tests/test_svg_components.py::test_colored_canvas_backing_still_counts_as_physical_paint",
     "tests/test_svg_components.py::test_component_viewport_crop_cannot_hide_a_changed_canvas",

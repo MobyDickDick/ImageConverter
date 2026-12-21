@@ -38,8 +38,13 @@ def standards_quality(target, svg):
 
 
 def atomic_preview(path: Path, svg: str) -> None:
-    temporary = path.with_suffix('.svg.tmp')
-    temporary.write_text(svg, encoding='utf-8')
+    atomic_text(path, svg)
+
+
+def atomic_text(path: Path, text: str) -> None:
+    """Publish worker artifacts despite short-lived Windows reader locks."""
+    temporary = path.with_suffix(path.suffix+'.tmp')
+    temporary.write_text(text, encoding='utf-8')
     for attempt in range(6):
         try:
             temporary.replace(path)
