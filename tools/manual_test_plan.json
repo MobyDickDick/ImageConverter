@@ -1,5 +1,7 @@
 {
   "new": [
+    "tests/test_gui_preview.py::test_continuation_summary_belongs_to_the_delivered_model",
+    "tests/test_arrow_pair_runtime.py::test_dual_arrow_runtime_binds_only_its_own_full_source",
     "tests/test_converging_circle_line_contract.py::test_triangle_vertex_contact_keeps_both_observed_genitive_spellings",
     "tests/test_converging_circle_line_contract.py::test_outline_symmetry_is_bound_without_inventing_a_tip_direction",
     "tests/test_description_language.py::test_misspelled_background_preserves_triangle_fill_negation_and_quoted_label",

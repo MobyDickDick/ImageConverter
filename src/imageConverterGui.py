@@ -1820,11 +1820,13 @@ def reject_description_result(result: Path, job: dict, *, previous_result: Path 
 def collect_geometric_draft(folder: Path, job: dict) -> None:
     """Keep an image-driven draft without awarding semantic acceptance."""
     candidate = folder/'geometric-draft.svg'
-    # Search diagnostics belong to the attempt, even when no candidate earns
-    # delivery. Both worker backends persist the same progress journal.
+    # Keep attempt diagnostics separate from the delivered model's certificate.
+    # Rejected continuation candidates must not replace its search summary.
     summary=search_summary(folder/'output') or search_summary(folder)
     if summary is not None:
-        job['search_summary']=summary
+        job['continuation_search_summary']=summary
+        if not job.get('result'):
+            job['search_summary']=summary
     if not candidate.is_file():
         if not job.get('result'):
             job.update(status='error', result=False, quality='warning',
@@ -1873,6 +1875,10 @@ def collect_geometric_draft(folder: Path, job: dict) -> None:
     if previous and old_rank <= rank:
         return
     shutil.copyfile(candidate, folder/'result.svg')
+    if summary is not None:
+        job['search_summary']=summary
+    else:
+        job.pop('search_summary', None)
     job.pop('result_rejection', None)
     try:
         search_report = json.loads(candidate.with_suffix('.json').read_text(encoding='utf-8'))
