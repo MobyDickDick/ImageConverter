@@ -10,7 +10,7 @@ Die historische Ausgangsliste bleibt unverändert. Statusangaben unten beschreib
 | G02 – Vergleich und Auswahl von Vorlagenkandidaten | Gezielter Kreuzpanel-Test lokal grün; ursprünglicher CI-Fehler noch nicht durch neue CI geschlossen |
 | G03 – Katalogbeschreibung und veraltete Texterwartungen | 31 Tests beider Module lokal grün; eigener Commit, noch nicht gepusht |
 | G04 – CMD-Start/Stop und Python-Testumgebung | 35 Server-Tests lokal grün; eigener Commit, noch nicht gepusht |
-| G05 – Startfilter und Topologie-Reihenfolge | offen |
+| G05 – Startfilter und Topologie-Reihenfolge | 75 Startfilter-/Geometrie-/Suchverlaufsprüfungen lokal grün; eigener Commit, noch nicht gepusht |
 | G06 – GUI-Ausgabe ohne vollständigen Modellnachweis | offen |
 | G07 – Flammenmodell und Katalogvergleich | offen |
 | G08 – Kurzbeschriftung: Zeitüberschreitung | offen |
@@ -54,3 +54,9 @@ AC0304_2L_sia zeigt ein weisses Konturdreieck mit linker Spitze und senkrechter 
 AC0402 und AC0402_1 beschreiben inzwischen zwei eigenständige Linien im Kreis. Ihr bestehender Katalogtest prüft nun genau einen Kreis, zwei Linien, vollständiges Inventar und horizontale Symmetrie. Die übrige, weiterhin ausdrücklich als Dreieckskontur beschriebene AC0402_2-Variante behält die bisherigen Kontur- und Füllflächenerwartungen. Alle ausgeschlossenen Varianten müssen weiterhin ohne Katalogverweis auskommen. Keine Bild- oder Katalogdaten wurden geändert.
 
 **Alle 31 Tests in `tests/test_ac0304_outline_description.py` und `tests/test_right_pump_recheck.py` bestanden**. Quellfingerabdruck vor/nach der Prüfung identisch: `50434b0e0917ed5d0c540275df0835be10a92accde0a2a0487e6d19f31cb2007`. Vier zugehörige alte Fehlereinträge wurden vor der tatsächlichen Nachprüfung bei freier Testsperre entfernt. Es handelt sich um angepasste bestehende Testfälle, einschliesslich der entsprechend umbenannten Orientierungsprüfung; keine neuen Fälle für Stufe `new`. Lokale Nachweise: `.tmp/group-fixes/G03/`.
+
+## G05: Startfilter-Testdouble folgt der strengen Geometrieprüfung
+
+Die Suche prüft Startvorlagen vor der Topologie über `validate_proposal_geometry(..., compiled_only=True)`. Der alte Test ersetzte noch `validate_search_inventory`; seine absichtlich nicht als SVG ausgeführten Startplatzhalter wurden deshalb vorher von der echten Geometrieprüfung verworfen. Das bestehende Testdouble ersetzt jetzt den tatsächlich verwendeten Guard und verlangt ausdrücklich `compiled_only=True` sowie das übersetzte Quadrat-Inventar. Erlaubte und verbotene Starts müssen weiterhin vor Topologieaufbau beziehungsweise Neuprogrammierung geprüft werden. Der Produktfilter bleibt unverändert.
+
+**Alle 75 Tests in `tests/test_search_start_scope.py`, `tests/test_partial_geometry_contract.py` und `tests/test_sample_history_contract.py` bestanden**. Die zusätzlichen bestehenden Module prüfen echte bekannte Geometrie und den Schutz vor fremden Startvorlagen. Quellfingerabdruck vor/nach identisch: `93a70d072191b17d16e8acf3a1215145de37241d14c1053b5c87b94e5dcdf161`. Genau zwei zugehörige alte Fehleranzeigen wurden vor der echten Nachprüfung bei freier Testsperre entfernt. Keine neuen Testfälle für Stufe `new`. Lokale Nachweise: `.tmp/group-fixes/G05/`.
