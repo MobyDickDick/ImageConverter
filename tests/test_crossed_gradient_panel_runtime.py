@@ -135,3 +135,22 @@ def test_user_workbench_all_seventeen_transformed_panels_keep_the_minus(case):
     WORKBENCH_DESCRIPTION+' ohne Kreuz'])
 def test_workbench_wording_keeps_conflicting_structures_rejected(description):
     assert fit(render(WORKBENCH_SVG,40,80),description) is None
+
+
+def test_stacked_fixture_recovers_the_observed_rim_from_antialiased_paper():
+    fixture = ROOT/'tests/fixtures/sample_contrast'
+    image = cv2.imread(str(fixture/'source.png'))
+    result = fit(image, (fixture/'description.txt').read_text(encoding='utf-8'))
+    assert result is not None
+    assert result['details']['passed']
+    assert result['details']['profile_error_p95'] <= 8
+    assert measure_quality(image,result['svg'])['satisfactory']
+    root = ET.fromstring(result['svg'])
+    assert root.get('viewBox') == '0 0 40 80'
+    assert len(root.findall('.//s:polygon',NS)) == 2
+    assert not root.findall('.//s:image',NS)
+    from src.imageConverterTemplateTopology import TemplateTopology
+    reference = (fixture/'sample.svg').read_text(encoding='utf-8')
+    guard = TemplateTopology(reference,40,80)
+    assert guard.shapes is not None and guard.cross_pairs
+    assert not guard.error(result['svg'])
