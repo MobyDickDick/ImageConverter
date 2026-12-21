@@ -1,5 +1,6 @@
 {
   "new": [
+    "tests/test_partitioned_rhombus.py::test_production_objective_retains_a_complete_rhombus_checkpoint",
     "tests/test_description_scene.py::test_explicit_rotation_rebinds_only_the_inherited_handle_direction",
     "tests/test_description_scene.py::test_handle_apposition_does_not_duplicate_or_remove_a_separate_line",
     "tests/test_gui_preview.py::test_continuation_summary_belongs_to_the_delivered_model",

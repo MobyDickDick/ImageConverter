@@ -321,7 +321,8 @@ def test_handle_apposition_does_not_duplicate_or_remove_a_separate_line(tail, ex
     assert assertions['description_scene']['inventory'] == dict(circle=1, line=expected)
 
 
-@pytest.mark.parametrize('rotation,expected_conflict', [('90° nach links gedreht', False), ('unverändert', True)])
+@pytest.mark.parametrize('rotation,expected_conflict', [('90° nach links gedreht', False), ('unverändert', True),
+                                                        ('nicht 90° nach links gedreht', True)])
 def test_explicit_rotation_rebinds_only_the_inherited_handle_direction(rotation, expected_conflict):
     import math
     parent = description_assertions('Ein Kreis mit Griff nach unten. Der Griff liegt auf einer Symmetrieachse des Kreises.')

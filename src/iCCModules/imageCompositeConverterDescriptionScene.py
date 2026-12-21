@@ -461,6 +461,9 @@ def scene_search_program(scene, fallback):
 def rebind_inherited_scene(description, assertions, parent_assertions):
     """Rebind alias overrides after merging inventories, retaining source IDs."""
     scene = description_scene(description, assertions, assertions.get('primitive_program'))
+    rotation_override = re.search(r'\b(?:90|180|270)\s*°?[^.]{0,35}\bgedreht\b', description, re.I)
+    if rotation_override and re.search(r'\b(?:nicht|ohne|kein\w*)\s*$', description[:rotation_override.start()], re.I):
+        rotation_override = None
     parent = parent_assertions.get('description_scene')
     if parent:
         scene['inherited_sources'] = [deepcopy(parent['source']), *deepcopy(parent.get('inherited_sources', []))]
@@ -499,7 +502,7 @@ def rebind_inherited_scene(description, assertions, parent_assertions):
                                         and r[key] != inherited[key]
                                         for key in ('anchors', 'corners', 'direction'))]
                 if (incompatible and inherited['kind']=='attached'
-                        and re.search(r'\b(?:90|180|270)\s*°?[^.]{0,35}\bgedreht\b', description, re.I)):
+                        and rotation_override):
                     # An explicit quarter-turn override owns the new handle
                     # direction; other inherited predicates remain binding.
                     continue
