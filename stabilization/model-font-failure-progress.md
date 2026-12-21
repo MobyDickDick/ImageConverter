@@ -8,7 +8,7 @@ Die historische Ausgangsliste bleibt unverändert. Statusangaben unten beschreib
 |---|---|
 | G01 – Gemeinsame Ausrichtung und Erhalt der Vorlagenteile | 37 gezielte Prüfungen grün; erneute CI-Prüfung ausstehend |
 | G02 – Vergleich und Auswahl von Vorlagenkandidaten | Gezielter Kreuzpanel-Test lokal grün; ursprünglicher CI-Fehler noch nicht durch neue CI geschlossen |
-| G03 – Katalogbeschreibung und veraltete Texterwartungen | offen |
+| G03 – Katalogbeschreibung und veraltete Texterwartungen | 31 Tests beider Module lokal grün; eigener Commit, noch nicht gepusht |
 | G04 – CMD-Start/Stop und Python-Testumgebung | 35 Server-Tests lokal grün; eigener Commit, noch nicht gepusht |
 | G05 – Startfilter und Topologie-Reihenfolge | offen |
 | G06 – GUI-Ausgabe ohne vollständigen Modellnachweis | offen |
@@ -46,3 +46,11 @@ Noch ausstehend: neue plattformübergreifende CI-Prüfung für G01/G02, Bearbeit
 Der isolierte Checkout besitzt keine eigene `.venv`. Der CMD-Starttest fiel deshalb auf ein anderes `python` aus `PATH` zurück, dem die geprüften Abhängigkeiten fehlten. Nur die Umgebung dieses bestehenden Integrationstests setzt nun das Verzeichnis von `sys.executable` an den Anfang von `PATH`. Die realen CMD-Start-/Stop-Skripte und sämtliche Serverprüfungen bleiben unverändert.
 
 **Alle 35 Tests in `tests/test_catalog_quality_server.py` bestanden**, darunter tatsächlicher Start und Stopp des Webservers. Quellfingerabdruck vor/nach der Prüfung identisch: `1fca16f224e97059f5723321db991e801ee24018c65d1f2e188b083ea5055143`. Der einzelne korrigierte historische Fehler wurde vor dem Test bei freier Testsperre entfernt; sein neues positives Ergebnis stammt aus dem echten Wiederholungslauf. Keine neuen Testfälle; Auswahl `new` bleibt leer. Lokale Nachweise: `.tmp/group-fixes/G04/`.
+
+## G03: bestehende Tests prüfen die aktuellen Katalogverträge
+
+AC0304_2L_sia zeigt ein weisses Konturdreieck mit linker Spitze und senkrechter rechter Seite. Die aktuelle Katalogbeschreibung benennt diese Seite und horizontale Symmetrie; der bisherige Test verlangte die alte Abwärtsrichtung und vertikale Symmetrie. Der angepasste bestehende Test prüft jetzt das genaue Kreis-/Dreiecks-Inventar, die semantisch erkannte Konturfüllung, die rechte senkrechte Seite, Randberührung und horizontale Symmetrie. Der separate synthetische Abwärts-IR-Test bleibt unverändert.
+
+AC0402 und AC0402_1 beschreiben inzwischen zwei eigenständige Linien im Kreis. Ihr bestehender Katalogtest prüft nun genau einen Kreis, zwei Linien, vollständiges Inventar und horizontale Symmetrie. Die übrige, weiterhin ausdrücklich als Dreieckskontur beschriebene AC0402_2-Variante behält die bisherigen Kontur- und Füllflächenerwartungen. Alle ausgeschlossenen Varianten müssen weiterhin ohne Katalogverweis auskommen. Keine Bild- oder Katalogdaten wurden geändert.
+
+**Alle 31 Tests in `tests/test_ac0304_outline_description.py` und `tests/test_right_pump_recheck.py` bestanden**. Quellfingerabdruck vor/nach der Prüfung identisch: `50434b0e0917ed5d0c540275df0835be10a92accde0a2a0487e6d19f31cb2007`. Vier zugehörige alte Fehlereinträge wurden vor der tatsächlichen Nachprüfung bei freier Testsperre entfernt. Es handelt sich um angepasste bestehende Testfälle, einschliesslich der entsprechend umbenannten Orientierungsprüfung; keine neuen Fälle für Stufe `new`. Lokale Nachweise: `.tmp/group-fixes/G03/`.
