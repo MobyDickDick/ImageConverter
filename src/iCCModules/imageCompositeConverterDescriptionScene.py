@@ -385,7 +385,9 @@ def description_scene(description, assertions, program=None):
             kelle = re.search(r'(?i:\bkelle\b)',description)
             directed_handle = re.search(
                 r'(?i:\bgriff\b[^.()]{0,55}?\b(?:nach|gegen)\s+(rechts|links|oben|unten)\b)', description)
-            if kelle or directed_handle:
+            if kelle or (directed_handle and not any(
+                    r['kind']=='attached' and r['objects']==[circles[0]['id'],lines[0]['id']]
+                    for r in relations)):
                 handle = directed_handle or re.search(r'(?i:\b(?:griff|linie)\s+(?:(?:nach|gegen)\s+)?(rechts|links|oben|unten)\b)',description)
                 claims.append((handle or kelle,directions[handle[1].casefold()] if handle else None))
             for match,direction in claims:

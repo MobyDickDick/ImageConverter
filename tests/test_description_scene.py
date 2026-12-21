@@ -335,3 +335,15 @@ def test_explicit_rotation_rebinds_only_the_inherited_handle_direction(rotation,
     assert any(r['kind']=='attached' and r['direction']==math.pi for r in scene['relations'])
     assert any(r['kind']=='axial' for r in scene['relations'])
     assert not scene['uncompiled_relations']
+
+
+
+def test_connector_direction_keeps_the_declared_circle_attachment_side():
+    import math
+    text = ('Drei Dreiecke berühren sich in einer gemeinsamen Spitze. '
+            'Von der gemeinsamen Spitze führt ein waagerechter gerader Griff nach rechts '
+            'zur linken Seite einer hellen Kreisscheibe mit dunkler Randkontur.')
+    scene = description_assertions(text)['description_scene']
+    attached = [r for r in scene['relations'] if r['kind']=='attached']
+    assert len(attached)==1 and attached[0]['direction']==math.pi
+    assert any(r['kind']=='coincident' for r in scene['relations'])
