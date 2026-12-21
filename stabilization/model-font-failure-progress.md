@@ -7,10 +7,10 @@ Die historische Ausgangsliste bleibt unverändert. Statusangaben unten beschreib
 | Gruppe | Stand |
 |---|---|
 | G01 – Gemeinsame Ausrichtung und Erhalt der Vorlagenteile | 37 lokale Prüfungen sowie aktuelle Windows-/Linux-CI grün |
-| G02 – Vergleich und Auswahl von Vorlagenkandidaten | Gezielter Kreuzpanel-Test lokal grün; ursprünglicher CI-Fehler noch nicht durch neue CI geschlossen |
-| G03 – Katalogbeschreibung und veraltete Texterwartungen | 31 Tests beider Module lokal grün; eigener Commit, noch nicht gepusht |
-| G04 – CMD-Start/Stop und Python-Testumgebung | 35 Server-Tests lokal grün; eigener Commit, noch nicht gepusht |
-| G05 – Startfilter und Topologie-Reihenfolge | 75 Startfilter-/Geometrie-/Suchverlaufsprüfungen lokal grün; eigener Commit, noch nicht gepusht |
+| G02 – Vergleich und Auswahl von Vorlagenkandidaten | lokal sowie erneute shared-search-context-CI für c67fced16 grün |
+| G03 – Katalogbeschreibung und veraltete Texterwartungen | 31 Tests beider Module lokal grün; eigener geprüfter Commit; erneute CI ausstehend |
+| G04 – CMD-Start/Stop und Python-Testumgebung | 35 Server-Tests lokal grün; eigener geprüfter Commit; erneute CI ausstehend |
+| G05 – Startfilter und Topologie-Reihenfolge | 75 Startfilter-/Geometrie-/Suchverlaufsprüfungen lokal grün; eigener geprüfter Commit; erneute CI ausstehend |
 | G06 – GUI-Ausgabe ohne vollständigen Modellnachweis | offen |
 | G07 – Flammenmodell und Katalogvergleich | offen |
 | G08 – Kurzbeschriftung: Zeitüberschreitung | offen |
@@ -67,4 +67,6 @@ Die Suche prüft Startvorlagen vor der Topologie über `validate_proposal_geomet
 
 Die spezialisierte Jobabfrage war auf die ersten 30 Jobs begrenzt. Der anschliessende Audit aller 18 alten Workflow-Läufe erfasst vollständig 105 Jobs und 13 fehlgeschlagene Jobs. Vier zusätzlich eingelesene Jobprotokolle ergänzen zwei weitere unterschiedliche Fehler (Schriftmessung G25 und vorhandener Workbench-Einzelfall G26). Die Ausgangsliste wurde auf 58 unterschiedliche Fälle in 26 Gruppen vervollständigt; lokale Ergebnisse und ursprünglicher Quellfingerabdruck bleiben unverändert. Der Nachtrag dokumentiert die zunächst unvollständige Abfrage ausdrücklich.
 
-[Sample seed diversity für c67fced16](https://github.com/MobyDickDick/ImageConverter/actions/runs/50880427302) ist vollständig grün: aktuelle Revision und historische Vergleichsrevision jeweils unter Windows und Linux. Damit ist G01 zusätzlich zur gezielten lokalen Prüfung plattformübergreifend bestätigt. G02 bleibt bis zur erneuten eigenen CI-Prüfung offen.
+[Sample seed diversity für c67fced16](https://github.com/MobyDickDick/ImageConverter/actions/runs/50880427302) ist vollständig grün: aktuelle Revision und historische Vergleichsrevision jeweils unter Windows und Linux. Damit ist G01 zusätzlich zur gezielten lokalen Prüfung plattformübergreifend bestätigt. G02 ist inzwischen ebenfalls durch die erneute eigene CI-Prüfung bestätigt.
+
+[Shared search context für c67fced16](https://github.com/MobyDickDick/ImageConverter/actions/runs/50880426689/job/157050298762) ist erfolgreich, einschliesslich des zuvor roten Kreuzpanel-Falls. Für c67fced16 sind insgesamt bereits 15 Workflow-Gruppen erfolgreich; bekannte Panel-/Katalogfehler bleiben rot und der erweiterte Sammellauf ist noch aktiv. G03, G04 und G05 sind separat lokal geprüft und committed. G23 bleibt in Arbeit; ungeprüfte G23-Änderungen sind nicht Teil dieses gepushten Zwischenstands.
