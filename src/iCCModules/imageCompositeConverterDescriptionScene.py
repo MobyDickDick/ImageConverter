@@ -62,12 +62,27 @@ def mask_symmetry_line_references(text):
     return ''.join(chars)
 
 
+
+def mask_handle_line_appositions(text):
+    """A parenthetical line explains the preceding handle, without adding one."""
+    chars = list(text)
+    pattern = (r'\bgriff\b[^().;!?]{0,80}\(\s*'
+               r'(?:(?:eine|als)\s+)?(?:(?:(?:dunkel|hell)?(?:grau|rot|blau|grün|gelb)|'
+               r'schwarz|weiss|weiß|gerad|dünn|breit|senkrecht|waagerecht|horizontal|vertikal)[enrms]*\s+){0,4}'
+               r'(?P<line>linie)\s+'
+               r'(?:hinter|vor)\s+(?:dem|den)\s+kreis\s*\)')
+    for match in re.finditer(pattern, text, re.I):
+        start, end = match.span('line')
+        chars[start:end] = ' '*(end-start)
+    return ''.join(chars)
+
+
 def mentions(description):
     """Offsets always refer to the supplied text, never a normalized copy."""
     text = str(description or '')
     # Replace quoted labels with spaces so their offsets and case stay intact.
-    words = mask_symmetry_line_references(re.sub(
-        r'"[^"\n]*"|„[^“\n]*“', lambda m: ' '*len(m[0]), text))
+    words = mask_handle_line_appositions(mask_symmetry_line_references(re.sub(
+        r'"[^"\n]*"|„[^“\n]*“', lambda m: ' '*len(m[0]), text)))
     result = []
     for match in MENTION.finditer(words):
         before = words[:match.start()]
@@ -368,8 +383,10 @@ def description_scene(description, assertions, program=None):
             # Expand the composite noun once in the description compiler, even
             # when paint qualifiers prevent the minimal scene grammar matching.
             kelle = re.search(r'(?i:\bkelle\b)',description)
-            if kelle:
-                handle = re.search(r'(?i:\b(?:griff|linie)\s+(?:(?:nach|gegen)\s+)?(rechts|links|oben|unten)\b)',description)
+            directed_handle = re.search(
+                r'(?i:\bgriff\b[^.()]{0,55}?\b(?:nach|gegen)\s+(rechts|links|oben|unten)\b)', description)
+            if kelle or directed_handle:
+                handle = directed_handle or re.search(r'(?i:\b(?:griff|linie)\s+(?:(?:nach|gegen)\s+)?(rechts|links|oben|unten)\b)',description)
                 claims.append((handle or kelle,directions[handle[1].casefold()] if handle else None))
             for match,direction in claims:
                 relation = dict(kind='attached',objects=[circles[0]['id'],lines[0]['id']],direction=direction)
@@ -481,6 +498,11 @@ def rebind_inherited_scene(description, assertions, parent_assertions):
                                 and any(r.get(key) is not None and inherited.get(key) is not None
                                         and r[key] != inherited[key]
                                         for key in ('anchors', 'corners', 'direction'))]
+                if (incompatible and inherited['kind']=='attached'
+                        and re.search(r'\b(?:90|180|270)\s*°?[^.]{0,35}\bgedreht\b', description, re.I)):
+                    # An explicit quarter-turn override owns the new handle
+                    # direction; other inherited predicates remain binding.
+                    continue
                 if incompatible:
                     scene['issues'].append(dict(code='conflicting_inherited_relation',
                         inherited=deepcopy(inherited), overrides=deepcopy(incompatible)))

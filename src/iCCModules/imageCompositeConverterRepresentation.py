@@ -81,8 +81,8 @@ def description_object_limits(text):
             inventory['text'] = 1
         return inventory
     words = re.sub(r'"[^"\n]*"|„[^“\n]*“', '', text).casefold()
-    from src.iCCModules.imageCompositeConverterDescriptionScene import mask_symmetry_line_references
-    words = mask_symmetry_line_references(words)
+    from src.iCCModules.imageCompositeConverterDescriptionScene import mask_symmetry_line_references, mask_handle_line_appositions
+    words = mask_handle_line_appositions(mask_symmetry_line_references(words))
     # Keep the fitter's original wording intact; this is an inventory synonym.
     words = re.sub(r'\brechteckig[enrms]*\s+feld\b', 'rechteck', words)
     words = re.sub(r'\brechteckfl(?:ä|ae)che\b', 'ein rechteck', words)
