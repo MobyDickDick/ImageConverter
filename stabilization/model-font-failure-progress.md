@@ -9,7 +9,7 @@ Die historische Ausgangsliste bleibt unverändert. Statusangaben unten beschreib
 | G01 – Gemeinsame Ausrichtung und Erhalt der Vorlagenteile | 37 gezielte Prüfungen grün; erneute CI-Prüfung ausstehend |
 | G02 – Vergleich und Auswahl von Vorlagenkandidaten | Gezielter Kreuzpanel-Test lokal grün; ursprünglicher CI-Fehler noch nicht durch neue CI geschlossen |
 | G03 – Katalogbeschreibung und veraltete Texterwartungen | offen |
-| G04 – CMD-Start/Stop und Python-Testumgebung | offen |
+| G04 – CMD-Start/Stop und Python-Testumgebung | 35 Server-Tests lokal grün; eigener Commit, noch nicht gepusht |
 | G05 – Startfilter und Topologie-Reihenfolge | offen |
 | G06 – GUI-Ausgabe ohne vollständigen Modellnachweis | offen |
 | G07 – Flammenmodell und Katalogvergleich | offen |
@@ -40,3 +40,9 @@ Nachprüfung: **27 Tests in `tests/test_sample_orientation.py` und 10 Tests in `
 Keine neuen Testfälle hinzugefügt; bestehende Fälle gehören zu `rest`. Die vier zugehörigen alten Fehleranzeigen wurden bei inaktivem Testlauf entfernt; danach wurden die bestandenen Ergebnisse ausschliesslich durch die tatsächliche Wiederholungsprüfung eingetragen. Andere Fehleranzeigen bleiben bestehen. Die vollständigen lokalen Nachweise liegen unter `.tmp/group-fixes/G01/`.
 
 Noch ausstehend: neue plattformübergreifende CI-Prüfung für G01/G02, Bearbeitung der übrigen Gruppen und ein abschliessender regulärer Gesamtlauf. Es wird noch kein vollständig grüner Gesamtstand behauptet.
+
+## G04: CMD-Integration verwendet den getesteten Interpreter
+
+Der isolierte Checkout besitzt keine eigene `.venv`. Der CMD-Starttest fiel deshalb auf ein anderes `python` aus `PATH` zurück, dem die geprüften Abhängigkeiten fehlten. Nur die Umgebung dieses bestehenden Integrationstests setzt nun das Verzeichnis von `sys.executable` an den Anfang von `PATH`. Die realen CMD-Start-/Stop-Skripte und sämtliche Serverprüfungen bleiben unverändert.
+
+**Alle 35 Tests in `tests/test_catalog_quality_server.py` bestanden**, darunter tatsächlicher Start und Stopp des Webservers. Quellfingerabdruck vor/nach der Prüfung identisch: `1fca16f224e97059f5723321db991e801ee24018c65d1f2e188b083ea5055143`. Der einzelne korrigierte historische Fehler wurde vor dem Test bei freier Testsperre entfernt; sein neues positives Ergebnis stammt aus dem echten Wiederholungslauf. Keine neuen Testfälle; Auswahl `new` bleibt leer. Lokale Nachweise: `.tmp/group-fixes/G04/`.
