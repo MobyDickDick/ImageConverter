@@ -1,16 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40">
-  <defs>
-    <linearGradient id="panelGradient" gradientUnits="userSpaceOnUse" x1="2.060" y1="2.060" x2="37.940" y2="2.060">
-      <stop offset="0%" stop-color="#e4657b"/>
-      <stop offset="60%" stop-color="#e02049"/>
-      <stop offset="100%" stop-color="#e4657b"/>
-    </linearGradient>
-  <clipPath id="innerRect"><rect x="2.06" y="2.06" width="35.88" height="35.88"/></clipPath>
-  </defs>
-  <g data-output-variation="1" transform="translate(-0.0103 -0.0195) rotate(-0.0214 20.0000 20.0000)">
-
-  <rect x="0" y="0" width="40" height="40" fill="#ffffff" stroke="none"/>
-  <rect x="2.060" y="2.060" width="35.880" height="35.880" fill="url(#panelGradient)" stroke="none"/>
-  <rect x="2.06" y="2.06" width="35.88" height="35.88" fill="none" stroke="#bebebe" stroke-width="0.80"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" version="1.1" id="svg2" viewBox="0 0 40 40" overflow="hidden">
+  <defs id="defs2" />
+  <circle cx="19.9984" cy="-20.0364" r="18.921" fill="#e01e48" stroke="#7f6f6b" stroke-width="0.7949" id="circle1" transform="rotate(90)" />
+  <line x1="38.266098" y1="14.9307" x2="9.638" y2="4.0292001" stroke="#e5dad4" stroke-width="0.8973" id="line1" />
+  <line x1="38.280998" y1="25.011999" x2="9.7742004" y2="35.8946" stroke="#e5dcd6" stroke-width="0.8973" id="line2" />
+  <path d="M 29.2567,23.81408 C 28.9279,15.1964 21.7254,9.2307999 15.2164,9.4476999 8.7073996,9.6644999 3.9085996,15.4164 4.0437996,20.6471 c 0.1351,5.2306 4.6938,9.1193 8.8654004,9.0411 4.1717,-0.0782 7.299,-3.7181 7.2608,-7.0701 -0.0381,-3.3519 -2.9224,-5.8856 -5.5955,-5.8744 -2.673,0.0112 -4.7101004,2.3138 -4.7167004,4.4614 -0.0066,2.1476 1.8176004,3.7975 3.5301004,3.8153" fill="none" stroke="#e5dcd6" stroke-width="0.8898" stroke-linecap="round" id="path2" />
 </svg>
