@@ -248,7 +248,10 @@ def _refit_shared_models(source,output,description,*,seed,hard_deadline,initial_
             description_error='',description_fit_method='shared_model_portfolio',selected_model=name,
             search_seed=str(seed),initial_mse=initial_mse,initial_quality=initial_quality,
             final_mse=quality['normalized_mse'],final_quality=quality,
-            improved=initial_mse is not None and quality['normalized_mse']<initial_mse-1e-10,
+            # Resolving the recorded template rejection is an improvement,
+            # including when its baseline raster could not be measured.
+            improved=bool(template_error or (initial_mse is not None
+                          and quality['normalized_mse']<initial_mse-1e-10)),
             evaluations=session.renderings,accepted=1,alignment=None,continuation=session.report(),
             stop_reason='description_fit_complete',elapsed=round(time.monotonic()-started,2))
         atomic_json(output.with_suffix('.json'),report)
