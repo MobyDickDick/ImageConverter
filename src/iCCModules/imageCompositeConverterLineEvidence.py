@@ -49,12 +49,17 @@ class LineEvidence:
         # strokes which a single fixed Canny threshold can miss.
         # Equal mean brightness does not imply equal colour. Search channels
         # separately as well, and measure profiles in the original channels.
-        detected = list(_detect(gray))
-        channels = {gray.tobytes()}
-        for channel in np.moveaxis(np.asarray(image,dtype='uint8'),2,0):
-            if channel.tobytes() not in channels:
-                channels.add(channel.tobytes())
-                detected.extend(_detect(channel))
+        channels = {}
+        for channel in (gray, *np.moveaxis(np.asarray(image,dtype='uint8'),2,0)):
+            # Exact positive affine intensity changes have identical geometry.
+            # Keep the strongest representative; ADV significance estimation
+            # on flat, high-contrast regions can be much costlier than rendering.
+            shifted = channel.astype('int16')-int(channel.min())
+            divisor = max(1,int(np.gcd.reduce(np.unique(shifted))))
+            key = (shifted//divisor).astype('uint8').tobytes()
+            if key not in channels or np.ptp(channel)>np.ptp(channels[key]):
+                channels[key] = channel
+        detected = [points for channel in channels.values() for points in _detect(channel)]
         if not len(detected):
             return
         h, w = gray.shape

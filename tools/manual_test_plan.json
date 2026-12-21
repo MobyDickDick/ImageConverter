@@ -38,7 +38,8 @@
     "tests/test_canvas_containment.py::test_system_text_outside_the_viewport_is_contained_before_supersampling",
     "tests/test_flame_disk_runtime.py::test_bounded_detailed_crowns_preserve_native_flame_semantics",
     "tests/test_crossed_gradient_panel_runtime.py::test_stacked_fixture_recovers_the_observed_rim_from_antialiased_paper",
-    "tests/test_template_cross_union.py"
+    "tests/test_template_cross_union.py",
+    "tests/test_line_evidence_confidence.py::test_affine_color_channels_share_geometry_detection_without_losing_stroke_protection"
   ],
   "exclude_files": [
     "*plan_b*",
