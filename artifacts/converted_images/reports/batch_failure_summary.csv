@@ -1,3 +1,45 @@
 filename;status;reason;details;log_file;reachability_reason;report_code;exit_code
-AC0401_1M_sia.jpg;description_geometry_ir_no_valid_candidate;no_result;;AC0401_1M_sia_element_validation.log;stagnation;NR001;20
-GE0026.jpg;insufficient_description_no_raster_fallback;no_result;;GE0026_element_validation.log;stagnation;NR001;20
+AC0422_2_M.jpg;insufficient_description_no_raster_fallback;no_result;;AC0422_2_M_element_validation.log;stagnation;NR001;20
+AC0503_2L_sia.jpg;batch_error;SimilarityReferenceError;Platzhalterbeschreibung: fachliche Beschreibung fehlt.;AC0503_2L_sia_element_validation.log;stagnation;NR001;20
+AC0532_M_sia.jpg;batch_error;TimeoutError;"{""elapsed_seconds"": 60.047, ""limit_seconds"": 60.0, ""minimum_seconds"": 30.0, ""max_seconds"": 120.0, ""time_extensions"": 0, ""candidate_evaluations"": 0, ""model_evaluations"": 0, ""render_cache_hits"": 0, ""renderings"": 0, ""render_budget"": 10000, ""render_failures"": 0, ""global_stop_reason"": null, ""full_scene_validations"": 0, ""search_seed"": null, ""render_sequence_sha256"": ""0000000000000000000000000000000000000000000000000000000000000000"", ""stop_reason"": ""time_limit"", ""isolated"": true, ""timing_trace"": ""AC0532_M_sia_timing.jsonl"", ""observation_interruptions"": [], ""external_max_seconds"": null, ""recovered_checkpoint"": false, ""retained_output"": false}";AC0532_M_sia_deadline.json;budget_exceeded;NR002;21
+AC5030_L.jpg;description_geometry_ir_no_valid_candidate;no_result;;AC5030_L_element_validation.log;stagnation;NR001;20
+AC5041_M.jpg;description_geometry_ir_no_valid_candidate;no_result;;AC5041_M_element_validation.log;stagnation;NR001;20
+AC0832_L.jpg;batch_error;DescriptionRejected;missing_described_object_inventory;AC0832_L_element_validation.log;stagnation;NR001;20
+GE0014_S.jpg;description_geometry_ir_no_valid_candidate;no_result;;GE0014_S_element_validation.log;stagnation;NR001;20
+GE1200_M.jpg;insufficient_description_no_raster_fallback;no_result;;GE1200_M_element_validation.log;stagnation;NR001;20
+AC0538_1L_sia.jpg;batch_error;SimilarityReferenceError;Platzhalterbeschreibung: fachliche Beschreibung fehlt.;AC0538_1L_sia_element_validation.log;stagnation;NR001;20
+GE1300_S.jpg;batch_error;SimilarityReferenceError;"Referenz „DLG0018“ aufgelöst; Variantenänderung noch offen: Wie DLG0011, weißes Rechteck bedeckt jedoch fast ganzen Hintergrund. Geometrische Variante: 90° nach rechts gedreht";GE1300_S_element_validation.log;stagnation;NR001;20
+AC0412_2.jpg;insufficient_description_no_raster_fallback;no_result;;AC0412_2_element_validation.log;stagnation;NR001;20
+AC0848_S.jpg;batch_error;SimilarityReferenceError;Platzhalterbeschreibung: fachliche Beschreibung fehlt.;AC0848_S_element_validation.log;stagnation;NR001;20
+AC1002_L.jpg;batch_error;DescriptionRejected;wrong_described_labels;AC1002_L_element_validation.log;stagnation;NR001;20
+SH_Objekt2.jpg;batch_error;SimilarityReferenceError;Platzhalterbeschreibung: fachliche Beschreibung fehlt.;SH_Objekt2_element_validation.log;stagnation;NR001;20
+AC0703_1_M.jpg;description_geometry_ir_no_valid_candidate;no_result;;AC0703_1_M_element_validation.log;stagnation;NR001;20
+AC0423_1_L.jpg;insufficient_description_no_raster_fallback;no_result;;AC0423_1_L_element_validation.log;stagnation;NR001;20
+AC0412_2_S.jpg;batch_error;DescriptionRejected;primitive_relation:description_scene:uncompiled_relations:symmetry;AC0412_2_S_element_validation.log;stagnation;NR001;20
+AC0501_2L_sia.jpg;description_geometry_ir_no_valid_candidate;no_result;;AC0501_2L_sia_element_validation.log;stagnation;NR001;20
+AC0538_1M_sia.jpg;batch_error;SimilarityReferenceError;Platzhalterbeschreibung: fachliche Beschreibung fehlt.;AC0538_1M_sia_element_validation.log;stagnation;NR001;20
+z_203.jpg;insufficient_description_no_raster_fallback;no_result;;z_203_element_validation.log;stagnation;NR001;20
+GE0308.jpg;insufficient_description_no_raster_fallback;no_result;;GE0308_element_validation.log;stagnation;NR001;20
+AC0531_1M_sia.jpg;batch_error;TimeoutError;"{""elapsed_seconds"": 60.031, ""limit_seconds"": 60.0, ""minimum_seconds"": 30.0, ""max_seconds"": 120.0, ""time_extensions"": 0, ""candidate_evaluations"": 0, ""model_evaluations"": 0, ""render_cache_hits"": 0, ""renderings"": 0, ""render_budget"": 10000, ""render_failures"": 0, ""global_stop_reason"": null, ""full_scene_validations"": 0, ""search_seed"": null, ""render_sequence_sha256"": ""0000000000000000000000000000000000000000000000000000000000000000"", ""stop_reason"": ""time_limit"", ""isolated"": true, ""timing_trace"": ""AC0531_1M_sia_timing.jsonl"", ""observation_interruptions"": [], ""external_max_seconds"": null, ""recovered_checkpoint"": false, ""retained_output"": false}";AC0531_1M_sia_deadline.json;budget_exceeded;NR002;21
+AC0532_2_L.jpg;description_geometry_ir_no_valid_candidate;no_result;;AC0532_2_L_element_validation.log;stagnation;NR001;20
+AC0534_M_sia.jpg;batch_error;SimilarityReferenceError;Platzhalterbeschreibung: fachliche Beschreibung fehlt.;AC0534_M_sia_element_validation.log;stagnation;NR001;20
+GE0304_M.jpg;insufficient_description_no_raster_fallback;no_result;;GE0304_M_element_validation.log;stagnation;NR001;20
+GE0023_1_L.jpg;insufficient_description_no_raster_fallback;no_result;;GE0023_1_L_element_validation.log;stagnation;NR001;20
+GE9011_7S.jpg;batch_error;DescriptionRejected;logical_object_count:all:1:2;GE9011_7S_element_validation.log;stagnation;NR001;20
+BackColorFullScreen.JPG;batch_error;SimilarityReferenceError;Platzhalterbeschreibung: fachliche Beschreibung fehlt.;BackColorFullScreen_element_validation.log;stagnation;NR001;20
+GE0031_M.jpg;insufficient_description_no_raster_fallback;no_result;;GE0031_M_element_validation.log;stagnation;NR001;20
+GE0038_S.jpg;insufficient_description_no_raster_fallback;no_result;;GE0038_S_element_validation.log;stagnation;NR001;20
+AC0535_2M_sia.jpg;batch_error;SimilarityReferenceError;Platzhalterbeschreibung: fachliche Beschreibung fehlt.;AC0535_2M_sia_element_validation.log;stagnation;NR001;20
+GE0025.jpg;insufficient_description_no_raster_fallback;no_result;;GE0025_element_validation.log;stagnation;NR001;20
+GE1002_S.jpg;insufficient_description_no_raster_fallback;no_result;;GE1002_S_element_validation.log;stagnation;NR001;20
+GE1403_M.jpg;insufficient_description_no_raster_fallback;no_result;;GE1403_M_element_validation.log;stagnation;NR001;20
+AC0847_L.jpg;batch_error;SimilarityReferenceError;Platzhalterbeschreibung: fachliche Beschreibung fehlt.;AC0847_L_element_validation.log;stagnation;NR001;20
+weather02.jpg;description_geometry_ir_no_valid_candidate;no_result;;weather02_element_validation.log;stagnation;NR001;20
+GE9011_1M.jpg;batch_error;DescriptionRejected;logical_object_count:all:1:2;GE9011_1M_element_validation.log;stagnation;NR001;20
+AC5020_L.jpg;batch_error;TimeoutError;"{""elapsed_seconds"": 60.047, ""limit_seconds"": 60.0, ""minimum_seconds"": 30.0, ""max_seconds"": 120.0, ""time_extensions"": 0, ""candidate_evaluations"": 0, ""model_evaluations"": 0, ""render_cache_hits"": 0, ""renderings"": 0, ""render_budget"": 10000, ""render_failures"": 0, ""global_stop_reason"": null, ""full_scene_validations"": 0, ""search_seed"": null, ""render_sequence_sha256"": ""0000000000000000000000000000000000000000000000000000000000000000"", ""stop_reason"": ""time_limit"", ""isolated"": true, ""timing_trace"": ""AC5020_L_timing.jsonl"", ""observation_interruptions"": [], ""external_max_seconds"": null, ""recovered_checkpoint"": false, ""retained_output"": false}";AC5020_L_deadline.json;budget_exceeded;NR002;21
+GE0045_S.jpg;insufficient_description_no_raster_fallback;no_result;;GE0045_S_element_validation.log;stagnation;NR001;20
+GE1402_M.jpg;insufficient_description_no_raster_fallback;no_result;;GE1402_M_element_validation.log;stagnation;NR001;20
+AC0222.jpg;batch_error;ValueError;"Die freie Suche hat noch keine Konstruktion mit allen beschriebenen Verbindungen gefunden. Der Suchstand ist gespeichert; mit gleichem Seed und Profil fortsetzen.";AC0222_element_validation.log;stagnation;NR001;20
+AC0551_2_S.jpg;description_geometry_ir_no_valid_candidate;no_result;;AC0551_2_S_element_validation.log;stagnation;NR001;20
+AC0531_M_sia.jpg;batch_error;IndexError;index -1 is out of bounds for axis 0 with size 0;AC0531_M_sia_element_validation.log;stagnation;NR001;20
+NAV0020.JPG;insufficient_description_no_raster_fallback;no_result;;NAV0020_element_validation.log;stagnation;NR001;20
