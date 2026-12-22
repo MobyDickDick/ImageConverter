@@ -1,0 +1,72 @@
+# Fortschritt der Modell- und Schriftfehlerbereinigung
+
+Ausgangsbasis: [eingefrorene Fehlerliste mit vollständigem CI-Nachtrag](2026-12-21-frozen-test-baseline.md), Quellcommit `ce1f3f97e`; erstmals gesichert in `4c7500ab3`.
+
+Die historische Ausgangsliste bleibt unverändert. Statusangaben unten beschreiben gezielte Nachprüfungen; sie ersetzen keinen abschliessenden regulären Gesamtlauf.
+
+| Gruppe | Stand |
+|---|---|
+| G01 – Gemeinsame Ausrichtung und Erhalt der Vorlagenteile | 37 lokale Prüfungen sowie aktuelle Windows-/Linux-CI grün |
+| G02 – Vergleich und Auswahl von Vorlagenkandidaten | lokal sowie erneute shared-search-context-CI für c67fced16 grün |
+| G03 – Katalogbeschreibung und veraltete Texterwartungen | 31 Tests beider Module lokal grün; eigener geprüfter Commit; erneute CI ausstehend |
+| G04 – CMD-Start/Stop und Python-Testumgebung | 35 Server-Tests lokal grün; eigener geprüfter Commit; erneute CI ausstehend |
+| G05 – Startfilter und Topologie-Reihenfolge | 75 Startfilter-/Geometrie-/Suchverlaufsprüfungen lokal grün; eigener geprüfter Commit; erneute CI ausstehend |
+| G06 – GUI-Ausgabe ohne vollständigen Modellnachweis | offen |
+| G07 – Flammenmodell und Katalogvergleich | offen |
+| G08 – Kurzbeschriftung: Zeitüberschreitung | offen |
+| G09 – Quadratische Beschriftung: Zeitüberschreitung | offen |
+| G10 – Geometriesuche und zeitabhängige Fortschrittserwartung | offen |
+| G11 – Dreiecksbadge und Populationssuche | offen |
+| G12 – Radialmodell: Routenvertrag | offen |
+| G13 – Radialmodell: fehlender vollständiger Nachweis | offen |
+| G14 – GUI-Meldung nach erfolgreicher Vorlagenkorrektur | offen |
+| G15 – Zickzack: eingefrorene beschnittene Fälle | offen |
+| G16 – Gemischte Strichrollen und Symmetrie beim Suchstart | offen |
+| G17 – Referenzen und unabhängige Exportprüfung | offen |
+| G18 – Hausmodell: plattformabhängiger vollständiger Nachweis | offen |
+| G19 – Archiv-Sammelprüfung im bestehenden CI | offen |
+| G20 – Attributions- und Ablationskontrollen | offen |
+| G21 – Gemeinsame Strichbreite bei Vorlagen- und Vektorsuche | offen |
+| G22 – Dreiwegeventil: Auto-Routing und Suchdauer | offen |
+| G23 – Dreiflügel-Kreis: Kontaktrelation und GUI-Abschluss | offen |
+| G24 – Anonymer GUI-Upload: unabhängige Bildqualität | offen |
+| G25 – Schriftmessung: beobachtete rH-Ausdehnung unter Linux | offen |
+| G26 – Vorhandener CI-Workbench-Test: SVG-Abmessungen | offen |
+
+## G01: ursprüngliche Reserve für gemeinsame Ausrichtung wiederhergestellt
+
+Die Verkürzung des Ausrichtungsanteils von 75 auf 50 Prozent liess kurze Suchläufe abbrechen, bevor eine gemeinsame Drehung oder Spiegelung ausreichend angepasst war. Nachfolgende Suchwege konnten dadurch native Vorlagenteile verändern oder die erforderliche Qualität verfehlen. Die ursprünglichen 75 Prozent des verbleibenden Bildbudgets sind wiederhergestellt; die übergeordnete Bildfrist bleibt dieselbe.
+
+Nachprüfung: **27 Tests in `tests/test_sample_orientation.py` und 10 Tests in `tests/test_sample_alignment.py` bestanden**. Darunter sind alle vier G01-Ausgangsfehler, beide realen GUI-Wege und der zuvor im CI gemeldete Kreuzpanel-Vergleich. Alle wurden mit maximal fünf Minuten je Test ausgeführt. Der Quellfingerabdruck vor und nach dieser Prüfung ist identisch: `af162af6be31a4a2670db8248ef4da602c4dc6cda138476ba5b66d5eedb28727`.
+
+Keine neuen Testfälle hinzugefügt; bestehende Fälle gehören zu `rest`. Die vier zugehörigen alten Fehleranzeigen wurden bei inaktivem Testlauf entfernt; danach wurden die bestandenen Ergebnisse ausschliesslich durch die tatsächliche Wiederholungsprüfung eingetragen. Andere Fehleranzeigen bleiben bestehen. Die vollständigen lokalen Nachweise liegen unter `.tmp/group-fixes/G01/`.
+
+Noch ausstehend: neue plattformübergreifende CI-Prüfung für G01/G02, Bearbeitung der übrigen Gruppen und ein abschliessender regulärer Gesamtlauf. Es wird noch kein vollständig grüner Gesamtstand behauptet.
+
+## G04: CMD-Integration verwendet den getesteten Interpreter
+
+Der isolierte Checkout besitzt keine eigene `.venv`. Der CMD-Starttest fiel deshalb auf ein anderes `python` aus `PATH` zurück, dem die geprüften Abhängigkeiten fehlten. Nur die Umgebung dieses bestehenden Integrationstests setzt nun das Verzeichnis von `sys.executable` an den Anfang von `PATH`. Die realen CMD-Start-/Stop-Skripte und sämtliche Serverprüfungen bleiben unverändert.
+
+**Alle 35 Tests in `tests/test_catalog_quality_server.py` bestanden**, darunter tatsächlicher Start und Stopp des Webservers. Quellfingerabdruck vor/nach der Prüfung identisch: `1fca16f224e97059f5723321db991e801ee24018c65d1f2e188b083ea5055143`. Der einzelne korrigierte historische Fehler wurde vor dem Test bei freier Testsperre entfernt; sein neues positives Ergebnis stammt aus dem echten Wiederholungslauf. Keine neuen Testfälle; Auswahl `new` bleibt leer. Lokale Nachweise: `.tmp/group-fixes/G04/`.
+
+## G03: bestehende Tests prüfen die aktuellen Katalogverträge
+
+AC0304_2L_sia zeigt ein weisses Konturdreieck mit linker Spitze und senkrechter rechter Seite. Die aktuelle Katalogbeschreibung benennt diese Seite und horizontale Symmetrie; der bisherige Test verlangte die alte Abwärtsrichtung und vertikale Symmetrie. Der angepasste bestehende Test prüft jetzt das genaue Kreis-/Dreiecks-Inventar, die semantisch erkannte Konturfüllung, die rechte senkrechte Seite, Randberührung und horizontale Symmetrie. Der separate synthetische Abwärts-IR-Test bleibt unverändert.
+
+AC0402 und AC0402_1 beschreiben inzwischen zwei eigenständige Linien im Kreis. Ihr bestehender Katalogtest prüft nun genau einen Kreis, zwei Linien, vollständiges Inventar und horizontale Symmetrie. Die übrige, weiterhin ausdrücklich als Dreieckskontur beschriebene AC0402_2-Variante behält die bisherigen Kontur- und Füllflächenerwartungen. Alle ausgeschlossenen Varianten müssen weiterhin ohne Katalogverweis auskommen. Keine Bild- oder Katalogdaten wurden geändert.
+
+**Alle 31 Tests in `tests/test_ac0304_outline_description.py` und `tests/test_right_pump_recheck.py` bestanden**. Quellfingerabdruck vor/nach der Prüfung identisch: `50434b0e0917ed5d0c540275df0835be10a92accde0a2a0487e6d19f31cb2007`. Vier zugehörige alte Fehlereinträge wurden vor der tatsächlichen Nachprüfung bei freier Testsperre entfernt. Es handelt sich um angepasste bestehende Testfälle, einschliesslich der entsprechend umbenannten Orientierungsprüfung; keine neuen Fälle für Stufe `new`. Lokale Nachweise: `.tmp/group-fixes/G03/`.
+
+## G05: Startfilter-Testdouble folgt der strengen Geometrieprüfung
+
+Die Suche prüft Startvorlagen vor der Topologie über `validate_proposal_geometry(..., compiled_only=True)`. Der alte Test ersetzte noch `validate_search_inventory`; seine absichtlich nicht als SVG ausgeführten Startplatzhalter wurden deshalb vorher von der echten Geometrieprüfung verworfen. Das bestehende Testdouble ersetzt jetzt den tatsächlich verwendeten Guard und verlangt ausdrücklich `compiled_only=True` sowie das übersetzte Quadrat-Inventar. Erlaubte und verbotene Starts müssen weiterhin vor Topologieaufbau beziehungsweise Neuprogrammierung geprüft werden. Der Produktfilter bleibt unverändert.
+
+**Alle 75 Tests in `tests/test_search_start_scope.py`, `tests/test_partial_geometry_contract.py` und `tests/test_sample_history_contract.py` bestanden**. Die zusätzlichen bestehenden Module prüfen echte bekannte Geometrie und den Schutz vor fremden Startvorlagen. Quellfingerabdruck vor/nach identisch: `93a70d072191b17d16e8acf3a1215145de37241d14c1053b5c87b94e5dcdf161`. Genau zwei zugehörige alte Fehleranzeigen wurden vor der echten Nachprüfung bei freier Testsperre entfernt. Keine neuen Testfälle für Stufe `new`. Lokale Nachweise: `.tmp/group-fixes/G05/`.
+
+## CI-Abdeckungsprüfung und G01-Bestätigung
+
+Die spezialisierte Jobabfrage war auf die ersten 30 Jobs begrenzt. Der anschliessende Audit aller 18 alten Workflow-Läufe erfasst vollständig 105 Jobs und 13 fehlgeschlagene Jobs. Vier zusätzlich eingelesene Jobprotokolle ergänzen zwei weitere unterschiedliche Fehler (Schriftmessung G25 und vorhandener Workbench-Einzelfall G26). Die Ausgangsliste wurde auf 58 unterschiedliche Fälle in 26 Gruppen vervollständigt; lokale Ergebnisse und ursprünglicher Quellfingerabdruck bleiben unverändert. Der Nachtrag dokumentiert die zunächst unvollständige Abfrage ausdrücklich.
+
+[Sample seed diversity für c67fced16](https://github.com/MobyDickDick/ImageConverter/actions/runs/50880427302) ist vollständig grün: aktuelle Revision und historische Vergleichsrevision jeweils unter Windows und Linux. Damit ist G01 zusätzlich zur gezielten lokalen Prüfung plattformübergreifend bestätigt. G02 ist inzwischen ebenfalls durch die erneute eigene CI-Prüfung bestätigt.
+
+[Shared search context für c67fced16](https://github.com/MobyDickDick/ImageConverter/actions/runs/50880426689/job/157050298762) ist erfolgreich, einschliesslich des zuvor roten Kreuzpanel-Falls. Für c67fced16 sind insgesamt bereits 15 Workflow-Gruppen erfolgreich; bekannte Panel-/Katalogfehler bleiben rot und der erweiterte Sammellauf ist noch aktiv. G03, G04 und G05 sind separat lokal geprüft und committed. G23 bleibt in Arbeit; ungeprüfte G23-Änderungen sind nicht Teil dieses gepushten Zwischenstands.

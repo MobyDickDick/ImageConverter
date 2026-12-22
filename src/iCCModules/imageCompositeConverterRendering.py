@@ -916,8 +916,9 @@ def render_svg_to_numpy_inprocess(
         except (ValueError, ET.ParseError):
             return None
 
-    if (prefer_standards and os.name == 'nt'
-            and re.search(r'<(?:[\w.-]+:)?(?:text|linearGradient|radialGradient)(?:\s|>)', svg_string)):
+    installed_text = re.search(r'<(?:[\w.-]+:)?text(?:\s|>)', svg_string)
+    if (prefer_standards and (installed_text or (os.name == 'nt'
+            and re.search(r'<(?:[\w.-]+:)?(?:linearGradient|radialGradient)(?:\s|>)', svg_string)))):
         from src.iCCModules.imageCompositeConverterSystemFonts import render_system_fonts
         pixels = render_system_fonts(svg_string, size_w, size_h)
         if pixels is not None:

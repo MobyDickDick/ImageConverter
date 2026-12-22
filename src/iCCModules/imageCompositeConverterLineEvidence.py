@@ -49,12 +49,17 @@ class LineEvidence:
         # strokes which a single fixed Canny threshold can miss.
         # Equal mean brightness does not imply equal colour. Search channels
         # separately as well, and measure profiles in the original channels.
-        detected = list(_detect(gray))
-        channels = {gray.tobytes()}
-        for channel in np.moveaxis(np.asarray(image,dtype='uint8'),2,0):
-            if channel.tobytes() not in channels:
-                channels.add(channel.tobytes())
-                detected.extend(_detect(channel))
+        channels = {}
+        for channel in (gray, *np.moveaxis(np.asarray(image,dtype='uint8'),2,0)):
+            # Exact positive affine intensity changes have identical geometry.
+            # Keep the strongest representative; ADV significance estimation
+            # on flat, high-contrast regions can be much costlier than rendering.
+            shifted = channel.astype('int16')-int(channel.min())
+            divisor = max(1,int(np.gcd.reduce(np.unique(shifted))))
+            key = (shifted//divisor).astype('uint8').tobytes()
+            if key not in channels or np.ptp(channel)>np.ptp(channels[key]):
+                channels[key] = channel
+        detected = [points for channel in channels.values() for points in _detect(channel)]
         if not len(detected):
             return
         h, w = gray.shape
@@ -68,6 +73,18 @@ class LineEvidence:
                 continue
             unit = (b-a)/length
             normal = np.array([-unit[1], unit[0]])
+            # A crop edge may be the only detected segment along a viewport
+            # boundary. It proves the outer raster cutoff, not native motif
+            # geometry, and must not reject a complete model that preserves
+            # the same crop. Pixel and regional gates still enforce the visible
+            # frame and any foreground that is present.
+            border_segment = any(
+                max(abs(a[axis]-edge),abs(b[axis]-edge)) <= .75
+                for axis,edge in (
+                    (0,0.), (0,float(w-1)),
+                    (1,0.), (1,float(h-1)),
+                )
+            )
             # Only numerical duplicates may merge. A two-pixel neighbourhood
             # can contain two genuinely distinct strokes in a tiny image.
             if any(abs(float(unit @ item['unit'])) > .995
@@ -106,7 +123,7 @@ class LineEvidence:
             self.lines.append(dict(points=points, unit=unit, normal=normal,
                                    maps=maps, profile=profile, energy=energy,
                                    core_maps=core_maps,signature=signature,
-                                   reliable_geometry=length>=3.,
+                                   reliable_geometry=length>=3. and not border_segment,
                                    reliable_core=(signature_energy>max(1.,signature_noise)
                                                   # Ridge curvature must exceed the
                                                   # measured along-stroke noise too.

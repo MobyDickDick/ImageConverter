@@ -110,3 +110,20 @@ def test_smoothing_jpeg_head_noise_preserves_geometry_but_removing_the_shaft_doe
     assert evidence.measure(cleaned)['passed']
     cleaned[width+2:,width//4:3*width//4]=255
     assert not evidence.measure(cleaned)['passed']
+
+
+def test_affine_color_channels_share_geometry_detection_without_losing_stroke_protection(monkeypatch):
+    original = lines._detect
+    calls = []
+    def detect(channel):
+        calls.append(channel.copy())
+        return original(channel)
+    monkeypatch.setattr(lines,'_detect',detect)
+    source = np.full((32,40,3),230,dtype='uint8')
+    source[15:17,4:36] = (100,140,180)
+    evidence = lines.LineEvidence(source)
+    assert len(calls)==1
+    assert int(np.ptp(calls[0]))==130
+    assert evidence.measure(source)['passed']
+    assert evidence.measure(source)['supported']
+    assert not evidence.measure(np.full_like(source,230))['passed']

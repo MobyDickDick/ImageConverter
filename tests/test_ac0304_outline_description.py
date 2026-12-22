@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 @pytest.mark.parametrize('catalog', ['descriptions', 'images_to_convert'])
-def test_catalog_preserves_downward_triangle_outline(catalog):
+def test_catalog_preserves_leftward_triangle_outline(catalog):
     mapping = loadDescriptionMappingImpl(
         str(ROOT / 'artifacts' / catalog / 'Finale_Wurzelformen_V3.xml'),
         get_base_name_from_file_fn=getBaseNameFromFileImpl,
@@ -24,12 +24,18 @@ def test_catalog_preserves_downward_triangle_outline(catalog):
     assert 'kreis' in description and 'grün' in description
     assert re.search(r'grau\w* (?:rand|kontur)', description)
     assert re.search(r'weiss\w* dreieck', description)
-    assert 'ohne füllung' in description
-    assert re.search(r'spitze[^.]*nach unten', description)
-    assert re.search(r'geschlossen\w* (?:dreiecks)?kontur', description)
-    assert 'waagerecht' in description
-    assert re.search(r'vertikal\w* symmetrieachse', description)
-    assert not re.search(r'horizontal\w* symmetrieachse', description)
+    # The current photograph has its point on the left and a vertical right
+    # edge. Keep the separate downward synthetic-IR case independent below.
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions
+    assertions = description_assertions(description)
+    assert assertions['objects'] == {'circle': 1, 'triangle': 1}
+    assert assertions['objects_complete']
+    assert any(p['kind'] == 'triangle' and p.get('fill') == 'outline'
+               for p in assertions['scoped_paint'])
+    assert re.search(r'rechte seite[^.]*senkrecht', description)
+    assert re.search(r'spitzen[^.]*berühren[^.]*kreisrand', description)
+    axes = assertions['description_scene']['symmetry_axes']
+    assert axes and {axis['direction'] for axis in axes} == {'horizontal'}
     assert 'wie ac' not in description
     assert 'weisser kreis' not in description
 

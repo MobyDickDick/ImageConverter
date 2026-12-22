@@ -1,10 +1,5 @@
 {
-  "new": [
-    "tests/test_pump_draft_retention.py::test_symmetry_reference_without_article_keeps_the_pump_start",
-    "tests/test_pump_draft_retention.py::test_axis_mask_preserves_an_independently_declared_painted_line",
-    "tests/test_pump_draft_retention.py::test_progress_publication_retries_a_windows_reader_lock",
-    "tests/test_pump_draft_retention.py::test_passing_pump_start_outranks_a_poor_draft_with_unresolved_symmetry"
-  ],
+  "new": [],
   "exclude_files": [
     "*plan_b*",
     "*workbench*",

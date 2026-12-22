@@ -248,7 +248,10 @@ def _refit_shared_models(source,output,description,*,seed,hard_deadline,initial_
             description_error='',description_fit_method='shared_model_portfolio',selected_model=name,
             search_seed=str(seed),initial_mse=initial_mse,initial_quality=initial_quality,
             final_mse=quality['normalized_mse'],final_quality=quality,
-            improved=initial_mse is not None and quality['normalized_mse']<initial_mse-1e-10,
+            # Resolving the recorded template rejection is an improvement,
+            # including when its baseline raster could not be measured.
+            improved=bool(template_error or (initial_mse is not None
+                          and quality['normalized_mse']<initial_mse-1e-10)),
             evaluations=session.renderings,accepted=1,alignment=None,continuation=session.report(),
             stop_reason='description_fit_complete',elapsed=round(time.monotonic()-started,2))
         atomic_json(output.with_suffix('.json'),report)
@@ -611,64 +614,106 @@ def _refine(source: Path, sample: Path, output: Path, description: str, seconds:
         atomic_json(output.with_suffix('.json'), progress)
     save_checkpoint()
     continuation = None
-    # A whole-assembly pose cannot correct a template's local vertex positions
-    # or stroke widths. Fit its own editable values before native exploration.
-    local_deadline = time.monotonic()+max(0., hard_deadline-time.monotonic())*.85
-    frontier_svg = deliverable['svg']
-    frontier_mse = float(deliverable['quality']['normalized_mse'])
-    frontier_loss = frontier_mse + .1*line_reference.measure(deliverable['rendered'])['violation']
-    def consider_local(candidate_svg):
-        nonlocal frontier_svg, frontier_mse, frontier_loss, accepted
-        try:
-            validate_svg_assertions(candidate_svg, assertions)
-            if topology.error(candidate_svg) or unresolved_lines.error(candidate_svg):
-                return 1000.
-            candidate_pixels = render_svg(candidate_svg, width, height)
-            if candidate_pixels is None:
-                return 1000.
-            error = float(np.square(target.astype(float)-candidate_pixels.astype(float)).mean()/255**2)
-            loss = error + .1*line_reference.measure(candidate_pixels)['violation']
-            current_search().measured(candidate_svg, error, source='template_local', scope='full_scene', valid=True)
-            if loss < frontier_loss-1e-10:
-                frontier_svg, frontier_mse, frontier_loss = candidate_svg, error, loss
-                accepted += 1
-            save_checkpoint(dict(svg=candidate_svg, rendered=candidate_pixels))
-            return loss
-        except ValueError:
-            return 1000.
-    from src.iCCModules.imageCompositeConverterLineEvidence import fit_native_lines
-    line_deadline = time.monotonic()+max(0.,local_deadline-time.monotonic())*.25
-    fit_native_lines(frontier_svg, consider_local, deadline=line_deadline, session=current_search())
-    from src.imageConverterSampleTriangles import fit_triangles
-    triangle_deadline=time.monotonic()+max(0.,local_deadline-time.monotonic())*.5
-    fit_triangles(frontier_svg,width,height,consider_local,deadline=triangle_deadline,
-                  session=current_search(),assertions=assertions)
-    from src.imageConverterSampleCircleTriangle import fit_template
-    fit_template(frontier_svg, width, height, consider_local,
-                 deadline=local_deadline, session=current_search(), assertions=assertions)
-    atomic_svg(output.with_name(output.stem+'-local.svg'), frontier_svg)
-    if time.monotonic() < hard_deadline and not current_search().reason():
-        from src.imageConverterDraftSearch import search
-
-        def consider_neighbor(svg, _quality):
-            if time.monotonic() >= hard_deadline or current_search().reason():
-                return
+    native_model = None
+    # A valid template can still encode a construction the local scalar search
+    # cannot repair. Let the ordinary native portfolio propose equivalent
+    # assemblies, subject to the same template and checkpoint gates.
+    from src.iCCModules.imageCompositeConverterNonCompositeRuntime import scene_reconstruction_fitters
+    from src.iCCModules.imageCompositeConverterModelSelection import ModelSelection
+    from src.iCCModules.imageCompositeConverterAdaptiveSearch import candidate_scope
+    model_deadline = time.monotonic()+max(0.,hard_deadline-time.monotonic())*.75
+    def render_model(svg,w,h):
+        if time.monotonic() >= model_deadline:
+            raise TimeoutError('template_model_allowance')
+        import fitz
+        import cv2
+        from src.iCCModules.imageCompositeConverterRendering import render_svg_to_numpy_inprocess
+        # Use the ordinary converter's analytic renderer for model fitting.
+        # Recheck its final bytes through the sample/GUI renderer below.
+        return render_svg_to_numpy_inprocess(svg,w,h,fitz_module=fitz,
+            np_module=np,cv2_module=cv2,constrain_canvas=False)
+    def render_final_model(svg,w,h):
+        if time.monotonic() >= model_deadline:
+            raise TimeoutError('template_model_allowance')
+        return render_svg(svg,w,h)[:,:,::-1].copy()
+    bgr = target[:,:,::-1].copy()
+    chooser = ModelSelection(bgr,description,render_final_model,scope='intermediate',
+        stop_fn=lambda: time.monotonic()>=model_deadline or bool(current_search().reason()))
+    for fitter,name in scene_reconstruction_fitters():
+        if chooser.stopped():
+            break
+        def propose():
+            with candidate_scope('intermediate',name):
+                return fitter(width,height,description=description,image=bgr,render_fn=render_model,
+                    error_fn=lambda a,b:float(np.square(a.astype(float)-b.astype(float)).mean()/255**2))
+        outcome = chooser.attempt(name,propose)
+        if outcome.candidate is not None and outcome.candidate.get('model_passed') is not False:
+            candidate = outcome.candidate
+            previous = deliverable['svg']
+            save_checkpoint(dict(svg=candidate['svg'],rendered=candidate['rendered'][:,:,::-1].copy()))
+            if (deliverable['svg'] != previous and deliverable['quality']['passed']
+                    and not deliverable['error']):
+                native_model = name
+                break
+    if native_model is None:
+        # A whole-assembly pose cannot correct a template's local vertex positions
+        # or stroke widths. Fit its own editable values before native exploration.
+        local_deadline = time.monotonic()+max(0., hard_deadline-time.monotonic())*.85
+        frontier_svg = deliverable['svg']
+        frontier_mse = float(deliverable['quality']['normalized_mse'])
+        frontier_loss = frontier_mse + .1*line_reference.measure(deliverable['rendered'])['violation']
+        def consider_local(candidate_svg):
+            nonlocal frontier_svg, frontier_mse, frontier_loss, accepted
             try:
-                validate_svg_assertions(svg, assertions)
+                validate_svg_assertions(candidate_svg, assertions)
+                if topology.error(candidate_svg) or unresolved_lines.error(candidate_svg):
+                    return 1000.
+                candidate_pixels = render_svg(candidate_svg, width, height)
+                if candidate_pixels is None:
+                    return 1000.
+                error = float(np.square(target.astype(float)-candidate_pixels.astype(float)).mean()/255**2)
+                loss = error + .1*line_reference.measure(candidate_pixels)['violation']
+                current_search().measured(candidate_svg, error, source='template_local', scope='full_scene', valid=True)
+                if loss < frontier_loss-1e-10:
+                    frontier_svg, frontier_mse, frontier_loss = candidate_svg, error, loss
+                    accepted += 1
+                save_checkpoint(dict(svg=candidate_svg, rendered=candidate_pixels))
+                return loss
             except ValueError:
-                # A rejected exploration proposal must not abort conversion
-                # or replace the last valid deliverable.
-                return
-            pixels = render_svg(svg, width, height)
-            if pixels is not None:
-                save_checkpoint(dict(svg=svg, rendered=pixels))
+                return 1000.
+        from src.iCCModules.imageCompositeConverterLineEvidence import fit_native_lines
+        line_deadline = time.monotonic()+max(0.,local_deadline-time.monotonic())*.25
+        fit_native_lines(frontier_svg, consider_local, deadline=line_deadline, session=current_search())
+        from src.imageConverterSampleTriangles import fit_triangles
+        triangle_deadline=time.monotonic()+max(0.,local_deadline-time.monotonic())*.5
+        fit_triangles(frontier_svg,width,height,consider_local,deadline=triangle_deadline,
+                      session=current_search(),assertions=assertions)
+        from src.imageConverterSampleCircleTriangle import fit_template
+        fit_template(frontier_svg, width, height, consider_local,
+                     deadline=local_deadline, session=current_search(), assertions=assertions)
+        atomic_svg(output.with_name(output.stem+'-local.svg'), frontier_svg)
+        if time.monotonic() < hard_deadline and not current_search().reason():
+            from src.imageConverterDraftSearch import search
 
-        # Draft search expects BGR and a wall-clock deadline; the template
-        # renderer/checkpoints above use RGB and the monotonic image deadline.
-        continuation = search(target[:, :, ::-1].copy(), description,
-            deadline=time.time()+max(0., hard_deadline-time.monotonic()),
-            seed=effective_seed, initial_svg=deliverable['svg'],
-            consider=consider_neighbor, progress=lambda _: None)
+            def consider_neighbor(svg, _quality):
+                if time.monotonic() >= hard_deadline or current_search().reason():
+                    return
+                try:
+                    validate_svg_assertions(svg, assertions)
+                except ValueError:
+                    # A rejected exploration proposal must not abort conversion
+                    # or replace the last valid deliverable.
+                    return
+                pixels = render_svg(svg, width, height)
+                if pixels is not None:
+                    save_checkpoint(dict(svg=svg, rendered=pixels))
+
+            # Draft search expects BGR and a wall-clock deadline; the template
+            # renderer/checkpoints above use RGB and the monotonic image deadline.
+            continuation = search(target[:, :, ::-1].copy(), description,
+                deadline=time.time()+max(0., hard_deadline-time.monotonic()),
+                seed=effective_seed, initial_svg=deliverable['svg'],
+                consider=consider_neighbor, progress=lambda _: None)
     final_svg, rendered, description_error = deliverable['svg'], deliverable['rendered'], deliverable['error']
     quality = deliverable['quality']
     best_mse = float(np.square(target.astype(float)-rendered.astype(float)).mean()/255**2)
@@ -680,11 +725,12 @@ def _refine(source: Path, sample: Path, output: Path, description: str, seconds:
                   initial_quality=initial_quality, final_quality=quality,
                   improved=selection_improved, evaluations=evaluations,
                   accepted=accepted, description_error=description_error,
-                  stop_reason=('description_conflict' if best_mse <= 1e-12 and description_error else
+                  stop_reason=('template_model_accepted' if native_model else
+                               'description_conflict' if best_mse <= 1e-12 and description_error else
                                'native_search_accepted' if continuation and quality['passed'] and not description_error else
                                'quality_target_reached' if accepted_input and not description_error else
                                'sample_alignment_accepted' if quality and quality['passed'] else 'search_complete'),
-                  continuation=continuation, alignment=alignment,
+                  continuation=continuation, template_models=chooser.report(), selected_template_model=native_model, alignment=alignment,
                   alignment_search=alignment_search,
                   search_goal_reached=bool(preferred_quality(quality) and not description_error),
                   passed=bool(quality and quality["passed"] and not description_error),
