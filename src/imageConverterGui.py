@@ -352,14 +352,25 @@ class Jobs:
                 from src.imageConverterQualityStatus import export_evidence
                 content = export.read_bytes()
                 digest = hashlib.sha256(content).hexdigest()
+                effective_description = job.get('worker_description', '')
+                if not effective_description:
+                    preview_description = folder/'preview-description.txt'
+                    if preview_description.is_file():
+                        effective_description = preview_description.read_text(encoding='utf-8')
+                if not effective_description:
+                    description_file = folder/'description.txt'
+                    if description_file.is_file():
+                        effective_description = description_file.read_text(encoding='utf-8')
+                if not effective_description:
+                    effective_description = job.get('description', '')
                 key = (digest, hashlib.sha256((folder/'source.png').read_bytes()).hexdigest(),
-                       job.get('description', ''))
+                       effective_description)
                 if job['status'] == 'running':
                     evidence = dict(status='unverified', svg_sha256=digest,
                                     independent_semantic_status='unverified')
                 elif stored.get('_export_evidence_key') != key:
                     stored['_export_evidence'] = export_evidence(
-                        folder/'source.png', export, job.get('description', ''))
+                        folder/'source.png', export, effective_description)
                     stored['_export_evidence_key'] = key
                     evidence = stored['_export_evidence']
                 else:

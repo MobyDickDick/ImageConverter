@@ -144,6 +144,8 @@ def parameters(root):
 
 def adjusted(value, kind, index, delta, attribute):
     if kind == "color":
+        if not re.fullmatch(r"#[0-9a-fA-F]{6}", str(value).strip()):
+            return value
         rgb = [int(value[i:i + 2], 16) for i in (1, 3, 5)]
         rgb[index] = max(0, min(255, round(rgb[index] + delta)))
         return "#%02x%02x%02x" % tuple(rgb)
