@@ -416,8 +416,9 @@ def program_svg(program, parameters, width, height, background=(255,255,255)):
             part=f'<polygon points="{points}" {attrs}/>'
         parts.append(part)
     bg='#'+''.join(f'{int(c):02x}' for c in background)
+    defs_text = f'<defs>{"".join(defs)}</defs>' if defs else ''
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" data-primitive-scene="1">'
-            f'<defs>{"".join(defs)}</defs><rect width="{width}" height="{height}" fill="{bg}" data-role="background"/>'
+            f'{defs_text}<rect width="{width}" height="{height}" fill="{bg}" data-role="background"/>'
             +''.join(parts)+'</svg>')
 
 
