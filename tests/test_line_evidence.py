@@ -183,3 +183,16 @@ def test_empty_source_does_not_invent_line_constraints(monkeypatch):
     image = np.full((64,64,3),220,dtype='uint8')
     result = lines.LineEvidence(image).measure(image)
     assert not result['supported'] and result['passed'] and result['loss'] == 0
+
+
+def test_curved_svg_does_not_turn_lsd_chords_into_line_constraints(monkeypatch):
+    from src.iCCModules.imageCompositeConverterAdaptiveSearch import vector_candidate_quality
+
+    source = np.full((96,96,3),240,dtype='uint8')
+    cv2.circle(source, (48,48), 30, (100,100,100), -1)
+    monkeypatch.setattr(lines, 'line_evidence',
+                        lambda image: (_ for _ in ()).throw(AssertionError('line evidence should be skipped')))
+    svg = ('<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96">'
+           '<circle cx="48" cy="48" r="30" fill="#646464"/></svg>')
+    quality = vector_candidate_quality(source, source, svg)
+    assert quality['line_structure']['passed']
