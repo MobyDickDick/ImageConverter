@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import re
 
 
 def prepareIterationInputsImpl(
@@ -26,7 +27,29 @@ def prepareIterationInputsImpl(
 
     height, width = perception.img.shape[:2]
     reflection = reflection_cls(perception.raw_desc)
-    description, params = reflection.parse_description(perception.base_name, filename)
+    try:
+        description, params = reflection.parse_description(perception.base_name, filename)
+    except ValueError as exc:
+        unresolved = re.search(
+            r'unzugeordnete wurzelform|bis zur fachlichen zuordnung',
+            str(perception.raw_desc.get(perception.base_name, '')),
+            re.IGNORECASE,
+        )
+        if unresolved is None:
+            raise
+        description = perception.raw_desc.get(perception.base_name, '').strip()
+        if not description:
+            stem = os.path.splitext(filename)[0]
+            description = perception.raw_desc.get(stem, '').strip()
+        if not description:
+            raise
+        params = {
+            'mode': 'auto',
+            'elements': [],
+            'language_assertions': {},
+            'unresolved_description': True,
+            'description_resolution_error': str(exc),
+        }
     from src.iCCModules.imageCompositeConverterAdaptiveSearch import current_search
     session = current_search()
     if session is not None:

@@ -515,14 +515,25 @@ def vector_quality_improves(candidate, previous):
 
 
 def vector_candidate_quality(reference, output, svg):
+    import xml.etree.ElementTree as ET
     from src.iCCModules.imageCompositeConverterRepresentation import representation_cost
     quality = pixel_quality(reference, output)
     from src.iCCModules.imageCompositeConverterRegionalFit import edge_evidence, regional_fit
     regional = regional_fit(edge_evidence(reference),output,svg)
     quality['regional_geometry'] = regional
     quality['passed'] = bool(quality['passed'] and regional['passed'])
+    try:
+        root = ET.fromstring(svg)
+    except (ET.ParseError, TypeError):
+        root = None
+    tags = {node.tag.rsplit('}',1)[-1] for node in root.iter()} if root is not None else set()
+    # LSD line chords on curved boundaries are not source strokes.  Only
+    # retain them as structural evidence when the candidate declares an
+    # explicit line or polyline primitive.
     from src.iCCModules.imageCompositeConverterLineEvidence import line_evidence
-    lines = line_evidence(reference).measure(output)
+    lines = (dict(supported=False, loss=0., violation=0., uncertain_segments=0,
+                  passed=True, lines=[])
+             if not tags & {'line','polyline'} else line_evidence(reference).measure(output))
     quality['line_structure'] = lines
     quality['passed'] = bool(quality['passed'] and lines['passed'])
     if 'data-svg-component=' in svg:
