@@ -53,3 +53,32 @@ def test_evidence_binds_exact_bytes_and_keeps_semantic_acceptance_open(tmp_path,
 
 def test_known_failure_is_not_hidden_by_missing_other_renderer():
     assert renderer_status(dict(mupdf=dict(satisfactory=False))) == 'failed'
+
+
+@pytest.mark.parametrize('export_status', ['passed','failed','unverified'])
+def test_export_snapshot_preserves_the_conversion_failure_message(tmp_path,monkeypatch,export_status):
+    import io
+    from PIL import Image
+    from src import imageConverterGui as gui
+    from src import imageConverterQualityStatus as quality
+    monkeypatch.setattr(gui,'catalog_descriptions',lambda:{})
+    monkeypatch.setattr(quality,'export_evidence',lambda *a,**k:
+        dict(status=export_status,independent_semantic_status='unverified'))
+    jobs = gui.Jobs(tmp_path/'jobs')
+    jobs.project_directory = tmp_path/'project'
+    try:
+        source = io.BytesIO()
+        Image.new('RGB',(16,16),'white').save(source,format='PNG')
+        uploaded = jobs.upload('failure.png',source.getvalue())
+        job = jobs.jobs[uploaded['id']]
+        message = 'Kein geometrisch passender Entwurf gefunden: fehlender Anschluss.'
+        job.update(status='error',result=False,quality='warning',message=message,description='Ein Kreis.')
+        (jobs.folder(uploaded['id'])/'result.svg').write_text(
+            '<svg width="16" height="16"><circle cx="8" cy="8" r="5"/></svg>')
+        snapshot = jobs.snapshot(uploaded['id'])
+        assert snapshot['export_available']
+        assert snapshot['export_quality']['status']==export_status
+        assert snapshot['status']=='error' and not snapshot['result']
+        assert snapshot['message']==message
+    finally:
+        jobs.close()

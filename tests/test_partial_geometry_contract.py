@@ -216,3 +216,33 @@ def test_manual_preview_records_bad_trials_but_publishes_known_valid_partial_geo
         assert publisher.attempts.count==2
     finally:
         publisher.close()
+
+
+def test_circle_attachment_accepts_the_painted_rim_and_rejects_a_gap():
+    assertions = description_assertions('Kreisrunde Kelle mit Griff nach rechts.')
+    svg = ('<svg width="40" height="25"><circle cx="10" cy="10" r="8" fill="#dddddd" '
+           'stroke="black" stroke-width="1.4"/>'
+           '<line x1="17.97" y1="10" x2="30" y2="10" stroke="black"/></svg>')
+    validate_known_geometry(svg,assertions,complete_inventory=True)
+    for start in ('16','20'):
+        with pytest.raises(ValueError):
+            validate_known_geometry(svg.replace('x1="17.97"',f'x1="{start}"'),assertions,complete_inventory=True)
+    for hidden in ('stroke="none"','stroke="black" stroke-width="1.4" stroke-opacity="0"'):
+        changed = svg.replace('x1="17.97"','x1="17.5"').replace('stroke="black" stroke-width="1.4"',hidden)
+        with pytest.raises(ValueError):
+            validate_known_geometry(changed,assertions,complete_inventory=True)
+
+
+@pytest.mark.parametrize('noun,width',[('Quadrats',20),('Rechtecks',15)])
+def test_shared_triangle_apex_connects_to_the_named_box_side(noun,width):
+    description = ('Drei Dreiecke mit einer gemeinsamen Spitze. Von der gemeinsamen Spitze '
+                   f'führt ein waagerechter Griff nach rechts zur linken Seite eines {noun}.')
+    assertions = description_assertions(description)
+    assert 'contact' not in assertions['description_scene']['uncompiled_relations']
+    svg = ('<svg width="70" height="45"><polygon points="20,20 5,15 5,25"/>'
+           '<polygon points="20,20 15,5 25,5"/><polygon points="20,20 15,35 25,35"/>'
+           '<line x1="20" y1="20" x2="40" y2="20" stroke="black"/>'
+           f'<rect x="40" y="10" width="{width}" height="20"/></svg>')
+    validate_known_geometry(svg,assertions,complete_inventory=True)
+    with pytest.raises(ValueError):
+        validate_known_geometry(svg.replace('x2="40"','x2="38"'),assertions,complete_inventory=True)

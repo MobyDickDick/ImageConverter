@@ -145,6 +145,14 @@ def _shape_text(text: str) -> str:
 
 def _exceptions(inherited: str, own: str) -> str:
     """Remove inherited claims contradicted by explicit absence/label edits."""
+    handle_direction = r'(\bgriff\s+(?:(?:nach|gegen)\s+)?)(links|rechts|oben|unten)\b'
+    own_directions = {m[1].casefold() for m in re.findall(handle_direction, _outside_quotes(own), re.I)}
+    inherited_directions = {m[1].casefold() for m in re.findall(handle_direction, _outside_quotes(inherited), re.I)}
+    if len(own_directions) == 1 and len(inherited_directions) == 1:
+        # A local handle edit replaces that role's inherited direction. It
+        # cannot rotate other objects or overwrite two distinct handles.
+        direction = next(iter(own_directions))
+        inherited = _unquoted_sub(handle_direction, lambda match: match[1]+direction, inherited)
     no_text = bool(_NO_TEXT.search(_outside_quotes(own)))
     label = bool(re.search(r'\b(?:text|beschriftung|aufschrift)\b[^.;]*["„]', own, re.I))
     no_connector = bool(_NO_CONNECTOR.search(_outside_quotes(own)))

@@ -248,3 +248,39 @@ def test_reported_humidifier_cannot_publish_a_draft_with_missing_described_dashe
     assert actual.get('overflow') == 'hidden'
     assert not job.get('retained_preview')
     assert job['quality'] == 'warning'
+
+
+@pytest.mark.parametrize('candidate_exists,accepted_previous,has_summary', [
+    (False, True, True), (True, True, True),
+    (True, False, True), (True, False, False),
+])
+def test_continuation_summary_belongs_to_the_delivered_model(
+        tmp_path, monkeypatch, candidate_exists, accepted_previous, has_summary):
+    previous_svg = SVG.replace('#225599', '#ff0000')
+    (tmp_path/'result.svg').write_text(previous_svg, encoding='utf-8')
+    if candidate_exists:
+        (tmp_path/'geometric-draft.svg').write_text(SVG, encoding='utf-8')
+    certificate = dict(satisfactory=True, full_scene_validations=1)
+    continuation = dict(satisfactory=False, full_scene_validations=0) if has_summary else None
+    job = dict(result=True, quality='passed' if accepted_previous else 'warning',
+               width=32, height=24, description='Ein Rechteck.', search_summary=certificate)
+    monkeypatch.setattr(gui, 'search_summary', lambda folder: continuation)
+    monkeypatch.setattr(gui, 'result_inventory_error', lambda *args: '')
+    monkeypatch.setattr(gui, 'sample_reference_active', lambda job: False)
+    monkeypatch.setattr(gui, 'result_known_geometry_error', lambda *args: '')
+    monkeypatch.setattr(gui, 'result_description_error', lambda *args: '')
+    monkeypatch.setattr(gui, 'saved_svg_quality', lambda source, svg: dict(
+        passed=accepted_previous if svg.name=='result.svg' else True,
+        observed_foreground_pixels=1, output_foreground_pixels=1))
+    monkeypatch.setattr(gui, 'vector_comparison_score', lambda quality: 0 if quality['passed'] else 1)
+    gui.collect_geometric_draft(tmp_path, job)
+    retained = not candidate_exists or accepted_previous
+    assert (tmp_path/'result.svg').read_text(encoding='utf-8') == (previous_svg if retained else SVG)
+    if retained:
+        assert job['search_summary'] == certificate
+    elif has_summary:
+        assert job['search_summary'] == continuation
+    else:
+        assert 'search_summary' not in job
+    if has_summary:
+        assert job['continuation_search_summary'] == continuation

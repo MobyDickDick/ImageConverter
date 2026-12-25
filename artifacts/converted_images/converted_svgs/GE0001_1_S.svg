@@ -1,7 +1,1 @@
-<svg width="50" height="50" viewBox="0 0 50 50" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
-  <g data-output-variation="1" transform="translate(-0.0214 -0.1196) rotate(-0.0052 25.0000 25.0000)">
-  <ellipse id="perception_circle_background" cx="24.884" cy="24.908" rx="23.018" ry="23.011" fill="#ACAAC0" stroke="#C9DBE9" stroke-width="1.783"/>
-  <path id="minus_glyph" d="M 22.25 14.38 L 27.75 14.38" stroke="#4f4f4f" stroke-width="1.177" fill="none" stroke-linecap="square"/>
-  <text id="perception_text_glyph" x="8.922" y="28.374" fill="#AEA6BC" font-family="Arial, Helvetica, sans-serif" font-size="14.4" font-weight="600" text-anchor="middle" dominant-baseline="middle">-</text>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="50" height="50" viewBox="0 0 50 50" overflow="hidden"><defs><linearGradient id="disk_color" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bcddef" /><stop offset="1" stop-color="#6ba1d2" /></linearGradient></defs><rect width="50" height="50" fill="#fefefe" /><circle cx="24.9937" cy="24.9467" r="23.1071" fill="url(#disk_color)" stroke="#c6d4d6" stroke-width="0.2821" /><path d="M 25.0806 8.9262 L 40.4682 36.2500 L 9.6404 36.2500 Z" fill="#eeecec" stroke="#df2724" stroke-width="3.5000" stroke-linejoin="round" /><line x1="25.0379" y1="19.0000" x2="25.0379" y2="27.5000" stroke="#181816" stroke-width="2.9432" stroke-linecap="round" /><circle cx="25.0000" cy="31.3750" r="1.6250" fill="#181816" /></svg>

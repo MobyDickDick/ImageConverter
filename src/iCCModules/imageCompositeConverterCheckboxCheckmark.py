@@ -122,6 +122,15 @@ def fit_checkbox_checkmark(width, height, *, description, image, render_fn, erro
                 and min(q[2,1],q[3,1]) < v[1])
 
     evaluations,cache = 0,{}
+    initial_error_bound = None
+
+    from src.iCCModules.imageCompositeConverterLineEvidence import line_evidence
+    foreground = np.min(values,axis=2)<210
+    cropped = bool(foreground[0].any() or foreground[-1].any()
+                   or foreground[:,0].any() or foreground[:,-1].any())
+    # A cropped tip cannot anchor the whole ribbon's pixel fit. Preserve the
+    # measured short branches locally while fitting its visible remainder.
+    source_lines = line_evidence(arr) if cropped else None
 
     def measure(v):
         nonlocal evaluations
@@ -135,10 +144,14 @@ def fit_checkbox_checkmark(width, height, *, description, image, render_fn, erro
         if raster is None:
             return None
         error = float(error_fn(image,raster))
+        if initial_error_bound is not None and error>initial_error_bound:
+            return None
         # Optimize squared RGB error so large contour/color errors cannot be
         # hidden by the CLI's absolute-error objective. Preserve that external
         # objective for the returned error and the strict acceptance check.
         score = float(np.square(values-raster.astype(float)).mean())
+        if source_lines is not None:
+            score += .01*255**2*source_lines.measure(raster)['violation']
         result = (score,content,raster,error) if np.isfinite(error) else None
         if len(cache) >= 128:
             cache.clear()
@@ -149,6 +162,7 @@ def fit_checkbox_checkmark(width, height, *, description, image, render_fn, erro
     if best is None:
         return None
     initial_error = best[3]
+    initial_error_bound = initial_error
     for step in (1.,.5,.25,.125):
         for _ in range(2):
             for index in range(len(p)):
@@ -162,7 +176,8 @@ def fit_checkbox_checkmark(width, height, *, description, image, render_fn, erro
         names=('left', 'top', 'width', 'height', 'frame_stroke', 'left_x', 'left_y',
                'join_x', 'join_y', 'right_x', 'right_y', 'left_width', 'right_width', 'mark_stroke',
                *(f'{role}_{c}' for role in ('frame', 'top', 'middle', 'bottom') for c in 'bgr')),
-        steps=[1.]*14+[12.]*12, valid=lambda v: valid(v) and np.all((v[14:] >= 0) & (v[14:] <= 255)))
+        steps=[1.]*14+[12.]*12, valid=lambda v: valid(v) and np.all((v[14:] >= 0) & (v[14:] <= 255)),
+        satisfactory=lambda candidate:source_lines is None or source_lines.measure(candidate[2])['passed'])
     # A finite, constant objective supplies no evidence of successful fitting.
     if best[3] >= initial_error-1e-9:
         return None

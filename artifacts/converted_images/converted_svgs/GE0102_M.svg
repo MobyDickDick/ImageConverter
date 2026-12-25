@@ -1,11 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="175" height="40" viewBox="0 0 175 40" preserveAspectRatio="xMidYMid meet">
+<svg xmlns="http://www.w3.org/2000/svg" width="175" height="40" viewBox="0 0 175 40" preserveAspectRatio="xMidYMid meet" clip-path="url(#observed_canvas_crop)" overflow="hidden">
   <defs>
     <linearGradient id="geometry-ir-horizontal-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="6.619794%" stop-color="#517caa" />
-      <stop offset="51.795962%" stop-color="#dfe2e5" />
-      <stop offset="98.450376%" stop-color="#517caa" />
+      <stop offset="0%" stop-color="#8f8f8f" />
+      <stop offset="50%" stop-color="#dedede" />
+      <stop offset="100%" stop-color="#8f8f8f" />
     </linearGradient>
   </defs>
-  <g transform="translate(-10.625323 -5.738214) scale(1.142888)"><rect id="background_gradient" x="-270.62" y="17.6" width="758.24" height="22.4" fill="url(#geometry-ir-horizontal-gradient)" stroke="none" />
-  <rect id="main_rect" x="-270.62" y="16.8" width="758.24" height="22.4" fill="none" stroke="#4d5779" stroke-width="0.178000" />
-</g></svg>
+  <rect id="background_gradient" x="-74.366" y="16.496" width="116.074" height="13.586" fill="url(#geometry-ir-horizontal-gradient)" stroke="none" />
+  <rect id="main_rect" x="-75.066" y="17.477" width="116.074" height="13.586" fill="none" stroke="#666666" stroke-width="0.674" />
+<defs><clipPath id="observed_canvas_crop"><rect x="0" y="0" width="175" height="40" /></clipPath></defs></svg>

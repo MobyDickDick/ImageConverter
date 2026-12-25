@@ -175,7 +175,8 @@ def fit_labeled_disk(width, height, *, description, image, render_fn, error_fn):
                   'raster_bottom_stem_letter_disk_v1' if bottom_stem else 'raster_labeled_disk_v1')
     fitted = _register(p, geometry_count, build, valid, image, render_fn, error_fn,
         model_name,
-        satisfactory_fn=satisfactory,eager_satisfactory=True,reconsider_after=0,preserve_initial_error=True)
+        satisfactory_fn=satisfactory,eager_satisfactory=True,reconsider_after=0,preserve_initial_error=True,
+        loss_fn=lambda a,b:float(np.square(a.astype(float)-b.astype(float)).mean()))
     if fitted is None:
         return None
     # Joint font pose candidates escape subpixel coordinate-descent stalls.
@@ -214,7 +215,8 @@ def fit_labeled_disk(width, height, *, description, image, render_fn, error_fn):
         fitted = _register(seed, geometry_count, build, valid, image,
                            render_fn, error_fn, model_name,
                            initial_error_bound=previous['initial_error'],satisfactory_fn=satisfactory,
-                           eager_satisfactory=True,reconsider_after=0,preserve_initial_error=True)
+                           eager_satisfactory=True,reconsider_after=0,preserve_initial_error=True,
+                           loss_fn=lambda a,b:float(np.square(a.astype(float)-b.astype(float)).mean()))
         if fitted is None:
             return None
         fitted['evaluations'] += previous['evaluations']+extra

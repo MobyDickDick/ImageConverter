@@ -1,18 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20" viewBox="0 0 40 20">
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20" viewBox="0 0 40 20" overflow="hidden">
   <defs>
-    <linearGradient id="panelGradient" gradientUnits="userSpaceOnUse" x1="0.500" y1="0.880" x2="0.500" y2="19.120">
-      <stop offset="0%" stop-color="#4dad59"/>
-      <stop offset="60%" stop-color="#4dcc5c"/>
-      <stop offset="100%" stop-color="#4dad59"/>
+    <linearGradient id="panelGradient" gradientUnits="userSpaceOnUse" x1="0.27435" y1="0.70395" x2="0" y2="19.120">
+      <stop offset="0%" stop-color="#4dad59" />
+      <stop offset="60%" stop-color="#50cc5d" />
+      <stop offset="100%" stop-color="#4daf59" />
     </linearGradient>
-  <clipPath id="innerRect"><rect x="0.5" y="0.88" width="39.0" height="18.24"/></clipPath>
+  <clipPath id="innerRect"><rect x="0.5" y="0.88" width="39.42591" height="18.44077" /></clipPath>
   </defs>
-  <g data-output-variation="1" transform="translate(-0.0490 0.0218) rotate(0.1144 20.0000 10.0000)">
+  <g transform="matrix(0.677965966102 0 0 0.677965966102 6.77966166102 3.22034033898)"><g transform="matrix(1.5062464154 -0.0032861251 0.0032861251 1.5062464154 -10.2827895591 -4.9967416514)"><g transform="matrix(0.975609560976 0 0 0.975609560976 0.243904390244 0.243904390244)"><g data-output-variation="1" transform="translate(-0.0490 0.0218) rotate(0.1144 20.0000 10.0000)">
 
-  <rect x="0" y="0" width="40" height="20" fill="#ffffff" stroke="none"/>
-  <rect x="0.500" y="0.880" width="39.000" height="18.240" fill="url(#panelGradient)" stroke="none"/>
-  <rect x="0.5" y="0.88" width="39.0" height="18.24" fill="none" stroke="#6e6e6e" stroke-width="0.80"/>
-  <line x1="0.5" y1="0.88" x2="39.5" y2="19.12" stroke="#f1f1f1" stroke-width="1.40" clip-path="url(#innerRect)"/>
-  <circle cx="20.00" cy="10.00" r="3.20" fill="#464646"/>
+  <rect x="0" y="0" width="40" height="20" fill="#ffffff" stroke="none" />
+  <rect x="0.500" y="0.880" width="39.41495" height="18.34182" fill="url(#panelGradient)" stroke="none" transform="matrix(1.001625341746044 3.1262129997637417e-20 -4.95078965317227e-20 1.001625341746044 -0.0321766428521028 -0.01625341746043555)" />
+  <rect x="0.62043" y="0.88" width="39.0" height="18.24" fill="none" stroke="#6e706e" stroke-width="0.80" transform="matrix(1.003216820568882 1.291101954670433e-19 -1.3710387409580592e-19 1.003216820568882 -0.06433641137763695 -0.032168205688818424)" />
+  <line x1="-0.025836354438852013" y1="0.6339116081203388" x2="40.218206083399814" y2="19.336055974987097" stroke="#f7f7f7" stroke-width="1.65" clip-path="url(#innerRect)" />
+  <circle cx="20.00" cy="10.00" r="3.20" fill="#4b4b4a" transform="matrix(1.0376473351596007 1.9313465198359964e-19 -1.838839514595281e-19 1.0376473351596005 -0.7529467031920029 -0.3764733515960018)" />
   </g>
-</svg>
+</g></g></g></svg>

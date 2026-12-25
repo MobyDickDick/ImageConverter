@@ -478,7 +478,22 @@ def vector_quality_score(quality):
     """Shared selection score; acceptance limits and model proofs are separate."""
     return (quality['normalized_mse']+.2*(1-quality['edge_alignment'])
             +.1*(1-quality['foreground_iou'])+quality.get('representation_penalty', 0.)
-            +.1*quality.get('regional_geometry',{}).get('loss',0.))
+            +.1*quality.get('regional_geometry',{}).get('loss',0.)
+            +.1*quality.get('line_structure',{}).get('violation',
+                quality.get('line_structure',{}).get('loss',0.)))
+
+
+def _preserves_supported_lines(candidate,previous):
+    def evidence(quality):
+        result={}
+        for line in quality.get('line_structure',{}).get('lines',[]):
+            if not line.get('reliable',True) or len(line.get('points',[]))!=2:
+                continue
+            ends=sorted(tuple(round(float(v),5) for v in point) for point in line['points'])
+            result[tuple(ends)]=line['loss']<=.5
+        return result
+    old,new=evidence(previous),evidence(candidate)
+    return all(not supported or new.get(key,False) for key,supported in old.items())
 
 
 def vector_quality_improves(candidate, previous):
@@ -493,16 +508,34 @@ def vector_quality_improves(candidate, previous):
             and candidate['normalized_mse'] <= previous['normalized_mse']+1e-8
             and candidate['foreground_mse'] <= previous['foreground_mse']+1e-8
             and candidate['foreground_iou'] >= previous['foreground_iou']-1e-8
-            and candidate['edge_alignment'] >= previous['edge_alignment']-1e-8)
+            and candidate['edge_alignment'] >= previous['edge_alignment']-1e-8
+            and candidate.get('line_structure',{}).get('violation',candidate.get('line_structure',{}).get('loss',0.))
+                <= previous.get('line_structure',{}).get('violation',previous.get('line_structure',{}).get('loss',0.))+1e-8
+            and _preserves_supported_lines(candidate,previous))
 
 
 def vector_candidate_quality(reference, output, svg):
+    import xml.etree.ElementTree as ET
     from src.iCCModules.imageCompositeConverterRepresentation import representation_cost
     quality = pixel_quality(reference, output)
     from src.iCCModules.imageCompositeConverterRegionalFit import edge_evidence, regional_fit
     regional = regional_fit(edge_evidence(reference),output,svg)
     quality['regional_geometry'] = regional
     quality['passed'] = bool(quality['passed'] and regional['passed'])
+    try:
+        root = ET.fromstring(svg)
+    except (ET.ParseError, TypeError):
+        root = None
+    tags = {node.tag.rsplit('}',1)[-1] for node in root.iter()} if root is not None else set()
+    # LSD line chords on curved boundaries are not source strokes.  Only
+    # retain them as structural evidence when the candidate declares an
+    # explicit line or polyline primitive.
+    from src.iCCModules.imageCompositeConverterLineEvidence import line_evidence
+    lines = (dict(supported=False, loss=0., violation=0., uncertain_segments=0,
+                  passed=True, lines=[])
+             if not tags & {'line','polyline'} else line_evidence(reference).measure(output))
+    quality['line_structure'] = lines
+    quality['passed'] = bool(quality['passed'] and lines['passed'])
     if 'data-svg-component=' in svg:
         from src.iCCModules.imageCompositeConverterSvgComponents import component_overlap_quality
         quality.update(component_overlap_quality(reference, output, svg))

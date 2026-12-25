@@ -1,13 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 30 30">
-  <defs>
-    <linearGradient id="panelGradient" gradientUnits="userSpaceOnUse" x1="1.660" y1="1.660" x2="1.660" y2="28.340">
-      <stop offset="0.127547%" stop-color="#d6d8d8" />
-      <stop offset="24.633565%" stop-color="#d2ccd2" />
-      <stop offset="100.000000%" stop-color="#d6d8d8" />
-    </linearGradient>
-  <clipPath id="innerRect"><rect x="1.66" y="1.66" width="26.68" height="26.68" /></clipPath>
-  </defs>
-  <g transform="translate(-0.712063 -0.712063) scale(1.047471)"><rect x="0" y="0" width="30" height="30" fill="#ffffff" stroke="none" />
-  <rect x="1.660" y="1.660" width="26.680" height="26.680" fill="url(#panelGradient)" stroke="none" />
-  <rect x="1.66" y="1.66" width="26.68" height="26.68" fill="none" stroke="#d5e0cc" stroke-width="0.800000" />
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 40 40" overflow="hidden" version="1.1" id="svg2">
+  <defs id="defs2" />
+  <g transform="rotate(90,20,20)" id="g2">
+    <rect width="40" height="40" fill="#fefefe" id="rect1" x="0" y="0" />
+    <circle cx="20.0364" cy="19.9984" r="18.921" fill="#e9e6e6" stroke="#7d7f7f" stroke-width="0.7949" id="circle1" transform="matrix(1.0020176400282077 0.0 5.0157963697729956e-33 1.0020176400282077 -0.04042624266118263 -0.04034957234010974)" />
+    <line x1="14.9687" y1="1.7687" x2="4.0672002" y2="30.31129" stroke="#858686" stroke-width="0.8973" id="line1" transform="matrix(1.0020176400282077 0.0 5.0157963697729956e-33 1.0020176400282077 -0.04042624266118263 -0.04034957234010974)" />
+    <line x1="25.049999" y1="1.7538" x2="35.932598" y2="30.48791" stroke="#8d8e8e" stroke-width="0.8973" id="line2" transform="matrix(1.0020176400282077 0.0 5.0157963697729956e-33 1.0020176400282077 -0.04042624266118263 -0.04034957234010974)" />
+    <path d="m 23.3949,10.7781 c -8.1605,0.3288 -14.1261,7.5313 -13.9092,14.0403 0.26876,6.95886 6.02387,11.3078 11.1994,11.1726 5.65972,-0.1351 9.1193,-4.6938 9.0411,-8.8654 -0.18101,-4.1717 -3.7181,-7.24187 -7.0701,-7.2608 -3.45192,0.0381 -6.33002,2.81136 -5.8744,5.5955 -0.09834,3.09493 2.37109,4.7101 4.4614,4.7167 2.1476,0.21251 3.7975,-1.57712 3.8153,-3.5301" fill="none" stroke="#858686" stroke-width="1.09893" stroke-linecap="round" id="path2" />
+  </g>
+</svg>

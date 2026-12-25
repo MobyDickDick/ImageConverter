@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="25" viewBox="0 0 50 65" overflow="hidden">
+  <defs>
+    <linearGradient id="metal" x1="0.01425%" y1="0.06999%" x2="0.36966%" y2="100.45127%" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#d2d2d2" />
+      <stop offset="0.5" stop-color="#d6d6d6" />
+      <stop offset="1" stop-color="#bebebe" />
+    </linearGradient>
+  </defs>
+  <g transform="matrix(1.0375000000 0.0000000000 0.0000000000 1.0300000000 -0.9375000000 0.3250000000)"><g stroke="#757575" stroke-linejoin="round">
+    <path d="M25.01717 35.28813 V48.61535" fill="none" stroke-width="3.07596" />
+    <path d="M2 39 L25 50 L2 61 Z M48 39 L25 50 L48 61 Z" fill="url(#metal)" stroke-width="2.06121" transform="matrix(0.9931901519119961 0.0 0.0 0.9931901519119958 0.27466387288283806 0.3404924044002161)" />
+    <g data-native-refinement="1" transform="matrix(0.999 0 0 1 0.024729915 0)"><rect x="19.81412" y="8.5" width="9.83159" height="26.02076" fill="#ededed" stroke-width="1.5" transform="matrix(1.03649053856647 0.0 0.0 1.03649053856647 -0.9089633782180724 -0.7846734092218512)" />
+    <path d="M20.0059 13.96747 L30 29.33222" fill="none" stroke-width="2.18798" transform="matrix(1.0242718446601942 0.0 0.0 1.0242718446601942 -0.6067961165048541 -0.5218446601941744)" />
+  </g></g>
+</g></svg>

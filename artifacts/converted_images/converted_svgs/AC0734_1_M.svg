@@ -1,9 +1,5 @@
-<svg width="35" height="20" viewBox="0 0 35 20" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
-  <g transform="translate(17.500 10.000) rotate(180) scale(0.9847) translate(-17.500 -10.000)">
-<g data-output-variation="1" transform="translate(-0.0599 0.0344) rotate(-0.0856 17.5000 10.0000)">
-  <path id="right_facing_square_kelle_p_connector" d="M 0.35 10 L 14.07 10" stroke="#808080" stroke-width="2" fill="none" stroke-linecap="butt"/>
-  <rect id="right_facing_square_kelle_p_body" x="14.07" y="0.8" width="18.522" height="18.4" fill="#d92645" stroke="#a0a0a0" stroke-width="0.8"/>
-  <text id="right_facing_square_kelle_p_label" x="22.302" y="10.4" fill="#dedede" font-family="Arial, Helvetica, sans-serif" font-size="7.448" font-weight="600" text-anchor="middle" dominant-baseline="middle">P</text>
-  </g>
-  </g>
-</svg>
+<ns0:svg xmlns:ns0="http://www.w3.org/2000/svg" width="35" height="20" viewBox="0 0 35 20" preserveAspectRatio="xMidYMid meet" overflow="hidden">
+  <ns0:path id="right_stem_square_kelle_connector" d="M 21.5 10 L 35 10" stroke="#808080" stroke-width="2" fill="none" stroke-linecap="butt" />
+  <ns0:rect id="right_stem_square_kelle_body" x="3" y="0.75" width="18.5" height="18.5" fill="#e11d47" stroke="#c0c0c0" stroke-width="1" />
+  <ns0:text id="right_stem_square_kelle_label" x="12.25" y="15.25" fill="#e6e9e6" font-family="Arial, Helvetica, sans-serif" font-size="14.7" font-weight="600" text-anchor="middle" dominant-baseline="alphabetic" stroke="#e6e9e6" stroke-width="0.125">P</ns0:text>
+</ns0:svg>

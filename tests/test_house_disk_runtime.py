@@ -121,3 +121,23 @@ def test_both_catalogs_supply_self_contained_description():
         descriptions=loadDescriptionMappingImpl(str(ROOT/'artifacts'/directory/'Finale_Wurzelformen_V3.xml'),
                                                get_base_name_from_file_fn=getBaseNameFromFileImpl)
         assert descriptions['GE0346']==DESCRIPTION
+
+
+@pytest.mark.parametrize('color',['#8e7d99','#849582'])
+def test_observed_facade_highlight_preserves_native_house_inventory(color):
+    root=ET.fromstring(INDEPENDENT)
+    ns='{http://www.w3.org/2000/svg}'
+    gradient=ET.SubElement(root[0],ns+'linearGradient',id='facade',gradientUnits='userSpaceOnUse',x1='27',x2='75',y1='0',y2='0')
+    for offset,paint in [('0','#473256'),('.9322917','#473256'),('.9479167',color),('.9635417','#473256'),('1','#473256')]:
+        ET.SubElement(gradient,ns+'stop',offset=offset,attrib={'stop-color':paint})
+    for node in root.iter():
+        if node.get('fill')=='#473256':node.set('fill','url(#facade)')
+    image=render(ET.tostring(root,encoding='unicode'),104,98)
+    result=fit(image)
+    assert result is not None
+    assert symbol_semantics(result['svg'])==1
+    assert measure_quality(image,result['svg'])['satisfactory']
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions,validate_svg_assertions
+    validate_svg_assertions(result['svg'],description_assertions(DESCRIPTION))
+    from src.iCCModules.imageCompositeConverterAdaptiveSearch import vector_candidate_quality
+    assert vector_candidate_quality(image,result['rendered'],result['svg'])['passed']

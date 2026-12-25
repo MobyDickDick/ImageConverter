@@ -7,6 +7,13 @@ from src.iCCModules.imageCompositeConverterDescriptionLanguage import (
 )
 
 
+def test_misspelled_background_preserves_triangle_fill_negation_and_quoted_label():
+    text = 'Ein Dreieck ohne Hintegrund. Beschriftung "Hintegrund".'
+    normalized = normalize_description(text)
+    assert normalized == 'Ein Dreieck ohne Füllung. Beschriftung "Hintegrund".'
+    assert normalize_description(normalized) == normalized
+
+
 @pytest.mark.parametrize('text', ['Ohne Beschriftung.', 'Schriftzeichen fehlen.', 'Kein Text.'])
 def test_absence_is_canonical_without_turning_into_present_label(text):
     assert normalize_description(text).casefold() == 'keine schriftzeichen.'
@@ -436,8 +443,8 @@ def test_zigzag_panel_inventory_preserves_both_rectangles_and_the_continuous_cur
                    'Rechts ein schmales hohes ungefülltes Rechteck. Keine Schriftzeichen.')
     assertions = description_assertions(description)
     assert assertions['objects'] == {'rect': 2, 'zigzag': 1}
-    shapes = ('<rect x="2" y="2" width="36" height="76"/>'
-              '<rect x="25" y="10" width="8" height="60"/>'
+    shapes = ('<rect x="2" y="2" width="36" height="76" fill="none" stroke="#888"/>'
+              '<rect x="25" y="10" width="8" height="60" fill="none" stroke="#555"/>'
               '<polyline points="5,5 12,15 5,25 12,35 5,45" fill="none"/>')
     svg = '<svg width="40" height="80">'+shapes+'</svg>'
     validate_svg_assertions(svg, assertions)
@@ -455,6 +462,22 @@ def test_genitive_circle_reference_declares_the_head_without_adding_another_head
     assert description_assertions('Ein Rechteck ohne Zickzacklinie.')['objects'] == {'rect': 1}
 
 
+def test_crossbar_declarations_are_not_lost_when_a_previous_line_pair_is_referenced():
+    description = ('Zwei schräge Linien. Beide Linien sind grau. '
+                   'Ein waagerechter Querstrich und ein senkrechter Strich.')
+    assertions = description_assertions(description)
+    assert assertions['objects']=={'line':4}
+    assert any('Querstrich' in evidence['text']
+               for obj in assertions['description_scene']['objects'] for evidence in obj['evidence'])
+    svg = ('<svg width="60" height="40"><line x1="5" y1="5" x2="15" y2="35" stroke="gray"/>'
+           '<line x1="55" y1="5" x2="45" y2="35" stroke="gray"/>'
+           '<line x1="20" y1="10" x2="40" y2="10" stroke="gray"/>'
+           '<line x1="30" y1="10" x2="30" y2="30" stroke="gray"/></svg>')
+    validate_svg_assertions(svg,assertions)
+    with pytest.raises(DescriptionRejected):
+        validate_svg_assertions(svg.replace('<line x1="30" y1="10" x2="30" y2="30" stroke="gray"/>',''),assertions)
+
+
 def test_reference_inheritance_keeps_the_head_when_adding_a_scripted_label():
     from src.iCCModules.imageCompositeConverterPerceptionReflection import Reflection
     reflection = Reflection({'ZZ1234': 'Ein grauer Kreis mit grauem Rand.',
@@ -463,7 +486,7 @@ def test_reference_inheritance_keeps_the_head_when_adding_a_scripted_label():
     assertions = params['language_assertions']
     assert assertions['objects'] == {'circle': 1, 'text': 1}
     assert assertions['labels'] == ['CO^2']
-    validate_svg_assertions('<svg width="48" height="48"><circle cx="24" cy="24" r="18"/>'
+    validate_svg_assertions('<svg width="48" height="48"><circle cx="24" cy="24" r="18" fill="#aaa" stroke="#777"/>'
         '<text x="12" y="28" font-size="12">CO</text>'
         '<text x="28" y="22" font-size="7">2</text></svg>', assertions)
 

@@ -87,6 +87,28 @@ def test_native_neighborhood_moves_connected_contents_with_the_enclosure(broad):
         assert len(group)==3 and group.get('transform')
 
 
+@pytest.mark.parametrize('broad', [False, True])
+@pytest.mark.parametrize('nested', [False, True])
+def test_native_neighborhood_keeps_scaled_viewbox_backing_on_the_canvas(broad, nested):
+    svg = ('<svg xmlns="http://www.w3.org/2000/svg" width="20" height="40" viewBox="0 0 40 80">'
+           '<rect width="40.0" height="80.0" fill="#ebebeb"/>'
+           '<rect x="2" y="2" width="36" height="76" fill="#aaa" stroke="#555"/>'
+           '<line x1="2" y1="2" x2="38" y2="78" stroke="#555"/>'
+           '<line x1="38" y1="2" x2="2" y2="78" stroke="#555"/></svg>')
+    if nested:
+        svg = svg.replace('<rect width=', '<g transform="matrix(1 0 0 1 0 0)"><rect width=',1).replace('</svg>', '</g></svg>')
+    candidate = native_neighbor(svg,0,grayscale=True,broad=broad,rng=np.random.default_rng(17))
+    root = ET.fromstring(candidate)
+    backing = root[0]
+    assert backing.tag.rsplit('}',1)[-1]=='rect'
+    assert backing.get('fill')=='#ebebeb' and backing.get('transform') is None
+    groups = [node for node in root.iter() if node.get('data-native-exploration')=='1'
+              or node.get('data-native-refinement')=='1']
+    assert len(groups)==1 and groups[0].get('transform')
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import validate_search_inventory
+    validate_search_inventory(candidate, description_assertions('Ein Rechteck mit beiden Diagonalen.'))
+
+
 @pytest.mark.parametrize('name',NAMES)
 def test_declared_shapes_are_not_replaced_by_inferred_inventories(name):
     text = description(name)
@@ -275,7 +297,7 @@ def test_reported_originals_mix_strategies_and_preserve_their_start(name,tmp_pat
     original_quality = vector_candidate_quality(image,render_svg(initial,w,h)[:,:,::-1],initial)
     # search() checks improvements with librsvg and selects the worse score
     # of both renderers. Apply that same rule to the starting candidate.
-    original_reference = pixel_quality(image,render_librsvg(initial,w,h))
+    original_reference = vector_candidate_quality(image,render_librsvg(initial,w,h),initial)
     original_quality['selection_score'] = max(vector_quality_score(original_quality),
                                                vector_quality_score(original_reference))
     original_quality['passed'] = bool(original_quality['passed'] and original_reference['passed'])

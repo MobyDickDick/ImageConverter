@@ -307,3 +307,43 @@ def test_unfamiliar_modifiers_keep_the_quantity_reference_bound_to_its_noun(modi
     reference = next(m for m in mentions(text) if normalize_description(modifier) in m['attributes'])
     assert reference['reference'] and reference['count'] == 2
     assert reference['evidence']['text'] == f'der zwei {modifier} Dreiecke'
+
+
+@pytest.mark.parametrize('tail,expected', [
+    (' (dunkelgraue Linie hinter dem Kreis).', 1),
+    ('. Eine dunkelgraue Linie hinter dem Kreis.', 2),
+    (' (eine zusätzliche dunkelgraue Linie hinter dem Kreis).', 2),
+])
+def test_handle_apposition_does_not_duplicate_or_remove_a_separate_line(tail, expected):
+    text = 'Ein Kreis mit senkrechtem Griff nach unten'+tail
+    assertions = description_assertions(text)
+    assert assertions['objects'] == dict(circle=1, line=expected)
+    assert assertions['description_scene']['inventory'] == dict(circle=1, line=expected)
+
+
+@pytest.mark.parametrize('rotation,expected_conflict', [('90° nach links gedreht', False), ('unverändert', True),
+                                                        ('nicht 90° nach links gedreht', True)])
+def test_explicit_rotation_rebinds_only_the_inherited_handle_direction(rotation, expected_conflict):
+    import math
+    parent = description_assertions('Ein Kreis mit Griff nach unten. Der Griff liegt auf einer Symmetrieachse des Kreises.')
+    text = f'Wie das Vorbild, jedoch {rotation}. Der Griff verläuft waagrecht nach links.'
+    own = description_assertions(text)
+    merged = {**parent, **own, 'objects': {**parent['objects'], **own['objects']}}
+    scene = rebind_inherited_scene(text, merged, parent)
+    assert scene['inventory'] == dict(circle=1, line=1)
+    assert bool(scene['issues']) == expected_conflict
+    assert any(r['kind']=='attached' and r['direction']==math.pi for r in scene['relations'])
+    assert any(r['kind']=='axial' for r in scene['relations'])
+    assert not scene['uncompiled_relations']
+
+
+
+def test_connector_direction_keeps_the_declared_circle_attachment_side():
+    import math
+    text = ('Drei Dreiecke berühren sich in einer gemeinsamen Spitze. '
+            'Von der gemeinsamen Spitze führt ein waagerechter gerader Griff nach rechts '
+            'zur linken Seite einer hellen Kreisscheibe mit dunkler Randkontur.')
+    scene = description_assertions(text)['description_scene']
+    attached = [r for r in scene['relations'] if r['kind']=='attached']
+    assert len(attached)==1 and attached[0]['direction']==math.pi
+    assert any(r['kind']=='coincident' for r in scene['relations'])
