@@ -45,8 +45,7 @@ def _profile_tokens(name: str, fallback: list[object] | None = None) -> tuple[st
 
 
 def _normalize_text(text: str) -> str:
-    from src.iCCModules.imageCompositeConverterDescriptionLanguage import normalize_description
-    return re.sub(r"\s+", " ", normalize_description(text).lower()).strip()
+    return re.sub(r"\s+", " ", str(text or "").lower()).strip()
 
 
 def _has_any(text: str, tokens: Iterable[str]) -> bool:
@@ -66,7 +65,7 @@ def _normalize_circle_badge_label(raw: str) -> str:
 def _extract_circle_badge_label(desc: str) -> str | None:
     if not _has_any(desc, ("kreis", "kreisring", "badge")):
         return None
-    if _has_any(desc, ("ohne buchstabe", "ohne text", "ohne beschriftung", "ohne label", "kein buchstabe", "keine schriftzeichen")):
+    if _has_any(desc, ("ohne buchstabe", "ohne text", "ohne beschriftung", "ohne label", "kein buchstabe")):
         return ""
     label_patterns = (
         r'(?:steht|text|label|buchstabe|beschriftung|glyph)[^\w]*(?:\"|\'|„|“)?(co2|co₂|voc|rf|rh|t|m)(?:\"|\'|“)?',
@@ -463,7 +462,6 @@ def buildGeometryIrFromDescriptionImpl(description: str) -> list[dict[str, objec
         "kelle" in desc
         and _has_any(desc, ("nach links gedreht", "90° nach links", "90 grad nach links"))
         and _has_any(desc, ("quadrat", "viereck"))
-        and "keine schriftzeichen" not in desc
     )
     right_labeled_square_hint = (
         "kelle" in desc and _has_any(desc, ("quadrat", "viereck"))
@@ -471,7 +469,7 @@ def buildGeometryIrFromDescriptionImpl(description: str) -> list[dict[str, objec
         and _has_any(desc, ("waagerecht", "horizontal"))
         and not _has_any(desc, ("gespiegelt", "180", "dreieck", "griff nach links", "nach links gedreht",
                                "90° nach links", "90 grad nach links", "griff nach oben", "griff nach unten",
-                               "ohne text", "ohne beschriftung", "ohne label", "ohne buchstabe", "keine schriftzeichen"))
+                               "ohne text", "ohne beschriftung", "ohne label", "ohne buchstabe"))
         and re.search(r'(?:text|beschriftung|buchstabe|label)\s*[:=]?\s*["\'„]', desc) is not None
     )
     left_labeled_square_hint = (
@@ -480,7 +478,7 @@ def buildGeometryIrFromDescriptionImpl(description: str) -> list[dict[str, objec
         and _has_any(desc, ("waagerecht", "horizontal"))
         and not _has_any(desc, ("gespiegelt", "180", "dreieck", "griff nach rechts", "nach rechts gedreht",
                                "90° nach rechts", "90 grad nach rechts", "griff nach oben", "griff nach unten",
-                               "ohne text", "ohne beschriftung", "ohne label", "ohne buchstabe", "keine schriftzeichen"))
+                               "ohne text", "ohne beschriftung", "ohne label", "ohne buchstabe"))
         and re.search(r'(?:text|beschriftung|buchstabe|label)\s*[:=]?\s*["\'„]', desc) is not None
     )
     right_facing_square_kelle_p_hint = (
@@ -797,7 +795,7 @@ def buildGeometryIrFromDescriptionImpl(description: str) -> list[dict[str, objec
         rotated = _build_right_stem_square_kelle()
         if rotated is not None:
             label_match = re.search(r'(?:text|beschriftung|buchstabe|label)\s*[:=]?\s*["\'„]([^"\'“]{1,8})["\'“]', description, re.IGNORECASE)
-            if label_match and not _has_any(desc, ("ohne text", "ohne beschriftung", "ohne label", "ohne buchstabe", "keine schriftzeichen")):
+            if label_match and not _has_any(desc, ("ohne text", "ohne beschriftung", "ohne label", "ohne buchstabe")):
                 rotated.update(label=label_match.group(1), label_center=[0.320, 0.500],
                                label_fill="#dedede", font_size=0.440, font_weight="600")
             if left_labeled_square_hint:
@@ -829,7 +827,7 @@ def buildGeometryIrFromDescriptionImpl(description: str) -> list[dict[str, objec
         )
         # A quoted label is a description constraint, independent of catalog IDs.
         label_match = re.search(r'(?:text|beschriftung|buchstabe|label)\s*[:=]?\s*["\'„]([^"\'“]{1,8})["\'“]', description, re.IGNORECASE)
-        if label_match and not _has_any(desc, ("ohne text", "ohne beschriftung", "ohne label", "ohne buchstabe", "keine schriftzeichen")):
+        if label_match and not _has_any(desc, ("ohne text", "ohne beschriftung", "ohne label", "ohne buchstabe")):
             elements[-1].update(label=label_match.group(1),
                                 label_center=[0.500, 0.320], label_fill="#dedede",
                                 font_size=0.440, font_weight="600")
@@ -2248,11 +2246,8 @@ def renderGeometryIrToSvgElementsImpl(w: int, h: int, geometry_ir: list[dict[str
                 point_text = " ".join(f"{_fmt(px)},{_fmt(py)}" for px, py in points)
                 stroke = html.escape(str(element.get("stroke", "none")))
                 sw = float(element.get("stroke_width", 0.0)) * min(w, h)
-                # Preserve filled-pump serialization; only visible outlines
-                # require stroke attributes.
-                outline_attrs = (f' stroke="{stroke}" stroke-width="{_fmt(sw)}" stroke-linejoin="round"'
-                                 if stroke not in {'none','transparent'} and sw>0 else '')
-                svg.append(f'  <polygon id="{element_id}" points="{point_text}" fill="{fill}"{outline_attrs}/>')
+                svg.append(f'  <polygon id="{element_id}" points="{point_text}" fill="{fill}" '
+                           f'stroke="{stroke}" stroke-width="{_fmt(sw)}" stroke-linejoin="round"/>')
         elif kind in {
             "UpwardCompressorGlyph",
             "RightwardCompressorGlyph",

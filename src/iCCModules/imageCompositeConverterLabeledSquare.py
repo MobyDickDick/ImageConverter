@@ -36,7 +36,7 @@ def _contour_metrics(reference, rendered):
     return residual, edge, iou
 
 
-def _fit_right_stem_labeled_square(geometry_ir, *, image, render_fn, error_fn, _squared_contour=False, _quality_fn=None):
+def _fit_right_stem_labeled_square(geometry_ir, *, image, render_fn, error_fn, _squared_contour=False):
     """Transpose the body/handle fit while rendering text in its original axes."""
     original = geometry_ir[0]
 
@@ -56,13 +56,10 @@ def _fit_right_stem_labeled_square(geometry_ir, *, image, render_fn, error_fn, _
         raster = render_fn(restore(ir))
         return None if raster is None else np.swapaxes(raster, 0, 1)
 
-    from src.iCCModules.imageCompositeConverterAdaptiveSearch import prepare_pixel_quality
-    quality = _quality_fn or prepare_pixel_quality(image)
     fitted = fit_labeled_square([transpose(original, 'UprightSquareKelleGlyph')],
         image=np.swapaxes(image, 0, 1), render_fn=render,
         error_fn=lambda raster: error_fn(np.swapaxes(raster, 0, 1)), _refine_contour=True,
-        _squared_contour=_squared_contour,
-        _quality_fn=lambda raster: quality(np.swapaxes(raster, 0, 1)))
+        _squared_contour=_squared_contour)
     if fitted is not None:
         fitted['geometry_ir'] = restore(fitted['geometry_ir'])
         fitted['rendered'] = np.swapaxes(fitted['rendered'], 0, 1)
@@ -108,13 +105,11 @@ def _fit_left_stem_labeled_square(geometry_ir, *, image, render_fn, error_fn):
         return None
     # A pale antialiased rim can minimize absolute error while missing its
     # darker core. Register the observed contour with squared color residuals.
-    from src.iCCModules.imageCompositeConverterAdaptiveSearch import prepare_pixel_quality
-    quality = prepare_pixel_quality(image)
     fitted = fit_labeled_square([reflect(original, 'RightStemSquareKelleGlyph')],
         image=image[:, ::-1], render_fn=render,
         error_fn=lambda raster: float(np.mean(np.sum(
             (image.astype(float)-raster[:, ::-1].astype(float))**2, axis=2))),
-        _squared_contour=True, _quality_fn=lambda raster: quality(raster[:, ::-1]))
+        _squared_contour=True)
     if fitted is not None:
         fitted['geometry_ir'] = restore(fitted['geometry_ir'])
         fitted['rendered'] = fitted['rendered'][:, ::-1]
@@ -146,7 +141,7 @@ def _fit_left_stem_labeled_square(geometry_ir, *, image, render_fn, error_fn):
     return fitted
 
 
-def fit_labeled_square(geometry_ir, *, image, render_fn, error_fn, _refine_contour=False, _squared_contour=False, _quality_fn=None):
+def fit_labeled_square(geometry_ir, *, image, render_fn, error_fn, _refine_contour=False, _squared_contour=False):
     """Fit observed geometry/colors while preserving the described text and topology.
 
     This handles one filled square with a connected lower, left or right stem and a
@@ -164,7 +159,7 @@ def fit_labeled_square(geometry_ir, *, image, render_fn, error_fn, _refine_conto
         return None
     if geometry_ir[0]['kind'] == 'RightStemSquareKelleGlyph':
         return _fit_right_stem_labeled_square(geometry_ir, image=arr, render_fn=render_fn, error_fn=error_fn,
-                                              _squared_contour=_squared_contour, _quality_fn=_quality_fn)
+                                              _squared_contour=_squared_contour)
     if geometry_ir[0]['kind'] == 'LeftRotatedSquareKelleTGlyph':
         return _fit_left_stem_labeled_square(geometry_ir, image=arr, render_fn=render_fn, error_fn=error_fn)
     height, width = arr.shape[:2]
@@ -247,12 +242,7 @@ def fit_labeled_square(geometry_ir, *, image, render_fn, error_fn, _refine_conto
                    label_fill=_hex(label_color), font_size=th/scale,
                    label_center=[(left+2+tx+tw/2)/width, (top+2+ty+th/2)/height])
 
-    from src.iCCModules.imageCompositeConverterAdaptiveSearch import prepare_pixel_quality
-    quality = _quality_fn or prepare_pixel_quality(arr)
-    best_passing = None
-
     def measure(candidate):
-        nonlocal best_passing
         box = candidate['body_bbox']
         x, y, w, h = box[0]*width, box[1]*height, box[2]*width, box[3]*height
         side = (w+h)/2
@@ -274,11 +264,7 @@ def fit_labeled_square(geometry_ir, *, image, render_fn, error_fn, _refine_conto
         if rendered is None:
             return None
         error = float(error_fn(rendered))
-        measured = (error, copy.deepcopy(candidate), rendered) if math.isfinite(error) else None
-        if (measured is not None and (best_passing is None or error < best_passing[0])
-                and quality(rendered)['passed']):
-            best_passing = measured
-        return measured
+        return (error, copy.deepcopy(candidate), rendered) if math.isfinite(error) else None
 
     # Infer text placement using the production renderer's actual font metrics.
     observed = np.array([left+2+tx, top+2+ty, tw, th], float)
@@ -441,10 +427,6 @@ def fit_labeled_square(geometry_ir, *, image, render_fn, error_fn, _refine_conto
     _, best, adapter = register_native(coordinates, best, native_measure, image=image,
         source='labeled_square', names=('body_x', 'body_y', 'body_width', 'body_height',
             'body_stroke', 'connector_stroke', 'label_x', 'label_y', 'font_size'), steps=[1.]*9)
-    # Canny's pixel ties need not survive a raster reflection/transpose. Keep
-    # the closest tested fit that passes in the actual output coordinates.
-    if best_passing is not None and not quality(best[2])['passed']:
-        best = best_passing
     if best[0] >= initial_error-1e-9:
         return None
     return {'geometry_ir': [best[1]], 'rendered': best[2], 'initial_error': initial_error,
