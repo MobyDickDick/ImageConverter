@@ -185,6 +185,11 @@ def isConversionBestlistCandidateBetterImpl(
     if previous_row is None:
         return True
 
+    # A semantic status or spatial score cannot override a higher pixel mean.
+    previous_mean = _as_float(previous_row.get('mean_delta2'))
+    if not math.isfinite(previous_mean) or not _as_float(candidate_row.get('mean_delta2')) <= previous_mean:
+        return False
+
     prev_status = str(previous_row.get("status", "")).strip().lower()
     cand_status = str(candidate_row.get("status", "")).strip().lower()
     if prev_status in {"semantic_ok", "validated"} and cand_status not in {"semantic_ok", "validated"}:
@@ -223,6 +228,11 @@ def isConversionBestlistCandidateAtLeastAsGoodImpl(
 
     if previous_row is None:
         return True
+
+    # A semantic status or spatial score cannot override a higher pixel mean.
+    previous_mean = _as_float(previous_row.get('mean_delta2'))
+    if not math.isfinite(previous_mean) or not _as_float(candidate_row.get('mean_delta2')) <= previous_mean:
+        return False
 
     prev_status = str(previous_row.get("status", "")).strip().lower()
     cand_status = str(candidate_row.get("status", "")).strip().lower()

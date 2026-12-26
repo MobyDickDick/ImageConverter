@@ -405,15 +405,61 @@ def refine(source: Path, sample: Path, output: Path, description: str, seconds: 
     from src.iCCModules.imageCompositeConverterSearchPortfolio import standalone_image_search
     from src.iCCModules.imageCompositeConverterSceneProgram import scene_program
     program=scene_program(description)
-    with standalone_image_search(str(source.resolve()), seconds=seconds, seed=seed,
+    from src.imageConverterTemplateGuard import template_guard, guarded_report
+    with template_guard(source, output.parent, templates=[sample, *([output] if output.is_file() else [])]), standalone_image_search(str(source.resolve()), seconds=seconds, seed=seed,
                                  directory=output.parent/'search',
                                  render_budget=1000000, primitive_exploration=True) as session:
         report = _refine(source, sample, output, description, seconds, seed=seed, deadline=deadline)
+        report = preserve_sample_error_floor(source, sample, output, description, report)
+        report = guarded_report(report, output)
         report['search_context'] = session.report()
         report['evaluations'] = session.renderings
         from src.imageConverterCatalog import atomic_json
         atomic_json(output.with_suffix('.json'), report)
         return report
+
+
+def preserve_sample_error_floor(source, sample, output, description, report):
+    """Check delivered bytes against the untouched template, after every search route."""
+    import numpy as np
+    from PIL import Image
+    from src.iCCModules.imageCompositeConverterAdaptiveSearch import pixel_quality
+    from src.imageConverterPreview import standards_quality
+    from src.imageConverterRecovery import atomic_svg
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions, validate_svg_assertions
+
+    with Image.open(source) as image:
+        target = np.asarray(image.convert('RGB'))
+    h, w = target.shape[:2]
+    original = prepare_sample(sample.read_bytes(), w, h)
+    baseline = pixel_quality(target, render_svg(original, w, h))
+    independent_baseline = standards_quality(target, original)
+    safe = False
+    try:
+        candidate = prepare_sample(output.read_bytes(), w, h)
+        measured = pixel_quality(target, render_svg(candidate, w, h))
+        independent = standards_quality(target, candidate)
+        safe = bool(measured['normalized_mse'] <= baseline['normalized_mse']
+                    and independent and independent_baseline
+                    and independent['normalized_mse'] <= independent_baseline['normalized_mse'])
+    except (OSError, ValueError, SyntaxError, RuntimeError):
+        pass
+    if safe:
+        return report
+    # Deliver the exact prepared SVG that was measured above. A second
+    # canvas fit could change its geometry after the comparison. The shared
+    # template guard remains active in atomic_svg.
+    atomic_svg(output, original, normalize=False)
+    error = ''
+    try:
+        validate_svg_assertions(original, description_assertions(description))
+    except ValueError as exc:
+        error = str(exc)
+    return dict(report, result=True, passed=False, improved=False,
+                initial_mse=baseline['normalized_mse'], initial_quality=baseline,
+                final_mse=baseline['normalized_mse'], final_quality=baseline,
+                description_error=error, stop_reason='sample_error_floor_retained',
+                message='Keine nachgewiesene Verbesserung des mittleren Bildfehlers. Die Vorlage bleibt als ungeprüfter Entwurf erhalten.')
 
 
 def _refine(source: Path, sample: Path, output: Path, description: str, seconds: float, *, seed=None, deadline=None) -> dict:

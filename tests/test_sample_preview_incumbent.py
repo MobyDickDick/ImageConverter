@@ -81,13 +81,13 @@ def test_preview_does_not_trade_away_the_supplied_pixel_baseline(tmp_path, monke
             return original_validate(candidate, assertions)
         monkeypatch.setattr(language, 'validate_svg_assertions', validate)
     publisher = PreviewPublisher(source, output, description='Ein Kreis.')
-    if reuse and unmet_relation:
+    if unmet_relation:
         assert publisher.best_rank[0]  # Retained draft, never a certified result.
     try:
         publisher.consider(svg, target, bgr=False)
         worse = svg.replace('#999', '#777')
         publisher.consider(worse, render_svg(worse, 32, 32), bgr=False)
-        color = '#999' if reuse else '#777'
+        color = '#999'
         assert color in output.read_text()
         assert color in (tmp_path/'manual-preview.svg').read_text()
         assert AttemptJournal(tmp_path).count == 2
@@ -175,3 +175,38 @@ def test_reported_original_keeps_the_template_in_worker_and_export(tmp_path, mon
         assert sample.read_bytes() == original
     finally:
         manager.close()
+
+
+@pytest.mark.parametrize('diagnostic', ['description', 'inventory', 'geometry'])
+def test_active_sample_survives_fourfold_worse_result_despite_diagnostic(tmp_path, monkeypatch, diagnostic):
+    from src import imageConverterPreview as preview
+    sample = '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><circle cx="16" cy="16" r="10"/></svg>'
+    (tmp_path/'sample.svg').write_text(sample)
+    (tmp_path/'result.svg').write_text(sample.replace('r="10"', 'r="5"'))
+    Image.new('RGB', (32, 32), 'white').save(tmp_path/'source.png')
+    baseline = dict(passed=False, normalized_mse=.01, foreground_mse=.02,
+                    foreground_iou=.8, edge_alignment=.8,
+                    observed_foreground_pixels=100, output_foreground_pixels=100)
+    worse = dict(baseline, normalized_mse=.04, foreground_mse=.08,
+                 foreground_iou=.4, edge_alignment=.4)
+    monkeypatch.setattr(gui, 'saved_svg_quality', lambda source, path:
+                        baseline if path.read_text() == sample else worse)
+    monkeypatch.setattr(preview, 'standards_quality', lambda target, svg:
+                        baseline if svg == sample else worse)
+    for name, kind in [('result_description_error', 'description'),
+                       ('result_inventory_error', 'inventory'),
+                       ('result_known_geometry_error', 'geometry')]:
+        monkeypatch.setattr(gui, name, lambda path, description, kind=kind:
+                            'unresolved_'+kind if kind == diagnostic and path.read_text() == sample else '')
+    job = dict(sample=True, sample_origin='Vorhandenes SVG', use_current_svg=True,
+               result=True, status='done', width=32, height=32,
+               description='Ein Kreis.', profile='explore5', quality='warning')
+    gui.retain_best_preview(tmp_path, job)
+    assert (tmp_path/'result.svg').read_text() == sample
+    assert job['retained_start'] and job['quality'] == 'warning'
+    assert not job['general_search_reference_passed']
+    if diagnostic == 'description':
+        assert job['description_error'] == 'unresolved_description'
+    if diagnostic == 'geometry':
+        assert job['known_geometry_error'] == 'unresolved_geometry'
+        assert not job['geometric_draft']

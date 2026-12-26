@@ -49,7 +49,8 @@ def fit_dot_panel(*, width, height, image, descending, render_fn, error_fn):
         return None
     x0, x1 = float(cols[0])+.5, float(cols[-1])+.5
     y0, y1 = float(rows[0])+.5, float(rows[-1])+.5
-    inside = (xx > x0+2) & (xx < x1-2) & (yy > y0+2) & (yy < y1-2)    dark = (lum < np.percentile(lum[inside], 15)) & inside
+    inside = (xx > x0+2) & (xx < x1-2) & (yy > y0+2) & (yy < y1-2)    
+    dark = (lum < np.percentile(lum[inside], 15)) & inside
     distance = cv2.distanceTransform(dark.astype(np.uint8), cv2.DIST_L2, 5)
     # A circle has a thick interior; the narrow diagonal cannot supply its seed.
     peak = float(distance.max())

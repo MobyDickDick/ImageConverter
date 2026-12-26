@@ -138,6 +138,25 @@ def _svgQualityScore(
     return score if math.isfinite(score) else float("inf")
 
 
+def retainLowestMeanErrorImpl(svg_content, rendered, mean, std, references, *,
+                             target, width, height, render, statistics):
+    """Make the final pixel mean a hard boundary, including after canvas fitting."""
+    retained = False
+    for reference in references:
+        if not reference.strip() or reference == svg_content:
+            continue
+        try:
+            pixels = render(reference, width, height)
+            old_mean, old_std = statistics(target, pixels)
+            old_mean = float(old_mean)
+        except (OSError, ValueError, RuntimeError, TypeError):
+            continue
+        if math.isfinite(old_mean) and not float(mean) <= old_mean:
+            svg_content, rendered, mean, std = reference, pixels, old_mean, old_std
+            retained = True
+    return svg_content, rendered, mean, std, retained
+
+
 def _classifyDiffErrorDistribution(row: dict[str, object]) -> tuple[str, str]:
     """Classify whether residual error pixels look spatially structured."""
     try:
@@ -441,7 +460,39 @@ def _emitVariantDebugDump(
 
 
 @conversion_search_context
-def convertOneImpl(
+def convertOneImpl(**kwargs):
+    from src.imageConverterTemplateGuard import template_guard, enforce_file, TemplateGuardError
+    source = Path(kwargs['folder_path'])/kwargs['filename']
+    output = Path(kwargs['svg_out_dir'])/(source.stem+'.svg')
+    previous = [output] if output.is_file() else []
+    def measure(svg):
+        image = kwargs['cv2_module'].imread(str(source))
+        if image is None:
+            raise TemplateGuardError('Das Vergleichsoriginal ist nicht lesbar.')
+        h, w = image.shape[:2]
+        pixels = kwargs['render_svg_to_numpy_fn'](svg, w, h)
+        mean, _ = kwargs['calculate_delta2_stats_fn'](image, pixels)
+        return float(mean), float(mean)
+    with template_guard(source, output.parent, templates=previous, measure=measure) as manifest:
+        try:
+            row, failed = _convertOneImpl(**kwargs)
+        finally:
+            # Covers aliases, early returns and raw artifact writes as well.
+            changed = enforce_file(source, output, manifest)
+        if row is not None:
+            row['template_guard_manifest'] = str(manifest.resolve())
+            if changed:
+                image = kwargs['cv2_module'].imread(str(source))
+                h, w = image.shape[:2]
+                pixels = kwargs['render_svg_to_numpy_fn'](output.read_text(encoding='utf-8'), w, h)
+                row['mean_delta2'], row['std_delta2'] = kwargs['calculate_delta2_stats_fn'](image, pixels)
+                row.update(status='draft', search_satisfactory=False,
+                           svg_sha256=hashlib.sha256(output.read_bytes()).hexdigest(),
+                           retained_template_error_floor=True)
+        return row, failed
+
+
+def _convertOneImpl(
     *,
     filename: str,
     folder_path: str,
@@ -472,6 +523,7 @@ def convertOneImpl(
     svg_path = os.path.join(svg_out_dir, f"{base}.svg")
     diff_path = os.path.join(diff_out_dir, f"{base}_diff.png")
     previous_svg_content = _safeReadTextFile(svg_path) if os.path.exists(svg_path) else ""
+    template_references = [previous_svg_content]
     _deleteDiffIfPresent(diff_path)
     log_file = os.path.join(reports_out_dir, f"{base}_element_validation.log")
     current_test_id = str(os.environ.get("PYTEST_CURRENT_TEST", ""))
@@ -812,7 +864,7 @@ def convertOneImpl(
         return None, True
 
     restored_previous_svg = False
-    if previous_svg_content.strip() and not copied_plan_b_sample_svg:
+    if previous_svg_content.strip():
         previous_svg_path = os.path.join(svg_out_dir, f"{base}.__previous__.svg")
         try:
             with open(previous_svg_path, "w", encoding="utf-8") as handle:
@@ -823,7 +875,7 @@ def convertOneImpl(
                 cv2_module=cv2_module,
                 render_svg_to_numpy_fn=render_svg_to_numpy_fn,
                 calculate_delta2_stats_fn=calculate_delta2_stats_fn,
-                calculate_spatial_delta2_quality_fn=calculate_spatial_delta2_quality_fn,
+                calculate_spatial_delta2_quality_fn=None,
             )
         finally:
             if os.path.exists(previous_svg_path):
@@ -834,18 +886,10 @@ def convertOneImpl(
             cv2_module=cv2_module,
             render_svg_to_numpy_fn=render_svg_to_numpy_fn,
             calculate_delta2_stats_fn=calculate_delta2_stats_fn,
-            calculate_spatial_delta2_quality_fn=calculate_spatial_delta2_quality_fn,
+            calculate_spatial_delta2_quality_fn=None,
         )
         new_is_better = new_quality < previous_quality
-        previous_contains_embedded_raster = "data:image/" in previous_svg_content.lower()
-        new_contains_embedded_raster = _svgContainsEmbeddedRasterArtifact(svg_path)
         new_svg_content = _safeReadTextFile(svg_path)
-        semantic_shape_upgrade = (
-            "_square_cross" in new_svg_content
-            and "_square_cross" not in previous_svg_content
-        )
-        if (previous_contains_embedded_raster and not new_contains_embedded_raster) or semantic_shape_upgrade:
-            new_is_better = True
         if not new_is_better:
             # A quality retry must never erase the usable result from the
             # preceding pass.  The previous implementation treated a high
@@ -889,6 +933,15 @@ def convertOneImpl(
                     svg_content = bounded
                 rendered = render_svg_to_numpy_fn(svg_content, width, height)
                 mean_delta2, std_delta2 = calculate_delta2_stats_fn(img, rendered)
+                svg_content, rendered, mean_delta2, std_delta2, retained_floor = retainLowestMeanErrorImpl(
+                    svg_content, rendered, mean_delta2, std_delta2, template_references,
+                    target=img, width=width, height=height,
+                    render=render_svg_to_numpy_fn, statistics=calculate_delta2_stats_fn)
+                if retained_floor:
+                    Path(svg_path).write_text(svg_content, encoding='utf-8')
+                    restored_previous_svg = True
+                    params['retained_template_error_floor'] = True
+                    _deleteDiffIfPresent(diff_path)
                 # Fits use several different objectives. Retain the original
                 # objective separately; a replaced SVG needs a freshly measured
                 # error, rather than the old fit's return value.

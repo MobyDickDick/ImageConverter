@@ -38,7 +38,8 @@ def standards_quality(target, svg):
 
 
 def atomic_preview(path: Path, svg: str) -> None:
-    atomic_text(path, svg)
+    from src.imageConverterTemplateGuard import protect_svg
+    atomic_text(path, protect_svg(svg, output=path))
 
 
 def atomic_text(path: Path, text: str) -> None:
@@ -248,7 +249,7 @@ class PreviewPublisher:
         # Each worker rechecks the actual uploaded SVG, including after a phase
         # restart. A weighted edge score cannot discard better reference pixels.
         reference = output.parent/'sample.svg'
-        if os.environ.get('ICC_GUI_USE_STARTS', '1') != '0' and reference.is_file() and not self.assertion_error:
+        if reference.is_file():
             try:
                 import cv2
                 import fitz

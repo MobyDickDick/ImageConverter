@@ -64,6 +64,11 @@ def writeAttemptArtifactsImpl(
     if bounded != svg_content:
         svg_content = bounded
         rendered_img = diff_img = None  # quality artifacts must describe the delivered vector
+    from src.imageConverterTemplateGuard import protect_svg
+    protected = protect_svg(svg_content)
+    if protected != svg_content:
+        svg_content = protected
+        rendered_img = diff_img = None
     suffix = "_failed" if failed else ""
     svg_path = os.path.join(svg_out_dir, f"{base_name}{suffix}.svg")
     with open(svg_path, "w", encoding="utf-8") as handle:

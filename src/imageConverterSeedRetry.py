@@ -1,6 +1,7 @@
 """Server-owned, sequential seed retries with an immutable best observation."""
 from __future__ import annotations
 
+import math
 import secrets
 import shutil
 
@@ -67,6 +68,10 @@ class SeedRetry:
         job = jobs.jobs[job_id]
         quality = saved_svg_quality(jobs.folder(job_id)/'source.png', candidate)
         if not quality or (quality['observed_foreground_pixels'] and not quality['output_foreground_pixels']):
+            return
+        previous_quality = session.get('best_quality')
+        if previous_quality and (not all(math.isfinite(item['normalized_mse']) for item in (quality, previous_quality))
+                                 or not quality['normalized_mse'] <= previous_quality['normalized_mse']):
             return
         error = result_description_error(candidate, job['description'])
         rank = (bool(error), not quality['passed'], vector_comparison_score(quality))

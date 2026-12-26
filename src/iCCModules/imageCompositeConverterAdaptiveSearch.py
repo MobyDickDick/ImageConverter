@@ -502,10 +502,12 @@ def vector_quality_improves(candidate, previous):
     Search losses may cross such valleys; replacement of a verified start must
     preserve an existing acceptance and dominate its measured image objectives.
     """
+    if not all(math.isfinite(quality['normalized_mse']) for quality in (candidate, previous)):
+        return False
     if previous['passed'] and not candidate['passed']:
         return False
     return (vector_quality_score(candidate) < vector_quality_score(previous)-1e-12
-            and candidate['normalized_mse'] <= previous['normalized_mse']+1e-8
+            and candidate['normalized_mse'] <= previous['normalized_mse']
             and candidate['foreground_mse'] <= previous['foreground_mse']+1e-8
             and candidate['foreground_iou'] >= previous['foreground_iou']-1e-8
             and candidate['edge_alignment'] >= previous['edge_alignment']-1e-8
@@ -542,6 +544,16 @@ def vector_candidate_quality(reference, output, svg):
         quality['passed'] = bool(quality['passed'] and quality['overlap_passed'])
     cost = representation_cost(svg)
     return dict(quality, representation_penalty=cost['penalty'], representation_complexity=cost)
+
+
+@contextmanager
+def delivery_measurement():
+    """Measure saved bytes independently of search exhaustion; wall time still runs."""
+    token = _SESSION.set(None)
+    try:
+        yield
+    finally:
+        _SESSION.reset(token)
 
 
 def current_search():

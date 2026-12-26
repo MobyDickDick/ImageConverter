@@ -24,6 +24,15 @@ def saved_start_paths(folder):
 
 
 def draft(source: Path, output: Path, *, deadline: float, description='', seed=0):
+    from src.imageConverterTemplateGuard import template_guard, guarded_report
+    with template_guard(source, output.parent, templates=[output] if output.is_file() else []):
+        report = guarded_report(_draft(source, output, deadline=deadline, description=description, seed=seed), output)
+        from src.imageConverterCatalog import atomic_json
+        atomic_json(output.with_suffix('.json'), report)
+        return report
+
+
+def _draft(source: Path, output: Path, *, deadline: float, description='', seed=0):
     import numpy as np
     from PIL import Image
     from src.imageConverterSample import prepare_sample, render_svg

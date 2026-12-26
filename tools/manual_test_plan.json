@@ -1,5 +1,7 @@
 {
-  "new": [],
+  "new": [
+    "tests/test_template_error_floor.py::test_sample_floor_writes_the_measured_svg_without_second_canvas_fit"
+  ],
   "exclude_files": [
     "*plan_b*",
     "*workbench*",

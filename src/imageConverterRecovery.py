@@ -8,9 +8,12 @@ import time
 
 
 
-def atomic_svg(path, svg):
-    from src.iCCModules.imageCompositeConverterCanvas import contain_svg
-    svg = contain_svg(svg)
+def atomic_svg(path, svg, *, normalize=True):
+    if normalize:
+        from src.iCCModules.imageCompositeConverterCanvas import contain_svg
+        svg = contain_svg(svg)
+    from src.imageConverterTemplateGuard import protect_svg
+    svg = protect_svg(svg, output=path)
     temporary = path.with_suffix('.svg.tmp')
     temporary.write_text(svg, encoding='utf-8')
     temporary.replace(path)

@@ -564,6 +564,8 @@ def runConversionFinalizationImpl(
     write_optimization_render_telemetry_comparison_fn=None,
 ) -> list[dict[str, object]]:
     """Write run artifacts and trigger semantic harmonization/reporting."""
+    from src.imageConverterTemplateGuard import enforce_batch_outputs
+    guard_changed = enforce_batch_outputs(result_map, folder_path, svg_out_dir, reports_out_dir)
     write_quality_pass_report_fn(reports_out_dir, quality_logs)
     write_conversion_bestlist_metrics_fn(conversion_bestlist_path, conversion_bestlist_rows)
     write_batch_failure_summary_fn(reports_out_dir, batch_failures)
@@ -580,6 +582,7 @@ def runConversionFinalizationImpl(
     semantic_results = write_iteration_log_and_collect_semantic_results_fn(files, result_map, log_path)
 
     harmonize_semantic_size_variants_fn(semantic_results, folder_path, svg_out_dir, reports_out_dir)
+    guard_changed += enforce_batch_outputs(result_map, folder_path, svg_out_dir, reports_out_dir)
     run_post_conversion_reporting_fn(
         folder_path=folder_path,
         csv_path=csv_path,
@@ -590,6 +593,13 @@ def runConversionFinalizationImpl(
         normalized_selected_variants=normalized_selected_variants,
         result_map=result_map,
     )
+    guard_changed += enforce_batch_outputs(result_map, folder_path, svg_out_dir, reports_out_dir)
+    if guard_changed:
+        for row in result_map.values():
+            if row.get('variant'):
+                conversion_bestlist_rows[row['variant']] = dict(row)
+        write_conversion_bestlist_metrics_fn(conversion_bestlist_path, conversion_bestlist_rows)
+        semantic_results = write_iteration_log_and_collect_semantic_results_fn(files, result_map, log_path)
     _canonicalizeFailedAttemptSvgNames(svg_out_dir=svg_out_dir)
     _markPoorConversionsWithFailedPrefix(
         svg_out_dir=svg_out_dir,

@@ -10,6 +10,7 @@ import csv
 import hashlib
 import io
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -365,7 +366,9 @@ class Jobs:
                 job['preview'] = True
             export = self.export_file(job_id)
             job['export_available'] = export is not None
-            job['export_start'] = export==folder/'sample.svg'
+            guard_manifest = stored.get('template_guard_manifest')
+            job['export_start'] = export==folder/'sample.svg' or bool(export and guard_manifest
+                and export.parent == Path(guard_manifest).parent)
             job['export_draft'] = bool(export and (job['status'] == 'running'
                 or not job.get('result') or job.get('quality') != 'passed'))
             if export:
@@ -403,6 +406,14 @@ class Jobs:
                 if job.get('quality') == 'passed':
                     job['quality'] = 'warning'
                     job['message'] = 'Keine SVG-Ausgabe verfügbar. Exportprüfung: no_export.'
+            if stored.get('template_guard_error'):
+                job.update(template_guard_error=stored['template_guard_error'], quality='warning',
+                           message=stored['template_guard_error'])
+            else:
+                job.pop('template_guard_error', None)
+            if job['export_start'] and guard_manifest:
+                job.update(quality='warning', export_draft=True,
+                           message='Die gesicherte Vorlage bleibt erhalten. Die neue Konvertierung weist keinen nachgewiesenen geringeren mittleren Bildfehler auf.')
             job.pop('_export_evidence_key', None)
             job.pop('_export_evidence', None)
             from src.imageConverterPreview import AttemptJournal
@@ -426,7 +437,39 @@ class Jobs:
             job['inventory_feedback'] = search_inventory_feedback(job)
             return job
 
+    def prepare_template_guard(self, job):
+        from src.imageConverterTemplateGuard import capture_guard, discover_templates
+        folder = self.folder(job['id'])
+        candidates = discover_templates(folder/'source.png', name=job['name'],
+                                        directories=[ROOT/'artifacts/samples'])
+        if self.project_svg(job).is_file():
+            candidates.append(self.project_svg(job))
+        if job.get('sample'):
+            candidates.append(folder/'sample.svg')  # required even if seed reuse is disabled
+        inherited = [job['template_guard_manifest']] if job.get('template_guard_manifest') else []
+        manifest = capture_guard(folder/'source.png', candidates, folder/'template-guard', inherited=inherited)
+        job['template_guard_manifest'] = str(manifest.resolve())
+        return manifest
+
+    def guarded_delivery(self, job_id, candidate):
+        from src.imageConverterTemplateGuard import select_file, TemplateGuardError
+        job = self.jobs[job_id]
+        manifest = job.get('template_guard_manifest')
+        try:
+            if not manifest:
+                manifest = self.prepare_template_guard(job)
+            selected = select_file(self.folder(job_id)/'source.png', candidate, manifest)
+            job.pop('template_guard_error', None)
+            return selected
+        except (TemplateGuardError, OSError) as exc:
+            job['template_guard_error'] = str(exc)
+            return None
+
     def preview_file(self, job_id: str) -> Path:
+        candidate = self._preview_file_unchecked(job_id)
+        return self.guarded_delivery(job_id, candidate) or self.folder(job_id)/'no-geometric-preview.svg'
+
+    def _preview_file_unchecked(self, job_id: str) -> Path:
         folder = self.folder(job_id)
         job = self.jobs[job_id]
         from src.imageConverterSample import prepare_sample
@@ -438,8 +481,7 @@ class Jobs:
                 valid_reference = True
             except (OSError,ValueError,SyntaxError):
                 pass
-        protected = bool(valid_reference and sample_reference_active(job) and reference.is_file()
-                         and (explicit_sample_selected(job) or not result_inventory_error(reference,job.get('description',''))))
+        protected = bool(valid_reference and sample_reference_active(job))
         for candidate in (folder/'live-preview.svg', folder/'recovery.svg'):
             try:
                 prepare_sample(candidate.read_bytes(),job['width'],job['height'])
@@ -487,6 +529,9 @@ class Jobs:
         return accepted
 
     def export_file(self, job_id: str, *, include_retry=True) -> Path | None:
+        return self.guarded_delivery(job_id, self._export_file_unchecked(job_id, include_retry=include_retry))
+
+    def _export_file_unchecked(self, job_id: str, *, include_retry=True) -> Path | None:
         """Offer native drafts for manual saving, independently of acceptance gates."""
         from src.imageConverterSample import prepare_sample
         folder = self.folder(job_id)
@@ -495,8 +540,7 @@ class Jobs:
         reference=folder/'sample.svg'
         reference_quality=None
         valid_reference=False
-        if (sample_reference_active(job) and reference.is_file()
-            and not result_known_geometry_error(reference,job.get('description',''))):
+        if sample_reference_active(job) and reference.is_file():
             try:
                 prepare_sample(reference.read_bytes(),job['width'],job['height'])
                 valid_reference=True
@@ -860,17 +904,18 @@ class Jobs:
         # Supplied references and the user's current project are measured
         # baselines, not expendable points in a weighted score. All trials
         # still enter the generator; only dominating candidates can replace
-        # a description-conforming baseline at delivery/seed selection.
+        # an active baseline at delivery/seed selection.
         from src.iCCModules.imageCompositeConverterAdaptiveSearch import vector_quality_improves
         references = [option for origin in ('Gespeichertes Projekt-SVG','Vorhandenes SVG')
-                      for option in options if option[2]==origin and not option[0][0]]
+                      for option in options if option[2]==origin]
         reference = next((option for option in references if option[3]['passed']), None)
         if reference is None:
             reference = next((option for option in references if option[2]=='Vorhandenes SVG'),
                              references[0] if references else None)
         if reference is not None:
-            eligible = [option for option in options if not option[0][0] and
-                        (option is reference or vector_quality_improves(option[3],reference[3]))]
+            eligible = [option for option in options
+                        if option is reference or (not option[0][0] and
+                            vector_quality_improves(option[3],reference[3]))]
             best = min(eligible,key=lambda option:option[0])
         if best is not None:
             _,path,origin,quality = best
@@ -891,13 +936,16 @@ class Jobs:
             self._check_description(job)
             if previous.get('recognition'):
                 job['recognition'] = previous['recognition']
-            if previous.get("sample") and (folder/'sample.svg').is_file():
-                shutil.copyfile(folder / "sample.svg", self.folder(job["id"]) / "sample.svg")
+            if previous.get("sample"):
+                if (folder/'sample.svg').is_file():
+                    shutil.copyfile(folder / "sample.svg", self.folder(job["id"]) / "sample.svg")
                 job.update(sample=True, sample_name=previous["sample_name"],
                            sample_explicit=explicit_sample_selected(previous),
                            sample_pending=previous.get('sample_pending',False),
                            sample_origin=previous.get('sample_origin','Geladene Vorlage'))
             job['sample_disabled'] = previous.get('sample_disabled', False)
+            if previous.get('template_guard_manifest'):
+                job['template_guard_manifest'] = previous['template_guard_manifest']
             job['previous_job_id'] = previous['id']
             for key in ('collection_case_id','collection_image_sha256','collection_label','collection_next_case_id'):
                 if key in previous:
@@ -926,6 +974,7 @@ class Jobs:
             output = folder / "output"
             seconds, maximum = PROFILES[job["profile"]]
             from src.iCCModules.imageCompositeConverterSvgComponents import parse_components
+            self.prepare_template_guard(job)
             component_mode = bool(parse_components(job['description']))
             if not component_mode:
                 # History preparation can involve large journals and render
@@ -934,6 +983,7 @@ class Jobs:
                 self.use_best_svg(job, select=job.get('use_current_svg', True))
                 if job['status'] != 'running':
                     return
+            self.prepare_template_guard(job)
             command = [sys.executable, "-u", "-m", "src.imageCompositeConverter", str(input_dir),
                        "--descriptions-path", str(descriptions), "--output-dir", str(output),
                        "--start", "UPLOAD", "--end", "UPLOAD", "--execution-mode", "semantic-only",
@@ -1036,6 +1086,7 @@ class Jobs:
                                    ICC_GUI_PREVIEW_OUTPUT=str(folder / 'live-preview.svg'),
                                    ICC_GUI_PREVIEW_DESCRIPTION_FILE=str(preview_description),
                                    ICC_GUI_PREVIEW_PHASE='Freie Grundformensuche' if exploring else 'Sample-Anpassung' if sample_reference_active(job) else 'Suche')
+            environment['ICC_TEMPLATE_GUARD_MANIFEST'] = job['template_guard_manifest']
             options = ({"creationflags": subprocess.CREATE_NO_WINDOW} if os.name == "nt"
                        else {"start_new_session": True})
             with (folder / "console.log").open("wb") as log:
@@ -1184,6 +1235,7 @@ class Jobs:
                        sample_origin='Geladene Vorlage' if prepared else '')
             if prepared:
                 (folder / "sample.svg").write_text(prepared, encoding="utf-8")
+                self.prepare_template_guard(job)
                 job["message"] = "Original und Sample geladen. Vorhandene SVG-Formen werden am Original optimiert."
             else:
                 job["message"] = "Sample entfernt. Das Original wird neu konvertiert."
@@ -1346,6 +1398,10 @@ class Jobs:
         if job.get('status') != 'done' or not job.get('result'):
             return
         folder = self.folder(job_id)
+        enforce_job_template_guard(folder, job)
+        if not job.get('result'):
+            job['project_save'] = dict(status='skipped', message=job.get('template_guard_error', 'Vorlagenvergleich blockiert.'))
+            return
         if result_description_error(folder/'result.svg', job.get('description', '')):
             job['project_save'] = dict(status='skipped', message='Keine Projektablage: Beschreibungsprüfung nicht bestanden.')
             return
@@ -1359,6 +1415,11 @@ class Jobs:
             previous = saved_svg_quality(folder / 'source.png', target)
             if previous is None:
                 job['project_save'] = dict(status='skipped', message='Vorhandenes Projekt-SVG konnte nicht verglichen werden; es bleibt erhalten.')
+                return
+            if (not all(math.isfinite(item['normalized_mse']) for item in (quality, previous))
+                    or not quality['normalized_mse'] <= previous['normalized_mse']):
+                job['project_save'] = dict(status='unchanged', path=str(target),
+                    message='Die vorhandene Projektversion hat einen geringeren mittleren Bildfehler und bleibt erhalten.')
                 return
             previous_error = (result_description_error(target,job.get('description',''))
                               or not previous.get('within_canvas', True))
@@ -1398,7 +1459,31 @@ class Jobs:
             thread.join(timeout=20)
 
 
+def enforce_job_template_guard(folder, job):
+    from src.imageConverterTemplateGuard import enforce_file, TemplateGuardError
+    manifest = job.get('template_guard_manifest')
+    if not manifest:
+        return
+    try:
+        if enforce_file(folder/'source.png', folder/'result.svg', manifest):
+            job.update(result=True, status='done', quality='warning', retained_start=True,
+                       geometric_draft=False, general_search_reference_passed=False,
+                       pixel_quality=saved_svg_quality(folder/'source.png', folder/'result.svg'),
+                       description_error=result_description_error(folder/'result.svg', job.get('description', '')),
+                       message='Die gesicherte Vorlage bleibt erhalten. Kein höherer mittlerer Bildfehler wird übernommen.')
+        job.pop('template_guard_error', None)
+    except TemplateGuardError as exc:
+        job.update(result=False, status='error', quality='warning', template_guard_error=str(exc), message=str(exc))
+
+
 def retain_best_preview(folder: Path, job: dict) -> None:
+    try:
+        _retain_best_preview(folder, job)
+    finally:
+        enforce_job_template_guard(folder, job)
+
+
+def _retain_best_preview(folder: Path, job: dict) -> None:
     """Keep the independently rechecked best observation at phase boundaries.
 
     Preview scores and worker reports cannot certify a model. A recovered
@@ -1419,8 +1504,6 @@ def retain_best_preview(folder: Path, job: dict) -> None:
         assertions = description_assertions(resolve_similarity_description(
             job.get('description', ''), catalog_descriptions()).text)
     except ValueError:
-        if not relaxed:
-            return
         assertions = {}
     def valid_inventory(svg):
         try:
@@ -1456,10 +1539,9 @@ def retain_best_preview(folder: Path, job: dict) -> None:
     # A usable start remains the image-quality floor even when the new scene
     # contract finds an unresolved relation. Keep that failure visible; it is
     # not permission to replace the start with a visibly worse construction.
-    reference_eligible = bool(reference_quality
-                              and not result_known_geometry_error(reference,job.get('description',''))
-                              and (relaxed or not reference_error)
-                              and (explicit_sample_selected(job) or not result_inventory_error(reference,job.get('description',''))))
+    # Description and geometry failures remain diagnostics, not permission
+    # to deliver worse pixels than a valid active template.
+    reference_eligible = reference_quality is not None
     from src.iCCModules.imageCompositeConverterAdaptiveSearch import vector_quality_improves
     reference_independent, reference_target = None, None
     if reference_eligible:
@@ -1484,12 +1566,15 @@ def retain_best_preview(folder: Path, job: dict) -> None:
         except (OSError, ValueError, SyntaxError):
             return False
         return bool(measured and (vector_quality_improves(measured, reference_independent) or
-            (allow_equal and all(abs(measured[key]-reference_independent[key]) <= 1e-8 for key in
+            (allow_equal and measured['normalized_mse'] <= reference_independent['normalized_mse']
+             and all(abs(measured[key]-reference_independent[key]) <= 1e-8 for key in
                 ('normalized_mse','foreground_mse','foreground_iou','edge_alignment')))))
     same_measurement = bool(previous and reference_quality and all(
         abs(previous[key]-reference_quality[key]) <= 1e-8 for key in
         ('normalized_mse','foreground_mse','foreground_iou','edge_alignment')))
-    if reference_eligible and (previous is None or (previous_error and not reference_error)
+    if reference_eligible and (previous is None
+            or not previous['normalized_mse'] <= reference_quality['normalized_mse']
+            or (previous_error and not reference_error)
             or (not same_measurement and not vector_quality_improves(previous,reference_quality))
             or not appearance_safe(result, allow_equal=same_measurement)):
         shutil.copyfile(reference,result)
@@ -1499,7 +1584,7 @@ def retain_best_preview(folder: Path, job: dict) -> None:
         job.update(status='done',result=True,quality='warning',pixel_quality=reference_quality,
                    description_error=reference_error,retained_start=True,
                    known_geometry_error=previous_geometry_error,
-                   geometric_draft=not bool(reference_error),general_search_reference_passed=False,
+                   geometric_draft=not bool(reference_error or previous_geometry_error),general_search_reference_passed=False,
                    description_validation_version=DESCRIPTION_VALIDATION_VERSION,
                    message='Keine Verbesserung aller Bildmerkmale gefunden. Die Startlösung bleibt erhalten.'+
                            (' Die Beschreibungsprüfung ist noch nicht bestanden.' if reference_error else ''))
@@ -1627,8 +1712,7 @@ def collect_sample_result(folder: Path, job: dict, returncode: int) -> None:
                    message=report.get('message') or 'Kein passendes SVG aus der Beschreibung erzeugt. Details stehen im Protokoll.')
         return
     reference = folder/'sample.svg'
-    if (sample_reference_active(job) and reference.is_file()
-            and not result_known_geometry_error(reference,job.get('description',''))):
+    if sample_reference_active(job) and reference.is_file():
         from src.imageConverterTemplateTopology import TemplateTopology
         error = template_structure_error(folder/'source.png',reference,result,job['width'],job['height'])
         if error:
@@ -1666,6 +1750,8 @@ def collect_sample_result(folder: Path, job: dict, returncode: int) -> None:
         message = 'Referenzierte SVG-Bauteile zusammengesetzt und am Original platziert.'
     elif report.get('primitive_evolution'):
         message = 'Grundformen mit allen beschriebenen Rändern und Verläufen neu angepasst.'
+    elif report.get('stop_reason') == 'sample_error_floor_retained':
+        message = 'Keine nachgewiesene Verbesserung des mittleren Bildfehlers. Die Vorlage bleibt erhalten.'
     elif report.get('restarted_from_description'):
         message = 'Unpassende Vorlage verworfen. SVG neu aus der Bildbeschreibung erstellt.'
     message += " Pixelprüfung bestanden." if report["passed"] else " Bitte den Entwurf prüfen; die Pixel- oder explizite Beschreibungsprüfung ist noch offen."
@@ -1839,8 +1925,7 @@ def collect_geometric_draft(folder: Path, job: dict) -> None:
                        message='Entwurf mit zusätzlichen, nicht beschriebenen Formen verworfen. Bitte die Beschreibung mit dem Original vergleichen.')
         return
     reference = folder/'sample.svg'
-    if (sample_reference_active(job) and reference.is_file()
-            and not result_known_geometry_error(reference,job.get('description',''))):
+    if sample_reference_active(job) and reference.is_file():
         from src.imageConverterTemplateTopology import TemplateTopology
         topology_error = template_structure_error(folder/'source.png',reference,candidate,job['width'],job['height'])
         if topology_error:
@@ -2445,6 +2530,8 @@ class Handler(BaseHTTPRequestHandler):
                         if kind not in {'sample','result'}:
                             raise RequestError('Ungültiger Bildvergleich.')
                         return self.file(jobs.folder(job_id)/('template-review' if kind=='sample' else 'result-review')/(name+'.png'),'image/png')
+                    if asset == 'preview':
+                        return self.file(jobs.preview_file(job_id), 'image/svg+xml')
                     assets = {"source": ("source.png", "image/png"), "sample": ("sample.svg", "image/svg+xml"),
                               "preview": (jobs.preview_file(job_id).name, "image/svg+xml"),
                               "result": ("result.svg", "image/svg+xml"), "log": ("console.log", "text/plain; charset=utf-8")}

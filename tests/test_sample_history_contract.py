@@ -308,7 +308,7 @@ def test_start_with_unmet_relation_remains_an_image_floor_without_a_false_pass(t
     assert (tmp_path/'sample.svg').read_text(encoding='utf-8')==reference
     assert tmp_path/'sample.svg' not in normalized
     assert job['quality']=='warning'
-    if case in {'worse_pixels','worse_independent'}:
+    if case in {'worse_pixels','worse_independent','foreign_start','strict_mode'}:
         assert final==reference and job['retained_start']
         assert job['description_error']=='primitive_relation:broken_horizontal_symmetry'
         assert not job['geometric_draft'] and not job['general_search_reference_passed']
@@ -438,6 +438,10 @@ def test_served_preview_protects_template_across_worker_handoffs(manager,monkeyp
     import src.imageConverterPreview as preview
     monkeypatch.setattr(preview,'standards_quality',lambda target,svg:
         better if independent_better and 'cx="10"' in svg else baseline)
+    from src import imageConverterTemplateGuard as guard
+    monkeypatch.setattr(guard, '_measure', lambda target, svg:
+        (.05, .05 if independent_better else .2) if 'cx="10"' in svg
+        else (.4, .4) if 'cx="5"' in svg else (.1, .1))
     expected = candidate if independent_better else folder/'sample.svg'
     assert manager.preview_file(job['id'])==expected
     # Cached decisions are keyed by bytes, not a worker's path or reported score.
@@ -447,7 +451,7 @@ def test_served_preview_protects_template_across_worker_handoffs(manager,monkeyp
     # Disabling automatic reuse does not disable an explicitly attached SVG.
     assert manager.preview_file(job['id'])==folder/'sample.svg'
     job['sample_disabled']=True
-    assert manager.preview_file(job['id'])==candidate
+    assert manager.preview_file(job['id']).read_bytes()==(folder/'sample.svg').read_bytes()
 
 
 @pytest.mark.parametrize('full_background',[True,False])

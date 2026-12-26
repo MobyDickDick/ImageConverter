@@ -30,13 +30,13 @@ def test_candidate_better_when_no_previous() -> None:
     )
 
 
-def test_candidate_prefers_semantic_ok() -> None:
+def test_candidate_rejects_semantic_ok_with_higher_mean_error() -> None:
     better = bestlist_helpers.isConversionBestlistCandidateBetterImpl(
         previous_row={"status": "semantic_mismatch", "error_per_pixel": 0.1, "mean_delta2": 1.0},
         candidate_row={"status": "semantic_ok", "error_per_pixel": 0.3, "mean_delta2": 4.0},
         evaluate_candidate_fn=lambda _a, _b: (False, "", 0.0, 0.0, 0.0, 0.0),
     )
-    assert better is True
+    assert better is False
 
 
 def test_candidate_prefers_ac0223_with_valve_head_metadata() -> None:
@@ -46,12 +46,14 @@ def test_candidate_prefers_ac0223_with_valve_head_metadata() -> None:
             "status": "semantic_ok",
             "params": {"arm_enabled": True},
             "error_per_pixel": 0.02,
+            "mean_delta2": 1.0,
         },
         candidate_row={
             "base": "AC0223",
             "status": "semantic_ok",
             "params": {"head_style": "ac0223_triple_valve", "arm_enabled": True},
             "error_per_pixel": 0.03,
+            "mean_delta2": 1.0,
         },
         evaluate_candidate_fn=lambda _a, _b: (False, "", 0.0, 0.0, 0.0, 0.0),
     )
@@ -65,12 +67,14 @@ def test_candidate_prefers_neutral_valve_head_metadata_without_catalog_base() ->
             "status": "semantic_ok",
             "params": {"arm_enabled": True},
             "error_per_pixel": 0.02,
+            "mean_delta2": 1.0,
         },
         candidate_row={
             "base": "ZZ_NEUTRAL_VALVE",
             "status": "semantic_ok",
             "params": {"head_style": "ac0223_triple_valve", "arm_enabled": True},
             "error_per_pixel": 0.03,
+            "mean_delta2": 1.0,
         },
         evaluate_candidate_fn=lambda _a, _b: (False, "", 0.0, 0.0, 0.0, 0.0),
     )
