@@ -151,6 +151,8 @@ def _checkpoint_row(app, spec, result, image):
 def conversion_worker(connection, payload):
     connection.send(('worker_phase', dict(phase='runtime_import_started', **clock_observation())))
     spec, stage = payload['spec'], Path(payload['stage'])
+    if payload.get('template_guard_manifest'):
+        os.environ['ICC_TEMPLATE_GUARD_MANIFEST'] = payload['template_guard_manifest']
     blocked_reads = []
     if payload.get('semantic_only', True):
         def audit(event, args):
@@ -276,6 +278,13 @@ class ImageDeadline:
         return self.session.time_reason()
 
     def run(self, spec, *, config, action, render_isolated=False, render_timeout=20., worker=conversion_worker):
+        from src.imageConverterTemplateGuard import capture_guard, discover_templates, guard_directory
+        source = Path(spec['folder_path'])/spec['filename']
+        self._guard_handoff_changed = False
+        previous = Path(spec['svg_out_dir'])/(source.stem+'.svg')
+        inherited = [os.environ['ICC_TEMPLATE_GUARD_MANIFEST']] if os.environ.get('ICC_TEMPLATE_GUARD_MANIFEST') else []
+        self.template_guard_manifest = capture_guard(source, [*discover_templates(source), *([previous] if previous.is_file() else [])],
+            guard_directory(source, spec['svg_out_dir']), inherited=inherited)
         root = Path(spec['reports_out_dir'])
         root.mkdir(parents=True, exist_ok=True)
         self.trace = TimingTrace(root/(Path(spec['filename']).stem+'_timing.jsonl'))
@@ -284,8 +293,26 @@ class ImageDeadline:
                         external_max_seconds=self.hard_seconds if math.isfinite(self.hard_seconds) else None)
         try:
             with conversion_awake(event_fn=self.trace.mark):
-                return self._run(spec, config=config, action=action, render_isolated=render_isolated,
-                                 render_timeout=render_timeout, worker=worker)
+                result, failures = self._run(spec, config=config, action=action, render_isolated=render_isolated,
+                                            render_timeout=render_timeout, worker=worker)
+                from src.imageConverterTemplateGuard import enforce_file
+                target = Path(spec['svg_out_dir'])/(Path(spec['filename']).stem+'.svg')
+                changed = enforce_file(source, target, self.template_guard_manifest) or self._guard_handoff_changed
+                row, failed = result
+                if row is not None:
+                    row['template_guard_manifest'] = str(self.template_guard_manifest.resolve())
+                    if changed:
+                        from src.imageConverterTemplateGuard import _measure
+                        from src.iCCModules.imageCompositeConverterAdaptiveSearch import delivery_measurement
+                        with delivery_measurement():
+                            score = _measure(source.read_bytes(), target.read_text(encoding='utf-8'))
+                        row.update(mean_delta2=score[0]*3*255**2, normalized_mse=score[0],
+                                   std_delta2=float('inf'), best_error=float('inf'), error_per_pixel=float('inf'))
+                        row.update(status='draft', search_satisfactory=False, retained_template_error_floor=True,
+                                   svg_sha256=hashlib.sha256(target.read_bytes()).hexdigest())
+                        row.pop('checkpoint_proof', None)
+                        self.best_row = row
+                return (row, failed), failures
         finally:
             self.trace.mark('attempt_finished')
 
@@ -303,6 +330,9 @@ class ImageDeadline:
         # One stage per attempt; never read previous-run SVGs as conversion input.
         with tempfile.TemporaryDirectory(prefix='.image-worker-', dir=root) as directory:
             stage = Path(directory)
+            from src.imageConverterTemplateGuard import capture_guard
+            staged_guard = capture_guard(Path(spec['folder_path'])/spec['filename'], [], stage/'template-guard',
+                                         inherited=[self.template_guard_manifest])
             staged = dict(spec)
             for key in ('svg_out_dir', 'diff_out_dir', 'png_out_dir', 'reports_out_dir'):
                 staged[key] = str(stage/key)
@@ -331,7 +361,7 @@ class ImageDeadline:
                 payload = dict(spec=staged, stage=str(stage), config=worker_config, action=action,
                                session=pickle.dumps(child_session), started=started,
                                render_isolated=render_isolated, render_timeout=render_timeout,
-                               source_file_hash=current_hash)
+                               source_file_hash=current_hash, template_guard_manifest=str(staged_guard.resolve()))
                 if self.source_file_hash is None:
                     self.source_file_hash = payload['source_file_hash']
                 try:
@@ -474,15 +504,20 @@ class ImageDeadline:
                     self.best_row['reference_access'] = dict(blocked_svg_reads=list(blocked_reads))
             return self._expired(spec, failure)
 
-    @staticmethod
-    def _publish(staged, spec):
+    def _publish(self, staged, spec):
+        from src.imageConverterTemplateGuard import enforce_file
         for key in ('svg_out_dir', 'diff_out_dir', 'png_out_dir', 'reports_out_dir'):
+            if self._guard_handoff_changed and key in {'diff_out_dir', 'png_out_dir'}:
+                continue
             for source in Path(staged[key]).rglob('*'):
                 if source.is_file():
                     target = Path(spec[key])/source.relative_to(staged[key])
                     target.parent.mkdir(parents=True, exist_ok=True)
                     temporary = target.with_name(target.name+'.handoff')
                     shutil.copyfile(source, temporary)
+                    if key == 'svg_out_dir' and source.parent == Path(staged[key]) and source.suffix == '.svg':
+                        self._guard_handoff_changed |= enforce_file(Path(spec['folder_path'])/spec['filename'],
+                                                                   temporary, self.template_guard_manifest)
                     os.replace(temporary, target)
 
     def _recover(self, checked, spec):
@@ -494,6 +529,10 @@ class ImageDeadline:
             return
         target = Path(spec['svg_out_dir'])/(Path(spec['filename']).stem+'.svg')
         target.parent.mkdir(parents=True, exist_ok=True)
+        from src.imageConverterTemplateGuard import select_svg
+        _, retained = select_svg(Path(spec['folder_path'])/spec['filename'], checked['svg'], self.template_guard_manifest)
+        if retained is not None:
+            return
         temporary = target.with_suffix('.handoff')
         temporary.write_text(checked['svg'], encoding='utf-8')
         os.replace(temporary, target)

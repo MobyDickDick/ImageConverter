@@ -407,6 +407,24 @@ def runIterationPipeline(
     debug_element_diff_dir: str | None = None,
     badge_validation_rounds: int = 6,
 ):
+    from src.imageConverterTemplateGuard import template_guard
+    existing = Path(svg_out_dir)/(Path(img_path).stem+'.svg')
+    with template_guard(img_path, svg_out_dir, templates=[existing] if existing.is_file() else []):
+        return _runIterationPipelineGuarded(img_path, csv_path, max_iterations, svg_out_dir,
+            diff_out_dir, reports_out_dir, debug_ac0811_dir, debug_element_diff_dir, badge_validation_rounds)
+
+
+def _runIterationPipelineGuarded(
+    img_path: str,
+    csv_path: str,
+    max_iterations: int,
+    svg_out_dir: str,
+    diff_out_dir: str,
+    reports_out_dir: str | None = None,
+    debug_ac0811_dir: str | None = None,
+    debug_element_diff_dir: str | None = None,
+    badge_validation_rounds: int = 6,
+):
     return iteration_pipeline_helpers.runIterationPipelineImpl(
         img_path=img_path,
         csv_path=csv_path,
@@ -1197,7 +1215,20 @@ def convertRange(
         )
         (Path(reports_out_dir) / "input_selection_summary.txt").write_text(summary_text, encoding="utf-8")
         print(summary_text.rstrip())
+    from src.imageConverterTemplateGuard import capture_guard, discover_templates, guard_directory, load_guard, TemplateGuardError
+    template_guard_manifests = {}
+    for filename in files:
+        source = Path(folder_path)/filename
+        previous = Path(svg_out_dir)/(source.stem+'.svg')
+        inherited = [os.environ['ICC_TEMPLATE_GUARD_MANIFEST']] if os.environ.get('ICC_TEMPLATE_GUARD_MANIFEST') else []
+        manifest = capture_guard(source, [*discover_templates(source), *([previous] if previous.is_file() else [])],
+                                 guard_directory(source, svg_out_dir), inherited=inherited)
+        template_guard_manifests[filename] = str(manifest.resolve())
     if cv2 is None or np is None:
+        for filename, manifest in template_guard_manifests.items():
+            _, references = load_guard(Path(folder_path)/filename, manifest)
+            if references:
+                raise TemplateGuardError('Vorlagenvergleich ohne NumPy/OpenCV nicht möglich. Vorhandene Vorlagen und Ergebnisse bleiben erhalten.')
         debug_event(
             "embedded_raster_fallback",
             reason="numpy_or_opencv_unavailable",
@@ -1340,6 +1371,9 @@ def convertRange(
                 f"Konvertierungen aus conversion_checkpoint.json geladen; {len(process_files)} Dateien bleiben offen. "
                 f"Snapshot: {snapshot_path}"
             )
+    for filename, row in result_map.items():
+        if filename in template_guard_manifests:
+            row['template_guard_manifest'] = template_guard_manifests[filename]
     reused_variants = {
         str(row.get("variant", "")).strip().upper()
         for row in list(reusable_rows.values()) + list(checkpoint_resume_rows.values())
@@ -1655,6 +1689,9 @@ def convertRange(
                 seconds=policy.seconds, max_seconds=policy.max_seconds,
                 external_max_seconds=conversion_timeout_sec or None,
                 cross_image_harmonization=False, reporting_uses_measured_rows_and_pngs=True))
+        for filename, row in result_map.items():
+            if filename in template_guard_manifests:
+                row['template_guard_manifest'] = template_guard_manifests[filename]
         conversion_finalization_helpers.runConversionFinalizationImpl(
             reports_out_dir=reports_out_dir,
             quality_logs=quality_logs,
@@ -1692,6 +1729,8 @@ def convertRange(
                 conversion_bestlist_path=conversion_bestlist_path,
                 conversion_bestlist_rows=conversion_bestlist_rows,
             )
+        from src.imageConverterTemplateGuard import enforce_batch_outputs
+        enforce_batch_outputs(result_map, folder_path, svg_out_dir, reports_out_dir)
         if debug_jpeg_load:
             _writeJpegFailureDiagnostics(
                 folder_path=folder_path,

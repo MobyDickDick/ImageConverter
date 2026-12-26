@@ -1,8 +1,1 @@
-<svg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
-  <g data-output-variation="1" transform="translate(-0.0070 0.1117) rotate(0.0740 30.0000 30.0000)">
-  <ellipse id="perception_circle_background" cx="28.986" cy="30.021" rx="27.034" ry="26.95" fill="#86B0CE" stroke="#B5D1E6" stroke-width="2.179"/>
-  <path id="minus_glyph" d="M 26.7 17.256 L 33.3 17.256" stroke="#4f4f4f" stroke-width="1.507" fill="none" stroke-linecap="square"/>
-  <path id="perception_line" d="M 20.08 17.2 L 20.08 45.2" stroke="#4f4f4f" stroke-width="19.051" fill="none" stroke-linejoin="round" stroke-linecap="butt"/>
-  <text id="perception_text_glyph" x="10.061" y="36.281" fill="#7EAACA" font-family="Arial, Helvetica, sans-serif" font-size="14.4" font-weight="600" text-anchor="middle" dominant-baseline="middle">-</text>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 60 60" overflow="hidden"><defs><linearGradient id="disk_color" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bcddef" /><stop offset="1" stop-color="#6ba0d1" /></linearGradient></defs><rect width="60" height="60" fill="#ffffff" /><circle cx="30.0051" cy="30.0604" r="27.9682" fill="url(#disk_color)" stroke="#dae6ea" stroke-width="1.2500" /><path d="M 29.7964 9.6059 L 49.2061 44.2500 L 10.1947 44.2500 Z" fill="#eeeced" stroke="#15587f" stroke-width="4.2500" stroke-linejoin="round" /><line x1="29.7500" y1="22.2849" x2="29.7500" y2="33.1250" stroke="#171719" stroke-width="3.8750" stroke-linecap="round" /><circle cx="29.7500" cy="38.1250" r="2.1250" fill="#171719" /></svg>

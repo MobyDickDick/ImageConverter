@@ -108,6 +108,22 @@ def test_runtime_filename_invariance_and_real_raster(monkeypatch):
     assert normalized_mse(image,a)[1] < .01
 
 
+@pytest.mark.parametrize('shift',[0,8])
+def test_cropped_independent_checkmark_keeps_visible_branches(shift):
+    from xml.etree import ElementTree as ET
+    from src.iCCModules.imageCompositeConverterAdaptiveSearch import vector_candidate_quality
+    root=ET.fromstring(synthetic()[0])
+    drawing=ET.Element('{http://www.w3.org/2000/svg}g',transform=f'translate({shift} -6)')
+    drawing.extend(list(root)[1:])
+    root[:]=[root[0],drawing]
+    image=render(ET.tostring(root,encoding='unicode'),60,60)
+    result=fit(image,error=lambda a,b:calculateErrorImpl(a,b,cv2_module=cv2,np_module=np))
+    assert result is not None
+    assert result['error']<result['initial_error']
+    assert checkbox_checkmark_semantics(result['svg'])==1
+    assert vector_candidate_quality(image,result['rendered'],result['svg'])['passed']
+
+
 def test_measures_exact_render_and_rejects_topology_mutations(tmp_path):
     svg,image = synthetic()
     assert checkbox_checkmark_semantics(svg) == 1

@@ -24,10 +24,19 @@ def saved_start_paths(folder):
 
 
 def draft(source: Path, output: Path, *, deadline: float, description='', seed=0):
+    from src.imageConverterTemplateGuard import template_guard, guarded_report
+    with template_guard(source, output.parent, templates=[output] if output.is_file() else []):
+        report = guarded_report(_draft(source, output, deadline=deadline, description=description, seed=seed), output)
+        from src.imageConverterCatalog import atomic_json
+        atomic_json(output.with_suffix('.json'), report)
+        return report
+
+
+def _draft(source: Path, output: Path, *, deadline: float, description='', seed=0):
     import numpy as np
     from PIL import Image
     from src.imageConverterSample import prepare_sample, render_svg
-    from src.imageConverterPreview import atomic_preview, publish_preview
+    from src.imageConverterPreview import atomic_preview, atomic_text, publish_preview
     from src.iCCModules.imageCompositeConverterSearchPortfolio import standalone_image_search
     from src.iCCModules.imageCompositeConverterAdaptiveSearch import vector_candidate_quality
     from src.iCCModules.imageCompositeConverterNonCompositeRuntime import scene_reconstruction_fitters
@@ -52,9 +61,7 @@ def draft(source: Path, output: Path, *, deadline: float, description='', seed=0
         if values:
             report.update(values)
         report['elapsed_seconds'] = round(time.time()-started, 3)
-        temporary = output.with_suffix('.json.tmp')
-        temporary.write_text(json.dumps(report), encoding='utf-8')
-        temporary.replace(output.with_suffix('.json'))
+        atomic_text(output.with_suffix('.json'), json.dumps(report))
         print('Geometrische Suche: '+json.dumps({key: report[key] for key in
             ('evaluations','distinct_geometries','improvements','elapsed_seconds','stop_reason') if key in report}), flush=True)
 

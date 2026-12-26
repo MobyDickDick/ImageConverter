@@ -1,18 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="40" height="80" viewBox="0 0 40 80">
-  <defs>
-    <linearGradient id="panelGradient" gradientUnits="userSpaceOnUse" x1="1.475" y1="0.500" x2="38.525" y2="0.500">
-      <stop offset="0%" stop-color="#e42845"/>
-      <stop offset="40%" stop-color="#f24041"/>
-      <stop offset="100%" stop-color="#e42845"/>
-    </linearGradient>
-  <clipPath id="innerRect"><rect x="1.475" y="0.5" width="37.05" height="79.0"/></clipPath>
-  </defs>
-  <g data-output-variation="1" transform="translate(-0.0870 0.0752) rotate(0.1023 20.0000 40.0000)">
-
-  <rect x="0" y="0" width="40" height="80" fill="#ffffff" stroke="none"/>
-  <rect x="1.475" y="0.500" width="37.050" height="79.000" fill="url(#panelGradient)" stroke="none"/>
-  <rect x="1.475" y="0.5" width="37.05" height="79.0" fill="none" stroke="#828282" stroke-width="1.40"/>
-  <line x1="30.1887" y1="18.275" x2="9.81125" y2="61.725" stroke="#e7e0da" stroke-width="3.20" clip-path="url(#innerRect)"/>
-  <circle cx="20.00" cy="40.00" r="3.20" fill="#505050"/>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="80" viewBox="0 0 40 80" data-primitive-scene="1" overflow="hidden"><defs /><rect width="40" height="80" fill="#cbcacb" data-role="background" /><g transform="matrix(0.987654222222 0 0 0.987654222222 4e-06 0.493831111111)"><circle cx="23.50000" cy="33.50000" r="2.41523" id="circle_0" fill="#e57b82" stroke="#4e4e4d" stroke-width="1.00000" stroke-linejoin="round" /><rect x="1.00000" y="0.00000" width="38.00000" height="80.00000" transform="rotate(0.00000 20.00000 40.00000)" id="rect_0" fill="#eb3a43" stroke="#a77b80" stroke-width="1.00000" stroke-linejoin="round" /><line x1="23.63104" y1="34.48754" x2="30.56728" y2="19.45972" id="diagonal_0" fill="#e83b48" stroke="#ead3d9" stroke-width="2.26521" stroke-linejoin="round" /></g></svg>

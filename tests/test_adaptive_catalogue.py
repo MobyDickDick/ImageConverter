@@ -1,11 +1,37 @@
 """The measurement must reject unfair pairs and preserve negative findings."""
 import copy
 import json
+import subprocess
 
 import pytest
 
 from tools import evaluate_adaptive_catalogue as catalogue
 from tools.evaluate_adaptive_catalogue import ARMS, MANIFEST, compare, validate_manifest
+
+
+def test_librsvg_timeout_is_retried(monkeypatch):
+    from tools.evaluate_svg_text_baseline import render_librsvg
+
+    calls = []
+
+    class Completed:
+        stdout = b'png'
+
+    def run(command, **kwargs):
+        calls.append(kwargs)
+        if len(calls) == 1:
+            raise subprocess.TimeoutExpired(command, kwargs['timeout'])
+        return Completed()
+
+    monkeypatch.setattr('tools.evaluate_svg_text_baseline.find_librsvg',
+                        lambda: 'rsvg-convert')
+    monkeypatch.setattr('tools.evaluate_svg_text_baseline.cv2.imdecode',
+                        lambda *args: __import__('numpy').zeros((20, 20, 3), dtype='uint8'))
+    monkeypatch.setattr(subprocess, 'run', run)
+
+    render_librsvg('<svg/>', 20, 20)
+    assert len(calls) == 2
+    assert all(call['timeout'] == 60 for call in calls)
 
 
 def fixture():
@@ -73,6 +99,24 @@ def test_an_existing_study_snapshot_cannot_be_overwritten(tmp_path, monkeypatch)
     with pytest.raises(FileExistsError):
         catalogue.freeze_description_table(snapshot.parent)
     assert snapshot.read_bytes() == original
+
+
+def test_placeholder_description_remains_a_failed_input_without_aborting_other_cases():
+    text = 'Unzugeordnete Wurzelform bis zur fachlichen Zuordnung.'
+    mapping = {'CASE1000': text, 'CASE1001': 'Ein grauer Kreis.'}
+    description, error = catalogue.case_description(mapping, 'CASE1000_L.png')
+    assert description == text
+    assert error and 'Platzhalterbeschreibung' in error
+    valid, error = catalogue.case_description(mapping, 'CASE1001_M.png')
+    assert valid == 'ein grauer kreis.'
+    assert error is None
+
+
+def test_unresolved_variant_reference_preserves_its_exact_frozen_description():
+    text = 'Form wie CASE9999_L.svg.'
+    description, error = catalogue.case_description({'CASE1000': text}, 'CASE1000_S.png')
+    assert description == text
+    assert error
 
 
 @pytest.mark.parametrize('damage', ['missing', 'duplicate', 'description', 'pixels'])

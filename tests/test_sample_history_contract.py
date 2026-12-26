@@ -233,6 +233,7 @@ def test_template_alignment_reserves_time_for_native_shape_refinement(tmp_path,m
     from src import imageConverterDraftSearch as draft
     from src.iCCModules import imageCompositeConverterSampleAlignment as alignment
     from src.iCCModules import imageCompositeConverterAdaptiveSearch as adaptive
+    from src.iCCModules import imageCompositeConverterNonCompositeRuntime as runtime
 
     original = SVG.replace('cx="32"', 'cx="25"')
     target = render_svg(SVG,64,64)
@@ -255,6 +256,9 @@ def test_template_alignment_reserves_time_for_native_shape_refinement(tmp_path,m
 
     monkeypatch.setattr(alignment,'align_sample',align)
     monkeypatch.setattr(adaptive,'preferred_quality',lambda _:False)
+    # Exercise the fallback: a successful native model intentionally retains
+    # its bounded construction instead of entering unconstrained continuation.
+    monkeypatch.setattr(runtime,'scene_reconstruction_fitters',lambda:())
     monkeypatch.setattr(draft,'search',search)
     report = refine(tmp_path/'source.png',tmp_path/'sample.svg',tmp_path/'result.svg',
                     'Ein Kreis.',10,seed=17)
@@ -304,7 +308,7 @@ def test_start_with_unmet_relation_remains_an_image_floor_without_a_false_pass(t
     assert (tmp_path/'sample.svg').read_text(encoding='utf-8')==reference
     assert tmp_path/'sample.svg' not in normalized
     assert job['quality']=='warning'
-    if case in {'worse_pixels','worse_independent'}:
+    if case in {'worse_pixels','worse_independent','foreign_start','strict_mode'}:
         assert final==reference and job['retained_start']
         assert job['description_error']=='primitive_relation:broken_horizontal_symmetry'
         assert not job['geometric_draft'] and not job['general_search_reference_passed']
@@ -401,7 +405,9 @@ def test_existing_template_reaches_measurement_before_relation_repair(monkeypatc
     observed = []
     original = draft.validate_proposal_geometry
     def reject_start(svg, assertions, **kwargs):
-        if 'r="20"' in svg:
+        # An unmet relation does not make the template's inventory foreign.
+        # Structural admission must still see the original valid circle.
+        if 'r="20"' in svg and not kwargs.get('compiled_only', False):
             raise ValueError('relation_needs_repair')
         return original(svg,assertions,**kwargs)
     monkeypatch.setattr(draft,'validate_proposal_geometry',reject_start)
@@ -432,6 +438,10 @@ def test_served_preview_protects_template_across_worker_handoffs(manager,monkeyp
     import src.imageConverterPreview as preview
     monkeypatch.setattr(preview,'standards_quality',lambda target,svg:
         better if independent_better and 'cx="10"' in svg else baseline)
+    from src import imageConverterTemplateGuard as guard
+    monkeypatch.setattr(guard, '_measure', lambda target, svg:
+        (.05, .05 if independent_better else .2) if 'cx="10"' in svg
+        else (.4, .4) if 'cx="5"' in svg else (.1, .1))
     expected = candidate if independent_better else folder/'sample.svg'
     assert manager.preview_file(job['id'])==expected
     # Cached decisions are keyed by bytes, not a worker's path or reported score.
@@ -441,7 +451,7 @@ def test_served_preview_protects_template_across_worker_handoffs(manager,monkeyp
     # Disabling automatic reuse does not disable an explicitly attached SVG.
     assert manager.preview_file(job['id'])==folder/'sample.svg'
     job['sample_disabled']=True
-    assert manager.preview_file(job['id'])==candidate
+    assert manager.preview_file(job['id']).read_bytes()==(folder/'sample.svg').read_bytes()
 
 
 @pytest.mark.parametrize('full_background',[True,False])

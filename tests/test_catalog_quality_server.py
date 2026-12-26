@@ -478,6 +478,9 @@ def test_stop_command_rejects_another_data_directory(monkeypatch,tmp_path,capsys
 @pytest.mark.skipif(sys.platform != 'win32',reason='Windows CMD launchers')
 def test_cmd_launchers_start_and_stop_a_real_server(tmp_path):
     environment = dict(os.environ,PYTHONIOENCODING='utf-8')
+    # An isolated checkout may have no local .venv; its PATH fallback must
+    # use the interpreter and dependencies running this integration test.
+    environment['PATH'] = str(Path(sys.executable).parent)+os.pathsep+environment.get('PATH','')
     process = subprocess.Popen(
         ['cmd.exe','/c',str(gui.ROOT/'startWebServer.cmd'),'--no-browser','--port','0',
          '--data-dir',str(tmp_path/'gui')],cwd=gui.ROOT,env=environment,

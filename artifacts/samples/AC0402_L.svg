@@ -1,40 +1,17 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<svg
-   width="40"
-   height="40"
-   viewBox="0 0 40 40"
-   version="1.1"
-   xmlns="http://www.w3.org/2000/svg">
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40" version="1.1" overflow="hidden">
 
   <defs>
     <clipPath id="circleClip">
-      <circle
-         cx="20"
-         cy="20"
-         r="19" />
+      <circle cx="20.45087" cy="19.97225" r="19.31053" />
     </clipPath>
   </defs>
 
-  <!-- Hintergrundkreis -->
-  <circle
-     cx="20"
-     cy="20"
-     r="19"
-     fill="#e6e6e6" />
+  
+  <circle cx="20" cy="20" r="19.36713" fill="#e6e6e6" transform="matrix(0.9779338684145259 0.0 0.0 0.9779338684145259 0.44132263170948133 0.44132263170948133)" />
 
-  <!-- Dreieck / Pfeilfläche:
-       Spitzen berühren die Kreisumrandung von innen -->
-  <path
-     d="M 10.23761,4.54943 L 38.3,20 L 10.23761,35.45057 Z"
-     fill="#808080"
-     clip-path="url(#circleClip)" />
+  
+  <path d="M 9.23761,4.54943 L 37.98615,20 L 9.23761,35.45057 Z" fill="#828282" clip-path="url(#circleClip)" transform="matrix(0.9797742089774034 0.0 0.0 0.9797742089774034 0.38749392956592205 0.4045158204519326)" />
 
-  <!-- Kreisumrandung -->
-  <circle
-     cx="20"
-     cy="20"
-     r="19"
-     fill="none"
-     stroke="#808080"
-     stroke-width="1.4" />
+  
+  <circle cx="20" cy="20" r="18.95004" fill="none" stroke="#828282" stroke-width="1.72126" />
 </svg>

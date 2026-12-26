@@ -1,16 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="60" height="10" viewBox="0 0 60 10">
+<svg xmlns="http://www.w3.org/2000/svg" width="60" height="10" viewBox="0 0 60 10" preserveAspectRatio="xMidYMid meet" overflow="hidden">
   <defs>
-    <linearGradient id="panelGradient" gradientUnits="userSpaceOnUse" x1="0.500" y1="2.300" x2="0.500" y2="7.700">
-      <stop offset="0%" stop-color="#787878"/>
-      <stop offset="50%" stop-color="#d5e3c6"/>
-      <stop offset="100%" stop-color="#787878"/>
+    <linearGradient id="geometry-ir-horizontal-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#8f8f8f" />
+      <stop offset="50%" stop-color="#dedede" />
+      <stop offset="100%" stop-color="#8f8f8f" />
     </linearGradient>
-  <clipPath id="innerRect"><rect x="0.5" y="2.3" width="59.0" height="5.3999999999999995"/></clipPath>
   </defs>
-  <g data-output-variation="1" transform="translate(-0.0802 0.0102) rotate(-0.0729 30.0000 5.0000)">
-
-  <rect x="0" y="0" width="60" height="10" fill="#ffffff" stroke="none"/>
-  <rect x="0.500" y="2.300" width="59.000" height="5.400" fill="url(#panelGradient)" stroke="none"/>
-  <rect x="0.5" y="2.3" width="59.0" height="5.3999999999999995" fill="none" stroke="#bebebe" stroke-width="0.80"/>
-  </g>
+  <rect id="background_gradient" x="28.361" y="1.849" width="31.273" height="6.282" fill="url(#geometry-ir-horizontal-gradient)" stroke="none" />
+  <rect id="main_rect" x="28.417" y="2.018" width="30.208" height="6.068" fill="none" stroke="#ffffff" stroke-width="0.444" />
 </svg>

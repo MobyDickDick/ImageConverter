@@ -424,6 +424,11 @@ def tryTemplateTransferImpl(
     if best_svg is None:
         return None, None
 
+    if target_row.get('template_guard_manifest'):
+        from src.imageConverterTemplateGuard import select_svg
+        _, retained = select_svg(img_path, best_svg, target_row['template_guard_manifest'])
+        if retained is not None:
+            return None, None
     stem = os.path.splitext(filename)[0]
     svg_path = os.path.join(svg_out_dir, f"{stem}.svg")
     with open(svg_path, "w", encoding="utf-8") as f:

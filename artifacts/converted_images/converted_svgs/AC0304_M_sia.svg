@@ -1,13 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 60 60">
-  <defs>
-    <linearGradient id="panelGradient" gradientUnits="userSpaceOnUse" x1="2.860" y1="2.860" x2="57.140" y2="2.860">
-      <stop offset="0.000000%" stop-color="#cfd1d0" />
-      <stop offset="40.000000%" stop-color="#cfd1d0" />
-      <stop offset="100.000000%" stop-color="#cfd1d0" />
-    </linearGradient>
-  <clipPath id="innerRect"><rect x="2.86" y="2.86" width="54.28" height="54.28" /></clipPath>
-  </defs>
-  <g transform="translate(-0.858848 -0.858848) scale(1.028628)"><rect x="0" y="0" width="60" height="60" fill="#ffffff" stroke="none" />
-  <rect x="2.860" y="2.860" width="54.280" height="54.280" fill="url(#panelGradient)" stroke="none" />
-  <rect x="2.86" y="2.86" width="54.28" height="54.28" fill="none" stroke="#afb4ba" stroke-width="1.550000" />
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 60 60" data-primitive-scene="1" overflow="hidden"><defs /><rect width="60" height="60" fill="#ffffff" data-role="background" /><circle cx="30.02152" cy="29.75567" r="28.36606" id="circle_0" fill="#e6e6e6" stroke="#7d7d7d" stroke-width="2.22519" stroke-linejoin="round" /><polygon points="1.65546,29.75567 47.31867,7.27363 47.31867,52.23771" id="triangle_0" fill="#e3e3e3" stroke="#7e7e7e" stroke-width="1.93812" stroke-linejoin="round" /></svg>

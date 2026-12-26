@@ -739,7 +739,7 @@ def test_convert_one_impl_keeps_poor_existing_svg_when_quality_retry_is_not_bett
     assert_bounded_parts(svg_out / "AC0224_M.svg", "<svg>old-ac0224</svg>")
 
 
-def test_convert_one_impl_prefers_new_vector_svg_over_existing_embedded_raster_even_when_delta2_is_worse(tmp_path: Path) -> None:
+def test_convert_one_impl_preserves_existing_svg_when_vector_delta2_is_worse(tmp_path: Path) -> None:
     folder = tmp_path / "images"
     svg_out = tmp_path / "svg"
     diff_out = tmp_path / "diff"
@@ -783,7 +783,7 @@ def test_convert_one_impl_prefers_new_vector_svg_over_existing_embedded_raster_e
     assert failed is False
     assert row is not None
     # AC0011 is the pipeline's intermediate alias; AC9911 is the deliverable.
-    assert_bounded_parts(svg_out / "AC9911.svg", "<svg><rect width='10' height='10'/></svg>")
+    assert "data:image/png" in (svg_out / "AC9911.svg").read_text(encoding="utf-8")
 
 
 def test_convert_one_impl_uses_logged_sample_svg_for_non_composite_plan_b_status(tmp_path: Path) -> None:
@@ -1025,7 +1025,7 @@ def test_record_early_quality_abort_preserves_probe_as_failed_artifact(tmp_path:
     assert "Früher Qualitätsabbruch" in messages[0]
 
 
-def test_convert_one_impl_keeps_crossed_square_semantic_upgrade_even_when_pixel_score_is_worse(
+def test_convert_one_impl_rejects_crossed_square_upgrade_when_pixel_score_is_worse(
     tmp_path: Path,
 ) -> None:
     folder = tmp_path / "images"
@@ -1073,4 +1073,4 @@ def test_convert_one_impl_keeps_crossed_square_semantic_upgrade_even_when_pixel_
 
     assert failed is False
     assert row is not None
-    assert "square_cross" in (svg_out / "AC0224_M_sia.svg").read_text(encoding="utf-8")
+    assert "square_cross" not in (svg_out / "AC0224_M_sia.svg").read_text(encoding="utf-8")

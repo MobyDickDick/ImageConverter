@@ -38,8 +38,14 @@ def standards_quality(target, svg):
 
 
 def atomic_preview(path: Path, svg: str) -> None:
-    temporary = path.with_suffix('.svg.tmp')
-    temporary.write_text(svg, encoding='utf-8')
+    from src.imageConverterTemplateGuard import protect_svg
+    atomic_text(path, protect_svg(svg, output=path))
+
+
+def atomic_text(path: Path, text: str) -> None:
+    """Publish worker artifacts despite short-lived Windows reader locks."""
+    temporary = path.with_suffix(path.suffix+'.tmp')
+    temporary.write_text(text, encoding='utf-8')
     for attempt in range(6):
         try:
             temporary.replace(path)
@@ -243,7 +249,7 @@ class PreviewPublisher:
         # Each worker rechecks the actual uploaded SVG, including after a phase
         # restart. A weighted edge score cannot discard better reference pixels.
         reference = output.parent/'sample.svg'
-        if os.environ.get('ICC_GUI_USE_STARTS', '1') != '0' and reference.is_file() and not self.assertion_error:
+        if reference.is_file():
             try:
                 import cv2
                 import fitz

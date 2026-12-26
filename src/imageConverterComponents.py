@@ -8,7 +8,8 @@ from pathlib import Path
 
 def convert(source, output, description, seconds, *, seed=0):
     from src.iCCModules.imageCompositeConverterSearchPortfolio import standalone_image_search
-    with standalone_image_search(str(source.resolve()), seconds=seconds, seed=seed,
+    from src.imageConverterTemplateGuard import template_guard, guarded_report
+    with template_guard(source, output.parent, templates=[output] if output.is_file() else []), standalone_image_search(str(source.resolve()), seconds=seconds, seed=seed,
                                  directory=output.parent/'search') as session:
         try:
             report = _convert(source, output, description, seconds)
@@ -16,6 +17,7 @@ def convert(source, output, description, seconds, *, seed=0):
             if not session.reason():
                 raise
             report = dict(passed=False, result=False, stop_reason=session.reason(), message=str(exc))
+        report = guarded_report(report, output)
         report['search_context'] = session.report()
         report['evaluations'] = session.renderings
         from src.imageConverterCatalog import atomic_json

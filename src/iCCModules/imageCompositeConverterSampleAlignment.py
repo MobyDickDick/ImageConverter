@@ -241,14 +241,19 @@ def align_sample(root, target, render_fn, *, deadline, initial, assertions=None,
 
 
 def _align_sample(root, target, render_fn, *, deadline, initial, assertions=None, seed=0):
+    from src.iCCModules.imageCompositeConverterCanvas import contain_svg
     from PIL import ImageColor
     from src.iCCModules.imageCompositeConverterStrokeConstraints import constrain_stroke_width, width_bindings
     from src.iCCModules.imageCompositeConverterSearchPortfolio import proposal_rng
-    from src.iCCModules.imageCompositeConverterAdaptiveSearch import current_search, pixel_quality, preferred_quality, vector_quality_score
+    from src.iCCModules.imageCompositeConverterAdaptiveSearch import current_search, pixel_quality, prepare_pixel_quality, preferred_quality, vector_quality_score
     from src.iCCModules.imageCompositeConverterDescriptionLanguage import validate_svg_assertions
 
     height, width = target.shape[:2]
+    from src.iCCModules.imageCompositeConverterLineEvidence import line_evidence, UnresolvedTemplateLines
+    line_reference = line_evidence(target)
+    unresolved_lines = UnresolvedTemplateLines(target, ET.tostring(root, encoding='unicode'))
     reference = target.astype(np.float32)
+    measure_pixels=prepare_pixel_quality(target)
     border = np.concatenate((reference[0], reference[-1], reference[:, 0], reference[:, -1]))
     background = np.median(border, axis=0)
     weights = 1 + 4*(np.max(abs(reference-background), axis=2) > 25)
@@ -289,8 +294,12 @@ def _align_sample(root, target, render_fn, *, deadline, initial, assertions=None
                 elements[index].set(attribute, color)
         candidate = orient_assembly(candidate, width, height, dx=p[0], dy=p[1],
                                     sx=p[2]/100, sy=p[3]/100, angle=p[4], mirrored=p[5] < 0)
-        return constrain_stroke_width(ET.tostring(candidate, encoding='unicode'), assertions,
-                                      width=p[6] if bindings else None)
+        constrained = constrain_stroke_width(ET.tostring(candidate, encoding='unicode'), assertions,
+                                             width=p[6] if bindings else None)
+        # Measure and retain the same bounded bytes. The template renderer
+        # contains overflowing paint before rasterization; returning the
+        # unbounded pose would export geometry that was never scored.
+        return contain_svg(constrained, width, height)
 
     def valid(p):
         if (not np.isfinite(p).all() or not (10 <= p[2] <= 400 and 10 <= p[3] <= 400)
@@ -300,23 +309,18 @@ def _align_sample(root, target, render_fn, *, deadline, initial, assertions=None
                 or (bindings and p[6] <= 0)
                 or (equal_axes and not math.isclose(p[2], p[3], abs_tol=1e-8))):
             return False
-        for rgb, (offset, gray) in zip(palette, paint_indices):
-            color = np.repeat(p[offset], 3) if gray else p[offset:offset+3]
-            contrast = float(np.max(abs(np.array(rgb)-background)))
-            # Paint refinement must not hide an existing dark detail in the
-            # background to reduce a globally averaged error.
-            surface = all(attribute=='fill' and nodes[index].tag.rsplit('}',1)[-1]
-                          in {'rect','circle','ellipse','polygon','path'} for index,attribute in paints[rgb])
-            if not surface and contrast > 35 and np.max(abs(color-background)) < max(35, contrast*.35):
-                return False
         return True
 
     def measure(pixels):
         squared = np.square(reference-pixels.astype(np.float32)).mean(axis=2)/255**2
-        return float((squared*weights).mean()), float(squared.mean())
+        structure=line_reference.measure(pixels)
+        return (float((squared*weights).mean()) + .1*structure['violation'],
+                float(squared.mean()),structure)
 
-    best, mse = measure(initial)
-    best_quality = pixel_quality(target, initial)
+    best, mse, initial_structure = measure(initial)
+    best_quality = measure_pixels(initial)
+    best_quality['line_structure'] = initial_structure
+    best_quality['passed'] &= best_quality['line_structure']['passed']
     pixels, svg = initial, ET.tostring(root, encoding='unicode')
     try:
         validate_svg_assertions(svg, assertions)
@@ -339,6 +343,9 @@ def _align_sample(root, target, render_fn, *, deadline, initial, assertions=None
             if key in cache:
                 return False
             validate_svg_assertions(candidate, assertions)
+            if unresolved_lines.error(candidate):
+                rejected += 1
+                return False
             raster, fresh = audit.render_candidate(target,candidate,render_fn,width,height)
         except ValueError:
             rejected += 1
@@ -346,8 +353,10 @@ def _align_sample(root, target, render_fn, *, deadline, initial, assertions=None
         evaluations += int(fresh)
         if raster is None:
             return False
-        loss, error = measure(raster)
-        quality = pixel_quality(target, raster)
+        loss, error, structure = measure(raster)
+        quality = measure_pixels(raster)
+        quality['line_structure'] = structure
+        quality['passed'] &= quality['line_structure']['passed']
         audit.measured(candidate, error, source='template_alignment', scope='full_scene', valid=True)
         cache[key] = loss
         # Paint can lower MSE while blurring a rim enough to fail the edge
@@ -391,13 +400,15 @@ def _align_sample(root, target, render_fn, *, deadline, initial, assertions=None
     # Calibrate paint before geometry can shrink a wrongly colored surface.
     # Black/white renders measure coverage only; final proposals still pass
     # the original detail-contrast guard and the full description validation.
+    import cv2
+    coincident_edges=np.array_equal(cv2.Canny(target,50,140),cv2.Canny(initial,50,140))
     for rgb,(offset, gray) in zip(palette,paint_indices):
         # Neutral paint already has a single local brightness coordinate.
         # Reserve the early analytic stage for chromatic filled surfaces;
         # fitting rims/gradient stops before pose would absorb geometry errors.
         surface = all(attribute=='fill' and nodes[index].tag.rsplit('}',1)[-1]
                       in {'rect','circle','ellipse','polygon','path'} for index,attribute in paints[rgb])
-        if gray or not surface:
+        if (gray and not coincident_edges) or not surface:
             continue
         if time.monotonic() >= deadline:
             break
@@ -459,14 +470,35 @@ def _align_sample(root, target, render_fn, *, deadline, initial, assertions=None
     # Search rotations and reflections before local fitting. Foreground pixel
     # centers provide pose-dependent bounds without rendering clipped probes.
     # Rotation plus one reflection covers both horizontal and vertical mirrors.
-    if observed is not None and predicted is not None and (not math.isfinite(best) or not preferred_quality(pixel_quality(target, initial))):
+    # Resolve pixel-centre uncertainty immediately after the bounding-box
+    # starts, before angular exploration or paint can absorb that pose error.
+    for delta in (.5,.25,.125):
+        for coordinate in (0,1):
+            for sign in (-1,1):
+                probe=parameters.copy();probe[coordinate]+=sign*delta
+                consider(probe)
+    if observed is not None and predicted is not None and (not math.isfinite(best) or not preferred_quality(best_quality)):
         ys, xs = np.where(np.max(abs(initial.astype(float)-background), axis=2) > 35)
         center = np.array([width/2, height/2])
         points = np.column_stack((xs+.5, ys+.5))-center
         anchor = np.array(values, dtype=float)
         for mirrored in (False, True):
-            for pose_index, angle in enumerate(orientation_angles(root, width, height, mirrored=mirrored)):
-                if time.monotonic() >= deadline or audit.reason() or mse <= 1e-12:
+            angles = orientation_angles(root,width,height,mirrored=mirrored)
+            guides = sorted((line for line in line_reference.lines if line['reliable_geometry']),
+                            key=lambda line:-np.linalg.norm(line['points'][1]-line['points'][0]))
+            observed_angles = []
+            for line in guides:
+                direction = line['points'][1]-line['points'][0]
+                guide = round(math.degrees(math.atan2(direction[1],direction[0]))*4)/4 % 90
+                if guide not in observed_angles:
+                    observed_angles.append(guide)
+                if len(observed_angles)==2:
+                    break
+            precise = [round((guide+angle)%360,8) for guide in observed_angles for angle in angles[:16]]
+            angles = list(dict.fromkeys(precise+angles))
+            for pose_index, angle in enumerate(angles):
+                if (time.monotonic() >= deadline or audit.reason() or mse <= 1e-12
+                        or math.isfinite(best) and best_quality['passed']):
                     break
                 radians = math.radians(angle)
                 c, s = math.cos(radians), math.sin(radians)
@@ -535,7 +567,7 @@ def _align_sample(root, target, render_fn, *, deadline, initial, assertions=None
                     seeded_proposals=seeded_proposals,
                     frame_adjustments=frame_adjustments,
                     **audit.report(),scope='whole_assembly',
-                    stop_reason=('quality_target_reached' if pixel_quality(target,pixels)['passed'] else
+                    stop_reason=('quality_target_reached' if best_quality['passed'] else
                                  audit.reason() or ('time_limit' if time.monotonic()>=deadline else 'schedule_exhausted'))),
                 transform=dict(translate_x=float(parameters[0]), translate_y=float(parameters[1]),
                                scale_x=float(parameters[2]/100), scale_y=float(parameters[3]/100),

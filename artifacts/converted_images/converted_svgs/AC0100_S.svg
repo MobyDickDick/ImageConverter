@@ -1,1 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="20" height="40" viewBox="0 0 20 40" data-primitive-scene="1" overflow="hidden"><defs /><rect width="20" height="40" fill="#b1b1b1" data-role="background" /><g transform="matrix(0.987654123457 0 0 0.987654123457 0.246915530864 2e-06)"><rect x="0.49621" y="1.00000" width="18.00000" height="38.00000" transform="rotate(0.00000 9.49621 20.00000)" id="rect_0" fill="#e0e0e0" stroke="#c9c9c9" stroke-width="1.00000" stroke-linejoin="round" /><line x1="5.04883" y1="29.52791" x2="13.54589" y2="12.53379" id="diagonal_0" fill="#d6d6d6" stroke="#c9c9c9" stroke-width="1.07997" stroke-linejoin="round" /><line x1="9.29856" y1="25.54879" x2="9.29856" y2="16.74879" id="symbol_0" fill="#d6d6d6" stroke="#c3c3c3" stroke-width="1.07996" stroke-linejoin="round" /><line x1="16.97500" y1="29.80000" x2="16.97500" y2="20.20000" id="symbol_1" fill="#d8d8d8" stroke="#c9c9c9" stroke-width="1.10379" stroke-linejoin="round" /><line x1="7.20000" y1="23.34506" x2="7.20000" y2="31.84134" id="symbol_2" fill="#ededed" stroke="#cdcdcd" stroke-width="0.92006" stroke-linejoin="round" /></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="40" viewBox="0 0 20 40" overflow="hidden">
+  <defs>
+    <linearGradient id="panelGradient" gradientUnits="userSpaceOnUse" x1="-0.94927" y1="0.5" x2="18.955" y2="0.500">
+      <stop offset="3.268961%" stop-color="#c6c6c6" />
+      <stop offset="41.856950%" stop-color="#fefefe" />
+      <stop offset="98.740243%" stop-color="#c6c6c6" />
+    </linearGradient>
+  <clipPath id="innerRect"><rect x="0" y="0.5" width="19.42884" height="39.0" /></clipPath>
+  </defs>
+  <g transform="matrix(0.9874998531 0.0005385977 -0.0005454154 0.9999998513 0.1359097761 -0.0053830019)"><g transform="translate(0.037500 0.075000) scale(0.996250)"><rect x="0" y="0" width="20" height="40" fill="#ffffff" stroke="none" />
+  <g data-native-refinement="1" transform="matrix(0.9995 0 0 0.995 0.005108215 0.1)"><rect x="0.500" y="0.500" width="19.43286" height="39.40614" fill="url(#panelGradient)" stroke="none" />
+  <rect x="0.5" y="0.5" width="19.0" height="39.0" fill="none" stroke="#a2a2a2" stroke-width="0.800000" />
+  <line x1="19.12" y1="1.28" x2="0.88" y2="38.72" stroke="#808080" stroke-width="1.950000" clip-path="url(#innerRect)" />
+  <line x1="4.50312" y1="5.48674" x2="9.23" y2="5.47919" stroke="#626262" stroke-width="1.55002" stroke-linecap="round" />
+  <line x1="6.63" y1="3.37631" x2="6.86022" y2="8.20" stroke="#626262" stroke-width="1.42992" stroke-linecap="round" />
+  </g></g></g></svg>

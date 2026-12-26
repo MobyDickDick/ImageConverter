@@ -149,6 +149,24 @@ def test_recheck_runner_rejects_stale_cli_outputs(tmp_path, monkeypatch):
         main()
 
 
+@pytest.mark.parametrize('fault', [None, 'smaller', 'transformed'])
+def test_independent_pump_decoder_distinguishes_viewport_crop_from_hidden_geometry(fault):
+    from xml.etree import ElementTree as ET
+    svg, _ = synthetic()
+    root = ET.fromstring(svg)
+    namespace = '{http://www.w3.org/2000/svg}'
+    root.set('clip-path', 'url(#viewport)')
+    definitions = ET.SubElement(root, namespace+'defs')
+    clip = ET.SubElement(definitions, namespace+'clipPath', id='viewport')
+    rect = ET.SubElement(clip, namespace+'rect', x='0', y='0',
+                         width=root.get('width'), height=root.get('height'))
+    if fault == 'smaller':
+        rect.set('height', '1')
+    elif fault == 'transformed':
+        rect.set('transform', 'translate(0 10)')
+    assert circle_triangle_semantics(ET.tostring(root, encoding='unicode')) == float(fault is None)
+
+
 @pytest.mark.parametrize('direction', ['rechts', 'links', 'oben', 'unten'])
 def test_absolute_triangle_direction_survives_geometry_seed_and_rotation_prose(direction):
     description = DESCRIPTION.replace('rechts', direction) + ' Geometrische Variante: um 180° gedreht.'

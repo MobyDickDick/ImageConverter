@@ -168,6 +168,8 @@ def main() -> int:
             input_root.mkdir(parents=True, exist_ok=True)
             isolated_input = Path(tempfile.mkdtemp(prefix='case-', dir=input_root))
             shutil.copyfile(image_path, isolated_input/image_path.name)
+            from src.imageConverterTemplateGuard import capture_guard, discover_templates
+            guard_manifest = capture_guard(image_path, discover_templates(image_path), input_root/'template-guards'/isolated_input.name)
             command = [
                 sys.executable,
                 "-m",
@@ -187,6 +189,7 @@ def main() -> int:
                 '--search-seconds',str(args.timeout_seconds),'--search-max-seconds',str(maximum),
             ]
             env = conversion_environment()
+            env["ICC_TEMPLATE_GUARD_MANIFEST"] = str(guard_manifest.resolve())
             env["ICC_CONVERSION_TIMEOUT_SEC"] = str(maximum)
             # Preserve diagnostics even when the supervisor kills a timed-out
             # process before Python can flush its redirected stdout.
