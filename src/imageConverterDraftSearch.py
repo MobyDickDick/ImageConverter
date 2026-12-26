@@ -770,6 +770,12 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
     @tracked_renderer
     def independent(svg,width,height):
         try:
+            # Keep the independent librsvg check, but reuse its loaded library
+            # instead of starting a new process for every improved candidate.
+            from src.iCCModules.imageCompositeConverterSystemFonts import render_system_fonts
+            pixels = render_system_fonts(svg, width, height)
+            if pixels is not None:
+                return pixels
             result = subprocess.run([executable,'--format','png','--background-color','white',
                 '--width',str(width),'--height',str(height),'-'],input=svg.encode(),
                 capture_output=True,check=True,timeout=max(.01,min(2.,deadline-time.time())))
