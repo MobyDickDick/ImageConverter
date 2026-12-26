@@ -401,12 +401,15 @@ def constraint_variants(program):
     groups = {}
     for obj in program['objects']:
         if not obj.get('owner'):
-            groups.setdefault(obj['kind'],[]).append(obj['id'])
+            groups.setdefault((obj['kind'], obj.get('role')),[]).append(obj['id'])
     variants = [[]]
-    for keys in groups.values():
+    for (_, role), keys in groups.items():
         pairs = [keys[i:i+2] for i in range(0,len(keys),2)]
         singles = [[key] for key in keys]
-        alternatives = [pairs] if pairs==singles else [pairs,singles]
+        # Symbol strokes on the symmetry axis are not interchangeable with
+        # diagonals, nor must a plus's vertical and horizontal strokes pair up.
+        alternatives = ([pairs] if pairs==singles else
+                        [singles,pairs] if role=='symbol' else [pairs,singles])
         variants = [prefix+choice for prefix in variants for choice in alternatives][:8]
     return [dict(program,symmetry_groups=orbits) for orbits in variants]
 
