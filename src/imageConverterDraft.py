@@ -36,7 +36,7 @@ def _draft(source: Path, output: Path, *, deadline: float, description='', seed=
     import numpy as np
     from PIL import Image
     from src.imageConverterSample import prepare_sample, render_svg
-    from src.imageConverterPreview import atomic_preview, atomic_text, publish_preview
+    from src.imageConverterPreview import atomic_preview, publish_preview
     from src.iCCModules.imageCompositeConverterSearchPortfolio import standalone_image_search
     from src.iCCModules.imageCompositeConverterAdaptiveSearch import vector_candidate_quality
     from src.iCCModules.imageCompositeConverterNonCompositeRuntime import scene_reconstruction_fitters
@@ -61,7 +61,9 @@ def _draft(source: Path, output: Path, *, deadline: float, description='', seed=
         if values:
             report.update(values)
         report['elapsed_seconds'] = round(time.time()-started, 3)
-        atomic_text(output.with_suffix('.json'), json.dumps(report))
+        temporary = output.with_suffix('.json.tmp')
+        temporary.write_text(json.dumps(report), encoding='utf-8')
+        temporary.replace(output.with_suffix('.json'))
         print('Geometrische Suche: '+json.dumps({key: report[key] for key in
             ('evaluations','distinct_geometries','improvements','elapsed_seconds','stop_reason') if key in report}), flush=True)
 

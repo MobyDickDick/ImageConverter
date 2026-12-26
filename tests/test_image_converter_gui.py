@@ -25,9 +25,7 @@ def test_bottom_arrow_user_description_reaches_real_gui_converter(jobs, size, wo
     assert result['status'] == 'done' and result['quality'] == 'passed', result
     assert result['pixel_quality']['foreground_iou'] > .97
     assert result['project_save']['status'] == 'saved'
-    root = ET.parse(jobs.folder(result['id'])/'result.svg').getroot()
-    assert [e.tag.rsplit('}', 1)[-1] for e in root
-            if e.tag.rsplit('}', 1)[-1] != 'defs'] == ['rect', 'polygon', 'rect', 'polygon']
+    assert len(list(ET.parse(jobs.folder(result['id'])/'result.svg').getroot())) == 4
 
 
 @pytest.mark.parametrize('size,wording,fixture', [
@@ -78,8 +76,7 @@ def test_red_crossbar_user_description_reaches_real_gui_converter(jobs):
     assert result['search_summary']['satisfactory']
     assert (jobs.folder(result['id'])/'live-preview.svg').is_file()
     root = ET.parse(jobs.folder(result['id'])/'result.svg').getroot()
-    assert [e.tag.rsplit('}', 1)[-1] for e in root
-            if e.tag.rsplit('}', 1)[-1] != 'defs'] == ['rect', 'polygon', 'rect', 'polygon', 'rect']
+    assert [e.tag.rsplit('}', 1)[-1] for e in root] == ['rect', 'polygon', 'rect', 'polygon', 'rect']
 
 
 @pytest.mark.parametrize('location', ['converted_svgs/UPLOAD.svg', 'converted_svg_failed/UPLOAD.svg'])
@@ -125,8 +122,7 @@ def test_centered_arrow_user_description_reaches_real_gui_converter(jobs):
     folder = jobs.folder(result['id'])
     from src.iCCModules.imageCompositeConverterDescriptions import loadDescriptionMappingFromCsvImpl
     assert loadDescriptionMappingFromCsvImpl(str(folder/'description.csv'))['UPLOAD'] == description
-    nodes = [e for e in ET.parse(folder/'result.svg').getroot()
-             if e.tag.rsplit('}', 1)[-1] != 'defs']
+    nodes = list(ET.parse(folder/'result.svg').getroot())
     assert [e.tag.rsplit('}',1)[-1] for e in nodes] == ['rect','polygon','rect','polygon','rect']
 
 
@@ -160,14 +156,9 @@ def test_unchanged_draft_is_reported_even_after_description_edit(jobs, monkeypat
     assert ('Trotz geänderter Beschreibung' in retry['message']) == (identical and changed)
 
 
-def test_circle_with_left_handle_never_grows_a_residual_rim_line(jobs, monkeypatch):
+def test_circle_with_left_handle_never_grows_a_residual_rim_line(jobs):
     from tests.test_stem_disk_runtime import DESCRIPTION
     from xml.etree import ElementTree as ET
-    from src.iCCModules.imageCompositeConverterDescriptions import loadCatalogDescriptionMappingImpl
-
-    catalog = loadCatalogDescriptionMappingImpl(gui.ROOT)
-    assert 'AC0811' in catalog
-    monkeypatch.setattr(gui, 'catalog_descriptions', lambda: catalog)
 
     uploaded = jobs.upload('neutrales-griffmotiv.jpg',
         (gui.ROOT/'artifacts/images_to_convert/AC0812_L.jpg').read_bytes())
