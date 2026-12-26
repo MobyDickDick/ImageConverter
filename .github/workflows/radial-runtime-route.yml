@@ -1,0 +1,34 @@
+name: Radial runtime route regression
+
+on:
+  push:
+    branches: ['codex/fix-radial-runtime-route']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  radial-runtime-route:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - uses: ./.github/actions/setup-svg-renderer
+      - run: python -m pip install -r requirements-dev.txt
+      - name: Verify exactly the previously failing radial runtime case
+        env:
+          PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+          PYTEST_PER_TEST_TIMEOUT_SECONDS: '300'
+        run: >-
+          python -m pytest -q
+          'tests/test_radial_disk_runtime.py::test_runtime_bypasses_samples_and_embedding_and_is_rename_invariant[GE0280]'
+          --junitxml=ci-evidence/radial-runtime-route.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: radial-runtime-route
+          path: ci-evidence/radial-runtime-route.xml

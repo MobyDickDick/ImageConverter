@@ -102,3 +102,13 @@ Die Textgrenzen werden nun über dieselbe librsvg-Instanz und Schriftauflösung 
 Genau dieser bestehende Test wurde lokal vor und nach der Korrektur ausgeführt: jeweils **1 passed**, zuletzt in 1.06 Sekunden. Der Windows-Ausgangslauf reproduziert den Linux-Fehler nicht. Der neue kleine Workflow prüft ausschliesslich diesen Einzelfall unter Linux; dessen Bestätigung steht noch aus. Keine neuen Testfälle für `new`, der bestehende Fall gehört zu `rest`. Nachweise: `.tmp/group-fixes/G25/before.xml`, `after.xml`, `removed-history.json`.
 
 Nachtrag G26: Der zuvor ausstehende GitHub-Zieljob [160575048085](https://github.com/MobyDickDick/ImageConverter/actions/runs/51935835187/job/160575048085) ist erfolgreich abgeschlossen. Die anderen roten Jobs bleiben davon unabhängig offen.
+
+## G12: radialen Farbverlauf vor ungeeignetem einfarbigem Modell bewahren
+
+Courier-Korrektur c9c5a6f85 nach bestandenem Linux-Einzeltest in den bisherigen PR-Branch codex/restore-pump-svg-compatibility übernommen.
+
+Der nächste einzelne GitHub-Fehler ist `tests/test_radial_disk_runtime.py::test_runtime_bypasses_samples_and_embedding_and_is_rename_invariant[GE0280]`, Job 160575048083. Lokal unverändert reproduziert: 1 failed. Das erste Modell meldete primitive_assembly/passed und erzeugte trotz ausdrücklich gefordertem radialem Farbverlauf nur eine einfarbige Kreisfläche. Die alten Paint-Validatoren sind noch nicht vollständig in paint_claims enthalten.
+
+Der nur für einfarbige Flächen ausgelegte Primitive-Assembler weist jetzt angeforderte Farbverläufe zurück, sofern no_gradient nicht ausdrücklich gilt. Dadurch erreicht die Beschreibung den bestehenden radialen Fitter. Keine Umordnung aller Modelle, keine abgeschwächten Qualitätsgrenzen und keine Änderungen am Test oder den Beispieldaten. Der zwischenzeitliche Versuch, die Routenerwartung im Test zu lockern, wurde vollständig verworfen.
+
+Ausschliesslich GE0280 erneut geprüft: **1 passed in 4.47s**, einschliesslich zweier Dateinamen, identischer SVG-Ausgabe, Verbot von Vorlagen/Rastereinbettung und vollständiger radialer Semantik. Belege: `.tmp/group-fixes/G12/before.xml`, `fixed.xml`, `removed-history.json`. Keine neuen Testfälle; bestehender Fall bleibt rest, new wurde geprüft und bleibt leer. Der kleine Linux-Workflow führt ausschliesslich diesen einen Fall aus; Bestätigung noch ausstehend. GE0281 und andere rote Fälle wurden nicht ausgeführt.

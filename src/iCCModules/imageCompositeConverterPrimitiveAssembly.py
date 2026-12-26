@@ -5,6 +5,7 @@ measurements, and the existing renderer and full-scene gates judge the assembly.
 """
 from copy import deepcopy
 import math
+import re
 
 import cv2
 import numpy as np
@@ -17,6 +18,12 @@ def assembly_program(description):
     from src.imageConverterDraftSearch import declared_program
     program = declared_program(description)
     if not program or program.get('relation_support')!='bounded':
+        return None
+    # This assembler observes solid fill and stroke, never gradient stops.
+    # Legacy paint requirements may not yet appear in paint_claims.
+    if (not program.get('no_gradient')
+            and re.search(r'farb(?:verlauf|übergang|uebergang)|gradient',
+                          str(description or '').casefold())):
         return None
     if (not program['objects'] or len(program['objects'])>12
             or any(o['kind'] not in {'circle','line','text'} for o in program['objects'])
