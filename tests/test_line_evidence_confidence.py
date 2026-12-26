@@ -127,3 +127,48 @@ def test_affine_color_channels_share_geometry_detection_without_losing_stroke_pr
     assert evidence.measure(source)['passed']
     assert evidence.measure(source)['supported']
     assert not evidence.measure(np.full_like(source,230))['passed']
+
+
+
+def _measurement_cache_case(monkeypatch):
+    monkeypatch.setattr(lines, '_detect', lambda gray: np.array([[[4, 16], [35, 16]]], dtype=float))
+    image = np.full((32, 40, 3), 230, dtype='uint8')
+    cv2.line(image, (4, 16), (35, 16), (90, 90, 90), 2, cv2.LINE_AA)
+    return lines.LineEvidence(image), image
+
+
+def test_line_measurement_reuses_equal_float32_pixels(monkeypatch):
+    evidence, image = _measurement_cache_case(monkeypatch)
+    original = lines._profile
+    calls = []
+    def profile(*args, **kwargs):
+        calls.append(1)
+        return original(*args, **kwargs)
+    monkeypatch.setattr(lines, '_profile', profile)
+    expected = evidence.measure(image)
+    first_calls = len(calls)
+    assert first_calls and expected['passed']
+    assert evidence.measure(image.astype('float32')) == expected
+    assert len(calls) == first_calls
+
+
+def test_line_measurement_rechecks_pixels_changed_in_place(monkeypatch):
+    evidence, image = _measurement_cache_case(monkeypatch)
+    candidate = image.copy()
+    assert evidence.measure(candidate)['passed']
+    candidate[:] = 230
+    erased = evidence.measure(candidate)
+    assert not erased['passed'] and erased['violation'] > 0
+    candidate[:] = image
+    assert evidence.measure(candidate)['passed']
+
+
+def test_line_measurement_returns_independent_cached_reports(monkeypatch):
+    from copy import deepcopy
+    evidence, image = _measurement_cache_case(monkeypatch)
+    report = evidence.measure(image)
+    expected = deepcopy(report)
+    report['loss'] = 99
+    report['lines'][0]['loss'] = 99
+    report['lines'][0]['points'][0][0] = 999
+    assert evidence.measure(image) == expected

@@ -4,6 +4,8 @@ Each detected segment has its own transverse intensity profile. Its contribution
 does not shrink with the fraction of the canvas occupied by the stroke.
 """
 from functools import lru_cache
+from copy import deepcopy
+import hashlib
 
 import cv2
 import numpy as np
@@ -171,6 +173,14 @@ class LineEvidence:
         pixels=np.asarray(image,dtype='float32')
         if pixels.shape[:2] != self.shape:
             raise ValueError('line_evidence_shape_mismatch')
+        # Search and preview can request the exact same measurement in turn.
+        # Keep one bounded result per immutable reference, never an identity of
+        # a mutable array. Large rasters avoid the temporary hash byte copy.
+        key = ((pixels.shape, hashlib.sha256(pixels.tobytes()).digest())
+               if pixels.nbytes <= 4*1024*1024 else None)
+        previous = getattr(self, '_last_measurement', None)
+        if key is not None and previous is not None and previous[0] == key:
+            return deepcopy(previous[1])
         raster_models=(pixels,cv2.GaussianBlur(pixels,(3,3),.5))
         losses=[]
         for line in self.lines:
@@ -186,11 +196,13 @@ class LineEvidence:
             losses.append(min(model_losses))
         reliable=[value for line,value in zip(self.lines,losses) if line['reliable_geometry']]
         loss=.5*(float(np.mean(np.minimum(reliable,1.)))+min(1.,max(reliable))) if reliable else 0.
-        return dict(supported=bool(reliable),loss=loss,violation=max(0.,max(reliable,default=0.)-.5),
+        result = dict(supported=bool(reliable),loss=loss,violation=max(0.,max(reliable,default=0.)-.5),
                     uncertain_segments=sum(not line['reliable_geometry'] for line in self.lines),
                     passed=all(value<=.5 for value in reliable),
                     lines=[dict(points=line['points'].tolist(),loss=value,reliable=line['reliable_geometry'])
                            for line,value in zip(self.lines,losses)])
+        self._last_measurement = (key, deepcopy(result)) if key is not None else None
+        return result
 
 
 @lru_cache(maxsize=4)

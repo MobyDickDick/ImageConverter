@@ -307,7 +307,7 @@ def description_scene(description, assertions, program=None):
     for clause in subject_clauses(description):
         text = re.sub(r'"[^"\n]*"|„[^“\n]*“', '', clause['text']).casefold()
         if (len(triangles) in {2,3} and re.search(r'\bdreieck\w*', text)
-                and re.search(r'\bgemeinsam\w*\s+spitze|\bspitz\w*[^.]*berühr\w*|\bberühr\w*[^.]*spitz\w*|\ban\s+einem\s+punkt\s+berühr\w*', text)
+                and re.search(r'\bgemeinsam\w*\s+spitze|\bspitz\w*[^.]*berühr\w*|\bberühr\w*[^.]*spitz\w*|\b(?:an|in)\s+einem\s+punkt\s+berühr\w*', text)
                 and not re.search(r'\b(?:nicht|kein\w*|ohne)\b', text)):
             for other in triangles[1:]:
                 if not any(r['kind']=='coincident' and r['objects']==[triangles[0],other] for r in relations):

@@ -43,7 +43,7 @@ MAX_PIXELS = 20_000_000
 # Leave room after the 30-second effort floor for model comparison/finalization.
 PROFILES = {"quick": (35, 45), "normal": (60, 120), "thorough": (120, 240),
             "explore5": (300, 315), "explore10": (600, 615)}
-DESCRIPTION_VALIDATION_VERSION = 25
+DESCRIPTION_VALIDATION_VERSION = 26
 
 
 def sample_size_candidates(directory: Path, stem: str) -> list[Path]:
@@ -965,7 +965,9 @@ class Jobs:
                 job['search_budget'] = dict(mode='continuous_native_scene',maximum_seconds=maximum,
                     symmetry_axes=continuous_scene.get('symmetry_axes',[]),
                     relations=len(continuous_scene['relations']))
-            if relaxed and not exploring and not component_mode and not sample_mode:
+            if relaxed and not exploring and not component_mode and not sample_mode and not native_model:
+                # A complete native contract uses the existing profile budget,
+                # like a supplied template; free alternatives retain a bounded slice.
                 # A bounded model slice leaves the selected profile's remainder
                 # for new native constructions after a declined or poor fit.
                 model_deadline = min(model_deadline,time.monotonic()+min(25.,maximum/4))

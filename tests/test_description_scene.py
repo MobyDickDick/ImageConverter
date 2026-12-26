@@ -347,3 +347,35 @@ def test_connector_direction_keeps_the_declared_circle_attachment_side():
     attached = [r for r in scene['relations'] if r['kind']=='attached']
     assert len(attached)==1 and attached[0]['direction']==math.pi
     assert any(r['kind']=='coincident' for r in scene['relations'])
+
+
+@pytest.mark.parametrize('count,word', [(2, 'Zwei'), (3, 'Drei')])
+@pytest.mark.parametrize('preposition', ['in', 'an'])
+def test_triangle_contact_accepts_in_or_an_einem_punkt(count, word, preposition):
+    description = (f'{word} je gleichschenklige Dreiecke, welche sich '
+                   f'{preposition} einem Punkt berühren.')
+    assertions = description_assertions(description)
+    scene = assertions['description_scene']
+    assert not scene['uncompiled_relations']
+    contacts = [r for r in scene['relations'] if r['kind'] == 'coincident']
+    assert len(contacts) == count-1
+    # Independently constructed triangles share exactly the vertex (20, 20).
+    polygons = ['20,20 5,10 5,30', '20,20 35,30 35,10', '20,20 10,35 30,35']
+    svg = ('<svg viewBox="0 0 40 40">'
+           + ''.join(f'<polygon points="{points}"/>' for points in polygons[:count])
+           + '</svg>')
+    validate_svg_assertions(svg, assertions)
+    separated = ET.fromstring(svg)
+    separated[-1].set('transform', 'translate(2 2)')
+    with pytest.raises(DescriptionRejected, match='description_scene:broken_relations'):
+        validate_svg_assertions(ET.tostring(separated, encoding='unicode'), assertions)
+
+
+@pytest.mark.parametrize('description', [
+    'Drei Dreiecke, welche sich nicht in einem Punkt berühren.',
+    'Drei Dreiecke. Ein Kreis und ein Quadrat berühren sich in einem Punkt.',
+])
+def test_point_contact_does_not_bind_negated_or_unrelated_triangles(description):
+    scene = description_assertions(description)['description_scene']
+    assert not any(r['kind'] == 'coincident' for r in scene['relations'])
+    assert 'contact' in scene['uncompiled_relations']

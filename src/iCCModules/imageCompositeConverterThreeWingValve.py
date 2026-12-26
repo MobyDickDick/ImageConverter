@@ -12,7 +12,7 @@ import cv2
 import numpy as np
 
 from src.iCCModules.imageCompositeConverterFilledSymbols import _hex, _image, _register
-from src.iCCModules.imageCompositeConverterAdaptiveSearch import pixel_quality
+from src.iCCModules.imageCompositeConverterAdaptiveSearch import pixel_quality, preferred_quality
 
 
 def three_wing_valve_spec(description):
@@ -264,9 +264,16 @@ def fit_three_wing_valve(width, height, *, description, image, render_fn, error_
             return False
         return True
 
+    # Certify improving circle fits at sweep boundaries, so the supervising
+    # worker can retain a checked result if a later refinement hits its deadline.
+    registration = (dict(refinement_steps=(.5, .25, .125, .0625),
+                         coordinate_sweeps=1, seeded_order=False,
+                         early_stop_fn=lambda p, m: preferred_quality(pixel_quality(image, m[3])))
+                    if circular else {})
     result=_register(p,16,build,valid,image,render_fn,error_fn,'description_three_wing_valve_v1',
                      allow_portfolio=False,max_evaluations=2400,reconsider_after=0,
-                     preserve_initial_error=True,satisfactory_fn=satisfactory,eager_satisfactory=True)
+                     preserve_initial_error=True,satisfactory_fn=satisfactory,eager_satisfactory=not circular,
+                     **registration)
     if result is None:
         return None
     quality=pixel_quality(image,result['rendered'])

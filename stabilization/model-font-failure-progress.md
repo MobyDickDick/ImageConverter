@@ -28,7 +28,7 @@ Die historische Ausgangsliste bleibt unverändert. Statusangaben unten beschreib
 | G20 – Attributions- und Ablationskontrollen | offen |
 | G21 – Gemeinsame Strichbreite bei Vorlagen- und Vektorsuche | offen |
 | G22 – Dreiwegeventil: Auto-Routing und Suchdauer | offen |
-| G23 – Dreiflügel-Kreis: Kontaktrelation und GUI-Abschluss | offen |
+| G23 – Dreiflügel-Kreis: Kontaktrelation und GUI-Abschluss | 141 gezielte Prüfungen lokal grün; erneute CI ausstehend |
 | G24 – Anonymer GUI-Upload: unabhängige Bildqualität | offen |
 | G25 – Schriftmessung: beobachtete rH-Ausdehnung unter Linux | offen |
 | G26 – Vorhandener CI-Workbench-Test: SVG-Abmessungen | offen |
@@ -70,3 +70,17 @@ Die spezialisierte Jobabfrage war auf die ersten 30 Jobs begrenzt. Der anschlies
 [Sample seed diversity für c67fced16](https://github.com/MobyDickDick/ImageConverter/actions/runs/50880427302) ist vollständig grün: aktuelle Revision und historische Vergleichsrevision jeweils unter Windows und Linux. Damit ist G01 zusätzlich zur gezielten lokalen Prüfung plattformübergreifend bestätigt. G02 ist inzwischen ebenfalls durch die erneute eigene CI-Prüfung bestätigt.
 
 [Shared search context für c67fced16](https://github.com/MobyDickDick/ImageConverter/actions/runs/50880426689/job/157050298762) ist erfolgreich, einschliesslich des zuvor roten Kreuzpanel-Falls. Für c67fced16 sind insgesamt bereits 15 Workflow-Gruppen erfolgreich; bekannte Panel-/Katalogfehler bleiben rot und der erweiterte Sammellauf ist noch aktiv. G03, G04 und G05 sind separat lokal geprüft und committed. G23 bleibt in Arbeit; ungeprüfte G23-Änderungen sind nicht Teil dieses gepushten Zwischenstands.
+
+## G23: Kontaktbeschreibung und kurze native GUI-Läufe abgeschlossen
+
+Die Formulierung „in einem Punkt berühren“ bindet nun dieselbe bestehende, geometrisch geprüfte Spitzenbeziehung wie „an einem Punkt“. Gespeicherte GUI-Bewertungen werden mit Version 26 neu geprüft. Die Kreisvariante verwendet eine kurze, deterministische Feinabstimmung und behält vollständig geprüfte Zwischenstände an ihren Suchgrenzen.
+
+Die Vorschau nutzt denselben BGR-Messbereich wie die native Suche, während ihre RGB-Bildhistorie unverändert bleibt. Exakt gleiche Linienmessungen werden begrenzt wiederverwendet; geänderte Raster erzwingen eine neue Messung, Rückgaben sind unabhängig kopiert. Vollständige Beschreibungsprüfungen werden nur für identische SVG-Bytes und identische Assertions wiederverwendet. Bestehende Geometrie- und Veröffentlichungsgates bleiben erhalten.
+
+Die beiden kurzen GUI-Läufe scheiterten zuletzt daran, dass ein vollständig beschriebenes natives Modell nach einem Viertel des Profilbudgets beendet und durch freie Suche ersetzt wurde. Solche nativen Verträge nutzen jetzt den vorhandenen Modellanteil des gewählten Profils. Die Profilgrenzen bleiben unverändert (quick maximal 45 Sekunden); Qualitätsgrenzen wurden nicht abgesenkt. Beide Kurzläufe mit Seed 17 und 18 bestehen einschliesslich der unabhängigen librsvg-Prüfung mit jeweils 0.9550102249 Vordergrundüberdeckung.
+
+**141 unterschiedliche Prüfungen bestanden auf demselben Quellfingerabdruck**: zwölf neue Kontakt-/Cache-/Publikationsfälle, genau die beiden zuvor roten Quick-Fälle und die 127 übrigen bestehenden Szenen-, Vorschau-, Linien-, Kreis- und Quadratregressionen. Bereits grüne Fälle wurden innerhalb dieses Abschlussnachweises nicht doppelt gezählt. Fingerabdruck: `0f76c36952be2e9a4d54a346692aabf32cc4ca267c4b2dba6664557328c11d09`.
+
+Lokale Belege: `.tmp/group-fixes/G23/new-report-native-budget.json`, `.tmp/group-fixes/G23/quick-passed-final.json` und `.tmp/group-fixes/G23-final/latest.json`. Zugehörige historische Fehleranzeigen wurden nur bei freier Testsperre entfernt und danach ausschliesslich durch echte Wiederholungsprüfungen ersetzt. Stufe `new` enthält nur die acht neuen Testfunktionen (zwölf parametrisierte Fälle); alle bestehenden Fälle gehören weiterhin zu `rest`.
+
+G23 ist lokal grün. Der neue GitHub-Nachweis steht noch aus; die übrigen Fehlergruppen und der abschliessende Gesamtstand bleiben davon getrennt offen.
