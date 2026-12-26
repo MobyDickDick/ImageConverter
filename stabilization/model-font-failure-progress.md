@@ -349,3 +349,12 @@ Genau `tests/test_similarity_references.py::test_sample_gui_worker_receives_and_
 Der Test lädt einen neutral benannten synthetischen Kreis samt SVG-Vorlage in den tatsächlichen GUI-Worker und startet mit der ursprünglichen ROUND-/PAINT-Referenzbeschreibung. Er bestätigt abgeschlossene Konvertierung mit bestandener Qualität, die tatsächlich an den Worker übergebene aufgelöste Beschreibung in description.txt, deren Protokollierung und die unveränderte ursprüngliche Benutzerbeschreibung in der GUI. Keine weiteren Tests in dieser Aufgabe ausgeführt.
 
 Beleg `.tmp/group-fixes/G17-sample-reference/before.xml` (erster unveränderter Prüflauf, trotz Verzeichnisname kein fehlgeschlagener Lauf), before.log und zugehörige Job-Artefakte. Nur der passende historische Fehlereintrag wurde nach grüner Einzelprüfung unter Testsperren entfernt, ohne ihn als bestanden umzuschreiben. Keine Tests, Produktdateien oder Qualitätsgrenzen geändert. Keine neuen Tests; new geprüft und leer, der bestehende Fall gehört zu rest. main und Flammen-Fälle bleiben unberührt; keine Linux-CI gestartet oder abgewartet.
+
+
+## G21: gemeinsame Strichbreite bei unveränderter SVG-Vorlage bestätigt grün
+
+Genau `tests/test_stroke_constraints.py::test_sample_search_fits_one_common_width_and_preserves_uploaded_file` wurde einzeln unter Windows geprüft. **Der unveränderte Einzeltest besteht bereits: 1 passed in 2.34s.** Keine neue Produktkorrektur nötig; bisherige Reparaturen reichen aus. Dieser Commit dokumentiert ausschliesslich den bestätigten Nachweis.
+
+Der Test passt zwei horizontale Linien auf eine gemeinsame Strichbreite an. Er bestätigt bestandene Qualität, eine Verringerung des Ausgangsfehlers auf unter zehn Prozent, die unveränderte hochgeladene SVG-Datei, gültige Beschreibungsregeln im Ergebnis und Übereinstimmung des gemeldeten Fehlers mit der unabhängig erneut gerenderten Ausgabe. Das bestehende Suchbudget von zwei Sekunden und alle Prüfschwellen bleiben unverändert.
+
+Beleg `.tmp/group-fixes/G21-sample-width/before.xml` (erster unveränderter Prüflauf, trotz Verzeichnisname kein fehlgeschlagener Lauf), before.log und zugehörige Test-Artefakte. Nur der passende historische Fehlereintrag wurde nach grüner Einzelprüfung unter Testsperren entfernt, ohne ihn als bestanden umzuschreiben. Keine weiteren Tests ausgeführt; keine Tests oder Produktdateien geändert. Keine neuen Tests; new geprüft und leer, dieser bestehende Fall gehört zu rest. main und Flammen-Fälle bleiben unberührt; keine Linux-CI gestartet oder abgewartet.
