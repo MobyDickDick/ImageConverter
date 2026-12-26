@@ -415,3 +415,17 @@ Die zuvor ausstehende Linux-Einzelprüfung ist inzwischen erfolgreich abgeschlos
 ## Zusätzliche Einzelprüfung: Flammen-Katalogfall grün
 
 Nach der Flammenkorrektur wurde separat und ausschliesslich `tests/test_flame_disk_runtime.py::test_catalog_raster_is_registered_without_changing_input` unter Windows geprüft: **1 passed in 44.65s**. Der unveränderte Test bestätigt Fehlerverbesserung, vollständige Flammensemantik, unabhängige Bildqualität, bestehendes Messbudget und bytegleiche Rastereingabe. Beleg `.tmp/group-fixes/flame-catalog-single/check.xml` und check.log. Keine weitere Codeänderung. Keine neuen Tests; new bleibt leer, bestehender Fall rest. Weitere Flammen-Skalierungen, Paletten, Teilpixel- und Negativfälle sind in dieser Iteration nicht geprüft. Der getrennte Linux-Orientierungsfehler bleibt offen; die zuvor ausstehende Dreiwegeventil-Linux-Einzelprüfung ist erfolgreich abgeschlossen (siehe vorheriger Abschnitt). main unverändert.
+
+
+## Flamme: vier unabhängige Auflösungs-, Positions- und Farbvarianten einzeln grün
+
+Die vier vorhandenen Varianten von `tests/test_flame_disk_runtime.py::test_independent_resolution_position_and_palette` wurden nacheinander als getrennte Windows-Einzelprüfungen ausgeführt. Alle bestehen auf dem bereits korrigierten Arbeitsstand; keine zusätzliche Produkt- oder Teständerung nötig:
+
+- `[0.5-0-#6e3c63]`: **1 passed in 33.88s**.
+- `[1--4-#a13449]`: **1 passed in 53.22s**.
+- `[1-4-#27457b]`: **1 passed in 79.18s**.
+- `[2-2-#705028]`: **1 passed in 126.91s**.
+
+Die unveränderte Prüfung bestätigt jeweils Fehlerverbesserung, native Flammensemantik, unabhängige Bildqualität und das bestehende Messbudget. Belege sind check.xml und check.log in `.tmp/group-fixes/flame-palette-single`, flame-palette-red-single, flame-palette-blue-single und flame-palette-large-single. Keine anderen Tests ausgeführt. Die doppelte Auflösung wurde zusätzlich mit einer harten Fünf-Minuten-Grenze gestartet und blieb darunter. Keine offenen Fehler dieser vier Selektoren in der lokalen Anzeige entfernt oder umgeschrieben. Keine neuen Tests; new geprüft und leer, alle bestehenden Fälle gehören zu rest.
+
+Weiter offen bleiben die separaten Teilpixel-, Negativ- und sonstigen Flammenprüfungen sowie der Linux-Orientierungsfall. Der frühere Linux-Dreiwegeventil-Job ist bereits erfolgreich abgeschlossen. Keine neue Linux-CI gestartet oder abgewartet; main und vorhandene Benutzeränderungen bleiben unberührt.
