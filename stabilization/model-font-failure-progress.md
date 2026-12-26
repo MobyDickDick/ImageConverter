@@ -322,3 +322,12 @@ Genau der parametrisierte Fall `tests/test_similarity_references.py::test_refere
 Der Test konvertiert einen neutral benannten synthetischen Kreis über den tatsächlichen GUI-Worker. Er bestätigt abgeschlossene Konvertierung mit bestandener Qualität, die unveränderte ursprüngliche Benutzerbeschreibung, protokollierte Auflösung der Formreferenz und exakt SVG, Hintergrundrechteck und Kreis ohne zusätzliche Elemente. Keine weiteren Referenzvarianten in dieser Aufgabe geprüft.
 
 Beleg `.tmp/group-fixes/G17-round-paint/before.xml` (erster unveränderter Prüflauf, trotz Verzeichnisname kein fehlgeschlagener Lauf), before.log, node.txt und zugehörige Job-Artefakte. Nur der passende historische Fehlereintrag wurde nach grüner Einzelprüfung unter Testsperren entfernt, ohne ihn als bestanden umzuschreiben. Keine Tests, Produktdateien oder Qualitätsgrenzen geändert. Keine neuen Tests; new geprüft und leer, der bestehende Fall gehört zu rest. main und Flammen-Fälle bleiben unberührt; keine Linux-CI gestartet oder abgewartet.
+
+
+## G17: HANDLE-Formreferenz ohne Anschluss im GUI bestätigt grün
+
+Genau der parametrisierte Fall `tests/test_similarity_references.py::test_references_convert_through_real_gui_worker` mit `Form ähnlich wie HANDLE, aber ohne Anschluss.` wurde einzeln unter Windows geprüft. **Der unveränderte Einzeltest besteht bereits: 1 passed in 26.30s.** Keine neue Produktkorrektur nötig; bisherige Reparaturen reichen aus. Dieser Commit dokumentiert ausschliesslich den bestätigten Nachweis.
+
+Der Test konvertiert einen neutral benannten synthetischen Kreis über den tatsächlichen GUI-Worker. Er bestätigt abgeschlossene Konvertierung mit bestandener Qualität, die unveränderte ursprüngliche Benutzerbeschreibung, protokollierte Auflösung der Formreferenz und exakt SVG, Hintergrundrechteck und Kreis ohne zusätzlichen Anschluss. Keine weiteren Referenzvarianten in dieser Aufgabe geprüft.
+
+Beleg `.tmp/group-fixes/G17-handle/before.xml` (erster unveränderter Prüflauf, trotz Verzeichnisname kein fehlgeschlagener Lauf), before.log, node.txt und zugehörige Job-Artefakte. Nur der passende historische Fehlereintrag wurde nach grüner Einzelprüfung unter Testsperren entfernt, ohne ihn als bestanden umzuschreiben. Keine Tests, Produktdateien oder Qualitätsgrenzen geändert. Keine neuen Tests; new geprüft und leer, der bestehende Fall gehört zu rest. main und Flammen-Fälle bleiben unberührt; keine Linux-CI gestartet oder abgewartet.
