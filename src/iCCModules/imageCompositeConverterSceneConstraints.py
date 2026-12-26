@@ -519,6 +519,12 @@ def constrain_geometry(program, shapes):
             pa = a['center']+a['size'][0]/2*vector; pb = b['points'][0]
         for coordinate in range(2):
             equation([(ka,coordinate,1),(kb,coordinate,-1)],pb[coordinate]-pa[coordinate])
+    # Shared anchors move objects before their relative placement is known.
+    # Activate side inequalities against that connected pose, not the unrelated
+    # input positions, which can introduce contradictory equality constraints.
+    connected_delta = np.zeros((len(keys), 2))
+    if rows:
+        connected_delta = np.linalg.lstsq(np.asarray(rows), np.asarray(targets), rcond=None)[0].reshape(-1, 2)
     for coordinate,first,second in ((0,'links','rechts'),(1,'oben','unten')):
         for ka,oa in objects.items():
             for kb,ob in objects.items():
@@ -527,7 +533,9 @@ def constrain_geometry(program, shapes):
                     ca = shapes[ka]['points'].mean(axis=0) if shapes[ka]['kind']=='triangle' else shapes[ka]['center']
                     cb = shapes[kb]['points'].mean(axis=0) if shapes[kb]['kind']=='triangle' else shapes[kb]['center']
                     difference = ca[coordinate]-cb[coordinate]
-                    if difference>=-gap:
+                    connected_difference = (difference + connected_delta[positions[ka], coordinate]
+                                            - connected_delta[positions[kb], coordinate])
+                    if connected_difference>=-gap:
                         equation([(ka,coordinate,1),(kb,coordinate,-1)],-gap-difference)
     if rows:
         matrix = np.asarray(rows); rhs = np.asarray(targets)
