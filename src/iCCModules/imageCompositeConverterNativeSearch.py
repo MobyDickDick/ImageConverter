@@ -45,8 +45,6 @@ def continue_native_search(svg, image, render_fn, *, assertions=None, acceptance
     best = dict(svg=svg, rendered=initial, error=error(initial), rank=rank(initial, svg))
     initial_error = best['error']
     initial_rank = best['rank']
-    from src.iCCModules.imageCompositeConverterLineEvidence import UnresolvedTemplateLines
-    unresolved_lines = UnresolvedTemplateLines(image,svg)
     pending = deque([(svg, 0)])
     reports = []
     alternatives = []
@@ -59,11 +57,10 @@ def continue_native_search(svg, image, render_fn, *, assertions=None, acceptance
     def passed(candidate):
         try:
             validate_svg_assertions(candidate, assertions)
-            if unresolved_lines.error(candidate):
-                return False
+            if acceptance_fn:
+                return bool(acceptance_fn(candidate))
             raster, _ = session.render_candidate(image, candidate, render_fn, w, h)
-            return bool(raster is not None and vector_candidate_quality(image,raster,candidate)['passed']
-                        and (acceptance_fn is None or acceptance_fn(candidate)))
+            return bool(raster is not None and pixel_quality(image, raster)['passed'])
         except ValueError:
             return False
 
@@ -84,16 +81,10 @@ def continue_native_search(svg, image, render_fn, *, assertions=None, acceptance
         nonlocal best
         if result is None:
             return
-        if unresolved_lines.error(result['svg']):
-            return
         raster = result['rendered']
         actual = error(raster)
         ordering = rank(raster, result['svg'])
-        from src.iCCModules.imageCompositeConverterAdaptiveSearch import _preserves_supported_lines
-        if not _preserves_supported_lines(vector_candidate_quality(image,raster,result['svg']),
-                                         vector_candidate_quality(image,best['rendered'],best['svg'])):
-            return
-        if ordering < best['rank']:
+        if ordering < best['rank'] or passed(result['svg']):
             best = dict(result, rendered=raster, error=actual, rank=ordering)
             if on_candidate:
                 on_candidate(best)

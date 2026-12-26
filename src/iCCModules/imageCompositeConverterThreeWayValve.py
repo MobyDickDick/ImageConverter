@@ -10,18 +10,13 @@ import cv2
 import numpy as np
 
 
-def three_way_valve_contract(description):
-    """The existing native fitter's description gate, shared with dispatch."""
-    text = str(description or '').casefold().replace('-', ' ')
-    return bool((('3 wege ventil' in text or 'drei' in text and 'ventil' in text)
-                 and all(token in text for token in ('oben', 'griff', 'unten', 'quadrat', 'diagonalen')))
-                and not any(token in text for token in
-                            ('90°', '180°', 'zusätzlich', 'vier flügel', 'beschriftung m')))
-
-
 def fit_three_way_valve(width, height, *, description, image, render_fn, error_fn):
     render_fn = native_renderer(render_fn, image)
-    if not three_way_valve_contract(description):
+    text = str(description or '').casefold().replace('-', ' ')
+    if not (('3 wege ventil' in text or 'drei' in text and 'ventil' in text)
+            and all(token in text for token in ('oben', 'griff', 'unten', 'quadrat', 'diagonalen'))):
+        return None
+    if any(token in text for token in ('90°', '180°', 'zusätzlich', 'vier flügel', 'beschriftung m')):
         return None
     description_supported()
     arr = np.asarray(image)
@@ -136,9 +131,6 @@ def fit_three_way_valve(width, height, *, description, image, render_fn, error_f
     def svg(v):
         cx, cy, lx, ly, lb, rx, ry, rb, tl, tr, ty, sx, sy, sw, sh, bw, qw, cw = v[:18]
         fill, rim, square, stem = (color(v[i:i+3]) for i in (18, 21, 24, 27))
-        if 'grau' in str(description).casefold() and 'rand' in str(description).casefold():
-            # JPEG mixtures must not tint an explicitly grey actuator rim.
-            rim = color([float(np.mean(v[21:24]))]*3)
         triangles = [(cx,cy,lx,ly,lx,lb), (cx,cy,rx,ry,rx,rb), (cx,cy,tl,ty,tr,ty)]
         polygons = ''.join(f'<polygon points="{a:.6f},{b:.6f} {c:.6f},{d:.6f} {e:.6f},{f:.6f}" '
                            f'fill="{fill}" stroke="{rim}" stroke-width="{bw:.6f}" stroke-linejoin="round"/>'

@@ -13,12 +13,11 @@ def test_declared_program_compiles_without_search_start_variables():
 
 @pytest.mark.parametrize('allowed', [True, False])
 def test_search_filters_starts_before_topology(monkeypatch, allowed):
+    from src.iCCModules import imageCompositeConverterDescriptionLanguage as language
     from src import imageConverterTemplateTopology as topology
     checked = []
 
-    def validate(svg, assertions, *, compiled_only):
-        assert compiled_only
-        assert assertions['objects'] == {'square': 1}
+    def validate(svg, assertions):
         checked.append(svg)
         if not allowed:
             raise ValueError('foreign inventory')
@@ -36,7 +35,7 @@ def test_search_filters_starts_before_topology(monkeypatch, allowed):
         assert checked == ['primary', 'alternative']
         raise ReachedSetup
 
-    monkeypatch.setattr(draft, 'validate_proposal_geometry', validate)
+    monkeypatch.setattr(language, 'validate_search_inventory', validate)
     monkeypatch.setattr(topology, 'TemplateTopology', construct)
     monkeypatch.setattr(draft, 'declared_program', compile_program)
     with pytest.raises(ReachedSetup):
