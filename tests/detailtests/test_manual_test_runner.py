@@ -287,3 +287,68 @@ def test_manual_stages_share_the_history_writer_lock(stage, tmp_path, monkeypatc
     monkeypatch.setattr(runner, 'run_stage', unexpected)
     assert runner.main([stage]) == 2
     assert locks == [tmp_path/'rest.lock']
+
+
+
+@pytest.mark.parametrize('scenario,expected_code,expected_status', [
+    ('empty_new',0,'passed'),
+    ('empty_rest',3,'incomplete'),
+    ('selected_module_without_results',3,'incomplete'),
+    ('empty_new_with_source_change',1,'failed'),
+])
+def test_empty_stage_success_is_limited_to_an_unchanged_empty_new_plan(scenario,expected_code,expected_status,tmp_path,monkeypatch):
+    from tools import manual_test_runner as runner
+    monkeypatch.setattr(runner,'OUTPUT',tmp_path)
+    plan=dict(new=[],exclude_files=[],exclude_nodes=[])
+    stage='rest' if scenario=='empty_rest' else 'new'
+    if scenario=='empty_new_with_source_change':
+        versions=iter(['before','after'])
+        monkeypatch.setattr(runner,'fingerprint',lambda:next(versions))
+    else:
+        monkeypatch.setattr(runner,'fingerprint',lambda:'before')
+    if stage=='rest':
+        runner.write_json(tmp_path/'latest-new.json',dict(stage='new',status='passed',
+            fingerprint='before',fingerprint_after='before',results=[],counts={}))
+    files=[]
+    new={}
+    if scenario=='selected_module_without_results':
+        files=['tests/test_selected.py']
+        plan['new']=files.copy()
+        new={files[0]:files.copy()}
+    monkeypatch.setattr(runner,'stage_files',lambda *args:(files,new))
+    calls=[]
+    monkeypatch.setattr(runner,'run_file',lambda *args,**kwargs:calls.append(args[0]))
+    assert runner.run_stage(stage,plan)==expected_code
+    report=json.loads((tmp_path/f'latest-{stage}.json').read_text(encoding='utf-8'))
+    assert report['status']==expected_status
+    assert calls==files
+    assert report['counts'].get('passed',0)==0
+    if scenario=='empty_new_with_source_change':
+        assert report['counts']=={'error':1}
+        assert report['results'][0]['nodeid']=='source_state'
+    else:
+        assert report['results']==[] and report['counts']=={}
+    assert runner.green_gate(report,report['fingerprint_after']) is (scenario=='empty_new')
+
+
+
+@pytest.mark.parametrize('destination',['summary.json','latest-new.json'])
+def test_empty_new_stage_report_write_failure_cannot_release_rest(destination,tmp_path,monkeypatch):
+    from tools import manual_test_runner as runner
+    monkeypatch.setattr(runner,'OUTPUT',tmp_path)
+    monkeypatch.setattr(runner,'fingerprint',lambda:'unchanged')
+    monkeypatch.setattr(runner,'run_file',lambda *args,**kwargs:pytest.fail('test worker started'))
+    plan=dict(new=[],exclude_files=[],exclude_nodes=[])
+    write=runner.write_json
+    def reject_final_report(path,value):
+        if path.name==destination and value.get('status')=='passed':
+            raise PermissionError('final report unavailable')
+        return write(path,value)
+    monkeypatch.setattr(runner,'write_json',reject_final_report)
+    with pytest.raises(PermissionError,match='final report unavailable'):
+        runner.run_stage('new',plan)
+    latest=json.loads((tmp_path/'latest-new.json').read_text(encoding='utf-8'))
+    assert latest['status']=='running'
+    assert not runner.green_gate(latest,'unchanged')
+    assert runner.run_stage('rest',plan)==2
+    assert not (tmp_path/'latest-rest.json').exists()

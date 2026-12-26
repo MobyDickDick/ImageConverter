@@ -189,15 +189,86 @@ def validate_proposal_geometry(svg, assertions, *, compiled_only=False):
         validate_scene_relations(svg,assertions['description_scene'])
 
 
+def constrain_search_proposal(svg, program, assertions, width, height, background=(255,255,255)):
+    """Project importable native edits, then validate the exact contained SVG."""
+    from src.iCCModules.imageCompositeConverterCanvas import contain_svg
+    svg = contain_svg(svg,width,height)
+    try:
+        validate_proposal_geometry(svg,assertions,compiled_only=True)
+        return svg, None
+    except ValueError as original:
+        from src.iCCModules.imageCompositeConverterSceneProgram import sample_parameters
+        values = sample_parameters(program,svg,width,height,project=True) if program else None
+        if values is None:
+            raise original
+        values = values.reshape(-1,STRIDE)
+        repaired = contain_svg(program_svg(program,values,width,height,background),width,height)
+        validate_proposal_geometry(repaired,assertions,compiled_only=True)
+        return repaired, (program,values)
+
+
+def rectangle_rim_geometry(image, bounds, fill, rim, background):
+    """Recover centerline edges from the two antialiased sides of a rim."""
+    x,y,w,h = bounds
+    edges = []
+    widths = []
+    for axis,start,length,other,span in ((0,x,w,y,h),(1,y,h,x,w)):
+        region = image[other+span//4:other+3*span//4] if axis==0 else image[:,other+span//4:other+3*span//4].transpose(1,0,2)
+        profile = np.median(region,axis=0).astype(float)
+        for side in (-1,1):
+            indices = np.arange(max(0,start-2),min(len(profile),start+length+2))
+            if side==1:
+                indices = indices[::-1]
+            indices = indices[:min(len(indices),max(6,length//4))]
+            samples = profile[indices]
+            darkness = np.linalg.norm(samples-fill,axis=1)
+            peak = int(np.argmax(darkness))
+            if peak<1 or peak+1>=len(indices):
+                return None
+            def crossing(a,b,origin,target):
+                delta = target-origin
+                energy = float(delta@delta)
+                if energy<25:
+                    return None
+                values = ((samples-origin)@delta)/energy
+                for i in range(a,b):
+                    if values[i]<=.5<values[i+1]:
+                        fraction=(.5-values[i])/(values[i+1]-values[i])
+                        return indices[i]+.5+fraction*(indices[i+1]-indices[i])
+                return None
+            outer = crossing(0,peak,background,rim)
+            inner = crossing(peak,len(indices)-1,rim,fill)
+            if outer is None or inner is None:
+                return None
+            thickness = abs(inner-outer)
+            if not .35<=thickness<=min(w,h)*.15:
+                return None
+            edges.append((outer+inner)/2)
+            widths.append(thickness)
+    left,right,top,bottom = edges
+    if min(right-left,bottom-top)<=0:
+        return None
+    return ((left+right)/2,(top+bottom)/2,right-left,bottom-top,float(np.median(widths)))
+
+
 def hypotheses(image, description, rng):
     """Propose small native inventories from separated raster regions and hints."""
     h, w = image.shape[:2]
     background = np.median(np.concatenate((image[0], image[-1], image[:, 0], image[:, -1])), axis=0)
     mask = (np.max(abs(image.astype(float)-background), axis=2) > 25).astype('uint8')
     proposals = {kind: [] for kind in (*KINDS, 'text')}
+    from src.iCCModules.imageCompositeConverterLineEvidence import line_evidence
+    detected_lines = line_evidence(image).lines
     foreground = np.argwhere(mask)
     if not len(foreground):
-        return []
+        if not detected_lines:
+            return []
+        # A faint line may be measurable locally without crossing the global
+        # foreground threshold. Do not discard its detection at this gate.
+        for evidence in detected_lines:
+            a,b = np.rint(evidence['points']).astype(int)
+            cv2.line(mask,tuple(a),tuple(b),1,2)
+        foreground = np.argwhere(mask)
     y0, x0 = foreground.min(axis=0); y1, x1 = foreground.max(axis=0)+1
     ink = np.percentile(image[mask.astype(bool)], 20, axis=0)[::-1]/255
 
@@ -253,6 +324,12 @@ def hypotheses(image, description, rng):
                 if len(rim) and contrast.max() > 25:
                     core = rim[contrast >= max(25.,float(np.percentile(contrast,75)))]
                     candidate[9:12] = np.median(core,axis=0)[::-1]/255
+                    geometry = rectangle_rim_geometry(image,(x,y,bw,bh),fill,
+                        candidate[9:12][::-1]*255,background)
+                    if geometry is not None:
+                        cx,cy,sx,sy,sw = geometry
+                        candidate[:4] = [cx/w,cy/h,sx/w,sy/h]
+                        candidate[5] = sw/(min(w,h)*.1)
                 proposals['rect'].append(candidate)
             if len(contour) >= 5:
                 (cx,cy),(sx,sy),angle = cv2.fitEllipse(contour)
@@ -268,13 +345,29 @@ def hypotheses(image, description, rng):
                         core = rim[contrast >= max(25.,float(np.percentile(contrast,75)))]
                         candidate[9:12] = np.median(core,axis=0)[::-1]/255
                     proposals[kind].append(candidate)
-    edges = cv2.Canny(image,40,120)
-    lines = cv2.HoughLinesP(edges,1,np.pi/180,threshold=max(3,min(w,h)//5),
-                            minLineLength=max(3,min(w,h)//6),maxLineGap=2)
-    if lines is not None:
-        for x1,y1,x2,y2 in lines[:,0][:24]:
-            proposals['line'].append(row((x1+x2)/2,(y1+y2)/2,math.hypot(x2-x1,y2-y1),1,
-                                         math.atan2(y2-y1,x2-x1)))
+    for evidence in detected_lines:
+        (x1,y1),(x2,y2) = evidence['points']
+        candidate = row((x1+x2)/2,(y1+y2)/2,math.hypot(x2-x1,y2-y1),1,
+                        math.atan2(y2-y1,x2-x1))
+        # A thin stroke can occupy much less of the source than its backing
+        # surface. Observe its local contrast core instead of the global
+        # foreground percentile, which mostly measures that surface's paint.
+        direction = np.asarray([x2-x1,y2-y1],dtype=float)
+        normal = np.asarray([-direction[1],direction[0]])/np.linalg.norm(direction)
+        centers = np.asarray([x1,y1])+np.linspace(.15,.85,32)[:,None]*direction
+        grid = centers[:,None,:]+np.asarray([-3.,-1.,-.5,0.,.5,1.,3.])[None,:,None]*normal
+        patch = cv2.remap(image.astype('float32'),grid[:,:,0].astype('float32'),
+                          grid[:,:,1].astype('float32'),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
+        backing = (patch[:,0]+patch[:,-1])/2
+        core = patch[:,1:-1]
+        strongest = np.argmax(np.max(abs(core-backing[:,None,:]),axis=2),axis=1)
+        local_ink = np.median(core[np.arange(len(core)),strongest],axis=0)[::-1]/255
+        # Sampling an antialiased edge can bias its core slightly toward the
+        # backing. Keep a compatible foreground estimate; replace it when the
+        # local stroke demonstrates a distinct paint instead of that surface.
+        if np.max(abs(local_ink-ink)) > 16/255:
+            candidate[9:12] = local_ink
+        proposals['line'].append(candidate)
     # Independent contrast components propose text boxes anywhere on the
     # canvas. No enclosing circle, catalog ID or particular letter is assumed.
     gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
@@ -363,6 +456,36 @@ def hypotheses(image, description, rng):
     return [(variant,values.copy()) for program,values in result for variant in constraint_variants(program)]
 
 
+def observed_text_starts(pool,width,height,deadline):
+    """Try observed glyph boxes without perturbing the seeded layout prefix."""
+    from src.iCCModules.imageCompositeConverterTextGeometry import parameters_from_ink_box
+    seen = {}
+    for program,values in pool:
+        for index,obj in enumerate(program['objects']):
+            if obj['kind']!='text':
+                continue
+            boxes = seen.setdefault(obj['id'],set())
+            key = tuple(values[index,:4])
+            if key in boxes or len(boxes)>=4:
+                continue
+            boxes.add(key)
+            center = values[index,:2]*[width,height]
+            extent = values[index,2:4]*[width,height*.72]
+            for family,weight in FONTS:
+                for margin in (0.,.5):
+                    if time.time()>=deadline:
+                        return
+                    variant = copy.deepcopy(program)
+                    variant['objects'][index].update(font_family=family,font_weight=weight)
+                    candidate = values.copy()
+                    try:
+                        candidate[index,:4] = parameters_from_ink_box(obj['label'],
+                            [*(center-extent/2-margin),*(center+extent/2+margin)],width,height,family,weight)
+                    except ValueError:
+                        continue
+                    yield variant,candidate,index
+
+
 def text_matches(image, pool, render, deadline, *, yield_probes=False):
     """Compare native glyph hypotheses across the entire source, per instance.
 
@@ -381,9 +504,9 @@ def text_matches(image, pool, render, deadline, *, yield_probes=False):
             size = candidate[index,2:4]
             if not any(np.allclose(size, old) for old in sizes):
                 sizes.append(size.copy())
-        for family, weight in FONTS:
-            for size in sizes[:4]:
-                for scale in (.8,1.,1.25):
+        for size in sizes[:4]:
+            for scale in (.8,1.,1.25):
+                for family, weight in FONTS:
                     if time.time() >= deadline:
                         return
                     glyph = dict(obj, font_family=family, font_weight=weight)
@@ -461,20 +584,42 @@ def native_neighbor(svg, turn, *, grayscale=False, rng=None, broad=False):
     from xml.etree import ElementTree as ET
     from src.imageConverterSample import parameters, adjusted
     root = ET.fromstring(svg)
+    view = [float(v) for v in root.get('viewBox','').replace(',',' ').split()]
+    canvas = view if len(view)==4 else (0.,0.,float(root.get('width',64)),float(root.get('height',64)))
+    def canvas_backing(node):
+        if node.tag.rsplit('}',1)[-1]!='rect' or node.get('stroke','none')!='none':
+            return False
+        if node.get('data-role')=='background':
+            return True
+        try:
+            return (not node.get('transform') and np.allclose(
+                [float(node.get(k,'0')) for k in ('x','y','width','height')],canvas,
+                rtol=0.,atol=1e-9))
+        except ValueError:
+            return False
+    # Exporters often wrap the drawing in identity groups. Lift only a leading
+    # backing through wrappers that carry no paint, clipping or other context.
+    from src.iCCModules.imageCompositeConverterArrowAssertions import _transform
+    leading = next((node for node in root if node.tag.rsplit('}',1)[-1] not in
+                    {'defs','style','title','desc','metadata'}), None)
+    parent, node = root, leading
+    while node is not None and node.tag.rsplit('}',1)[-1]=='g':
+        if set(node.attrib)-{'transform'} or not np.allclose(_transform(node.get('transform','')), (1,0,0,1,0,0)):
+            break
+        parent, node = node, next(iter(node), None)
+    if node is not None and parent is not root and canvas_backing(node):
+        parent.remove(node)
+        root.insert(list(root).index(leading),node)
     if broad:
         from src.iCCModules.imageCompositeConverterArrowAssertions import _compose,_transform
         from src.iCCModules.imageCompositeConverterRepresentation import EXCLUDED
-        view=[float(v) for v in root.get('viewBox','').replace(',',' ').split()]
-        width,height=float(root.get('width',64)),float(root.get('height',64))
-        x,y,width,height=view if len(view)==4 else (0.,0.,width,height)
+        x,y,width,height=canvas
         content=[]
         for node in list(root):
             tag=node.tag.rsplit('}',1)[-1]
             if tag in EXCLUDED or tag in {'title','desc','metadata'}:
                 continue
-            if tag=='rect' and (node.get('data-role')=='background' or
-                    node.get('width')==root.get('width') and node.get('height')==root.get('height')
-                    and node.get('stroke','none')=='none'):
+            if canvas_backing(node):
                 continue
             content.append(node)
         if not content:
@@ -503,8 +648,7 @@ def native_neighbor(svg, turn, *, grayscale=False, rng=None, broad=False):
             kind = node.tag.rsplit('}',1)[-1]
             if kind == 'rect':
                 x,y,w,h = (float(node.get(k,'0')) for k in ('x','y','width','height'))
-                if (node.get('stroke','none')=='none' and node.get('width')==root.get('width')
-                        and node.get('height')==root.get('height')):
+                if canvas_backing(node):
                     continue
                 bounds = np.array([[x,y],[x+w,y+h]])
             elif kind in {'circle','ellipse'}:
@@ -611,7 +755,7 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
     from src.iCCModules.imageCompositeConverterDescriptionLanguage import validate_search_inventory
     def permitted_start(svg):
         try:
-            validate_search_inventory(svg,assertions)
+            validate_proposal_geometry(svg,assertions,compiled_only=True)
             return True
         except (ValueError,SyntaxError,TypeError):
             return False
@@ -640,11 +784,14 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
     evaluations = improvements = 0
     from src.imageConverterTemplateTopology import TemplateTopology
     topology = TemplateTopology(initial_svg,w,h) if initial_svg else None
+    from src.iCCModules.imageCompositeConverterLineEvidence import UnresolvedTemplateLines, line_evidence
+    unresolved_lines = UnresolvedTemplateLines(image,initial_svg) if initial_svg else None
     template_svg = template_quality = template_independent = None
     template_rank = template_checked_rank = None
     template_raster = best_raster = None
     template_local_turn = template_local_proposals = template_free_proposals = 0
     best_rank = best_svg = free_best = best_model = None
+    best_selection_quality = None
     optimization_model = None
     optimization_loss = float('inf')
     optimization_improvements = 0
@@ -700,12 +847,27 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
         nonlocal template_svg, template_quality, template_independent
         nonlocal template_rank,template_checked_rank
         nonlocal template_raster,best_raster
-        nonlocal evaluations,improvements,best_rank,best_svg,best_model,last_notice
+        nonlocal evaluations,improvements,best_rank,best_svg,best_model,last_notice,best_selection_quality
         nonlocal optimization_model,optimization_loss,optimization_improvements
         nonlocal duplicate_candidates,duplicate_rasters
-        svg = contain_svg(svg,w,h)
+        try:
+            svg, repaired_model = constrain_search_proposal(svg,start_program,assertions,w,h,background)
+        except ValueError as exc:
+            rejection_reasons['geometry_contract:'+str(exc).split(':')[0]] += 1
+            return None
+        if repaired_model is not None:
+            model = repaired_model
+        elif model is not None:
+            # Histories describe the exact contained SVG, including fitted
+            # stroke widths and projected paint, rather than its raw mutation.
+            measured_values = sample_parameters(model[0],svg,w,h,project=True)
+            model = ((model[0],measured_values.reshape(-1,STRIDE))
+                     if measured_values is not None else None)
         if topology is not None and topology.error(svg):
             rejection_reasons['template_topology'] += 1
+            return None
+        if unresolved_lines is not None and unresolved_lines.error(svg):
+            rejection_reasons['unresolved_template_line'] += 1
             return None
         identity = bytes.fromhex(candidate_identity(svg))
         if identity in seen and not existing:
@@ -723,7 +885,8 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
                 # attempt stream or displace the declared inventory.
                 rejection_reasons['inventory'] += 1
                 return None
-        if start_program is not None and not (existing or allow_unrepaired):
+        # Starts, native edits and repaired models share the same pre-render gate.
+        if assertions:
             try:
                 validate_proposal_geometry(svg,assertions,compiled_only=True)
             except ValueError as exc:
@@ -751,7 +914,7 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
         # Keep the same description-first ordering as the global search.
         if initial_svg and (template_rank is None or rank < template_rank):
             checked = independent(svg,w,h) if executable else None
-            checked_quality = pixel_quality(image,checked) if checked is not None else None
+            checked_quality = vector_candidate_quality(image,checked,svg) if checked is not None else None
             checked_rank = candidate_rank(svg,dict(quality,**checked_quality),assertions) if checked_quality is not None else None
             independent_improves = (checked_rank is not None and
                                     (template_checked_rank is None or checked_rank < template_checked_rank))
@@ -763,6 +926,11 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
         strategies[strategy]['evaluations'] += 1
         if changed:
             element_evaluations[changed] = element_evaluations.get(changed,0)+1
+        elif model is not None:
+            # Complete parameter proposals measure every declared object too;
+            # they are not unvisited merely because no single object changed.
+            for obj in model[0]['objects']:
+                element_evaluations[obj['id']] = element_evaluations.get(obj['id'],0)+1
         from xml.etree import ElementTree as ET
         geometry_fields = {'x','y','cx','cy','r','rx','ry','x1','y1','x2','y2','width','height',
                            'points','d','transform','stroke-width','font-size'}
@@ -771,9 +939,10 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
         geometries.add(hashlib.sha256(repr(geometry).encode()).digest())
         # A missing detail may remain an honest draft. Extra objects cannot
         # outrank a construction that stays within the declared inventory.
-        rank = candidate_rank(svg,quality,assertions)
         loss = float(np.mean(np.square(raster.astype(float)-image).mean(axis=2)*optimization_weights)/255**2)
         loss += .1*quality.get('regional_geometry',{}).get('loss',0.)
+        lines = quality.get('line_structure',{})
+        loss += .1*lines.get('violation',lines.get('loss',0.))
         # Pixel acceptance is a final gate, not a unit penalty on continuous
         # draft fitness: adding one to every unfinished draft erased almost
         # all selection pressure between good and poor historical layouts.
@@ -786,12 +955,18 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
             reference = independent(svg,w,h)
             if reference is None:
                 return rank
-            checked = pixel_quality(image,reference)
+            checked = vector_candidate_quality(image,reference,svg)
             quality['independent_quality'] = checked
             quality['passed'] = bool(quality['passed'] and checked['passed'])
             quality['selection_score'] = max(rank[-1],vector_quality_score(checked))
-            rank = candidate_rank(svg,quality,assertions)
+            # The SVG and its description checks have not changed. Reuse
+            # those predicates instead of parsing the same native scene again.
+            rank = (*rank[:2], not quality['passed'], quality['selection_score'])
         if best_rank is None or rank < best_rank:
+            from src.iCCModules.imageCompositeConverterAdaptiveSearch import _preserves_supported_lines
+            if best_selection_quality and not _preserves_supported_lines(quality,best_selection_quality):
+                rejection_reasons['supported_line_regression'] += 1
+                return rank
             if len(improvement_history)<256:
                 improvement_history.append(dict(evaluation=evaluations,strategy=strategy,
                     previous_rank=best_rank,rank=rank,candidate=identity.hex(),
@@ -799,6 +974,7 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
             best_rank,best_svg = rank,svg
             best_raster=raster.copy()
             best_model = model
+            best_selection_quality = quality.copy()
             improvements += 1
             strategies[strategy]['improvements'] += 1
             consider(svg,quality)
@@ -812,6 +988,8 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
     started = time.monotonic()
     def snapshot(reason):
         return dict(template_local_proposals=template_local_proposals, template_free_proposals=template_free_proposals,
+                    line_detection=dict(detected_segments=len(line_evidence(image).lines),
+                        unresolved_template_lines=unresolved_lines.unresolved if unresolved_lines else []),
                     template_free_probability=.2 if initial_svg else None,
                     template_parent_rank=template_rank,
                     description_scene=assertions.get('description_scene'),
@@ -871,17 +1049,8 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
             historical_seen.add(identity)
             from src.iCCModules.imageCompositeConverterDescriptionLanguage import validate_search_inventory, validate_svg_assertions
             validate_search_inventory(svg,assertions)
-            penalty = 0
-            try:
-                from src.iCCModules.imageCompositeConverterDescriptionScene import validate_known_geometry
-                validate_known_geometry(svg,assertions)
-            except ValueError:
-                penalty += 1
-            try:
-                validate_svg_assertions(svg,assertions)
-            except ValueError:
-                penalty += 1
-            record_history(svg,None,loss+penalty)
+            validate_proposal_geometry(svg,assertions,compiled_only=True)
+            record_history(svg,None,loss)
             seen.add(identity)
             if row.get('raster_sha256'):
                 rasters.add(row['raster_sha256'])
@@ -916,7 +1085,7 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
         import fitz
         from src.iCCModules.imageCompositeConverterRendering import render_svg_to_numpy_inprocess
         pixels = render_svg_to_numpy_inprocess(svg,width,height,
-            fitz_module=fitz,np_module=np,cv2_module=cv2,constrain_canvas=True)
+            fitz_module=fitz,np_module=np,cv2_module=cv2,constrain_canvas=True,prefer_standards=True)
         return None if pixels is None else pixels[:,:,::-1].copy()
 
     def free_candidates():
@@ -929,15 +1098,19 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
             return variant,values[permutation]
         # A new seed must affect the first free proposal, even when hundreds
         # of deterministic raster hypotheses or archived starts are present.
-        for index in rng.permutation(len(pool)):
+        for ordinal,index in enumerate(rng.permutation(len(pool))):
             program,values = pool[index]
             variant,placed = random_layout(program,values)
             yield variant,placed,None,'random_layout'
             yield program,values,None,'initial'
-        text_deadline = min(deadline,time.time()+max(.1,(deadline-time.time())*.35))
-        if pool:
-            for program,values,index in text_matches(image,pool,glyph_render,text_deadline,yield_probes=True):
-                yield program,values,index,'text_probe' if program is None else 'text_match'
+            if ordinal==0:
+                # Do not exhaust every layout/font start before fitting the
+                # first label. Short image budgets otherwise never reach it.
+                text_deadline = min(deadline,time.time()+max(.1,(deadline-time.time())*.35))
+                for matched,candidate,obj in observed_text_starts(pool,w,h,text_deadline):
+                    yield matched,candidate,obj,'text_match'
+                for matched,candidate,obj in text_matches(image,pool,glyph_render,text_deadline,yield_probes=True):
+                    yield matched,candidate,obj,'text_probe' if matched is None else 'text_match'
         while pool:
             if free_best is not None and rng.random() < .5:
                 program,base = free_best[1:]
@@ -985,6 +1158,10 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
                 last_notice = time.time()
                 progress(snapshot('searching'))
             return None,p
+        svg = contain_svg(svg,w,h)
+        measured_values = sample_parameters(program,svg,w,h,project=True)
+        if measured_values is not None:
+            p = measured_values.reshape(-1,STRIDE)
         changed = program['objects'][index]['id'] if index is not None else None
         return measure(svg,strategy,changed,model=(program,p.copy())),p
 
@@ -1014,6 +1191,7 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
         measure(candidate,'local',allow_unrepaired=True)
         operators['residual_resize_improvements']+=int(improvements>before)
         return True
+    saved_start_turn = 0
     while time.time() < deadline and not (session and session.reason()):
         # Every iteration still proposes new work, even with millions of old
         # records. Check the deadline before requesting another streamed row.
@@ -1028,6 +1206,21 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
             import_observation(row)
         if time.time() >= deadline or (session and session.reason()):
             break
+        # Saved alternatives also need measured attempts while a template is
+        # active. Neither its local branch nor its restart branch may starve
+        # this queue. Interleave one start with three ordinary search turns.
+        saved_start_turn += 1
+        if saved_start_turn % 4 == 0:
+            svg = next(deferred_starts, None)
+            if svg is not None:
+                parameters = sample_parameters(start_program,svg,w,h,project=True) if start_program else None
+                imported_native_models += int(parameters is not None)
+                model = (restored_typography(start_program,svg),parameters.reshape(-1,STRIDE)) if parameters is not None else None
+                measure(svg,'free',existing=True,model=model)
+                operators['initial'] += 1
+                if model is not None:
+                    pool.append(model)
+                continue
         if initial_svg and template_svg is not None:
             strategy = cycle.next(has_incumbent=True,template=True)
             record_strategy(strategy)
@@ -1079,7 +1272,7 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
                 # Repair exact declared relations at the measured template pose,
                 # rather than waiting for a random restart to rediscover it.
                 if (start_program is not None and (start_program.get('relations') or start_program.get('symmetry_axes'))
-                        and template_local_turn%8==0):
+                        and template_local_turn%8==3):
                     imported = sample_parameters(start_program,template_svg,w,h,project=True)
                     if imported is not None:
                         try:
@@ -1136,7 +1329,7 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
                         action_report['improvements']+=int(changed)
                         # Follow measured progress at the same edge/scale,
                         # bounded so every other edge keeps getting proposals.
-                        resize_turns[key]=(turn,repeats+1) if changed and repeats<7 else (turn+1,0)
+                        resize_turns[key]=(turn,repeats+1) if changed and repeats<1 else (turn+1,0)
                         local_turn+=1
                         continue
                     resize_turns[key]=(turn+1,0)
@@ -1207,17 +1400,6 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
                 measure(candidate,strategy)
             continue
         broad_turn += 1
-        if not initial_svg and broad_turn % 2 == 0:
-            svg = next(deferred_starts, None)
-            if svg is not None:
-                parameters = sample_parameters(start_program,svg,w,h,project=True) if start_program else None
-                imported_native_models += int(parameters is not None)
-                model = (start_program,parameters.reshape(-1,STRIDE)) if parameters is not None else None
-                measure(svg,strategy,model=model)
-                operators['initial'] += 1
-                if model is not None:
-                    pool.append(model)
-                continue
         try:
             program,values,index,operator = next(free)
         except StopIteration:

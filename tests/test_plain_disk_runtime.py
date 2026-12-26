@@ -41,6 +41,26 @@ def test_catalog_jpeg_rings_pass_unchanged_pixel_gates(size):
     np.testing.assert_array_equal(image, original)
 
 
+@pytest.mark.parametrize('seed', [1193893610713673366, 8916183490887886085, 42])
+def test_production_error_preserves_the_declared_gray_rim_across_search_seeds(seed):
+    from src.imageCompositeConverter import Action
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions
+    from src.iCCModules.imageCompositeConverterModelSelection import ModelSelection
+    image = cv2.imread(str(ROOT/'artifacts/images_to_convert/AC0800_M.jpg'))
+    h, w = image.shape[:2]
+    with search_configuration(mode='portfolio', seed=seed, adaptive=True,
+                              minimum_seconds=0, seconds=5, max_seconds=5):
+        with configured_image_search('production-gray-ring') as session:
+            session.bind_reference(image)
+            session.description_assertions = description_assertions(DESCRIPTION)
+            selection = ModelSelection(image, DESCRIPTION, Action.renderSvgToNumpy,
+                                       error_fn=Action.calculateError)
+            outcome = selection.run([('plain', lambda: fit_plain_disk(w, h,
+                description=DESCRIPTION, image=image, render_fn=Action.renderSvgToNumpy,
+                error_fn=Action.calculateError), True)])
+    assert outcome.state == 'passed', selection.report()
+
+
 def synthetic(size, body='', *, fill='#ebf1ed', stroke='#525e58', cx=.46, cy=.53, radius=.32):
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}">'
             f'<rect width="{size}" height="{size}" fill="white"/>'

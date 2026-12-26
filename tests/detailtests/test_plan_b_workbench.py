@@ -489,11 +489,17 @@ def test_inspect_automatically_finds_description_and_does_not_cache_old_file(ser
 
 
 def test_inspect_catalog_svg_with_local_inherited_gradient(server):
+    from math import ceil
+    from xml.etree import ElementTree as ET
     source = Path(__file__).resolve().parents[2] / 'artifacts/samples/AC0213_L.svg'
     payload = dict(name=source.name, svg=source.read_text(encoding='utf-8-sig'))
+    # The catalogue remains editable; inspection must preserve its declared
+    # viewport rather than the dimensions of an earlier portrait version.
+    root = ET.fromstring(payload['svg'])
+    expected_size = tuple(ceil(float(root.attrib[key])) for key in ('width', 'height'))
     status, body = send(server, '/api/workbench/inspect', payload)
     result = json.loads(body)
     assert status == 200, result
-    assert (result['width'], result['height']) == (47, 61)
+    assert (result['width'], result['height']) == expected_size
     assert '#swatch11' in result['preview_svg']
     assert 'linearGradient' in result['preview_svg']

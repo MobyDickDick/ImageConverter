@@ -5965,7 +5965,7 @@ def test_parse_description_marks_ac0811_as_semantic_badge() -> None:
 
 
 def test_backbottom_square_description_builds_catalog_free_rect_ir() -> None:
-    """BackBottom alias descriptions should produce a generic light-grey rectangle contract."""
+    """A described square keeps equal sides on a wide canvas."""
     from src.iCCModules.imageCompositeConverterGeometryIr import runtime as geometry_ir_helpers
 
     description = "Wie BackBottom: hellgraues Quadrat. . Geometrische Variante: identisch zur Referenz."
@@ -5981,11 +5981,11 @@ def test_backbottom_square_description_builds_catalog_free_rect_ir() -> None:
     assert rect["stroke"] == "none"
     assert rect["primitive_decomposition"]["schema_version"] == "light_grey_square_decomposition_v1"
     assert constraints["uncertainty"]["status"] == "ok"
-    assert '<rect id="backbottom_light_grey_square" x="0" y="0" width="60" height="20" fill="#e8e8e8" stroke="none"' in svg
+    assert '<rect id="backbottom_light_grey_square" x="20" y="0" width="20" height="20" fill="#e8e8e8" stroke="none"' in svg
 
 
 def test_backbottom_square_description_scales_to_vertical_variant_canvas() -> None:
-    """The light-grey square contract should scale by canvas dimensions, not by GE family IDs."""
+    """A described square keeps equal sides on a tall canvas without family IDs."""
     from src.iCCModules.imageCompositeConverterGeometryIr import runtime as geometry_ir_helpers
 
     description = "Wie BackBottom: hellgraues Quadrat. . Geometrische Variante: identisch zur Referenz."
@@ -5993,7 +5993,7 @@ def test_backbottom_square_description_scales_to_vertical_variant_canvas() -> No
     geometry_ir = geometry_ir_helpers.buildGeometryIrFromDescriptionImpl(description)
     svg = geometry_ir_helpers.renderGeometryIrToSvgImpl(20, 60, geometry_ir)
 
-    assert '<rect id="backbottom_light_grey_square" x="0" y="0" width="20" height="60" fill="#e8e8e8" stroke="none"' in svg
+    assert '<rect id="backbottom_light_grey_square" x="0" y="20" width="20" height="20" fill="#e8e8e8" stroke="none"' in svg
     assert "GE9013" not in svg
 
 
@@ -8619,7 +8619,7 @@ def test_ac08_semantic_anchor_variants_ac0811_only(tmp_path: Path) -> None:
     assert (output_ac0811 / "converted_svgs" / "AC0811_L.svg").exists()
     assert not (output_ac0811 / "converted_svgs" / "AC0811_L_failed.svg").exists()
     log_ac0811_l = (output_ac0811 / "reports" / "AC0811_L_element_validation.log").read_text(encoding="utf-8")
-    assert "status=semantic_raster_stem_disk" in log_ac0811_l
+    assert "model_state=passed" in log_ac0811_l
 
 
 

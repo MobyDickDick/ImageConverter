@@ -1,16 +1,5 @@
 {
-  "new": [
-    "tests/detailtests/test_manual_test_runner.py::test_stage_classifies_incomplete_separately_from_failed",
-    "tests/detailtests/test_manual_test_runner.py::test_atomic_json_retries_sharing_violation_with_a_private_temporary_file",
-    "tests/detailtests/test_manual_test_runner.py::test_atomic_json_preserves_previous_history_on_permanent_denial",
-    "tests/detailtests/test_manual_test_runner.py::test_history_retry_keeps_journal_results_and_unrelated_entries",
-    "tests/detailtests/test_manual_test_runner.py::test_locked_history_does_not_abort_modules_or_invent_test_failures",
-    "tests/detailtests/test_manual_test_runner.py::test_manual_stages_share_the_history_writer_lock",
-    "tests/detailtests/test_cyclic_background_tests.py::test_web_partitions_legacy_problems_without_marking_blocked_cases_passed",
-    "tests/test_current_svg_reuse.py::test_sample_size_candidates_keep_numbered_and_standard_variants",
-    "tests/test_current_svg_reuse.py::test_larger_size_sample_enters_gui_start_selection",
-    "tests/test_inscribed_triangle_sample.py"
-  ],
+  "new": [],
   "exclude_files": [
     "*plan_b*",
     "*workbench*",

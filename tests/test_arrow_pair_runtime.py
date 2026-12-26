@@ -14,6 +14,39 @@ from tools.review_conversion_quality import normalized_mse
 ROOT = Path(__file__).resolve().parents[1]
 
 
+@pytest.mark.parametrize('different_reference', [False, True])
+def test_dual_arrow_runtime_binds_only_its_own_full_source(different_reference):
+    from src.iCCModules.imageCompositeConverterAdaptiveSearch import ImageSearch, SearchPolicy, image_search
+    image = render(drawing(), 100, 150)
+    session = ImageSearch(SearchPolicy(seconds=20, max_seconds=20), seed=17, render_budget=4096)
+    if different_reference:
+        other = image.copy()
+        other[0, 0] = 0
+        session.bind_reference(other)
+    checkpoints = []
+    session.on_validated = lambda *args: checkpoints.append(args)
+
+    def forbidden(*args, **kwargs):
+        pytest.fail('A complete declared native pair must not use the legacy fallback')
+
+    def convert():
+        return runDualArrowBadgeIterationImpl(perc_img=image, filename='neutral.png', base_name='neutral',
+            description=DESCRIPTION, params={}, width=100, height=150,
+            detect_dual_arrow_badge_params_fn=forbidden, generate_dual_arrow_badge_svg_fn=forbidden,
+            render_embedded_raster_svg_fn=forbidden, write_validation_log_fn=lambda _: None,
+            render_svg_to_numpy_fn=render, record_render_failure_fn=forbidden,
+            write_attempt_artifacts_fn=lambda *args: None,
+            calculate_error_fn=lambda a, b: normalized_mse(a, b)[0])
+
+    with image_search(session):
+        if different_reference:
+            with pytest.raises(ValueError, match='one source image'):
+                convert()
+        else:
+            assert convert() is not None
+            assert session.is_reference(image) and session.validated and checkpoints
+
+
 @pytest.mark.parametrize('size', ['L', 'M', 'S'])
 def test_bottom_arrow_user_wording_reaches_native_fit(size):
     from src.iCCModules.imageCompositeConverterPerceptionReflection import Reflection

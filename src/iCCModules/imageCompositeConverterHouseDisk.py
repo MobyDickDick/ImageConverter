@@ -135,21 +135,59 @@ def fit_house_disk(width, height, *, description, image, render_fn, error_fn):
     p = np.r_[cx,cy,radius-.3,1.,apex_x,apex_y,roof_left,roof_right,eave_y,
               wall_left,wall_right,bottom,.5,dx,dy,dw,dh,wx,wy,ww,wh,cross_x,cross_y,cross_w,cross_h,
               colors.ravel(),rim,house_color,light_color]
+    # A narrow light stripe beside the right wall is paint on the facade,
+    # not another rectangle. Observe it away from the window before fitting.
+    highlight = None
+    left = max(0,int(wall_right-max(4.5,(wall_right-wall_left)*.15)))
+    right = min(width,int(wall_right-1.5)+1)
+    first_row,last_row = int(eave_y)+3,int(bottom)-2
+    if right-left>=3 and last_row-first_row>=5:
+        profile = np.median(pixels[first_row:last_row,left:right],axis=0)
+        contrasts = np.mean(profile-house_color,axis=1)
+        columns = np.arange(left,right)+.5
+        outside_window = (columns < wx-1) | (columns > wx+ww+1)
+        peak = int(np.argmax(np.where(outside_window,contrasts,-np.inf)))
+        peak_x = left+peak+.5
+        preceding = contrasts[:peak][outside_window[:peak]]
+        if (outside_window[peak] and contrasts[peak]>35 and len(preceding)
+                and contrasts[peak]-np.median(preceding)>25):
+            highlight = (wall_right-(left+peak+.5),1.5)
+            p = np.r_[p,profile[peak]]
+
+    from src.iCCModules.imageCompositeConverterLineEvidence import line_evidence
+    source_lines = line_evidence(pixels.astype(np.uint8))
+    def structure_loss(original, candidate):
+        return float(np.mean((original.astype(float)-np.asarray(candidate,dtype=float))**2)
+                     + .01*255**2*source_lines.measure(candidate)['violation'])
 
     def build(p):
         cx,cy,r,sw,ax,ay,rl,rr,ey,wl,wr,by,hs,dx,dy,dw,dh,wx,wy,ww,wh,kx,ky,kw,kh = p[:25]
-        top,base,rim,color,light = p[25:].reshape(-1,3)
+        top,base,rim,color,light = p[25:40].reshape(-1,3)
+        house_fill = _hex(color)
+        house_gradient = ''
+        if highlight is not None:
+            offset,span = highlight
+            center = (wr-offset-wl)/(wr-wl)
+            radius = span/(2*(wr-wl))
+            house_fill = 'url(#house_color)'
+            house_gradient = (f'<linearGradient id="house_color" gradientUnits="userSpaceOnUse" '
+                f'x1="{wl:.4f}" x2="{wr:.4f}" y1="0" y2="0">'
+                f'<stop offset="0" stop-color="{_hex(color)}"/>'
+                f'<stop offset="{max(0.,center-radius):.6f}" stop-color="{_hex(color)}"/>'
+                f'<stop offset="{center:.6f}" stop-color="{_hex(p[40:43])}"/>'
+                f'<stop offset="{min(1.,center+radius):.6f}" stop-color="{_hex(color)}"/>'
+                f'<stop offset="1" stop-color="{_hex(color)}"/></linearGradient>')
         path = f'M {rl:.4f} {ey:.4f} L {ax:.4f} {ay:.4f} L {rr:.4f} {ey:.4f} L {wr:.4f} {ey:.4f} L {wr:.4f} {by:.4f} L {wl:.4f} {by:.4f} L {wl:.4f} {ey:.4f} Z'
         rectangles = ''.join(f'<rect x="{x:.4f}" y="{y:.4f}" width="{w:.4f}" height="{h:.4f}" fill="{fill}"/>'
                              for x,y,w,h,fill in ((dx,dy,dw,dh,_hex(light)),(wx,wy,ww,wh,_hex(light)),
-                                                  (kx,wy,kw,wh,_hex(color)),(wx,ky,ww,kh,_hex(color))))
+                                                  (kx,wy,kw,wh,house_fill),(wx,ky,ww,kh,house_fill)))
         return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">'
                 '<defs><linearGradient id="disk_color" x1="0" y1="0" x2="0" y2="1">'
                 f'<stop offset="0" stop-color="{_hex(top)}"/><stop offset="1" stop-color="{_hex(base)}"/>'
-                '</linearGradient></defs>'
+                '</linearGradient>'+house_gradient+'</defs>'
                 f'<rect width="{width}" height="{height}" fill="#ffffff"/>'
                 f'<circle cx="{cx:.4f}" cy="{cy:.4f}" r="{r:.4f}" fill="url(#disk_color)" stroke="{_hex(rim)}" stroke-width="{sw:.4f}"/>'
-                f'<path d="{path}" fill="{_hex(color)}" stroke="{_hex(rim)}" stroke-width="{hs:.4f}" stroke-linejoin="round"/>'
+                f'<path d="{path}" fill="{house_fill}" stroke="{_hex(rim)}" stroke-width="{hs:.4f}" stroke-linejoin="round"/>'
                 +rectangles+'</svg>\n')
 
     def valid(p):
@@ -172,8 +210,8 @@ def fit_house_disk(width, height, *, description, image, render_fn, error_fn):
         return np.count_nonzero(unexplained)<=max(2,area*.0005)
 
     result = _register(p,25,build,valid,pixels.astype(np.uint8),render_fn,error_fn,
-                       'raster_house_disk_registration',eager_satisfactory=True,
-                       reconsider_after=0,
+                       'raster_house_disk_registration',eager_satisfactory=True,seeded_order=False,
+                       reconsider_after=0,preserve_initial_error=True,loss_fn=structure_loss if highlight is not None else error_fn,
                        satisfactory_fn=lambda p,m: explained(m[3]))
     if result is None:
         return None

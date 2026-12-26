@@ -121,7 +121,9 @@ class ModelSelection:
         outcome = ModelOutcome(result['model_state'], model, result)
         rank = (not passed, score)
         # Strict comparison preserves the earlier bytes on equal quality.
-        if full and (self.rank is None or rank < self.rank):
+        from src.iCCModules.imageCompositeConverterAdaptiveSearch import _preserves_supported_lines
+        previous=(self.best.candidate or {}).get('selection_quality',{}) if self.best else {}
+        if full and (self.rank is None or rank < self.rank) and _preserves_supported_lines(quality,previous):
             self.best, self.rank = outcome, rank
             if self.on_improvement is not None:
                 self.on_improvement(deepcopy(result), model)

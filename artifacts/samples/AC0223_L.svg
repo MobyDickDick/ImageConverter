@@ -3,87 +3,69 @@
    width="50"
    height="75"
    viewBox="0 0 50 75"
+   data-primitive-scene="1"
+   overflow="hidden"
    version="1.1"
    id="svg1"
-   xmlns:xlink="http://www.w3.org/1999/xlink"
    xmlns="http://www.w3.org/2000/svg"
    xmlns:svg="http://www.w3.org/2000/svg">
   <defs
-     id="defs1">
-    <linearGradient
-       id="linearGradient4">
-      <stop
-         style="stop-color:#b2b2b3;stop-opacity:1;"
-         offset="0"
-         id="stop4" />
-      <stop
-         style="stop-color:#d9d9d9;stop-opacity:1;"
-         offset="1"
-         id="stop5" />
-    </linearGradient>
-    <linearGradient
-       id="linearGradient2">
-      <stop
-         style="stop-color:#b2b2b3;stop-opacity:1"
-         offset="0"
-         id="stop2" />
-      <stop
-         style="stop-color:#d9d9d9;stop-opacity:1"
-         offset="1"
-         id="stop3" />
-    </linearGradient>
-    <linearGradient
-       xlink:href="#linearGradient2"
-       id="linearGradient3"
-       x1="27"
-       y1="39.922279"
-       x2="18.298655"
-       y2="73.337212"
-       gradientUnits="userSpaceOnUse"
-       gradientTransform="matrix(1,0,0,1.05663,-1.5157743e-7,-40.493896)" />
-    <linearGradient
-       xlink:href="#linearGradient4"
-       id="linearGradient5"
-       x1="28.843613"
-       y1="36.588566"
-       x2="18.973177"
-       y2="70.587616"
-       gradientUnits="userSpaceOnUse"
-       gradientTransform="translate(-3.0527332,-33.848954)" />
-  </defs>
-  <g
-     id="layer1">
-    <g
-       id="layer2" />
-  </g>
-  <g
-     id="layer3">
-    <path
-       id="path2"
-       style="fill:url(#linearGradient5);stroke:#808080"
-       d="M 36.492188,2.6959677 13.50586,2.7897177 25,25.152999 Z M 25,25.152999 47.78125,35.949874 47.87305,12.963546 Z m 0,0 -22.9804676,-12.189453 0.09375,22.986328 z" />
-    <path
-       style="fill:#136fad;stroke:#808080;stroke-width:4;stroke-dasharray:none"
-       d="m 25,39.922279 c 0,-14.76928 0,-14.76928 0,-14.76928"
-       id="path1" />
-    <ellipse
-       cx="24.946259"
-       cy="25.153"
-       fill="#f2f2f2"
-       stroke="#7f7f7f"
-       stroke-width="0.999995"
-       id="circle1-5-5"
-       rx="2.5"
-       ry="2.500001"
-       style="fill:#7f7f7f;fill-opacity:1" />
-    <ellipse
-       cx="25"
-       cy="56.084457"
-       fill="#f2f2f2"
-       stroke="#7f7f7f"
-       stroke-width="1"
-       id="circle1"
-       rx="16.437576"
-       ry="16.162178" />
-  </g>
+     id="defs1" />
+  <line
+     x1="26.003826"
+     y1="40.283215"
+     x2="26.003826"
+     y2="25.744785"
+     id="line_0"
+     fill="#000000"
+     stroke="#626262"
+     stroke-width="3.57427"
+     stroke-linejoin="round"
+     style="fill:#808080;fill-opacity:1;stroke:#808080;stroke-opacity:1" />
+  <circle
+     cx="-26.003826"
+     cy="-55.897232"
+     r="15.61402"
+     id="circle_0"
+     fill="#808080"
+     stroke="#808080"
+     stroke-width="3.02494"
+     stroke-linejoin="round"
+     style="fill:#e7e7e7;fill-opacity:1"
+     transform="scale(-1)" />
+  <polygon
+     points="36.59097,71.74308 12.44281,71.69809 24.55785,49.73549 "
+     id="triangle_0"
+     fill="#b8b8b8"
+     stroke="#989898"
+     stroke-width="2.56129"
+     stroke-linejoin="round"
+     transform="rotate(180,25.383274,37.107667)" />
+  <polygon
+     points="2.13161,60.81926 2.13161,38.80328 25.00348,49.81127 "
+     id="triangle_1"
+     fill="#bebebe"
+     stroke="#989898"
+     stroke-width="2.59304"
+     stroke-linejoin="round"
+     transform="rotate(180,25.383274,37.107667)" />
+  <polygon
+     points="48.67973,38.48443 48.65287,61.19441 24.87434,49.81127 "
+     id="triangle_2"
+     fill="#d4d4d4"
+     stroke="#989898"
+     stroke-width="2.50346"
+     stroke-linejoin="round"
+     transform="rotate(180,25.383274,37.107667)" />
+  <circle
+     cx="-26.003826"
+     cy="-24.375916"
+     id="circle_0-8"
+     fill="#808080"
+     stroke="#808080"
+     stroke-width="3.02494"
+     stroke-linejoin="round"
+     style="fill:#808080;fill-opacity:1"
+     r="2"
+     transform="scale(-1)" />
 </svg>

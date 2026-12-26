@@ -1,16 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40">
-  <defs>
-    <linearGradient id="panelGradient" gradientUnits="userSpaceOnUse" x1="2.060" y1="2.060" x2="37.940" y2="2.060">
-      <stop offset="0%" stop-color="#e45468"/>
-      <stop offset="40%" stop-color="#e01f48"/>
-      <stop offset="100%" stop-color="#e45468"/>
-    </linearGradient>
-  <clipPath id="innerRect"><rect x="2.06" y="2.06" width="35.88" height="35.88"/></clipPath>
-  </defs>
-  <g data-output-variation="1" transform="translate(-0.0338 -0.0114) rotate(-0.0874 20.0000 20.0000)">
-
-  <rect x="0" y="0" width="40" height="40" fill="#ffffff" stroke="none"/>
-  <rect x="2.060" y="2.060" width="35.880" height="35.880" fill="url(#panelGradient)" stroke="none"/>
-  <rect x="2.06" y="2.06" width="35.88" height="35.88" fill="none" stroke="#bebebe" stroke-width="0.80"/>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40" data-primitive-scene="1" overflow="hidden"><defs /><rect width="40" height="40" fill="#fefefe" data-role="background" /><circle cx="20.00000" cy="20.00000" r="18.92910" id="circle_0" fill="#e0264e" stroke="#70736f" stroke-width="0.68750" stroke-linejoin="round" /><line x1="14.81964" y1="2.15122" x2="4.21598" y2="29.81223" id="line_0" fill="#000000" stroke="#ececec" stroke-width="0.75000" stroke-linejoin="round" /><line x1="25.18036" y1="2.15122" x2="35.78402" y2="29.81223" id="line_1" fill="#000000" stroke="#ececec" stroke-width="0.75000" stroke-linejoin="round" /></svg>

@@ -219,9 +219,16 @@ def test_paint_can_improve_without_sacrificing_exact_geometry_or_final_style_che
     assertions = description_assertions(text)
     svg = ('<svg><polygon points="40,40 10,10 10,70" fill="none" stroke="gray" stroke-width="1"/>'
            '<polygon points="40,40 70,70 70,10" fill="none" stroke="gray" stroke-width="4"/></svg>')
-    validate_proposal_geometry(svg,assertions)
-    with pytest.raises(ValueError):
+    # A declared equality is part of the shared contract, including proposals.
+    # Project dependent widths before evaluating a changed free parameter.
+    with pytest.raises(ValueError,match='scoped_paint:unequal_borders'):
+        validate_proposal_geometry(svg,assertions)
+    with pytest.raises(ValueError,match='scoped_paint:unequal_borders'):
         validate_svg_assertions(svg,assertions)
+    from src.imageConverterDraftSearch import constrain_search_proposal
+    projected,_=constrain_search_proposal(svg,declared_program(text),assertions,100,100)
+    validate_proposal_geometry(projected,assertions)
+    validate_svg_assertions(projected,assertions)
 
 
 def test_selected_four_minute_budget_is_passed_to_the_continuous_worker(monkeypatch,tmp_path):

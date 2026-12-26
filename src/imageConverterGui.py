@@ -43,7 +43,7 @@ MAX_PIXELS = 20_000_000
 # Leave room after the 30-second effort floor for model comparison/finalization.
 PROFILES = {"quick": (35, 45), "normal": (60, 120), "thorough": (120, 240),
             "explore5": (300, 315), "explore10": (600, 615)}
-DESCRIPTION_VALIDATION_VERSION = 22
+DESCRIPTION_VALIDATION_VERSION = 26
 
 
 def sample_size_candidates(directory: Path, stem: str) -> list[Path]:
@@ -85,6 +85,27 @@ def sample_reference_active(job):
     """Explicit uploads and automatic reuse have separate selection semantics."""
     return bool(job.get('sample') and not job.get('sample_disabled') and (
         explicit_sample_selected(job) or job.get('use_current_svg', True)))
+
+
+def template_structure_error(source, reference, candidate, width, height):
+    """Recheck structure at preview/export boundaries, including old workers."""
+    from src.imageConverterSample import prepare_sample
+    from src.imageConverterTemplateTopology import TemplateTopology
+    from src.iCCModules.imageCompositeConverterLineEvidence import UnresolvedTemplateLines
+    import numpy as np
+    from PIL import Image
+    original = prepare_sample(reference.read_bytes(),width,height)
+    changed = prepare_sample(candidate.read_bytes(),width,height)
+    error = TemplateTopology(original,width,height).error(changed)
+    if error:
+        return error
+    if source.is_file():
+        with Image.open(source) as image:
+            target = np.asarray(image.convert('RGB'))
+    else:
+        # Missing source evidence cannot authorize erasing an uploaded line.
+        target = np.zeros((height,width,3),dtype='uint8')
+    return UnresolvedTemplateLines(target,original).error(changed)
 
 
 def continuous_scene_program(description):
@@ -371,9 +392,10 @@ class Jobs:
                 if evidence['status'] != 'passed':
                     job['quality'] = 'warning'
                     job['export_draft'] = True
-                    job['message'] = ('SVG verfügbar. Exportprüfung: '+evidence['status']+
-                        '. Vollständige fachliche Abnahme: ungeprüft.')
-                else:
+                    if job['status'] != 'error':
+                        job['message'] = ('SVG verfügbar. Exportprüfung: '+evidence['status']+
+                            '. Vollständige fachliche Abnahme: ungeprüft.')
+                elif job['status'] != 'error':
                     job['message'] = ('SVG verfügbar. Beide Renderer und unterstützte '
                         'Runtime-Beschreibungsprüfungen bestanden. Vollständige fachliche Abnahme: ungeprüft.')
             else:
@@ -441,9 +463,7 @@ class Jobs:
         left,right = candidate.read_bytes(),reference.read_bytes()
         if left==right:
             return True
-        from src.imageConverterTemplateTopology import TemplateTopology
-        if TemplateTopology(prepare_sample(right,job['width'],job['height']),job['width'],job['height']).error(
-                prepare_sample(left,job['width'],job['height'])):
+        if template_structure_error(folder/'source.png',reference,candidate,job['width'],job['height']):
             return False
         identity = tuple(hashlib.sha256(data).hexdigest() for data in
                          ((folder/'source.png').read_bytes(),left,right))
@@ -475,7 +495,8 @@ class Jobs:
         reference=folder/'sample.svg'
         reference_quality=None
         valid_reference=False
-        if sample_reference_active(job) and reference.is_file():
+        if (sample_reference_active(job) and reference.is_file()
+            and not result_known_geometry_error(reference,job.get('description',''))):
             try:
                 prepare_sample(reference.read_bytes(),job['width'],job['height'])
                 valid_reference=True
@@ -491,9 +512,7 @@ class Jobs:
             # unchecked observation instead of a valid active template.
             if reference_quality is None:
                 return False
-            from src.imageConverterTemplateTopology import TemplateTopology
-            if TemplateTopology(reference.read_text(encoding='utf-8'),job['width'],job['height']).error(
-                    candidate.read_text(encoding='utf-8')):
+            if template_structure_error(folder/'source.png',reference,candidate,job['width'],job['height']):
                 return False
             if result_known_geometry_error(candidate,job.get('description','')):
                 return False
@@ -946,14 +965,26 @@ class Jobs:
                 job['search_budget'] = dict(mode='continuous_native_scene',maximum_seconds=maximum,
                     symmetry_axes=continuous_scene.get('symmetry_axes',[]),
                     relations=len(continuous_scene['relations']))
-            if relaxed and not exploring and not component_mode and not sample_mode:
+            if relaxed and not exploring and not component_mode and not sample_mode and not native_model:
+                # A complete native contract uses the existing profile budget,
+                # like a supplied template; free alternatives retain a bounded slice.
                 # A bounded model slice leaves the selected profile's remainder
                 # for new native constructions after a declined or poor fit.
                 model_deadline = min(model_deadline,time.monotonic()+min(25.,maximum/4))
                 model_seconds = max(.01,model_deadline-time.monotonic())
-                command += ['--search-seconds',str(model_seconds),'--search-max-seconds',str(model_seconds)]
+                # A fully checked native solution can finish this short
+                # phase immediately. The CLI's default minimum would consume
+                # the entire slice before its supervisor can publish it.
+                command += ['--search-seconds',str(model_seconds),'--search-max-seconds',str(model_seconds),
+                            '--search-min-seconds','0']
             else:
                 model_seconds = max(.01,model_deadline-time.monotonic())
+                if native_model and not exploring and not component_mode and not sample_mode:
+                    # Give a complete native contract its allocated model phase,
+                    # rather than stopping at the profile's short initial slice.
+                    command += ['--search-seconds',str(model_seconds),
+                                '--search-max-seconds',str(model_seconds),
+                                '--search-min-seconds','0']
             complete_scene = program is not None and any(o['kind']=='text' for o in program['objects'])
             if exploring or complete_scene:
                 memory = self.directory / 'primitive-search-memory'
@@ -1433,7 +1464,9 @@ def retain_best_preview(folder: Path, job: dict) -> None:
     # A usable start remains the image-quality floor even when the new scene
     # contract finds an unresolved relation. Keep that failure visible; it is
     # not permission to replace the start with a visibly worse construction.
-    reference_eligible = bool(reference_quality and (relaxed or not reference_error)
+    reference_eligible = bool(reference_quality
+                              and not result_known_geometry_error(reference,job.get('description',''))
+                              and (relaxed or not reference_error)
                               and (explicit_sample_selected(job) or not result_inventory_error(reference,job.get('description',''))))
     from src.iCCModules.imageCompositeConverterAdaptiveSearch import vector_quality_improves
     reference_independent, reference_target = None, None
@@ -1452,7 +1485,7 @@ def retain_best_preview(folder: Path, job: dict) -> None:
             from src.imageConverterTemplateTopology import TemplateTopology
             original = prepare_sample(reference.read_bytes(),job['width'],job['height'])
             changed = prepare_sample(candidate.read_bytes(),job['width'],job['height'])
-            if TemplateTopology(original,job['width'],job['height']).error(changed):
+            if template_structure_error(folder/'source.png',reference,candidate,job['width'],job['height']):
                 return False
             measured = standards_quality(reference_target,
                 prepare_sample(candidate.read_bytes(), job['width'], job['height']))
@@ -1602,10 +1635,10 @@ def collect_sample_result(folder: Path, job: dict, returncode: int) -> None:
                    message=report.get('message') or 'Kein passendes SVG aus der Beschreibung erzeugt. Details stehen im Protokoll.')
         return
     reference = folder/'sample.svg'
-    if sample_reference_active(job) and reference.is_file():
+    if (sample_reference_active(job) and reference.is_file()
+            and not result_known_geometry_error(reference,job.get('description',''))):
         from src.imageConverterTemplateTopology import TemplateTopology
-        error = TemplateTopology(reference.read_text(encoding='utf-8'),job['width'],job['height']).error(
-            result.read_text(encoding='utf-8'))
+        error = template_structure_error(folder/'source.png',reference,result,job['width'],job['height'])
         if error:
             shutil.copyfile(reference,result)
             report.update(passed=False,improved=False,stop_reason='template_contacts_retained',
@@ -1705,6 +1738,8 @@ def result_description_error(svg: Path, description: str) -> str:
 
 
 def result_known_geometry_error(svg: Path, description: str) -> str:
+    if not description.strip():
+        return ''  # No compiled geometry claim can invalidate an explicit start.
     from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions
     from src.iCCModules.imageCompositeConverterDescriptionScene import validate_known_geometry
     try:
@@ -1793,11 +1828,13 @@ def reject_description_result(result: Path, job: dict, *, previous_result: Path 
 def collect_geometric_draft(folder: Path, job: dict) -> None:
     """Keep an image-driven draft without awarding semantic acceptance."""
     candidate = folder/'geometric-draft.svg'
-    # Search diagnostics belong to the attempt, even when no candidate earns
-    # delivery. Both worker backends persist the same progress journal.
+    # Keep attempt diagnostics separate from the delivered model's certificate.
+    # Rejected continuation candidates must not replace its search summary.
     summary=search_summary(folder/'output') or search_summary(folder)
     if summary is not None:
-        job['search_summary']=summary
+        job['continuation_search_summary']=summary
+        if not job.get('result'):
+            job['search_summary']=summary
     if not candidate.is_file():
         if not job.get('result'):
             job.update(status='error', result=False, quality='warning',
@@ -1810,10 +1847,10 @@ def collect_geometric_draft(folder: Path, job: dict) -> None:
                        message='Entwurf mit zusätzlichen, nicht beschriebenen Formen verworfen. Bitte die Beschreibung mit dem Original vergleichen.')
         return
     reference = folder/'sample.svg'
-    if sample_reference_active(job) and reference.is_file():
+    if (sample_reference_active(job) and reference.is_file()
+            and not result_known_geometry_error(reference,job.get('description',''))):
         from src.imageConverterTemplateTopology import TemplateTopology
-        topology_error = TemplateTopology(reference.read_text(encoding='utf-8'),job['width'],job['height']).error(
-            candidate.read_text(encoding='utf-8'))
+        topology_error = template_structure_error(folder/'source.png',reference,candidate,job['width'],job['height'])
         if topology_error:
             job['rejected_template_topology'] = topology_error
             return
@@ -1846,6 +1883,10 @@ def collect_geometric_draft(folder: Path, job: dict) -> None:
     if previous and old_rank <= rank:
         return
     shutil.copyfile(candidate, folder/'result.svg')
+    if summary is not None:
+        job['search_summary']=summary
+    else:
+        job.pop('search_summary', None)
     job.pop('result_rejection', None)
     try:
         search_report = json.loads(candidate.with_suffix('.json').read_text(encoding='utf-8'))
