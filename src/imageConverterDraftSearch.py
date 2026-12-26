@@ -574,12 +574,14 @@ def candidate_rank(svg, quality, assertions):
             quality.get('selection_score',vector_quality_score(quality)))
 
 
-def native_neighbor(svg, turn, *, grayscale=False, rng=None, broad=False):
+def native_neighbor(svg, turn, *, grayscale=False, rng=None, broad=False, deform=False):
     """Vary native SVG parameters while retaining every existing element.
 
     Local coordinate passes always start at the shared incumbent. Broad
     proposals change several parameters together and need not be competitive
     immediately; they never become the displayed incumbent merely by existing.
+    Deformation explores child proportions inside existing groups; rigid broad
+    moves remain available for connected assemblies.
     """
     from xml.etree import ElementTree as ET
     from src.imageConverterSample import parameters, adjusted
@@ -610,7 +612,7 @@ def native_neighbor(svg, turn, *, grayscale=False, rng=None, broad=False):
     if node is not None and parent is not root and canvas_backing(node):
         parent.remove(node)
         root.insert(list(root).index(leading),node)
-    if broad:
+    if broad and not deform:
         from src.iCCModules.imageCompositeConverterArrowAssertions import _compose,_transform
         from src.iCCModules.imageCompositeConverterRepresentation import EXCLUDED
         x,y,width,height=canvas
@@ -637,7 +639,7 @@ def native_neighbor(svg, turn, *, grayscale=False, rng=None, broad=False):
         transform=_compose(_transform(delta),_transform(group.get('transform','')))
         group.set('transform','matrix('+' '.join(f'{v:.12g}' for v in transform)+')')
         return ET.tostring(root,encoding='unicode')
-    if (not broad and turn%8 in (0,1)) or (broad and turn%8 in (0,3)):
+    if not broad and turn%8 in (0,1):
         # Move a containing form and its following contents together. Shared
         # vertices, inner marks and parallel rails then survive the proposal;
         # changing their unrelated coordinates one by one cannot do that.
@@ -680,15 +682,7 @@ def native_neighbor(svg, turn, *, grayscale=False, rng=None, broad=False):
             sign = -1 if turn%2==0 else 1
             action = (turn//8)%6
             scale = (.005,.0025,.001,.0005)[(turn//40)%4]*sign
-            if broad:
-                # A broad assembly move preserves its topology. Independent
-                # coordinate edits can otherwise make every free proposal of
-                # a connected inventory fail before its first rendering.
-                width = float(root.get('width',64)); height = float(root.get('height',64))
-                dx,dy = rng.normal(0,.06,2)*[width,height]
-                factor = float(rng.uniform(.8,1.2))
-                delta = f'translate({dx} {dy}) translate({cx} {cy}) scale({factor}) translate({-cx} {-cy})'
-            elif action<2:
+            if action<2:
                 delta = f'translate({sign*.5 if action==0 else 0} {sign*.5 if action==1 else 0})'
             elif action==5:
                 delta = f'rotate({sign*.5} {cx} {cy})'
@@ -703,6 +697,8 @@ def native_neighbor(svg, turn, *, grayscale=False, rng=None, broad=False):
     groups = []
     colors = {}
     for node, attr, kind, index in fields:
+        if canvas_backing(node):
+            continue
         if kind == 'color' and grayscale:
             if index == 0:
                 colors.setdefault(node.get(attr), []).append((node,attr,'gray',0))
@@ -832,7 +828,8 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
     # publication still uses the complete, unchanged acceptance ranking.
     border = np.median(np.concatenate((image[0],image[-1],image[:,0],image[:,-1])),axis=0)
     optimization_weights = 1+5*np.max(abs(image.astype(float)-border),axis=2)/255.
-    operators = dict(initial=0,coordinate=0,restart=0,font=0,font_refinement=0,text_match=0,text_probe=0,random_layout=0,incumbent_object_transfers=0,
+    operators = dict(initial=0,coordinate=0,restart=0,native_deformation=0,native_group_move=0,
+                     font=0,font_refinement=0,text_match=0,text_probe=0,random_layout=0,incumbent_object_transfers=0,
                      anchored_resize=0,anchored_resize_improvements=0,coordinate_pair=0,learned_direction=0,
                      residual_resize=0,residual_resize_improvements=0,
                      native_resize=0,native_resize_improvements=0)
@@ -1072,7 +1069,9 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
         measure(svg,'local',existing=True,model=model)
         if model is not None:
             start_models.append(model)
+    progress(dict(snapshot('searching'),phase='initial_geometry'))
     pool = hypotheses(image,description,rng) if time.time() < deadline else []
+    progress(dict(snapshot('searching'),phase='initial_geometry_ready'))
     pool = start_models + pool
     if not pool and best_svg is None and len(starts) < 2:
         return snapshot('unsupported_inventory' if assertions.get('objects') else 'blank_source')
@@ -1387,14 +1386,20 @@ def search(image, description, *, deadline, seed, consider, progress, initial_sv
         # Alternate native broad moves with independent raster hypotheses.
         # This also explores composites the primitive compiler cannot encode.
         if initial_svg and template_svg is not None and broad_turn%2==0:
-            candidate=native_neighbor(template_svg,broad_turn,grayscale=grayscale,rng=rng,broad=True)
+            deform = bool(rng.integers(2))
+            operators['native_deformation' if deform else 'native_group_move'] += 1
+            candidate=native_neighbor(template_svg,broad_turn,grayscale=grayscale,rng=rng,broad=True,
+                                      deform=deform)
             broad_turn+=1;operators['restart']+=1
             if candidate:
                 measure(candidate,strategy)
             continue
         if not initial_svg and best_svg is not None and (not pool or (best_model is None and broad_turn % 4 == 3)):
             parent = native_svgs[int(native_history.draw(rng)[0])]
-            candidate = native_neighbor(parent,broad_turn,grayscale=grayscale,rng=rng,broad=True)
+            deform = bool(rng.integers(2))
+            operators['native_deformation' if deform else 'native_group_move'] += 1
+            candidate = native_neighbor(parent,broad_turn,grayscale=grayscale,rng=rng,broad=True,
+                                        deform=deform)
             broad_turn += 1; operators['restart'] += 1
             if candidate:
                 measure(candidate,strategy)

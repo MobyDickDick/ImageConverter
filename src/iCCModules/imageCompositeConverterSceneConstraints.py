@@ -206,9 +206,41 @@ def unresolved_symmetry(description, axes, relations=()):
         text = _axis_scope_text(clause['text'])
         if (_positive_axis_claim(text)
                 and not (re.search(r'farb|verlauf|transparen',text) and not re.search(r'\bform\w*|geometr',text))
-                and (clause['start'],clause['end']) not in covered):
+                and not any(start<=clause['start'] and clause['end']<=end for start,end in covered)):
             return True
     return False
+
+
+def directional_circle_contact(description, objects):
+    """Compile a single line touching a circle along its named symmetry axis.
+
+    Match the complete clause so unrelated or negated claims remain unresolved.
+    A circle axis is local geometry; it never mirrors an interior text label.
+    """
+    circles = [o for o in objects if o['kind']=='circle']
+    lines = [o for o in objects if o['kind']=='line']
+    if len(circles)!=1 or len(lines)!=1:
+        return []
+    result = []
+    # A genitive such as "des Kreises liegt" must not become a new subject
+    # boundary before the relative clause has been compiled as a whole.
+    for sentence in re.finditer(r'[^.;!?]+',description):
+        text = sentence[0].strip()
+        start = sentence.start()+len(sentence[0])-len(sentence[0].lstrip())
+        match = re.fullmatch(
+            r'(?:es\s+gibt\s+eine|die)\s+linie\s*,?\s*'
+            r'(?:(?:welche|die)\s+)?(?:durch\s+)?den\s+kreis\s+von\s+'
+            r'(oben|unten|links|rechts)\s+berührt\s+und\s+auf\s+'
+            r'(?:der|einer)\s+symmetrie(?:achse|chase)\s+des\s+kreis(?:es)?\s+liegt',
+            text, re.I)
+        if match is None:
+            continue
+        evidence = [dict(start=start,end=start+len(text),text=text)]
+        pair = [circles[0]['id'],lines[0]['id']]
+        direction = dict(oben=-math.pi/2,unten=math.pi/2,links=math.pi,rechts=0.)[match[1].casefold()]
+        result.append(dict(kind='attached',objects=pair,direction=direction,evidence=evidence))
+        result.append(dict(kind='axial',objects=pair,evidence=evidence))
+    return result
 
 
 def axial_relations(description, objects):

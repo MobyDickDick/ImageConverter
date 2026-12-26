@@ -323,6 +323,8 @@ def description_scene(description, assertions, program=None):
         issues.append(dict(code='conflicting_tip_direction'))
     relations.extend(corner_attachment(description,objects))
     relations.extend(axial_relations(description,objects))
+    from src.iCCModules.imageCompositeConverterSceneConstraints import directional_circle_contact
+    relations.extend(directional_circle_contact(description,objects))
     # Interior writing and a rim attachment describe relationships between
     # primitives, independently of paint vocabulary or a symbol family.
     circles = [o for o in objects if o['kind']=='circle']
