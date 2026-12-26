@@ -76,6 +76,9 @@ def has_native_model_contract(description):
         'symmetric_circle_lines','hollow_cross_panel','arrow_heads',
         'disk_arrow_direction','repeated_line_panel','anchor_relations')):
         return True
+    from src.iCCModules.imageCompositeConverterThreeWayValve import three_way_valve_contract
+    if three_way_valve_contract(description):
+        return True
     from src.iCCModules.imageCompositeConverterGeometryIr import buildGeometryIrFromDescriptionImpl
     geometry=buildGeometryIrFromDescriptionImpl(description)
     return len(geometry)==1 and geometry[0].get('kind') in {
@@ -89,6 +92,9 @@ def strict_declared_scene_program(description, assertions=None):
     if assertions is None:
         from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions
         assertions = description_assertions(description)
+    from src.iCCModules.imageCompositeConverterThreeWayValve import three_way_valve_contract
+    if three_way_valve_contract(description):
+        return None
     scene = assertions.get('description_scene', {})
     if (assertions.get('inventory_error') or scene.get('translation_status')!='bounded'
             or not scene.get('relations') or not scene.get('paint_claims')):
