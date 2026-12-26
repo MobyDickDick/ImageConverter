@@ -92,3 +92,13 @@ GitHub-Job [157075349769](https://github.com/MobyDickDick/ImageConverter/actions
 Der bestehende Test liest die erwarteten ganzzahligen Zeichenflächenmaße unabhängig aus den deklarierten Breiten-/Höhenattributen seines Eingabe-SVG. HTTP-Erfolg, geerbter Verweis auf `#swatch11` und Farbverlaufsinhalt bleiben geprüft. Der Produktcode und die Beispieldatei sind unverändert.
 
 Ausschliesslich `tests/detailtests/test_plan_b_workbench.py::test_inspect_catalog_svg_with_local_inherited_gradient` wurde ausgeführt: **1 passed**. Es wurden keine weiteren Tests, Konvertierungen oder Archivläufe angehängt. Belege: `.tmp/group-fixes/G26/single.log` und `result.xml`. Kein lokaler zugehöriger Fehlereintrag war vorhanden. Keine neuen Testfälle; die geprüfte bestehende Funktion gehört zu `rest`, die neue Auswahl wurde auf leer aktualisiert. GitHub-Bestätigung steht noch aus.
+
+## G25: genau ein Courier-Schriftfehler
+
+GitHub-Job [160575048083](https://github.com/MobyDickDick/ImageConverter/actions/runs/51935835187/job/160575048083) meldete beim bestehenden Einzelfall `test_observed_ink_box_reconstructs_rendered_native_text_extent[rH-Courier New-700]` Grenzen `[64,42,97,70]` statt `[62,46,99,70]`. Die Berechnung verwendete MuPDFs Base-14-Metriken, die Rasterung dagegen die systemseitig aufgelöste Schrift.
+
+Die Textgrenzen werden nun über dieselbe librsvg-Instanz und Schriftauflösung wie das SVG gemessen. Die Messung verwendet Vektorgrenzen, einen begrenzten Cache und escapte XML-Inhalte. Nur ohne verfügbaren Systemrenderer bleiben die bisherigen Base-14-Metriken aktiv. SVG-Text bleibt editierbar; Test und Ein-Pixel-Toleranz bleiben unverändert.
+
+Genau dieser bestehende Test wurde lokal vor und nach der Korrektur ausgeführt: jeweils **1 passed**, zuletzt in 1.06 Sekunden. Der Windows-Ausgangslauf reproduziert den Linux-Fehler nicht. Der neue kleine Workflow prüft ausschliesslich diesen Einzelfall unter Linux; dessen Bestätigung steht noch aus. Keine neuen Testfälle für `new`, der bestehende Fall gehört zu `rest`. Nachweise: `.tmp/group-fixes/G25/before.xml`, `after.xml`, `removed-history.json`.
+
+Nachtrag G26: Der zuvor ausstehende GitHub-Zieljob [160575048085](https://github.com/MobyDickDick/ImageConverter/actions/runs/51935835187/job/160575048085) ist erfolgreich abgeschlossen. Die anderen roten Jobs bleiben davon unabhängig offen.

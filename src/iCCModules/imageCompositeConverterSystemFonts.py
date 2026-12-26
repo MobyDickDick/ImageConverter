@@ -62,6 +62,37 @@ def _libraries():
         return None
 
 
+@lru_cache(maxsize=512)
+def system_text_bounds(label, family, weight, anchor='middle'):
+    """Measure vector ink using the same font substitution as SVG rendering."""
+    from xml.sax.saxutils import escape, quoteattr
+    libraries = _libraries()
+    if libraries is None:
+        return None
+    functions, (rsvg, *_) = libraries
+    geometry = rsvg.rsvg_handle_get_geometry_for_layer
+    geometry.argtypes = [ctypes.c_void_p, ctypes.c_char_p,
+                         ctypes.POINTER(_Viewport), ctypes.POINTER(_Viewport),
+                         ctypes.POINTER(_Viewport), ctypes.c_void_p]
+    geometry.restype = ctypes.c_int
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024">'
+           f'<text id="ink" x="512" y="512" font-size="256" '
+           f'font-family={quoteattr(family)} font-weight="{int(weight)}" '
+           f'text-anchor={quoteattr(anchor)}>{escape(label)}</text></svg>').encode('utf-8')
+    handle = functions['new'](svg, len(svg), None)
+    if not handle:
+        raise ValueError('Invalid SVG for text measurement')
+    try:
+        ink, logical, viewport = _Viewport(), _Viewport(), _Viewport(0, 0, 1024, 1024)
+        if not geometry(handle, b'#ink', ctypes.byref(viewport), ctypes.byref(ink),
+                        ctypes.byref(logical), None):
+            raise ValueError('SVG text measurement failed')
+        return ((ink.x-512)/256, (ink.y-512)/256,
+                (ink.x+ink.width-512)/256, (ink.y+ink.height-512)/256)
+    finally:
+        functions['unref'](handle)
+
+
 def render_system_fonts(svg, width, height):
     """Return white-composited BGR pixels, or None when librsvg is unavailable.
 

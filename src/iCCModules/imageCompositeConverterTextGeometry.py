@@ -13,6 +13,11 @@ def native_font(family,weight):
 
 
 def text_bounds(label, size, family='Arial', weight=700, anchor='middle'):
+    from src.iCCModules.imageCompositeConverterSystemFonts import system_text_bounds
+    installed = system_text_bounds(label, family, weight, anchor)
+    if installed is not None:
+        return np.asarray(installed)*size
+    # Match the Base-14 renderer only when the installed-font renderer is absent.
     font = native_font(family,weight)
     advance = 0.
     bounds = []
