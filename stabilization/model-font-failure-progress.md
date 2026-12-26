@@ -429,3 +429,17 @@ Die vier vorhandenen Varianten von `tests/test_flame_disk_runtime.py::test_indep
 Die unveränderte Prüfung bestätigt jeweils Fehlerverbesserung, native Flammensemantik, unabhängige Bildqualität und das bestehende Messbudget. Belege sind check.xml und check.log in `.tmp/group-fixes/flame-palette-single`, flame-palette-red-single, flame-palette-blue-single und flame-palette-large-single. Keine anderen Tests ausgeführt. Die doppelte Auflösung wurde zusätzlich mit einer harten Fünf-Minuten-Grenze gestartet und blieb darunter. Keine offenen Fehler dieser vier Selektoren in der lokalen Anzeige entfernt oder umgeschrieben. Keine neuen Tests; new geprüft und leer, alle bestehenden Fälle gehören zu rest.
 
 Weiter offen bleiben die separaten Teilpixel-, Negativ- und sonstigen Flammenprüfungen sowie der Linux-Orientierungsfall. Der frühere Linux-Dreiwegeventil-Job ist bereits erfolgreich abgeschlossen. Keine neue Linux-CI gestartet oder abgewartet; main und vorhandene Benutzeränderungen bleiben unberührt.
+
+
+## Flamme: 17 weitere Schutz- und Grenzfälle einzeln grün
+
+Unter Windows wurden nacheinander 17 bestehende Testfälle ausgeführt, jeder als eigener pytest-Aufruf mit eigenem XML-Nachweis. Alle bestehen ohne zusätzliche Produkt- oder Teständerung:
+
+- test_bounded_detailed_crowns_preserve_native_flame_semantics: 17/True (1.18s), 21/True (1.33s), 22/False (1.20s).
+- test_incompatible_raster_evidence_is_rejected: no_inner, no_outer, no_disk, smooth, upside_down, detached, extra_mark, gap (je 0.48 bis 1.41s).
+- test_invalid_inputs_and_measurements_are_rejected: render, nan_error, infinite_error, dimensions, nan_image (je 0.49 bis 0.59s).
+- test_semantic_gate_rejects_raster_copy_missing_bowl_and_unenclosed_flame (0.52s).
+
+Alle Selektoren liegen in tests/test_flame_disk_runtime.py. XML-Dateien und Logs unter `.tmp/group-fixes/flame-crowns/`, maschinenlesbare Liste in verified-cases.json. Für die nacheinander gestarteten Negativ-/Eingabefälle galt zusätzlich jeweils eine harte Fünf-Minuten-Grenze mit Stopp beim ersten Fehler; kein Timeout trat auf. Keine Messgrenzen gelockert. Diese Prüfungen bestätigen korrektes Ablehnen fehlerhafter Motive und ungültiger Werte, nicht eine neue Modellkorrektur.
+
+Keine neuen Tests; new geprüft und leer, bestehende Fälle rest. Keine passenden offenen Fehlereinträge vorhanden, daher keine historischen Einträge entfernt. Weitere Teilpixelvarianten, widersprüchliche Beschreibungen und gespeicherte CLI-Nachweise bleiben separat zu prüfen. Linux-Orientierungsfall weiterhin offen; keine neue Linux-CI gestartet oder abgewartet. main und vorhandene Benutzeränderungen bleiben unberührt.
