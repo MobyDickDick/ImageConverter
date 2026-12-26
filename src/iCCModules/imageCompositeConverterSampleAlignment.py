@@ -393,6 +393,17 @@ def _align_sample(root, target, render_fn, *, deadline, initial, assertions=None
             exploration_best = parameters, best, mse, pixels, svg, best_quality
         parameters, best, mse, pixels, svg, best_quality, accepted = incumbent
 
+    # A declared common stroke width is one assembly-wide coordinate. Try it
+    # before pose exploration can consume a short budget or move aligned lines.
+    if bindings and not preferred_quality(best_quality):
+        anchor = parameters.copy()
+        for factor in (2., .5, 1.5, .75):
+            if preferred_quality(best_quality):
+                break
+            probe = anchor.copy()
+            probe[6] *= factor
+            consider(probe)
+
     frame_adjustments = 0
     for assembly in framed_surface_variants(root):
         frame_adjustments += int(consider(parameters.copy(), assembly))
