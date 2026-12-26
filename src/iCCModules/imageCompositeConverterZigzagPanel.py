@@ -216,7 +216,8 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
     row = pixels[y:y+h, x+left+2:x+right-1].mean(axis=(1, 2))
     top = y+int(np.argmin(row[1:max(3, h//5)]))+1
     bottom = y+h-max(3, h//5)+int(np.argmin(row[-max(3, h//5):-1]))
-    if independent_mark_extent:
+    if independent_mark_extent or repeated:
+        # Keep the brighter inner frame distinct from a dark outer crop edge.
         margin = max(3, int(round(min(w,h)*.06)))
         top = y+margin+int(np.argmin(row[margin:max(margin+1,h//5)]))
         lo, hi = h-max(3,h//5), h-margin
