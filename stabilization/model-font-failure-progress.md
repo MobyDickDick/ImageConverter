@@ -31,7 +31,7 @@ Die historische Ausgangsliste bleibt unverändert. Statusangaben unten beschreib
 | G23 – Dreiflügel-Kreis: Kontaktrelation und GUI-Abschluss | 141 gezielte Prüfungen lokal grün; erneute CI ausstehend |
 | G24 – Anonymer GUI-Upload: unabhängige Bildqualität | offen |
 | G25 – Schriftmessung: beobachtete rH-Ausdehnung unter Linux | offen |
-| G26 – Vorhandener CI-Workbench-Test: SVG-Abmessungen | offen |
+| G26 – Vorhandener CI-Workbench-Test: SVG-Abmessungen | genau ein HTTP-Inspektionstest lokal grün; erneute GitHub-Prüfung ausstehend |
 
 ## G01: ursprüngliche Reserve für gemeinsame Ausrichtung wiederhergestellt
 
@@ -84,3 +84,11 @@ Die beiden kurzen GUI-Läufe scheiterten zuletzt daran, dass ein vollständig be
 Lokale Belege: `.tmp/group-fixes/G23/new-report-native-budget.json`, `.tmp/group-fixes/G23/quick-passed-final.json` und `.tmp/group-fixes/G23-final/latest.json`. Zugehörige historische Fehleranzeigen wurden nur bei freier Testsperre entfernt und danach ausschliesslich durch echte Wiederholungsprüfungen ersetzt. Stufe `new` enthält nur die acht neuen Testfunktionen (zwölf parametrisierte Fälle); alle bestehenden Fälle gehören weiterhin zu `rest`.
 
 G23 ist lokal grün. Der neue GitHub-Nachweis steht noch aus; die übrigen Fehlergruppen und der abschliessende Gesamtstand bleiben davon getrennt offen.
+
+## G26: aktueller SVG-Zeichenbereich statt alter Katalogabmessungen
+
+GitHub-Job [157075349769](https://github.com/MobyDickDick/ImageConverter/actions/runs/50887462385/job/157075349769) meldete beim einzelnen HTTP-Inspektionstest `(61,47) != (47,61)`. Das aktuelle AC0213_L.svg deklariert Breite 60.207596, Höhe 47; der API-Befund ist korrekt, die alte Hochformat-Erwartung war veraltet.
+
+Der bestehende Test liest die erwarteten ganzzahligen Zeichenflächenmaße unabhängig aus den deklarierten Breiten-/Höhenattributen seines Eingabe-SVG. HTTP-Erfolg, geerbter Verweis auf `#swatch11` und Farbverlaufsinhalt bleiben geprüft. Der Produktcode und die Beispieldatei sind unverändert.
+
+Ausschliesslich `tests/detailtests/test_plan_b_workbench.py::test_inspect_catalog_svg_with_local_inherited_gradient` wurde ausgeführt: **1 passed**. Es wurden keine weiteren Tests, Konvertierungen oder Archivläufe angehängt. Belege: `.tmp/group-fixes/G26/single.log` und `result.xml`. Kein lokaler zugehöriger Fehlereintrag war vorhanden. Keine neuen Testfälle; die geprüfte bestehende Funktion gehört zu `rest`, die neue Auswahl wurde auf leer aktualisiert. GitHub-Bestätigung steht noch aus.
