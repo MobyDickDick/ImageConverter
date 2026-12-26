@@ -358,3 +358,12 @@ Genau `tests/test_stroke_constraints.py::test_sample_search_fits_one_common_widt
 Der Test passt zwei horizontale Linien auf eine gemeinsame Strichbreite an. Er bestätigt bestandene Qualität, eine Verringerung des Ausgangsfehlers auf unter zehn Prozent, die unveränderte hochgeladene SVG-Datei, gültige Beschreibungsregeln im Ergebnis und Übereinstimmung des gemeldeten Fehlers mit der unabhängig erneut gerenderten Ausgabe. Das bestehende Suchbudget von zwei Sekunden und alle Prüfschwellen bleiben unverändert.
 
 Beleg `.tmp/group-fixes/G21-sample-width/before.xml` (erster unveränderter Prüflauf, trotz Verzeichnisname kein fehlgeschlagener Lauf), before.log und zugehörige Test-Artefakte. Nur der passende historische Fehlereintrag wurde nach grüner Einzelprüfung unter Testsperren entfernt, ohne ihn als bestanden umzuschreiben. Keine weiteren Tests ausgeführt; keine Tests oder Produktdateien geändert. Keine neuen Tests; new geprüft und leer, dieser bestehende Fall gehört zu rest. main und Flammen-Fälle bleiben unberührt; keine Linux-CI gestartet oder abgewartet.
+
+
+## G09: beschriftetes Quadrat, verschobenes T in doppelter Auflösung, bestätigt grün
+
+Genau `tests/test_labeled_square_runtime.py::test_registration_generalizes_position_scale_color_and_described_glyph[8-T-#a05020-2]` wurde einzeln unter Windows geprüft. **Der unveränderte Einzeltest besteht bereits: 1 passed in 1.19s.** Der historisch offene Fall war als Timeout geführt. Keine neue Produktkorrektur nötig; dieser Commit dokumentiert ausschliesslich den bestätigten Nachweis auf dem aktuellen Arbeitsstand.
+
+Geprüft wurde genau die vorhandene Variante mit Verschiebung 8, Buchstabe T, Füllfarbe #a05020 und Skalierung 2. Die bestehende Registrierung und ihre Qualitätsprüfungen bleiben unverändert. Keine anderen parametrisierten Varianten oder Testfälle ausgeführt.
+
+Beleg `.tmp/group-fixes/G09-square-label-single/before.xml` (erster unveränderter Prüflauf, trotz Verzeichnisname kein fehlgeschlagener Lauf), before.log und zugehörige Test-Artefakte. Nur der passende historische Timeout-Eintrag wurde nach grüner Einzelprüfung unter Testsperren entfernt, ohne ihn als bestanden umzuschreiben. Keine Tests, Produktdateien, Zeitlimits oder Qualitätsgrenzen geändert. Keine neuen Tests; new geprüft und leer, der bestehende Fall gehört zu rest. main und Flammen-Fälle bleiben unberührt; keine Linux-CI gestartet oder abgewartet.
