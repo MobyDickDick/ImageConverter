@@ -80,11 +80,13 @@ def fit_radial_disk(width, height, *, description, image, render_fn, error_fn):
                 f'<rect width="{width}" height="{height}" fill="#ffffff"/>'
                 f'<circle cx="{p[0]:g}" cy="{p[1]:g}" r="{p[2]:g}" fill="url(#disk_shade)"/></svg>\n')
 
-    from src.iCCModules.imageCompositeConverterAdaptiveSearch import vector_candidate_quality, vector_quality_score
+    from src.iCCModules.imageCompositeConverterAdaptiveSearch import vector_candidate_quality
 
     def fit_rank(candidate):
         quality = vector_candidate_quality(image, candidate[2], candidate[1])
-        return (not quality['passed'], vector_quality_score(quality))
+        # Keep full-scene acceptance first; among equally accepted fits, use
+        # the actual fitting loss rather than rewarding a larger foreground.
+        return (not quality['passed'], candidate[0])
 
     evaluations = 0
 
