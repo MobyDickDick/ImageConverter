@@ -367,3 +367,14 @@ Genau `tests/test_labeled_square_runtime.py::test_registration_generalizes_posit
 Geprüft wurde genau die vorhandene Variante mit Verschiebung 8, Buchstabe T, Füllfarbe #a05020 und Skalierung 2. Die bestehende Registrierung und ihre Qualitätsprüfungen bleiben unverändert. Keine anderen parametrisierten Varianten oder Testfälle ausgeführt.
 
 Beleg `.tmp/group-fixes/G09-square-label-single/before.xml` (erster unveränderter Prüflauf, trotz Verzeichnisname kein fehlgeschlagener Lauf), before.log und zugehörige Test-Artefakte. Nur der passende historische Timeout-Eintrag wurde nach grüner Einzelprüfung unter Testsperren entfernt, ohne ihn als bestanden umzuschreiben. Keine Tests, Produktdateien, Zeitlimits oder Qualitätsgrenzen geändert. Keine neuen Tests; new geprüft und leer, der bestehende Fall gehört zu rest. main und Flammen-Fälle bleiben unberührt; keine Linux-CI gestartet oder abgewartet.
+
+
+## G08: Kurzlabel-Timeout AC0835_S behoben
+
+Genau `tests/test_image_composite_converter.py::test_ac08_regression_suite_preserves_previously_good_variants[AC0835_S-semantic_raster_short_label_disk]` wurde einzeln unter Windows bearbeitet. Der unveränderte Ausgangslauf überschritt fünf Minuten und wurde gezielt beendet. Nach der Korrektur besteht derselbe unveränderte Test: **1 passed in 9.32s**.
+
+Ursache waren wiederholte Starts eines vollständigen Python-Konverterprozesses für kleine Text-/Schriftproben. Die Renderauswahl verwendet für maximal 128 Pixel grosse, höchstens 4096 Zeichen lange SVGs mit Text und ausschliesslich svg/g/rect/circle/text/tspan dieselbe vorhandene Inprozess-Renderimplementierung direkt. Ausdrücklich angeforderte Isolation und eingesetzte Render-Testdoubles bleiben vorrangig. Grössere oder komplexere SVGs behalten den bisherigen Weg. Cache und Messung bleiben erhalten. Keine Zeichen-, Pixel- oder Zeitgrenzen gelockert.
+
+Der Test prüft den tatsächlichen Pipeline-Erfolg, den spezialisierten Kurzlabel-Status, genau einen Kreis und den nativen Text VOC sowie die unabhängige Qualitätsmessung der gespeicherten SVG-Datei. Der experimentelle frühzeitige Suchabschluss wurde vollständig zurückgenommen. Ebenso wurde der zunächst versuchte direkte Systemschrift-Renderer verworfen, nachdem die unabhängige Endprüfung einen Renderunterschied aufdeckte; die finale Korrektur verwendet die bisherige Renderimplementierung.
+
+Grüner Beleg `.tmp/group-fixes/G08-short-label-single/same-renderer.xml` und same-renderer.log; Ausgangs-Timeout in before-timeout.json. Zwischenversuche bleiben zur Nachvollziehbarkeit im selben Ordner. Ausschliesslich dieser Test wurde wiederholt, kein weiterer Test ausgeführt. Nur sein historischer Timeout-Eintrag wurde nach grüner Einzelprüfung unter Testsperren entfernt, ohne ihn als bestanden umzuschreiben. Keine neuen Tests; new geprüft und leer, dieser bestehende Fall gehört zu rest. main und Flammen-Fälle bleiben unberührt; keine Linux-CI gestartet oder abgewartet.

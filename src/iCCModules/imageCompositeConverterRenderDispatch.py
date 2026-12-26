@@ -51,6 +51,24 @@ def renderSvgToNumpyImpl(
         _RENDER_CACHE.move_to_end(cache_key)
         return cached.copy() if hasattr(cached, "copy") else cached
 
+    # Small bounded labels reuse the same renderer directly rather than
+    # importing a fresh converter process for every font/pose probe.
+    # Explicit isolation and injected renderer implementations take priority.
+    if (svg_render_subprocess_enabled and not svg_render_subprocess_explicit
+            and not is_fitz_open_monkeypatched_fn()
+            and not is_inprocess_renderer_monkeypatched_fn()
+            and max(int(size_w), int(size_h)) <= 128 and len(svg_string) <= 4096
+            and re.search(r'<text\b', svg_string, re.IGNORECASE)
+            and all(tag.lower() in {'svg', 'g', 'rect', 'circle', 'text', 'tspan'}
+                    for tag in re.findall(r'<\s*([A-Za-z][\w:.-]*)', svg_string))):
+        rendered = render_svg_to_numpy_inprocess_fn(svg_string, size_w, size_h)
+        if rendered is not None:
+            _RENDER_CACHE[cache_key] = rendered
+            _RENDER_CACHE.move_to_end(cache_key)
+            if len(_RENDER_CACHE) > _RENDER_CACHE_MAX_ENTRIES:
+                _RENDER_CACHE.popitem(last=False)
+            return rendered.copy()
+
     if (
         svg_render_subprocess_enabled
         and under_pytest_runtime
