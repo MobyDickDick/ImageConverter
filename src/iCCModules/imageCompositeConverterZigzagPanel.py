@@ -222,7 +222,10 @@ def fit_zigzag_panel(width, height, *, description, image, render_fn, error_fn):
         top = y+margin+int(np.argmin(row[margin:max(margin+1,h//5)]))
         lo, hi = h-max(3,h//5), h-margin
         bottom = y+lo+int(np.argmin(row[lo:max(lo+1,hi)]))
-    rim = np.median(np.concatenate((pixels[y, x:x+w], pixels[y+h-1, x:x+w])), axis=0)
+    rim_pixels = np.concatenate((pixels[y, x:x+w], pixels[y+h-1, x:x+w]))
+    # A cropped repeated frame can leave pale antialiasing across half the
+    # border. Its darker observed quartile still measures the actual rim ink.
+    rim = np.percentile(rim_pixels, 25, axis=0) if repeated else np.median(rim_pixels, axis=0)
     inner = (profile[left]+profile[right])/2
     mark = np.median(pixels[y+2:y+h-2, start:end][deviation > np.percentile(deviation, 85)], axis=0)
     # Outer frame; inner frame; zigzag; three observed stroke colors; fill shift.
