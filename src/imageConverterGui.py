@@ -398,6 +398,10 @@ class Jobs:
                 elif job['status'] != 'error':
                     job['message'] = ('SVG verfügbar. Beide Renderer und unterstützte '
                         'Runtime-Beschreibungsprüfungen bestanden. Vollständige fachliche Abnahme: ungeprüft.')
+                if (job['status'] != 'error'
+                        and job.get('sample_report', {}).get('restarted_from_description')):
+                    job['message'] = ('Unpassende Vorlage verworfen; SVG neu aus der '
+                                      'Bildbeschreibung erstellt. '+job['message'])
             else:
                 job['export_quality'] = dict(status='no_export', independent_semantic_status='unverified')
                 if job.get('quality') == 'passed':

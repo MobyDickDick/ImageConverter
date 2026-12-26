@@ -134,3 +134,17 @@ Genau der unveränderte Einzelfall besteht danach: **1 passed in 47.06s** einsch
 GitHub-Job [160575048033](https://github.com/MobyDickDick/ImageConverter/actions/runs/51935835187/job/160575048033) meldete `tests/test_archived_native_models.py::test_archived_native_runtime_passes_the_complete_inventory[GE0346-fit_house_disk]` als draft. Die Anpassung beendete ihren Plan nach 565 Kandidaten und rund 12.5 Sekunden; reine Pixelqualität bestand, die vollständige Prüfung nicht. Unter Windows besteht der aktuelle Ausgangsstand bereits (1 passed in 21.15s); der Fehler ist plattformabhängig.
 
 Der analytisch initialisierte Haus-Fitter prüft seine Koordinaten jetzt in fester Geometrie-/Farbreihenfolge statt in gemischter Reihenfolge. Gemeinsamer Seed für andere Suchmodelle, Modellbedingungen, Farbfelder, Vollständigkeitsprüfung, Profilgrenzen und Test bleiben unverändert. Der unveränderte Windows-Einzelfall besteht weiterhin: 1 passed in 28.89s. Belege `.tmp/group-fixes/G18/before.xml`, `after.xml`. Der gezielte Linux-Nachweis steht noch aus; bis dahin keine Übernahme in den bisherigen PR-Branch. Keine neuen Testfälle; new geprüft und leer, bestehender Einzelfall in rest.
+
+## G07: Flammen-Fälle auf Benutzerwunsch zurückgestellt
+
+Der Benutzer hat die Flamme ausdrücklich als derzeit zu anspruchsvoll zurückgestellt. **Alle Flammen-Fälle einschliesslich GE0204_S erst in einer späteren, ausdrücklich dafür vorgesehenen Iteration erneut prüfen.** Sie bleiben offen und werden weder als bestanden markiert noch aus regulären Prüfungen entfernt. Keine weitere gezielte Flammenprüfung ohne erneute Priorisierung.
+
+Letzter Nachweis: unveränderter Einzeltest `tests/test_archived_native_models.py::test_archived_native_runtime_passes_the_complete_inventory[GE0204_S-fit_flame_disk]`, 1 failed in 30.74s; ursprüngliche Fehlermeldung model_state=draft auch unter Windows reproduziert. Beleg `.tmp/group-fixes/G07-single/before.xml`. Keine Produkt- oder Teständerungen für die Flamme vorgenommen; zugehörige Fehleranzeigen bleiben erhalten. Die restliche Fehlerbereinigung läuft mit anderen Einzelfällen weiter.
+
+## G14: Neustart aus der Bildbeschreibung bleibt in der GUI erkennbar
+
+Nach ausdrücklichem Zurückstellen der Flamme wurde genau der bestehende Pumpen-GUI-Einzelfall bearbeitet: `tests/test_sample_start_regression.py::test_reported_pump_starts_through_real_gui_worker_and_drops_extra_template_lines`. Aktueller unveränderter Ausgangsstand: **1 failed in 47.94s**, weil die Exportmeldung den Hinweis Bildbeschreibung überschreibt.
+
+Die Snapshot-Anzeige ergänzt bei dokumentiertem restarted_from_description den fachlichen Hinweis, dass die ungeeignete Vorlage verworfen und das SVG aus der Bildbeschreibung erstellt wurde. Der aktuelle Exportstatus und die Aussage zur ungeprüften fachlichen Abnahme bleiben erhalten; Fehlermeldungen werden nicht überschrieben. Produktqualität, Konvertierung und Testbedingungen sind unverändert.
+
+Genau der unveränderte Einzeltest besteht danach: **1 passed in 47.65s**, einschliesslich Vorlagenablehnung, vollständigem Inventar, unveränderter vorbereiteter Vorlage und unveränderten Quelldaten. Belege `.tmp/group-fixes/G14/before.xml`, `after.xml`, `removed-history.json`. Nur zugehöriger historischer Fehlereintrag unter Testsperren entfernt; Flammenfehler bleiben erhalten. Keine neuen Tests; new geprüft und leer, bestehender Test in rest. Gezielte Linux-Bestätigung noch ausstehend; danach Übernahme in den bisherigen PR-Branch.
