@@ -277,3 +277,12 @@ Genau `tests/test_image_converter_gui.py::test_bottom_arrow_user_description_rea
 Geprüft sind der echte GUI-Worker für AC0030_M mit neutralem Dateinamen und der unveränderten Röhren-Katalogbeschreibung, bestandene Exportqualität, Vordergrundüberdeckung über 0.97, erfolgreiche Projektablage und genau die vier beschriebenen Pfeilbestandteile im gespeicherten SVG. Testbedingungen und Qualitätsgrenzen bleiben unverändert.
 
 Beleg `.tmp/group-fixes/G06-tubes-medium/before.xml` (erster unveränderter Prüflauf, trotz Verzeichnisname kein fehlgeschlagener Lauf), dazu before.log und Job-Artefakte im selben Testordner. Nur der passende historische Fehlereintrag wurde nach dem grünen Nachweis unter Testsperren entfernt, ohne ihn als bestanden umzuschreiben. Keine anderen Tests ausgeführt. Keine neuen Tests; new geprüft und leer, dieser bestehende Fall bleibt rest. main und die zurückgestellten Flammen-Fälle bleiben unberührt; keine Linux-CI gestartet oder abgewartet. tubes_catalog-L bleibt separat zu prüfen.
+
+
+## G06: grosse Röhren-Katalogvariante tubes_catalog-L bestätigt grün
+
+Genau `tests/test_image_converter_gui.py::test_bottom_arrow_user_description_reaches_real_gui_converter[tubes_catalog-L]` lokal unter Windows auf dem aktuellen Arbeitsstand geprüft. **Der unveränderte Einzeltest besteht bereits: 1 passed in 46.27s.** Keine zusätzliche Produktkorrektur nötig; die bisherigen Reparaturen reichen für diesen Fall aus. Dieser Commit dokumentiert den neuen grünen Nachweis und behauptet keine neue Codekorrektur.
+
+Geprüft sind der echte GUI-Worker für AC0030_L mit neutralem Dateinamen und der unveränderten Röhren-Katalogbeschreibung, bestandene Exportqualität, Vordergrundüberdeckung über 0.97, erfolgreiche Projektablage und genau die vier beschriebenen Pfeilbestandteile im gespeicherten SVG. Testbedingungen und Qualitätsgrenzen bleiben unverändert.
+
+Beleg `.tmp/group-fixes/G06-tubes-large/before.xml` (erster unveränderter Prüflauf, trotz Verzeichnisname kein fehlgeschlagener Lauf), dazu before.log und Job-Artefakte im selben Testordner. Nur der passende historische Fehlereintrag wurde nach dem grünen Nachweis unter Testsperren entfernt, ohne ihn als bestanden umzuschreiben. Keine anderen Tests ausgeführt. Keine neuen Tests; new geprüft und leer, dieser bestehende Fall bleibt rest. main und die zurückgestellten Flammen-Fälle bleiben unberührt; keine Linux-CI gestartet oder abgewartet.
