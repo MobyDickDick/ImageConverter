@@ -210,7 +210,7 @@ def fit_house_disk(width, height, *, description, image, render_fn, error_fn):
         return np.count_nonzero(unexplained)<=max(2,area*.0005)
 
     result = _register(p,25,build,valid,pixels.astype(np.uint8),render_fn,error_fn,
-                       'raster_house_disk_registration',eager_satisfactory=True,
+                       'raster_house_disk_registration',eager_satisfactory=True,seeded_order=False,
                        reconsider_after=0,preserve_initial_error=True,loss_fn=structure_loss if highlight is not None else error_fn,
                        satisfactory_fn=lambda p,m: explained(m[3]))
     if result is None:
