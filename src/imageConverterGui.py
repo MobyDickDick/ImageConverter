@@ -373,14 +373,20 @@ class Jobs:
                 from src.imageConverterQualityStatus import export_evidence
                 content = export.read_bytes()
                 digest = hashlib.sha256(content).hexdigest()
+                validation_description = job.get('description', '')
+                try:
+                    validation_description = resolve_similarity_description(
+                        validation_description, catalog_descriptions()).text
+                except SimilarityReferenceError:
+                    pass  # Keep unresolved references subject to the ordinary failure gate.
                 key = (digest, hashlib.sha256((folder/'source.png').read_bytes()).hexdigest(),
-                       job.get('description', ''))
+                       job.get('description', ''), validation_description)
                 if job['status'] == 'running':
                     evidence = dict(status='unverified', svg_sha256=digest,
                                     independent_semantic_status='unverified')
                 elif stored.get('_export_evidence_key') != key:
                     stored['_export_evidence'] = export_evidence(
-                        folder/'source.png', export, job.get('description', ''))
+                        folder/'source.png', export, validation_description)
                     stored['_export_evidence_key'] = key
                     evidence = stored['_export_evidence']
                 else:
