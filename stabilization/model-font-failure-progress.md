@@ -401,3 +401,12 @@ Belege `.tmp/group-fixes/radial-color-single/before.xml` und after.xml samt Logs
 ## Radialer Positionswort-Fall unter Windows bestätigt grün
 
 Genau test_relative_pose_word_is_not_mistaken_for_a_ring mit der Formulierung geringfügig grösser / rechts und unten wurde einzeln geprüft: **1 passed in 5.93s**. Der zuvor rote GitHub-Fall (Lauf 51965744836, Job 160668986663) besteht nach der bisherigen radialen Bewertungskorrektur ohne zusätzliche Codeänderung. Beleg `.tmp/group-fixes/radial-pose-single/before.xml`; exakter Selektor in node.txt. Keine weiteren Tests in diesem Schritt. Keine neuen Tests; new geprüft und leer, bestehender Fall rest. main unverändert.
+
+
+## Flammen-Freigabe wieder aufgenommen: GE0204_S vollständig grün
+
+Der Benutzer hat die Zurückstellung der Flammen-Fälle für diese Iteration ausdrücklich aufgehoben. Genau `tests/test_archived_native_models.py::test_archived_native_runtime_passes_the_complete_inventory[GE0204_S-fit_flame_disk]` wurde unter Windows einzeln bearbeitet: vorher **1 failed in 30.57s**, nach der Korrektur **1 passed in 30.26s**. Die Diagnose zeigte bestandene Pixel- und Regionalprüfung, aber fehlgeschlagene Linienstrukturprüfung (violation rund 0.636). Die alte reine Farbdifferenzbewertung erklärte diese dünnen Kanten nicht ausreichend.
+
+Der Flammen-Fitter berücksichtigt jetzt zusätzlich die bereits vorhandene Linien-Evidenz in seiner Suchbewertung (Farbdifferenz plus 30 mal Linienverletzung). Die vollständigen Pixel-, Inventar-, Topologie- und Linienprüfungen sowie das 30-Sekunden-Suchbudget bleiben unverändert. Kein Verzicht auf eine Endprüfung. Belege `.tmp/group-fixes/flame-resumed/before.xml`, diagnostic.xml, quality.json und after.xml. Nur der zugehörige alte Fehlereintrag wurde nach grüner Einzelprüfung unter Testsperren entfernt; source_state bleibt erhalten. Andere Flammen-Fälle sind damit nicht automatisch geprüft. Keine neuen Tests; new leer geprüft, bestehender Fall rest.
+
+Die zuvor ausstehende Linux-Einzelprüfung ist inzwischen erfolgreich abgeschlossen: GitHub-Lauf 51964269952, Job 160671109676, `tests/test_three_way_valve_runtime.py::test_real_auto_dispatch_is_filename_invariant_and_catalog_free`: **1 passed in 3.01s**. Nur vorhandenen Abschluss und Log gelesen; keine neue CI ausgelöst. Dies bestätigt nicht den getrennten Linux-Orientierungsfall. main unverändert.
