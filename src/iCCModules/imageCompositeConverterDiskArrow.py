@@ -261,7 +261,10 @@ def fit_disk_arrow(width, height, *, description, image, render_fn, error_fn):
 
     alternative = np.r_[p, three_colors[1]]
     alternative[11:17] = three_colors[[0, 2]].ravel()
-    models = [dict(name=name, parameters=parameters, geometry_count=11, build=build, valid=valid)
+    # The analytic arrow topology is validated separately. Refine the measured
+    # pixel error itself so a line-retention penalty cannot worsen the seed.
+    models = [dict(name=name, parameters=parameters, geometry_count=11, build=build, valid=valid,
+                   preserve_initial_error=True, loss_fn=error_fn)
               for name, parameters in [('two_stop', p), ('three_stop', alternative)]]
     config = settings()
     return compare_form_models(models, image=image, render_fn=render_fn, error_fn=error_fn,

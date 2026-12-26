@@ -1422,7 +1422,8 @@ def runNonCompositeIterationImpl(
     program = scene_program(original_description)
     from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions
     declared = description_assertions(original_description)
-    from src.iCCModules.imageCompositeConverterSceneConstraints import continuous_program
+    from src.iCCModules.imageCompositeConverterSceneConstraints import continuous_program, strict_declared_scene_program
+    strict_program = strict_declared_scene_program(original_description, declared)
     native_program = continuous_program(original_description)
     general_scene = native_program is not None
     if general_scene:
@@ -1435,12 +1436,16 @@ def runNonCompositeIterationImpl(
     implicit_primitives = bool(general_scene or program is not None and (program.get('paint_claims')
         or any(o['kind']=='text' for o in program['objects'])))
     def primitive_reconstruction():
-        from src.iCCModules.imageCompositeConverterPrimitiveEvolution import evolve_primitives
+        from src.iCCModules.imageCompositeConverterPrimitiveEvolution import evolve_primitives,evolution_program
         from src.imageConverterPreview import publish_preview
         from src.iCCModules.imageCompositeConverterSceneInitialization import observed_scene_parameters,observed_scene_proposals
-        initial = observed_scene_parameters(program, perc_img) if program else None
-        proposals=(observed_scene_proposals(program,perc_img,original_description,
-                    seed=(settings() or {}).get('seed',0)) if initial is None and program else [])
+        # Native dispatch can leave its own program unset while the generic
+        # fallback still has a complete declared inventory. Seed the exact
+        # program that evolution will use, with the same object order.
+        reconstruction_program = evolution_program(original_description)
+        initial = observed_scene_parameters(reconstruction_program, perc_img) if reconstruction_program else None
+        proposals=(observed_scene_proposals(reconstruction_program,perc_img,original_description,
+                    seed=(settings() or {}).get('seed',0)) if initial is None and reconstruction_program else [])
         fitted = evolve_primitives(perc_img, original_description, render_svg_to_numpy_fn,
                                   initial_parameters=initial,initial_proposals=proposals,on_improvement=publish_preview)
         if fitted is None:
@@ -1457,17 +1462,17 @@ def runNonCompositeIterationImpl(
     # Explicit exploration remains available. An inferred generic program
     # must first let existing complete native models compete through the same
     # model/pixel gates; it is otherwise capable of suppressing them entirely.
-    if (settings() or {}).get('primitive_exploration'):
+    if (settings() or {}).get('primitive_exploration') or strict_program is not None:
         return primitive_reconstruction()
     from src.iCCModules.imageCompositeConverterSymmetricCircleLines import symmetric_circle_lines_spec, fit_symmetric_circle_lines
     from src.iCCModules.imageCompositeConverterPartitionedRhombus import partitioned_rhombus_spec, fit_partitioned_rhombus
     preferred_fitters = []
     outline_ir = geometry_ir_helpers.buildGeometryIrFromDescriptionImpl(original_description)
-    if ([e.get('kind') for e in outline_ir] == ['CircleBackground', 'PumpTriangleGlyph']
-            and outline_ir[1].get('fill') == 'none'):
-        def fit_circle_triangle_outline(width, height, *, description, image, render_fn, error_fn):
+    if [e.get('kind') for e in outline_ir] == ['CircleBackground', 'PumpTriangleGlyph']:
+        def fit_circle_triangle(width, height, *, description, image, render_fn, error_fn):
             fitted = fit_pump_geometry(
                 outline_ir, image=image, description=description,
+                strict_direction=True,
                 render_fn=lambda candidate: render_fn(
                     geometry_ir_helpers.renderGeometryIrToSvgImpl(width, height, candidate), width, height),
                 error_fn=lambda raster: error_fn(image, raster),
@@ -1478,7 +1483,8 @@ def runNonCompositeIterationImpl(
                 width, height, fitted['geometry_ir']), error=fitted['final_error'])
         # Try the explicitly declared closed topology before free scene search.
         # It still passes the ordinary description and full-image pixel gates.
-        preferred_fitters.append((fit_circle_triangle_outline, 'description_circle_triangle_outline'))
+        preferred_fitters.append((fit_circle_triangle, 'description_circle_triangle_outline'
+                                  if outline_ir[1].get('fill') == 'none' else 'description_circle_triangle'))
     for supported, fitter, name in (
         (partitioned_rhombus_spec(description), fit_partitioned_rhombus, 'description_partitioned_rhombus'),
         (symmetric_circle_lines_spec(description), fit_symmetric_circle_lines, 'description_symmetric_circle_lines'),
@@ -1489,7 +1495,9 @@ def runNonCompositeIterationImpl(
             preferred_fitters.append((fitter, name))
     # A coarse review classification cannot suppress a complete closed badge
     # hypothesis. The ordinary inventory and pixel gates still decide it.
-    if preferred_fitters or closed_badge or mode in {"non_composite", "auto"} or (
+    from src.iCCModules.imageCompositeConverterPrimitiveAssembly import assembly_program
+    bounded_assembly = mode in {'manual_review','insufficient_description'} and assembly_program(description) is not None
+    if preferred_fitters or closed_badge or bounded_assembly or mode in {"non_composite", "auto"} or (
         mode == "insufficient_description" and (panel_contract(description) is not None or tube_contract(description) or inset_panel_contract(description) or piecewise_contract(description) or hollow_cross_contract(description) or anchor_relations(description))
     ):
         square_ir = geometry_ir_helpers.buildGeometryIrFromDescriptionImpl(original_description)
@@ -1609,7 +1617,14 @@ def runNonCompositeIterationImpl(
                         })
                 # The selection's improvement callback has already saved the
                 # exact winning bytes, including its final rendering.
-                write_validation_log_fn([f"status={status}", "model_state="+selected.state])
+                validation_lines = [f"status={status}", "model_state="+selected.state]
+                if status == 'description_circle_triangle':
+                    params['pump_registration'] = {
+                        key: value for key, value in fitted.items()
+                        if key not in {'geometry_ir', 'svg', 'rendered'}
+                    }
+                    validation_lines.append('non_composite_selection=semantic_description_geometry')
+                write_validation_log_fn(validation_lines)
                 return base_name, description, params, 1, fitted['error']
     if declared.get('native_composition_draft'):
         from src.iCCModules.imageCompositeConverterFallbackComposition import observed_composition_draft

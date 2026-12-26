@@ -32,14 +32,19 @@ def standards_quality(target, svg):
         background = Image.new('RGBA', rgba.size, 'white')
         background.alpha_composite(rgba)
         pixels = np.asarray(background.convert('RGB'))
-        return vector_candidate_quality(target, pixels, svg)
+        return vector_candidate_quality(target[:, :, ::-1], pixels[:, :, ::-1], svg)
     except (OSError, ValueError, TypeError):
         return None
 
 
 def atomic_preview(path: Path, svg: str) -> None:
-    temporary = path.with_suffix('.svg.tmp')
-    temporary.write_text(svg, encoding='utf-8')
+    atomic_text(path, svg)
+
+
+def atomic_text(path: Path, text: str) -> None:
+    """Publish worker artifacts despite short-lived Windows reader locks."""
+    temporary = path.with_suffix(path.suffix+'.tmp')
+    temporary.write_text(text, encoding='utf-8')
     for attempt in range(6):
         try:
             temporary.replace(path)
@@ -218,7 +223,7 @@ class PreviewPublisher:
                     self.best_error = float(np.square(self.target-raster[:, :, ::-1].astype(np.float32)).mean())
                     self.best_rank = self.rank(bounded, raster[:, :, ::-1])
                     from src.iCCModules.imageCompositeConverterAdaptiveSearch import vector_candidate_quality
-                    best_quality = vector_candidate_quality(self.target, raster[:, :, ::-1], bounded)
+                    best_quality = vector_candidate_quality(self.target[:, :, ::-1], raster, bounded)
             except (OSError, ValueError, TypeError):
                 pass
         if self.manual_output.is_file():
@@ -236,7 +241,7 @@ class PreviewPublisher:
                 if raster is not None and raster.shape == self.target.shape:
                     self.manual_rank = self.rank(previous, raster[:, :, ::-1])
                     from src.iCCModules.imageCompositeConverterAdaptiveSearch import vector_candidate_quality
-                    manual_quality = vector_candidate_quality(self.target, raster[:, :, ::-1], previous)
+                    manual_quality = vector_candidate_quality(self.target[:, :, ::-1], raster, previous)
             except (OSError, ValueError, TypeError):
                 pass
         # Seed the displayed and exportable incumbent before the first trial.
@@ -266,7 +271,7 @@ class PreviewPublisher:
                     fitz_module=fitz, np_module=np, cv2_module=cv2)
                 if raster is not None and raster.shape == self.target.shape:
                     pixels = raster[:, :, ::-1]
-                    quality = vector_candidate_quality(self.target, pixels, svg)
+                    quality = vector_candidate_quality(self.target[:, :, ::-1], pixels[:, :, ::-1], svg)
                     self.reference_quality = quality
                     self.reference_independent = standards_quality(self.target, svg)
                     rank = self.rank(svg, pixels, quality=quality)
@@ -297,17 +302,29 @@ class PreviewPublisher:
         self.attempts.close()
         self.history.close()
 
+    def _description_valid(self, svg):
+        from src.iCCModules.imageCompositeConverterDescriptionLanguage import validate_svg_assertions
+        try:
+            key = (svg, json.dumps(self.assertions, sort_keys=True, ensure_ascii=False))
+        except (TypeError, ValueError):
+            key = None
+        previous = getattr(self, '_description_validation', None)
+        if key is not None and previous is not None and previous[0] == key:
+            return previous[1]
+        try:
+            validate_svg_assertions(svg, self.assertions)
+        except ValueError:
+            valid = False
+        else:
+            valid = True
+        self._description_validation = (key, valid) if key is not None else None
+        return valid
+
     def rank(self, svg, pixels, *, quality=None):
         from src.iCCModules.imageCompositeConverterAdaptiveSearch import vector_candidate_quality, vector_quality_score
-        from src.iCCModules.imageCompositeConverterDescriptionLanguage import validate_svg_assertions
         if quality is None:
-            quality = vector_candidate_quality(self.target, pixels, svg)
-        qualified = quality['passed'] and not self.assertion_error
-        if qualified:
-            try:
-                validate_svg_assertions(svg, self.assertions)
-            except ValueError:
-                qualified = False
+            quality = vector_candidate_quality(self.target[:, :, ::-1], pixels[:, :, ::-1], svg)
+        qualified = quality['passed'] and not self.assertion_error and self._description_valid(svg)
         return (not qualified, vector_quality_score(quality))
 
     def consider(self, svg, rendered, *, bgr=True):
@@ -345,7 +362,8 @@ class PreviewPublisher:
         # Keep every rendered native attempt, including worse/duplicate/blank
         # search seeds. Best-result selection below remains independent.
         from src.iCCModules.imageCompositeConverterAdaptiveSearch import vector_candidate_quality, vector_quality_improves
-        quality = vector_candidate_quality(self.target, pixels, svg)
+        # Match the native BGR measurement domain without changing RGB history.
+        quality = vector_candidate_quality(self.target[:, :, ::-1], pixels[:, :, ::-1], svg)
         rank = self.rank(svg, pixels, quality=quality)
         from src.iCCModules.imageCompositeConverterAdaptiveSearch import candidate_identity,raster_identity
         vector_id, raster_id = candidate_identity(svg),raster_identity(pixels)
@@ -382,12 +400,7 @@ class PreviewPublisher:
             atomic_preview(self.manual_output, svg)
             self.manual_rank = rank
         # Only the full described inventory may become an automatic result.
-        from src.iCCModules.imageCompositeConverterDescriptionLanguage import validate_svg_assertions
-        if self.assertion_error:
-            return
-        try:
-            validate_svg_assertions(svg, self.assertions)
-        except ValueError:
+        if self.assertion_error or not self._description_valid(svg):
             return
         if self.target.min() < 220 and pixels.min() >= 245:
             return

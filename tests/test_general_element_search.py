@@ -18,6 +18,19 @@ ROOT = Path(__file__).resolve().parents[1]
 DESCRIPTION = 'Grauer Kreis mit hellgrauem Hintergrund. Im Kreis ist "P" geschrieben.'
 
 
+@pytest.mark.parametrize('backing,ink', [(222, (116,116,116)), (80, (230,230,230)),
+                                      (222, (35,60,180))])
+def test_thin_line_starts_observe_their_local_paint_on_a_large_surface(backing, ink):
+    image = np.full((128,128,3),255,dtype=np.uint8)
+    cv2.rectangle(image,(8,8),(119,119),(backing,)*3,-1)
+    cv2.line(image,(24,64),(104,64),ink,2,cv2.LINE_AA)
+    candidates = hypotheses(image,'Ein Rechteck und eine Linie.',np.random.default_rng(17))
+    observed = [values[index,9:12][::-1]*255 for program,values in candidates
+                for index,obj in enumerate(program['objects']) if obj['kind']=='line']
+    assert observed
+    assert min(np.max(abs(color-np.asarray(ink))) for color in observed) < 25
+
+
 def test_original_sentence_declares_the_letter_and_never_a_circle_only_scene():
     assertions = description_assertions(DESCRIPTION)
     assert assertions['objects'] == dict(circle=1, text=1)

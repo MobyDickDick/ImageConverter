@@ -35,13 +35,19 @@ def _flame_model(mask):
     if not (x1-x0 >= 5 and bottom-top >= 8 and .4 < (x1-x0)/(bottom-top) < 1.35):
         return None
     waist = int(top+(bottom-top)*.70)
-    upper = mask.copy()
-    upper[waist+1:] = 0
+    # A narrow tongue can join the body below the nominal cut. Keep that
+    # connection before selecting the crown contour, so no tongue disappears.
+    while True:
+        upper = mask.copy()
+        upper[waist+1:] = 0
+        if cv2.connectedComponents(upper.astype(np.uint8))[0] <= 2 or waist >= bottom-1:
+            break
+        waist += 1
     contour = max(cv2.findContours(upper, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0],
                   key=cv2.contourArea)
     # Corner detection only segments the measurements. Each output edge is a
     # fitted line; no sampled contour is stored or serialized as an SVG path.
-    tolerance = max(1.1, (bottom-top)*.035)
+    tolerance = max(.65, (bottom-top)*.0225)
     samples = contour[:, 0].astype(float)+.5
     at_base = np.flatnonzero(samples[:, 1] == waist+.5)
     if len(at_base) < 2:
@@ -57,10 +63,10 @@ def _flame_model(mask):
     upper_chain = min(chains, key=lambda a: a[:, 1].min())
     for factor in (1., 1.3, 1.6):
         crown = cv2.approxPolyDP(upper_chain.astype(np.float32), tolerance*factor, False)[:, 0].astype(float)
-        if len(crown) <= 15:
+        if len(crown) <= 21:
             tolerance *= factor
             break
-    if not 5 <= len(crown) <= 15:
+    if not 5 <= len(crown) <= 21:
         return None
     highest = np.flatnonzero(crown[:, 1] <= crown[:, 1].min()+.6)
     if (1 < len(highest) <= 3 and np.all(np.diff(highest) == 1)
@@ -244,4 +250,4 @@ def fit_flame_disk(width, height, *, description, image, render_fn, error_fn):
     return _register(p, geometry, build, valid, pixels.astype(np.uint8), render_fn, error_fn,
                      'raster_flame_disk_registration',preserve_initial_error=True,
                      satisfactory_fn=lambda parameters,measured:valid(parameters),
-                     eager_satisfactory=True,reconsider_after=0)
+                     eager_satisfactory=True,reconsider_after=0,loss_fn=error_fn)

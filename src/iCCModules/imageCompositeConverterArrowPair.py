@@ -244,7 +244,8 @@ def _fit_arrow_pair(width, height, *, description, image, render_fn, error_fn, r
                        'raster_arrow_pair_v1', loss_fn=loss,
                        # Try the native crop correction before a general
                        # portfolio can consume the whole image deadline.
-                       allow_portfolio=False,
+                       allow_portfolio=False, reconsider_after=0,
+                       preserve_initial_error=True, seeded_order=False,
                        eager_satisfactory=not draft,
                        satisfactory_fn=(None if draft else lambda p, m: pixel_quality(arr, m[3])['passed']),
                        refinement_steps=(1., .5, .25, .125, .0625, .03125))
@@ -260,6 +261,7 @@ def _fit_arrow_pair(width, height, *, description, image, render_fn, error_fn, r
                               'raster_arrow_pair_v1', loss_fn=loss,
                               initial_error_bound=result['initial_error'], preserve_initial_error=True,
                               refinement_steps=(.5, .25, .125, .0625, .03125),
+                              allow_portfolio=False, seeded_order=False,
                               eager_satisfactory=True, reconsider_after=0, max_evaluations=384,
                               satisfactory_fn=lambda p, m: pixel_quality(arr, m[3])['passed'])
         if recovered is not None:

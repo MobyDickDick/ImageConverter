@@ -84,6 +84,74 @@ def test_arbitrary_proposals_keep_white_chords_on_final_circle(axis, width, heig
         assert circle.get('fill') != 'none'
 
 
+def ac0203_description(folder='images_to_convert'):
+    root = Path(__file__).resolve().parents[1]
+    entries = ET.parse(root/'artifacts'/folder/'Finale_Wurzelformen_V3.xml').iter('bild')
+    return next(e.get('beschreibung') for e in entries if e.text == 'AC0203_2.jpg')
+
+
+@pytest.mark.parametrize('axis,angle', [('vertikalen', .0), ('horizontalen', .25)])
+def test_perpendicular_start_chords_remain_distinct_after_projection(axis, angle):
+    description = DESCRIPTION.replace('vertikalen', axis)
+    program = declared_program(description)
+    values = np.full((3, STRIDE), .5)
+    values[1:, 4] = angle
+    svg = program_svg(program, values, 50, 50)
+    validate_symmetric_circle_lines(svg, program['symmetric_circle_lines'])
+
+
+def test_existing_ac0203_editor_svg_is_a_permitted_described_start():
+    from src.imageConverterSample import prepare_sample
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import validate_search_inventory
+    root = Path(__file__).resolve().parents[1]
+    svg = prepare_sample((root/'artifacts/samples/AC0203_2.svg').read_bytes(), 50, 50)
+    assertions = description_assertions(ac0203_description())
+    validate_search_inventory(svg, assertions)
+    validate_svg_assertions(svg, assertions)
+
+
+@pytest.mark.parametrize('folder', ['images_to_convert', 'descriptions'])
+def test_ac0203_catalog_compiles_green_disk_and_two_white_rim_chords(folder):
+    description = ac0203_description(folder)
+    spec = symmetric_circle_lines_spec(description)
+    assert spec == dict(axis='vertical', light_lines=True, touches_rim=True,
+                        paint_contract=dict(fill='grünen', ink='weisse', rim='gray'))
+    assertions = description_assertions(description)
+    assert assertions['objects'] == {'circle': 1, 'line': 2}
+    assert not assertions.get('inventory_error')
+    program = declared_program(description)
+    assert program['symmetric_circle_lines'] == spec
+    assert [obj['kind'] for obj in program['objects']] == ['circle', 'line', 'line']
+    values = np.full((3, STRIDE), .5)
+    svg = program_svg(program, values, 50, 50)
+    validate_svg_assertions(svg, assertions)
+    nodes = list(ET.fromstring(svg).iter())
+    lines = [node for node in nodes if node.tag.endswith('line')]
+    assert len(lines) == 2
+    assert all(node.get('stroke') == '#ebebeb' for node in lines)
+
+
+@pytest.mark.parametrize('extra', [' Zusätzlich ein Quadrat.', ' Ohne Linien.',
+                                  ' Die Linien berühren den Rand nicht.'])
+def test_ac0203_extra_claims_do_not_enter_closed_circle_model(extra):
+    assert symmetric_circle_lines_spec(ac0203_description()+extra) is None
+
+
+@pytest.mark.parametrize('fault', ['missing_line', 'green_lines', 'red_disk'])
+def test_ac0203_rejects_missing_or_invisible_white_lines_and_wrong_fill(fault):
+    root = ET.fromstring(valid_svg().replace('#dd2149', '#50a060'))
+    circle, first, second = list(root)
+    if fault == 'missing_line':
+        root.remove(second)
+    elif fault == 'green_lines':
+        first.set('stroke', '#50a060')
+    else:
+        circle.set('fill', '#dd2149')
+    with pytest.raises(ValueError, match='symmetric_circle_lines:'):
+        validate_symmetric_circle_lines(ET.tostring(root, encoding='unicode'),
+                                        symmetric_circle_lines_spec(ac0203_description()))
+
+
 def valid_svg():
     # Independent exact chords of the inner radius 19; mirror axis x=25.
     y = (19**2-10**2)**.5

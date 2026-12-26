@@ -196,6 +196,18 @@ def test_supersampling_keeps_the_original_svg_canvas():
     np.testing.assert_allclose(render_svg(PUMP, 124, 124), expected, atol=1, rtol=0)
 
 
+def test_system_text_outside_the_viewport_is_contained_before_supersampling():
+    svg = ('<svg xmlns="http://www.w3.org/2000/svg" width="31" height="31" viewBox="0 0 31 31">'
+           '<text x="46" y="22" font-family="Arial" font-size="14" fill="#333333">R</text></svg>')
+    boxes = []
+    for size in (31,124):
+        pixels = render_svg(svg,size,size)
+        ys,xs = np.nonzero(np.min(pixels,axis=2)<210)
+        assert len(xs)>size, 'The fitted label must remain visible at both resolutions'
+        boxes.append(np.array([xs.min(),ys.min(),xs.max()+1,ys.max()+1])/size)
+    np.testing.assert_allclose(boxes[0],boxes[1],atol=1/31,rtol=0)
+
+
 def test_model_validation_binds_the_bounded_svg_not_the_overflowing_candidate():
     from src.iCCModules.imageCompositeConverterAdaptiveSearch import ImageSearch, SearchPolicy, image_search, svg_identity, raster_identity
     from src.iCCModules.imageCompositeConverterSearchPortfolio import validated_result

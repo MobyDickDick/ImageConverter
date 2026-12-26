@@ -259,7 +259,7 @@ def test_ac0022_committed_dual_arrow_svg_preserves_native_geometry_below_review_
 
 
 def test_ac0820_l_committed_svg_preserves_co2_badge_quality() -> None:
-    record = review_variant("AC0820_L", source="successful_conversion")
+    record = _review_committed_snapshot("AC0820_L", source="successful_conversion")
 
     assert record.status == "ok"
     assert record.width == 30
@@ -327,7 +327,7 @@ def test_ac0403_1_m_committed_svg_preserves_rotated_pump_circle_quality() -> Non
 
 
 def test_ac0253_1_committed_svg_preserves_rotated_pump_quality() -> None:
-    record = review_variant("AC0253_1", source="diff_inventory")
+    record = _review_committed_snapshot("AC0253_1", source="diff_inventory")
 
     assert record.status == "ok"
     assert record.width == 31

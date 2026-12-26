@@ -30,6 +30,13 @@ def runDualArrowBadgeIterationImpl(
     write_attempt_artifacts_fn,
     calculate_error_fn,
 ) -> tuple[str, str, dict[str, object], int, float] | None:
+    from src.iCCModules.imageCompositeConverterAdaptiveSearch import current_search
+    session = current_search()
+    if session is not None:
+        session.bind_reference(perc_img)
+        if getattr(session, 'description_assertions', None) is None:
+            from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions
+            session.description_assertions = description_assertions(description)
     from src.iCCModules.imageCompositeConverterArrowPair import fit_arrow_pair
     fitted = fit_arrow_pair(width, height, description=description, image=perc_img,
                             render_fn=render_svg_to_numpy_fn, error_fn=calculate_error_fn)

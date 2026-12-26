@@ -42,6 +42,24 @@ def test_catalog_raster_is_registered_without_changing_input():
     np.testing.assert_array_equal(image, original)
 
 
+@pytest.mark.parametrize('count,accepted',[(17,True),(21,True),(22,False)])
+def test_bounded_detailed_crowns_preserve_native_flame_semantics(count,accepted):
+    points=np.array([(5,30),(4,18),(9,21),(8,10),(13,14),(14,5),(18,12),(20,3),
+                     (23,11),(26,8),(28,15),(32,11),(33,20),(37,19),(36,27),(39,29),(40,32)],float)
+    while len(points)<count:
+        index=int(np.argmax(np.linalg.norm(np.diff(points,axis=0),axis=1)))
+        points=np.insert(points,index+1,(points[index]+points[index+1])/2,axis=0)
+    crown=' '.join(f'{x},{y}' for x,y in points)
+    svg=('<svg width="50" height="50"><defs><linearGradient id="disk" x1="0" x2="0" y1="0" y2="1">'
+         '<stop offset="0" stop-color="#ddd"/><stop offset="1" stop-color="#aaa"/></linearGradient></defs>'
+         '<rect width="50" height="50" fill="white"/><circle cx="25" cy="25" r="24" fill="url(#disk)"/>'
+         f'<polygon points="{crown}" fill="#c33"/>'
+         '<path d="M5 29.85 L5 30 C5 38.2845 12.6109 45 22 45 C31.9414 45 40 39.1797 40 32 L40 31.85 Z" fill="#c33"/>'
+         '<polygon points="16,32 15,25 20,28 22,20 24,29 28,25 29,33" fill="#fce"/>'
+         '<path d="M16 31.85 L16 32 C16 36.4184 18.6863 40 22 40 C25.866 40 29 36.866 29 33 L29 32.85 Z" fill="#fce"/></svg>')
+    assert bool(symbol_semantics(svg)) is accepted
+
+
 @pytest.mark.parametrize('scale,shift,color', [(.5, 0, '#6e3c63'), (1, -4, '#a13449'),
                                              (1, 4, '#27457b'), (2, 2, '#705028')])
 def test_independent_resolution_position_and_palette(scale, shift, color):

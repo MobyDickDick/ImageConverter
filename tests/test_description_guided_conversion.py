@@ -156,7 +156,12 @@ def test_reported_valve_has_circle_triangles_gradient_and_native_text(jobs, monk
     svg = (folder/'result.svg').read_text()
     root = ET.fromstring(svg)
     tags = [node.tag.rsplit('}', 1)[-1] for node in root.iter()]
-    assert tags.count('circle') == 1 and tags.count('line') == 1 and tags.count('path') == 2
+    from src.iCCModules.imageCompositeConverterDescriptionScene import native_scene_geometry
+    geometry = native_scene_geometry(svg)
+    # The native fitter may serialize a triangle as a polygon or a path.
+    # Require both actual triangle geometries rather than one SVG spelling.
+    assert tags.count('circle') == 1 and tags.count('line') == 1
+    assert sum('triangle' in shape['kinds'] for shape in geometry) == 2
     assert tags.count('text') == 1 and 'image' not in tags
     assert ''.join(root.itertext()).strip() == 'M'
     resolved = resolve_similarity_description(DESCRIPTION, catalog).text

@@ -19,7 +19,7 @@ def _outline(crown, bowl):
     points = np.array([tuple(map(float, p.split(','))) for p in crown.get('points', '').split()])
     commands = re.findall(r'[A-Za-z]', bowl.get('d', ''))
     values = list(map(float, re.findall(r'[-+]?(?:\d*\.)?\d+(?:[eE][-+]?\d+)?', bowl.get('d', ''))))
-    if commands != ['M', 'L', 'C', 'C', 'L', 'Z'] or len(values) != 18 or not 5 <= len(points) <= 15:
+    if commands != ['M', 'L', 'C', 'C', 'L', 'Z'] or len(values) != 18 or not 5 <= len(points) <= 21:
         raise ValueError('unsupported flame model')
     left, right = np.array(values[2:4]), np.array(values[14:16])
     if not (np.allclose(left, points[0], atol=.001) and np.allclose(right, points[-1], atol=.001)

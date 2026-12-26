@@ -54,6 +54,11 @@ def _register_steps(parameters, geometry_count, build, valid, image, render_fn, 
         return None
     render_cache = {}
     session = current_search()
+    # Local/masked losses keep their declared scope. Full-image native models
+    # must optimise source-line retention as well as whole-canvas pixels;
+    # otherwise a small contour can disappear before the final structure gate.
+    from src.iCCModules.imageCompositeConverterLineEvidence import line_evidence
+    source_lines = line_evidence(image) if loss_fn is None else None
     if session and reconsider_after is None:
         reconsider_after = session.policy.patience
     registration_seconds = 0.
@@ -69,12 +74,12 @@ def _register_steps(parameters, geometry_count, build, valid, image, render_fn, 
     progress(source, event='registration_started', evaluations=0)
 
     def reconsider():
-        if (session and session.validated and (session.render_budget-session.renderings<=12
+        if (session and session.is_reference(image) and render_cache
+                and ((session.validated and session.render_budget-session.renderings<=12)
                 or min(session.limit,session.policy.max_seconds)-session.elapsed<=.5)):
-            # Alternative workers share the same export budget. Once one has
-            # proved the complete source, every worker must leave final checks
-            # room, including workers inside the portfolio search loop.
-            return 'validated_finalization_reserve'
+            # Every measured candidate still needs its final full-scene check.
+            # Reserve time within the existing deadline, without a fresh budget.
+            return 'validated_finalization_reserve' if session.validated else 'finalization_reserve'
         if session and session.minimum_pending and semantic_incumbent is not None:
             return None
         # A construction cannot monopolize the image deadline while making
@@ -130,6 +135,8 @@ def _register_steps(parameters, geometry_count, build, valid, image, render_fn, 
         error = float(error_fn(image, raster))
         loss = float(loss_fn(image, raster) if loss_fn else
                      np.mean((image.astype(float)-np.asarray(raster, dtype=float))**2))
+        if source_lines is not None:
+            loss += .1*255**2*source_lines.measure(raster)['violation']
         if rendered_new and evaluations % 64 == 0 and np.isfinite(error):
             progress(source, event='registering', evaluations=evaluations, current_error=error)
         measured = (loss, error, svg, raster) if np.isfinite(error) and np.isfinite(loss) else None
@@ -442,7 +449,8 @@ def fit_disk_bar(width, height, *, description, image, render_fn, error_fn):
                 and abs(x+w/2-cx) < r*.12 and abs(y+h/2-cy) < r*.12
                 and all((px-cx)**2+(py-cy)**2 < (r-sw)**2 for px in (x, x+w) for py in (y, y+h)))
 
-    return _register(p, 9, build, valid, image, render_fn, error_fn, 'raster_disk_bar_v1')
+    return _register(p, 9, build, valid, image, render_fn, error_fn, 'raster_disk_bar_v1',
+                     preserve_initial_error=True)
 
 
 def fit_solid_arrow(width, height, *, description, image, render_fn, error_fn):

@@ -135,3 +135,21 @@ def test_real_gui_worker_converts_anonymous_upload_without_template(tmp_path,mon
         assert result['project_save']['status']=='saved'
     finally:
         jobs.close()
+
+
+@pytest.mark.parametrize('seed', [2026, 17422043362057672654])
+def test_production_objective_retains_a_complete_rhombus_checkpoint(seed):
+    from src.iCCModules.imageCompositeConverterAdaptiveSearch import ImageSearch, SearchPolicy, image_search
+    image = cv2.imread(str(ROOT/'artifacts/images_to_convert/AC0160_M.jpg'))
+    session = ImageSearch(SearchPolicy(seconds=25, max_seconds=25), seed=seed, render_budget=4096)
+    session.bind_reference(image)
+    session.description_assertions = description_assertions(DESCRIPTION)
+    checkpoints = []
+    session.on_validated = lambda *args: checkpoints.append(args)
+    with image_search(session):
+        result = fit_partitioned_rhombus(image.shape[1], image.shape[0], description=DESCRIPTION,
+            image=image, render_fn=render,
+            error_fn=lambda a,b: float(np.abs(a.astype(float)-b).mean()/255))
+    assert result is not None and result['quality']['passed'], result
+    validate_svg_assertions(result['svg'], description_assertions(DESCRIPTION))
+    assert session.validated and checkpoints

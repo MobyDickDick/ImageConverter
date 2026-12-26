@@ -25,8 +25,13 @@ def local_history(histories,incumbent,turn,rng):
 def active_fields(program, grayscale):
     """Exclude derived geometry, retain independent paint and gradient channels."""
     result = []
+    from src.iCCModules.imageCompositeConverterPrimitivePaint import paint_object_ordinal
+    ordinals = {}
     for obj in program['objects']:
         kind = obj['kind']
+        fallback = ordinals.get(kind, 0)
+        ordinal = paint_object_ordinal(obj,fallback,program)
+        ordinals[kind] = fallback+1
         if kind=='text':
             fields = [0,1,2,3,6]
         elif obj.get('owner') or obj.get('role')=='diagonal':
@@ -41,10 +46,17 @@ def active_fields(program, grayscale):
                 fields.remove(4)
         fixed_direction = any(r['kind']=='attached' and r.get('direction') is not None
                               and r['objects'][1]==obj['id'] for r in program.get('relations',[]))
-        if ('orientation' in obj or fixed_direction) and 4 in fields:
+        if ('orientation' in obj or 'tip_direction' in obj or fixed_direction) and 4 in fields:
             fields.remove(4)
-        if program.get('outline'):
+        paint = [c for c in program.get('paint_claims', [])
+                 if c['kind']==kind and c['claim']=='primitive_paint' and ordinal in c['indices']]
+        if any(c['fill']=='outline' for c in paint):
             fields = [f for f in fields if f not in (6,12,15,16)]
+        if any(c.get('white_stroke') for c in paint):
+            fields = [f for f in fields if f!=9]
+        if any(r['kind']=='vertices_on_circle' and r['objects'][1]==obj['id']
+               for r in program.get('relations', [])):
+            fields = [f for f in fields if f not in (0,1)]
         if program.get('no_gradient'):
             fields = [f for f in fields if f not in (12,16)]
         if any(c['kind']==kind and c['claim']=='gradient' for c in program.get('paint_claims',[])):
@@ -53,6 +65,8 @@ def active_fields(program, grayscale):
             fields = [] if obj['id']=='line_1' else [f for f in fields if not (kind=='line' and f==2)]
         if not grayscale:
             fields += [c for start in (6,9,12) if start in fields for c in (start+1,start+2)]
+        if any(c.get('stroke_family')=='gray' for c in paint):
+            fields = [f for f in fields if f not in (10,11)]
         result.append(tuple(fields))
     return result
 
@@ -76,7 +90,8 @@ def repair_parameters(program, values, width, height, grayscale):
         if obj.get('role')=='symbol':
             row[2] = min(row[2],max(width,height)*.24/width)
             row[4] = round(row[4]*4)/4
-    return p
+    from src.iCCModules.imageCompositeConverterScopedPaint import constrain_parameters
+    return constrain_parameters(program,p).reshape(-1,STRIDE)
 
 
 class BroadParameters:

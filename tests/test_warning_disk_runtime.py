@@ -121,3 +121,25 @@ def test_interior_warning_stroke_does_not_select_letter_badge_mode():
     params={}
     assert not apply_semantic_badge_description_rules(desc=DESCRIPTION,params=params)
     assert params.get('mode')!='semantic_badge'
+
+
+@pytest.mark.parametrize('seed',[17,18])
+def test_shared_search_finalizes_a_complete_warning_before_the_deadline(seed,tmp_path):
+    from src.iCCModules.imageCompositeConverterAdaptiveSearch import ImageSearch,SearchPolicy,image_search,vector_candidate_quality
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions,validate_svg_assertions
+    image=cv2.imread(str(ROOT/'artifacts/images_to_convert/GE0001_L.jpg'))
+    session=ImageSearch(SearchPolicy(seconds=10,max_seconds=10),seed=seed,render_budget=6000)
+    session.bind_reference(image)
+    session.description_assertions=description_assertions(DESCRIPTION)
+    with image_search(session):
+        result=fit(image)
+    if result is not None:
+        (tmp_path/'result.svg').write_text(result['svg'],encoding='utf-8')
+        (tmp_path/'quality.json').write_text(json.dumps(
+            vector_candidate_quality(image,result['rendered'],result['svg']),indent=2),encoding='utf-8')
+    assert result is not None and session.validated, (
+        None if result is None else vector_candidate_quality(image,result['rendered'],result['svg']))
+    assert result['search_control']['stop_reason']=='satisfactory'
+    validate_svg_assertions(result['svg'],session.description_assertions)
+    assert symbol_semantics(result['svg'])==1
+    assert measure_quality(image,result['svg'])['satisfactory']

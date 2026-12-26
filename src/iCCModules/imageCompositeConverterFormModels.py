@@ -49,8 +49,19 @@ def compare_form_models(models, *, image, render_fn, error_fn, validate_fn,
     turn = 0
     measure_quality = prepare_pixel_quality(image)
 
+    # Slow native renders still need room to finalize a fully checked winner.
+    # The reserve stays inside the original image deadline.
+    finalization_due = False
     def expired():
-        return session is not None and session.reason() is not None
+        nonlocal finalization_due
+        if session is None:
+            return False
+        if session.reason() is not None:
+            return True
+        if session.validated and best is not None:
+            reserve = min(session.policy.seconds*.25, max(.5, 4*(time.monotonic()-start)/max(1,rendered)))
+            finalization_due = min(session.limit,session.policy.max_seconds)-session.elapsed <= reserve
+        return finalization_due
 
     def rank(result, quality):
         return (bool(quality['passed']), -result['error'])
@@ -76,6 +87,10 @@ def compare_form_models(models, *, image, render_fn, error_fn, validate_fn,
             loss, error, svg, raster = measured
             if state['initial_error'] is None:
                 state['initial_error'] = error
+            # Some adapters promise that refinement preserves the measured
+            # analytic seed. Passing other gates cannot waive that promise.
+            if model.get('preserve_initial_error') and error > state['initial_error']+1e-9:
+                return
             if (state['best'] is not None and state['quality']['passed']
                     and error >= state['best']['error']):
                 return
@@ -110,6 +125,15 @@ def compare_form_models(models, *, image, render_fn, error_fn, validate_fn,
                 state['best'], state['quality'] = result, quality
             if best is None or rank(result, quality) > rank(best, best_quality):
                 best, best_quality = result, quality
+                # Family validation alone cannot certify the complete scene.
+                # Save only after the original description and vector gates pass.
+                if quality['passed'] and session is not None and session.is_reference(image):
+                    from src.iCCModules.imageCompositeConverterDescriptionLanguage import DescriptionRejected
+                    from src.iCCModules.imageCompositeConverterSearchPortfolio import validated_result
+                    try:
+                        validated_result(result,image)
+                    except DescriptionRejected:
+                        pass
 
         def counted(svg, width, height):
             nonlocal rendered, cache_hits
@@ -128,6 +152,7 @@ def compare_form_models(models, *, image, render_fn, error_fn, validate_fn,
         return _register_steps(model['parameters'], model['geometry_count'],
             model['build'], model['valid'], image, counted, error_fn, source+'_'+name,
             max_evaluations=render_budget, allow_portfolio=False, on_candidate=observed,
+            loss_fn=model.get('loss_fn'),
             reconsider_after=0,
             avoid_candidate=(lambda p: memory.avoids(name, p, model['geometry_count'])) if memory else None)
 
@@ -237,7 +262,7 @@ def compare_form_models(models, *, image, render_fn, error_fn, validate_fn,
             job.close()
     if stop != 'satisfactory':
         if expired():
-            stop = session.reason()
+            stop = 'validated_finalization_reserve' if finalization_due else session.reason()
         elif rendered >= render_budget:
             stop = 'render_limit'
     report = dict(attempts=attempts, selected_model=best['model'] if best else None,
