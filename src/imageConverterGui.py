@@ -979,6 +979,12 @@ class Jobs:
                             '--search-min-seconds','0']
             else:
                 model_seconds = max(.01,model_deadline-time.monotonic())
+                if native_model and not exploring and not component_mode and not sample_mode:
+                    # Give a complete native contract its allocated model phase,
+                    # rather than stopping at the profile's short initial slice.
+                    command += ['--search-seconds',str(model_seconds),
+                                '--search-max-seconds',str(model_seconds),
+                                '--search-min-seconds','0']
             complete_scene = program is not None and any(o['kind']=='text' for o in program['objects'])
             if exploring or complete_scene:
                 memory = self.directory / 'primitive-search-memory'
