@@ -115,6 +115,41 @@ def prepare_sample(data: bytes, width: int, height: int) -> str:
     return ET.tostring(root, encoding="unicode")
 
 
+def repair_sample_contract(svg, description, width, height):
+    """Repair an importable native sample before it becomes a topology baseline."""
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions
+    from src.iCCModules.imageCompositeConverterDescriptionScene import validate_known_geometry
+    assertions = description_assertions(description)
+    try:
+        validate_known_geometry(svg, assertions, complete_inventory=True)
+        return svg
+    except ValueError as original:
+        scene = assertions.get('description_scene',{})
+        pose_fields = {'orientation','tip_direction','side'}
+        if any(pose_fields & obj.keys() for obj in scene.get('objects',[])):
+            # Absolute directions can be repaired by the assembly pose search.
+            # Keep its original geometry when all pose-invariant obligations
+            # already hold; full assertions still gate every aligned result.
+            pose_scene = dict(scene,objects=[{k:v for k,v in obj.items() if k not in pose_fields}
+                                            for obj in scene['objects']])
+            try:
+                validate_known_geometry(svg,dict(assertions,description_scene=pose_scene),complete_inventory=True)
+            except ValueError:
+                pass
+            else:
+                return svg
+        from src.imageConverterDraftSearch import declared_program
+        from src.iCCModules.imageCompositeConverterSceneProgram import sample_parameters, program_svg, STRIDE
+        program = declared_program(description)
+        values = sample_parameters(program, svg, width, height, project=True) if program else None
+        if values is None:
+            raise original
+        from src.iCCModules.imageCompositeConverterCanvas import contain_svg
+        repaired = contain_svg(program_svg(program, values.reshape(-1,STRIDE), width, height), width, height)
+        validate_known_geometry(repaired, assertions, complete_inventory=True)
+        return repaired
+
+
 def parameters(root):
     """Editable paint/geometry values; paths with arc flags remain intact."""
     from PIL import ImageColor
@@ -168,7 +203,7 @@ def render_svg(svg, width, height):
     # Use the same private gradient adapters as the converter: this PyMuPDF
     # build otherwise paints native SVG gradients black during GUI validation.
     image = render_svg_to_numpy_inprocess(svg, width, height,
-        fitz_module=fitz, np_module=np, cv2_module=cv2, constrain_canvas=True)
+        fitz_module=fitz, np_module=np, cv2_module=cv2, constrain_canvas=True, prefer_standards=True)
     if image is None:
         raise ValueError("Das SVG konnte nicht gerendert werden.")
     if image.shape[:2] != (height, width):
@@ -179,6 +214,51 @@ def render_svg(svg, width, height):
     return cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
 
 
+def _refit_shared_models(source,output,description,*,seed,hard_deadline,initial_mse,initial_quality,template_error,started):
+    """Reuse the ordinary model portfolio and the current image's allowance."""
+    import numpy as np
+    from PIL import Image
+    from src.iCCModules.imageCompositeConverterAdaptiveSearch import current_search
+    from src.iCCModules.imageCompositeConverterNonCompositeRuntime import scene_reconstruction_fitters
+    from src.iCCModules.imageCompositeConverterModelSelection import ModelSelection
+    from src.imageConverterRecovery import atomic_svg
+    from src.imageConverterCatalog import atomic_json
+    session=current_search()
+    if session is None or session.reason() or time.monotonic()>=hard_deadline:
+        return None
+    with Image.open(source) as image:
+        target=np.asarray(image.convert('RGB'))
+    bgr=target[:,:,::-1].copy();h,w=target.shape[:2]
+    chooser=ModelSelection(target,description,render_svg)
+    def render_bgr(svg,width,height):
+        pixels=render_svg(svg,width,height)
+        return None if pixels is None else pixels[:,:,::-1].copy()
+    for fitter,name in scene_reconstruction_fitters():
+        if session.reason() or time.monotonic()>=hard_deadline:
+            break
+        def propose():
+            return fitter(w,h,description=description,image=bgr,render_fn=render_bgr,
+                          error_fn=lambda a,b:float(np.square(a.astype(float)-b.astype(float)).mean()))
+        outcome=chooser.attempt(name,propose)
+        if outcome.state!='passed':
+            continue
+        candidate=outcome.candidate;quality=candidate['selection_quality']
+        atomic_svg(output,candidate['svg'])
+        report=dict(result=True,passed=True,restarted_from_description=True,template_rejection=template_error,
+            description_error='',description_fit_method='shared_model_portfolio',selected_model=name,
+            search_seed=str(seed),initial_mse=initial_mse,initial_quality=initial_quality,
+            final_mse=quality['normalized_mse'],final_quality=quality,
+            # Resolving the recorded template rejection is an improvement,
+            # including when its baseline raster could not be measured.
+            improved=bool(template_error or (initial_mse is not None
+                          and quality['normalized_mse']<initial_mse-1e-10)),
+            evaluations=session.renderings,accepted=1,alignment=None,continuation=session.report(),
+            stop_reason='description_fit_complete',elapsed=round(time.monotonic()-started,2))
+        atomic_json(output.with_suffix('.json'),report)
+        return report
+    return None
+
+
 def refit_description(source, output, description, *, seed, hard_deadline, initial_mse,
                       initial_quality, template_error, started):
     """Discard an incompatible template and run the ordinary first-stage CLI.
@@ -186,6 +266,10 @@ def refit_description(source, output, description, *, seed, hard_deadline, initi
     This is description-based construction, never the removed raster recovery.
     The caller's deadline includes process startup and all fitting work.
     """
+    local=_refit_shared_models(source,output,description,seed=seed,hard_deadline=hard_deadline,
+        initial_mse=initial_mse,initial_quality=initial_quality,template_error=template_error,started=started)
+    if local is not None:
+        return local
     import csv
     import os
     import shutil
@@ -224,6 +308,13 @@ def refit_description(source, output, description, *, seed, hard_deadline, initi
     import hashlib
     from src.iCCModules.imageCompositeConverterAdaptiveSearch import current_search
     session = current_search()
+    # The semantic CLI accepts at most 10000 renders. Narrow the shared
+    # allowance before handing it over; counters and elapsed time survive.
+    session.render_budget = min(session.render_budget,10000)
+    if session.renderings >= session.render_budget:
+        report['stop_reason'] = 'render_limit'
+        atomic_json(output.with_suffix('.json'),report)
+        return report
     state = session.handoff(deadline=hard_deadline)
     state['source_sha256'] = hashlib.sha256(source.read_bytes()).hexdigest()
     handoff_path = folder/'search-context.json'
@@ -234,7 +325,7 @@ def refit_description(source, output, description, *, seed, hard_deadline, initi
         '--no-isolate-conversion', '--search-seconds', str(max(.01, remaining)),
         '--search-max-seconds', str(max(.01, remaining)), '--search-min-seconds', '0',
         '--search-seed', str(seed), '--fail-on-batch-failures',
-        '--search-budget', str(session.render_budget), '--search-context', str(handoff_path.resolve()),
+        '--search-budget', str(min(10000,max(32,session.render_budget))), '--search-context', str(handoff_path.resolve()),
         '--log-file', str((folder/'converter.log').resolve())]
     environment = dict(os.environ, PYTHONIOENCODING='utf-8', ICC_MAX_QUALITY_PASSES='0',
         IMAGE_CONVERTER_ISOLATE_SVG_RENDER='0', IMAGE_CONVERTER_REUSE_RENDER_WORKER='0',
@@ -354,8 +445,18 @@ def _refine(source: Path, sample: Path, output: Path, description: str, seconds:
     prepared = contain_svg(ET.tostring(root, encoding="unicode"), width, height)
     root = ET.fromstring(prepared)
     assertions = description_assertions(description)
+    try:
+        prepared = repair_sample_contract(prepared, description, width, height)
+        root = ET.fromstring(prepared)
+    except ValueError as exc:
+        return refit_description(source, output, description, seed=effective_seed,
+            hard_deadline=hard_deadline, initial_mse=None, initial_quality=None,
+            template_error=str(exc), started=started)
     from src.imageConverterTemplateTopology import TemplateTopology
     topology = TemplateTopology(prepared,width,height)
+    from src.iCCModules.imageCompositeConverterLineEvidence import UnresolvedTemplateLines, line_evidence
+    unresolved_lines = UnresolvedTemplateLines(target,prepared)
+    line_reference = line_evidence(target)
     # A compiled program is a proposal too: importing/repairing parameters may
     # change gradients, geometry or paint. Keep the actual SVG as the baseline.
     baseline_pixels = render_svg(prepared, width, height)
@@ -404,7 +505,7 @@ def _refine(source: Path, sample: Path, output: Path, description: str, seconds:
         if rendered is None:
             return dict(passed=False, result=False, stop_reason=current_search().reason() or 'render_failure',
                         description_error='', search_seed=str(effective_seed), elapsed=time.monotonic()-started)
-    accepted_input = bool(not initial_description_error and pixel_quality(target, rendered)['passed'])
+    accepted_input = bool(not initial_description_error and vector_candidate_quality(target, rendered, constrained)['passed'])
     final_svg = constrained
     best_mse = float(np.square(target.astype(np.float32)-rendered.astype(np.float32)).mean()/255**2)
     evaluations, accepted, alignment = (2 if constrained != prepared else 1), 0, None
@@ -432,7 +533,7 @@ def _refine(source: Path, sample: Path, output: Path, description: str, seconds:
                         description_error='', search_seed=str(effective_seed), elapsed=time.monotonic()-started)
         best_mse = float(np.square(target.astype(np.float32)-rendered.astype(np.float32)).mean()/255**2)
     final_svg = contained
-    quality = pixel_quality(target, rendered)
+    quality = vector_candidate_quality(target, rendered, final_svg)
     description_error = ""
     try:
         validate_svg_assertions(final_svg, assertions)
@@ -460,7 +561,7 @@ def _refine(source: Path, sample: Path, output: Path, description: str, seconds:
     deliverable = dict(svg=final_svg, rendered=rendered, error=description_error, quality=measured, rank=initial_order)
     if baseline_pixels is not None:
         baseline_rank, baseline_quality = ordering(prepared, baseline_pixels, baseline_error)
-        if (topology.error(final_svg) or baseline_rank < deliverable['rank'] or not
+        if (topology.error(final_svg) or unresolved_lines.error(final_svg) or baseline_rank < deliverable['rank'] or not
                 vector_quality_improves(deliverable['quality'],baseline_quality)):
             deliverable = dict(svg=prepared, rendered=baseline_pixels, error=baseline_error,
                                quality=baseline_quality, rank=baseline_rank)
@@ -468,7 +569,14 @@ def _refine(source: Path, sample: Path, output: Path, description: str, seconds:
         nonlocal deliverable
         if candidate is not None:
             candidate_svg, pixels = candidate['svg'], candidate['rendered']
-            if topology.error(candidate_svg):
+            if topology.error(candidate_svg) or unresolved_lines.error(candidate_svg):
+                return 1000.
+            from src.iCCModules.imageCompositeConverterDescriptionScene import validate_known_geometry
+            try:
+                validate_known_geometry(candidate_svg, assertions)
+            except ValueError:
+                # A lower pixel loss is still useful for exploration, but a
+                # broken connector/text relation cannot become the checkpoint.
                 return
             error = ''
             try:
@@ -476,13 +584,18 @@ def _refine(source: Path, sample: Path, output: Path, description: str, seconds:
             except ValueError as exc:
                 error = str(exc)
             rank, measured = ordering(candidate_svg, pixels, error)
-            if not vector_quality_improves(measured,deliverable['quality']):
+            from src.iCCModules.imageCompositeConverterAdaptiveSearch import _preserves_supported_lines
+            if not _preserves_supported_lines(measured,deliverable['quality']):
+                return
+            if not baseline_error and not vector_quality_improves(measured,initial_vector_quality):
                 return
             if rank >= deliverable['rank']:
                 return
             deliverable = dict(svg=candidate_svg, rendered=pixels, error=error, quality=measured, rank=rank)
         actual = float(np.square(target.astype(float)-deliverable['rendered'].astype(float)).mean()/255**2)
         progress = dict(result=True, search_seed=str(effective_seed), search_budget_seconds=seconds,
+            line_detection=dict(detected_segments=len(line_reference.lines),
+                                unresolved_template_lines=unresolved_lines.unresolved),
             initial_mse=initial_mse, initial_quality=initial_quality, final_mse=actual,
             final_quality=deliverable['quality'], improved=actual < initial_mse-1e-10,
             evaluations=evaluations, accepted=accepted, description_error=deliverable['error'],
@@ -491,109 +604,133 @@ def _refine(source: Path, sample: Path, output: Path, description: str, seconds:
         from src.iCCModules.imageCompositeConverterAdaptiveSearch import current_search
         active = current_search()
         if active is not None:
+            if deliverable['quality']['passed'] and not deliverable['error']:
+                from src.iCCModules.imageCompositeConverterAdaptiveSearch import candidate_scope
+                with candidate_scope('full_scene', 'template_checkpoint'):
+                    active.validate(dict(svg=deliverable['svg']), target)
             progress['continuation'] = active.report()
             progress['evaluations'] += active.evaluations
         atomic_svg(output, deliverable['svg'])
         atomic_json(output.with_suffix('.json'), progress)
     save_checkpoint()
     continuation = None
-    # A whole-assembly pose cannot correct a template's local vertex positions
-    # or stroke widths. Fit its own editable values before native exploration.
-    local_deadline = time.monotonic()+max(0., hard_deadline-time.monotonic())*.85
-    frontier_svg = deliverable['svg']
-    frontier_mse = float(deliverable['quality']['normalized_mse'])
-    def consider_local(candidate_svg):
-        nonlocal frontier_svg, frontier_mse, accepted
-        try:
-            validate_svg_assertions(candidate_svg, assertions)
-            if topology.error(candidate_svg):
-                return
-            candidate_pixels = render_svg(candidate_svg, width, height)
-            if candidate_pixels is None:
-                return
-            error = float(np.square(target.astype(float)-candidate_pixels.astype(float)).mean()/255**2)
-            current_search().measured(candidate_svg, error, source='template_local', scope='full_scene', valid=True)
-            if error < frontier_mse-1e-10:
-                frontier_svg, frontier_mse = candidate_svg, error
-                accepted += 1
-            save_checkpoint(dict(svg=candidate_svg, rendered=candidate_pixels))
-        except ValueError:
-            return
-    local_root = ET.fromstring(frontier_svg)
-    editable = parameters(local_root)
-    for geometry_step, paint_step in (((.5, 16.),)*4 + ((.25, 8.),)*4
-                                      + ((.125, 4.),)*4 + ((.0625, 2.),)*3 + ((.03125, 1.),)*3):
-        from src.iCCModules.imageCompositeConverterSampleAlignment import inscribed_triangle_variants, orient_assembly
-        for pose in (dict(dx=geometry_step), dict(dx=-geometry_step),
-                     dict(dy=geometry_step), dict(dy=-geometry_step),
-                     dict(sx=1+geometry_step/width, sy=1+geometry_step/width),
-                     dict(sx=1-geometry_step/width, sy=1-geometry_step/width)):
-            if time.monotonic() >= local_deadline or current_search().reason():
+    native_model = None
+    # A valid template can still encode a construction the local scalar search
+    # cannot repair. Let the ordinary native portfolio propose equivalent
+    # assemblies, subject to the same template and checkpoint gates.
+    from src.iCCModules.imageCompositeConverterNonCompositeRuntime import scene_reconstruction_fitters
+    from src.iCCModules.imageCompositeConverterModelSelection import ModelSelection
+    from src.iCCModules.imageCompositeConverterAdaptiveSearch import candidate_scope
+    model_deadline = time.monotonic()+max(0.,hard_deadline-time.monotonic())*.75
+    def render_model(svg,w,h):
+        if time.monotonic() >= model_deadline:
+            raise TimeoutError('template_model_allowance')
+        import fitz
+        import cv2
+        from src.iCCModules.imageCompositeConverterRendering import render_svg_to_numpy_inprocess
+        # Use the ordinary converter's analytic renderer for model fitting.
+        # Recheck its final bytes through the sample/GUI renderer below.
+        return render_svg_to_numpy_inprocess(svg,w,h,fitz_module=fitz,
+            np_module=np,cv2_module=cv2,constrain_canvas=False)
+    def render_final_model(svg,w,h):
+        if time.monotonic() >= model_deadline:
+            raise TimeoutError('template_model_allowance')
+        return render_svg(svg,w,h)[:,:,::-1].copy()
+    bgr = target[:,:,::-1].copy()
+    chooser = ModelSelection(bgr,description,render_final_model,scope='intermediate',
+        stop_fn=lambda: time.monotonic()>=model_deadline or bool(current_search().reason()))
+    for fitter,name in scene_reconstruction_fitters():
+        if chooser.stopped():
+            break
+        def propose():
+            with candidate_scope('intermediate',name):
+                return fitter(width,height,description=description,image=bgr,render_fn=render_model,
+                    error_fn=lambda a,b:float(np.square(a.astype(float)-b.astype(float)).mean()/255**2))
+        outcome = chooser.attempt(name,propose)
+        if outcome.candidate is not None and outcome.candidate.get('model_passed') is not False:
+            candidate = outcome.candidate
+            previous = deliverable['svg']
+            save_checkpoint(dict(svg=candidate['svg'],rendered=candidate['rendered'][:,:,::-1].copy()))
+            if (deliverable['svg'] != previous and deliverable['quality']['passed']
+                    and not deliverable['error']):
+                native_model = name
                 break
-            candidate_root = orient_assembly(ET.fromstring(frontier_svg), width, height, **pose)
-            consider_local(ET.tostring(candidate_root, encoding='unicode'))
-        local_root = ET.fromstring(frontier_svg)
-        for candidate_root in inscribed_triangle_variants(local_root, geometry_step*4):
-            if time.monotonic() >= local_deadline or current_search().reason():
-                break
-            consider_local(ET.tostring(candidate_root, encoding='unicode'))
-        local_root = ET.fromstring(frontier_svg)
-        editable = parameters(local_root)
-        for node, attribute, kind, index in editable:
-            if time.monotonic() >= local_deadline or current_search().reason():
-                break
-            original = node.get(attribute)
-            gray = kind == 'color' and original[1:3] == original[3:5] == original[5:7]
-            if gray and index != 0:
-                continue
-            for sign in (-1, 1):
-                if time.monotonic() >= local_deadline or current_search().reason():
-                    break
-                value = adjusted(original, kind, index,
-                    sign*(paint_step if kind == 'color' else geometry_step), attribute)
-                if gray:
-                    value = '#'+value[1:3]*3
-                node.set(attribute, value)
-                consider_local(ET.tostring(local_root, encoding='unicode'))
-            # Exploration may cross an image-metric valley. Delivery still
-            # requires the independent no-regression comparison above.
-            accepted_root = ET.fromstring(frontier_svg)
-            accepted_nodes = list(accepted_root.iter())
-            position = list(local_root.iter()).index(node)
-            node.set(attribute, accepted_nodes[position].get(attribute))
-        local_root = ET.fromstring(frontier_svg)
-        editable = parameters(local_root)
-    atomic_svg(output.with_name(output.stem+'-local.svg'), frontier_svg)
-    if time.monotonic() < hard_deadline and not current_search().reason():
-        from src.imageConverterDraftSearch import search
+    if native_model is None:
+        # A whole-assembly pose cannot correct a template's local vertex positions
+        # or stroke widths. Fit its own editable values before native exploration.
+        local_deadline = time.monotonic()+max(0., hard_deadline-time.monotonic())*.85
+        frontier_svg = deliverable['svg']
+        frontier_mse = float(deliverable['quality']['normalized_mse'])
+        frontier_loss = frontier_mse + .1*line_reference.measure(deliverable['rendered'])['violation']
+        def consider_local(candidate_svg):
+            nonlocal frontier_svg, frontier_mse, frontier_loss, accepted
+            try:
+                validate_svg_assertions(candidate_svg, assertions)
+                if topology.error(candidate_svg) or unresolved_lines.error(candidate_svg):
+                    return 1000.
+                candidate_pixels = render_svg(candidate_svg, width, height)
+                if candidate_pixels is None:
+                    return 1000.
+                error = float(np.square(target.astype(float)-candidate_pixels.astype(float)).mean()/255**2)
+                loss = error + .1*line_reference.measure(candidate_pixels)['violation']
+                current_search().measured(candidate_svg, error, source='template_local', scope='full_scene', valid=True)
+                if loss < frontier_loss-1e-10:
+                    frontier_svg, frontier_mse, frontier_loss = candidate_svg, error, loss
+                    accepted += 1
+                save_checkpoint(dict(svg=candidate_svg, rendered=candidate_pixels))
+                return loss
+            except ValueError:
+                return 1000.
+        from src.iCCModules.imageCompositeConverterLineEvidence import fit_native_lines
+        line_deadline = time.monotonic()+max(0.,local_deadline-time.monotonic())*.25
+        fit_native_lines(frontier_svg, consider_local, deadline=line_deadline, session=current_search())
+        from src.imageConverterSampleTriangles import fit_triangles
+        triangle_deadline=time.monotonic()+max(0.,local_deadline-time.monotonic())*.5
+        fit_triangles(frontier_svg,width,height,consider_local,deadline=triangle_deadline,
+                      session=current_search(),assertions=assertions)
+        from src.imageConverterSampleCircleTriangle import fit_template
+        fit_template(frontier_svg, width, height, consider_local,
+                     deadline=local_deadline, session=current_search(), assertions=assertions)
+        atomic_svg(output.with_name(output.stem+'-local.svg'), frontier_svg)
+        if time.monotonic() < hard_deadline and not current_search().reason():
+            from src.imageConverterDraftSearch import search
 
-        def consider_neighbor(svg, _quality):
-            if time.monotonic() >= hard_deadline or current_search().reason():
-                return
-            pixels = render_svg(svg, width, height)
-            if pixels is not None:
-                save_checkpoint(dict(svg=svg, rendered=pixels))
+            def consider_neighbor(svg, _quality):
+                if time.monotonic() >= hard_deadline or current_search().reason():
+                    return
+                try:
+                    validate_svg_assertions(svg, assertions)
+                except ValueError:
+                    # A rejected exploration proposal must not abort conversion
+                    # or replace the last valid deliverable.
+                    return
+                pixels = render_svg(svg, width, height)
+                if pixels is not None:
+                    save_checkpoint(dict(svg=svg, rendered=pixels))
 
-        # Draft search expects BGR and a wall-clock deadline; the template
-        # renderer/checkpoints above use RGB and the monotonic image deadline.
-        continuation = search(target[:, :, ::-1].copy(), description,
-            deadline=time.time()+max(0., hard_deadline-time.monotonic()),
-            seed=effective_seed, initial_svg=deliverable['svg'],
-            consider=consider_neighbor, progress=lambda _: None)
+            # Draft search expects BGR and a wall-clock deadline; the template
+            # renderer/checkpoints above use RGB and the monotonic image deadline.
+            continuation = search(target[:, :, ::-1].copy(), description,
+                deadline=time.time()+max(0., hard_deadline-time.monotonic()),
+                seed=effective_seed, initial_svg=deliverable['svg'],
+                consider=consider_neighbor, progress=lambda _: None)
     final_svg, rendered, description_error = deliverable['svg'], deliverable['rendered'], deliverable['error']
     quality = deliverable['quality']
     best_mse = float(np.square(target.astype(float)-rendered.astype(float)).mean()/255**2)
     selection_improved = vector_quality_score(quality) < vector_quality_score(initial_vector_quality)-1e-10
     report = dict(result=True, search_seed=str(effective_seed), search_budget_seconds=seconds,
+                  line_detection=dict(detected_segments=len(line_reference.lines),
+                                      unresolved_template_lines=unresolved_lines.unresolved),
                   initial_mse=initial_mse, final_mse=best_mse,
                   initial_quality=initial_quality, final_quality=quality,
                   improved=selection_improved, evaluations=evaluations,
                   accepted=accepted, description_error=description_error,
-                  stop_reason=('description_conflict' if best_mse <= 1e-12 and description_error else
+                  stop_reason=('template_model_accepted' if native_model else
+                               'description_conflict' if best_mse <= 1e-12 and description_error else
                                'native_search_accepted' if continuation and quality['passed'] and not description_error else
                                'quality_target_reached' if accepted_input and not description_error else
                                'sample_alignment_accepted' if quality and quality['passed'] else 'search_complete'),
-                  continuation=continuation, alignment=alignment,
+                  continuation=continuation, template_models=chooser.report(), selected_template_model=native_model, alignment=alignment,
                   alignment_search=alignment_search,
                   search_goal_reached=bool(preferred_quality(quality) and not description_error),
                   passed=bool(quality and quality["passed"] and not description_error),

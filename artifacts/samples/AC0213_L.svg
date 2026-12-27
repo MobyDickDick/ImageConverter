@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <svg
-   width="47"
-   height="60.207596"
-   viewBox="0 0 47 60.207596"
+   width="60.207596"
+   height="47"
+   viewBox="0 0 60.207596 47"
    role="img"
    aria-label="Ventilsymbol mit M"
    version="1.1"
@@ -77,23 +77,24 @@
        y1="26.900391"
        x2="48.75"
        y2="4.6503906"
-       gradientTransform="translate(-1.5,-2.6924044)" /></defs><!-- Ventil / Schleife --><path
+       gradientTransform="translate(-1.5000003,-2.6924043)" /></defs><!-- Ventil / Schleife --><path
      id="path4"
-     d="M 1,1.6083768 V 23.307596 L 23.5,12.707987 Z M 23.5,12.707987 46,23.307596 V 1.6083768 Z"
+     d="M 58.599219,1 H 36.9 L 47.499609,23.5 Z M 47.499609,23.5 36.9,46 h 21.699219 z"
      style="fill:url(#linearGradient12);stroke:#999999;stroke-width:2;stroke-dasharray:none;stroke-opacity:1" /><!-- Verbindung --><path
-     d="m 23.5,12.707596 v 14.8"
+     d="M 47.5,23.5 H 32.7"
      fill="none"
      stroke="#999999"
      stroke-width="2.2"
      id="path6" /><!-- Motor-Kreis --><circle
      cx="23.5"
-     cy="43.507595"
+     cy="-16.700001"
      r="15.6"
      fill="#f7f7f7"
      stroke="#999999"
      stroke-width="2.2"
-     id="circle6" /><!-- M als Pfad --><path
-     d="m 15.275,52.482597 v -17.95 h 3.434615 L 23.5,47.909358 28.290385,34.532597 H 31.725 v 17.95 H 28.832692 V 40.600203 l -4.067307,11.480633 h -2.53077 L 18.167308,40.600203 v 11.882394 z"
+     id="circle6"
+     transform="rotate(90)" /><!-- M als Pfad --><path
+     d="M 8.4749985,32.475 V 14.525 H 11.909613 L 16.699999,27.901761 21.490384,14.525 h 3.434615 v 17.95 H 22.032691 V 20.592606 L 17.965384,32.073239 H 15.434613 L 11.367306,20.592606 V 32.475 Z"
      fill="#666666"
      id="path7-7"
      style="stroke-width:1.0689" /></svg>

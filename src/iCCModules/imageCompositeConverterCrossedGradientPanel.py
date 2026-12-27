@@ -230,6 +230,25 @@ def fit_crossed_gradient_panel(width, height, *, description, image, render_fn, 
                 return False
         return max(v[colors+4:]) < min(v[colors],v[colors+2])-20
 
+    repaired_frame_seed = False
+    if stacked and not valid(np.asarray(p, dtype=float)):
+        # Observe sustained strips, excluding the central marks and diagonals.
+        # The outer bounding-box column may be antialiased paper, not the rim.
+        margin = min(max(2, int(np.ceil(w*.16))), max(2, min(w,h)//3))
+        strips = (
+            np.median(gray[y+h//4:y+3*h//4,x:x+margin], axis=0),
+            np.median(gray[y+h//4:y+3*h//4,x+w-margin:x+w], axis=0),
+            np.median(gray[y:y+margin,x+w//4:x+3*w//4], axis=1),
+            np.median(gray[y+h-margin:y+h,x+w//4:x+3*w//4], axis=1))
+        previous = list(p)
+        p[:4] = [x+np.argmin(strips[0])+.5, y+np.argmin(strips[2])+.5,
+                 x+w-margin+np.argmin(strips[1])+.5,
+                 y+h-margin+np.argmin(strips[3])+.5]
+        p[colors+3] = float(np.percentile([strip.min() for strip in strips],25))
+        repaired_frame_seed = bool(valid(np.asarray(p, dtype=float)))
+        if not repaired_frame_seed:
+            p[:] = previous
+
     def details(rendered):
         error = ((pixels-rendered.astype(float))**2).mean(axis=2)/255**2
         minus_error = float(error[max(0,my-1):min(height,my+mh+1),max(0,mx-1):min(width,mx+mw+1)].mean())
@@ -252,13 +271,17 @@ def fit_crossed_gradient_panel(width, height, *, description, image, render_fn, 
     def foreground_loss(reference, raster):
         quality = pixel_quality(reference, raster)
         return (quality['normalized_mse']+.02*(1-quality['foreground_iou'])
-                +.01*(1-quality['edge_alignment']))
+                +.01*(1-quality['edge_alignment'])
+                + (.001*details(raster)['profile_error_p95'] if repaired_frame_seed else 0.))
 
     result = _register(p,colors,build,valid,arr,render_fn,error_fn,'raster_crossed_gradient_panel_v1',
                        satisfactory_fn=lambda p,m: details(m[3])['passed'],
                        reconsider_after=0 if stacked else None,
                        initial_candidates=frame_seeds() if stacked else (),
                        eager_satisfactory=stacked,
+                       preserve_initial_error=repaired_frame_seed,
+                       seeded_order=not repaired_frame_seed,
+                       allow_portfolio=not repaired_frame_seed,
                        loss_fn=foreground_loss if stacked else None,
                        refinement_steps=(.5,.25,.125,.0625) if stacked else (1.,.5,.25,.125,.0625))
     if result is None:

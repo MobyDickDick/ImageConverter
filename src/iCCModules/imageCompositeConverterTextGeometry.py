@@ -13,6 +13,11 @@ def native_font(family,weight):
 
 
 def text_bounds(label, size, family='Arial', weight=700, anchor='middle'):
+    from src.iCCModules.imageCompositeConverterSystemFonts import system_text_bounds
+    installed = system_text_bounds(label, family, weight, anchor)
+    if installed is not None:
+        return np.asarray(installed)*size
+    # Match the Base-14 renderer only when the installed-font renderer is absent.
     font = native_font(family,weight)
     advance = 0.
     bounds = []
@@ -28,3 +33,19 @@ def text_bounds(label, size, family='Arial', weight=700, anchor='middle'):
     shift = advance*size*({'middle':.5,'end':1.}.get(anchor,0.))
     result[[0,2]] -= shift
     return result
+
+
+def parameters_from_ink_box(label, box, width, height, family='Arial', weight=700):
+    """Map observed ink bounds to the native advance/baseline coordinates."""
+    left,top,right,bottom = map(float,box)
+    bounds = text_bounds(label,1.,family,weight)
+    advance = native_font(family,weight).text_length(label,fontsize=1.)
+    if (not np.isfinite([left,top,right,bottom,width,height,advance,*bounds]).all()
+            or min(right-left,bottom-top,bounds[2]-bounds[0],bounds[3]-bounds[1],advance,width,height)<=0):
+        raise ValueError('Empty observed text bounds')
+    size = (bottom-top)/(bounds[3]-bounds[1])
+    horizontal_scale = (right-left)/(bounds[2]-bounds[0])
+    x = left-bounds[0]*horizontal_scale
+    baseline = top-bounds[1]*size
+    return np.array([x/width,(baseline-.35*size)/height,
+                     advance*horizontal_scale/width,size/height])

@@ -258,5 +258,8 @@ def test_uploaded_template_enters_the_same_search_after_alignment_fails(tmp_path
     initial_mse = np.square(render(seed).astype(float)-target).mean()/255**2
     report = refine(source, sample, output, 'Ein Kreis auf grauem Hintergrund.', 3.)
     assert report['restarted_from_description'] and report['passed'], report
+    assert report['description_fit_method']=='shared_model_portfolio'
+    assert report['continuation']['max_seconds']==3.
+    assert report['evaluations']==report['continuation']['renderings']>0
     assert report['final_mse'] < initial_mse*.1
     assert not any(n.tag.endswith('image') for n in ET.parse(output).getroot().iter())

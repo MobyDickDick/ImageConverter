@@ -32,11 +32,19 @@ def find_librsvg() -> str:
     return executable
 
 
-def render_librsvg(svg: str, width: int, height: int, *, executable: str | None = None):
-    completed = subprocess.run(
-        [executable or find_librsvg(), '--format', 'png', '--background-color', 'white',
-         '--width', str(width), '--height', str(height), '-'],
-        input=svg.encode('utf-8'), capture_output=True, timeout=30, check=True)
+def render_librsvg(svg: str, width: int, height: int, *, executable: str | None = None,
+                   timeout: float = 60, attempts: int = 2):
+    command = [executable or find_librsvg(), '--format', 'png', '--background-color', 'white',
+               '--width', str(width), '--height', str(height), '-']
+    for attempt in range(attempts):
+        try:
+            completed = subprocess.run(
+                command, input=svg.encode('utf-8'), capture_output=True,
+                timeout=timeout, check=True)
+            break
+        except subprocess.TimeoutExpired:
+            if attempt == attempts - 1:
+                raise
     image = cv2.imdecode(np.frombuffer(completed.stdout, dtype=np.uint8), cv2.IMREAD_COLOR)
     if image is None or image.shape[:2] != (height, width):
         raise ValueError('Independent renderer did not return the requested viewport')

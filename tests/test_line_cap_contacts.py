@@ -27,6 +27,31 @@ def test_butt_endpoint_can_still_touch_the_parent_stroke():
     assert not TemplateTopology(scene(25),80,80).error(scene(25.2))
 
 
+@pytest.mark.parametrize('transform',['','translate(3 2) rotate(17) scale(.8 1.2)',
+                                     'matrix(1 .2 .4 1 3 2)'])
+def test_internal_butt_marks_do_not_anchor_an_expanding_frame(transform):
+    def drawing(y,height):
+        return (f'<svg width="80" height="80"><g transform="{transform}">'
+                f'<rect x="10" y="{y}" width="30" height="{height}" fill="#ddd" stroke="gray"/>'
+                '<line x1="20" y1="11.25" x2="20" y2="35" stroke="black" stroke-width="2"/>'
+                '</g></svg>')
+    guard=TemplateTopology(drawing(10,30),80,80)
+    assert not guard.error(drawing(5,35))
+
+
+@pytest.mark.parametrize('cap',['butt','square','round'])
+@pytest.mark.parametrize('transform',['','translate(3 2) rotate(17) scale(.8 1.2)',
+                                     'matrix(1 .2 .4 1 3 2)'])
+def test_boundary_endpoint_cannot_move_inside_while_another_contact_survives(cap,transform):
+    def drawing(start):
+        return (f'<svg width="80" height="80"><g transform="{transform}">'
+                '<rect x="10" y="10" width="30" height="30" fill="none" stroke="gray"/>'
+                f'<line x1="20" y1="{start}" x2="20" y2="45" stroke="black" '
+                f'stroke-width="2" stroke-linecap="{cap}"/></g></svg>')
+    guard=TemplateTopology(drawing(10),80,80)
+    assert guard.error(drawing(14))
+
+
 def test_reported_saved_geometry_cannot_replace_connected_reference():
     folder=Path(__file__).parent/'fixtures/butt_cap_contact'
     guard=TemplateTopology((folder/'reference.svg').read_text(encoding='utf-8'),30,40)

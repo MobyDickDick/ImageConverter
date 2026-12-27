@@ -183,7 +183,8 @@ def _fit_down(width, height, *, image, render_fn, error_fn):
                 f'<circle cx="{p[0]:g}" cy="{p[1]:g}" r="{p[2]:g}" fill="{_hex(p[15:18])}" '
                 f'stroke="{_hex(p[18:21])}" stroke-width="{p[3]:g}"/>{lines}</svg>\n')
 
-    result = _register(parameters, 15, build, valid, arr, render_fn, error_fn, 'raster_circle_linework_v1')
+    result = _register(parameters, 15, build, valid, arr, render_fn, error_fn, 'raster_circle_linework_v1',
+                       preserve_initial_error=True)
     if result is None:
         return None
     # Each declared segment needs evidence, and all interior ink must be

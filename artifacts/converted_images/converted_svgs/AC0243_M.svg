@@ -1,16 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="30" height="40" viewBox="0 0 30 40">
-  <defs>
-    <linearGradient id="panelGradient" gradientUnits="userSpaceOnUse" x1="1.660" y1="3.035" x2="28.340" y2="3.035">
-      <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="55%" stop-color="#f5f5f5"/>
-      <stop offset="100%" stop-color="#ffffff"/>
-    </linearGradient>
-  <clipPath id="innerRect"><rect x="1.66" y="3.035" width="26.68" height="33.93"/></clipPath>
-  </defs>
-  <g data-output-variation="1" transform="translate(-0.0172 0.0517) rotate(-0.0510 15.0000 20.0000)">
-
-  <rect x="0" y="0" width="30" height="40" fill="#ffffff" stroke="none"/>
-  <rect x="1.660" y="3.035" width="26.680" height="33.930" fill="url(#panelGradient)" stroke="none"/>
-  <rect x="1.66" y="3.035" width="26.68" height="33.93" fill="none" stroke="#bebebe" stroke-width="0.80"/>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="30" height="40" viewBox="0 0 30 40" data-primitive-scene="1" overflow="hidden"><defs /><rect width="30" height="40" fill="#ffffff" data-role="background" /><g data-native-exploration="1" transform="matrix(0.877183745529 0 0 0.877183745529 1.1341691311 0.369784904013)"><g transform="matrix(0.902255458647 0 0 0.902255458647 2.9323332406 0.225566864662)"><g data-native-refinement="1" transform="matrix(1 0 0 0.992514489503 0 0.22295941093)"><rect x="11.52891" y="24.54751" width="6.41392" height="10.47591" transform="rotate(0.00000 15.00000 30.00000)" id="rect_0" fill="#d9d9d9" stroke="#959595" stroke-width="1.07407" stroke-linejoin="round" /><polygon points="12.43154,15.53253 7.04180,19.40259 7.04180,11.66247" id="triangle_0" fill="#cacaca" stroke="#9d9d9d" stroke-width="0.75036" stroke-linejoin="round" /><polygon points="2.21573,3.65654 -2.69487,7.52660 -2.69487,-0.21352" id="triangle_1" fill="#cacaca" stroke="#9d9d9d" stroke-width="1.31529" stroke-linejoin="round" transform="matrix(1.1727734050825767 0.0 0.0 1.1727734050825767 0.17960832098764473 -0.6317528666206447)" /><line x1="10.61902" y1="18.16471" x2="10.61902" y2="35.61338" id="line_0" fill="#fefefe" stroke="#9d9d9d" stroke-width="1.00723" stroke-linejoin="round" /><line x1="17.90755" y1="18.77683" x2="18.13736" y2="35.19116" id="diagonal_0" fill="#f3f3f3" stroke="#9d9d9d" stroke-width="1.25753" stroke-linejoin="round" /></g></g></g></svg>

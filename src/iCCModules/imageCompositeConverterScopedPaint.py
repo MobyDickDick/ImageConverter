@@ -15,6 +15,8 @@ def scoped_paint_claims(text):
     """Consume complete supported clauses; retain unknown claims for rejection."""
     claims = []
     rest = text
+    from src.iCCModules.imageCompositeConverterPrimitivePaint import primitive_paint_claims
+    claims.extend(primitive_paint_claims(text))
     for kind, noun in NOUNS.items():
         subject = r'\b(?:beide|die beiden|alle|sämtliche)\s+' + noun + r'\s+haben\s+'
         patterns = (
@@ -39,7 +41,12 @@ def constrain_parameters(program, parameters):
     """Project only explicitly declared paint relationships, without raster data."""
     from src.iCCModules.imageCompositeConverterSceneProgram import STRIDE
     values = np.asarray(parameters).reshape(len(program['objects']), STRIDE).copy()
-    for claim in program.get('paint_claims', []):
+    claims = program.get('paint_claims', [])
+    from src.iCCModules.imageCompositeConverterPrimitivePaint import constrain_primitive_paint
+    primitive = [c for c in claims if c['claim'] in {'primitive_paint','unresolved_paint_scope'}]
+    for claim in claims:
+        if claim['claim'] in {'primitive_paint','unresolved_paint_scope'}:
+            continue
         indices = [i for i, obj in enumerate(program['objects']) if obj['kind'] == claim['kind']]
         if not indices:
             continue
@@ -53,52 +60,36 @@ def constrain_parameters(program, parameters):
                     dark = np.clip(values[i, 12:15].mean(), .16, min(.74, light-.06))
                     values[i, 6:9] = light
                     values[i, 12:15] = dark
+    values = constrain_primitive_paint(program, values, primitive)
     return values.ravel()
 
 
 def validate_scoped_paint(svg, claims):
     if not claims:
         return
+    from src.iCCModules.imageCompositeConverterPrimitivePaint import validate_primitive_paint
+    validate_primitive_paint(svg, [c for c in claims if c['claim'] in {'primitive_paint','unresolved_paint_scope'}])
+    claims = [c for c in claims if c['claim'] not in {'primitive_paint','unresolved_paint_scope'}]
+    if not claims:
+        return
     from src.iCCModules.imageCompositeConverterSvgStyles import inline_simple_svg_styles
-    from src.iCCModules.imageCompositeConverterRepresentation import path_points, EXCLUDED
-    from src.iCCModules.imageCompositeConverterStrokeConstraints import width_bindings
+    from src.iCCModules.imageCompositeConverterDescriptionScene import native_scene_geometry
     root = ET.fromstring(inline_simple_svg_styles(svg))
-    widths = {id(node): factor*width for node, attr, factor, width, _ in width_bindings(root)
-              if attr == 'stroke-width'}
     gradients = {node.get('id'): node for node in root.iter()
                  if node.tag.rsplit('}', 1)[-1] == 'linearGradient'}
-    shapes = []
-
-    def visit(node, inherited=None):
-        tag = node.tag.rsplit('}', 1)[-1]
-        if tag in EXCLUDED or node.get('display') == 'none':
-            return
-        style = dict(inherited or {'fill': 'black', 'fill-opacity': '1', 'opacity': '1'})
-        for key in style:
-            if node.get(key) is not None:
-                style[key] = node.get(key)
-        kind = tag
-        if tag in {'polygon', 'path'}:
-            paths = path_points(node)
-            if len(paths) == 1 and paths[0][1]:
-                points = paths[0][0]
-                if len(points) > 3 and np.allclose(points[0], points[-1]):
-                    points = points[:-1]
-                if len(points) == 3:
-                    kind = 'triangle'
-        if tag == 'rect' and node.get('width') == node.get('height'):
-            kind = 'square'
-        background = (tag == 'rect' and node.get('stroke', 'none') == 'none'
-                      and node.get('width') == root.get('width') and node.get('height') == root.get('height')
-                      and float(node.get('x','0')) == 0 and float(node.get('y','0')) == 0)
-        if not background and kind in NOUNS:
-            shapes.append((kind, node, style))
-        for child in node:
-            visit(child, style)
-    visit(root)
+    native = native_scene_geometry(svg, ignore_canvas_background=not any(
+        c['kind'] in {'rect','square','rhombus'} for c in claims), include_nodes=True)
+    shapes, widths = [], {}
+    for shape in native:
+        node = shape['_node']
+        style = dict(shape['paint'], opacity='1', **{'fill-opacity':str(shape['fill_opacity'])})
+        if not shape['paint_visible']:
+            style['opacity'] = '0'
+        widths[id(node)] = float(np.sqrt(np.max(np.linalg.eigvalsh(shape['stroke_tensor']))))
+        shapes.append((shape['kinds'], node, style))
     for claim in claims:
-        selected = [(node, style) for kind, node, style in shapes
-                    if kind == claim['kind'] or (claim['kind'] == 'rect' and kind == 'square')]
+        selected = [(node, style) for kinds, node, style in shapes
+                    if claim['kind'] in kinds]
         if not selected:
             raise ValueError('scoped_paint:missing_objects')
         if claim['claim'] == 'equal_stroke':

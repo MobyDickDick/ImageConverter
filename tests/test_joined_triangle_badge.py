@@ -117,6 +117,7 @@ def test_labels_and_three_shared_apices_are_checked_on_the_output():
 
 
 @pytest.mark.parametrize('text',['Ein Kreis.',None])
+@pytest.mark.per_test_timeout(240, fail_on_timeout=True)
 def test_failed_population_replays_real_candidates_and_uses_larger_work_budget(tmp_path,text):
     # This independent raster cannot be explained by a single circle. A larger
     # work budget must continue the search, even when the incumbent stays equal.
@@ -129,7 +130,10 @@ def test_failed_population_replays_real_candidates_and_uses_larger_work_budget(t
         def observed(svg,w,h):
             calls.append(svg)
             return render(svg,w,h)
-        result=evolve_primitives(image,text or description(),observed,seed=seed,seconds=10,
+        # This checks a fixed render-work prefix, not machine speed. Keep the
+        # wall-clock guard generous enough for slower CI renderers; the four
+        # searches remain below the manual five-minute limit together.
+        result=evolve_primitives(image,text or description(),observed,seed=seed,seconds=60,
                                   max_evaluations=budget)
         return result,calls
     first,a=run(17,64); replay,b=run(17,64); other,c=run(18,64); longer,d=run(17,128)

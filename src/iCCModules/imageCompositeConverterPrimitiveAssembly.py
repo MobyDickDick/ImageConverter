@@ -5,6 +5,7 @@ measurements, and the existing renderer and full-scene gates judge the assembly.
 """
 from copy import deepcopy
 import math
+import re
 
 import cv2
 import numpy as np
@@ -17,6 +18,12 @@ def assembly_program(description):
     from src.imageConverterDraftSearch import declared_program
     program = declared_program(description)
     if not program or program.get('relation_support')!='bounded':
+        return None
+    # This assembler observes solid fill and stroke, never gradient stops.
+    # Legacy paint requirements may not yet appear in paint_claims.
+    if (not program.get('no_gradient')
+            and re.search(r'farb(?:verlauf|übergang|uebergang)|gradient',
+                          str(description or '').casefold())):
         return None
     if (not program['objects'] or len(program['objects'])>12
             or any(o['kind'] not in {'circle','line','text'} for o in program['objects'])
@@ -194,6 +201,8 @@ def fit_primitive_assembly(width,height,*,description,image,render_fn,error_fn):
     if proposal is None:
         return None
     observed,background = proposal
+    from src.iCCModules.imageCompositeConverterLineEvidence import line_evidence
+    line_reference=line_evidence(pixels)
     objects = program['objects']; count = len(objects); geometry_count = 6*count
     positions = {obj['id']:i for i,obj in enumerate(objects)}
     pose = []; paint = []
@@ -276,6 +285,8 @@ def fit_primitive_assembly(width,height,*,description,image,render_fn,error_fn):
                 raster = render_fn(build(candidate),width,height)
                 if raster is None or not valid(candidate):
                     continue
+                # Compare lettering at equal observed bounds. Shared body
+                # edges must not choose a font by accidental ribbon overlap.
                 loss = float(np.square(pixels-raster).mean())
                 if best is None or loss<best[0]:
                     best = loss,candidate,family,weight
@@ -287,10 +298,11 @@ def fit_primitive_assembly(width,height,*,description,image,render_fn,error_fn):
     def satisfactory(p,measured):
         from src.iCCModules.imageCompositeConverterAdaptiveSearch import pixel_quality
         quality = pixel_quality(image,measured[3])
-        return valid(p) and quality['foreground_iou']>=.90 and quality['edge_alignment']>=.88
+        return (valid(p) and quality['foreground_iou']>=.90 and quality['edge_alignment']>=.88
+                and line_reference.measure(measured[3])['passed'])
 
     fitted = _register(seed,geometry_count,build,valid,image,render_fn,error_fn,
-                       'primitive_assembly_v1',satisfactory_fn=satisfactory,
+                       'primitive_assembly_v1',loss_fn=error_fn,satisfactory_fn=satisfactory,
                        eager_satisfactory=True,reconsider_after=0,preserve_initial_error=True,
                        max_evaluations=1400)
     if fitted:

@@ -339,3 +339,124 @@ def test_stale_worker_report_and_cached_gui_result_cannot_hide_intrusion(library
     finally:
         restored.close()
         manager.close()
+
+
+@pytest.mark.parametrize('scale', [.6, 2.7])
+def test_scaled_text_component_localization_keeps_original_svg_and_pixel_gates(library, scale):
+    from src.iCCModules.imageCompositeConverterAdaptiveSearch import vector_candidate_quality
+    folder = library/'artifacts/converted_images/converted_svgs'
+    donor = folder/'motor.svg'
+    before = donor.read_bytes()
+    source = f'''<svg xmlns="http://www.w3.org/2000/svg" width="160" height="120">
+      <defs><linearGradient id="independent"><stop stop-color="#f2f2f2"/><stop offset="1" stop-color="#eeeeee"/></linearGradient></defs>
+      <g transform="translate(10 20) scale({scale})">
+        <line x1="0" y1="14" x2="18" y2="14" stroke="#808080" stroke-width="2"/>
+        <circle cx="30" cy="14" r="12" fill="url(#independent)" stroke="#808080" stroke-width="2"/>
+        <text x="30" y="21" text-anchor="middle" fill="#666666" font-family="Arial" font-weight="bold" font-size="19">M</text>
+      </g></svg>'''
+    target = components.render_components(source, 160, 120)
+    svg, refs, _ = components.compose_components('SVG-Bauteil: motor.svg', target, seconds=10.)
+    components.validate_components(svg, 'SVG-Bauteil: motor.svg')
+    quality = vector_candidate_quality(target, components.render_components(svg, 160, 120), svg)
+    assert quality['passed'], (refs, quality)
+    assert donor.read_bytes() == before
+    assert [n.text for n in ET.fromstring(svg).iter() if n.tag.endswith('}text')] == ['M']
+
+
+
+def fitted_text_assembly(library):
+    component=components.load_component('motor.svg',0)
+    drawing=ET.Element('{'+components.NS+'}svg',width='70',height='80',viewBox='0 0 70 80',overflow='hidden')
+    drawing.append(components.placed_component(component,10,20,1,text_adjustments={0:[1,-1,1,.85]}))
+    return drawing
+
+
+def test_native_component_text_fit_preserves_label_face_and_source_geometry(library):
+    donor=library/'artifacts/converted_images/converted_svgs/motor.svg'
+    before=donor.read_bytes()
+    drawing=fitted_text_assembly(library)
+    svg=ET.tostring(drawing,encoding='unicode')
+    components.validate_components(svg,'SVG-Bauteil: motor.svg bei 10 20 skaliert 1')
+    text=next(n for n in drawing.iter() if n.tag.endswith('}text'))
+    assert text.text=='M' and text.get('font-family')=='Arial' and text.get('font-size')=='19'
+    assert next(n for n in drawing.iter() if n.tag.endswith('}circle')).get('r')=='12'
+    assert donor.read_bytes()==before
+
+
+@pytest.mark.parametrize('damage',['label','face','body','clipped','nonfinite','unbounded'])
+def test_component_text_fit_does_not_authorize_other_mutations(library,damage):
+    drawing=fitted_text_assembly(library)
+    text=next(n for n in drawing.iter() if n.tag.endswith('}text'))
+    if damage=='label':text.text='W'
+    elif damage=='face':text.set('font-family','Times New Roman')
+    elif damage=='body':next(n for n in drawing.iter() if n.tag.endswith('}circle')).set('r','13')
+    elif damage=='clipped':
+        component=components.load_component('motor.svg',0)
+        drawing[0]=components.placed_component(component,10,20,1,text_adjustments={0:[0,0,1,2]})
+    elif damage=='nonfinite':text.set('data-svg-text-fit','nan 0 1 1')
+    else:text.set('data-svg-text-fit','100 0 1 1')
+    with pytest.raises(ValueError):
+        components.validate_components(ET.tostring(drawing,encoding='unicode'),
+            'SVG-Bauteil: motor.svg bei 10 20 skaliert 1')
+
+
+
+def generated_canvas_component(library):
+    donor=library/'artifacts/converted_images/converted_svgs/canvas.svg'
+    donor.write_text('<svg xmlns="http://www.w3.org/2000/svg" width="45" height="40" viewBox="0 0 45 40">'
+        '<rect width="45" height="40" fill="#fdfdfd" data-role="background"/>'
+        '<rect x="20" y="12" width="12" height="16" fill="#6b8e23" stroke="#222222" stroke-width="2"/></svg>')
+    return donor
+
+
+def test_generated_canvas_margin_preserves_original_paint_and_visible_pose(library):
+    from src.iCCModules.imageCompositeConverterAdaptiveSearch import vector_candidate_quality
+    donor=generated_canvas_component(library);before=donor.read_bytes()
+    target=components.render_components('<svg xmlns="http://www.w3.org/2000/svg" width="26" height="30">'
+        '<rect width="26" height="30" fill="#fdfdfd"/>'
+        '<rect x="8" y="6" width="12" height="16" fill="#6b8e23" stroke="#222222" stroke-width="2"/></svg>',26,30)
+    description='SVG-Bauteil: canvas.svg bei -12 -6 skaliert 1'
+    svg,refs,_=components.compose_components(description,target,seconds=5.)
+    components.validate_components(svg,description)
+    assert refs[0]['placement']==[-12.,-6.,1.]
+    assert vector_candidate_quality(target,components.render_components(svg,26,30),svg)['passed']
+    assert any(n.get('data-role')=='background' for n in ET.fromstring(svg).iter())
+    assert donor.read_bytes()==before
+
+
+@pytest.mark.parametrize('damage',['smaller','transformed'])
+def test_component_viewport_crop_cannot_hide_a_changed_canvas(library,damage):
+    generated_canvas_component(library)
+    description='SVG-Bauteil: canvas.svg bei -12 -6 skaliert 1'
+    svg,_,_=components.compose_components(description,np.full((30,26,3),253,np.uint8),seconds=2.)
+    drawing=ET.fromstring(svg)
+    identifier=drawing.get('clip-path')[5:-1]
+    clip=next(n for n in drawing.iter() if n.get('id')==identifier)
+    if damage=='smaller':clip[0].set('width','25')
+    else:clip.set('transform','translate(1 0)')
+    with pytest.raises(ValueError):
+        components.validate_components(ET.tostring(drawing,encoding='unicode'),description)
+
+
+def test_colored_canvas_backing_still_counts_as_physical_paint(library):
+    donor=generated_canvas_component(library)
+    donor.write_text(donor.read_text().replace('#fdfdfd','#204080'))
+    with pytest.raises(ValueError,match='Zeichenfläche'):
+        components.compose_components('SVG-Bauteil: canvas.svg bei -12 -6 skaliert 1',
+                                      np.full((30,26,3),255,np.uint8),seconds=2.)
+
+
+def test_component_letter_is_refitted_as_native_text_without_rewriting_donor(library):
+    from src.iCCModules.imageCompositeConverterAdaptiveSearch import vector_candidate_quality
+    donor=library/'artifacts/converted_images/converted_svgs/motor.svg';before=donor.read_bytes()
+    target=components.render_components('<svg xmlns="http://www.w3.org/2000/svg" width="70" height="60">'
+        '<defs><linearGradient id="independent"><stop stop-color="#f2f2f2"/><stop offset="1" stop-color="#eeeeee"/></linearGradient></defs>'
+        '<line x1="10" y1="30" x2="28" y2="30" stroke="#808080" stroke-width="2"/>'
+        '<circle cx="40" cy="30" r="12" fill="url(#independent)" stroke="#808080" stroke-width="2"/>'
+        '<text x="40" y="35" text-anchor="middle" fill="#666666" font-family="Arial" font-weight="bold" font-size="16">M</text></svg>',70,60)
+    svg,refs,_=components.compose_components('SVG-Bauteil: motor.svg',target,seconds=10.)
+    components.validate_components(svg,'SVG-Bauteil: motor.svg')
+    assert vector_candidate_quality(target,components.render_components(svg,70,60),svg)['passed'],refs
+    assert refs[0]['text_adjustments']
+    assert [n.text for n in ET.fromstring(svg).iter() if n.tag.endswith('}text')]==['M']
+    assert donor.read_bytes()==before

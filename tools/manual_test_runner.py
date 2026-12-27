@@ -46,8 +46,6 @@ def load_plan(path=PLAN):
             or any(not isinstance(value,str) for value in plan[key])
             for key in ('new','exclude_files','exclude_nodes'))):
         raise ValueError('new, exclude_files und exclude_nodes müssen Listen von Zeichenketten sein.')
-    if not plan.get('new'):
-        raise ValueError('Der Testplan enthält keine neuen Tests.')
     for selector in plan['new']:
         file = selector.split('::', 1)[0]
         resolved = (ROOT/file).resolve()
@@ -385,6 +383,8 @@ def run_stage(stage, plan, *, show_report=False, resume=False):
                 journal.errors.append('Detailprotokoll: '+str(exc))
             print('    Details: '+str(target), flush=True)
 
+    if stage=='new' and not files:
+        print('Keine neuen Testfälle im Plan; keine Tests gestartet. Bestehende Tests gehören zu rest.', flush=True)
     print(f'Stufe {stage}: {len(files)} Module; je Test {SECONDS}s. Protokolle: {folder}', flush=True)
     try:
         for i, file in enumerate(files, 1):
@@ -396,7 +396,8 @@ def run_stage(stage, plan, *, show_report=False, resume=False):
                                     if r['nodeid'].startswith(file+'::') and r['status'] != 'not_run'])
             except (OSError, ValueError) as exc:
                 record(dict(nodeid=file, status='error', detail=str(exc)))
-        report['status'] = stage_status(report['results'])
+        empty_new = (stage=='new' and plan.get('new')==[] and not files and not report['results'])
+        report['status'] = 'passed' if empty_new else stage_status(report['results'])
     except KeyboardInterrupt:
         report['status'] = 'interrupted'
         print('Manueller Abbruch; weitere Tests werden nicht gestartet.')
@@ -444,6 +445,14 @@ def main(argv=None):
         lock = acquire_lock(OUTPUT/'rest.lock')
         if lock is None:
             print('Ein Testlauf ist bereits aktiv; kein paralleler Lauf gestartet.')
+            for stage in ('new','rest'):
+                try:
+                    current = json.loads((OUTPUT/f'latest-{stage}.json').read_text(encoding='utf-8'))
+                except (OSError,ValueError):
+                    continue
+                if current.get('status')=='running':
+                    print(f"Gemeldete aktive Stufe: {stage}; Protokolle: {current.get('folder',OUTPUT)}")
+            print('Die Sperre wird vom laufenden Prozess gehalten; die Sperrdatei nicht löschen.')
             return 2
         try:
             return run_stage(args.stage, plan, show_report=args.report, **({'resume': True} if args.resume else {}))

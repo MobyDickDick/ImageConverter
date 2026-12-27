@@ -54,6 +54,7 @@ def test_export_uses_independent_preview_comparison_too(delivery_job,monkeypatch
     shutil.copyfile(FIXTURE/'improved.svg',folder/'result.svg')
     monkeypatch.setattr(gui,'result_inventory_error',lambda *a,**k:'')
     monkeypatch.setattr(gui,'result_known_geometry_error',lambda *a,**k:'')
+    monkeypatch.setattr(gui,'template_structure_error',lambda *a,**k:'')
     monkeypatch.setattr(gui,'saved_svg_quality',lambda *a:dict(passed=False))
     calls=[]
     def compare(job,candidate,reference):

@@ -114,11 +114,23 @@ def journal(path):
     return [json.loads(line) for line in path.read_text(encoding='utf-8').splitlines()] if path.exists() else []
 
 
+def case_description(mapping, filename):
+    """Keep invalid frozen input as a failed case instead of losing its shard."""
+    from src.iCCModules.imageCompositeConverterNaming import getBaseNameFromFileImpl
+    from src.iCCModules.imageCompositeConverterPerceptionReflection import Reflection
+    from src.iCCModules.imageCompositeConverterSimilarity import SimilarityReferenceError
+    name = getBaseNameFromFileImpl(filename)
+    try:
+        description, _ = Reflection(mapping).parseDescription(name, filename)
+        return description, None
+    except SimilarityReferenceError as exc:
+        return mapping.get(name, ''), str(exc)
+
+
 def run_case(case, arm, checkout, destination, memory, manifest):
     import cv2
     from src.iCCModules.imageCompositeConverterDescriptions import loadDescriptionMappingImpl
     from src.iCCModules.imageCompositeConverterNaming import getBaseNameFromFileImpl
-    from src.iCCModules.imageCompositeConverterPerceptionReflection import Reflection
     from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions, validate_svg_assertions
     from tools.evaluate_svg_text_baseline import render_librsvg
     from tools.run_plan_b_variations import measure_quality
@@ -163,9 +175,9 @@ def run_case(case, arm, checkout, destination, memory, manifest):
     comparisons = [e for e in events if e.get('event') == 'form_model_comparison_finished']
     mapping = loadDescriptionMappingImpl(str(ROOT/manifest['descriptions']),
                                         get_base_name_from_file_fn=getBaseNameFromFileImpl)
-    description, _ = Reflection(mapping).parseDescription(getBaseNameFromFileImpl(filename), filename)
+    description, description_error = case_description(mapping, filename)
     certification_started = time.monotonic()
-    quality, independent, semantics, semantic_failure, svg_hash = None, None, False, None, None
+    quality, independent, semantics, semantic_failure, svg_hash = None, None, False, description_error, None
     vectors = list((output/'converted_svgs').glob('*.svg'))
     if len(vectors) > 1:
         raise ValueError('Unexpected extra CLI outputs')
@@ -173,25 +185,28 @@ def run_case(case, arm, checkout, destination, memory, manifest):
         svg = vectors[0].read_text(encoding='utf-8')
         svg_hash = sha(vectors[0])
         image = cv2.imread(str(ROOT/case['image']))
-        quality = measure_quality(image, svg, description=description)
-        independent = measure_quality(image, svg, render_fn=render_librsvg, description=description)
+        quality = measure_quality(image, svg, description=None if description_error else description)
+        independent = measure_quality(image, svg, render_fn=render_librsvg,
+                                      description=None if description_error else description)
         try:
             validate_svg_assertions(svg, description_assertions(description))
-            semantics = True
+            semantics = description_error is None
         except ValueError as exc:
-            semantic_failure = str(exc)
+            semantic_failure = description_error or str(exc)
         if case['name'] in manifest['training_names']:
             from tools.evaluate_disk_arrow_recheck import symbol_semantics
             direction = 'left' if case['name'].startswith('GE0039') else 'right'
             semantics = semantics and symbol_semantics(svg, direction) == 1
     reasons = []
+    if description_error:
+        reasons.append('description_contract')
     if timed_out:
         reasons.append('process_timeout')
     if returncode not in (0,):
         reasons.append('cli_execution_error')
     if not vectors:
         reasons.append('no_exported_vector')
-    elif not semantics:
+    elif not semantics and 'description_contract' not in reasons:
         reasons.append('description_contract')
     for renderer, metrics in (('mupdf', quality), ('librsvg', independent)):
         if metrics and not metrics['satisfactory']:

@@ -81,8 +81,8 @@ def description_object_limits(text):
             inventory['text'] = 1
         return inventory
     words = re.sub(r'"[^"\n]*"|„[^“\n]*“', '', text).casefold()
-    from src.iCCModules.imageCompositeConverterDescriptionScene import mask_symmetry_line_references
-    words = mask_symmetry_line_references(words)
+    from src.iCCModules.imageCompositeConverterDescriptionScene import mask_symmetry_line_references, mask_handle_line_appositions
+    words = mask_handle_line_appositions(mask_symmetry_line_references(words))
     # Keep the fitter's original wording intact; this is an inventory synonym.
     words = re.sub(r'\brechteckig[enrms]*\s+feld\b', 'rechteck', words)
     words = re.sub(r'\brechteckfl(?:ä|ae)che\b', 'ein rechteck', words)
@@ -101,7 +101,7 @@ def description_object_limits(text):
     square_head = bool(re.search(r'\bquadrat\s+(?:anstelle von|statt(?:\s+eines)?)\s+(?:dem\s+|einem\s+)?kreis(?:es)?\b', words))
     if square_head:
         words = re.sub(r'\b(?:anstelle von|statt(?:\s+eines)?)\s+(?:dem\s+|einem\s+)?kreis(?:es)?\b', '', words)
-    numbers = dict(ein=1, eine=1, einen=1, einem=1, einer=1, eins=1, zwei=2, drei=3, vier=4,
+    numbers = dict(ein=1, eine=1, einen=1, einem=1, einer=1, eines=1, eins=1, zwei=2, drei=3, vier=4,
                    fünf=5, sechs=6, sieben=7, acht=8, neun=9, zehn=10, beide=2, beiden=2)
     count = r'('+ '|'.join(numbers)+r'|[0-9]+)'
     adjective = (r'(?:(?:gerad|horizontal|vertikal|waagerecht|waagrecht|senkrecht|diagonal|'
@@ -109,9 +109,10 @@ def description_object_limits(text):
                  r'durchgehend|gestrichelt|dünn|schmal|breit|klein|gross|groß|ungefüllt|gefüllt|'
                  r'ganz|sehr|fein|hochkant(?:ig)?|hoh|lang)[enrms]*[,\s]+|'
                  r'(?!(?:liegen|stehen|sitzen|verlaufen|enthalten|haben|zeigen|tragen|berühren|'
-                 r'zwischen|neben|hinter|unter|über|oder|sowie|untereinander|nebeneinander)\b)'
+                 r'zwischen|neben|hinter|unter|über|oder|sowie|untereinander|nebeneinander|'
+                 r'der|des|dessen|deren|ein|eine|eines|einer|einem|einen)\b)'
                  r'[a-zäöüß-]+(?:en|er|es|em|e)[,\s]+){0,6}?')
-    noun = r'(kreis(?:scheiben?|e[n]?)?|rechteck(?:e[n]?)?|quadrat(?:e[n]?)?|rauten?|ellipsen?|dreieck(?:e[n]?)?|geraden?|linien?|diagonalen?|querstriche?|striche?|balken|griff(?:e[n]?)?)'
+    noun = r'(kreis(?:scheiben?|es|e[n]?)?|rechteck(?:es|s|e[n]?)?|quadrat(?:es|s|e[n]?)?|rauten?|ellipsen?|dreieck(?:es|s|e[n]?)?|geraden?|linien?|diagonalen?|querstriche?|striche?|balken|griff(?:e[n]?)?)'
     limits, covered = {}, []
     quantified_diagonals=False
     for match in re.finditer(r'\b'+count+r'\s+'+adjective+noun+r'\b', words):
@@ -513,6 +514,29 @@ def logical_inventory(svg, limits, symbol_strokes=0, diagonal_rails=False):
                 if not np.isfinite(axes).all() or min(axes) <= 0:
                     continue
                 kind = 'circle' if min(axes) > 0 and max(axes)-min(axes) < max(axes)*FORM_TOLERANCE else 'ellipse'
+                # A separately painted field and its rim form one body. The
+                # field may end within the rim's ink, rather than precisely on
+                # its centreline (including reflected editor exports).
+                if (limits.get('circle') == 1 and not limits.get('ellipse')
+                        and node.get('fill', 'black') != 'none' and node.get('stroke', 'none') == 'none'):
+                    field_center = matrix @ center+translation
+                    layered = False
+                    for other_location, other in visible:
+                        if (other.tag.rsplit('}',1)[-1] != 'circle' or other.get('fill','black') != 'none'
+                                or other.get('stroke','none') == 'none'):
+                            continue
+                        rim_matrix, rim_translation = displayed_matrix(other_location, other)
+                        scale = np.linalg.norm(rim_matrix[:,0])
+                        rim_center = rim_matrix @ [float(other.get('cx',0)),float(other.get('cy',0))]+rim_translation
+                        radius = float(other.get('r',0))*scale
+                        ink = float(other.get('stroke-width','1'))*scale/2
+                        uniform = np.allclose(rim_matrix.T @ rim_matrix,np.eye(2)*scale**2,atol=1e-7)
+                        if (uniform and np.linalg.norm(field_center-rim_center)<1e-6
+                                and max(abs(axes-radius)) <= ink+1e-6):
+                            layered = True
+                            break
+                    if layered:
+                        continue
             except ValueError:
                 continue
         if tag == 'line':
@@ -569,9 +593,11 @@ def logical_inventory(svg, limits, symbol_strokes=0, diagonal_rails=False):
                         and max(width, height) > 1.5*min(width, height)
                         and ('rect' not in limits or min(width, height) <= max(narrow, min(vw, vh)*.2))):
                     kind = 'bar'
+                # A narrow native strip remains a line with gradient paint;
+                # its geometry, not the paint server, determines its role.
                 elif (node.get('stroke', 'none') == 'none' and node.get('fill', 'black') != 'none'
                         and ('line' in limits or 'diagonal' in limits)
-                        and 'url(' not in node.get('fill', '') and (area <= 0 or width*height < area*.5)
+                        and (area <= 0 or width*height < area*.5)
                         and 0 < min(width, height) <= narrow
                         and max(width, height) > 3*min(width, height)):
                     kind = 'line'

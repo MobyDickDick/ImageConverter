@@ -11,12 +11,29 @@ from xml.etree import ElementTree as ET
 
 import numpy as np
 
-VERSION = 'primitive_scene_program_v6'
+VERSION = 'primitive_scene_program_v7'
 KINDS = ('circle', 'ellipse', 'rect', 'square', 'triangle', 'line')
 # Each object has centre, size, angle, stroke width, RGB fill/stroke, and a
 # second fill stop. Paint is independent of geometry; the last two values select
 # fill mode and gradient direction.
 STRIDE = 17
+
+
+def triangle_apex(points, contact_segments=()):
+    """Resolve an equal-sided start's ambiguous apex from native contacts."""
+    points=np.asarray(points,dtype=float)
+    lengths=np.linalg.norm(np.roll(points,-1,axis=0)-points,axis=1)
+    differences=np.array([abs(lengths[i]-lengths[(i-1)%3]) for i in range(3)])
+    choices=[i for i in range(3) if differences[i]<=differences.min()+max(lengths)*.025]
+    def distance(i):
+        point=points[i]
+        distances=[]
+        for a,b in contact_segments:
+            delta=b-a
+            t=np.clip(float((point-a)@delta)/max(1e-20,float(delta@delta)),0,1)
+            distances.append(float(np.linalg.norm(point-a-t*delta)))
+        return min(distances,default=0.)
+    return min(choices,key=distance)
 
 
 def sample_parameters(program, svg, width, height, *, project=False):
@@ -32,17 +49,25 @@ def sample_parameters(program, svg, width, height, *, project=False):
     from src.iCCModules.imageCompositeConverterRepresentation import path_points, EXCLUDED
     from src.iCCModules.imageCompositeConverterArrowAssertions import _compose, _transform
     from src.iCCModules.imageCompositeConverterRendering import _resolve_local_gradient_references
+    from collections import Counter
     try:
+        # Private paint normalization can remove editor stop IDs. Uniqueness
+        # must describe the input document, before any such transformation.
+        original_root=ET.fromstring(svg)
+        id_counts=Counter(node.get('id') for node in original_root.iter() if node.get('id'))
         root=ET.fromstring(_resolve_local_gradient_references(inline_simple_svg_styles(svg)))
     except (ET.ParseError, ValueError):
         return None
     gradients={node.get('id'):node for node in root.iter() if node.tag.rsplit('}',1)[-1]=='linearGradient'}
     found=[]
+    imported_ids={}
     def visit(node,parent=(1.,0.,0.,1.,0.,0.),inherited=None):
         tag=node.tag.rsplit('}',1)[-1]
         if tag in EXCLUDED:
             return
-        style=dict(inherited or {'fill':'black','stroke':'none','stroke-width':'1'})
+        style=dict(inherited or {'fill':'black','stroke':'none','stroke-width':'1',
+                                'font-size':'16','font-family':'Arial','font-weight':'400',
+                                'text-anchor':'start'})
         for key in style:
             style[key]=node.get(key,style[key])
         matrix=_compose(parent,_transform(node.get('transform','')))
@@ -55,6 +80,40 @@ def sample_parameters(program, svg, width, height, *, project=False):
                 raise ValueError('Deformed sample circle')
             center=mapped([[float(node.get('cx','0')),float(node.get('cy','0'))]])[0]
             sx=sy=2*float(node.get('r'))*math.hypot(a,b); angle=0.
+        elif tag=='text':
+            # Import simple native labels too, so relation-repair proposals
+            # retain the supplied text instead of abandoning the entire model.
+            # Complex positioned/styled runs and rotated text stay native.
+            if not project or abs(b)>1e-7 or abs(c)>1e-7 or min(a,d)<=0:
+                raise ValueError('Unsupported sample text transform')
+            if len(list(node.iter()))>2:
+                raise ValueError('Unsupported multiple sample text runs')
+            for child in node.iter():
+                if child is node:
+                    continue
+                if (child.tag.rsplit('}',1)[-1]!='tspan' or
+                        any(child.get(key) is not None and child.get(key)!=style[key]
+                            for key in style) or
+                        any(child.get(key) is not None and child.get(key)!=node.get(key,'0')
+                            for key in ('x','y')) or
+                        any(child.get(key) is not None for key in ('dx','dy','rotate','transform','textLength','lengthAdjust'))):
+                    raise ValueError('Unsupported positioned sample text')
+            if any(node.get(key) is not None for key in ('dx','dy','rotate','textLength','lengthAdjust')):
+                raise ValueError('Unsupported sample text layout')
+            from src.iCCModules.imageCompositeConverterTextGeometry import native_font
+            label=''.join(node.itertext())
+            size=float(style['font-size'].removesuffix('px'))
+            weight=700 if style['font-weight']=='bold' else 400 if style['font-weight']=='normal' else int(style['font-weight'])
+            advance=native_font(style['font-family'],weight).text_length(label,fontsize=size)
+            if min(size,advance)<=0:
+                raise ValueError('Empty sample text')
+            shift={'start':.5,'middle':0.,'end':-.5}.get(style['text-anchor'])
+            if shift is None:
+                raise ValueError('Unsupported sample text anchor')
+            center=mapped([[float(node.get('x','0'))+advance*shift,
+                            float(node.get('y','0'))-size*.35]])[0]
+            sx,sy,angle=advance*a,size*d,0.
+            points=label
         elif tag=='line':
             points=mapped([[float(node.get(k,'0')) for k in ('x1','y1')],
                            [float(node.get(k,'0')) for k in ('x2','y2')]])
@@ -130,6 +189,7 @@ def sample_parameters(program, svg, width, height, *, project=False):
                 row[6:9]=np.mean([ImageColor.getrgb(stop.get('stop-color','black')) for stop in stops],axis=0)/255
                 row[12:15]=row[6:9]; row[15]=.5
                 found.append((kind,row,points))
+                imported_ids[id(row)] = node.get('id')
                 return
             offsets=[float(stop.get('offset','0').removesuffix('%'))/
                      (100 if stop.get('offset','0').endswith('%') else 1) for stop in stops]
@@ -145,28 +205,75 @@ def sample_parameters(program, svg, width, height, *, project=False):
         elif fill!='none':
             row[6:9]=np.array(ImageColor.getrgb(fill))/255
         found.append((kind,row,points))
+        imported_ids[id(row)] = node.get('id')
     try:
         from src.iCCModules.imageCompositeConverterCanvas import _dimensions,_mapping
         canvas_w,canvas_h,view=_dimensions(root,width,height)
         mx,my,ox,oy=_mapping(root,canvas_w,canvas_h,view)
         visit(root,(mx,0.,0.,my,ox,oy))
+        # Equal-sided input has three valid apexes. Choosing one by vertex
+        # order can make a subsequent width/height edit detach a real contact.
+        # Resolve it after all native parts are known, before binding objects.
+        for kind,row,points in found:
+            if kind!='triangle':
+                continue
+            segments=[]
+            for other,other_row,other_points in found:
+                if other_row is row or other=='text':
+                    continue
+                if other=='circle':
+                    angles=np.linspace(0,2*math.pi,65)
+                    outline=other_row[:2]*[width,height]+other_row[2]*width/2*np.column_stack((np.cos(angles),np.sin(angles)))
+                    segments.extend(zip(outline[:-1],outline[1:]))
+                elif other_points is not None:
+                    vertices=np.asarray(other_points)
+                    segments.extend(zip(vertices,np.roll(vertices,-1,axis=0)))
+            apex=triangle_apex(points,segments)
+            tip=points[apex];base=np.delete(points,apex,axis=0)
+            direction=tip-base.mean(axis=0);center=(tip+base.mean(axis=0))/2
+            row[:5]=[* (center/[width,height]),np.linalg.norm(direction)/width,
+                     np.linalg.norm(base[0]-base[1])/height,math.atan2(direction[1],direction[0])/(2*math.pi)%1]
         values={}; imported={}
         # Bind parents, then their actual corner diagonals, then free lines.
         # Drawing order and SVG IDs cannot make a connector steal a diagonal.
         ordered = sorted(program['objects'],key=lambda o:0 if o['kind']!='line' else 1 if o.get('role')=='diagonal' else 2)
-        for obj in ordered:
+        def eligible(obj):
             candidates = [i for i,(kind,row,points) in enumerate(found)
                           if kind==obj['kind'] or obj['kind']=='rect' and kind=='square']
+            if obj['kind']=='text':
+                candidates=[i for i in candidates if found[i][2]==obj.get('label')]
             if obj.get('role')=='diagonal':
                 from src.iCCModules.imageCompositeConverterSceneConstraints import is_parent_diagonal
                 relation = next(r for r in program['relations'] if r['kind']=='diagonal' and r['objects'][1]==obj['id'])
+                if relation['objects'][0] not in imported:
+                    return []
                 parent = dict(points=imported[relation['objects'][0]][2])
                 candidates = [i for i in candidates if any(is_parent_diagonal(parent,p,relation['corners'])
                               for p in (found[i][2],found[i][2][::-1]))]
+            return candidates
+
+        def bind(obj,index):
+            imported[obj['id']] = found.pop(index)
+            values[obj['id']] = imported[obj['id']][1]
+
+        # Bind usable identities before anonymous fallbacks can consume them.
+        # Parents precede diagonals, whose eligibility needs the imported parent.
+        for obj in ordered:
+            if id_counts.get(obj['id'])==1:
+                named=[i for i in eligible(obj) if imported_ids.get(id(found[i][1]))==obj['id']]
+                if len(named)==1:
+                    bind(obj,named[0])
+        for obj in ordered:
+            if obj['id'] in imported:
+                continue
+            candidates=eligible(obj)
+            named=([i for i in candidates if imported_ids.get(id(found[i][1]))==obj['id']]
+                   if id_counts.get(obj['id'])==1 else [])
+            if len(named)==1:
+                candidates=named
             if not candidates:
                 return None
-            imported[obj['id']] = found.pop(candidates[0])
-            values[obj['id']] = imported[obj['id']][1]
+            bind(obj,candidates[0])
         if found:
             return None
         values=np.array([values[obj['id']] for obj in program['objects']])
@@ -195,7 +302,7 @@ def scene_program(description):
     # A quoted label belongs to the declared circle, not to a replacement
     # circle-only model. Consume the complete supported sentence before the
     # unsupported-language check, preserving the original letter case.
-    label_pattern = (r'\b(?:in der (?:kelle|kreisscheibe)|im kreis|im inneren des kreises|in den kreis) ist (?:ein )?'
+    label_pattern = (r'\b(?:in der (?:kelle|kreisscheibe)|im kreis|im inneren des kreises|in den kreis) (?:ist|wird) (?:ein )?'
                      r'(?:der buchstabe )?["„]([A-Za-z0-9]+)["“] (?:hinein)?geschrieben[.]?')
     labels = re.findall(label_pattern, normalized, re.IGNORECASE)
     text = re.sub(label_pattern, '', normalized, flags=re.IGNORECASE).casefold()
@@ -203,6 +310,8 @@ def scene_program(description):
         return None
     from src.iCCModules.imageCompositeConverterScopedPaint import scoped_paint_claims
     paint_claims, text = scoped_paint_claims(text)
+    if any(c.get('white_stroke') for c in paint_claims):
+        text = re.sub(r'\bmit weiss[enrms]* (?:rand|kontur)\b', '', text)
     # This is a bounded primitive language, not permission to ignore objects.
     unsupported = (r'\b(?:text|beschriftung|buchstabe\w*|schrift\w*|ziffer\w*|stern\w*|'
                    r'pfeil\w*|bogen\w*|spirale\w*|schraff\w*|sinus\w*|raute\w*|'
@@ -232,7 +341,8 @@ def scene_program(description):
     for kind in KINDS:
         for i in range(counts.get(kind, 0)):
             objects.append(dict(id=f'{kind}_{i}', kind=kind,
-                                **({'equilateral':triangle_constraints[i]['equilateral']} if kind=='triangle' else {})))
+                                **({key:triangle_constraints[i][key] for key in ('equilateral','isosceles')}
+                                   if kind=='triangle' else {})))
     if labels:
         if counts.get('circle') != 1:
             return None
@@ -337,6 +447,9 @@ def relation_error(program, shapes, width, height):
         if relation['kind']=='inside':
             error+=float(np.square((a['center']-b['center'])/[width,height]).sum())
             error+=max(0.,np.linalg.norm(b['size'])/2-a['size'][0]*.48)**2/min(width,height)**2
+        elif relation['kind']=='vertices_on_circle':
+            distances = np.linalg.norm(b['points']-a['center'],axis=1)
+            error += float(np.square((distances-a['size'][0]/2)/min(width,height)).sum())
         elif relation['kind']=='coincident':
             from src.iCCModules.imageCompositeConverterSceneConstraints import anchor
             pa=anchor(a,relation['anchors'][0]); pb=anchor(b,relation['anchors'][1])
@@ -368,11 +481,29 @@ def program_svg(program, parameters, width, height, background=(255,255,255)):
     defs,parts=[],[]
     def color(rgb):
         return '#'+''.join(f'{int(c):02x}' for c in np.clip(np.rint(np.asarray(rgb)*255),0,255))
-    for obj in program['objects']:
+    # Filled parents must be painted before their declared interior glyphs,
+    # even when exploration permutes the object list.
+    ordered = list(program['objects'])
+    interior = [r['objects'] for r in program.get('relations', [])
+                if r['kind'] in {'inside','vertices_on_circle'}]
+    for _ in ordered:
+        moved = False
+        for parent,child in interior:
+            pi = next((i for i,o in enumerate(ordered) if o['id']==parent),None)
+            ci = next((i for i,o in enumerate(ordered) if o['id']==child),None)
+            if pi is not None and ci is not None and pi>ci:
+                ordered.insert(ci, ordered.pop(pi))
+                moved = True
+        if not moved:
+            break
+    else:
+        if interior:
+            raise ValueError('cyclic_interior_layers')
+    for obj in ordered:
         s=shapes[obj['id']]
         paint=s['paint']
         fill=color(paint[:3])
-        if program['outline'] or paint[9]<.15:
+        if paint[9]<.15:
             fill='none'
         elif not program['no_gradient'] and paint[9]>.65:
             gradient=obj['id']+'_paint'
