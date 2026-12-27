@@ -791,7 +791,9 @@ class Jobs:
                 job.update(sample=False, sample_pending=False, sample_explicit=False,sample_origin='',
                            sample_rejection='Nicht geometrische oder ungültige Vorlage verworfen.')
         select = bool((select or explicit_sample_selected(job)) and not job.get('sample_disabled'))
-        explicit = bool(job.get('sample_pending') and job.get('sample'))
+        # Pending only marks the first run. An uploaded template remains the
+        # user's selected assembly on retries and after restoring a saved job.
+        explicit = explicit_sample_selected(job)
         candidates = []
         if job.get('sample') and (folder/'sample.svg').is_file():
             origin=job.get('sample_origin') or ('Geladene Vorlage' if explicit_sample_selected(job) else 'Bisheriges Ergebnis')

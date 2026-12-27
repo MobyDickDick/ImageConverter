@@ -399,7 +399,8 @@ def _vertices(points, closed, epsilon=.01):
 
 
 def logical_inventory(svg, limits, symbol_strokes=0, diagonal_rails=False):
-    root = ET.fromstring(svg)
+    from src.iCCModules.imageCompositeConverterSvgStyles import inline_simple_svg_styles
+    root = ET.fromstring(inline_simple_svg_styles(svg))
     inventory = dict.fromkeys(limits, 0)
     viewport_matrix = np.eye(2)
     try:
@@ -627,6 +628,20 @@ def logical_inventory(svg, limits, symbol_strokes=0, diagonal_rails=False):
                 # the closed inventory and hide additional painted objects.
                 inventory[tag] = inventory.get(tag, 0)+1
             for points, closed in paths:
+                if not closed and len(points) == 2:
+                    # Editor exports can retain the original centreline beside
+                    # its filled outline. Two points enclose no fill area and
+                    # paint nothing without a stroke; they are not a second
+                    # described diagonal. Resolve inherited/CSS stroke first.
+                    stroke = root.get('stroke', 'none')
+                    ancestor = root
+                    for index in location:
+                        ancestor = ancestor[index]
+                        value = ancestor.get('stroke', 'inherit')
+                        if value != 'inherit':
+                            stroke = value
+                    if stroke.strip().lower() == 'none':
+                        continue
                 points = points @ matrix.T+translation
                 if not np.isfinite(points).all():
                     continue
