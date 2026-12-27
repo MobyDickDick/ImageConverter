@@ -1,9 +1,10 @@
 name: Flame archive single regression
 on:
   push:
-    branches: ['codex/restore-pump-svg-compatibility']
+    branches: ['codex/restore-pump-svg-compatibility', 'codex/fix-flame-line-acceptance']
     paths:
       - '.github/workflows/flame-archive-single.yml'
+      - 'src/iCCModules/imageCompositeConverterFlameDisk.py'
   workflow_dispatch:
 permissions:
   contents: read
