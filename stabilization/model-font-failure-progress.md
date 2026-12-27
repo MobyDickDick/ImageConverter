@@ -454,3 +454,12 @@ Die Aufrufzeiten laut pytest-Zusammenfassung waren in Reihenfolge 01 bis 16: 68.
 Belege `.tmp/group-fixes/flame-subpixel/probe_01.xml` bis probe_16.xml mit jeweils zugehörigem Log und Artefaktordner; vollständige maschinenlesbare Liste in verified-cases.json. Keine passenden offenen historischen Fehlereinträge entfernt oder als bestanden umgeschrieben. Keine neuen Tests; new geprüft und leer, die bestehenden Teilpixelprüfungen gehören zu rest.
 
 Offen bleiben insbesondere widersprüchliche Flammenbeschreibungen sowie gespeicherte CLI-/Katalognachweise. Der getrennte Linux-Orientierungsfehler bleibt offen; die frühere Dreiwegeventil-Linux-Einzelprüfung ist bereits erfolgreich abgeschlossen. Keine neue CI gestartet oder abgewartet. main und vorhandene Benutzeränderungen bleiben unberührt.
+
+
+## Flamme: sechs widersprüchliche Beschreibungen einzeln grün
+
+Alle sechs vorhandenen Varianten von `tests/test_flame_disk_runtime.py::test_conflicting_descriptions_do_not_register` wurden nacheinander als getrennte Windows-Einzeltests geprüft. **6 einzelne Aufrufe, 6 bestanden**, ohne Produkt- oder Teständerung. Die Fälle prüfen eine unvollständige Kreisbeschreibung, eine zusätzliche Linie, den Ausschluss der Flamme, eine nicht aufrechte Flamme, einen waagerechten statt vertikalen Verlauf und eine weitere dunkle statt der kleineren hellen inneren Flamme. Jeder Widerspruch wird korrekt durch ausbleibende Registrierung abgelehnt.
+
+Die pytest-Aufrufzeiten waren 1.45s, 1.38s, 1.51s, 1.68s, 1.46s und 1.67s. Jeder Fall erhielt einen eigenen Aufruf, eine eigene harte Fünf-Minuten-Grenze und einen eigenen XML-Nachweis; kein Timeout oder Fehler trat auf. Belege `.tmp/group-fixes/flame-conflicts/conflict_01.xml` bis conflict_06.xml samt Logs, exakte Selektoren in nodes.json, vollständige Nachweisliste in verified-cases.json. Keine Qualitäts- oder Semantikgrenzen geändert.
+
+Keine neuen Tests; new geprüft und leer, bestehende Fälle rest. Keine zugehörigen offenen Fehlereinträge vorhanden, daher keine anderen historischen Einträge entfernt. Gespeicherte Flammen-CLI-/Katalognachweise bleiben als nächste separate Prüfungen offen; Linux-Orientierungsfall ebenfalls offen. Keine CI gestartet oder abgewartet. main und vorhandene Benutzeränderungen bleiben unberührt.
