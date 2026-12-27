@@ -200,3 +200,326 @@ Die GUI-Exportprüfung verwendet jetzt dieselbe bestehende Referenzauflösung wi
 Danach wurde im selben Test ein leerer defs-Block sichtbar, der gegen dessen strikten Ausgabeaufbau verstösst. Der Szenenexport erzeugt diesen Block nun nur bei tatsächlich vorhandenen Definitionen. Farbverläufe und andere verwendete Definitionen bleiben vollständig erhalten; keine Änderung der sichtbaren Geometrie.
 
 Genau derselbe unveränderte Einzelfall besteht vollständig: **1 passed, 3 deselected in 27.24s**. Geprüft sind GUI-Abschluss, bestandene unabhängige Exportprüfung, unveränderter Benutzereingabetext, Referenzprotokoll und genau Hintergrund plus Kreis als SVG-Aufbau. Belege `.tmp/group-fixes/G17-single/before.xml`, `final.xml`, `removed-history.json`. Nur der passende alte Fehler unter Testsperren entfernt. Keine neuen Tests; new geprüft und leer, bestehender Fall bleibt rest. main und die Flammen-Fälle bleiben unberührt; keine Linux-CI gestartet oder abgewartet.
+
+## G15: genau der eingefrorene Zickzack-Fall 11
+
+Genau `tests/test_zigzag_panel_runtime.py::test_frozen_ci_crop_runtime_retains_a_validated_result_within_the_image_deadline[1237139773188156879-11]` lokal unter Windows bearbeitet. Ausgangsstand: **1 failed in 17.67s**, model_state=draft. Der Pixelvergleich bestand, die verbindliche Linienprüfung nicht. Gesicherte Kandidaten und Stufenberichte zeigten die konkrete Ursache: Die Initialisierung der inneren oberen und unteren Rahmenkante wählte die dunklere äussere Rahmenkante statt der tatsächlich vorhandenen inneren Horizontalen.
+
+Die bereits für unabhängige Markierungen vorhandene innere Suchmarge gilt nun auch für wiederholte Linienpanels. Die Messung sucht die inneren Horizontalen mit Abstand zum äusseren Rand. Der Abstand wird weiterhin aus Bild-/Rahmengrösse berechnet, ohne Katalognamen, feste Zielkoordinaten oder Zugriff auf eine Donorvorlage. Das ist die einzige funktionale Produktänderung. Zwischenversuche mit allgemeiner Vollbewertung jeder Suchprobe, geänderter Reparatur-Zielfunktion und zusätzlicher Abschlussreserve wurden vollständig zurückgenommen.
+
+Genau derselbe unveränderte Einzeltest besteht: **1 passed in 3.64s**. Er verlangt weiterhin die vollständige Modell-/Geometrie-/Linien-/Bildabnahme, einen echten validierten Zwischenstand innerhalb des bestehenden 33-Sekunden-Limits, keine weiteren Auswertungen nach der ersten Zertifizierung und die unabhängige Qualität des gespeicherten Ergebnisses. Keine Qualitätsgrenzen, Budgets oder Testbedingungen geändert. Belege `.tmp/group-fixes/G15-11/before.xml`, `inner-frame.xml`, `removed-history.json`; zusätzliche Diagnosen und verworfene Zwischenversuche verbleiben getrennt im selben lokalen Ordner.
+
+Nur der historische Fehlereintrag für Index 11 wurde unter Testsperren entfernt. Index 15 und weitere parametrisierte Fälle wurden nicht ausgeführt und bleiben ungeprüft. Keine neuen Tests; new geprüft und leer, bestehender Einzelfall bleibt rest. main und die zurückgestellten Flammen-Fälle bleiben unberührt; keine Linux-CI gestartet oder abgewartet.
+
+## G15: genau der eingefrorene Zickzack-Fall 15
+
+Genau `tests/test_zigzag_panel_runtime.py::test_frozen_ci_crop_runtime_retains_a_validated_result_within_the_image_deadline[1237139773188156879-15]` lokal unter Windows bearbeitet. Ausgangsstand: **1 failed in 7.20s**, model_state=draft; Bild- und Linienprüfung bestanden nicht.
+
+Die horizontale Randstichprobe des beschnittenen Panels enthielt über die Hälfte blasse Antialiasing-Pixel. Ihr Median initialisierte den ausdrücklich dunkleren äusseren Rahmen mit Grauwert 230 statt der im Bild sichtbaren dunkleren Kante (beobachtetes unteres Quartil etwa 147). Die lokale Anpassung kompensierte diese unpassende Startfarbe durch schlechte Geometrie-/Breitenkombinationen. Wiederholte Panels initialisieren die Randfarbe jetzt mit dem unteren Quartil derselben vorhandenen Pixelstichprobe; andere Modellarten behalten den Median. Keine Katalogwerte oder Zielkoordinaten werden verwendet.
+
+Genau derselbe unveränderte Einzeltest besteht danach: **1 passed in 1.61s**. Er prüft vollständige Modell-/Geometrie-/Linien-/Bildabnahme, tatsächliche Zertifizierung innerhalb des bestehenden 33-Sekunden-Limits, keine weiteren Auswertungen nach der ersten Zertifizierung und die anschliessende Qualitätsmessung des Ergebnisses. Qualitätsgrenzen, Suchbudgets und Testbedingungen bleiben unverändert. Belege `.tmp/group-fixes/G15-15/before.xml`, `after.xml`, `removed-history.json`; gesicherte Kandidaten und Diagnosestufen im selben Ordner.
+
+Nur der passende historische Fehlereintrag für Index 15 wurde unter Testsperren entfernt. Keine anderen Testfälle ausgeführt; Index 11 wurde in dieser Aufgabe nicht erneut geprüft. Keine neuen Tests; new geprüft und leer, bestehender parametrisierter Fall bleibt rest. main und die zurückgestellten Flammen-Fälle bleiben unberührt; keine Linux-CI gestartet oder abgewartet.
+
+## G06: bislang roter einfacher Kreis-GUI-Test inzwischen bestätigt grün
+
+Genau `tests/test_image_converter_gui.py::test_plain_circle_converts_through_real_gui_worker_with_neutral_filename` lokal unter Windows auf dem aktuellen Arbeitsstand geprüft. Der Fall war im eingefrorenen Ausgangsstand rot und in der lokalen Fehleranzeige noch offen. **Der unveränderte Einzeltest besteht bereits: 1 passed in 48.64s.** Für diesen Fall wurde keine zusätzliche Produktkorrektur vorgenommen; die bisherigen Änderungen auf dem Arbeitsbranch reichen aus. Der neue Commit dokumentiert ausschliesslich diesen bestätigten Nachweis und behauptet keine neue Codekorrektur.
+
+Der Test prüft den echten GUI-Worker mit neutralem Dateinamen und widersprechendem Katalogeintrag, die tatsächlich übergebene Benutzerbeschreibung, bestandene Exportqualität, einen zufriedenstellend abgeschlossenen nativen Suchnachweis und die Statusroute non_composite_raster_plain_disk. Das gespeicherte SVG enthält genau Hintergrund und Kreis. Im CLI-Protokoll besteht das native Kreis-Modell nach 54 Messungen und rund 1.17 Sekunden; der GUI-Gesamtlauf nutzt wie bisher sein gewähltes Zeitbudget samt Abschluss.
+
+Beleg `.tmp/group-fixes/G06-circle/before.xml` (Verzeichnisname before bezeichnet den ersten unveränderten Prüflauf, nicht einen fehlgeschlagenen Lauf), dazu console.log und Job-Artefakte im selben Testordner. Nur der passende historische Fehlereintrag wurde nach dem echten grünen Nachweis unter Testsperren entfernt. Keine anderen Tests ausgeführt; keine Tests oder Qualitätsgrenzen geändert. Keine neuen Testfälle; new geprüft und leer, bestehender Test bleibt rest. main und die zurückgestellten Flammen-Fälle bleiben unberührt; keine Linux-CI gestartet oder abgewartet.
+
+## G06: zentriertes Pfeilpaar im echten GUI-Worker bestätigt grün
+
+Genau `tests/test_image_converter_gui.py::test_centered_arrow_user_description_reaches_real_gui_converter` lokal unter Windows auf dem aktuellen Arbeitsstand geprüft. Der Fall war im eingefrorenen Ausgangsstand rot und in der lokalen Fehleranzeige noch offen. **Der unveränderte Einzeltest besteht bereits: 1 passed in 46.50s.** Keine zusätzliche Produktkorrektur vorgenommen; die bisherigen Reparaturen auf dem Arbeitsbranch reichen für diesen Fall aus. Dieser Commit dokumentiert den neuen Nachweis und behauptet keine neue Codekorrektur.
+
+Der Test prüft den tatsächlichen GUI-Worker mit neutralem Dateinamen, beide beschriebenen Dreiecksrichtungen und zentrierten Linien, die übergebene Benutzerbeschreibung, bestandene Exportqualität und den zufriedenstellenden nativen Suchabschluss. Die gespeicherte SVG-Struktur entspricht Hintergrund, zwei Dreiecken und drei Rechteckstrichen. Der native Teillauf validiert das Pfeilpaar nach 115 Messungen und rund 2.97 Sekunden; das bestehende GUI-Profil einschliesslich Abschluss bleibt unverändert.
+
+Beleg `.tmp/group-fixes/G06-centered/before.xml` (erster unveränderter Prüflauf, trotz Verzeichnisname kein fehlgeschlagener Lauf), dazu console.log und Job-Artefakte im selben Testordner. Nur der passende historische Fehlereintrag wurde nach dem echten grünen Nachweis unter Testsperren entfernt. Keine anderen Testfälle ausgeführt und keine Testbedingungen oder Qualitätsgrenzen geändert. Keine neuen Tests; new geprüft und leer, bestehender Test bleibt rest. main und die zurückgestellten Flammen-Fälle bleiben unberührt; keine Linux-CI gestartet oder abgewartet.
+
+## G06: kleine untere Pfeilpaar-Variante bottom_user-S bestätigt grün
+
+Genau `tests/test_image_converter_gui.py::test_bottom_arrow_user_description_reaches_real_gui_converter[bottom_user-S]` lokal unter Windows auf dem aktuellen Arbeitsstand geprüft. Der Fall war im eingefrorenen Ausgangsstand rot und in der lokalen Fehleranzeige noch offen. **Der unveränderte Einzeltest besteht bereits: 1 passed in 46.35s.** Keine zusätzliche Produktkorrektur vorgenommen; die bisherigen Änderungen reichen für diesen Fall aus. Dieser Commit dokumentiert nur den tatsächlich bestätigten grünen Nachweis und behauptet keine neue Codekorrektur.
+
+Geprüft sind der echte GUI-Worker für AC0030_S mit neutralem Dateinamen und unverändertem Benutzertext, bestandene Exportqualität, Vordergrundüberdeckung über 0.97, erfolgreiche Projektablage und genau die vier beschriebenen Pfeilbestandteile im gespeicherten SVG. Der native Teillauf validiert nach 220 Messungen und rund 3.77 Sekunden; das bestehende GUI-Profil einschliesslich Abschluss bleibt unverändert.
+
+Beleg `.tmp/group-fixes/G06-bottom-small/before.xml` (erster unveränderter Prüflauf, trotz Verzeichnisname kein fehlgeschlagener Lauf), dazu console.log und Job-Artefakte im selben Testordner. Nur der passende historische Fehlereintrag wurde unter Testsperren entfernt. Andere Grössen und die tubes_catalog-Varianten wurden in dieser Aufgabe nicht ausgeführt oder als bestanden eingetragen. Keine Tests, Qualitätsgrenzen oder Produktdateien geändert. Keine neuen Tests; new geprüft und leer, bestehender parametrisierter Fall bleibt rest. main und die zurückgestellten Flammen-Fälle bleiben unberührt; keine Linux-CI gestartet oder abgewartet.
+
+## G06: mittlere untere Pfeilpaar-Variante bottom_user-M bestätigt grün
+
+Genau `tests/test_image_converter_gui.py::test_bottom_arrow_user_description_reaches_real_gui_converter[bottom_user-M]` lokal unter Windows auf dem aktuellen Arbeitsstand geprüft. Der Fall war im eingefrorenen Ausgangsstand rot und in der lokalen Fehleranzeige noch offen. **Der unveränderte Einzeltest besteht bereits: 1 passed in 46.31s.** Keine zusätzliche Produktkorrektur vorgenommen; die bisherigen Änderungen reichen für diesen Fall aus. Dieser Commit dokumentiert ausschliesslich den neuen grünen Einzelnachweis und behauptet keine neue Codekorrektur.
+
+Geprüft sind der echte GUI-Worker für AC0030_M mit neutralem Dateinamen und unverändertem Benutzertext, bestandene Exportqualität, Vordergrundüberdeckung über 0.97, erfolgreiche Projektablage und genau die vier beschriebenen Pfeilbestandteile im gespeicherten SVG. Der native Teillauf validiert nach 221 Messungen und rund 3.84 Sekunden; das bestehende GUI-Profil einschliesslich Abschluss bleibt unverändert.
+
+Beleg `.tmp/group-fixes/G06-bottom-medium/before.xml` (erster unveränderter Prüflauf, trotz Verzeichnisname kein fehlgeschlagener Lauf), dazu console.log und Job-Artefakte im selben Testordner. Nur der passende historische Fehlereintrag wurde unter Testsperren entfernt. Andere Grössen und die tubes_catalog-Varianten wurden in dieser Aufgabe nicht ausgeführt oder als bestanden eingetragen. Keine Tests, Qualitätsgrenzen oder Produktdateien geändert. Keine neuen Tests; new geprüft und leer, bestehender parametrisierter Fall bleibt rest. main und die zurückgestellten Flammen-Fälle bleiben unberührt; keine Linux-CI gestartet oder abgewartet.
+
+## G06: grosse untere Pfeilpaar-Variante bottom_user-L bestätigt grün
+
+Genau `tests/test_image_converter_gui.py::test_bottom_arrow_user_description_reaches_real_gui_converter[bottom_user-L]` lokal unter Windows auf dem aktuellen Arbeitsstand geprüft. Der Fall war im eingefrorenen Ausgangsstand rot und in der lokalen Fehleranzeige noch offen. **Der unveränderte Einzeltest besteht bereits: 1 passed in 46.27s.** Keine zusätzliche Produktkorrektur vorgenommen; die bisherigen Änderungen reichen für diesen Fall aus. Dieser Commit dokumentiert nur den neuen grünen Einzelnachweis und behauptet keine neue Codekorrektur.
+
+Geprüft sind der echte GUI-Worker für AC0030_L mit neutralem Dateinamen und unverändertem Benutzertext, bestandene Exportqualität, Vordergrundüberdeckung über 0.97, erfolgreiche Projektablage und genau die vier beschriebenen Pfeilbestandteile im gespeicherten SVG. Der native Teillauf validiert nach 88 Messungen und rund 2.98 Sekunden; das bestehende GUI-Profil einschliesslich Abschluss bleibt unverändert.
+
+Beleg `.tmp/group-fixes/G06-bottom-large/before.xml` (erster unveränderter Prüflauf, trotz Verzeichnisname kein fehlgeschlagener Lauf), dazu console.log und Job-Artefakte im selben Testordner. Nur der passende historische Fehlereintrag wurde unter Testsperren entfernt. Andere Grössen und die tubes_catalog-Varianten wurden in dieser Aufgabe nicht ausgeführt oder als bestanden eingetragen. Keine Tests, Qualitätsgrenzen oder Produktdateien geändert. Keine neuen Tests; new geprüft und leer, bestehender parametrisierter Fall bleibt rest. main und die zurückgestellten Flammen-Fälle bleiben unberührt; keine Linux-CI gestartet oder abgewartet.
+
+## G06: kleine Röhren-Katalogvariante tubes_catalog-S bestätigt grün
+
+Genau `tests/test_image_converter_gui.py::test_bottom_arrow_user_description_reaches_real_gui_converter[tubes_catalog-S]` lokal unter Windows auf dem aktuellen Arbeitsstand geprüft. Der Fall war im eingefrorenen Ausgangsstand rot und in der lokalen Fehleranzeige noch offen. **Der unveränderte Einzeltest besteht bereits: 1 passed in 46.32s.** Keine zusätzliche Produktkorrektur vorgenommen; die bisherigen Reparaturen reichen für diesen Fall aus. Dieser Commit dokumentiert ausschliesslich den tatsächlich bestätigten Nachweis und behauptet keine neue Codekorrektur.
+
+Geprüft sind der echte GUI-Worker für AC0030_S mit neutralem Dateinamen und der unveränderten Röhren-/Luftkühler-Katalogformulierung, bestandene Exportqualität, Vordergrundüberdeckung über 0.97, erfolgreiche Projektablage und genau die vier beschriebenen Pfeilbestandteile im gespeicherten SVG. Der native Teillauf validiert nach 220 Messungen und rund 3.39 Sekunden; das bestehende GUI-Profil einschliesslich Abschluss bleibt unverändert.
+
+Beleg `.tmp/group-fixes/G06-tubes-small/before.xml` (erster unveränderter Prüflauf, trotz Verzeichnisname kein fehlgeschlagener Lauf), dazu console.log und Job-Artefakte im selben Testordner. Nur der passende historische Fehlereintrag wurde unter Testsperren entfernt. Andere Grössen und bottom_user-Varianten wurden in dieser Aufgabe nicht ausgeführt oder neu als bestanden eingetragen. Keine Tests, Qualitätsgrenzen oder Produktdateien geändert. Keine neuen Tests; new geprüft und leer, bestehender parametrisierter Fall bleibt rest. main und die zurückgestellten Flammen-Fälle bleiben unberührt; keine Linux-CI gestartet oder abgewartet.
+
+
+## G06: mittlere Röhren-Katalogvariante tubes_catalog-M bestätigt grün
+
+Genau `tests/test_image_converter_gui.py::test_bottom_arrow_user_description_reaches_real_gui_converter[tubes_catalog-M]` lokal unter Windows auf dem aktuellen Arbeitsstand geprüft. **Der unveränderte Einzeltest besteht bereits: 1 passed in 46.30s.** Keine zusätzliche Produktkorrektur nötig; die bisherigen Reparaturen reichen für diesen Fall aus. Dieser Commit dokumentiert den neuen grünen Nachweis und behauptet keine neue Codekorrektur.
+
+Geprüft sind der echte GUI-Worker für AC0030_M mit neutralem Dateinamen und der unveränderten Röhren-Katalogbeschreibung, bestandene Exportqualität, Vordergrundüberdeckung über 0.97, erfolgreiche Projektablage und genau die vier beschriebenen Pfeilbestandteile im gespeicherten SVG. Testbedingungen und Qualitätsgrenzen bleiben unverändert.
+
+Beleg `.tmp/group-fixes/G06-tubes-medium/before.xml` (erster unveränderter Prüflauf, trotz Verzeichnisname kein fehlgeschlagener Lauf), dazu before.log und Job-Artefakte im selben Testordner. Nur der passende historische Fehlereintrag wurde nach dem grünen Nachweis unter Testsperren entfernt, ohne ihn als bestanden umzuschreiben. Keine anderen Tests ausgeführt. Keine neuen Tests; new geprüft und leer, dieser bestehende Fall bleibt rest. main und die zurückgestellten Flammen-Fälle bleiben unberührt; keine Linux-CI gestartet oder abgewartet. tubes_catalog-L bleibt separat zu prüfen.
+
+
+## G06: grosse Röhren-Katalogvariante tubes_catalog-L bestätigt grün
+
+Genau `tests/test_image_converter_gui.py::test_bottom_arrow_user_description_reaches_real_gui_converter[tubes_catalog-L]` lokal unter Windows auf dem aktuellen Arbeitsstand geprüft. **Der unveränderte Einzeltest besteht bereits: 1 passed in 46.27s.** Keine zusätzliche Produktkorrektur nötig; die bisherigen Reparaturen reichen für diesen Fall aus. Dieser Commit dokumentiert den neuen grünen Nachweis und behauptet keine neue Codekorrektur.
+
+Geprüft sind der echte GUI-Worker für AC0030_L mit neutralem Dateinamen und der unveränderten Röhren-Katalogbeschreibung, bestandene Exportqualität, Vordergrundüberdeckung über 0.97, erfolgreiche Projektablage und genau die vier beschriebenen Pfeilbestandteile im gespeicherten SVG. Testbedingungen und Qualitätsgrenzen bleiben unverändert.
+
+Beleg `.tmp/group-fixes/G06-tubes-large/before.xml` (erster unveränderter Prüflauf, trotz Verzeichnisname kein fehlgeschlagener Lauf), dazu before.log und Job-Artefakte im selben Testordner. Nur der passende historische Fehlereintrag wurde nach dem grünen Nachweis unter Testsperren entfernt, ohne ihn als bestanden umzuschreiben. Keine anderen Tests ausgeführt. Keine neuen Tests; new geprüft und leer, dieser bestehende Fall bleibt rest. main und die zurückgestellten Flammen-Fälle bleiben unberührt; keine Linux-CI gestartet oder abgewartet.
+
+
+## G06: unveränderte Kreuzpaneel-Beschreibung im echten GUI-Worker korrigiert
+
+Genau `tests/test_image_converter_gui.py::test_unedited_user_description_converts_through_real_gui_worker` unter Windows geprüft: vorher **1 failed in 46.83s**, nach der Korrektur **1 passed in 48.80s**. Der native Kreuzpaneel-Fitter erzeugte bereits eine pixelgeprüfte Lösung, die geschlossene Objektprüfung verwarf sie aber: Die Beschreibung deklarierte ein diagonales Kreuz, während das Inventar nur ein Rechteck enthielt. Die danach gestartete generische Suche lieferte eine Warnung.
+
+Für Beschreibungen mit dem vollständigen bestehenden crossed_panel_contract ergänzt das Inventar jetzt die zwei beschriebenen Diagonalen. Derselbe Vertrag hält GUI-Auswahl und strikte generische Szenenauswahl beim vollständigen nativen Modell. Zusätzliche explizite Objektangaben bleiben erhalten; keine Testbedingungen, Qualitätsgrenzen oder Suchzeitlimits geändert. Der unveränderte Test bestätigt tatsächlichen GUI-Abschluss mit bestandener Qualität, zufriedenstellenden Suchabschluss, unveränderte Benutzerbeschreibung, gespeichertes Projekt, raster_crossed_gradient_panel_v1 und zwei Linien plus Minus-Rechteck in der SVG-Gruppe.
+
+Belege `.tmp/group-fixes/G06-crossed-panel/before.xml` und `after.xml`, zugehörige Logs und Job-Artefakte. Nur dieser historische Fehlereintrag wurde nach der grünen Einzelprüfung unter Testsperren entfernt, ohne ihn als bestanden umzuschreiben. Keine anderen Tests ausgeführt. Keine neuen Tests; new geprüft und leer, der bestehende Fall gehört zu rest. main und Flammen-Fälle bleiben unberührt; keine Linux-CI gestartet oder abgewartet.
+
+
+## G06: aufgeteilte Raute im echten GUI-Worker bestätigt grün
+
+Genau `tests/test_partitioned_rhombus.py::test_real_gui_worker_converts_anonymous_upload_without_template` lokal unter Windows geprüft. **Der unveränderte Einzeltest besteht auf dem aktuellen Arbeitsstand bereits: 1 passed in 121.47s.** Keine neue Produktkorrektur nötig; der Commit dokumentiert den Nachweis für den noch historisch rot angezeigten Fall.
+
+Der Test konvertiert AC0160_M mit neutralem Uploadnamen, leerem Beschreibungskatalog, unveränderter Benutzerbeschreibung, normalem GUI-Profil und Seed 2026 ohne aktuelle SVG-Vorlage. Er bestätigt bestandene Qualität, die vollständigen SVG-Beschreibungsregeln und das gespeicherte Projekt. Das native Modell erreicht im Lauf nach 129 Messungen und rund 10.31 Sekunden eine vollständig validierte Lösung; der vollständige GUI-Abschluss bleibt unverändert Teil des Tests.
+
+Beleg `.tmp/group-fixes/G06-rhombus-gui/before.xml` (erster unveränderter Prüflauf, trotz Verzeichnisname kein fehlgeschlagener Lauf), before.log und zugehörige Job-Artefakte. Nur der passende alte Fehlereintrag wurde nach grüner Einzelprüfung unter Testsperren entfernt, ohne ihn als bestanden umzuschreiben. Keine anderen Tests ausgeführt, keine Tests oder Qualitätsgrenzen geändert. Keine neuen Testfälle; new geprüft und leer, dieser bestehende Test gehört zu rest. main und Flammen-Fälle bleiben unberührt; keine Linux-CI gestartet oder abgewartet.
+
+
+## GUI: Quadrat mit senkrechter Linie ohne Vorlage bestätigt grün
+
+Genau `tests/test_plain_vertical_square_stem.py::test_gui_worker_passes_without_changing_description[False]` lokal unter Windows geprüft. **Der unveränderte Einzeltest besteht auf dem aktuellen Arbeitsstand bereits: 1 passed in 46.38s.** Keine neue Produktkorrektur nötig; dieser Commit dokumentiert ausschliesslich den Nachweis für den noch historisch rot angezeigten Fall.
+
+Der Test lädt AC0701_L mit neutralem Namen und leerem Beschreibungskatalog ohne SVG-Vorlage in den echten GUI-Worker, verwendet die unveränderte Beschreibung sowie das bestehende quick-Profil mit Seed 42 und prüft abgeschlossene Konvertierung mit bestandener Qualität. Die gemeinsame check-Funktion prüft zusätzlich die vollständige Quadrat-/Liniengeometrie, die Beschreibungsregeln, Pixelqualität und den Verzicht auf Text- oder Bildeinbettungen. Der parametrisierte Fall mit veralteter Vorlage wurde in dieser Aufgabe nicht ausgeführt.
+
+Beleg `.tmp/group-fixes/G06-square-stem-gui/before.xml` (erster unveränderter Prüflauf, trotz Verzeichnisname kein fehlgeschlagener Lauf), before.log und zugehörige Job-Artefakte. Nur der passende historische Fehlereintrag wurde nach grüner Einzelprüfung unter Testsperren entfernt, ohne ihn als bestanden umzuschreiben. Keine anderen Tests ausgeführt; keine Tests, Produktdateien oder Qualitätsgrenzen geändert. Keine neuen Tests; new geprüft und leer, dieser bestehende Fall gehört zu rest. main und Flammen-Fälle bleiben unberührt; keine Linux-CI gestartet oder abgewartet.
+
+
+## G17: ROUND-Formreferenz mit PAINT-Farbreferenz im GUI bestätigt grün
+
+Genau der parametrisierte Fall `tests/test_similarity_references.py::test_references_convert_through_real_gui_worker` mit `Form ähnlich wie ROUND; Farben ähnlich wie PAINT.` wurde einzeln unter Windows geprüft. **Der unveränderte Einzeltest besteht bereits: 1 passed in 26.20s.** Keine neue Produktkorrektur nötig; bisherige Reparaturen reichen aus. Dieser Commit dokumentiert ausschliesslich den bestätigten Nachweis.
+
+Der Test konvertiert einen neutral benannten synthetischen Kreis über den tatsächlichen GUI-Worker. Er bestätigt abgeschlossene Konvertierung mit bestandener Qualität, die unveränderte ursprüngliche Benutzerbeschreibung, protokollierte Auflösung der Formreferenz und exakt SVG, Hintergrundrechteck und Kreis ohne zusätzliche Elemente. Keine weiteren Referenzvarianten in dieser Aufgabe geprüft.
+
+Beleg `.tmp/group-fixes/G17-round-paint/before.xml` (erster unveränderter Prüflauf, trotz Verzeichnisname kein fehlgeschlagener Lauf), before.log, node.txt und zugehörige Job-Artefakte. Nur der passende historische Fehlereintrag wurde nach grüner Einzelprüfung unter Testsperren entfernt, ohne ihn als bestanden umzuschreiben. Keine Tests, Produktdateien oder Qualitätsgrenzen geändert. Keine neuen Tests; new geprüft und leer, der bestehende Fall gehört zu rest. main und Flammen-Fälle bleiben unberührt; keine Linux-CI gestartet oder abgewartet.
+
+
+## G17: HANDLE-Formreferenz ohne Anschluss im GUI bestätigt grün
+
+Genau der parametrisierte Fall `tests/test_similarity_references.py::test_references_convert_through_real_gui_worker` mit `Form ähnlich wie HANDLE, aber ohne Anschluss.` wurde einzeln unter Windows geprüft. **Der unveränderte Einzeltest besteht bereits: 1 passed in 26.30s.** Keine neue Produktkorrektur nötig; bisherige Reparaturen reichen aus. Dieser Commit dokumentiert ausschliesslich den bestätigten Nachweis.
+
+Der Test konvertiert einen neutral benannten synthetischen Kreis über den tatsächlichen GUI-Worker. Er bestätigt abgeschlossene Konvertierung mit bestandener Qualität, die unveränderte ursprüngliche Benutzerbeschreibung, protokollierte Auflösung der Formreferenz und exakt SVG, Hintergrundrechteck und Kreis ohne zusätzlichen Anschluss. Keine weiteren Referenzvarianten in dieser Aufgabe geprüft.
+
+Beleg `.tmp/group-fixes/G17-handle/before.xml` (erster unveränderter Prüflauf, trotz Verzeichnisname kein fehlgeschlagener Lauf), before.log, node.txt und zugehörige Job-Artefakte. Nur der passende historische Fehlereintrag wurde nach grüner Einzelprüfung unter Testsperren entfernt, ohne ihn als bestanden umzuschreiben. Keine Tests, Produktdateien oder Qualitätsgrenzen geändert. Keine neuen Tests; new geprüft und leer, der bestehende Fall gehört zu rest. main und Flammen-Fälle bleiben unberührt; keine Linux-CI gestartet oder abgewartet.
+
+
+## G17: Katalog-Formreferenz ohne Anschluss mit Katalogfarben im GUI bestätigt grün
+
+Genau der parametrisierte Fall `tests/test_similarity_references.py::test_references_convert_through_real_gui_worker` mit `Form ähnlich wie CATALOG_HANDLE, aber ohne Anschluss. Farben ähnlich wie CATALOG_PAINT.` wurde einzeln unter Windows geprüft. **Der unveränderte Einzeltest besteht bereits: 1 passed in 26.29s.** Keine neue Produktkorrektur nötig; bisherige Reparaturen reichen aus. Dieser Commit dokumentiert ausschliesslich den bestätigten Nachweis.
+
+Der Test konvertiert einen neutral benannten synthetischen Kreis über den tatsächlichen GUI-Worker. Er bestätigt abgeschlossene Konvertierung mit bestandener Qualität, die unveränderte ursprüngliche Benutzerbeschreibung, protokollierte Auflösung der Formreferenz und exakt SVG, Hintergrundrechteck und Kreis ohne zusätzlichen Anschluss. Keine weiteren Referenzvarianten in dieser Aufgabe geprüft.
+
+Beleg `.tmp/group-fixes/G17-catalog-reference/before.xml` (erster unveränderter Prüflauf, trotz Verzeichnisname kein fehlgeschlagener Lauf), before.log, node.txt und zugehörige Job-Artefakte. Nur der passende historische Fehlereintrag wurde nach grüner Einzelprüfung unter Testsperren entfernt, ohne ihn als bestanden umzuschreiben. Keine Tests, Produktdateien oder Qualitätsgrenzen geändert. Keine neuen Tests; new geprüft und leer, der bestehende Fall gehört zu rest. main und Flammen-Fälle bleiben unberührt; keine Linux-CI gestartet oder abgewartet.
+
+
+## G17: aufgelöste Referenzen mit SVG-Vorlage im GUI bestätigt grün
+
+Genau `tests/test_similarity_references.py::test_sample_gui_worker_receives_and_logs_resolved_references` wurde einzeln unter Windows geprüft. **Der unveränderte Einzeltest besteht bereits: 1 passed in 25.83s.** Keine neue Produktkorrektur nötig; bisherige Reparaturen reichen aus. Dieser Commit dokumentiert ausschliesslich den bestätigten Nachweis.
+
+Der Test lädt einen neutral benannten synthetischen Kreis samt SVG-Vorlage in den tatsächlichen GUI-Worker und startet mit der ursprünglichen ROUND-/PAINT-Referenzbeschreibung. Er bestätigt abgeschlossene Konvertierung mit bestandener Qualität, die tatsächlich an den Worker übergebene aufgelöste Beschreibung in description.txt, deren Protokollierung und die unveränderte ursprüngliche Benutzerbeschreibung in der GUI. Keine weiteren Tests in dieser Aufgabe ausgeführt.
+
+Beleg `.tmp/group-fixes/G17-sample-reference/before.xml` (erster unveränderter Prüflauf, trotz Verzeichnisname kein fehlgeschlagener Lauf), before.log und zugehörige Job-Artefakte. Nur der passende historische Fehlereintrag wurde nach grüner Einzelprüfung unter Testsperren entfernt, ohne ihn als bestanden umzuschreiben. Keine Tests, Produktdateien oder Qualitätsgrenzen geändert. Keine neuen Tests; new geprüft und leer, der bestehende Fall gehört zu rest. main und Flammen-Fälle bleiben unberührt; keine Linux-CI gestartet oder abgewartet.
+
+
+## G21: gemeinsame Strichbreite bei unveränderter SVG-Vorlage bestätigt grün
+
+Genau `tests/test_stroke_constraints.py::test_sample_search_fits_one_common_width_and_preserves_uploaded_file` wurde einzeln unter Windows geprüft. **Der unveränderte Einzeltest besteht bereits: 1 passed in 2.34s.** Keine neue Produktkorrektur nötig; bisherige Reparaturen reichen aus. Dieser Commit dokumentiert ausschliesslich den bestätigten Nachweis.
+
+Der Test passt zwei horizontale Linien auf eine gemeinsame Strichbreite an. Er bestätigt bestandene Qualität, eine Verringerung des Ausgangsfehlers auf unter zehn Prozent, die unveränderte hochgeladene SVG-Datei, gültige Beschreibungsregeln im Ergebnis und Übereinstimmung des gemeldeten Fehlers mit der unabhängig erneut gerenderten Ausgabe. Das bestehende Suchbudget von zwei Sekunden und alle Prüfschwellen bleiben unverändert.
+
+Beleg `.tmp/group-fixes/G21-sample-width/before.xml` (erster unveränderter Prüflauf, trotz Verzeichnisname kein fehlgeschlagener Lauf), before.log und zugehörige Test-Artefakte. Nur der passende historische Fehlereintrag wurde nach grüner Einzelprüfung unter Testsperren entfernt, ohne ihn als bestanden umzuschreiben. Keine weiteren Tests ausgeführt; keine Tests oder Produktdateien geändert. Keine neuen Tests; new geprüft und leer, dieser bestehende Fall gehört zu rest. main und Flammen-Fälle bleiben unberührt; keine Linux-CI gestartet oder abgewartet.
+
+
+## G09: beschriftetes Quadrat, verschobenes T in doppelter Auflösung, bestätigt grün
+
+Genau `tests/test_labeled_square_runtime.py::test_registration_generalizes_position_scale_color_and_described_glyph[8-T-#a05020-2]` wurde einzeln unter Windows geprüft. **Der unveränderte Einzeltest besteht bereits: 1 passed in 1.19s.** Der historisch offene Fall war als Timeout geführt. Keine neue Produktkorrektur nötig; dieser Commit dokumentiert ausschliesslich den bestätigten Nachweis auf dem aktuellen Arbeitsstand.
+
+Geprüft wurde genau die vorhandene Variante mit Verschiebung 8, Buchstabe T, Füllfarbe #a05020 und Skalierung 2. Die bestehende Registrierung und ihre Qualitätsprüfungen bleiben unverändert. Keine anderen parametrisierten Varianten oder Testfälle ausgeführt.
+
+Beleg `.tmp/group-fixes/G09-square-label-single/before.xml` (erster unveränderter Prüflauf, trotz Verzeichnisname kein fehlgeschlagener Lauf), before.log und zugehörige Test-Artefakte. Nur der passende historische Timeout-Eintrag wurde nach grüner Einzelprüfung unter Testsperren entfernt, ohne ihn als bestanden umzuschreiben. Keine Tests, Produktdateien, Zeitlimits oder Qualitätsgrenzen geändert. Keine neuen Tests; new geprüft und leer, der bestehende Fall gehört zu rest. main und Flammen-Fälle bleiben unberührt; keine Linux-CI gestartet oder abgewartet.
+
+
+## G08: Kurzlabel-Timeout AC0835_S behoben
+
+Genau `tests/test_image_composite_converter.py::test_ac08_regression_suite_preserves_previously_good_variants[AC0835_S-semantic_raster_short_label_disk]` wurde einzeln unter Windows bearbeitet. Der unveränderte Ausgangslauf überschritt fünf Minuten und wurde gezielt beendet. Nach der Korrektur besteht derselbe unveränderte Test: **1 passed in 9.32s**.
+
+Ursache waren wiederholte Starts eines vollständigen Python-Konverterprozesses für kleine Text-/Schriftproben. Die Renderauswahl verwendet für maximal 128 Pixel grosse, höchstens 4096 Zeichen lange SVGs mit Text und ausschliesslich svg/g/rect/circle/text/tspan dieselbe vorhandene Inprozess-Renderimplementierung direkt. Ausdrücklich angeforderte Isolation und eingesetzte Render-Testdoubles bleiben vorrangig. Grössere oder komplexere SVGs behalten den bisherigen Weg. Cache und Messung bleiben erhalten. Keine Zeichen-, Pixel- oder Zeitgrenzen gelockert.
+
+Der Test prüft den tatsächlichen Pipeline-Erfolg, den spezialisierten Kurzlabel-Status, genau einen Kreis und den nativen Text VOC sowie die unabhängige Qualitätsmessung der gespeicherten SVG-Datei. Der experimentelle frühzeitige Suchabschluss wurde vollständig zurückgenommen. Ebenso wurde der zunächst versuchte direkte Systemschrift-Renderer verworfen, nachdem die unabhängige Endprüfung einen Renderunterschied aufdeckte; die finale Korrektur verwendet die bisherige Renderimplementierung.
+
+Grüner Beleg `.tmp/group-fixes/G08-short-label-single/same-renderer.xml` und same-renderer.log; Ausgangs-Timeout in before-timeout.json. Zwischenversuche bleiben zur Nachvollziehbarkeit im selben Ordner. Ausschliesslich dieser Test wurde wiederholt, kein weiterer Test ausgeführt. Nur sein historischer Timeout-Eintrag wurde nach grüner Einzelprüfung unter Testsperren entfernt, ohne ihn als bestanden umzuschreiben. Keine neuen Tests; new geprüft und leer, dieser bestehende Fall gehört zu rest. main und Flammen-Fälle bleiben unberührt; keine Linux-CI gestartet oder abgewartet.
+
+
+## GitHub-Abgleich: Orientierungsfall 37 Grad unter Windows bestätigt grün
+
+Nach den bisherigen Einzelkorrekturen enthält die lokale Fehleranzeige nur den ausdrücklich zurückgestellten Flammenfall und den separaten source_state-Hinweis (Quellcode/Testplan während eines historischen Laufs verändert). Daraus folgt keine vollständige grüne Gesamtsuite. Die abgeschlossenen GitHub-Läufe wurden deshalb lesend abgeglichen; keine CI gestartet oder abgewartet.
+
+GitHub-Lauf 51965744873, Job 160668976240 (sample-seeds, ubuntu-24.04/current), enthält einen roten Fall: `tests/test_sample_orientation.py::test_refine_fits_rotated_and_mirrored_samples[37-1-1-0.8-5.0--3.0]`. Im dortigen älteren Stand fdacd4a8 änderte die Suche einen Dreieckspunkt von 59,57 auf 59,57.1131. Genau dieser unveränderte Test wurde auf dem aktuellen Arbeitsstand einzeln unter Windows geprüft: **1 passed in 5.40s**. Keine neue Produktkorrektur vorgenommen. Er bestätigt erfolgreiche Ausrichtung, erhaltene native Bauteilgeometrie und Identität, unveränderte Quelldatei sowie den bestehenden Pixelgrenzwert.
+
+Beleg `.tmp/group-fixes/sample-orientation-single/before.xml` und before.log. Der Linux-Fehler bleibt ohne aktuelle Linux-Prüfung ungeklärt; der Windows-Nachweis markiert ihn nicht als bestanden. Keine lokalen Fehlereinträge entfernt, da für diesen Test kein offener Eintrag vorhanden ist. source_state und Flammenfehler bleiben erhalten. Keine neuen Tests; new geprüft und leer, dieser bestehende Fall gehört zu rest. main unverändert. Weitere abgeschlossene rote GitHub-Jobs bleiben separat zu untersuchen; keine vollständige Testsuite ausgeführt.
+
+
+## Radiale Farbvariante #335577 in einfacher Skalierung korrigiert
+
+Genau `tests/test_radial_disk_runtime.py::test_svg_raster_svg_generalizes_size_location_and_color[#335577-1]` aus dem roten GitHub-Job 160668986663 (Lauf 51965744836, extended shard 2) wurde einzeln unter Windows bearbeitet. Vorher **1 failed in 4.10s**, mit normalisiertem Fehler 0.007189735843786044 statt gefordert unter 0.003. Nach der Korrektur besteht derselbe unveränderte Test: **1 passed in 2.64s**.
+
+Die radiale Registrierung ordnete Kandidaten nach vollständiger Qualitätsfreigabe bisher anhand eines kombinierten Qualitätswerts. Dies bevorzugte in dieser Farbvariante einen zu grossen Kreis und verdrängte die bessere Anpassung. Die vollständige Freigabe bleibt zuerst massgebend; innerhalb desselben Freigabestatus entscheidet jetzt der tatsächlich gemessene Anpassungsfehler. Topologie, radialer Verlauf, Pixelprüfungen, Zentrumstoleranz und das bestehende Messbudget bleiben unverändert. Der Einzeltest bestätigt die radiale SVG-Semantik, den unveränderten Fehlergrenzwert und die Kreisposition.
+
+Belege `.tmp/group-fixes/radial-color-single/before.xml` und after.xml samt Logs. Ausschliesslich dieser parametrisierte Test wurde ausgeführt. Andere Radialvarianten und frühere Radialkorrekturen wurden nicht erneut geprüft; eine vollständige Regression ist damit nicht bestätigt. Für diesen GitHub-Fall existiert kein offener lokaler history-Eintrag; keine anderen Einträge entfernt. Keine neuen Tests; new geprüft und leer, der bestehende Fall gehört zu rest. main und Flammen-Fälle bleiben unberührt; keine Linux-CI gestartet oder abgewartet.
+
+
+## Radialer Positionswort-Fall unter Windows bestätigt grün
+
+Genau test_relative_pose_word_is_not_mistaken_for_a_ring mit der Formulierung geringfügig grösser / rechts und unten wurde einzeln geprüft: **1 passed in 5.93s**. Der zuvor rote GitHub-Fall (Lauf 51965744836, Job 160668986663) besteht nach der bisherigen radialen Bewertungskorrektur ohne zusätzliche Codeänderung. Beleg `.tmp/group-fixes/radial-pose-single/before.xml`; exakter Selektor in node.txt. Keine weiteren Tests in diesem Schritt. Keine neuen Tests; new geprüft und leer, bestehender Fall rest. main unverändert.
+
+
+## Flammen-Freigabe wieder aufgenommen: GE0204_S vollständig grün
+
+Der Benutzer hat die Zurückstellung der Flammen-Fälle für diese Iteration ausdrücklich aufgehoben. Genau `tests/test_archived_native_models.py::test_archived_native_runtime_passes_the_complete_inventory[GE0204_S-fit_flame_disk]` wurde unter Windows einzeln bearbeitet: vorher **1 failed in 30.57s**, nach der Korrektur **1 passed in 30.26s**. Die Diagnose zeigte bestandene Pixel- und Regionalprüfung, aber fehlgeschlagene Linienstrukturprüfung (violation rund 0.636). Die alte reine Farbdifferenzbewertung erklärte diese dünnen Kanten nicht ausreichend.
+
+Der Flammen-Fitter berücksichtigt jetzt zusätzlich die bereits vorhandene Linien-Evidenz in seiner Suchbewertung (Farbdifferenz plus 30 mal Linienverletzung). Die vollständigen Pixel-, Inventar-, Topologie- und Linienprüfungen sowie das 30-Sekunden-Suchbudget bleiben unverändert. Kein Verzicht auf eine Endprüfung. Belege `.tmp/group-fixes/flame-resumed/before.xml`, diagnostic.xml, quality.json und after.xml. Nur der zugehörige alte Fehlereintrag wurde nach grüner Einzelprüfung unter Testsperren entfernt; source_state bleibt erhalten. Andere Flammen-Fälle sind damit nicht automatisch geprüft. Keine neuen Tests; new leer geprüft, bestehender Fall rest.
+
+Die zuvor ausstehende Linux-Einzelprüfung ist inzwischen erfolgreich abgeschlossen: GitHub-Lauf 51964269952, Job 160671109676, `tests/test_three_way_valve_runtime.py::test_real_auto_dispatch_is_filename_invariant_and_catalog_free`: **1 passed in 3.01s**. Nur vorhandenen Abschluss und Log gelesen; keine neue CI ausgelöst. Dies bestätigt nicht den getrennten Linux-Orientierungsfall. main unverändert.
+
+
+## Zusätzliche Einzelprüfung: Flammen-Katalogfall grün
+
+Nach der Flammenkorrektur wurde separat und ausschliesslich `tests/test_flame_disk_runtime.py::test_catalog_raster_is_registered_without_changing_input` unter Windows geprüft: **1 passed in 44.65s**. Der unveränderte Test bestätigt Fehlerverbesserung, vollständige Flammensemantik, unabhängige Bildqualität, bestehendes Messbudget und bytegleiche Rastereingabe. Beleg `.tmp/group-fixes/flame-catalog-single/check.xml` und check.log. Keine weitere Codeänderung. Keine neuen Tests; new bleibt leer, bestehender Fall rest. Weitere Flammen-Skalierungen, Paletten, Teilpixel- und Negativfälle sind in dieser Iteration nicht geprüft. Der getrennte Linux-Orientierungsfehler bleibt offen; die zuvor ausstehende Dreiwegeventil-Linux-Einzelprüfung ist erfolgreich abgeschlossen (siehe vorheriger Abschnitt). main unverändert.
+
+
+## Flamme: vier unabhängige Auflösungs-, Positions- und Farbvarianten einzeln grün
+
+Die vier vorhandenen Varianten von `tests/test_flame_disk_runtime.py::test_independent_resolution_position_and_palette` wurden nacheinander als getrennte Windows-Einzelprüfungen ausgeführt. Alle bestehen auf dem bereits korrigierten Arbeitsstand; keine zusätzliche Produkt- oder Teständerung nötig:
+
+- `[0.5-0-#6e3c63]`: **1 passed in 33.88s**.
+- `[1--4-#a13449]`: **1 passed in 53.22s**.
+- `[1-4-#27457b]`: **1 passed in 79.18s**.
+- `[2-2-#705028]`: **1 passed in 126.91s**.
+
+Die unveränderte Prüfung bestätigt jeweils Fehlerverbesserung, native Flammensemantik, unabhängige Bildqualität und das bestehende Messbudget. Belege sind check.xml und check.log in `.tmp/group-fixes/flame-palette-single`, flame-palette-red-single, flame-palette-blue-single und flame-palette-large-single. Keine anderen Tests ausgeführt. Die doppelte Auflösung wurde zusätzlich mit einer harten Fünf-Minuten-Grenze gestartet und blieb darunter. Keine offenen Fehler dieser vier Selektoren in der lokalen Anzeige entfernt oder umgeschrieben. Keine neuen Tests; new geprüft und leer, alle bestehenden Fälle gehören zu rest.
+
+Weiter offen bleiben die separaten Teilpixel-, Negativ- und sonstigen Flammenprüfungen sowie der Linux-Orientierungsfall. Der frühere Linux-Dreiwegeventil-Job ist bereits erfolgreich abgeschlossen. Keine neue Linux-CI gestartet oder abgewartet; main und vorhandene Benutzeränderungen bleiben unberührt.
+
+
+## Flamme: 17 weitere Schutz- und Grenzfälle einzeln grün
+
+Unter Windows wurden nacheinander 17 bestehende Testfälle ausgeführt, jeder als eigener pytest-Aufruf mit eigenem XML-Nachweis. Alle bestehen ohne zusätzliche Produkt- oder Teständerung:
+
+- test_bounded_detailed_crowns_preserve_native_flame_semantics: 17/True (1.18s), 21/True (1.33s), 22/False (1.20s).
+- test_incompatible_raster_evidence_is_rejected: no_inner, no_outer, no_disk, smooth, upside_down, detached, extra_mark, gap (je 0.48 bis 1.41s).
+- test_invalid_inputs_and_measurements_are_rejected: render, nan_error, infinite_error, dimensions, nan_image (je 0.49 bis 0.59s).
+- test_semantic_gate_rejects_raster_copy_missing_bowl_and_unenclosed_flame (0.52s).
+
+Alle Selektoren liegen in tests/test_flame_disk_runtime.py. XML-Dateien und Logs unter `.tmp/group-fixes/flame-crowns/`, maschinenlesbare Liste in verified-cases.json. Für die nacheinander gestarteten Negativ-/Eingabefälle galt zusätzlich jeweils eine harte Fünf-Minuten-Grenze mit Stopp beim ersten Fehler; kein Timeout trat auf. Keine Messgrenzen gelockert. Diese Prüfungen bestätigen korrektes Ablehnen fehlerhafter Motive und ungültiger Werte, nicht eine neue Modellkorrektur.
+
+Keine neuen Tests; new geprüft und leer, bestehende Fälle rest. Keine passenden offenen Fehlereinträge vorhanden, daher keine historischen Einträge entfernt. Weitere Teilpixelvarianten, widersprüchliche Beschreibungen und gespeicherte CLI-Nachweise bleiben separat zu prüfen. Linux-Orientierungsfall weiterhin offen; keine neue Linux-CI gestartet oder abgewartet. main und vorhandene Benutzeränderungen bleiben unberührt.
+
+
+## Flamme: alle 16 Teilpixelvarianten einzeln unter Windows grün
+
+Alle vorhandenen Fälle `tests/test_flame_disk_runtime.py::test_independent_subpixel_variations[probe_01]` bis `[probe_16]` wurden nacheinander als getrennte Windows-Einzelprüfungen ausgeführt. **16 einzelne Aufrufe, 16 bestanden**, ohne zusätzliche Produkt- oder Teständerung. Die vorhandenen Tests prüfen jeweils die vollständig gerenderte unabhängige Variante mit unveränderten Semantik-, Bildqualitäts- und Messbudgetgrenzen.
+
+Die Aufrufzeiten laut pytest-Zusammenfassung waren in Reihenfolge 01 bis 16: 68.86s, 27.47s, 22.80s, 26.50s, 25.07s, 70.19s, 68.82s, 56.89s, 67.26s, 77.85s, 75.38s, 66.76s, 54.00s, 58.49s, 71.94s, 63.43s. Jeder Fall hatte eine harte Gesamtlaufgrenze von fünf Minuten; kein Fall überschritt sie. Nach einer Sitzungsunterbrechung wurde bestätigt, dass kein Test mehr lief; die sechs vorhandenen grünen Ergebnisse blieben erhalten und die Folge setzte bei probe_07 fort. Kein abgeschlossener grüner Fall wurde erneut ausgeführt.
+
+Belege `.tmp/group-fixes/flame-subpixel/probe_01.xml` bis probe_16.xml mit jeweils zugehörigem Log und Artefaktordner; vollständige maschinenlesbare Liste in verified-cases.json. Keine passenden offenen historischen Fehlereinträge entfernt oder als bestanden umgeschrieben. Keine neuen Tests; new geprüft und leer, die bestehenden Teilpixelprüfungen gehören zu rest.
+
+Offen bleiben insbesondere widersprüchliche Flammenbeschreibungen sowie gespeicherte CLI-/Katalognachweise. Der getrennte Linux-Orientierungsfehler bleibt offen; die frühere Dreiwegeventil-Linux-Einzelprüfung ist bereits erfolgreich abgeschlossen. Keine neue CI gestartet oder abgewartet. main und vorhandene Benutzeränderungen bleiben unberührt.
+
+
+## Flamme: sechs widersprüchliche Beschreibungen einzeln grün
+
+Alle sechs vorhandenen Varianten von `tests/test_flame_disk_runtime.py::test_conflicting_descriptions_do_not_register` wurden nacheinander als getrennte Windows-Einzeltests geprüft. **6 einzelne Aufrufe, 6 bestanden**, ohne Produkt- oder Teständerung. Die Fälle prüfen eine unvollständige Kreisbeschreibung, eine zusätzliche Linie, den Ausschluss der Flamme, eine nicht aufrechte Flamme, einen waagerechten statt vertikalen Verlauf und eine weitere dunkle statt der kleineren hellen inneren Flamme. Jeder Widerspruch wird korrekt durch ausbleibende Registrierung abgelehnt.
+
+Die pytest-Aufrufzeiten waren 1.45s, 1.38s, 1.51s, 1.68s, 1.46s und 1.67s. Jeder Fall erhielt einen eigenen Aufruf, eine eigene harte Fünf-Minuten-Grenze und einen eigenen XML-Nachweis; kein Timeout oder Fehler trat auf. Belege `.tmp/group-fixes/flame-conflicts/conflict_01.xml` bis conflict_06.xml samt Logs, exakte Selektoren in nodes.json, vollständige Nachweisliste in verified-cases.json. Keine Qualitäts- oder Semantikgrenzen geändert.
+
+Keine neuen Tests; new geprüft und leer, bestehende Fälle rest. Keine zugehörigen offenen Fehlereinträge vorhanden, daher keine anderen historischen Einträge entfernt. Gespeicherte Flammen-CLI-/Katalognachweise bleiben als nächste separate Prüfungen offen; Linux-Orientierungsfall ebenfalls offen. Keine CI gestartet oder abgewartet. main und vorhandene Benutzeränderungen bleiben unberührt.
+
+
+## Flamme: gespeicherte CLI- und Katalognachweise einzeln grün
+
+Die beiden verbleibenden gespeicherten Nachweisprüfungen in tests/test_flame_disk_runtime.py wurden unter Windows getrennt nacheinander ausgeführt, ohne Produkt-, Test- oder Artefaktänderung:
+
+- `test_saved_cli_evidence_passes_unchanged_gates`: **1 passed in 1.28s**. Der vorhandene Manifest-Nachweis besteht alle gespeicherten Zufriedenheits- und strikten Pixelprüfungen ohne zurückgefallene Messwerte.
+- `test_catalogs_contain_the_same_self_contained_description`: **1 passed in 1.31s**. Beide vorhandenen Finale_Wurzelformen_V3.xml-Kataloge enthalten für b_heating1 die identische vollständige Flammenbeschreibung.
+
+Belege `.tmp/group-fixes/flame-saved-evidence/cli.xml` und catalog.xml samt einzelnen Logs und verified-cases.json. Dies ist eine Prüfung vorhandener gespeicherter Nachweise, kein neuer CLI-Konvertierungslauf. Keine Grenzwerte oder Beschreibungen geändert. Keine neuen Tests; new geprüft und leer, die beiden bestehenden Tests gehören zu rest. Keine passenden offenen historischen Fehler entfernt oder umgeschrieben.
+
+Damit liegen für sämtliche vorhandenen Fälle in tests/test_flame_disk_runtime.py inzwischen getrennte grüne Windows-Einzelnachweise aus den dokumentierten Schritten vor; der reparierte Archiv-Inventarfall wurde ebenfalls separat grün geprüft. Das ist kein erneut ausgeführter gemeinsamer Gesamtlauf und kein Nachweis einer vollständig grünen GitHub-Suite. Der getrennte Linux-Orientierungsfall bleibt offen. Keine CI gestartet oder abgewartet. main und vorhandene Benutzeränderungen bleiben unberührt.
+
+
+## Linux-Orientierungsfehler: 37-Grad-Vorlage korrigiert und einzeln grün
+
+Genau `tests/test_sample_orientation.py::test_refine_fits_rotated_and_mirrored_samples[37-1-1-0.8-5.0--3.0]` wurde bearbeitet. Der frühere Linux-Lauf änderte einen Dreieckspunkt von 59,57 auf 59,57.1131: Nach erfolgreicher Ausrichtung der gesamten Vorlage wurde die verbleibende Zeit noch zur lokalen Änderung einzelner Bauteile verwendet. Je nach Rechnergeschwindigkeit verletzte diese zusätzliche Suche den Vertrag unveränderter Vorlagengeometrie.
+
+Eine vollständig freigegebene ausgerichtete Baugruppe wird jetzt nicht mehr durch die nachgelagerte lokale Geometriesuche verändert. Scheitert die Qualitäts- oder Beschreibungsfreigabe, bleibt die lokale Reparatursuche verfügbar. Keine Testbedingungen oder Qualitätsgrenzen geändert. Korrektur-Commit 9a9a69e7f.
+
+Unveränderter betroffener Einzeltest unter Windows: **1 passed in 5.30s**, Beleg `.tmp/group-fixes/linux-orientation-fix/windows.xml`. Eine eng begrenzte zusätzliche GitHub-Prüfung führt ausschliesslich denselben Test unter Ubuntu 24.04/Python 3.10 aus: **1 passed in 3.15s**, Workflow-Lauf 52080776886, Job 161036730244, conclusion success. Link: https://github.com/MobyDickDick/ImageConverter/actions/runs/52080776886/job/161036730244 . Der grüne Linux-Nachweis gehört zum tatsächlichen Korrektur-Commit, nicht zu einem älteren Stand.
+
+Keine anderen Testfälle ausgeführt. Keine neuen Testfälle; new geprüft und leer, bestehender Fall rest. Keine passenden offenen lokalen Fehlerhistorieneinträge vorhanden, daher keine anderen Einträge entfernt. main und Benutzeränderungen bleiben unberührt. Dies bestätigt diesen Orientierungsfall, nicht sämtliche GitHub-Jobs oder alle übrigen Ausrichtungsvarianten.
+
+
+## GitHub-Radialfall: kleinere Darstellung und Versatz links/oben bestätigt grün
+
+Genau der bisher noch nicht einzeln geprüfte Fall `tests/test_radial_disk_runtime.py::test_relative_pose_word_is_not_mistaken_for_a_ring` mit `Das Motiv ist etwas kleiner dargestellt und geringfügig nach links und oben versetzt.` wurde unter Windows geprüft: **1 passed in 7.36s**. GitHub-Lauf 51965744836, Job 160668986663 meldete diesen Fall auf dem älteren Stand fdacd4a8 rot (assert False bei der unabhängigen Qualitätsprüfung). Auf dem aktuellen Arbeitsstand reicht die bereits vorhandene radiale Korrektur aus; keine neue Produktkorrektur vorgenommen.
+
+Der unveränderte Test bestätigt, dass geringfügig nicht als Ringforderung missverstanden wird, ein radiales Modell entsteht und dessen gespeicherte SVG die unabhängige Qualitätsprüfung besteht. Belege `.tmp/group-fixes/radial-smaller-pose/check.xml`, check.log und exakter Selektor in node.txt. Nur dieser Test ausgeführt. Keine Qualitätsgrenzen geändert. Keine neuen Tests; new geprüft und leer, bestehender Fall rest. Kein passender offener lokaler Fehlereintrag vorhanden, daher keine anderen historischen Einträge entfernt. Keine neue Linux-CI gestartet oder abgewartet; die alte GitHub-Ausführung wird nicht rückwirkend als grün umgeschrieben. main und Benutzeränderungen bleiben unberührt.
+
+
+## GitHub-GUI-Fall: vollständige Vorlagenbaugruppe einzeln bestätigt grün
+
+Genau `tests/test_sample_alignment.py::test_gui_sample_conversion_uses_the_whole_assembly` wurde unter Windows einzeln geprüft: **1 passed in 49.83s**. Der rote GitHub-Lauf 51965744832, Job 160668976403, meldete auf dem älteren Stand fdacd4a8 den Abschlussgrund interrupted statt sample_alignment_accepted/native_search_accepted. Auf dem aktuellen Arbeitsstand besteht der unveränderte Einzeltest ohne weitere Produktkorrektur; insbesondere bleibt die zuletzt korrigierte Behandlung einer bereits freigegebenen ausgerichteten Baugruppe wirksam.
+
+Der Test lädt die vorhandene Panel-SVG in den echten GUI-Worker mit leerem Beschreibungskatalog. Er bestätigt fertige Konvertierung mit bestandener Qualität, einen der unverändert erlaubten erfolgreichen Abschlussgründe, ein gespeichertes Projekt und eine vorhandene Ausrichtung der Baugruppe. Belege `.tmp/group-fixes/gui-whole-assembly-single/before.xml` und before.log samt Job-Artefakten; erster unveränderter Prüflauf, kein fehlgeschlagener Windows-Lauf trotz Verzeichnisname.
+
+Keine weiteren Tests ausgeführt, keine Tests oder Qualitätsgrenzen geändert. Keine neuen Tests; new geprüft und leer, bestehender Fall rest. Kein passender offener lokaler Fehlereintrag vorhanden, daher keine anderen historischen Einträge entfernt. Keine neue Linux-CI gestartet oder abgewartet; Windows-Nachweis ersetzt keine neue plattformübergreifende Gesamtabnahme. main und Benutzeränderungen bleiben unberührt.
+
+
+## GitHub-Einzelprüfung: radiale Farbvariante #335577 unter Linux grün
+
+Genau `tests/test_radial_disk_runtime.py::test_svg_raster_svg_generalizes_size_location_and_color[#335577-1]` wurde auf dem aktuellen Arbeitsstand in GitHub unter Ubuntu 24.04/Python 3.10 geprüft: **1 passed in 3.67s**. Workflow-Lauf 52081528596, Job 161039221642, conclusion success, getesteter Commit a5427ee83. Link: https://github.com/MobyDickDick/ImageConverter/actions/runs/52081528596/job/161039221642 .
+
+Der frühere rote GitHub-Befund dieses Falls ist damit auf Linux aktuell überprüft. Die vorhandene radiale Bewertungskorrektur genügt; keine zusätzliche Produkt- oder Teständerung vorgenommen. Hinzugefügt wurde nur der eng begrenzte Einzelworkflow radial-color-single.yml. Ausschliesslich dieser Test lief, ohne veränderte Qualitätsgrenzen. Keine neuen Testfälle; new geprüft und leer, bestehender Fall rest. Keine offenen passenden lokalen Fehlereinträge entfernt. main unverändert; keine Behauptung einer vollständig grünen GitHub-Suite.
+
+
+## GitHub-Einzelprüfung: kleinere radiale Darstellung links/oben unter Linux grün
+
+Genau `tests/test_radial_disk_runtime.py::test_relative_pose_word_is_not_mistaken_for_a_ring` mit `Das Motiv ist etwas kleiner dargestellt und geringfügig nach links und oben versetzt.` wurde auf dem aktuellen Arbeitsstand unter Ubuntu 24.04/Python 3.10 einzeln geprüft: **1 passed in 2.37s**. GitHub-Lauf 52081773653, Job 161040019529, conclusion success, getesteter Commit decb3ac93. Link: https://github.com/MobyDickDick/ImageConverter/actions/runs/52081773653/job/161040019529 .
+
+Dieser auf dem älteren Stand fdacd4a8 rote Fall hat damit zusätzlich zum getrennten Windows-Nachweis einen aktuellen grünen Linux-GitHub-Nachweis. Die bestehende radiale Korrektur genügt; keine zusätzliche Produkt- oder Teständerung vorgenommen. Hinzugefügt wurde nur radial-pose-single.yml für genau diesen Einzeltest. Keine weiteren Tests ausgeführt, keine Qualitätsgrenzen geändert. Keine neuen Testfälle; new geprüft und leer, bestehender Fall rest. Keine passenden offenen lokalen Fehlereinträge entfernt. main unverändert. Die vollständige GitHub-Suite bleibt damit nicht automatisch bestätigt.
+
+
+## GitHub-Einzelprüfung: vollständige SVG-Baugruppe im GUI unter Linux grün
+
+Genau `tests/test_sample_alignment.py::test_gui_sample_conversion_uses_the_whole_assembly` wurde auf dem aktuellen Arbeitsstand unter Ubuntu 24.04/Python 3.10 einzeln geprüft: **1 passed in 46.68s**. GitHub-Lauf 52082031619, Job 161040844199, conclusion success, getesteter Commit e2486c5c9. Link: https://github.com/MobyDickDick/ImageConverter/actions/runs/52082031619/job/161040844199 .
+
+Der auf dem älteren Stand rot gemeldete Abschlussgrund interrupted tritt im aktuellen Einzeltest nicht auf. Fertige Konvertierung, bestandene Qualität, erfolgreicher Abschlussgrund, Projektablage und vorhandene Baugruppenausrichtung sind bestätigt. Zusätzlich zum früheren Windows-Einzelnachweis liegt jetzt ein aktueller Linux-GitHub-Nachweis vor. Keine neue Produkt- oder Teständerung nötig; hinzugefügt wurde nur der gezielte Einzelworkflow sample-assembly-single.yml. Keine weiteren Tests ausgeführt, keine Qualitätsgrenzen verändert. Keine neuen Testfälle; new geprüft und leer, bestehender Fall rest. Keine passenden offenen lokalen Fehler entfernt. main unverändert; keine vollständige GitHub-Gesamtabnahme behauptet.

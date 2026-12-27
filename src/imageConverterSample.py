@@ -655,7 +655,12 @@ def _refine(source: Path, sample: Path, output: Path, description: str, seconds:
                     and not deliverable['error']):
                 native_model = name
                 break
-    if native_model is None:
+    # A successfully aligned whole assembly already explains the image.
+    # Local vertex edits would change the donor geometry merely because a
+    # faster machine has search time left after finding the valid pose.
+    aligned_assembly_passed = bool(alignment and deliverable['quality']['passed']
+                                  and not deliverable['error'])
+    if native_model is None and not aligned_assembly_passed:
         # A whole-assembly pose cannot correct a template's local vertex positions
         # or stroke widths. Fit its own editable values before native exploration.
         local_deadline = time.monotonic()+max(0., hard_deadline-time.monotonic())*.85

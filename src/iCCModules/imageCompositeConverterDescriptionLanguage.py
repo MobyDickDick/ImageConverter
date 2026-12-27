@@ -262,6 +262,11 @@ def description_assertions(description: str) -> dict:
         assertions['repeated_line_panel'] = True
         if objects.get('line') != 3:
             assertions['inventory_error'] = 'unsupported_repeated_line_inventory'
+    from src.iCCModules.imageCompositeConverterCrossedGradientPanel import crossed_panel_contract
+    if crossed_panel_contract(normalized):
+        # A cross explicitly names both clipped parent diagonals, even when
+        # the prose does not enumerate them as two separate line objects.
+        objects['diagonal'] = max(2, objects.get('diagonal', 0))
     # These bounded composite contracts explicitly declare their native fields
     # even when the original prose uses the composite noun alone.
     from src.iCCModules.imageCompositeConverterGradientTube import tube_contract

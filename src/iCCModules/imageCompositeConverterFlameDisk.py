@@ -247,7 +247,16 @@ def fit_flame_disk(width, height, *, description, image, render_fn, error_fn):
         inside = _model_outline(p[4+len(outer_p):geometry], k)
         return all(cv2.pointPolygonTest(outside, tuple(map(float, point)), False) > 0 for point in inside)
 
+    from src.iCCModules.imageCompositeConverterLineEvidence import line_evidence
+    evidence = line_evidence(pixels.astype(np.uint8))
+
+    def fit_loss(reference, raster):
+        # Thin crown edges must survive the same line-evidence gate used at
+        # publication; whole-image color error alone hides missing tongues.
+        lines = evidence.measure(raster)
+        return float(error_fn(reference, raster))+30*lines.get('violation', 0.)
+
     return _register(p, geometry, build, valid, pixels.astype(np.uint8), render_fn, error_fn,
                      'raster_flame_disk_registration',preserve_initial_error=True,
                      satisfactory_fn=lambda parameters,measured:valid(parameters),
-                     eager_satisfactory=True,reconsider_after=0,loss_fn=error_fn)
+                     eager_satisfactory=True,reconsider_after=0,loss_fn=fit_loss)

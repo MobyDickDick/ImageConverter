@@ -1,0 +1,31 @@
+name: Flame archive single regression
+on:
+  push:
+    branches: ['codex/restore-pump-svg-compatibility']
+    paths:
+      - '.github/workflows/flame-archive-single.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  flame-archive-single:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      IMAGE_CONVERTER_ISOLATE_SVG_RENDER: '0'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - uses: ./.github/actions/setup-svg-renderer
+      - run: python -m pip install -r requirements-dev.txt
+      - name: Check exactly the reported archived flame case
+        run: python -m pytest -q --tb=short 'tests/test_archived_native_models.py::test_archived_native_runtime_passes_the_complete_inventory[GE0204_S-fit_flame_disk]' --junitxml=flame-archive-single.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: flame-archive-single-linux
+          path: flame-archive-single.xml
