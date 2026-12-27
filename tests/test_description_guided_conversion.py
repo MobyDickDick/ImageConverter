@@ -126,7 +126,9 @@ def test_expired_search_does_not_overwrite_an_existing_vector(jobs):
     assert output.read_text() == NATIVE
 
 
-@pytest.mark.parametrize('profile,reuse', [('quick', False), ('normal', False), ('quick', True)])
+@pytest.mark.parametrize('profile,reuse', [('quick', False),
+    pytest.param('normal', False, marks=pytest.mark.per_test_timeout(60, fail_on_timeout=True)),
+    ('quick', True)])
 def test_reported_valve_has_circle_triangles_gradient_and_native_text(jobs, monkeypatch, profile, reuse):
     monkeypatch.setitem(gui.PROFILES, profile, (30, 45) if profile == 'normal' else (12, 18))
     from src.iCCModules.imageCompositeConverterDescriptions import loadCatalogDescriptionMappingImpl

@@ -16,6 +16,7 @@ jobs:
     timeout-minutes: 15
     env:
       PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PYTEST_PER_TEST_TIMEOUT_SECONDS: '300'
       OPENBLAS_NUM_THREADS: '1'
       IMAGE_CONVERTER_ISOLATE_SVG_RENDER: '0'
     steps:
@@ -29,6 +30,7 @@ jobs:
         run: |
           python - <<'PY'
           import subprocess, sys
+          from xml.etree import ElementTree as ET
           cases = [
               'tests/test_image_converter_gui.py::test_disabled_free_search_profiles_do_not_launch_cli[explore5-300]',
               'tests/test_image_converter_gui.py::test_disabled_free_search_profiles_do_not_launch_cli[explore10-600]',
@@ -41,6 +43,9 @@ jobs:
           ]
           for index, node in enumerate(cases):
               subprocess.run([sys.executable, '-m', 'pytest', '-q', '--tb=short', node, '--junitxml=proof-'+str(index)+'.xml'], check=True, timeout=300)
+              report = ET.parse('proof-'+str(index)+'.xml').getroot()
+              assert len(report.findall('.//testcase')) == 1
+              assert not any(report.findall('.//'+tag) for tag in ('failure', 'error', 'skipped')), node
           PY
       - uses: actions/upload-artifact@v4
         if: always()
