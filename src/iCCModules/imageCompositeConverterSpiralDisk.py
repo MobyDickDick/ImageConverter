@@ -115,8 +115,13 @@ def fit_spiral_disk(width, height, *, description, image, render_fn, error_fn):
         return error_fn(np.ascontiguousarray(np.rot90(reference, -turns)),
                         np.ascontiguousarray(np.rot90(raster, -turns)))
 
+    def source_quality(svg, raster):
+        from src.iCCModules.imageCompositeConverterAdaptiveSearch import vector_candidate_quality
+        original = np.ascontiguousarray(np.rot90(raster, -turns))
+        return vector_candidate_quality(pixels, original, _orient_svg(svg, turns, width, height))['passed']
+
     result = _fit_up(canonical.shape[1], canonical.shape[0], pixels=canonical,
-                     render_fn=render_canonical, error_fn=source_error)
+                     render_fn=render_canonical, error_fn=source_error, source_quality=source_quality)
     if result is not None:
         result['svg'] = _orient_svg(result['svg'], turns, width, height)
         result['rendered'] = np.ascontiguousarray(np.rot90(result['rendered'], -turns))
@@ -161,7 +166,7 @@ def _orient_svg(svg, turns, width, height):
     return ET.tostring(root, encoding='unicode')+'\n'
 
 
-def _fit_up(width, height, *, pixels, render_fn, error_fn):
+def _fit_up(width, height, *, pixels, render_fn, error_fn, source_quality=None):
     mask = (np.min(pixels, axis=2) < 220).astype(np.uint8)
     contours = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0]
     if not contours:
@@ -264,9 +269,19 @@ def _fit_up(width, height, *, pixels, render_fn, error_fn):
     scales[13] = .35
     scales[14] = .03
     scales[11] = .01
+    def satisfactory(parameters, measured):
+        if source_quality is not None:
+            return source_quality(measured[2], measured[3])
+        from src.iCCModules.imageCompositeConverterAdaptiveSearch import vector_candidate_quality
+        return vector_candidate_quality(pixels, measured[3], measured[2])['passed']
+
+    # Fit this continuous polar model photometrically; source-frame line and
+    # geometry constraints are acceptance gates, not a competing rotated loss.
     result = _register(p/scales,17,lambda q: build(q*scales),lambda q: valid(q*scales),
                        pixels.astype(np.uint8),render_fn,error_fn,'raster_spiral_disk_registration',
-                       preserve_initial_error=True)
+                       preserve_initial_error=True, stall_seconds=2.,
+                       loss_fn=lambda reference,raster:float(np.mean((reference.astype(float)-raster.astype(float))**2)),
+                       satisfactory_fn=satisfactory, eager_satisfactory=True)
     if result is not None:
         result['parameters'] = (np.array(result['parameters'])*scales).tolist()
     if result is None:
