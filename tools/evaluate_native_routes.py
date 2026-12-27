@@ -8,9 +8,20 @@ from pathlib import Path
 import runpy
 import subprocess
 
+from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions, validate_svg_assertions
+
 from src.iCCModules.imageCompositeConverterAdaptiveSearch import (
     ImageSearch, SearchPolicy, image_search, pixel_quality, tracked_renderer,
 )
+
+
+def analytic_bytes_changed(before, after):
+    """Freeze historical bytes only after pixel AND description acceptance."""
+    if 'description_valid' not in before:
+        raise ValueError('Historical semantic validation is missing')
+    return bool((before.get('quality') or {}).get('passed')
+                and before['description_valid']
+                and before.get('svg_sha256') != after.get('svg_sha256'))
 
 
 def main():
@@ -42,19 +53,29 @@ def main():
             row = dict(model=model, seed=str(seed),
                 source_sha256=hashlib.sha256(str(image.shape).encode()+image.tobytes()).hexdigest(),
                 description_sha256=hashlib.sha256(description.encode()).hexdigest(),
-                candidate=result is not None, quality=quality, **session.report())
+                candidate=result is not None, quality=quality, description=description, description_valid=False,
+                description_error=None, **session.report())
             if result:
                 if 'svg' in result:
                     content = result['svg']
                 else:
                     content = fixtures['geometry'].renderGeometryIrToSvgImpl(
                         image.shape[1], image.shape[0], result['geometry_ir'])
+                try:
+                    validate_svg_assertions(content, description_assertions(description))
+                    row['description_valid'] = True
+                except ValueError as exc:
+                    row['description_error'] = str(exc)
                 row['svg_sha256'] = hashlib.sha256(content.encode()).hexdigest()
-                directory = args.output.parent/'candidates'
+                directory = args.output.parent/(args.output.stem+'-candidates')
                 directory.mkdir(parents=True, exist_ok=True)
-                (directory/(model+'-'+str(seed)+'.svg')).write_text(content, encoding='utf-8')
+                candidate_path = directory/(model+'-'+str(seed)+'.svg')
+                candidate_path.write_text(content, encoding='utf-8')
+                row['svg_path'] = str(candidate_path.relative_to(args.output.parent))
             if not quality or not quality['passed']:
                 failures.append([model, str(seed), 'positive_quality'])
+            if result and not row['description_valid']:
+                failures.append([model, str(seed), 'description_validation'])
             if session.renderings > 16000:
                 failures.append([model, str(seed), 'render_budget'])
             rows.append(row)
@@ -67,7 +88,23 @@ def main():
             for key in ('model', 'seed', 'source_sha256', 'description_sha256'):
                 if before[key] != after[key]:
                     raise ValueError('The fixed native comparison input changed: '+key)
-            if (before.get('quality') or {}).get('passed') and before.get('svg_sha256') != after.get('svg_sha256'):
+            # Historical libraries may predate a corrected description gate.
+            # Recheck the immutable original SVG with today's same semantics;
+            # do not trust an older validator or overwrite its candidate file.
+            historical_svg = (args.baseline.parent/before['svg_path']).read_text(encoding='utf-8') if before.get('svg_path') else None
+            if historical_svg is not None:
+                if hashlib.sha256(historical_svg.encode()).hexdigest() != before['svg_sha256']:
+                    raise ValueError('Historical candidate hash mismatch')
+                before = dict(before)
+                try:
+                    validate_svg_assertions(historical_svg, description_assertions(after['description']))
+                    before['description_valid'] = True
+                except ValueError as exc:
+                    before['description_valid'] = False
+                    before['description_error'] = str(exc)
+                after['historical_description_valid'] = before['description_valid']
+                after['historical_description_error'] = before.get('description_error')
+            if analytic_bytes_changed(before, after):
                 failures.append([after['model'], after['seed'], 'changed_satisfactory_analytic_bytes'])
     report = dict(schema_version='native_search_routes_comparison_v1', commit=commit,
         seconds=180, render_budget=16000, historical_observation=args.record_baseline,
