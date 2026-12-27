@@ -463,3 +463,15 @@ Alle sechs vorhandenen Varianten von `tests/test_flame_disk_runtime.py::test_con
 Die pytest-Aufrufzeiten waren 1.45s, 1.38s, 1.51s, 1.68s, 1.46s und 1.67s. Jeder Fall erhielt einen eigenen Aufruf, eine eigene harte Fünf-Minuten-Grenze und einen eigenen XML-Nachweis; kein Timeout oder Fehler trat auf. Belege `.tmp/group-fixes/flame-conflicts/conflict_01.xml` bis conflict_06.xml samt Logs, exakte Selektoren in nodes.json, vollständige Nachweisliste in verified-cases.json. Keine Qualitäts- oder Semantikgrenzen geändert.
 
 Keine neuen Tests; new geprüft und leer, bestehende Fälle rest. Keine zugehörigen offenen Fehlereinträge vorhanden, daher keine anderen historischen Einträge entfernt. Gespeicherte Flammen-CLI-/Katalognachweise bleiben als nächste separate Prüfungen offen; Linux-Orientierungsfall ebenfalls offen. Keine CI gestartet oder abgewartet. main und vorhandene Benutzeränderungen bleiben unberührt.
+
+
+## Flamme: gespeicherte CLI- und Katalognachweise einzeln grün
+
+Die beiden verbleibenden gespeicherten Nachweisprüfungen in tests/test_flame_disk_runtime.py wurden unter Windows getrennt nacheinander ausgeführt, ohne Produkt-, Test- oder Artefaktänderung:
+
+- `test_saved_cli_evidence_passes_unchanged_gates`: **1 passed in 1.28s**. Der vorhandene Manifest-Nachweis besteht alle gespeicherten Zufriedenheits- und strikten Pixelprüfungen ohne zurückgefallene Messwerte.
+- `test_catalogs_contain_the_same_self_contained_description`: **1 passed in 1.31s**. Beide vorhandenen Finale_Wurzelformen_V3.xml-Kataloge enthalten für b_heating1 die identische vollständige Flammenbeschreibung.
+
+Belege `.tmp/group-fixes/flame-saved-evidence/cli.xml` und catalog.xml samt einzelnen Logs und verified-cases.json. Dies ist eine Prüfung vorhandener gespeicherter Nachweise, kein neuer CLI-Konvertierungslauf. Keine Grenzwerte oder Beschreibungen geändert. Keine neuen Tests; new geprüft und leer, die beiden bestehenden Tests gehören zu rest. Keine passenden offenen historischen Fehler entfernt oder umgeschrieben.
+
+Damit liegen für sämtliche vorhandenen Fälle in tests/test_flame_disk_runtime.py inzwischen getrennte grüne Windows-Einzelnachweise aus den dokumentierten Schritten vor; der reparierte Archiv-Inventarfall wurde ebenfalls separat grün geprüft. Das ist kein erneut ausgeführter gemeinsamer Gesamtlauf und kein Nachweis einer vollständig grünen GitHub-Suite. Der getrennte Linux-Orientierungsfall bleibt offen. Keine CI gestartet oder abgewartet. main und vorhandene Benutzeränderungen bleiben unberührt.
