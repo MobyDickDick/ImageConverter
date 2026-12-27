@@ -475,3 +475,14 @@ Die beiden verbleibenden gespeicherten Nachweisprüfungen in tests/test_flame_di
 Belege `.tmp/group-fixes/flame-saved-evidence/cli.xml` und catalog.xml samt einzelnen Logs und verified-cases.json. Dies ist eine Prüfung vorhandener gespeicherter Nachweise, kein neuer CLI-Konvertierungslauf. Keine Grenzwerte oder Beschreibungen geändert. Keine neuen Tests; new geprüft und leer, die beiden bestehenden Tests gehören zu rest. Keine passenden offenen historischen Fehler entfernt oder umgeschrieben.
 
 Damit liegen für sämtliche vorhandenen Fälle in tests/test_flame_disk_runtime.py inzwischen getrennte grüne Windows-Einzelnachweise aus den dokumentierten Schritten vor; der reparierte Archiv-Inventarfall wurde ebenfalls separat grün geprüft. Das ist kein erneut ausgeführter gemeinsamer Gesamtlauf und kein Nachweis einer vollständig grünen GitHub-Suite. Der getrennte Linux-Orientierungsfall bleibt offen. Keine CI gestartet oder abgewartet. main und vorhandene Benutzeränderungen bleiben unberührt.
+
+
+## Linux-Orientierungsfehler: 37-Grad-Vorlage korrigiert und einzeln grün
+
+Genau `tests/test_sample_orientation.py::test_refine_fits_rotated_and_mirrored_samples[37-1-1-0.8-5.0--3.0]` wurde bearbeitet. Der frühere Linux-Lauf änderte einen Dreieckspunkt von 59,57 auf 59,57.1131: Nach erfolgreicher Ausrichtung der gesamten Vorlage wurde die verbleibende Zeit noch zur lokalen Änderung einzelner Bauteile verwendet. Je nach Rechnergeschwindigkeit verletzte diese zusätzliche Suche den Vertrag unveränderter Vorlagengeometrie.
+
+Eine vollständig freigegebene ausgerichtete Baugruppe wird jetzt nicht mehr durch die nachgelagerte lokale Geometriesuche verändert. Scheitert die Qualitäts- oder Beschreibungsfreigabe, bleibt die lokale Reparatursuche verfügbar. Keine Testbedingungen oder Qualitätsgrenzen geändert. Korrektur-Commit 9a9a69e7f.
+
+Unveränderter betroffener Einzeltest unter Windows: **1 passed in 5.30s**, Beleg `.tmp/group-fixes/linux-orientation-fix/windows.xml`. Eine eng begrenzte zusätzliche GitHub-Prüfung führt ausschliesslich denselben Test unter Ubuntu 24.04/Python 3.10 aus: **1 passed in 3.15s**, Workflow-Lauf 52080776886, Job 161036730244, conclusion success. Link: https://github.com/MobyDickDick/ImageConverter/actions/runs/52080776886/job/161036730244 . Der grüne Linux-Nachweis gehört zum tatsächlichen Korrektur-Commit, nicht zu einem älteren Stand.
+
+Keine anderen Testfälle ausgeführt. Keine neuen Testfälle; new geprüft und leer, bestehender Fall rest. Keine passenden offenen lokalen Fehlerhistorieneinträge vorhanden, daher keine anderen Einträge entfernt. main und Benutzeränderungen bleiben unberührt. Dies bestätigt diesen Orientierungsfall, nicht sämtliche GitHub-Jobs oder alle übrigen Ausrichtungsvarianten.
