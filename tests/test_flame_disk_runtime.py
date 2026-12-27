@@ -60,9 +60,53 @@ def test_bounded_detailed_crowns_preserve_native_flame_semantics(count,accepted)
     assert bool(symbol_semantics(svg)) is accepted
 
 
-@pytest.mark.parametrize('scale,shift,color', [(.5, 0, '#6e3c63'), (1, -4, '#a13449'),
-                                             (1, 4, '#27457b'), (2, 2, '#705028')])
-def test_independent_resolution_position_and_palette(scale, shift, color):
+@pytest.fixture
+def progress_bounded_flame_registration(monkeypatch, request):
+    """Keep the independent fit alive while meaningful whole-image gains arrive."""
+    import math
+    import sys
+    import time
+    original_fit = fit
+    stall_seconds = request.node.get_closest_marker('per_test_timeout').kwargs['progress_stall_seconds']
+
+    def watched_fit(image, description=DESCRIPTION, **kwargs):
+        started = last_gain = time.monotonic()
+        anchor, gains = math.inf, 0
+
+        def measured_error(reference, raster):
+            nonlocal anchor, last_gain, gains
+            loss = normalized_mse(reference, raster)[0]
+            now = time.monotonic()
+            if math.isfinite(loss) and (not math.isfinite(anchor)
+                    or anchor-loss >= max(1e-9, abs(anchor)*.01)):
+                anchor, last_gain = loss, now
+                gains += 1
+            elif now-last_gain >= stall_seconds:
+                pytest.fail(f'Flammenregistrierung: {stall_seconds:g} Sekunden ohne mindestens 1 % Fehlerverbesserung', pytrace=False)
+            return loss
+
+        result = original_fit(image, description, error_fn=measured_error, **kwargs)
+        request.node.user_properties.extend([
+            ('progress_stall_seconds', stall_seconds), ('relative_gain', .01),
+            ('meaningful_measurements', gains), ('fit_seconds', time.monotonic()-started),
+        ])
+        return result
+
+    monkeypatch.setattr(sys.modules[__name__], 'fit', watched_fit)
+
+
+@pytest.mark.parametrize('scale,shift,color', [
+    (.5, 0, '#6e3c63'),
+    # Progress governs the fit; this outer cap only catches hangs.
+    pytest.param(1, -4, '#a13449', marks=[
+        pytest.mark.per_test_timeout(240, fail_on_timeout=True, progress_stall_seconds=30.),
+    ]),
+    (1, 4, '#27457b'), (2, 2, '#705028'),
+])
+def test_independent_resolution_position_and_palette(scale, shift, color, request):
+    budget = request.node.get_closest_marker('per_test_timeout')
+    if budget and budget.kwargs.get('progress_stall_seconds'):
+        request.getfixturevalue('progress_bounded_flame_registration')
     root = ET.fromstring(INDEPENDENT)
     root.set('width', str(104*scale)); root.set('height', str(100*scale))
     for element in list(root)[-4:]:

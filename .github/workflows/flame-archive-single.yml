@@ -31,6 +31,7 @@ jobs:
           import subprocess, sys
           from xml.etree import ElementTree as ET
           cases = [
+              'tests/test_flame_disk_runtime.py::test_independent_resolution_position_and_palette[1--4-#a13449]',
               'tests/test_flame_disk_runtime.py::test_large_catalog_flame_passes_both_renderers_with_original_cli_budget',
               'tests/test_archived_native_models.py::test_archived_native_runtime_passes_the_complete_inventory[GE0204_S-fit_flame_disk]',
               'tests/test_flame_disk_runtime.py::test_incompatible_raster_evidence_is_rejected[extra_mark]',
