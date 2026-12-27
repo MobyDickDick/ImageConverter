@@ -1,8 +1,5 @@
 {
-  "new": [
-    "tests/test_fallback_structure.py::test_placeholder_audit_requires_explicit_cli_rejection",
-    "tests/test_fallback_structure.py::test_missing_classified_output_is_not_a_placeholder_success"
-  ],
+  "new": [],
   "exclude_files": [
     "*plan_b*",
     "*workbench*",

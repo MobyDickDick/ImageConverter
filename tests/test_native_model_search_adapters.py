@@ -8,13 +8,29 @@ import numpy as np
 import pytest
 
 
-def test_satisfactory_pump_keeps_historical_analytic_bytes():
+def test_pump_repairs_pixel_satisfactory_but_semantically_invalid_history():
     import hashlib
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions, validate_svg_assertions
+    from src.iCCModules.imageCompositeConverterPump import fit_pump_geometry
     _, image, fit = scenario('Pump')
+    height, width = image.shape[:2]
+    description = fit.__defaults__[0]
+    legacy = fit_pump_geometry(geometry.buildGeometryIrFromDescriptionImpl(description),
+        image=image, description=description, strict_direction=False,
+        render_fn=lambda ir: render(geometry.renderGeometryIrToSvgImpl(width, height, ir), width, height),
+        error_fn=lambda raster: float(np.square(image.astype(float)-raster).mean()))
+    old_svg = geometry.renderGeometryIrToSvgImpl(width, height, legacy['geometry_ir'])
+    assert hashlib.sha256(old_svg.encode()).hexdigest() == '8016c8273ae72e0bd926c510fe7c1b6c6ad523b8114c8a04ee4f7b60730c1b0d'
+    assert pixel_quality(image, legacy['rendered'])['passed']
+    with pytest.raises(ValueError, match='missing_related_objects'):
+        validate_svg_assertions(old_svg, description_assertions(description))
     result = fit(image)
     assert result is not None
-    svg = geometry.renderGeometryIrToSvgImpl(image.shape[1], image.shape[0], result['geometry_ir'])
-    assert hashlib.sha256(svg.encode()).hexdigest() == '8016c8273ae72e0bd926c510fe7c1b6c6ad523b8114c8a04ee4f7b60730c1b0d'
+    svg = geometry.renderGeometryIrToSvgImpl(width, height, result['geometry_ir'])
+    validate_svg_assertions(svg, description_assertions(description))
+    assert pixel_quality(image, result['rendered'])['passed']
+    assert result['final_error'] <= legacy['final_error']
+
 
 from src.iCCModules import imageCompositeConverterGeometryIr as geometry
 from src.iCCModules.imageCompositeConverterAdaptiveSearch import ImageSearch, SearchPolicy, image_search, pixel_quality
