@@ -1,5 +1,7 @@
 {
-  "new": [],
+  "new": [
+    "tests/test_simple_form_representation.py::test_rectangular_stem_inventory_preserves_counts_and_negation"
+  ],
   "exclude_files": [
     "*plan_b*",
     "*workbench*",
