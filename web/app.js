@@ -238,7 +238,7 @@ function renderJob(job, select = false) {
     clearTimeout(descriptionSaveTimer);
     $("description").value = job.description;
     $("description-save-status").textContent = job.description_save?.message || (descriptionAutosave ? 'Änderungen werden automatisch gespeichert.' : 'Zum Speichern von Textkorrekturen bitte den Webserver neu starten.');
-    $("profile").value = job.profile;
+    $("profile").value = ["explore5", "explore10"].includes(job.profile) ? "normal" : job.profile;
     $("description-hint").textContent = job.description_origin === "user" ? "Deine zuletzt verwendete Beschreibung dieses Bildes wurde übernommen." : job.description_origin === "recognition" ? "Beschreibung aus der lokalen Bilderkennung ergänzt. Bitte prüfen und bei Bedarf anpassen." : job.description ? "Katalogbeschreibung geladen. Du kannst sie vor der Konvertierung anpassen." : "Bild erkennen lassen oder Formen, Farben und ihre Anordnung beschreiben.";
     scale = 1;
   }

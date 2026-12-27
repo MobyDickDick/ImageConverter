@@ -318,7 +318,7 @@ def test_start_with_unmet_relation_remains_an_image_floor_without_a_false_pass(t
         assert final==candidate and not job.get('retained_start')
 
 
-@pytest.mark.parametrize('profile',['quick','explore5'])
+@pytest.mark.parametrize('profile',['quick','normal'])
 @pytest.mark.per_test_timeout(45,fail_on_timeout=True)
 def test_reported_original_preserves_the_supplied_solution_in_real_gui_worker(manager,monkeypatch,tmp_path,profile):
     from tools.evaluate_svg_text_baseline import render_librsvg

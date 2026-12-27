@@ -386,6 +386,7 @@ def test_http_manual_conversion_runs_alongside_background(jobs, monkeypatch, bac
     try:
         assert request('/api/config')[1]['parallel_background_conversion']
         assert request('/api/config')[1]['editable_search_seed']
+        assert request('/api/config')[1]['primitive_exploration'] is False
         for lane in (background_first, not background_first):
             if lane:
                 jobs.start(background['id'], 'Ein Kreis.', 'quick', background=True)
@@ -569,29 +570,23 @@ def test_reference_descriptions_reload_at_worker_start(jobs,job,monkeypatch):
 
 
 @pytest.mark.parametrize('profile,seconds',[('explore5',300),('explore10',600)])
-def test_free_search_profiles_reach_cli_with_durable_memory_when_reuse_is_disabled(jobs,job,monkeypatch,profile,seconds):
-    monkeypatch.setattr(gui,'catalog_descriptions',lambda:{})
-    job.update(description='Ein Kreis.',profile=profile,status='running',started=0,search_seed=123,
-               sample=True,use_current_svg=False)
-    commands=[]
-    def capture(command,**kwargs):
-        commands.append(command)
-        assert command[command.index('-m')+1]=='src.imageCompositeConverter'
-        assert '--primitive-exploration' in command
-        assert command[command.index('--search-seconds')+1]==str(seconds)
-        assert command[command.index('--search-budget')+1]=='1000000'
-        assert gui.Path(command[command.index('--primitive-memory')+1])==jobs.directory/'primitive-search-memory'
-        raise OSError('Captured population search')
-    monkeypatch.setattr(gui.subprocess,'Popen',capture)
+def test_disabled_free_search_profiles_do_not_launch_cli(jobs,job,monkeypatch,profile,seconds):
+    # These historical profiles are disabled, including restored queued jobs.
+    job.update(description='Ein Kreis.',profile=profile,status='running',started=0,search_seed=123)
+    def forbidden(*args, **kwargs):
+        pytest.fail('Disabled pure search must never launch the CLI')
+    monkeypatch.setattr(gui.subprocess, 'Popen', forbidden)
     jobs.run(job['id'])
-    assert commands and 'Captured population search' in jobs.snapshot(job['id'])['message']
+    result = jobs.snapshot(job['id'])
+    assert result['status'] == 'error'
+    assert 'deaktiviert' in result['message']
 
 
-def test_free_search_accepts_unsupported_claim_before_launch(jobs,job,monkeypatch):
-    monkeypatch.setattr(jobs, 'run', lambda job_id: None)
-    started = jobs.start(job['id'],'Ein Kreis mit Schrift "M".','explore5')
-    assert started['status'] == 'running'
-    assert started['description'] == 'Ein Kreis mit Schrift "M".'
+def test_disabled_free_search_rejects_new_job_before_launch(jobs,job,monkeypatch):
+    monkeypatch.setattr(jobs, 'run', lambda job_id: pytest.fail('Disabled profile launched'))
+    with pytest.raises(gui.RequestError, match='deaktiviert'):
+        jobs.start(job['id'],'Ein Kreis mit Schrift "M".','explore5')
+    assert not jobs.threads
 
 
 def test_free_search_completion_does_not_rescan_every_rendered_attempt(jobs,job,monkeypatch):

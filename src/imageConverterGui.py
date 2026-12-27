@@ -43,6 +43,9 @@ MAX_PIXELS = 20_000_000
 # Leave room after the 30-second effort floor for model comparison/finalization.
 PROFILES = {"quick": (35, 45), "normal": (60, 120), "thorough": (120, 240),
             "explore5": (300, 315), "explore10": (600, 615)}
+DISABLED_SEARCH_PROFILES = frozenset({'explore5', 'explore10'})
+DISABLED_SEARCH_MESSAGE = ('Die reine freie Suche ist deaktiviert. Bitte Schnell, Normal oder Gründlich wählen; '
+                           'die gezielte Suche mit 20 % alternativen Vorschlägen bleibt verfügbar.')
 DESCRIPTION_VALIDATION_VERSION = 26
 
 
@@ -716,6 +719,8 @@ class Jobs:
               seed: str | int | None = None, use_current_svg: bool = True, _retry_root=None) -> dict:
         if not isinstance(description, str) or not description.strip() or len(description) > 12000:
             raise RequestError("Bitte eine Bildbeschreibung mit 1 bis 12'000 Zeichen eingeben.")
+        if profile in DISABLED_SEARCH_PROFILES:
+            raise RequestError(DISABLED_SEARCH_MESSAGE)
         if profile not in PROFILES:
             raise RequestError("Unbekanntes Suchprofil.")
         if type(use_current_svg) is not bool:
@@ -917,6 +922,10 @@ class Jobs:
     def run(self, job_id: str) -> None:
         folder = self.folder(job_id)
         job = self.jobs[job_id]
+        if job.get('profile') in DISABLED_SEARCH_PROFILES:
+            job.update(status='error', quality='failed', message=DISABLED_SEARCH_MESSAGE)
+            self.save(job)
+            return
         if explicit_sample_selected(job):
             job['use_current_svg']=True
         process = None
@@ -2393,7 +2402,7 @@ class Handler(BaseHTTPRequestHandler):
                         description_check=True,
                         description_autosave=True,
                         current_svg_reuse=True,
-                        primitive_exploration=True,
+                        primitive_exploration=False,
                         description_guided_conversion=True,
                         geometric_svg_only=True,
                         scoped_primitive_paint=True,

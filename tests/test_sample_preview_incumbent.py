@@ -122,7 +122,7 @@ def test_native_cross_outline_counts_two_diagonals_without_authorizing_other_pat
         assert not path_points(ET.fromstring(f'<path d="{data}"/>'))
 
 
-@pytest.mark.parametrize('profile', ['quick', 'explore5'])
+@pytest.mark.parametrize('profile', ['quick', 'normal'])
 @pytest.mark.per_test_timeout(60, fail_on_timeout=True)
 def test_reported_original_keeps_the_template_in_worker_and_export(tmp_path, monkeypatch, profile):
     from src.iCCModules.imageCompositeConverterAdaptiveSearch import pixel_quality
