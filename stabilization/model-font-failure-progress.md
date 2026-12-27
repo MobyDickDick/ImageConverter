@@ -502,3 +502,10 @@ Genau `tests/test_sample_alignment.py::test_gui_sample_conversion_uses_the_whole
 Der Test lädt die vorhandene Panel-SVG in den echten GUI-Worker mit leerem Beschreibungskatalog. Er bestätigt fertige Konvertierung mit bestandener Qualität, einen der unverändert erlaubten erfolgreichen Abschlussgründe, ein gespeichertes Projekt und eine vorhandene Ausrichtung der Baugruppe. Belege `.tmp/group-fixes/gui-whole-assembly-single/before.xml` und before.log samt Job-Artefakten; erster unveränderter Prüflauf, kein fehlgeschlagener Windows-Lauf trotz Verzeichnisname.
 
 Keine weiteren Tests ausgeführt, keine Tests oder Qualitätsgrenzen geändert. Keine neuen Tests; new geprüft und leer, bestehender Fall rest. Kein passender offener lokaler Fehlereintrag vorhanden, daher keine anderen historischen Einträge entfernt. Keine neue Linux-CI gestartet oder abgewartet; Windows-Nachweis ersetzt keine neue plattformübergreifende Gesamtabnahme. main und Benutzeränderungen bleiben unberührt.
+
+
+## GitHub-Einzelprüfung: radiale Farbvariante #335577 unter Linux grün
+
+Genau `tests/test_radial_disk_runtime.py::test_svg_raster_svg_generalizes_size_location_and_color[#335577-1]` wurde auf dem aktuellen Arbeitsstand in GitHub unter Ubuntu 24.04/Python 3.10 geprüft: **1 passed in 3.67s**. Workflow-Lauf 52081528596, Job 161039221642, conclusion success, getesteter Commit a5427ee83. Link: https://github.com/MobyDickDick/ImageConverter/actions/runs/52081528596/job/161039221642 .
+
+Der frühere rote GitHub-Befund dieses Falls ist damit auf Linux aktuell überprüft. Die vorhandene radiale Bewertungskorrektur genügt; keine zusätzliche Produkt- oder Teständerung vorgenommen. Hinzugefügt wurde nur der eng begrenzte Einzelworkflow radial-color-single.yml. Ausschliesslich dieser Test lief, ohne veränderte Qualitätsgrenzen. Keine neuen Testfälle; new geprüft und leer, bestehender Fall rest. Keine offenen passenden lokalen Fehlereinträge entfernt. main unverändert; keine Behauptung einer vollständig grünen GitHub-Suite.
