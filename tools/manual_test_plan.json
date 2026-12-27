@@ -1,6 +1,7 @@
 {
   "new": [
-    "tests/test_native_routes_comparison.py::test_inventory_negative_requires_specific_rejection_not_any_semantic_failure"
+    "tests/test_motor_valve_runtime.py::test_independent_motor_decoder_accepts_only_an_exact_intrinsic_viewport_clip",
+    "tests/test_motor_valve_runtime.py::test_bounded_motor_control_preserves_horizontal_axis_and_full_description"
   ],
   "exclude_files": [
     "*plan_b*",

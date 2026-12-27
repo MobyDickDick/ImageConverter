@@ -110,6 +110,9 @@ def fit_motor_valve(width, height, *, description, image, render_fn, error_fn):
 
     def build(v, blank=False):
         ax,ay,lx,lt,lb,tl,tr,ty,bl,br,by,cx,cy,r,sw,tx,baseline,size,bw,cw = v[:20]
+        # The declared horizontal connector shares its axis with the disk
+        # centre and the common wing apex throughout registration.
+        cy = ay
         low,high,edge,body,rim,ink,line = v[20:].reshape(-1,3)
         triangles = ((ax,ay,lx,lt,lx,lb),(ax,ay,tl,ty,tr,ty),(ax,ay,bl,by,br,by))
         shapes = ''.join(f'<path d="M {a:.5f} {b:.5f} L {c:.5f} {d:.5f} L {e:.5f} {f:.5f} Z" '
@@ -126,6 +129,9 @@ def fit_motor_valve(width, height, *, description, image, render_fn, error_fn):
 
     def valid(v):
         ax,ay,lx,lt,lb,tl,tr,ty,bl,br,by,cx,cy,r,sw,tx,baseline,size,bw,cw = v[:20]
+        # The declared horizontal connector shares its axis with the disk
+        # centre and the common wing apex throughout registration.
+        cy = ay
         return (np.isfinite(v).all() and lx < ax < cx-r and tl < ax < tr and bl < ax < br
             and ty < ay < by and lt < ay < lb and abs(ay-cy) < r*.15
             and r > 4 and 0 <= cx-r-sw/2 and cx+r+sw/2 <= width
