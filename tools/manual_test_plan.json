@@ -1,6 +1,6 @@
 {
   "new": [
-    "tests/test_adaptive_catalogue.py::test_historical_pixel_pass_must_also_preserve_current_line_constraints"
+    "tests/test_flame_disk_runtime.py::test_large_catalog_flame_passes_both_renderers_with_original_cli_budget"
   ],
   "exclude_files": [
     "*plan_b*",

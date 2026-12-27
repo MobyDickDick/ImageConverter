@@ -153,3 +153,19 @@ def test_catalogs_contain_the_same_self_contained_description():
         root = ET.parse(ROOT/'artifacts'/directory/'Finale_Wurzelformen_V3.xml')
         entry = next(e for e in root.iter('entry') if e.get('key') == 'b_heating1')
         assert entry.findtext('beschreibung') == DESCRIPTION
+
+
+@pytest.mark.per_test_timeout(60, fail_on_timeout=True)
+def test_large_catalog_flame_passes_both_renderers_with_original_cli_budget(tmp_path, monkeypatch):
+    from tools.evaluate_adaptive_catalogue import run_case
+    # Match the frozen adaptive-catalogue workflow renderer configuration.
+    monkeypatch.setenv("IMAGE_CONVERTER_ISOLATE_SVG_RENDER", "0")
+    manifest = json.loads((ROOT/'artifacts/evaluation/adaptive_catalogue_v1/manifest.json').read_text(encoding='utf-8'))
+    case = next(c for c in manifest['cases'] if c['name']=='GE0204_L')
+    assert (manifest['seconds'], manifest['render_budget'], manifest['seed']) == (20.,448,42)
+    record = run_case(case,'learned',ROOT,tmp_path/'conversion',tmp_path/'memory.sqlite3',manifest)
+    assert record['passed'], record['failures']
+    assert record['semantics']
+    assert record['quality']['satisfactory'] and record['independent_quality']['satisfactory']
+    assert all(gate['passed'] for gate in record['native_constraints'].values())
+    assert record['renderings'] <= 448
