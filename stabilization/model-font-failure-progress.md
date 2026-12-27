@@ -443,3 +443,14 @@ Unter Windows wurden nacheinander 17 bestehende Testfälle ausgeführt, jeder al
 Alle Selektoren liegen in tests/test_flame_disk_runtime.py. XML-Dateien und Logs unter `.tmp/group-fixes/flame-crowns/`, maschinenlesbare Liste in verified-cases.json. Für die nacheinander gestarteten Negativ-/Eingabefälle galt zusätzlich jeweils eine harte Fünf-Minuten-Grenze mit Stopp beim ersten Fehler; kein Timeout trat auf. Keine Messgrenzen gelockert. Diese Prüfungen bestätigen korrektes Ablehnen fehlerhafter Motive und ungültiger Werte, nicht eine neue Modellkorrektur.
 
 Keine neuen Tests; new geprüft und leer, bestehende Fälle rest. Keine passenden offenen Fehlereinträge vorhanden, daher keine historischen Einträge entfernt. Weitere Teilpixelvarianten, widersprüchliche Beschreibungen und gespeicherte CLI-Nachweise bleiben separat zu prüfen. Linux-Orientierungsfall weiterhin offen; keine neue Linux-CI gestartet oder abgewartet. main und vorhandene Benutzeränderungen bleiben unberührt.
+
+
+## Flamme: alle 16 Teilpixelvarianten einzeln unter Windows grün
+
+Alle vorhandenen Fälle `tests/test_flame_disk_runtime.py::test_independent_subpixel_variations[probe_01]` bis `[probe_16]` wurden nacheinander als getrennte Windows-Einzelprüfungen ausgeführt. **16 einzelne Aufrufe, 16 bestanden**, ohne zusätzliche Produkt- oder Teständerung. Die vorhandenen Tests prüfen jeweils die vollständig gerenderte unabhängige Variante mit unveränderten Semantik-, Bildqualitäts- und Messbudgetgrenzen.
+
+Die Aufrufzeiten laut pytest-Zusammenfassung waren in Reihenfolge 01 bis 16: 68.86s, 27.47s, 22.80s, 26.50s, 25.07s, 70.19s, 68.82s, 56.89s, 67.26s, 77.85s, 75.38s, 66.76s, 54.00s, 58.49s, 71.94s, 63.43s. Jeder Fall hatte eine harte Gesamtlaufgrenze von fünf Minuten; kein Fall überschritt sie. Nach einer Sitzungsunterbrechung wurde bestätigt, dass kein Test mehr lief; die sechs vorhandenen grünen Ergebnisse blieben erhalten und die Folge setzte bei probe_07 fort. Kein abgeschlossener grüner Fall wurde erneut ausgeführt.
+
+Belege `.tmp/group-fixes/flame-subpixel/probe_01.xml` bis probe_16.xml mit jeweils zugehörigem Log und Artefaktordner; vollständige maschinenlesbare Liste in verified-cases.json. Keine passenden offenen historischen Fehlereinträge entfernt oder als bestanden umgeschrieben. Keine neuen Tests; new geprüft und leer, die bestehenden Teilpixelprüfungen gehören zu rest.
+
+Offen bleiben insbesondere widersprüchliche Flammenbeschreibungen sowie gespeicherte CLI-/Katalognachweise. Der getrennte Linux-Orientierungsfehler bleibt offen; die frühere Dreiwegeventil-Linux-Einzelprüfung ist bereits erfolgreich abgeschlossen. Keine neue CI gestartet oder abgewartet. main und vorhandene Benutzeränderungen bleiben unberührt.
