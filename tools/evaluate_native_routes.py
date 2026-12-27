@@ -8,7 +8,7 @@ from pathlib import Path
 import runpy
 import subprocess
 
-from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions, validate_svg_assertions
+from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions, validate_svg_assertions, validate_search_inventory
 
 from src.iCCModules.imageCompositeConverterAdaptiveSearch import (
     ImageSearch, SearchPolicy, image_search, pixel_quality, tracked_renderer,
@@ -22,6 +22,30 @@ def analytic_bytes_changed(before, after):
     return bool((before.get('quality') or {}).get('passed')
                 and before['description_valid']
                 and before.get('svg_sha256') != after.get('svg_sha256'))
+
+
+def description_outcome(svg, description, expected_inventory_rejection=None):
+    """Check positive semantics or an explicitly declared inventory negative.
+
+    A general semantic failure cannot stand in for the required negative proof.
+    """
+    assertions = description_assertions(description)
+    valid, error, inventory_error = True, None, None
+    try:
+        validate_svg_assertions(svg, assertions)
+    except ValueError as exc:
+        valid, error = False, str(exc)
+    if expected_inventory_rejection:
+        try:
+            validate_search_inventory(svg, assertions)
+        except ValueError as exc:
+            inventory_error = str(exc)
+    return dict(description_valid=valid, description_error=error,
+        description_expected_valid=not bool(expected_inventory_rejection),
+        expected_inventory_rejection=expected_inventory_rejection,
+        inventory_rejection=inventory_error,
+        description_contract_passed=(not valid and inventory_error == expected_inventory_rejection
+                                     if expected_inventory_rejection else valid))
 
 
 def main():
@@ -61,11 +85,10 @@ def main():
                 else:
                     content = fixtures['geometry'].renderGeometryIrToSvgImpl(
                         image.shape[1], image.shape[0], result['geometry_ir'])
-                try:
-                    validate_svg_assertions(content, description_assertions(description))
-                    row['description_valid'] = True
-                except ValueError as exc:
-                    row['description_error'] = str(exc)
+                expected_rejection = fixtures.get('EXPECTED_INVENTORY_REJECTIONS', {}).get(model)
+                row.update(description_outcome(content, description, expected_rejection))
+                if expected_rejection and session.validated:
+                    failures.append([model, str(seed), 'negative_fixture_model_confirmed'])
                 row['svg_sha256'] = hashlib.sha256(content.encode()).hexdigest()
                 directory = args.output.parent/(args.output.stem+'-candidates')
                 directory.mkdir(parents=True, exist_ok=True)
@@ -74,7 +97,7 @@ def main():
                 row['svg_path'] = str(candidate_path.relative_to(args.output.parent))
             if not quality or not quality['passed']:
                 failures.append([model, str(seed), 'positive_quality'])
-            if result and not row['description_valid']:
+            if result and not row['description_contract_passed']:
                 failures.append([model, str(seed), 'description_validation'])
             if session.renderings > 16000:
                 failures.append([model, str(seed), 'render_budget'])

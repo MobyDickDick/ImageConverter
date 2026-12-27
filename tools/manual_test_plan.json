@@ -1,6 +1,6 @@
 {
   "new": [
-    "tests/test_simple_form_representation.py::test_rectangular_stem_inventory_preserves_counts_and_negation"
+    "tests/test_native_routes_comparison.py::test_inventory_negative_requires_specific_rejection_not_any_semantic_failure"
   ],
   "exclude_files": [
     "*plan_b*",

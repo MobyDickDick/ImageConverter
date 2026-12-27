@@ -42,6 +42,11 @@ MODELS = ('NestedPanel', 'RadialDisk', 'CheckboxCheckmark', 'ChevronPanel', 'Gra
           'Pump', 'Checkmark', 'InteriorMark', 'LabeledSquare', 'SquareStem', 'TriangleStem', 'ThreeWayValve')
 
 
+# This fixture deliberately contains an undeclared mark. Its intermediate fit
+# must retain the raster evidence without certifying the complete scene.
+EXPECTED_INVENTORY_REJECTIONS = {'InteriorMark': 'unexpected_described_objects'}
+
+
 @lru_cache(None)
 def reference(name):
     return runpy.run_path(str(ROOT/'tests'/('test_'+name+'.py')))
