@@ -257,7 +257,36 @@ def fit_flame_disk(width, height, *, description, image, render_fn, error_fn):
         violations = sum(max(0., line['loss']-.5) for line in lines['lines'] if line['reliable'])
         return float(error_fn(reference, raster))+30*violations
 
+    def line_seeds():
+        # Reliable straight-edge evidence can span a raster-rounded crown
+        # corner. Move existing endpoints together; never add contour points.
+        for line in evidence.lines:
+            if not line['reliable_geometry']:
+                continue
+            segment = np.asarray(line['points'], dtype=float)
+            direction = segment[1]-segment[0]
+            if np.linalg.norm(direction) < 3:
+                continue
+            options = []
+            for start, count in ((4, n), (4+len(outer_p), k)):
+                crown = p[start:start+2*count].reshape(-1, 2)
+                for index in range(count-1):
+                    edge = crown[index+1]-crown[index]
+                    denominator = np.linalg.norm(edge)*np.linalg.norm(direction)
+                    if denominator <= 0 or abs(np.dot(edge, direction))/denominator < .85:
+                        continue
+                    ordered = segment if np.dot(edge, direction) > 0 else segment[::-1]
+                    distances = np.linalg.norm(crown[index:index+2]-ordered, axis=1)
+                    if distances.max() <= 4:
+                        options.append((distances.sum(), start+2*index, ordered))
+            if options:
+                _, index, ordered = min(options, key=lambda item:item[0])
+                candidate = p.copy()
+                candidate[index:index+4] = ordered.ravel()
+                yield candidate
+
     return _register(p, geometry, build, valid, pixels.astype(np.uint8), render_fn, error_fn,
                      'raster_flame_disk_registration',preserve_initial_error=True,
                      satisfactory_fn=lambda parameters,measured:valid(parameters),
-                     eager_satisfactory=True,reconsider_after=0,loss_fn=fit_loss)
+                     eager_satisfactory=True,reconsider_after=0,loss_fn=fit_loss,
+                     initial_candidates=line_seeds())
