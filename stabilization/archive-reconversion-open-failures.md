@@ -219,3 +219,32 @@ The existing large-case node is retained via a shared test helper. Manual new
 contains only the new small function in the existing mixed module. Dedicated
 Linux small-case proof pending at commit. AC0838_M has not been started yet;
 main remains unchanged.
+
+
+## AC0838_M upper-handle repair
+
+AC0836_S dedicated Linux single passed in 22.79 s (run 52375263498).
+The next M case reproduced an erroneous right-hand attachment: the relative
+phrase "gegenüberliegende Drehlage" was classified as an absolute right arm.
+It now expresses a half-turn. The intermediate single run exported the
+historical-quality draft but still had zero full-scene validations; this was
+not a satisfactory completion and the strict regression was retained.
+
+The native short-label disk fitter now supports an upper stem. Admission
+requires the effective inherited contract to bind exactly one circle, line
+and text, with upward attached direction claims. Additional directionless
+attachment evidence cannot veto the same bound pair; conflicting explicit
+directions cannot enter this model. Circle evidence excludes the upper stem;
+the stem must remain centered, continuous and rectangular. Label pose stays
+upright. Existing render budgets and quality requirements remain unchanged.
+
+Windows AC0838_M single: 1 passed in 36.52 s; 2020/4096 renders; 12 full-scene
+validations; satisfactory completion; exactly zero axis error; 45 standard
+donor images. Both renderers, raw and inherited semantic contracts and
+historical source hashes pass. The existing lower-handle CLI regression
+passes separately in 35.98 s; the existing direction guard passes in 1.34 s.
+Dedicated Linux single proof pending.
+
+Tests, CI, commits and pushes were expressly reauthorized for this iteration.
+Manual new selects only the new AC0838_M node; existing nodes belong to rest.
+No aggregate failure entry is cleared and main remains unchanged.

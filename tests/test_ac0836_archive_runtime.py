@@ -40,7 +40,7 @@ def _check_archive_variant(tmp_path,variant,request):
     from src.iCCModules.imageCompositeConverterDescriptions import loadDescriptionMappingImpl
     from src.iCCModules.imageCompositeConverterNaming import getBaseNameFromFileImpl
     mapping=loadDescriptionMappingImpl(str(archive/'descriptions.xml'),get_base_name_from_file_fn=getBaseNameFromFileImpl)
-    _,params=Reflection(mapping).parseDescription('AC0836',variant+'.jpg')
+    _,params=Reflection(mapping).parseDescription(getBaseNameFromFileImpl(variant),variant+'.jpg')
     inherited=params['language_assertions']
     assert any(c.get('kind')=='circle' and c.get('stroke_family')=='gray' for c in inherited.get('scoped_paint',[]))
     validate_svg_assertions(svg,inherited)

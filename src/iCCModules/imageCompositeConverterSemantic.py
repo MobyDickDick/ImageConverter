@@ -191,8 +191,6 @@ def _description_expects_right_circle_connector(desc: str) -> bool:
             "rechts neben dem kreis",
             "rechts vom kreis",
             "waagrecht nach rechts",
-            "gegenüberliegenden drehlage",
-            "gegenueberliegenden drehlage",
         )
     )
     rotated_down_handle = (

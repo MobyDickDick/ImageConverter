@@ -52,7 +52,8 @@ def subject_clauses(description):
 def half_turn_variant_span(description):
     """Locate an explicit, positive half-turn variant outside quoted labels."""
     text = re.sub(r'"[^"\n]*"|„[^“\n]*“', lambda m:' '*len(m[0]), description)
-    match = re.search(r'\bgeometrische\s+variante\s*:\s*180\s*(?:°|grad)\s+gedreht\b',text,re.I)
+    match = re.search(r'\bgeometrische\s+variante\s*:\s*180\s*(?:°|grad)\s+gedreht\b'
+                      r'|\b(?:in\s+der\s+)?gegen(?:über|ueber)liegende[nrms]*\s+drehlage\b',text,re.I)
     if match and not re.search(r'\b(?:nicht|ohne|kein\w*)\s*$',text[:match.start()],re.I):
         return match.span()
     return None
