@@ -314,3 +314,34 @@ helper/test module is rest. The aggregate failed entry remains pending the
 full archive and GE0001_1_S; no full local archive run or main merge.
 The existing small-Q render-limit guard passes separately in 19.86 s after
 helper reuse. Dedicated AC0921_M Linux proof is pending at commit.
+
+
+## GE0001_1_S warning-disk render reserve
+
+At task start PR #2160 head 76e90e7f8 has CI in progress, with no completed
+failure yet. Its dedicated AC0921_M Linux single subsequently passes in
+21.14 s (run 52392955592, job 162061885238). GE0001_1_S is the remaining
+failed case from the prior complete archive evidence at b6aa14761.
+
+The earlier Linux warning model uses all 4096 renders, despite local pixel
+quality passing (normalized MSE .001299). Model selection then cannot render
+the serialized candidate; the batch records render_failure and no SVG.
+Enable the existing opt-in 12-render finalization reserve for warning disks.
+This only divides the existing image allowance; no search budget, timeout,
+source description, historical asset, semantic or quality gate is changed.
+
+New real CLI regression for exactly GE0001_1_S, semantic-only, reference SVG
+reads forbidden. Check archive acceptance, unchanged source hashes, mandatory
+language assertions, native warning topology and both independent renderers.
+A second single exercises the same case with 512 renders: original behavior
+fails missing_svg in 13.23 s; with the repair it passes in 15.26 s and exports
+at 502/512 renders. Ordinary 4096-render single passes in 41.63 s using 2316
+renders. Both results remain archive-quality drafts (zero full-scene
+validations); this is not a full-scene certification claim. The existing
+standalone catalog test for this exact small image passes separately in
+5.98 s. No unrelated archive case is tested in this task.
+
+Only the wholly new GE0001 archive module is manual new; existing warning
+runtime tests belong to rest. The aggregate failed entry is retained until
+a fresh complete archive verifies every case. Dedicated Linux singles are
+pending at commit. No full local archive run or main merge.
