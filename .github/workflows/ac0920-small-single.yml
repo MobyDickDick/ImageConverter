@@ -1,0 +1,57 @@
+name: AC0920 small archive single regression
+on:
+  push:
+    branches: ['codex/fix-native-baseline-comparison']
+    paths:
+      - 'src/iCCModules/imageCompositeConverterFilledSymbols.py'
+      - 'src/iCCModules/imageCompositeConverterLabeledDisk.py'
+      - 'tools/recheck_satisfactory_archive.py'
+      - 'tests/test_ac0920_archive_runtime.py'
+      - '.github/workflows/ac0920-small-single.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ac0920-small-single:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      IMAGE_CONVERTER_ISOLATE_SVG_RENDER: '0'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - uses: ./.github/actions/setup-svg-renderer
+      - run: python -m pip install -r requirements-dev.txt
+      - name: Check exactly AC0920_S with the standard archive CLI
+        run: |
+          python -m pytest -q --tb=short tests/test_ac0920_archive_runtime.py::test_small_q_disk_archive_reconverts_without_reference_svg --junitxml=ac0920-small-single.xml --basetemp=ac0920-small-evidence
+          python - <<'PY'
+          from xml.etree import ElementTree as ET
+          report=ET.parse('ac0920-small-single.xml').getroot()
+          assert len(report.findall('.//testcase'))==1
+          assert not any(report.findall('.//'+tag) for tag in ('failure','error','skipped'))
+          properties={p.get('name'):p.get('value') for p in report.findall('.//property')}
+          assert properties['variant']=='AC0920_S'
+          assert int(properties['archive_cases'])==1
+          assert int(properties['blocked_reference_reads'])==0
+          assert int(properties['renderings'])<=int(properties['render_budget'])
+          PY
+      - name: Check the same Q case at its render limit separately
+        run: python -m pytest -q --tb=short tests/test_ac0920_archive_runtime.py::test_small_q_disk_retains_export_renders_at_render_limit --junitxml=ac0920-cap-single.xml --basetemp=ac0920-cap-evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ac0920-small-single-linux
+          path: |
+            ac0920-small-single.xml
+            ac0920-cap-single.xml
+            ac0920-cap-evidence/**/report.json
+            ac0920-cap-evidence/**/progress.jsonl
+            ac0920-small-evidence/**/report.json
+            ac0920-small-evidence/**/progress.jsonl
+            ac0920-small-evidence/**/*.svg

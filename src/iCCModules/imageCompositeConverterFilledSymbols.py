@@ -16,7 +16,7 @@ def _register(parameters, geometry_count, build, valid, image, render_fn, error_
               *, preserve_initial_error=False, loss_fn=None, initial_error_bound=None, satisfactory_fn=None,
               refinement_steps=(1., .5, .25, .125), allow_portfolio=True, reconsider_after=None,
               max_evaluations=None, initial_candidates=(), eager_satisfactory=False, early_stop_fn=None,
-              coordinate_sweeps=2, seeded_order=True, avoid_candidate=None, stall_seconds=None):
+              coordinate_sweeps=2, seeded_order=True, avoid_candidate=None, stall_seconds=None, finalization_renders=0):
     return drain(_register_steps(parameters, geometry_count, build, valid, image, render_fn, error_fn, source,
         preserve_initial_error=preserve_initial_error, loss_fn=loss_fn,
         initial_error_bound=initial_error_bound, satisfactory_fn=satisfactory_fn,
@@ -24,7 +24,7 @@ def _register(parameters, geometry_count, build, valid, image, render_fn, error_
         max_evaluations=max_evaluations, initial_candidates=initial_candidates,
         eager_satisfactory=eager_satisfactory, early_stop_fn=early_stop_fn,
         coordinate_sweeps=coordinate_sweeps, seeded_order=seeded_order, avoid_candidate=avoid_candidate,
-        stall_seconds=stall_seconds))
+        stall_seconds=stall_seconds, finalization_renders=finalization_renders))
 
 
 def _register_steps(parameters, geometry_count, build, valid, image, render_fn, error_fn, source,
@@ -32,7 +32,7 @@ def _register_steps(parameters, geometry_count, build, valid, image, render_fn, 
               refinement_steps=(1., .5, .25, .125), initial_candidates=(), eager_satisfactory=False,
               allow_portfolio=True, reconsider_after=None, max_evaluations=None,
               on_candidate=None, early_stop_fn=None,standalone_satisfactory=False,
-              coordinate_sweeps=2, seeded_order=True, avoid_candidate=None, stall_seconds=None):
+              coordinate_sweeps=2, seeded_order=True, avoid_candidate=None, stall_seconds=None, finalization_renders=0):
     """Bounded coordinate descent; optionally retain the best admissible iterate.
 
     A custom search loss does not override the caller's initial error bound.
@@ -46,7 +46,11 @@ def _register_steps(parameters, geometry_count, build, valid, image, render_fn, 
     Model adapters may preserve their analytic coordinate schedule with one
     sweep and fixed order, then compare seeded starts in the remaining budget.
     Existing callers keep two sweeps and their seeded ordering.
+    Models may reserve renders for final checks within the original image
+    allowance; the default leaves existing registration budgets unchanged.
     """
+    if type(finalization_renders) is not int or finalization_renders < 0:
+        raise ValueError('Nonnegative finalization render reserve required')
     if type(coordinate_sweeps) is not int or coordinate_sweeps < 1:
         raise ValueError('Positive coordinate sweep count required')
     if stall_seconds is not None and (not np.isfinite(stall_seconds) or stall_seconds <= 0):
@@ -80,6 +84,7 @@ def _register_steps(parameters, geometry_count, build, valid, image, render_fn, 
     def reconsider():
         if (session and session.is_reference(image) and render_cache
                 and ((session.validated and session.render_budget-session.renderings<=12)
+                or (finalization_renders and session.render_budget-session.renderings<=finalization_renders)
                 or min(session.limit,session.policy.max_seconds)-session.elapsed<=.5)):
             # Every measured candidate still needs its final full-scene check.
             # Reserve time within the existing deadline, without a fresh budget.

@@ -248,3 +248,39 @@ Dedicated Linux single proof pending.
 Tests, CI, commits and pushes were expressly reauthorized for this iteration.
 Manual new selects only the new AC0838_M node; existing nodes belong to rest.
 No aggregate failure entry is cleared and main remains unchanged.
+
+
+## AC0920_S render exhaustion after the VOC fixes
+
+Complete current-head CI at b6aa14761: 103 successful checks, 7 skipped and
+one failed extended shard. All nine previously isolated cases now pass in the
+complete archive. Three different semantic-only cases lack SVG output:
+AC0920_S, AC0921_M and GE0001_1_S. This task addresses AC0920_S only; the
+other two are not individually checked or claimed fixed. Evidence: run
+52377821664, job 162010496557, pytest-extended-6 artifact 18089251294.
+
+AC0920_S Linux log reaches all 4096 renders during single-letter disk fitting.
+The native candidate passes local pixel quality, but model selection can no
+longer render its saved SVG. Legacy validation then receives zero remaining
+budget and raises validation_time_budget_exceeded at round_start. This is
+render exhaustion, not a requirement to reconstruct an impossible image.
+
+Add an opt-in finalization_renders allowance to native registration (default
+zero). Single-letter disks reserve 12 renders inside the existing image
+budget for glyph rechecks, model selection and export. No fresh image budget,
+new deadline or relaxed semantic/pixel threshold is introduced. Unrelated
+models retain their existing default registration behavior.
+
+The exact ordinary Windows single passes in 37.72 s (2071/4096 renders,
+20 full-scene validations, satisfactory). A real AC0920_S CLI single with a
+512-render allowance deterministically reproduces missing_svg without the
+reserve (15.59 s); with the reserve it passes in 19.44 s. That constrained
+case is an archive-quality draft, not full-scene certification; its SVG,
+semantic assertions and both renderers meet the unchanged archive contract.
+Its native model reaches selection instead of render_unavailable. The
+existing progress/renderer-speed regression passes separately in 0.88 s.
+
+The new module alone is manual new; existing tests remain rest. The aggregate
+failure entry remains because two cases still need investigation. Dedicated
+Linux verification is pending at commit; no full local archive run, no main
+merge. User authorization expressly permits this iteration's tests and push.
