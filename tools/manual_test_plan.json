@@ -1,6 +1,6 @@
 {
   "new": [
-    "tests/test_ac0813_archive_runtime.py"
+    "tests/test_ac0813_archive_runtime.py::test_ac0813_medium_reconverts_with_exact_vertical_axis"
   ],
   "exclude_files": [
     "*plan_b*",

@@ -149,3 +149,26 @@ Only the new tests/test_ac0813_archive_runtime.py belongs to manual new. Linux
 single-case evidence is pending at commit time. The aggregate failure entry
 remains because AC0813_M, AC0836_L/S and AC0838_M require separate verification
 or correction. No main merge.
+
+
+## AC0813_M independent confirmation of the half-turn repair
+
+At current PR head 3e015a79f, the complete new CI is still running (5 successful,
+92 pending at initial inspection). The user explicitly selected AC0813_M next.
+The prior half-turn correction already repairs the medium variant: no further
+production changes are needed. Add a distinct medium single regression using
+the same strict assertions as L through a shared test helper; preserve L's node
+and all existing predicates.
+
+Windows medium single: 1 passed in 8.06 s, exactly one converted/reported case,
+45 donor images retained, 152/4096 renders, 27 real full-scene validations,
+satisfactory stop, exact zero-pixel vertical axis error. Both renderers pass
+the unchanged archive threshold; historical image/SVG hashes are unchanged.
+The inherited half-turn production fix and adaptive image policy are unchanged.
+A dedicated Linux medium single check is pending at commit time.
+
+Manual new contains only the newly added medium test function, not the mixed
+existing module. The large case and direction guard remain rest. No aggregate
+failure entry is removed: AC0836_L/S and AC0838_M remain separately open. This
+commit is regression evidence for M, not an additional product algorithm or a
+claim that the whole archive passed. No main merge.

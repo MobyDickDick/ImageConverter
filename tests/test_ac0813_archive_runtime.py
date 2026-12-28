@@ -1,4 +1,4 @@
-"""Recheck only AC0813_L, retaining its standard compatibility donor cohort."""
+"""Recheck individual AC0813 cases with their standard compatibility donor cohort."""
 import json
 from pathlib import Path
 from xml.etree import ElementTree as ET
@@ -16,21 +16,20 @@ from tools.review_conversion_quality import normalized_mse, DEFAULT_THRESHOLD
 from src.iCCModules.imageCompositeConverterDescriptionScene import native_scene_geometry
 
 
-@pytest.mark.per_test_timeout(240, fail_on_timeout=True)
-def test_ac0813_large_reconverts_with_exact_vertical_axis(tmp_path,request):
+def _check_archive_variant(tmp_path,variant,request):
     archive=ROOT/ARCHIVE
     index=json.loads((archive/'index.json').read_text(encoding='utf-8'))
-    case=next(c for c in index['cases'] if c['variant']=='AC0813_L')
+    case=next(c for c in index['cases'] if c['variant']==variant)
     cohort=[c for c in index['cases'] if c['execution_mode']=='standard']
     hashes=[digest(archive/case[k]) for k in ('image','svg')]
-    report=recheck(archive,tmp_path/'conversion',variant='AC0813_L')
+    report=recheck(archive,tmp_path/'conversion',variant=variant)
     assert report['case_count']==report['passed']==1,report
     inputs=tmp_path/'conversion/standard-inputs'
     # The CLI moves its one processed input into its outcome subdirectory.
-    assert {Path(c['image']).name for c in cohort if c['variant']!='AC0813_L'} <= {p.name for p in inputs.iterdir() if p.is_file()}
+    assert {Path(c['image']).name for c in cohort if c['variant']!=variant} <= {p.name for p in inputs.iterdir() if p.is_file()}
     conversion=tmp_path/'conversion/standard'
     vectors=[p for folder in ('converted_svgs','converted_svg_failed') for p in (conversion/folder).glob('*.svg')]
-    assert len(vectors)==1 and vectors[0].stem=='AC0813_L'
+    assert len(vectors)==1 and vectors[0].stem==variant
     svg=vectors[0].read_text(encoding='utf-8')
     assert not any(e.tag.rsplit('}',1)[-1] in {'text','image'} for e in ET.fromstring(svg).iter())
     shapes=native_scene_geometry(svg)
@@ -50,12 +49,22 @@ def test_ac0813_large_reconverts_with_exact_vertical_axis(tmp_path,request):
     assert completed[0]['renderings']<=completed[0]['render_budget']
     assert completed[0]['satisfactory'] and completed[0]['full_scene_validations']>0
     request.node.user_properties.extend([
-        ('variant','AC0813_L'),('archive_cases',1),('donor_images',len(cohort)),
+        ('variant',variant),('archive_cases',1),('donor_images',len(cohort)),
         ('axis_error_pixels',offset),('renderings',completed[0]['renderings']),
         ('render_budget',completed[0]['render_budget']),
         ('full_scene_validations',completed[0]['full_scene_validations']),
         ('search_stop_reason',completed[0]['stop_reason']),
     ])
+
+
+@pytest.mark.per_test_timeout(240, fail_on_timeout=True)
+def test_ac0813_large_reconverts_with_exact_vertical_axis(tmp_path,request):
+    _check_archive_variant(tmp_path,'AC0813_L',request)
+
+
+@pytest.mark.per_test_timeout(240, fail_on_timeout=True)
+def test_ac0813_medium_reconverts_with_exact_vertical_axis(tmp_path,request):
+    _check_archive_variant(tmp_path,'AC0813_M',request)
 
 
 def test_half_turn_rebinds_the_handle_without_weakening_direction_checks():
