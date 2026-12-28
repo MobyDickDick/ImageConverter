@@ -205,3 +205,17 @@ green separately (30.49 s). Dedicated Linux AC0836_L proof pending at commit.
 Only tests/test_ac0836_archive_runtime.py is manual new (a wholly new module).
 Existing tests are rest. No aggregate failure is removed, since AC0836_S and
 AC0838_M remain separately open. No full local archive run and no main merge.
+
+
+## AC0836_S confirmation before AC0838_M
+
+The user requested both remaining cases, still sequentially. First isolate
+AC0836_S with the same complete standard context and strict assertions as L.
+The preceding production repair already works for S; no product code changed.
+Windows small single: 1 passed in 38.56 s, correct VOC, exactly one centered
+lower handle, both renderers' unchanged archive threshold, raw and inherited
+gray-rim contract, satisfactory full-scene validation and historical hashes.
+The existing large-case node is retained via a shared test helper. Manual new
+contains only the new small function in the existing mixed module. Dedicated
+Linux small-case proof pending at commit. AC0838_M has not been started yet;
+main remains unchanged.

@@ -1,6 +1,6 @@
 {
   "new": [
-    "tests/test_ac0836_archive_runtime.py"
+    "tests/test_ac0836_archive_runtime.py::test_ac0836_small_reconverts_with_one_centered_bottom_handle"
   ],
   "exclude_files": [
     "*plan_b*",

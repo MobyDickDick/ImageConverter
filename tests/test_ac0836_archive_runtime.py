@@ -1,4 +1,4 @@
-"""One standard-mode archive regression for a VOC disk with one lower handle."""
+"""Individual standard-mode VOC disk regressions with one lower handle."""
 import json
 from pathlib import Path
 from xml.etree import ElementTree as ET
@@ -16,9 +16,7 @@ from tools.review_conversion_quality import normalized_mse, DEFAULT_THRESHOLD
 from src.iCCModules.imageCompositeConverterDescriptionScene import native_scene_geometry
 
 
-@pytest.mark.per_test_timeout(240, fail_on_timeout=True)
-def test_ac0836_large_reconverts_with_one_centered_bottom_handle(tmp_path,request):
-    variant='AC0836_L'
+def _check_archive_variant(tmp_path,variant,request):
     archive=ROOT/ARCHIVE
     index=json.loads((archive/'index.json').read_text(encoding='utf-8'))
     case=next(c for c in index['cases'] if c['variant']==variant)
@@ -42,7 +40,7 @@ def test_ac0836_large_reconverts_with_one_centered_bottom_handle(tmp_path,reques
     from src.iCCModules.imageCompositeConverterDescriptions import loadDescriptionMappingImpl
     from src.iCCModules.imageCompositeConverterNaming import getBaseNameFromFileImpl
     mapping=loadDescriptionMappingImpl(str(archive/'descriptions.xml'),get_base_name_from_file_fn=getBaseNameFromFileImpl)
-    _,params=Reflection(mapping).parseDescription('AC0836','AC0836_L.jpg')
+    _,params=Reflection(mapping).parseDescription('AC0836',variant+'.jpg')
     inherited=params['language_assertions']
     assert any(c.get('kind')=='circle' and c.get('stroke_family')=='gray' for c in inherited.get('scoped_paint',[]))
     validate_svg_assertions(svg,inherited)
@@ -72,6 +70,15 @@ def test_ac0836_large_reconverts_with_one_centered_bottom_handle(tmp_path,reques
         ('search_stop_reason',completed[0]['stop_reason']),
     ])
 
+
+@pytest.mark.per_test_timeout(240, fail_on_timeout=True)
+def test_ac0836_large_reconverts_with_one_centered_bottom_handle(tmp_path,request):
+    _check_archive_variant(tmp_path,'AC0836_L',request)
+
+
+@pytest.mark.per_test_timeout(240, fail_on_timeout=True)
+def test_ac0836_small_reconverts_with_one_centered_bottom_handle(tmp_path,request):
+    _check_archive_variant(tmp_path,'AC0836_S',request)
 
 
 def test_explicit_vertical_grip_suppresses_only_the_horizontal_fallback():
