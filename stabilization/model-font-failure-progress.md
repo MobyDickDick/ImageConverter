@@ -693,3 +693,15 @@ the established seeded coordinate schedule and objective weighting; experiments
 with fixed ordering and stronger loss weights were discarded. The corrected
 single Windows test passes in 24.18 s with full gates and progress assertions.
 The Linux single workflow now retains record, SVG and progress artifacts too.
+
+
+Further same-case evidence: Linux b9e306fac still exhausted the render cap,
+with no full-scene validation (448 renders, objective improving until the end).
+Keep twelve renders inside the original allowance for finalization, including
+when no early satisfactory candidate exists. This is model-local and only for
+the inferred shaded flame; no global allowance increase. Canonicalize its
+initial parameters to the emitted SVG's four decimal places before deriving
+the seeded ordering, so invisible least-squares rounding cannot choose a
+completely different coordinate schedule across platforms. Existing non-shaded
+flames retain their original path. Windows final single check: 1 passed in
+23.89 s, both renderers and progress assertions; Linux confirmation pending.

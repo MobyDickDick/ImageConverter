@@ -384,9 +384,20 @@ def fit_flame_disk(width, height, *, description, image, render_fn, error_fn):
                 candidate[index:index+4] = ordered.ravel()
                 yield candidate
 
+    from src.iCCModules.imageCompositeConverterAdaptiveSearch import current_search
+    session = current_search()
+    # Improving intermediate fits still need renders for full-scene validation.
+    # Keep that work inside the original allowance, also on faster runners
+    # that hit the render cap before the wall-clock finalization reserve.
+    if shade is not None:
+        # The SVG serializer uses four decimal places. Do not seed the search
+        # order with invisible LAPACK rounding differences below that precision.
+        p = np.round(p, 4)
+    fit_budget = (max(1, session.render_budget-session.renderings-12)
+                  if shade is not None and session is not None else None)
     return _register(p, geometry, build, valid, pixels.astype(np.uint8), render_fn, error_fn,
                      'raster_flame_disk_registration',preserve_initial_error=True,
                      satisfactory_fn=lambda parameters,measured:valid(parameters) and (shade is None or stable_lines(measured[3])),
                      eager_satisfactory=True,reconsider_after=0,loss_fn=fit_loss,
-                     initial_candidates=line_seeds(),
+                     initial_candidates=line_seeds(), max_evaluations=fit_budget,
                      stall_seconds=2. if shade is not None else None)
