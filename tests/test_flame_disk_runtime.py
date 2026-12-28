@@ -119,9 +119,16 @@ def test_independent_resolution_position_and_palette(scale, shift, color, reques
     accepted(render(ET.tostring(root, encoding='unicode'), round(104*scale), round(100*scale)))
 
 
-@pytest.mark.parametrize('case', make_variations(INDEPENDENT, DESCRIPTION, 20261014),
-                         ids=lambda c: c['case_id'])
-def test_independent_subpixel_variations(case):
+@pytest.mark.parametrize('case', [
+    pytest.param(case, marks=pytest.mark.per_test_timeout(
+        240, fail_on_timeout=True, progress_stall_seconds=30.))
+    if case['case_id']=='probe_14' else case
+    for case in make_variations(INDEPENDENT, DESCRIPTION, 20261014)
+], ids=lambda c: c['case_id'])
+def test_independent_subpixel_variations(case, request):
+    budget = request.node.get_closest_marker('per_test_timeout')
+    if budget and budget.kwargs.get('progress_stall_seconds'):
+        request.getfixturevalue('progress_bounded_flame_registration')
     accepted(render(case['svg'], case['width'], case['height']), case['description'])
 
 
