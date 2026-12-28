@@ -109,3 +109,43 @@ Manual new now contains only tests/test_ge1003_archive_runtime.py. Previously
 added AC0724 tests and the existing checkmark tests are rest. No matching failed
 GE1003_L cycle-history entry exists; the aggregate failure is retained because
 other archive cases remain open. No complete local archive run and no main merge.
+
+
+## AC0813_L explicit half-turn correction
+
+Current PR head 8f2cd1303 has 98 green checks with the archive aggregate still
+running. AC0813_L is the next explicitly requested last-known failure. Its
+standard archive case is reproduced individually, retaining all 45 standard
+input images as donor context while processing only AC0813_L. Original Windows
+single test: missing_svg, 5.01 s. The earlier full CI reported broken vertical
+symmetry; the isolated path exposes a wrong inherited attachment direction.
+
+Diagnostic capture establishes two linked defects. A legacy description
+heuristic maps the earlier "Griff nach unten" to an extra rightward arm even
+when a following positive "Geometrische Variante: 180 Grad gedreht" requests
+the upper connector. Its native final SVG had a rightward arm. Meanwhile the
+scene relation compiler retained the pre-rotation downward attachment.
+
+A shared bounded prose helper now locates an explicit positive half-turn
+variant outside quoted labels. Connector selection recognizes the resulting
+upper handle and suppresses the legacy extra horizontal heuristic. Attachment
+claims whose source evidence precedes that directive rotate by pi, preserving
+axial relationships; later claims retain their stated final direction. Negated
+and quoted directives do not act as transformations. There are no catalogue
+IDs in this implementation, and strict axis/direction validation is unchanged.
+
+The archive recheck helper gains an optional single-variant mode: all donor
+inputs remain available, only the requested variant is converted and reported.
+Its default full-archive selection, budgets and behavior are unchanged. The
+single child has a 180-second hang bound under the original 120-second maximum
+image policy; no full local archive campaign was started.
+
+Final Windows AC0813_L single test: 1 passed in 9.40 s, 188/4096 renders, 44 real
+full-scene validations, satisfactory stop, exact zero-pixel handle-axis error.
+Both renderers pass the unchanged archive pixel threshold. Original image/SVG
+hashes and donor images remain intact. The focused direction/negation guard
+passes in 2.27 s; existing AC0813 top-connector parser guard passes in 1.91 s.
+Only the new tests/test_ac0813_archive_runtime.py belongs to manual new. Linux
+single-case evidence is pending at commit time. The aggregate failure entry
+remains because AC0813_M, AC0836_L/S and AC0838_M require separate verification
+or correction. No main merge.
