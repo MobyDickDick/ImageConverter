@@ -800,6 +800,8 @@ def buildGeometryIrFromDescriptionImpl(description: str) -> list[dict[str, objec
             if label_match and not _has_any(desc, ("ohne text", "ohne beschriftung", "ohne label", "ohne buchstabe", "keine schriftzeichen")):
                 rotated.update(label=label_match.group(1), label_center=[0.320, 0.500],
                                label_fill="#dedede", font_size=0.440, font_weight="600")
+            if re.search(r'der griff liegt auf einer symmetrieachse des quadrats',desc):
+                rotated['connector_axis'] = 'body_center'
             if left_labeled_square_hint:
                 x, y, w, h = rotated['body_bbox']
                 rotated.update(kind='LeftRotatedSquareKelleTGlyph', id='left_stem_labeled_square',
