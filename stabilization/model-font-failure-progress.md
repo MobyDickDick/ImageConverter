@@ -705,3 +705,33 @@ the seeded ordering, so invisible least-squares rounding cannot choose a
 completely different coordinate schedule across platforms. Existing non-shaded
 flames retain their original path. Windows final single check: 1 passed in
 23.89 s, both renderers and progress assertions; Linux confirmation pending.
+
+
+### One further red test: invalid background reference synchronization
+
+Current head 4accdb813 completed CI: 108 checks, 98 successful, three failed
+jobs, seven skipped. Pick exactly the Windows acceptance failure:
+`tests/test_catalog_background_conversion.py::test_invalid_reference_is_recorded_once_and_other_images_continue`
+(job 161586883165, run 52252509697). Its fixed five-second thread join expired
+with the worker still running and six completed attempts. Other failure groups
+(AC0424_2_S independent-renderer regression and archive aggregate) stay separate.
+
+The service is not changed. Only this existing test now waits for actual thread
+completion, allowing 30 seconds without a newly completed attempt. Merely
+changing status/log text cannot reset the window. A strict 240-second outer
+failure watchdog bounds hangs; all existing assertions remain: nine attempts,
+exactly one invalid-reference error, successful other images, released catalog,
+then one successful retry after correcting the description. Fast thread exits
+are observed too. No failure is skipped or converted to xfail.
+
+Original isolated Windows case passed in 6.29 s, confirming a load-sensitive
+fixed-join race rather than a consistently broken service. Corrected case
+passed in 3.63 s; final single verification passed in 3.52 s. JUnit records
+both completed runs and genuine progress observations. Dedicated CI runs only
+this case on Windows, then Linux (matrix max-parallel=1), requiring real green
+and progress proof. CI confirmation pending at commit time.
+
+Manual selection reviewed: new remains empty (existing case belongs to rest).
+No active local test runner remained. Its cycle-history entry already says
+passed from a historical local run, so no failed entry was removed or relabelled.
+No other failure group addressed and no main merge.
