@@ -735,3 +735,37 @@ Manual selection reviewed: new remains empty (existing case belongs to rest).
 No active local test runner remained. Its cycle-history entry already says
 passed from a historical local run, so no failed entry was removed or relabelled.
 No other failure group addressed and no main merge.
+
+
+### One next case after green catalog-reference Linux: AC0424_2_S
+
+Required previous Linux single case is green: job 161809591746, run 52319295327,
+1 passed in 0.58 s, including completion/progress XML proof. Only then select
+one still-open regression from the last completed full head (4accdb813):
+`test_small_catalog_spiral_preserves_source_lines_with_progress_budget` failed
+in extended shard 5 (job 161587000809) with librsvg current native constraints,
+3.071 s and 122 renders. The source was unchanged by the intervening catalog
+test-only commit 86a2229a0; its full current CI is still pending.
+
+The polar fitter accepted the first native line-gate pass, with no reserve
+for renderer-dependent thin-stroke antialiasing. Add a 0.4 internal source-line
+reserve before early acceptance and include its violation in the same native
+objective. For rotated symbols both the loss and acceptance use original-frame
+source evidence, never line evidence detected after canonical rotation. Public
+0.5 line gates, semantics and regional/pixel requirements remain unchanged.
+Canonicalize the scaled initial parameters to four decimals before seeded
+coordinate ordering, excluding invisible least-squares variation; reserve
+12 existing renders for final validation inside the original allowance.
+The established two-second no-meaningful-progress policy and >=1% gains remain.
+Original global bounds: 20 s, 448 renders, seed 42. No extra image budget.
+
+Windows baseline single test passes in 13.91 s. Corrected single test passes
+in 15.75 s, 271/448 renders, 38 meaningful objective measurements from
+390.29751316782824 to 86.20015097998271. Both current native constraints pass;
+combined line loss MuPDF 0.2222 / librsvg 0.2155 versus baseline 0.2875 / 0.2944.
+The dedicated existing Linux workflow now requires progress evidence and
+retains SVG/record/progress artifacts. Linux confirmation pending at commit.
+
+Manual selection rechecked: new remains empty, existing test belongs to rest.
+No matching cycle-history entry exists. Archive aggregate remains separate;
+exactly this one additional red case was addressed, no main merge.

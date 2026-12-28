@@ -29,15 +29,24 @@ jobs:
       - run: python -m pip install -r requirements-dev.txt
       - name: Check exactly AC0424_2_S with unchanged source gates
         run: |
-          python -m pytest -q --tb=short tests/test_oriented_spiral_disk_runtime.py::test_small_catalog_spiral_preserves_source_lines_with_progress_budget --junitxml=small-spiral-single.xml
+          python -m pytest -q --tb=short tests/test_oriented_spiral_disk_runtime.py::test_small_catalog_spiral_preserves_source_lines_with_progress_budget --junitxml=small-spiral-single.xml --basetemp=small-spiral-evidence
           python - <<'PY'
           from xml.etree import ElementTree as ET
           report = ET.parse('small-spiral-single.xml').getroot()
           assert len(report.findall('.//testcase')) == 1
           assert not any(report.findall('.//'+tag) for tag in ('failure', 'error', 'skipped'))
+          proof = {p.get('name'):p.get('value') for p in report.findall('.//property')}
+          assert float(proof['stall_seconds']) == 2
+          assert int(proof['meaningful_measurements']) >= 2
+          assert float(proof['final_objective']) < float(proof['initial_objective'])
+          assert int(proof['renderings']) <= 448
           PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: small-spiral-single-linux
-          path: small-spiral-single.xml
+          path: |
+            small-spiral-single.xml
+            small-spiral-evidence/**/record.json
+            small-spiral-evidence/**/progress.jsonl
+            small-spiral-evidence/**/*.svg
