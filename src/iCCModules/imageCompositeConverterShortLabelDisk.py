@@ -40,7 +40,10 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
     label = escape(labels[0])
     script = re.fullmatch(r'([A-Za-z0-9]{2,4})([\^_])([0-9])',labels[0])
     from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions,DescriptionRejected
-    for claim in description_assertions(text).get('counts',[]):
+    assertions = description_assertions(text)
+    gray_rim = any(claim.get('kind')=='circle' and claim.get('stroke_family')=='gray'
+                   and 0 in claim.get('indices',[]) for claim in assertions.get('scoped_paint',[]))
+    for claim in assertions.get('counts',[]):
         if claim['kind']=='circle' and claim['count']!=1:
             if current_search():
                 raise DescriptionRejected(f"object_count:circle:{claim['count']}:1")
@@ -228,6 +231,10 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
             p = np.asarray(p)
             cx,cy,r,sw,tx,ty,size,spacing = p[:8]
             fill,rim,color = p[geometry_count:geometry_count+9].reshape(-1,3)
+            if gray_rim:
+                # An explicitly gray rim has one brightness degree of freedom.
+                # JPEG tint and independent channel moves cannot add chroma.
+                rim = np.full(3, np.mean(rim))
             def glyph(x, value, y=ty, font_size=size, width_scale=None,stroke_width=0.):
                 style = f'font-family="Arial" font-weight="{weight}" font-size="{font_size:.4f}" text-anchor="middle" fill="{_hex(color)}"'
                 if stroke_width>1e-6:
@@ -403,7 +410,7 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
             rejected_glyph_models.sort(key=lambda item:item[1]['error'])
         refinements = {weight:_refine_glyphs_steps(candidate, width, height, labels[0], weight,
                                                  np.asarray(image), render_fn, error_fn,
-                                                 glyph_validator=validate_glyphs, observed_mask=observed)
+                                                 glyph_validator=validate_glyphs, observed_mask=observed, gray_rim=gray_rim)
                        for weight,candidate in rejected_glyph_models}
         refined_models = (schedule_models(refinements, session, source='short_label_glyphs',emit=progress)
                           if session else ((weight,drain(job)) for weight,job in refinements.items()))
@@ -438,7 +445,7 @@ def _refine_glyphs(candidate, width, height, label, weight, image, render_fn, er
 
 
 def _refine_glyphs_steps(candidate, width, height, label, weight, image, render_fn, error_fn,
-                        *, glyph_validator=None, observed_mask=None):
+                        *, glyph_validator=None, observed_mask=None, gray_rim=False):
     """Refine bounded native glyph positions and stroke weight from a rejected fit."""
     root = ET.fromstring(candidate['svg'])
     texts = [e for e in root.iter() if e.tag.endswith('text')]
@@ -455,6 +462,8 @@ def _refine_glyphs_steps(candidate, width, height, label, weight, image, render_
         cx,cy,r,sw = p[:4]
         ty,size,stroke = p[4+n:7+n]
         fill,rim,color = p[geometry_count:].reshape(-1,3)
+        if gray_rim:
+            rim = np.full(3, np.mean(rim))
         glyphs = ''.join(f'<text x="{p[4+i]:.4f}" y="{ty:.4f}" font-family="Arial" '
                          f'font-weight="{weight}" font-size="{size:.4f}" text-anchor="middle" '
                          f'fill="{_hex(color)}" stroke="{_hex(color)}" stroke-width="{stroke:.4f}" '

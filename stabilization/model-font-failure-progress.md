@@ -769,3 +769,39 @@ retains SVG/record/progress artifacts. Linux confirmation pending at commit.
 Manual selection rechecked: new remains empty, existing test belongs to rest.
 No matching cycle-history entry exists. Archive aggregate remains separate;
 exactly this one additional red case was addressed, no main merge.
+
+
+### One further current red case: AC0835_L native short label
+
+Current full CI at 8d3e5e368 completed: 106 checks, 97 successful, two failed
+jobs, seven skipped. Select only the concrete failure in extended shard 0:
+`test_archived_native_runtime_passes_the_complete_inventory[AC0835_L-fit_short_label_disk]`.
+Job 161814085543 / run 52320578663 rejected its native candidate with
+`primitive_relation:description_scene:missing_related_objects` at 29.521 s.
+The failed JUnit artifact confirms the complete inventory and gray circle-rim
+paint claim. The scene has no geometric relations: its only scoped shape
+requirement is the explicitly gray circle stroke. The independent channel
+search could tint this paint beyond the unchanged gray-family tolerance.
+
+The short-label model now binds an explicitly declared gray circle rim to one
+brightness (the channel mean), both in native/separate font constructions and
+in per-glyph refinement. Other rim colors remain free when not constrained by
+the description. No semantic checker or gray-family threshold was weakened.
+
+The same existing case now independently asserts the selected stroke is gray,
+requires >=1% meaningful full-image MSE improvements, and records search counts.
+A strict 60-second test watchdog prevents the original 30-second effort floor
+from turning into a generic Unix alarm/xfail. Production search remains exactly
+30 seconds / 4096 renders, seed 0, including its minimum effort floor. Existing
+adaptive progress scheduling is retained. No new test case was introduced.
+
+Original Windows single case passed in 30.50 s (the tint is scheduler-dependent).
+Corrected single case passes in 30.33 s, 2132/4096 renders, 36 meaningful MSE
+measurements from 2090.0464 to 164.73333333333332. Existing complete model,
+semantic, text and pixel assertions pass. Dedicated Linux single workflow
+rejects skips/xfails and requires the same progress/budget proof; pending at
+commit time. Archive aggregate remains separately open; no main merge.
+
+Manual selection reviewed: new remains empty; this existing case belongs to
+rest. Its cycle-history entry already says passed, so no failed entry was
+removed or relabelled. Other entries are untouched.
