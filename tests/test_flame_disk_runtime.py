@@ -207,8 +207,8 @@ def test_catalogs_contain_the_same_self_contained_description():
 
 
 @pytest.mark.per_test_timeout(60, fail_on_timeout=True)
-def test_large_catalog_flame_passes_both_renderers_with_original_cli_budget(tmp_path, monkeypatch):
-    from tools.evaluate_adaptive_catalogue import run_case
+def test_large_catalog_flame_passes_both_renderers_with_original_cli_budget(tmp_path, monkeypatch, request):
+    from tools.evaluate_adaptive_catalogue import run_case, journal
     # Match the frozen adaptive-catalogue workflow renderer configuration.
     monkeypatch.setenv("IMAGE_CONVERTER_ISOLATE_SVG_RENDER", "0")
     manifest = json.loads((ROOT/'artifacts/evaluation/adaptive_catalogue_v1/manifest.json').read_text(encoding='utf-8'))
@@ -220,3 +220,17 @@ def test_large_catalog_flame_passes_both_renderers_with_original_cli_budget(tmp_
     assert record['quality']['satisfactory'] and record['independent_quality']['satisfactory']
     assert all(gate['passed'] for gate in record['native_constraints'].values())
     assert record['renderings'] <= 448
+
+    events = journal(tmp_path/'conversion/output/search/progress.jsonl')
+    contracts = [e for e in events if e.get('event')=='registration_contract'
+                 and e.get('model')=='raster_flame_disk_registration']
+    gains = [e for e in events if e.get('event')=='registration_objective_progress'
+             and e.get('source')=='raster_flame_disk_registration']
+    assert contracts and all(e['stall_seconds']==2. for e in contracts)
+    assert len(gains)>=2 and gains[-1]['objective_loss']<gains[0]['objective_loss']
+    request.node.user_properties.extend([
+        ('meaningful_measurements',len(gains)), ('stall_seconds',2.),
+        ('initial_objective',gains[0]['objective_loss']),
+        ('final_objective',gains[-1]['objective_loss']),
+        ('renderings',record['renderings']), ('render_budget',448),
+    ])

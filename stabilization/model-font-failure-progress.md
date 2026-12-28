@@ -653,3 +653,31 @@ Beleg: Run `52176358436`, Job `161343534212`, Artifact `18003463646`, JUnit `ext
 Nur der bestehende Parameter probe_14 aktiviert nun die bereits vorhandene Fortschritts-Fixture: Eine kumulierte Bildfehlerverbesserung um mindestens 1 % erneuert die 30-Sekunden-Stillstandsfrist; ohne solchen messbaren Fortschritt schlägt der Test ausdrücklich fehl. Ein strikt fehlschlagender 240-Sekunden-Rahmen bleibt als Hängerschutz. Andere Varianten behalten ihre bisherige Steuerung. Es gibt keine Änderung am Konverter, an SVG-Vorlagen, Eingabedaten, Qualitäts-/Semantikassertionen oder Produktionsbudgets und keine neuen Testfälle. `new=[]`, der bestehende Fall bleibt `rest`.
 
 Abschliessende Windows-Einzelprüfung: 1 passed in 45,52 s, ohne skip oder xfail. JUnit belegt 74 sinnvolle Messpunkte einschliesslich Startwert, 44,156 s eigentliche Anpassung, Stillstandsfrist 30 s und relative Mindestverbesserung 0,01. Beleg `.tmp/group-fixes/flame-probe14/verified.xml`. Kein passender offener Eintrag in der lokalen Zyklushistorie. Die gezielte neue Linux-Prüfung führt ausschliesslich diesen Fall aus und verlangt zusätzlich zum echten JUnit-Erfolg die aktivierte Fortschrittsüberwachung mit mehr als einem Messpunkt. Linux-Bestätigung und vollständige aktuelle PR-Freigabe bleiben bis zum tatsächlichen Ergebnis separat offen. Kein Merge vor vollständig grünen erforderlichen Prüfungen.
+
+
+### GE0204_L: stronger renderer contrast reserve and progress-bound refinement
+
+Current head 53422d510 still fails the dedicated Linux check (run 52249918515,
+job 161578548828): GE0204_L exports a vector, but librsvg rejects current native
+constraints after 7.51 s / 178 renderings. This is not the generic 30-second
+alarm. Windows baseline passes in 16.97 s, but a reliable thin crown edge loses
+0.424 under MuPDF versus 0.464 under librsvg, close to the unchanged 0.5 limit.
+The existing five-point internal reserve is insufficient across renderers.
+
+Only the newly inferred shaded/light-rim flame hypothesis now requires a
+0.4 internal line-loss target before early acceptance (previously 0.45).
+It opts into the existing two-second no-meaningful-objective-progress policy;
+>=1% gains renew local work, while the original 20 s / 448-render global budget
+and seed 42 remain binding. Plain flames retain their existing schedule and
+threshold. No public quality/semantic gates or output inventory are relaxed.
+
+The existing GE0204_L regression now requires progress contract/evidence as
+well as both renderers' unchanged full gates. Final Windows single verification:
+1 passed in 24.63 s; 243/448 renderings; 32 meaningful objective measurements,
+160.07034894464329 -> 5.639618559336492. An earlier corrected single check also
+passed (23.89 s). Dedicated Linux workflow checks exactly this case and rejects
+skips/xfails, missing progress or excess renders; its result is pending at commit.
+
+Manual test selection reviewed: new remains empty; this is an existing rest
+case. No matching GE0204_L failure entry exists in cycle-history.json to remove.
+Archive reconversion and other failures remain separate; no main merge.

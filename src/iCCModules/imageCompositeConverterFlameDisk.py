@@ -340,7 +340,9 @@ def fit_flame_disk(width, height, *, description, image, render_fn, error_fn):
 
     # A newly inferred paint transition needs a contrast reserve: different
     # antialiasing renderers must not turn a borderline fit into lost ink.
-    line_target = .45 if shade is not None else .5
+    # A five-point reserve still exported a failing thin crown edge under
+    # librsvg; require a ten-point reserve before early acceptance instead.
+    line_target = .4 if shade is not None else .5
 
     def stable_lines(raster):
         return all(line['loss']<=line_target for line in evidence.measure(raster)['lines'] if line['reliable'])
@@ -384,4 +386,5 @@ def fit_flame_disk(width, height, *, description, image, render_fn, error_fn):
                      'raster_flame_disk_registration',preserve_initial_error=True,
                      satisfactory_fn=lambda parameters,measured:valid(parameters) and (shade is None or stable_lines(measured[3])),
                      eager_satisfactory=True,reconsider_after=0,loss_fn=fit_loss,
-                     initial_candidates=line_seeds())
+                     initial_candidates=line_seeds(),
+                     stall_seconds=2. if shade is not None else None)
