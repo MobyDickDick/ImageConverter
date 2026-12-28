@@ -284,3 +284,33 @@ The new module alone is manual new; existing tests remain rest. The aggregate
 failure entry remains because two cases still need investigation. Dedicated
 Linux verification is pending at commit; no full local archive run, no main
 merge. User authorization expressly permits this iteration's tests and push.
+
+
+## AC0921_M independent verification
+
+At task start PR #2160 still points to 0e54f64fc. AC0920_S Linux normal
+single passes in 17.23 s and its render-limit guard passes in 3.89 s (run
+52391442842, job 162056736326). Other current-head checks are still running;
+no completed current-head failure is available yet. The explicitly requested
+AC0921_M remains a failed case in the previous complete archive evidence.
+
+That earlier Linux AC0921_M log reaches all 4096 renders. Native local
+quality passes (normalized MSE .003116), but selection reports
+render_unavailable; fallback raises missing_related_objects. Thus the same
+single-letter registration finalization defect applies. Its production
+repair is already present in 0e54f64fc; this task makes no additional product
+change and does not modify descriptions, archive images, SVGs or thresholds.
+
+Add an independent AC0921_M CLI regression, reusing the Q archive assertions
+with a selected variant while retaining the existing small-Q test nodes.
+Check one real conversion, no reference SVG reads, correct Q, raw semantic
+contract, exactly one bottom handle, zero axis offset and both renderers'
+unchanged archive threshold. Windows: 1 passed in 42.99 s; 2541/4096 renders
+per attempt. Two quality retries remain archive-quality drafts with zero
+full-scene validations; this is not a full-scene certification claim.
+
+Only the wholly new AC0921 test module is manual new. The reused existing
+helper/test module is rest. The aggregate failed entry remains pending the
+full archive and GE0001_1_S; no full local archive run or main merge.
+The existing small-Q render-limit guard passes separately in 19.86 s after
+helper reuse. Dedicated AC0921_M Linux proof is pending at commit.

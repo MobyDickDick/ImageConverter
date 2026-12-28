@@ -12,17 +12,17 @@ from tools.review_conversion_quality import normalized_mse, DEFAULT_THRESHOLD
 from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions, validate_svg_assertions
 
 
-def _check_small_q_disk(tmp_path,request,*,budget=4096):
+def _check_small_q_disk(tmp_path,request,*,budget=4096,variant='AC0920_S'):
     archive=ROOT/ARCHIVE
     index=json.loads((archive/'index.json').read_text(encoding='utf-8'))
-    case=next(c for c in index['cases'] if c['variant']=='AC0920_S')
+    case=next(c for c in index['cases'] if c['variant']==variant)
     hashes=[digest(archive/case[k]) for k in ('image','svg')]
-    report=recheck(archive,tmp_path/'conversion',variant='AC0920_S',
+    report=recheck(archive,tmp_path/'conversion',variant=variant,
                    extra_cli_args=('--search-budget',str(budget)))
     assert report['case_count']==report['passed']==1,report
     assert report['reference_access']['blocked_svg_reads']==[]
     conversion=tmp_path/'conversion/semantic-only'
-    vectors=[p for folder in ('converted_svgs','converted_svg_failed') for p in (conversion/folder).glob('AC0920_S.svg')]
+    vectors=[p for folder in ('converted_svgs','converted_svg_failed') for p in (conversion/folder).glob(variant+'.svg')]
     assert len(vectors)==1
     svg=vectors[0].read_text(encoding='utf-8')
     validate_svg_assertions(svg,description_assertions(case['description']))
@@ -37,11 +37,12 @@ def _check_small_q_disk(tmp_path,request,*,budget=4096):
     completed=[e for e in events if e.get('event')=='image_search_context_finished']
     assert completed and completed[-1]['renderings']<=completed[-1]['render_budget']
     request.node.user_properties.extend([
-        ('variant','AC0920_S'),('archive_cases',1),('blocked_reference_reads',0),
+        ('variant',variant),('archive_cases',1),('blocked_reference_reads',0),
         ('renderings',completed[-1]['renderings']),('render_budget',completed[-1]['render_budget']),
         ('full_scene_validations',completed[-1]['full_scene_validations']),
         ('search_stop_reason',completed[-1]['stop_reason']),
     ])
+    return svg,completed[-1]
 
 
 @pytest.mark.per_test_timeout(240, fail_on_timeout=True)
