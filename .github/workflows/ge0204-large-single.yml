@@ -28,7 +28,7 @@ jobs:
       - run: python -m pip install -r requirements-dev.txt
       - name: Check exactly GE0204_L with unchanged source gates
         run: |
-          python -m pytest -q --tb=short tests/test_flame_disk_runtime.py::test_large_catalog_flame_passes_both_renderers_with_original_cli_budget --junitxml=large-flame-single.xml
+          python -m pytest -q --tb=short tests/test_flame_disk_runtime.py::test_large_catalog_flame_passes_both_renderers_with_original_cli_budget --junitxml=large-flame-single.xml --basetemp=large-flame-evidence
           python - <<'PY'
           from xml.etree import ElementTree as ET
           report = ET.parse('large-flame-single.xml').getroot()
@@ -44,4 +44,9 @@ jobs:
         if: always()
         with:
           name: large-flame-single-linux
-          path: large-flame-single.xml
+          path: |
+            large-flame-single.xml
+            large-flame-evidence/**/record.json
+            large-flame-evidence/**/progress.jsonl
+            large-flame-evidence/**/stdout.log
+            large-flame-evidence/**/*.svg

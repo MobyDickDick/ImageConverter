@@ -681,3 +681,15 @@ skips/xfails, missing progress or excess renders; its result is pending at commi
 Manual test selection reviewed: new remains empty; this is an existing rest
 case. No matching GE0204_L failure entry exists in cycle-history.json to remove.
 Archive reconversion and other failures remain separate; no main merge.
+
+
+GE0204_L follow-up within the same task: the first targeted Linux run exhausted
+448 renders without export (13.36 s). Windows could reproduce the independent
+renderer failure after changing the coordinate schedule. Inspecting source-line
+positions established a half-pixel convention error in line-derived seeds:
+LineEvidence uses OpenCV array-index centres, whereas emitted SVG geometry uses
+index+0.5. Correct these analytic endpoint seeds by +0.5 in each axis. Retain
+the established seeded coordinate schedule and objective weighting; experiments
+with fixed ordering and stronger loss weights were discarded. The corrected
+single Windows test passes in 24.18 s with full gates and progress assertions.
+The Linux single workflow now retains record, SVG and progress artifacts too.

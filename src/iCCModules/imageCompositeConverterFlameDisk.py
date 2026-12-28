@@ -360,7 +360,9 @@ def fit_flame_disk(width, height, *, description, image, render_fn, error_fn):
         for line in evidence.lines:
             if not line['reliable_geometry']:
                 continue
-            segment = np.asarray(line['points'], dtype=float)
+            # OpenCV line positions address pixel centres by array index;
+            # SVG centres are half a pixel further along both axes.
+            segment = np.asarray(line['points'], dtype=float)+.5
             direction = segment[1]-segment[0]
             if np.linalg.norm(direction) < 3:
                 continue
