@@ -79,3 +79,33 @@ Only the new tests/test_ac0724_archive_descriptions.py belongs to manual new;
 existing archive and old negative tests remain rest. The aggregate failure entry
 is not removed: the other six archive cases still require their own work.
 Linux sequential L/M/S proof is pending at commit time. No main merge.
+
+
+## GE1003_L neutral-rim correction
+
+PR head 627302af8 currently has 98 green checks and the archive aggregate still
+running. GE1003_L is the next explicitly requested known archive failure. The
+single protected archive CLI reproduces missing_svg under Windows (10.17 s),
+matching the earlier Linux semantic rejection. Its only scoped paint claim is
+a gray disk rim. The measured JPEG rim median is BGR [150,152,153], a channel
+spread of three, above the unchanged two-level gray-family tolerance.
+
+The existing neutral-disk checkmark model now projects the measured rim median
+to its mean brightness on all three channels. Only the disk rim is affected;
+green mark colors, shadow, gradient estimates, geometry and search policy stay
+unchanged. There are no image IDs or reference values in the implementation.
+No description or validator threshold was changed.
+
+New single-case archive CLI regression: Windows 1 passed in 12.26 s, 130/4096
+renders, two native registration events, zero blocked reference reads, selected
+rim channel spread zero. Fresh output passes current description assertions,
+independent gray-rim check and both renderers' established quality gates, with
+historical image/SVG hashes preserved. Existing native GE1003_L holdout also
+passes separately in 1.23 s. Existing adaptive native scheduling/progress and
+image limits are unchanged; a strict 240-second test watchdog bounds hangs.
+Dedicated Linux single check is pending at commit time.
+
+Manual new now contains only tests/test_ge1003_archive_runtime.py. Previously
+added AC0724 tests and the existing checkmark tests are rest. No matching failed
+GE1003_L cycle-history entry exists; the aggregate failure is retained because
+other archive cases remain open. No complete local archive run and no main merge.

@@ -93,7 +93,11 @@ def fit_checkmark_disk(geometry_ir, *, image, render_fn, error_fn):
             stop['color'] = _hex(np.median(pixels, axis=0))
     edge_pixels = values[neutral & (distance > .85) & (distance < 1.05)]
     if len(edge_pixels):
-        disk['stroke'] = _hex(np.median(edge_pixels, axis=0))
+        # This model describes a neutral disk. JPEG channel noise must not
+        # introduce a tint that violates the declared gray rim; retain its
+        # measured brightness using the least-squares neutral projection.
+        rim = np.median(edge_pixels, axis=0)
+        disk['stroke'] = _hex(np.full(3, np.mean(rim)))
     stroke.pop('stroke_gradient', None)
     stroke.update(points=[[float(px/w), float(py/h)] for px, py in points],
                   stroke=_hex(np.median(values[green & (chroma >= np.percentile(chroma[green], 65))], axis=0)),
