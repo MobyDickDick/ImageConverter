@@ -172,3 +172,36 @@ existing module. The large case and direction guard remain rest. No aggregate
 failure entry is removed: AC0836_L/S and AC0838_M remain separately open. This
 commit is regression evidence for M, not an additional product algorithm or a
 claim that the whole archive passed. No main merge.
+
+
+## AC0836_L one lower handle and inherited rim contract
+
+The user explicitly selected AC0836_L next. Initial PR inspection at ba3cc21b9
+showed 14 successful checks, 84 pending and no new completed failure. The prior
+archive failure was a two-line inventory against one described handle. The
+single standard-mode CLI reproduces missing_svg on Windows (16.55 s) with all
+45 standard donor images retained; its semantic elements include both a lower
+vertical handle and an erroneous horizontal right connector.
+
+The phrase "senkrechtem Griff nach unten" now activates the existing vertical
+precedence rule. Quoted/negated phrases do not create a handle, and an earlier
+handle followed by the explicit half-turn remains an upper handle. No inventory
+or symmetry tolerance is relaxed. The existing native short-label fitter can
+handle this explicitly attached lower stem without requiring the alias child
+to repeat the word "Rand". For the original reference image only, its effective
+session paint claims also preserve the parent's explicitly gray rim. Detached
+short-label admission rules remain unchanged. No image identifiers or catalogue
+values were added to production code.
+
+Final Windows real archive single: 1 passed in 38.72 s. It exports exactly one
+case in its original standard context, checks VOC and exactly one lower handle,
+validates both the raw and inherited full description, checks the unmodified
+archive quality threshold with both renderers, and preserves historical hashes.
+The process stops satisfactorily with real full-scene validations, exact zero
+axis error and its original 4096-render allowance. The focused direction guard
+passes in 1.70 s; the previously fixed AC0835_L native short-label guard remains
+green separately (30.49 s). Dedicated Linux AC0836_L proof pending at commit.
+
+Only tests/test_ac0836_archive_runtime.py is manual new (a wholly new module).
+Existing tests are rest. No aggregate failure is removed, since AC0836_S and
+AC0838_M remain separately open. No full local archive run and no main merge.

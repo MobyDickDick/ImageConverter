@@ -289,6 +289,13 @@ def _description_expects_bottom_circle_connector(desc: str) -> bool:
             "unten vom kreis",
         )
     )
+    explicit = re.sub(r'"[^"\n]*"|„[^“\n]*“',lambda m:' '*len(m[0]),normalized)
+    vertical_handle = re.search(r'\b(?:senkrecht|vertikal)\w*\s+(?:griff|anschluss)\s+nach\s+unten\b',explicit)
+    if vertical_handle and not re.search(r'\b(?:nicht|ohne|kein\w*)\s*$',explicit[:vertical_handle.start()]):
+        from src.iCCModules.imageCompositeConverterDescriptionClauses import half_turn_variant_span
+        half_turn = half_turn_variant_span(explicit)
+        if not half_turn or vertical_handle.start()>=half_turn[1]:
+            direct_bottom = True
     has_circle = any(token in normalized for token in ("kreis", "badge", "kelle"))
     has_vertical_connector = any(
         token in normalized

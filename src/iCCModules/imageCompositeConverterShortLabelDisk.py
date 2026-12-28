@@ -32,7 +32,7 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
         content = re.sub(r'\bgriff\b[^.]*\bnach unten\b','',content)
         content = re.sub(r'der griff liegt auf einer symmetrieachse des kreises\.?','',content)
     if (len(labels) != 1 or not re.search(r'\b(?:kreis|kreisscheibe)\b', words)
-            or 'rand' not in words or not (detached or bottom_stem) or (detached and bottom_stem)
+            or ('rand' not in words and not bottom_stem) or not (detached or bottom_stem) or (detached and bottom_stem)
             or not re.search(r'\b(?:text|beschriftung|inneren)\b', words)
             or re.search(r'\bgriff(?:e[nrs]?)?\b',content)
             or any(token in content for token in ('zusätzlich', 'verlauf', 'dreieck', 'ohne beschriftung'))):
@@ -41,8 +41,14 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
     script = re.fullmatch(r'([A-Za-z0-9]{2,4})([\^_])([0-9])',labels[0])
     from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions,DescriptionRejected
     assertions = description_assertions(text)
+    paint_claims = list(assertions.get('scoped_paint',[]))
+    session = current_search()
+    if session is not None and session.is_reference(image):
+        # A legacy alias can add a handle without repeating its parent's rim
+        # adjective. The effective inherited contract remains binding.
+        paint_claims.extend((getattr(session,'description_assertions',None) or {}).get('scoped_paint',[]))
     gray_rim = any(claim.get('kind')=='circle' and claim.get('stroke_family')=='gray'
-                   and 0 in claim.get('indices',[]) for claim in assertions.get('scoped_paint',[]))
+                   and 0 in claim.get('indices',[]) for claim in paint_claims)
     for claim in assertions.get('counts',[]):
         if claim['kind']=='circle' and claim['count']!=1:
             if current_search():
