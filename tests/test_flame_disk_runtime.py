@@ -125,7 +125,7 @@ def test_independent_resolution_position_and_palette(scale, shift, color, reques
 @pytest.mark.parametrize('case', [
     pytest.param(case, marks=pytest.mark.per_test_timeout(
         240, fail_on_timeout=True, progress_stall_seconds=30.))
-    if case['case_id'] in {'probe_08','probe_14'} else case
+    if case['case_id'] in {'probe_08','probe_11','probe_14'} else case
     for case in make_variations(INDEPENDENT, DESCRIPTION, 20261014)
 ], ids=lambda c: c['case_id'])
 def test_independent_subpixel_variations(case, request):

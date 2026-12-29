@@ -448,3 +448,28 @@ properties. No new test cases were introduced, so manual new remains empty
 and this existing parameter belongs to rest. No other probe is run or changed.
 The individual failed display entry can be removed, but remaining failures
 and aggregate CI are still pending. main is unchanged.
+
+
+## Flame subpixel probe_11 progress budget
+
+At task start PR #2160 head 13f16a994 has 108 successful check results, eight
+running and one failed full-heavy-conversion-suite. The latter is
+`tests/test_image_composite_converter.py::test_parse_description_manual_review_clears_default_label_for_unclassified_sia_symbol`
+(job 162429827721): placeholder description AC0561_sia_S raises
+SimilarityReferenceError. Record it, but do not change it in this task.
+The preceding probe_08 Linux single passes in 36.25 s (run 52495584121,
+job 162404290412).
+
+Scope this task to explicitly requested probe_11, previously failed at
+30.001 s in the complete Linux shard (job 162366493445, artifact
+18133545652). Add only probe_11 to the existing progress fixture's parameter
+selection: fail after 30 s without at least 1 percent meaningful objective
+improvement, strict outer cap 240 s. No fitter, description, source SVG,
+semantic/quality assertion or evaluation-count requirement changes.
+
+Exact Windows probe_11 single: 1 passed in 28.87 s, with 63 meaningful
+measurements over 25.453 fit seconds. Dedicated Linux workflow runs exactly
+this node and verifies the progress proof. This is an adjusted existing
+case, not a new test: manual new remains empty and the parameter is rest.
+probe_12 and the unclassified-symbol description failure remain separate
+open tasks. No full local suite and no main merge.
