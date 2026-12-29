@@ -1,16 +1,13 @@
 name: Flame archive single regression
+# User-requested deferral: no automatic flame image checks.
 on:
-  push:
-    branches: ['codex/restore-pump-svg-compatibility', 'codex/fix-flame-line-acceptance', 'codex/fix-native-baseline-comparison']
-    paths:
-      - '.github/workflows/flame-archive-single.yml'
-      - 'src/iCCModules/imageCompositeConverterFlameDisk.py'
-      - 'tests/test_flame_disk_runtime.py'
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   flame-archive-single:
+    # Deferred, not passed. Restore explicitly when the motif is supported.
+    if: ${{ false }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:

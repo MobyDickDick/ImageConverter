@@ -10,6 +10,9 @@ from src.iCCModules.imageCompositeConverterFlameDisk import fit_flame_disk
 from tools.evaluate_flame_disk_recheck import symbol_semantics, evaluate
 from tools.run_plan_b_variations import render, measure_quality, make_variations
 from tools.review_conversion_quality import normalized_mse
+from tools.deferred_flame_tests import flame_tests_deferred, REASON
+
+pytestmark = pytest.mark.skipif(flame_tests_deferred(), reason=REASON)
 
 ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE = ROOT/'artifacts/evaluation/flame_disk_recheck_v1'

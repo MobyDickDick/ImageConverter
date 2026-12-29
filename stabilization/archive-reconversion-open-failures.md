@@ -529,3 +529,27 @@ passes in 3.15 s. Existing adaptive placeholder rejection guard passes
 separately in .92 s. Dedicated Linux workflow enables the marker and rejects
 skipped/missing evidence. Adjusted existing node is rest; manual new stays
 empty. Only this reported test is changed. No full local suite or main merge.
+
+
+## User-requested deferral of complex flame image checks
+
+At head 30d202d4a the complete CI has 98 successful checks, 7 skipped and
+one failed extended shard: a different flame palette case [1-4-#27457b].
+No non-flame red test is available to repair. The user explicitly requested
+removing the complex flame symbol from tests instead of continuing its
+individual reconversion fixes. This is a scope deferral, not an image fix.
+
+Defer the direct runtime module, embedded native flame case, all four flame
+archive cases and the frozen catalogue flame entry. Report deferred cases
+separately from attempted/passed cases. Disable automatic and manual jobs in
+all seven dedicated flame workflows. Preserve product fitters, original
+assets and frozen manifests. Parser-only checks remain enabled.
+
+Three new policy checks are added to the existing partitioned archive module
+rather than creating a file that would shift the suite's shard assignment.
+They passed separately (0.60, 1.38 and 1.11 seconds), as did existing archive
+and catalogue regression guards (.45 and .15 seconds). Direct and embedded
+flame exclusions were separately confirmed as skipped, not passed.
+Details and conditions for future resumption: [deferred-flame-tests.md](deferred-flame-tests.md).
+Only these new functions enter manual new; other existing tests stay rest.
+Full new-head CI remains pending. main is unchanged.

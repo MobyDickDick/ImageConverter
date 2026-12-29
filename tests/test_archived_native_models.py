@@ -17,6 +17,7 @@ from src.iCCModules.imageCompositeConverterShortLabelDisk import fit_short_label
 from src.iCCModules.imageCompositeConverterLabeledDisk import fit_labeled_disk
 from src.iCCModules.imageCompositeConverterFlameDisk import fit_flame_disk
 from tools.run_plan_b_variations import render
+from tools.deferred_flame_tests import flame_tests_deferred, REASON
 
 ROOT=Path(__file__).resolve().parents[1]
 ARCHIVE=ROOT/'artifacts/satisfactory_conversions'
@@ -28,7 +29,8 @@ ARCHIVE=ROOT/'artifacts/satisfactory_conversions'
     ('AC0232_L',fit_motor_valve),
     pytest.param('AC0835_L',fit_short_label_disk,marks=pytest.mark.per_test_timeout(60,fail_on_timeout=True)),
     ('AC0881_L',fit_labeled_disk),
-    ('AC0881_M',fit_labeled_disk),('AC0881_S',fit_labeled_disk),('GE0204_S',fit_flame_disk),
+    ('AC0881_M',fit_labeled_disk),('AC0881_S',fit_labeled_disk),pytest.param('GE0204_S',fit_flame_disk,
+        marks=pytest.mark.skipif(flame_tests_deferred(),reason=REASON)),
 ])
 def test_archived_native_runtime_passes_the_complete_inventory(name,fitter,request):
     image=cv2.imread(str(ARCHIVE/'images'/(name+'.jpg')))

@@ -1,12 +1,18 @@
 {
-  "new": [],
+  "new": [
+    "tests/test_partitioned_archive_recheck.py::test_flame_archive_is_reported_as_deferred_without_conversion",
+    "tests/test_partitioned_archive_recheck.py::test_mixed_archive_does_not_send_deferred_images_to_cli",
+    "tests/test_partitioned_archive_recheck.py::test_catalogue_deferral_keeps_frozen_manifest_unchanged"
+  ],
   "exclude_files": [
     "*plan_b*",
     "*workbench*",
-    "*timeout*"
+    "*timeout*",
+    "*flame_disk*"
   ],
   "exclude_nodes": [
     "*::test_*plan_b*",
-    "*::test_*workbench*"
+    "*::test_*workbench*",
+    "*GE0204_S-fit_flame_disk*"
   ]
 }

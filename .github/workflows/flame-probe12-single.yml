@@ -1,17 +1,13 @@
 name: Flame probe12 progress single regression
+# User-requested deferral: no automatic flame image checks.
 on:
-  push:
-    branches: ['codex/fix-native-baseline-comparison']
-    paths:
-      - 'src/iCCModules/imageCompositeConverterFlameDisk.py'
-      - 'src/iCCModules/imageCompositeConverterFilledSymbols.py'
-      - 'tests/test_flame_disk_runtime.py'
-      - '.github/workflows/flame-probe12-single.yml'
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   flame-probe12-single:
+    # Deferred, not passed. Restore explicitly when the motif is supported.
+    if: ${{ false }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
