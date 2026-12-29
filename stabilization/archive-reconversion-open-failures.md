@@ -473,3 +473,27 @@ this node and verifies the progress proof. This is an adjusted existing
 case, not a new test: manual new remains empty and the parameter is rest.
 probe_12 and the unclassified-symbol description failure remain separate
 open tasks. No full local suite and no main merge.
+
+
+## Flame subpixel probe_12 progress budget
+
+At task start PR #2160 head 0f70e7fd2 has its current-head CI still running
+(no newly completed failure). The preceding probe_11 Linux single finishes
+green in 22.86 s (run 52503823246, job 162432205598).
+
+Address only requested probe_12, previously failed at exactly 30.001 s in
+complete Linux evidence (job 162366493445, artifact 18133545652). Add only
+probe_12 to the existing progress-bounded parameter selection: strict outer
+240-second cap, failure after 30 s without at least 1 percent meaningful
+objective improvement. Retain the original fitter, input variation, raster
+quality, semantics, error bound and evaluation-count assertions unchanged.
+
+Exact Windows probe_12 single: 1 passed in 67.94 s, 56 meaningful
+measurements, 67.015 fit seconds. The fit makes progress beyond the former
+blanket 30-second cutoff. Prepare a dedicated Linux workflow for exactly
+this node with strict JUnit/progress proof. This is an existing case, so
+manual new remains empty and probe_12 belongs to rest.
+
+No other case is modified or tested. The previously identified placeholder
+classification failure for AC0561_sia_S remains open; current-head complete
+CI and probe_12 Linux proof are pending. No full local suite or main merge.
