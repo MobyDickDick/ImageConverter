@@ -8,6 +8,8 @@ on:
       - 'tools/recheck_satisfactory_archive.py'
       - 'tests/test_ac0836_archive_runtime.py'
       - 'tests/test_ac0838_archive_runtime.py'
+      - 'tests/test_short_label_selection.py'
+      - 'tests/fixtures/ac0838_selection/**'
       - 'src/iCCModules/imageCompositeConverterDescriptionClauses.py'
       - '.github/workflows/ac0838-medium-single.yml'
   workflow_dispatch:
@@ -47,12 +49,15 @@ jobs:
           assert properties['search_stop_reason']=='satisfactory'
           assert int(properties['renderings'])<=int(properties['render_budget'])
           PY
+      - name: Check the recorded competing candidates separately
+        run: python -m pytest -q --tb=short tests/test_short_label_selection.py --junitxml=ac0838-selection-single.xml
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: ac0838-medium-single-linux
           path: |
             ac0838-medium-single.xml
+            ac0838-selection-single.xml
             ac0838-medium-evidence/**/report.json
             ac0838-medium-evidence/**/progress.jsonl
             ac0838-medium-evidence/**/*.svg

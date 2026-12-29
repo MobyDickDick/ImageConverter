@@ -345,3 +345,49 @@ Only the wholly new GE0001 archive module is manual new; existing warning
 runtime tests belong to rest. The aggregate failed entry is retained until
 a fresh complete archive verifies every case. Dedicated Linux singles are
 pending at commit. No full local archive run or main merge.
+
+
+## CI result pattern and AC0838_M selection regression
+
+The user asked whether two tests alternately break each other. Available
+completed CI shows a recurring AC0838_M failure, but not a demonstrated
+pair of mutually incompatible tests:
+
+| Head | Observed result |
+| --- | --- |
+| b6aa14761 | AC0838 dedicated single and extended shard 4 green; archive aggregate red for AC0920_S, AC0921_M, GE0001_1_S |
+| 0e54f64fc | AC0920 normal and cap singles green; complete CI cancelled by following push |
+| 76e90e7f8 | AC0921 and AC0920 dedicated singles green; complete CI cancelled by following push |
+| 427c9dcab | 98 checks green, 7 skipped, one failure: AC0838_M in extended shard 4; archive aggregate now green |
+
+Do not treat cancelled runs as green or as regressions. ShortLabelDisk and
+the AC0838 test had no code changes between b6aa14761 and 427c9dcab. Thus
+these snapshots do not support a claim that fixing Q/warning symbols directly
+broke the VOC geometry. They do show that an isolated successful run was
+insufficient evidence that the model comparison was stable in a full run.
+
+Exact evidence: run 52393726946, job 162064671535, artifact 18091164821.
+The failed AC0838 attempt already validated eight complete-scene candidates.
+It eventually returned separate_400 (MAE 5.68), which passes pixel quality
+but fails full vector quality. The native_700 candidate (MAE 6.957619) passes
+full vector quality. Both serialized CI candidates reproduce this ranking
+fault under Windows. The old comparison considered pixel acceptance and
+then MAE, allowing the lower-error draft to displace the full-scene winner.
+Cooperative search completion/budget order can therefore expose an existing
+fault without changes to the symbol's own fitter. This is a selection issue,
+not evidence that the test's geometry is impossible.
+
+Compare full vector quality when choosing a short-label model for the bound
+original image; retain the existing local pixel comparison for intermediate
+and standalone fits. Acceptance wins before MAE in either arrival order.
+No threshold, retry assertion, timeout, budget or source asset is relaxed.
+The recorded-candidate ranking regression is red before the correction
+(1.85 s) and green after it (1.96 s). The unchanged strict AC0838_M single
+passes in 36.83 s (2172/4096 renders, 12 full-scene validations, zero axis
+error); no second search attempt is permitted by that test. The related
+AC0836_L bottom-handle single passes separately in 34.85 s.
+
+Manual new selects only the wholly new ranking regression module. Existing
+AC0838 and related bottom-handle tests remain rest. Recorded candidate SVGs
+include their CI provenance. Full current-head CI, including the previously
+fluctuating shard, must still complete before any main merge.

@@ -17,6 +17,23 @@ from src.iCCModules.imageCompositeConverterPrimitiveScene import _local_quality
 from src.iCCModules.imageCompositeConverterAdaptiveSearch import current_search,pixel_quality
 
 
+def _prefer_short_label_fit(candidate, incumbent, image, *, script=False):
+    if incumbent is None:
+        return True
+    session = current_search()
+    if session is not None and session.is_reference(image):
+        # Whole-image pixel error can improve while a supported source stroke
+        # deteriorates. Preserve full-scene acceptance before comparing error.
+        from src.iCCModules.imageCompositeConverterAdaptiveSearch import vector_candidate_quality
+        quality = [vector_candidate_quality(image,result['rendered'],result['svg'])
+                   for result in (candidate,incumbent)]
+    else:
+        check_quality = pixel_quality if session or script else _local_quality
+        quality = [check_quality(image,result['rendered']) for result in (candidate,incumbent)]
+    passed = [bool(q and q['passed']) for q in quality]
+    return passed[0] if passed[0] != passed[1] else candidate['error'] < incumbent['error']
+
+
 def fit_short_label_disk(width, height, *, description, image, render_fn, error_fn):
     text = normalize_description(description)
     words = text.casefold()
@@ -185,14 +202,7 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
     glyph_diagnostics = {}
 
     def prefer(candidate, incumbent):
-        if incumbent is None:
-            return True
-        # Absolute color error can favor a pale fill across the foreground
-        # threshold. Prefer an already valid pixel fit before comparing error.
-        check_quality = pixel_quality if current_search() or script else _local_quality
-        quality = [check_quality(np.asarray(image), result['rendered']) for result in (candidate,incumbent)]
-        passed = [bool(q and q['passed']) for q in quality]
-        return passed[0] if passed[0] != passed[1] else candidate['error'] < incumbent['error']
+        return _prefer_short_label_fit(candidate,incumbent,np.asarray(image),script=bool(script))
 
     def validate_glyphs(fitted, blank, positions=None):
         predicted = (np.mean(blank.astype(float)-fitted['rendered'].astype(float),axis=2)>45)&(radial<radius*.8)
