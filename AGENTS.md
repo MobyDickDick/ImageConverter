@@ -1,6 +1,9 @@
 # Arbeitsregeln
 
-- Jede neue Aufgabe erhält einen eigenen Branch (standardmässig `codex/…`).
+- Es gibt ausschliesslich die dauerhaften Branches `main` und `test`.
+  Neue Aufgaben und Korrekturen werden auf `test` bearbeitet; keine weiteren
+  Aufgabenbranches anlegen. `main` wird erst nach grünen Tests und ausdrücklicher
+  Benutzerfreigabe mit dem geprüften Stand aktualisiert.
 - Keine Tests, Testkonvertierungen oder Benchmarks selbst starten; auch keine
   CI-Läufe auslösen oder auf Tests warten. Tests ausschliesslich vorbereiten.
 - Ausschliesslich neu hinzugefügte Testfälle in `tools/manual_test_plan.json`
