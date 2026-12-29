@@ -56,3 +56,11 @@ Fehlereinträge wurden nicht entfernt. Der vorherige abgebrochene Restlauf
 ist mit seinen vorhandenen Ergebnissen als `interrupted` dokumentiert.
 
 Keine neuen Produktfunktionen; keine Commits, kein Push und kein Merge.
+
+## Nachtrag: verzögert bestätigtes Windows-Prozessende
+
+Die unmittelbar nach `taskkill` erfolgende Fehlerprüfung erwies sich bei einem
+späteren Windows-CI-Lauf als zu streng. Sie wird durch die Bestätigung am
+Prozess-Handle innerhalb des bereits bestehenden 15-Sekunden-Limits ersetzt.
+Belege, neue Race-Regression und Abnahme stehen in
+`docs/phase_0_windows_exit_race_2026-12-29.md`.

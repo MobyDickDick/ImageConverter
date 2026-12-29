@@ -183,19 +183,22 @@ def stop_process_tree(process: subprocess.Popen) -> None:
         stopped = subprocess.run(["taskkill", "/PID", str(process.pid), "/T", "/F"],
                                  capture_output=True, text=True, errors='replace',
                                  creationflags=subprocess.CREATE_NO_WINDOW, timeout=15, check=False)
-        # A restricted Windows token can start taskkill but cannot stop the tree.
-        # Preserve that error instead of hiding it behind a later wait timeout.
-        # A process that finished during taskkill is already stopped.
-        if stopped.returncode and process.poll() is None:
-            detail = (stopped.stderr or stopped.stdout).strip()
-            raise RuntimeError(f'Prozessbaum {process.pid} konnte nicht beendet werden '
-                               f'(taskkill: {stopped.returncode}): {detail}')
     else:
         try:
             os.killpg(process.pid, signal.SIGKILL)
         except ProcessLookupError:
             pass
-    process.wait(timeout=15)
+    try:
+        # taskkill may report "no running instance" just before the process
+        # handle signals exit. Confirm termination with the existing bounded
+        # wait instead of treating one nonterminal poll as a conversion error.
+        process.wait(timeout=15)
+    except subprocess.TimeoutExpired as exc:
+        if os.name == 'nt' and stopped.returncode:
+            detail = (stopped.stderr or stopped.stdout).strip()
+            raise RuntimeError(f'Prozessbaum {process.pid} konnte nicht beendet werden '
+                               f'(taskkill: {stopped.returncode}): {detail}') from exc
+        raise
 
 
 def write_description_table(path: Path, description: str, catalog: dict[str, str]) -> None:
