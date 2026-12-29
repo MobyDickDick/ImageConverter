@@ -156,7 +156,9 @@ Vorhandene SVGs lassen sich in der Einzelkonvertierung jetzt als Bauteile
 zusammensetzen: je eine Zeile `SVG-Bauteil: DATEINAME.svg` im Beschreibungsfeld.
 Position und proportionale Skalierung werden automatisch gesucht oder explizit
 vorgegeben. Die Bildprüfung bleibt verbindlich; die Bauteilauswahl bleibt manuell.
-AC0152_L besteht jetzt mit korrigiertem M-Bauteil, vermessenen sichtbaren
+Native Beschriftungen werden bei Bedarf in Grösse und Position angepasst;
+die Quelldateien, Beschriftung und Schriftart bleiben erhalten. AC0152_L
+besteht mit angepasstem M in der Ausgabe, vermessenen sichtbaren
 Bauteilgrenzen und einer abschliessenden Feinplatzierung am Gesamtbild.
 `SVG-Bauteil: AC1002_L.svg hinter AC0151_L.svg` legt den Motor hinter die Röhre.
 Ohne Ebenenvorgabe vergleicht die Suche auch Zeichenreihenfolgen. Überlappende

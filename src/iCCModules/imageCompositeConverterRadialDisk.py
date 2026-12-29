@@ -80,6 +80,14 @@ def fit_radial_disk(width, height, *, description, image, render_fn, error_fn):
                 f'<rect width="{width}" height="{height}" fill="#ffffff"/>'
                 f'<circle cx="{p[0]:g}" cy="{p[1]:g}" r="{p[2]:g}" fill="url(#disk_shade)"/></svg>\n')
 
+    from src.iCCModules.imageCompositeConverterAdaptiveSearch import vector_candidate_quality
+
+    def fit_rank(candidate):
+        quality = vector_candidate_quality(image, candidate[2], candidate[1])
+        # Keep full-scene acceptance first; among equally accepted fits, use
+        # the actual fitting loss rather than rewarding a larger foreground.
+        return (not quality['passed'], candidate[0])
+
     evaluations = 0
 
     def measure(p):
@@ -110,6 +118,7 @@ def fit_radial_disk(width, height, *, description, image, render_fn, error_fn):
     best = measure(parameters)
     if best is None:
         return None
+    best_rank = fit_rank(best)
     # At most 145 render probes, with geometry in pixels and stop colors in BGR.
     for step in (1., .5, .25):
         for index in range(len(parameters)):
@@ -117,8 +126,9 @@ def fit_radial_disk(width, height, *, description, image, render_fn, error_fn):
                 trial = parameters.copy()
                 trial[index] += sign*step*(8 if index >= 3 else 1)
                 candidate = measure(trial)
-                if candidate is not None and candidate[0] < best[0]-1e-9:
-                    parameters, best = trial, candidate
+                candidate_rank = fit_rank(candidate) if candidate is not None else None
+                if candidate_rank is not None and candidate_rank < best_rank:
+                    parameters, best, best_rank = trial, candidate, candidate_rank
     parameters, best, adapter = register_native(parameters, best, measure, image=image,
         source='radial_disk', names=('center_x', 'center_y', 'radius',
             *(f'stop_{i}_{c}' for i in range(len(offsets)) for c in 'bgr')),

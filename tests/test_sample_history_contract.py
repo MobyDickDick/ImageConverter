@@ -233,6 +233,7 @@ def test_template_alignment_reserves_time_for_native_shape_refinement(tmp_path,m
     from src import imageConverterDraftSearch as draft
     from src.iCCModules import imageCompositeConverterSampleAlignment as alignment
     from src.iCCModules import imageCompositeConverterAdaptiveSearch as adaptive
+    from src.iCCModules import imageCompositeConverterNonCompositeRuntime as runtime
 
     original = SVG.replace('cx="32"', 'cx="25"')
     target = render_svg(SVG,64,64)
@@ -255,6 +256,9 @@ def test_template_alignment_reserves_time_for_native_shape_refinement(tmp_path,m
 
     monkeypatch.setattr(alignment,'align_sample',align)
     monkeypatch.setattr(adaptive,'preferred_quality',lambda _:False)
+    # Exercise the fallback: a successful native model intentionally retains
+    # its bounded construction instead of entering unconstrained continuation.
+    monkeypatch.setattr(runtime,'scene_reconstruction_fitters',lambda:())
     monkeypatch.setattr(draft,'search',search)
     report = refine(tmp_path/'source.png',tmp_path/'sample.svg',tmp_path/'result.svg',
                     'Ein Kreis.',10,seed=17)
@@ -401,7 +405,9 @@ def test_existing_template_reaches_measurement_before_relation_repair(monkeypatc
     observed = []
     original = draft.validate_proposal_geometry
     def reject_start(svg, assertions, **kwargs):
-        if 'r="20"' in svg:
+        # An unmet relation does not make the template's inventory foreign.
+        # Structural admission must still see the original valid circle.
+        if 'r="20"' in svg and not kwargs.get('compiled_only', False):
             raise ValueError('relation_needs_repair')
         return original(svg,assertions,**kwargs)
     monkeypatch.setattr(draft,'validate_proposal_geometry',reject_start)

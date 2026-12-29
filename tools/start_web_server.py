@@ -1,4 +1,4 @@
-"""Start the GUI and a single low-priority regression worker after the new gate."""
+"""Start the GUI; background regression work requires explicit opt-in."""
 from __future__ import annotations
 
 import json
@@ -103,11 +103,13 @@ def main(argv=None):
                                *(sys.argv[1:] if argv is None else argv)], cwd=runner.ROOT,
                               stdout=subprocess.PIPE, text=True, encoding='utf-8',
                               env=dict(os.environ, PYTHONIOENCODING='utf-8'))
-    worker = threading.Thread(target=background_tests, args=(stopped,), name='existing-tests')
+    # Manual stages are user-started. Background rest runs require opt-in.
+    worker = (threading.Thread(target=background_tests, args=(stopped,), name='existing-tests')
+              if os.environ.get('IMAGE_CONVERTER_BACKGROUND_TESTS')=='1' else None)
     try:
         for line in server.stdout:
             print(line, end='', flush=True)
-            if line.startswith('ImageConverter: http://') and worker.ident is None:
+            if worker is not None and line.startswith('ImageConverter: http://') and worker.ident is None:
                 worker.start()
         return server.wait()
     except KeyboardInterrupt:
@@ -115,7 +117,7 @@ def main(argv=None):
         return 130
     finally:
         stopped.set()
-        if worker.ident is not None:
+        if worker is not None and worker.ident is not None:
             worker.join()
 
 

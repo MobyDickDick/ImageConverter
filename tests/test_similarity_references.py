@@ -28,6 +28,25 @@ def resolve(text, catalog=None):
                                          base_name=_get_base_name_from_file)
 
 
+@pytest.mark.parametrize('direction', ['links', 'rechts', 'oben', 'unten'])
+def test_local_handle_direction_replaces_only_the_inherited_handle_claim(direction):
+    result = resolve('Wie CATALOG_HANDLE: Griff nach '+direction+'.')
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions
+    scene = description_assertions(result.text)['description_scene']
+    import math
+    angle = dict(links=math.pi,rechts=0.,oben=-math.pi/2,unten=math.pi/2)[direction]
+    attachments = [r for r in scene['relations'] if r['kind']=='attached']
+    assert attachments and all(r['direction'] == angle for r in attachments)
+    assert scene['inventory'] == {'circle': 1, 'line': 1}
+    assert 'Symmetrieachse des Kreises' in result.text
+
+
+def test_single_handle_edit_does_not_rewrite_two_distinct_inherited_handles():
+    text = 'Ein Kreis mit einem Griff nach links und einem Griff nach rechts.'
+    result = resolve('Wie DOUBLE: Griff nach oben.', {'DOUBLE': text})
+    assert 'Griff nach links' in result.text and 'Griff nach rechts' in result.text
+
+
 @pytest.mark.parametrize('aspect', ['Form', 'Formen', 'Geometrie', 'Form ist', 'Form:'])
 @pytest.mark.parametrize('similar', ['ähnlich wie', 'aehnlich wie', 'wie'])
 def test_form_reference_does_not_import_palette(aspect, similar):

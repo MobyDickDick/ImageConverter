@@ -15,6 +15,37 @@ def scene(body):
     return '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80"><rect width="80" height="80" fill="white"/>'+body+'</svg>'
 
 
+@pytest.mark.parametrize('paint', ['#668899', 'url(#ink)'])
+@pytest.mark.parametrize('angle', [0, 37, 90])
+def test_narrow_window_cross_inventory_is_independent_of_paint(paint, angle):
+    from src.iCCModules.imageCompositeConverterRepresentation import logical_inventory, validate_object_limits
+
+    svg = scene(
+        '<defs><linearGradient id="ink"><stop stop-color="#668899"/>'
+        '<stop offset="1" stop-color="#aaccee"/></linearGradient></defs>'
+        f'<g transform="rotate({angle} 40 40)">'
+        '<rect x="20" y="20" width="40" height="40" fill="#dddddd"/>'
+        f'<rect x="39" y="20" width="2" height="40" fill="{paint}"/>'
+        f'<rect x="20" y="39" width="40" height="2" fill="{paint}"/></g>')
+    limits = {'rect': 1, 'line': 2}
+    assert logical_inventory(svg, limits) == limits
+    validate_object_limits(svg, limits, complete=True)
+
+
+@pytest.mark.parametrize('width,height', [(12, 40), (40, 12), (40, 40)])
+def test_broad_gradient_fields_cannot_satisfy_a_missing_line(width, height):
+    from src.iCCModules.imageCompositeConverterRepresentation import logical_inventory, validate_object_limits
+
+    svg = scene(
+        '<defs><linearGradient id="ink"><stop stop-color="#668899"/>'
+        '<stop offset="1" stop-color="#aaccee"/></linearGradient></defs>'
+        f'<rect x="20" y="20" width="{width}" height="{height}" fill="url(#ink)"/>')
+    limits = {'rect': 0, 'line': 1}
+    assert logical_inventory(svg, limits) == {'rect': 1, 'line': 0}
+    with pytest.raises(ValueError, match='logical_object_count'):
+        validate_object_limits(svg, limits, complete=True)
+
+
 def polygon(points):
     return '<polygon points="'+' '.join(f'{x:.6f},{y:.6f}' for x, y in points)+'" fill="#668899"/>'
 

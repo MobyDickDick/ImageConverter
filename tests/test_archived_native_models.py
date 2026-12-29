@@ -29,7 +29,7 @@ ARCHIVE=ROOT/'artifacts/satisfactory_conversions'
     ('AC0835_L',fit_short_label_disk),('AC0881_L',fit_labeled_disk),
     ('AC0881_M',fit_labeled_disk),('AC0881_S',fit_labeled_disk),('GE0204_S',fit_flame_disk),
 ])
-def test_archived_native_runtime_passes_the_complete_inventory(name,fitter):
+def test_archived_native_runtime_passes_the_complete_inventory(name,fitter,tmp_path):
     image=cv2.imread(str(ARCHIVE/'images'/(name+'.jpg')))
     assert image is not None
     description=next(entry.findtext('beschreibung') for entry in ET.parse(ARCHIVE/'descriptions.xml').getroot()
@@ -45,7 +45,16 @@ def test_archived_native_runtime_passes_the_complete_inventory(name,fitter):
             selection=ModelSelection(image,description,render,error_fn=error)
             selected=selection.run([('native',lambda:fitter(width,height,description=description,image=image,
                 render_fn=render,error_fn=error),True)])
-    assert selected.state=='passed',selection.report()
+    report = selection.report()
+    if selected.state!='passed':
+        import json
+        report['selection_quality'] = (selected.candidate or {}).get('selection_quality')
+        report['candidate_file'] = str(tmp_path/'candidate.svg') if selected.candidate else None
+        if selected.candidate:
+            (tmp_path/'candidate.svg').write_text(selected.candidate['svg'],encoding='utf-8')
+        (tmp_path/'selection-quality.json').write_text(
+            json.dumps(report,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+    assert selected.state=='passed',report
     assert selected.candidate['selection_quality']['passed']
 
 

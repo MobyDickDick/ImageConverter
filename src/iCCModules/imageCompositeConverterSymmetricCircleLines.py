@@ -14,9 +14,37 @@ from src.iCCModules.imageCompositeConverterFilledSymbols import _hex, _image, _r
 def symmetric_circle_lines_spec(description):
     from src.iCCModules.imageCompositeConverterDescriptionLanguage import normalize_description
     text = ' '.join(normalize_description(description).casefold().split())
+    # A bounded three-object construction, independent of catalogue names.
+    # Consume every clause: extra objects and negated contacts must not acquire
+    # a false complete contract just because a circle/line phrase was found.
+    converging = re.fullmatch(
+        r'(?:ein )?kreis mit (?:einem )?(?:grauem|dunkelgrauem|hellgrauem) rand und '
+        r'zwei (?:dunkelgrauen|grauen|schwarzen) linien, deren enden den kreisrand berühren[.;] '
+        r'die linien laufen (?:gegen|nach) (?P<near>oben|unten|links|rechts) aufeinander zu[.;] '
+        r'die form ist symmetrisch (?:in bezug auf|bezüglich) eine[r]? '
+        r'(?P<axis>vertikale|vertikalen|senkrechte|senkrechten|horizontale|horizontalen|waagerechte|waagerechten) '
+        r'symmetrieachse[.;]?', text)
+    if converging:
+        horizontal = converging['axis'].startswith(('horizontal', 'waagerecht'))
+        if converging['near'] not in (('links', 'rechts') if horizontal else ('oben', 'unten')):
+            return None
+        return dict(axis='horizontal' if horizontal else 'vertical',
+                    touches_rim=True, narrower=converging['near'])
     # The foreground rim is the same circle's outline, not a second object.
     # Consume the complete layered construction, including repeated references
     # to the same pair. Unknown additions must still leave this model closed.
+    rim_pair = re.fullmatch(
+        r'grauer kreis mit (?P<fill>rotem|grünem|blauem|grauem|gelbem) hintergrund[.;]+ '
+        r'es gibt zwei (?P<ink>weissen|weißen|schwarzen|dunkelgrauen) strecken, '
+        r'welche von rand bis zum rand gezeichnet sind[.;]+ '
+        r'die form ist symmetrisch bezüglich einer '
+        r'(?P<axis>vertikalen|horizontalen) (?:symmetrischen )?symmetrieachse[.;]+ '
+        r'zuforderst ist noch einmal ein grauer kreisrand gezeichnet[.;]*', text)
+    if rim_pair:
+        return dict(axis='horizontal' if rim_pair['axis'] == 'horizontalen' else 'vertical',
+                    light_lines=rim_pair['ink'] in {'weissen', 'weißen'}, touches_rim=True,
+                    paint_contract=dict(fill=rim_pair['fill'][:-1]+'n',
+                                        ink=rim_pair['ink'][:-1], rim='gray'))
     layered = re.fullmatch(
         r'zuhinterst ist ein kreis mit einem grauen rand und einem '
         r'(?P<fill>roten|grünen|blauen|grauen|gelben) hintergrund[.;]+ '
@@ -220,6 +248,11 @@ def constrain_circle_lines(shapes, spec):
         direction = np.eye(2)[along]
     if direction[along]<0:
         direction = -direction
+    # A chord perpendicular to the symmetry axis reflects onto itself.
+    # Keep even degenerate/coincident proposals as two distinct chords.
+    if abs(direction[along]) < .01:
+        direction[along] = .01
+        direction /= np.linalg.norm(direction)
     normal = np.array([-direction[1],direction[0]])
     offset = float(np.clip(first[0]@normal,-radius*.9,radius*.9))
     if abs(offset)<radius*.08:
@@ -360,6 +393,7 @@ def fit_symmetric_circle_lines(width, height, *, description, image, render_fn, 
     result = _register(initial, 9, build, valid, image, render_fn, error_fn,
                        'description_symmetric_circle_lines_v1', allow_portfolio=False,
                        max_evaluations=1800, reconsider_after=0,
+                       satisfactory_fn=lambda p, m: valid(p), seeded_order=False,
                        refinement_steps=(4., 2., 1., .5, .25, .125, .0625, .03125))
     if result is not None and not pixel_quality(image, result['rendered'])['passed']:
         def quality_loss(a, b):
@@ -369,6 +403,7 @@ def fit_symmetric_circle_lines(width, height, *, description, image, render_fn, 
         refined = _register(result['parameters'], 9, build, valid, image, render_fn, error_fn,
                             'description_symmetric_circle_lines_quality', allow_portfolio=False,
                             max_evaluations=900, reconsider_after=0, loss_fn=quality_loss,
+                            satisfactory_fn=lambda p, m: valid(p), seeded_order=False,
                             initial_error_bound=result['initial_error'],
                             refinement_steps=(.5, .25, .125, .0625, .03125))
         if refined is not None:

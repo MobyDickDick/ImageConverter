@@ -76,6 +76,12 @@ def has_native_model_contract(description):
         'symmetric_circle_lines','hollow_cross_panel','arrow_heads',
         'disk_arrow_direction','repeated_line_panel','anchor_relations')):
         return True
+    from src.iCCModules.imageCompositeConverterCrossedGradientPanel import crossed_panel_contract
+    if crossed_panel_contract(description):
+        return True
+    from src.iCCModules.imageCompositeConverterThreeWayValve import three_way_valve_contract
+    if three_way_valve_contract(description):
+        return True
     from src.iCCModules.imageCompositeConverterGeometryIr import buildGeometryIrFromDescriptionImpl
     geometry=buildGeometryIrFromDescriptionImpl(description)
     return len(geometry)==1 and geometry[0].get('kind') in {
@@ -84,8 +90,49 @@ def has_native_model_contract(description):
         'MainDiagonalMirroredSquareKelleGlyph'}
 
 
+def strict_declared_scene_program(description, assertions=None):
+    """A completely compiled painted assembly needs one shared search contract."""
+    if assertions is None:
+        from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions
+        assertions = description_assertions(description)
+    from src.iCCModules.imageCompositeConverterCrossedGradientPanel import crossed_panel_contract
+    if crossed_panel_contract(description):
+        return None
+    from src.iCCModules.imageCompositeConverterThreeWayValve import three_way_valve_contract
+    if three_way_valve_contract(description):
+        return None
+    scene = assertions.get('description_scene', {})
+    if (assertions.get('inventory_error') or scene.get('translation_status')!='bounded'
+            or not scene.get('relations') or not scene.get('paint_claims')):
+        return None
+    # Do not replace native color models with a search contract that only
+    # understands a subset of their explicitly described fill colors.
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import normalize_description
+    words = re.sub(r'"[^"\n]*"|„[^“\n]*“','',normalize_description(description)).casefold()
+    fill_colors = re.findall(r'\b((?:hell|dunkel)?(?:grau|rot|blau|grün|gelb|weiss|schwarz|orange|violett))[enrms]*'
+                             r'\s+(?:füllung|hintergrund)\b',words)
+    if any(color!='rot' for color in fill_colors):
+        return None
+    # Bounded translation is not proof that the generic constructor can
+    # project a dedicated model's extra topology, labels or native relations.
+    dedicated = ('two_way_valve','three_wing_valve','partitioned_rhombus',
+                 'symmetric_circle_lines','anchor_relations','svg_component_description')
+    if (scene.get('native_relations') or scene.get('native_hollow_cross')
+            or any(assertions.get(key) for key in dedicated)
+            or any(r['kind'] not in {'coincident','attached','axial','diagonal','vertices_on_circle'}
+                   for r in scene['relations'])
+            or any(a.get('scope','scene')!='scene' and a.get('kind')!='triangle'
+                   for a in scene.get('symmetry_axes', []))):
+        return None
+    from src.imageConverterDraftSearch import declared_program
+    return declared_program(description)
+
+
 def continuous_program(description):
     """Shared GUI/CLI dispatch for newly supported native scene constraints."""
+    strict = strict_declared_scene_program(description)
+    if strict is not None:
+        return strict
     if has_native_model_contract(description):
         return None
     from src.imageConverterDraftSearch import declared_program
@@ -185,6 +232,17 @@ def axial_relations(description, objects):
         return []
     result = []
     for clause in subject_clauses(description):
+        text = _axis_scope_text(clause['text'])
+        form_axis = re.fullmatch(r'die\s+form\s+ist\s+(?:spiegel|achsen)?symmetrisch\s+'
+            r'(?:bezüglich|in\s+bezug\s+auf)\s+eine[r]?\s+'
+            r'(horizontal[enrms]*|waagerecht[enrms]*|vertikal[enrms]*|senkrecht[enrms]*)\s+symmetrieachse',text)
+        if (form_axis and any(o['kind']=='text' for o in objects)
+                and all(o['kind'] in {'circle','line','text'} for o in objects)):
+            angle = math.pi/2 if re.match(r'vertikal|senkrecht',form_axis[1]) else 0.
+            orientation = lines[0].get('orientation')
+            if orientation is not None and abs(math.sin(orientation-angle))<1e-8:
+                result.append(dict(kind='axial',objects=[circles[0]['id'],lines[0]['id']],
+                    evidence=[dict(start=clause['start'],end=clause['end'],text=clause['text'])]))
         if re.fullmatch(r'(?:der|die)\s+(?:griff|linie)\s+liegt\s+auf\s+einer\s+'
                         r'symmetrieachse\s+des\s+kreises',clause['text'],re.I):
             result.append(dict(kind='axial',objects=[circles[0]['id'],lines[0]['id']],
@@ -194,6 +252,69 @@ def axial_relations(description, objects):
 
 def orientations(description, objects):
     from src.iCCModules.imageCompositeConverterDescriptionScene import mentions
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import normalize_description
+    description = normalize_description(description)
+    description = re.sub(r'"[^"\n]*"|„[^“\n]*“', lambda m: ' '*len(m[0]), description)
+    triangles = [o for o in objects if o['kind']=='triangle']
+    found = mentions(description)
+    # Preserve declaration order when individual triangles have names. A pair
+    # introduced together can acquire identities from complementary side names.
+    def named_side(mention):
+        sides = {side for stem, side in (('link', 'links'), ('recht', 'rechts'))
+                 if re.search(r'\b'+stem+r'[enrms]*\b', mention['attributes'])}
+        if sides:
+            return next(iter(sides)) if len(sides)==1 else None
+        prefix = description[:mention['evidence']['start']]
+        side = re.search(r'\b(oben|unten|links|rechts)\s*:?\s*$',prefix,re.I)
+        if side:
+            return side[1].casefold()
+        if mention['count'] is not None and mention['count']!=1:
+            return None
+        suffix = description[mention['evidence']['end']:]
+        side = re.match(r'\s+(links|rechts)\b',suffix,re.I)
+        return side[1].casefold() if side else None
+
+    declared_index = 0
+    for mention in found:
+        if mention['kind']=='triangle' and not mention['reference']:
+            count = mention['count'] or 1
+            side = named_side(mention)
+            if side and count==1 and declared_index<len(triangles):
+                triangles[declared_index].setdefault('side', side)
+            declared_index += count
+    named = {named_side(m) for m in found if m['kind']=='triangle'}
+    if len(triangles)==2 and {'links', 'rechts'} <= named:
+        for side in ('links', 'rechts'):
+            if not any(o.get('side')==side for o in triangles):
+                available = [o for o in triangles if 'side' not in o]
+                if available:
+                    available[0]['side'] = side
+    triangle_index = 0
+    issues = []
+    for i, mention in enumerate(found):
+        if mention['kind']!='triangle':
+            continue
+        end = found[i+1]['evidence']['start'] if i+1<len(found) else len(description)
+        clause = description[mention['evidence']['start']:end].split('.')[0]
+        direction = re.search(r'(?i)\b(?:spitze\s+(?:zeigt\s+)?|zeigt\s+)nach\s+(oben|unten|links|rechts)\b', clause)
+        count = mention['count'] or 1
+        universal = mention['universal'] or mention['count']==len(triangles)
+        targets = triangles if len(triangles)==1 or mention['reference'] and universal else (
+            triangles[triangle_index:triangle_index+count] if not mention['reference'] else [])
+        if not universal and len(triangles)>1 and (mention['reference'] or named_side(mention)):
+            side = named_side(mention)
+            matching = [o for o in triangles if side and o.get('side')==side]
+            targets = matching if len(matching)==count else []
+        if direction and not targets:
+            issues.append(dict(code='unresolved_tip_direction_scope', evidence=mention['evidence']))
+        if direction:
+            for obj in targets:
+                angle = dict(oben=-math.pi/2, unten=math.pi/2, links=math.pi, rechts=0.)[direction[1].casefold()]
+                if 'tip_direction' in obj and obj['tip_direction'] != angle:
+                    obj['tip_direction_conflict'] = True
+                obj['tip_direction'] = angle
+        if not mention['reference']:
+            triangle_index += count
     lines = [o for o in objects if o['kind']=='line']
     declarations = [m for m in mentions(description) if m['kind']=='line' and not m['reference']]
     values = []
@@ -205,11 +326,25 @@ def orientations(description, objects):
         for obj,value in zip(lines,values):
             if value is not None:
                 obj['orientation'] = value
-    for section in re.finditer(r'\b(oben|unten|links|rechts)\s*:?\s+(?!am\b|an\b)([^.;!?\n]+)',description,re.I):
-        kinds = {m['kind'] for m in mentions(section[2]) if not m['reference']}
-        for obj in objects:
-            if obj['kind'] in kinds:
-                obj.setdefault('side',dict(oben='oben',unten='unten',links='links',rechts='rechts')[section[1].casefold()])
+    # A section position belongs to its declaration, not every later object
+    # of the same kind in the sentence (which may omit punctuation entirely).
+    indices = {}
+    batches = set()
+    for mention in found:
+        if mention['reference']:
+            continue
+        kind = mention['kind']; count = mention['count'] or 1
+        index = indices.get(kind,0); indices[kind] = index+count
+        if count>1:
+            batches.add(kind)
+        if mention['count'] is None and kind in batches:
+            continue  # an unquantified side reference cannot consume the next declared object
+        side = named_side(mention)
+        if side:
+            peers = [o for o in objects if o['kind']==kind]
+            for obj in peers[index:index+count]:
+                obj.setdefault('side',side)
+    return issues
 
 
 def corner_attachment(description, objects):
@@ -272,12 +407,15 @@ def constraint_variants(program):
     groups = {}
     for obj in program['objects']:
         if not obj.get('owner'):
-            groups.setdefault(obj['kind'],[]).append(obj['id'])
+            groups.setdefault((obj['kind'], obj.get('role')),[]).append(obj['id'])
     variants = [[]]
-    for keys in groups.values():
+    for (_, role), keys in groups.items():
         pairs = [keys[i:i+2] for i in range(0,len(keys),2)]
         singles = [[key] for key in keys]
-        alternatives = [pairs] if pairs==singles else [pairs,singles]
+        # Symbol strokes on the symmetry axis are not interchangeable with
+        # diagonals, nor must a plus's vertical and horizontal strokes pair up.
+        alternatives = ([pairs] if pairs==singles else
+                        [singles,pairs] if role=='symbol' else [pairs,singles])
         variants = [prefix+choice for prefix in variants for choice in alternatives][:8]
     return [dict(program,symmetry_groups=orbits) for orbits in variants]
 
@@ -390,6 +528,12 @@ def constrain_geometry(program, shapes):
             pa = a['center']+a['size'][0]/2*vector; pb = b['points'][0]
         for coordinate in range(2):
             equation([(ka,coordinate,1),(kb,coordinate,-1)],pb[coordinate]-pa[coordinate])
+    # Shared anchors move objects before their relative placement is known.
+    # Activate side inequalities against that connected pose, not the unrelated
+    # input positions, which can introduce contradictory equality constraints.
+    connected_delta = np.zeros((len(keys), 2))
+    if rows:
+        connected_delta = np.linalg.lstsq(np.asarray(rows), np.asarray(targets), rcond=None)[0].reshape(-1, 2)
     for coordinate,first,second in ((0,'links','rechts'),(1,'oben','unten')):
         for ka,oa in objects.items():
             for kb,ob in objects.items():
@@ -398,7 +542,9 @@ def constrain_geometry(program, shapes):
                     ca = shapes[ka]['points'].mean(axis=0) if shapes[ka]['kind']=='triangle' else shapes[ka]['center']
                     cb = shapes[kb]['points'].mean(axis=0) if shapes[kb]['kind']=='triangle' else shapes[kb]['center']
                     difference = ca[coordinate]-cb[coordinate]
-                    if difference>=-gap:
+                    connected_difference = (difference + connected_delta[positions[ka], coordinate]
+                                            - connected_delta[positions[kb], coordinate])
+                    if connected_difference>=-gap:
                         equation([(ka,coordinate,1),(kb,coordinate,-1)],-gap-difference)
     if rows:
         matrix = np.asarray(rows); rhs = np.asarray(targets)
@@ -413,6 +559,27 @@ def constrain_geometry(program, shapes):
         for key,move in zip(keys,delta.reshape(-1,2)):
             shapes[key]['center'] += move
             shapes[key]['points'] += move
+    for obj in objects.values():
+        if 'tip_direction' in obj:
+            shape = shapes[obj['id']]
+            _reframe(shape, shape['center'], shape['size'], obj['tip_direction'])
+    for rel in program.get('relations', []):
+        if rel['kind'] != 'vertices_on_circle':
+            continue
+        circle, triangle = (shapes[key] for key in rel['objects'])
+        if circle['kind'] != 'circle' or triangle['kind'] != 'triangle':
+            raise InfeasibleSceneProposal('unsupported_inscribed_primitives')
+        sx, sy = triangle['size']
+        if min(sx,sy) <= 1e-12:
+            raise InfeasibleSceneProposal('degenerate_inscribed_triangle')
+        # Circumcentre of the native isosceles triangle, in its local frame.
+        # Scaling around it puts all three vertices on the parent circle.
+        offset = -sy*sy/(8*sx)
+        circumradius = sx/2-offset
+        scale = (circle['size'][0]/2)/circumradius
+        direction = np.array([math.cos(triangle['angle']), math.sin(triangle['angle'])])
+        center = circle['center']-offset*scale*direction
+        _reframe(triangle, center, np.asarray(triangle['size'])*scale, triangle['angle'])
     return shapes
 
 

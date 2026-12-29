@@ -27,6 +27,55 @@ def upload(jobs,name='picture.png'):
     return jobs.jobs[result['id']]
 
 
+@pytest.mark.parametrize('legacy_origin_only', [False, True])
+def test_resized_explicit_template_survives_reselection_and_retry(manager, monkeypatch, legacy_origin_only):
+    from xml.etree import ElementTree as ET
+    from src.iCCModules.imageCompositeConverterCanvas import _dimensions, _mapping
+
+    data = io.BytesIO()
+    Image.new('RGB', (30, 60), 'white').save(data, format='PNG')
+    uploaded = manager.upload('AC0531_2_M.jpg', data.getvalue())
+    job = manager.jobs[uploaded['id']]
+    # Use a different local coordinate system, as in an editor-authored L SVG.
+    large = ('<svg xmlns="http://www.w3.org/2000/svg" width="40" height="80" '
+             'viewBox="0 0 20 40"><rect id="selected-panel" x="1" y="1" '
+             'width="18" height="38" fill="green"/></svg>')
+    manager.attach_sample(job['id'], 'AC0531_2_L.svg', large.encode())
+    sample = manager.folder(job['id'])/'sample.svg'
+    selected = sample.read_bytes()
+    root = ET.fromstring(selected)
+    assert (root.get('width'), root.get('height')) == ('30', '60')
+    _, _, view = _dimensions(root, 30, 60)
+    assert _mapping(root, 30, 60, view) == (1.5, 1.5, 0., 0.)
+    assert root.find('.//{*}rect').get('id') == 'selected-panel'
+
+    project = manager.project_svg(job)
+    project.parent.mkdir(parents=True, exist_ok=True)
+    project.write_text(SVG, encoding='utf-8')
+    baseline = dict(passed=False, normalized_mse=.1, foreground_mse=.1,
+                    foreground_iou=.5, edge_alignment=.5,
+                    observed_foreground_pixels=100, output_foreground_pixels=100)
+    better = dict(baseline, passed=True, normalized_mse=0., foreground_mse=0.,
+                  foreground_iou=1., edge_alignment=1.)
+    monkeypatch.setattr(gui, 'saved_svg_quality',
+                        lambda source, path: better if path == project else baseline)
+    monkeypatch.setattr(gui, 'result_description_error', lambda *args: '')
+    manager.use_best_svg(job)
+    assert not job['sample_pending']
+    if legacy_origin_only:
+        job.pop('sample_explicit')
+    manager.use_best_svg(job)
+    assert sample.read_bytes() == selected
+    assert job['sample_origin'] == 'Geladene Vorlage'
+    assert job['sample_name'] == 'AC0531_2_L.svg'
+
+    job['status'] = 'done'
+    retry = manager.editable(job['id'])
+    manager.use_best_svg(retry)
+    assert (manager.folder(retry['id'])/'sample.svg').read_bytes() == selected
+    assert gui.explicit_sample_selected(retry)
+
+
 @pytest.mark.parametrize('stem,expected', [
     ('AC0304_M_sia', ['AC0304_M_sia', 'AC0304_L_sia', 'AC0304_S_sia']),
     ('AC0304_1M_sia', ['AC0304_1M_sia', 'AC0304_1L_sia', 'AC0304_1S_sia']),
@@ -207,8 +256,13 @@ def test_real_sample_run_follows_raster_and_next_attempt_reuses_saved_svg(manage
     restored = gui.Jobs(manager.directory)
     restored.project_directory = manager.project_directory
     try:
-        retry = restored.editable(result['id'])
+        # An editable retry deliberately retains the user's explicit template.
+        # Exercise automatic reuse with a fresh upload of the same source;
+        # explicit-template persistence has its own regression above.
+        uploaded = restored.upload('contrast.png', (fixture/'source.png').read_bytes())
+        retry = restored.jobs[uploaded['id']]
         retry['description']=description
+        assert not gui.explicit_sample_selected(retry)
         restored.use_best_svg(retry)
         chosen = restored.folder(retry['id'])/'sample.svg'
         if chosen.read_bytes() == saved:

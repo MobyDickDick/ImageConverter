@@ -41,9 +41,20 @@ def test_xml_separates_filled_and_outline_topologies_without_catalog_references(
         assert mapping[Path(case['source']).stem] == MANIFEST['description']
     for name in MANIFEST['excluded_topologies']['images']:
         description = mapping[Path(name).stem]
-        assert 'Kontur eines nach rechts' in description
-        assert 'keine kontrastierende Füllfläche' in description
-        assert 'Wie AC' not in description
+        # Two catalogue entries now declare separate rim-connected strokes;
+        # only the remaining entry still declares a closed triangle outline.
+        if Path(name).stem in {'AC0402', 'AC0402_1'}:
+            from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions
+            assertions = description_assertions(description)
+            assert assertions['objects'] == {'circle': 1, 'line': 2}
+            assert assertions['objects_complete']
+            axes = assertions['description_scene']['symmetry_axes']
+            assert (assertions.get('symmetric_circle_lines', {}).get('axis') == 'horizontal'
+                    or any(axis['direction'] == 'horizontal' for axis in axes))
+        else:
+            assert 'Kontur eines nach rechts' in description
+            assert 'keine kontrastierende Füllfläche' in description
+        assert 'wie ac' not in description.casefold()
 
 
 def test_recheck_preserves_measurement_inputs_and_uses_fresh_copies_for_each_cli(tmp_path, monkeypatch):

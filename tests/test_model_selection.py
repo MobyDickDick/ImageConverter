@@ -199,10 +199,15 @@ def test_a_stricter_image_contract_rejects_a_model_without_blocking_the_next():
 ])
 def test_non_composite_dispatcher_selects_second_model_and_preserves_evidence(monkeypatch,mode,description):
     from src.iCCModules import imageCompositeConverterNonCompositeRuntime as runtime
+    def declared_svg(x=24,radius=14):
+        content=svg(x,radius)
+        if 'Rand' in description:
+            content=content.replace('fill="#555555"','fill="#bbbbbb" stroke="#777777" stroke-width="1.3"')
+        return content
     monkeypatch.setattr(runtime, 'scene_reconstruction_fitters', lambda: (
-        (lambda *args, **kwargs: candidate(svg(8, 5)), 'first'),
-        (lambda *args, **kwargs: candidate(svg()), 'second')))
-    target = render_svg(svg(), 48, 48)
+        (lambda *args, **kwargs: candidate(declared_svg(8, 5)), 'first'),
+        (lambda *args, **kwargs: candidate(declared_svg()), 'second')))
+    target = render_svg(declared_svg(), 48, 48)
     params, outputs = {}, []
     session = ImageSearch(SearchPolicy(), seed=17, render_budget=32)
     with image_search(session):
@@ -290,7 +295,8 @@ def test_a_real_analytic_fitter_can_win_after_a_bad_first_model(seed):
         session.bind_reference(target)
         search = ModelSelection(target, 'Ein grauer Kreis mit grauem Rand.', render)
         result = search.run([
-            ('bad', lambda: candidate(svg(8, 5)), True),
+            ('bad', lambda: candidate(svg(8, 5).replace('fill="#555555"',
+                'fill="#eeeeee" stroke="#777777" stroke-width="1.3"')), True),
             ('analytic', lambda: fit_plain_disk(48, 48,
                 description='Ein grauer Kreis mit grauem Rand.', image=target, render_fn=render,
                 error_fn=lambda a, b: float(np.square(a.astype(float)-b.astype(float)).mean()/255**2)), True),

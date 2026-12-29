@@ -1,13 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40">
-  <defs>
-    <linearGradient id="panelGradient" gradientUnits="userSpaceOnUse" x1="2.060" y1="2.060" x2="37.940" y2="2.060">
-      <stop offset="2.197322%" stop-color="#da4365" />
-      <stop offset="43.442757%" stop-color="#e22048" />
-      <stop offset="95.642053%" stop-color="#da4365" />
-    </linearGradient>
-  <clipPath id="innerRect"><rect x="2.06" y="2.06" width="35.88" height="35.88" /></clipPath>
-  </defs>
-  <g transform="translate(-0.480874 -0.480874) scale(1.024044)"><rect x="0" y="0" width="40" height="40" fill="#ffffff" stroke="none" />
-  <rect x="2.060" y="2.060" width="35.880" height="35.880" fill="url(#panelGradient)" stroke="none" />
-  <rect x="2.06" y="2.06" width="35.88" height="35.88" fill="none" stroke="#c2a7ab" stroke-width="1.531528" />
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40" data-primitive-scene="1" overflow="hidden"><defs><linearGradient id="circle_0_paint" x1="0.501851" y1="-0.001837" x2="0.498149" y2="1.001837"><stop offset="0" stop-color="#df2048" /><stop offset="1" stop-color="#e16748" /></linearGradient></defs><rect width="40" height="40" fill="#fefefe" data-role="background" /><circle cx="19.99481" cy="20.04896" r="19.11228" id="circle_0" fill="url(#circle_0_paint)" stroke="#aaaaaa" stroke-width="1.31024" stroke-linejoin="round" /></svg>

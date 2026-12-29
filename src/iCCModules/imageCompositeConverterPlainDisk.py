@@ -80,14 +80,16 @@ def fit_plain_disk(width, height, *, description, image, render_fn, error_fn):
     if not outlined:
         rim = fill.copy()
     parameters = np.r_[center, radius, stroke_width, fill, rim, background]
+    gray_rim = bool(re.search(r'\bgrau(?:e[nrms]?)?\s+(?:rand|kontur|umrandung)\b', text))
 
     def build(p):
         cx, cy, r, sw = p[:4]
+        rim_paint = np.repeat(np.mean(p[7:10]), 3) if gray_rim else p[7:10]
         return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
                 f'viewBox="0 0 {width} {height}">'
                 f'<rect width="{width}" height="{height}" fill="{_hex(p[10:13])}"/>'
                 f'<circle cx="{cx:.4f}" cy="{cy:.4f}" r="{r:.4f}" '
-                f'stroke-width="{sw:.4f}" fill="{_hex(p[4:7])}" stroke="{_hex(p[7:10])}"/></svg>')
+                f'stroke-width="{sw:.4f}" fill="{_hex(p[4:7])}" stroke="{_hex(rim_paint)}"/></svg>')
 
     def valid(p):
         cx, cy, r, sw = p[:4]
@@ -102,7 +104,8 @@ def fit_plain_disk(width, height, *, description, image, render_fn, error_fn):
         return bool(exposed.any() and np.max(abs(pixels[exposed]-rendered[exposed])) <= 25)
 
     fitted = _register(parameters, 4, build, valid, image, render_fn, error_fn,
-                       'plain_disk_v1', satisfactory_fn=lambda p, measured: details(p, measured[3]))
+                       'plain_disk_v1', loss_fn=error_fn, preserve_initial_error=True,
+                       satisfactory_fn=lambda p, measured: details(p, measured[3]))
     if fitted is None:
         return None
     quality = pixel_quality(image, fitted['rendered'])

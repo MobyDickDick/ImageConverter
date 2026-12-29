@@ -1,0 +1,455 @@
+{
+  "head_sha": "6aa31e6b7f1079cd6a08c87538309b51baf54d89",
+  "pull_request": 2144,
+  "note": "Momentaufnahme abgeschlossener Jobs; laufende/queued Runs nicht abgewartet.",
+  "runs": [
+    {
+      "id": 50475439171,
+      "name": "Search route completion",
+      "status": "queued",
+      "conclusion": null,
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/50475439171"
+    },
+    {
+      "id": 50475439135,
+      "name": "Adaptive real catalogue",
+      "status": "in_progress",
+      "conclusion": null,
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/50475439135"
+    },
+    {
+      "id": 50475439085,
+      "name": "General element search",
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/50475439085"
+    },
+    {
+      "id": 50475439080,
+      "name": "Stable conversion",
+      "status": "in_progress",
+      "conclusion": null,
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/50475439080"
+    },
+    {
+      "id": 50475439070,
+      "name": "Free search inventory",
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/50475439070"
+    },
+    {
+      "id": 50475439037,
+      "name": "Variation and optimization audit",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/50475439037"
+    },
+    {
+      "id": 50475439034,
+      "name": "Catalog manual acceptance",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/50475439034"
+    },
+    {
+      "id": 50475439026,
+      "name": "Adaptive form budget",
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/50475439026"
+    },
+    {
+      "id": 50475439009,
+      "name": "Description scene contract",
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/50475439009"
+    },
+    {
+      "id": 50475439007,
+      "name": "Local completion checks",
+      "status": "queued",
+      "conclusion": null,
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/50475439007"
+    },
+    {
+      "id": 50475439006,
+      "name": "Panel and arrow regressions",
+      "status": "in_progress",
+      "conclusion": null,
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/50475439006"
+    },
+    {
+      "id": 50475439004,
+      "name": "Model continuation",
+      "status": "in_progress",
+      "conclusion": null,
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/50475439004"
+    },
+    {
+      "id": 50475438994,
+      "name": "Form strategy memory",
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/50475438994"
+    },
+    {
+      "id": 50475438993,
+      "name": "Raster and axial panel regressions",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/50475438993"
+    },
+    {
+      "id": 50475438990,
+      "name": "Supplied template preview incumbent",
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/50475438990"
+    },
+    {
+      "id": 50475438989,
+      "name": "Sample seed diversity",
+      "status": "in_progress",
+      "conclusion": null,
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/50475438989"
+    },
+    {
+      "id": 50475438987,
+      "name": "Sample and complete search history",
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/50475438987"
+    },
+    {
+      "id": 50475438980,
+      "name": "Description guided conversion",
+      "status": "in_progress",
+      "conclusion": null,
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/50475438980"
+    }
+  ],
+  "failures": [
+    {
+      "nodeid": "tests/test_joined_triangle_badge.py::test_failed_population_replays_real_candidates_and_uses_larger_work_budget[Ein Kreis.]",
+      "detail": "Seeded render prefixes stopped at the incidental ten-second wall-clock limit.",
+      "run": "General element search",
+      "run_id": 50475439085,
+      "job_id": 155745684435,
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/50475439085"
+    },
+    {
+      "nodeid": "tests/test_description_language.py::test_zigzag_panel_inventory_preserves_both_rectangles_and_the_continuous_curve",
+      "detail": "src.iCCModules.imageCompositeConverterDescriptionLanguage.DescriptionRejected: primitive_relation:description_scene:missing_related_objects",
+      "run": "General element search",
+      "run_id": 50475439085,
+      "job_id": 155745684435,
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/50475439085"
+    },
+    {
+      "nodeid": "tests/test_description_language.py::test_reference_inheritance_keeps_the_head_when_adding_a_scripted_label",
+      "detail": "src.iCCModules.imageCompositeConverterDescriptionLanguage.DescriptionRejected: primitive_relation:description_scene:missing_related_objects",
+      "run": "General element search",
+      "run_id": 50475439085,
+      "job_id": 155745684435,
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/50475439085"
+    },
+    {
+      "nodeid": "tests/test_description_guided_conversion.py::test_reported_valve_has_circle_triangles_gradient_and_native_text[quick-False]",
+      "detail": "AssertionError: assert (1 == 1 and 1 == 1 and 0 == 2)",
+      "run": "General element search",
+      "run_id": 50475439085,
+      "job_id": 155745684435,
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/50475439085"
+    },
+    {
+      "nodeid": "tests/test_description_guided_conversion.py::test_reported_valve_has_circle_triangles_gradient_and_native_text[explore5-False]",
+      "detail": "AssertionError: assert (1 == 1 and 1 == 1 and 0 == 2)",
+      "run": "General element search",
+      "run_id": 50475439085,
+      "job_id": 155745684435,
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/50475439085"
+    },
+    {
+      "nodeid": "tests/test_description_guided_conversion.py::test_reported_valve_has_circle_triangles_gradient_and_native_text[quick-True]",
+      "detail": "AssertionError: assert (1 == 1 and 1 == 1 and 0 == 2)",
+      "run": "General element search",
+      "run_id": 50475439085,
+      "job_id": 155745684435,
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/50475439085"
+    },
+    {
+      "nodeid": "tests/test_general_element_search.py::test_independent_shapes_and_unseen_labels[circle-R-64]",
+      "detail": "AssertionError: {'edge_alignment': 0.8666957020759583, 'foreground_iou': 0.7982905982905983, 'foreground_iou_binary': 0.7982905982905983, 'foreground_mse': 0.046180080622434616, ...}",
+      "run": "General element search",
+      "run_id": 50475439085,
+      "job_id": 155745684590,
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/50475439085"
+    },
+    {
+      "nodeid": "tests/test_general_element_search.py::test_independent_shapes_and_unseen_labels[rect-K-80]",
+      "detail": "AssertionError: {'edge_alignment': 0.7975786924362183, 'foreground_iou': 0.9689785624211854, 'foreground_iou_binary': 0.9689785624211854, 'foreground_mse': 0.012004934251308441, ...}",
+      "run": "General element search",
+      "run_id": 50475439085,
+      "job_id": 155745684590,
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/50475439085"
+    },
+    {
+      "nodeid": "tests/test_general_element_search.py::test_every_object_in_a_mixed_inventory_gets_searched",
+      "detail": "AssertionError: {'anchored_resize_actions': {'line_1:0:-1': {'improvements': 2, 'mode': 'opposite_side', 'proposals': 3}}, 'coupled_se...': [], 'groups': [], 'inventory': {'circle': 1, 'line': 2, 'rect': 1, 'text': 1}, ...}, 'distinct_geometries': 98, ...}",
+      "run": "General element search",
+      "run_id": 50475439085,
+      "job_id": 155745684590,
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/50475439085"
+    },
+    {
+      "nodeid": "tests/test_general_element_search.py::test_reported_image_passes_through_the_general_search",
+      "detail": "AssertionError: {'edge_alignment': 0.8685817122459412, 'foreground_iou': 0.8130841121495327, 'foreground_iou_binary': 0.8130841121495327, 'foreground_mse': 0.025812072679400444, ...}",
+      "run": "General element search",
+      "run_id": 50475439085,
+      "job_id": 155745684699,
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/50475439085"
+    },
+    {
+      "nodeid": "tests/test_general_element_search.py::test_independent_shapes_and_unseen_labels[circle-R-64]",
+      "detail": "AssertionError: {'edge_alignment': 0.9001444578170776, 'foreground_iou': 0.8865979381443299, 'foreground_iou_binary': 0.8865979381443299, 'foreground_mse': 0.02449256181716919, ...}",
+      "run": "General element search",
+      "run_id": 50475439085,
+      "job_id": 155745684699,
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/50475439085"
+    },
+    {
+      "nodeid": "tests/test_general_element_search.py::test_every_object_in_a_mixed_inventory_gets_searched",
+      "detail": "AssertionError: {'anchored_resize_actions': {'line_1:0:-1': {'improvements': 2, 'mode': 'opposite_side', 'proposals': 3}}, 'coupled_se...': [], 'groups': [], 'inventory': {'circle': 1, 'line': 2, 'rect': 1, 'text': 1}, ...}, 'distinct_geometries': 72, ...}",
+      "run": "General element search",
+      "run_id": 50475439085,
+      "job_id": 155745684699,
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/50475439085"
+    },
+    {
+      "nodeid": "tests/test_description_language.py::test_zigzag_panel_inventory_preserves_both_rectangles_and_the_continuous_curve",
+      "detail": "src.iCCModules.imageCompositeConverterDescriptionLanguage.DescriptionRejected: primitive_relation:description_scene:missing_related_objects",
+      "run": "Free search inventory",
+      "run_id": 50475439070,
+      "job_id": 155745684410,
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/50475439070"
+    },
+    {
+      "nodeid": "tests/test_description_language.py::test_reference_inheritance_keeps_the_head_when_adding_a_scripted_label",
+      "detail": "src.iCCModules.imageCompositeConverterDescriptionLanguage.DescriptionRejected: primitive_relation:description_scene:missing_related_objects",
+      "run": "Free search inventory",
+      "run_id": 50475439070,
+      "job_id": 155745684410,
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/50475439070"
+    },
+    {
+      "nodeid": "tests/test_description_language.py::test_zigzag_panel_inventory_preserves_both_rectangles_and_the_continuous_curve",
+      "detail": "src.iCCModules.imageCompositeConverterDescriptionLanguage.DescriptionRejected: primitive_relation:description_scene:missing_related_objects",
+      "run": "Free search inventory",
+      "run_id": 50475439070,
+      "job_id": 155745684636,
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/50475439070"
+    },
+    {
+      "nodeid": "tests/test_description_language.py::test_reference_inheritance_keeps_the_head_when_adding_a_scripted_label",
+      "detail": "src.iCCModules.imageCompositeConverterDescriptionLanguage.DescriptionRejected: primitive_relation:description_scene:missing_related_objects",
+      "run": "Free search inventory",
+      "run_id": 50475439070,
+      "job_id": 155745684636,
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/50475439070"
+    },
+    {
+      "nodeid": "tests/test_disk_arrow_runtime.py::test_catalog_and_independent_rasters_pass_unchanged_gates[GE0039_M.jpg]",
+      "detail": "assert 475.6747131347656 <= 436.78277587890625",
+      "run": "Adaptive form budget",
+      "run_id": 50475439026,
+      "job_id": 155745684792,
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/50475439026"
+    },
+    {
+      "nodeid": "tests/test_disk_arrow_runtime.py::test_catalog_and_independent_rasters_pass_unchanged_gates[GE0039_M.jpg]",
+      "detail": "assert 475.6747131347656 <= 436.78277587890625",
+      "run": "Adaptive form budget",
+      "run_id": 50475439026,
+      "job_id": 155745685084,
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/50475439026"
+    },
+    {
+      "nodeid": "tests/test_description_language.py::test_zigzag_panel_inventory_preserves_both_rectangles_and_the_continuous_curve",
+      "detail": "src.iCCModules.imageCompositeConverterDescriptionLanguage.DescriptionRejected: primitive_relation:description_scene:missing_related_objects",
+      "run": "Description scene contract",
+      "run_id": 50475439009,
+      "job_id": 155745684656,
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/50475439009"
+    },
+    {
+      "nodeid": "tests/test_description_language.py::test_reference_inheritance_keeps_the_head_when_adding_a_scripted_label",
+      "detail": "src.iCCModules.imageCompositeConverterDescriptionLanguage.DescriptionRejected: primitive_relation:description_scene:missing_related_objects",
+      "run": "Description scene contract",
+      "run_id": 50475439009,
+      "job_id": 155745684656,
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/50475439009"
+    },
+    {
+      "nodeid": "tests/test_description_language.py::test_zigzag_panel_inventory_preserves_both_rectangles_and_the_continuous_curve",
+      "detail": "src.iCCModules.imageCompositeConverterDescriptionLanguage.DescriptionRejected: primitive_relation:description_scene:missing_related_objects",
+      "run": "Description scene contract",
+      "run_id": 50475439009,
+      "job_id": 155745684901,
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/50475439009"
+    },
+    {
+      "nodeid": "tests/test_description_language.py::test_reference_inheritance_keeps_the_head_when_adding_a_scripted_label",
+      "detail": "src.iCCModules.imageCompositeConverterDescriptionLanguage.DescriptionRejected: primitive_relation:description_scene:missing_related_objects",
+      "run": "Description scene contract",
+      "run_id": 50475439009,
+      "job_id": 155745684901,
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/50475439009"
+    },
+    {
+      "nodeid": "tests/test_disk_arrow_runtime.py::test_catalog_and_independent_rasters_pass_unchanged_gates[GE0039_M.jpg]",
+      "detail": "assert 475.6747131347656 <= 436.78277587890625",
+      "run": "Form strategy memory",
+      "run_id": 50475438994,
+      "job_id": 155745684693,
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/50475438994"
+    },
+    {
+      "nodeid": "tests/test_disk_arrow_runtime.py::test_catalog_and_independent_rasters_pass_unchanged_gates[GE0039_M.jpg]",
+      "detail": "assert 475.6747131347656 <= 436.78277587890625",
+      "run": "Form strategy memory",
+      "run_id": 50475438994,
+      "job_id": 155745684908,
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/50475438994"
+    },
+    {
+      "nodeid": "tests/test_sample_history_contract.py::test_existing_template_reaches_measurement_before_relation_repair",
+      "detail": "assert (['<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\" viewBox=\"0 0 64 64\" data-primitive-scene=\"1\" overflow...transform=\"matrix(0.9844736694122254 0.0 0.0 0.9844736694122254 0.4849160279677894 0.4889800449991394)\" /></svg>', ...] and 'r=\"20\"' in '<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\" viewBox=\"0 0 64 64\" data-primitive-scene=\"1\" overflow=...id=\"circle_0\" fill=\"url(#circle_0_paint)\" stroke=\"#666666\" stroke-width=\"6.04848\" stroke-linejoin=\"round\" /></g></svg>')",
+      "run": "Supplied template preview incumbent",
+      "run_id": 50475438990,
+      "job_id": 155745684559,
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/50475438990"
+    },
+    {
+      "nodeid": "tests/test_sample_history_contract.py::test_existing_template_reaches_measurement_before_relation_repair",
+      "detail": "assert (['<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\" viewBox=\"0 0 64 64\" data-primitive-scene=\"1\" overflow...transform=\"matrix(0.9844736694122254 0.0 0.0 0.9844736694122254 0.4849160279677894 0.4889800449991394)\" /></svg>', ...] and 'r=\"20\"' in '<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\" viewBox=\"0 0 64 64\" data-primitive-scene=\"1\" overflow=...id=\"circle_0\" fill=\"url(#circle_0_paint)\" stroke=\"#666666\" stroke-width=\"6.04848\" stroke-linejoin=\"round\" /></g></svg>')",
+      "run": "Supplied template preview incumbent",
+      "run_id": 50475438990,
+      "job_id": 155745684755,
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/50475438990"
+    },
+    {
+      "nodeid": "tests/test_sample_history_contract.py::test_existing_template_reaches_measurement_before_relation_repair",
+      "detail": "assert (['<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\" viewBox=\"0 0 64 64\" data-primitive-scene=\"1\" overflow...transform=\"matrix(0.9844736694122254 0.0 0.0 0.9844736694122254 0.4849160279677894 0.4889800449991394)\" /></svg>', ...] and 'r=\"20\"' in '<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\" viewBox=\"0 0 64 64\" data-primitive-scene=\"1\" overflow=...id=\"circle_0\" fill=\"url(#circle_0_paint)\" stroke=\"#666666\" stroke-width=\"6.04848\" stroke-linejoin=\"round\" /></g></svg>')",
+      "run": "Sample and complete search history",
+      "run_id": 50475438987,
+      "job_id": 155745684520,
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/50475438987"
+    },
+    {
+      "nodeid": "tests/test_sample_search_start.py::test_ac0849_l_template_can_enter_relation_preserving_search",
+      "detail": "src.iCCModules.imageCompositeConverterDescriptionLanguage.DescriptionRejected: primitive_relation:description_scene:uncompiled_relations:symmetry",
+      "run": "Sample and complete search history",
+      "run_id": 50475438987,
+      "job_id": 155745684520,
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/50475438987"
+    },
+    {
+      "nodeid": "tests/test_current_svg_reuse.py::test_real_sample_run_follows_raster_and_next_attempt_reuses_saved_svg[faded.svg]",
+      "detail": "AssertionError: {'attempt_count': 539, 'catalog_background': False, 'conversion_policy': 'description_guided_v1', 'created': 1797675665.9787445, ...}",
+      "run": "Sample and complete search history",
+      "run_id": 50475438987,
+      "job_id": 155745684520,
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/50475438987"
+    },
+    {
+      "nodeid": "tests/test_current_svg_reuse.py::test_real_sample_run_follows_raster_and_next_attempt_reuses_saved_svg[without_template.svg]",
+      "detail": "AssertionError: {'attempt_count': 523, 'catalog_background': False, 'conversion_policy': 'description_guided_v1', 'created': 1797675712.2046947, ...}",
+      "run": "Sample and complete search history",
+      "run_id": 50475438987,
+      "job_id": 155745684520,
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/50475438987"
+    },
+    {
+      "nodeid": "tests/test_stable_conversion.py::test_reported_originals_mix_strategies_and_preserve_their_start[AC0160_L.jpg]",
+      "detail": "assert (False, False, True, 0.18833205115127571) <= (False, False, True, 0.17343219462651918)",
+      "run": "Sample and complete search history",
+      "run_id": 50475438987,
+      "job_id": 155745684520,
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/50475438987"
+    },
+    {
+      "nodeid": "tests/test_stable_conversion.py::test_reported_originals_mix_strategies_and_preserve_their_start[AC0120_S.jpg]",
+      "detail": "AssertionError: {'anchored_resize_actions': {}, 'coupled_search': 'signed_pairs_and_local_ridge_directions', 'description_scene': {'co..._0', 'diagonal_1'], 'owner': 'rect_0'}], 'inventory': {'diagonal': 2, 'rect': 1}, ...}, 'distinct_geometries': 99, ...}",
+      "run": "Sample and complete search history",
+      "run_id": 50475438987,
+      "job_id": 155745684520,
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/50475438987"
+    },
+    {
+      "nodeid": "tests/test_image_converter_sample.py::test_matching_sample_never_gets_worse_and_reports_description_conflict",
+      "detail": "AssertionError: assert 'logical_obje...nt:circle:2:1' == 'object_count:circle:2:1'",
+      "run": "Sample and complete search history",
+      "run_id": 50475438987,
+      "job_id": 155745684520,
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/50475438987"
+    },
+    {
+      "nodeid": "tests/test_sample_history_contract.py::test_existing_template_reaches_measurement_before_relation_repair",
+      "detail": "assert (['<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\" viewBox=\"0 0 64 64\" data-primitive-scene=\"1\" overflow...transform=\"matrix(0.9844736694122254 0.0 0.0 0.9844736694122254 0.4849160279677894 0.4889800449991394)\" /></svg>', ...] and 'r=\"20\"' in '<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\" viewBox=\"0 0 64 64\" data-primitive-scene=\"1\" overflow=...id=\"circle_0\" fill=\"url(#circle_0_paint)\" stroke=\"#666666\" stroke-width=\"6.04848\" stroke-linejoin=\"round\" /></g></svg>')",
+      "run": "Sample and complete search history",
+      "run_id": 50475438987,
+      "job_id": 155745684571,
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/50475438987"
+    },
+    {
+      "nodeid": "tests/test_sample_search_start.py::test_ac0849_l_template_can_enter_relation_preserving_search",
+      "detail": "src.iCCModules.imageCompositeConverterDescriptionLanguage.DescriptionRejected: primitive_relation:description_scene:uncompiled_relations:symmetry",
+      "run": "Sample and complete search history",
+      "run_id": 50475438987,
+      "job_id": 155745684571,
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/50475438987"
+    },
+    {
+      "nodeid": "tests/test_current_svg_reuse.py::test_real_sample_run_follows_raster_and_next_attempt_reuses_saved_svg[faded.svg]",
+      "detail": "AssertionError: {'attempt_count': 481, 'catalog_background': False, 'conversion_policy': 'description_guided_v1', 'created': 1797675600.603117, ...}",
+      "run": "Sample and complete search history",
+      "run_id": 50475438987,
+      "job_id": 155745684571,
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/50475438987"
+    },
+    {
+      "nodeid": "tests/test_current_svg_reuse.py::test_real_sample_run_follows_raster_and_next_attempt_reuses_saved_svg[without_template.svg]",
+      "detail": "AssertionError: {'attempt_count': 490, 'catalog_background': False, 'conversion_policy': 'description_guided_v1', 'created': 1797675647.0841713, ...}",
+      "run": "Sample and complete search history",
+      "run_id": 50475438987,
+      "job_id": 155745684571,
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/50475438987"
+    },
+    {
+      "nodeid": "tests/test_stable_conversion.py::test_reported_originals_mix_strategies_and_preserve_their_start[AC0160_L.jpg]",
+      "detail": "assert (False, False, True, 0.18833205115127571) <= (False, False, True, 0.17343219462651918)",
+      "run": "Sample and complete search history",
+      "run_id": 50475438987,
+      "job_id": 155745684571,
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/50475438987"
+    },
+    {
+      "nodeid": "tests/test_stable_conversion.py::test_reported_originals_mix_strategies_and_preserve_their_start[AC0120_S.jpg]",
+      "detail": "AssertionError: {'anchored_resize_actions': {}, 'coupled_search': 'signed_pairs_and_local_ridge_directions', 'description_scene': {'co..._0', 'diagonal_1'], 'owner': 'rect_0'}], 'inventory': {'diagonal': 2, 'rect': 1}, ...}, 'distinct_geometries': 81, ...}",
+      "run": "Sample and complete search history",
+      "run_id": 50475438987,
+      "job_id": 155745684571,
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/50475438987"
+    },
+    {
+      "nodeid": "tests/test_image_converter_sample.py::test_matching_sample_never_gets_worse_and_reports_description_conflict",
+      "detail": "AssertionError: assert 'logical_obje...nt:circle:2:1' == 'object_count:circle:2:1'",
+      "run": "Sample and complete search history",
+      "run_id": 50475438987,
+      "job_id": 155745684571,
+      "url": "https://github.com/MobyDickDick/ImageConverter/actions/runs/50475438987"
+    }
+  ]
+}

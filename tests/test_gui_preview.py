@@ -248,3 +248,110 @@ def test_reported_humidifier_cannot_publish_a_draft_with_missing_described_dashe
     assert actual.get('overflow') == 'hidden'
     assert not job.get('retained_preview')
     assert job['quality'] == 'warning'
+
+
+@pytest.mark.parametrize('candidate_exists,accepted_previous,has_summary', [
+    (False, True, True), (True, True, True),
+    (True, False, True), (True, False, False),
+])
+def test_continuation_summary_belongs_to_the_delivered_model(
+        tmp_path, monkeypatch, candidate_exists, accepted_previous, has_summary):
+    previous_svg = SVG.replace('#225599', '#ff0000')
+    (tmp_path/'result.svg').write_text(previous_svg, encoding='utf-8')
+    if candidate_exists:
+        (tmp_path/'geometric-draft.svg').write_text(SVG, encoding='utf-8')
+    certificate = dict(satisfactory=True, full_scene_validations=1)
+    continuation = dict(satisfactory=False, full_scene_validations=0) if has_summary else None
+    job = dict(result=True, quality='passed' if accepted_previous else 'warning',
+               width=32, height=24, description='Ein Rechteck.', search_summary=certificate)
+    monkeypatch.setattr(gui, 'search_summary', lambda folder: continuation)
+    monkeypatch.setattr(gui, 'result_inventory_error', lambda *args: '')
+    monkeypatch.setattr(gui, 'sample_reference_active', lambda job: False)
+    monkeypatch.setattr(gui, 'result_known_geometry_error', lambda *args: '')
+    monkeypatch.setattr(gui, 'result_description_error', lambda *args: '')
+    monkeypatch.setattr(gui, 'saved_svg_quality', lambda source, svg: dict(
+        passed=accepted_previous if svg.name=='result.svg' else True,
+        observed_foreground_pixels=1, output_foreground_pixels=1))
+    monkeypatch.setattr(gui, 'vector_comparison_score', lambda quality: 0 if quality['passed'] else 1)
+    gui.collect_geometric_draft(tmp_path, job)
+    retained = not candidate_exists or accepted_previous
+    assert (tmp_path/'result.svg').read_text(encoding='utf-8') == (previous_svg if retained else SVG)
+    if retained:
+        assert job['search_summary'] == certificate
+    elif has_summary:
+        assert job['search_summary'] == continuation
+    else:
+        assert 'search_summary' not in job
+    if has_summary:
+        assert job['continuation_search_summary'] == continuation
+
+
+
+def test_preview_reuses_complete_validation_during_publication(tmp_path, monkeypatch):
+    from src.iCCModules import imageCompositeConverterDescriptionLanguage as language
+    target = render_svg(SVG, 32, 24)
+    source, output = tmp_path/'source.png', tmp_path/'preview.svg'
+    Image.fromarray(target).save(source)
+    publisher = preview.PreviewPublisher(source, output, description='Ein Rechteck.')
+    original = language.validate_svg_assertions
+    calls = []
+    def validate(svg, assertions):
+        calls.append(svg)
+        return original(svg, assertions)
+    monkeypatch.setattr(language, 'validate_svg_assertions', validate)
+    try:
+        publisher.consider(SVG, target, bgr=False)
+        assert output.read_text(encoding='utf-8') == SVG
+        assert calls == [SVG]
+    finally:
+        publisher.close()
+
+
+def test_preview_validation_rechecks_changed_svg_and_assertions(tmp_path, monkeypatch):
+    from src.iCCModules import imageCompositeConverterDescriptionLanguage as language
+    target = render_svg(SVG, 32, 24)
+    source = tmp_path/'source.png'
+    Image.fromarray(target).save(source)
+    publisher = preview.PreviewPublisher(source, tmp_path/'preview.svg', description='Ein Rechteck.')
+    original = language.validate_svg_assertions
+    calls = []
+    def validate(svg, assertions):
+        calls.append(svg)
+        return original(svg, assertions)
+    monkeypatch.setattr(language, 'validate_svg_assertions', validate)
+    try:
+        assert publisher._description_valid(SVG)
+        assert publisher._description_valid(SVG)
+        assert len(calls) == 1
+        changed = SVG.replace('#225599', '#226699')
+        assert publisher._description_valid(changed) and len(calls) == 2
+        publisher.assertions['no_text'] = True
+        assert publisher._description_valid(changed) and len(calls) == 3
+        extra = changed.replace('</svg>', '<text x="1" y="10">A</text></svg>')
+        assert not publisher._description_valid(extra)
+        assert not publisher._description_valid(extra) and len(calls) == 4
+    finally:
+        publisher.close()
+
+
+def test_preview_measures_bgr_without_changing_rgb_history(tmp_path, monkeypatch):
+    from src.iCCModules import imageCompositeConverterAdaptiveSearch as adaptive
+    target = render_svg(SVG, 32, 24)
+    source, output = tmp_path/'source.png', tmp_path/'preview.svg'
+    Image.fromarray(target).save(source)
+    publisher = preview.PreviewPublisher(source, output, description='Ein Rechteck.')
+    original = adaptive.vector_candidate_quality
+    seen = []
+    def quality(reference, rendered, svg):
+        np.testing.assert_array_equal(reference, target[:, :, ::-1])
+        np.testing.assert_array_equal(rendered, target[:, :, ::-1])
+        seen.append(svg)
+        return original(reference, rendered, svg)
+    monkeypatch.setattr(adaptive, 'vector_candidate_quality', quality)
+    try:
+        publisher.consider(SVG, target, bgr=False)
+        assert seen == [SVG] and output.exists()
+        record = preview.AttemptJournal(tmp_path).read(1)
+        assert record['raster_sha256'] == adaptive.raster_identity(target)
+    finally:
+        publisher.close()

@@ -29,7 +29,17 @@ from src.iCCModules.imageCompositeConverterSearchPortfolio import progress, sett
 from src.iCCModules.imageCompositeConverterSearchCycle import SearchCycle
 from src.iCCModules.imageCompositeConverterSceneConstraints import InfeasibleSceneProposal
 
-SCHEMA='primitive_evolution_v8'
+SCHEMA='primitive_evolution_v9'
+
+
+def validated_population_svg(program, values, width, height, background, assertions, *, expected_identity=None):
+    """Validate current geometry before any resumed render or scored import."""
+    from src.iCCModules.imageCompositeConverterDescriptionScene import validate_known_geometry
+    svg = program_svg(program,values,width,height,background)
+    validate_known_geometry(svg,assertions,complete_inventory=True)
+    if expected_identity is not None and candidate_identity(svg) != expected_identity:
+        raise ValueError('historical_candidate_changed')
+    return svg
 
 
 def evolution_program(description):
@@ -151,25 +161,10 @@ def evolve_primitives(image, description, render_fn, *, seconds=None, max_evalua
             return bool(quality and quality['passed'] and quality['foreground_iou']>=.92
                         and quality['edge_alignment']>=.82)
         return bool(quality and quality['passed'])
-    active=[]
-    for i,obj in enumerate(program['objects']):
-        if program.get('symmetric_circle_lines') and obj['id']=='line_1':
-            continue  # Derived reflection has no independent search dimensions.
-        fields=[0,1,2,5,9]
-        if obj['kind']=='text':
-            active.extend(i*STRIDE+field for field in (2,3,6,7,8))
-            continue
-        if obj['kind']!='circle':
-            fields.append(4)
-        if obj['kind'] not in {'circle','square','line'} and not obj.get('equilateral'):
-            fields.append(3)
-        if obj['kind']!='line':
-            fields.extend([6,12,15,16])
-        if not gray:
-            fields.extend([10,11])
-            if obj['kind']!='line':
-                fields.extend([7,8,13,14])
-        active.extend(i*STRIDE+field for field in fields)
+    # Both search engines share the same independent parameter coordinates.
+    from src.imageConverterParameterSpace import active_fields
+    active = [i*STRIDE+field for i,fields in enumerate(active_fields(program,gray))
+              for field in fields]
     population=[]; seen=set(); best=None; best_raster=None; best_valid=None; valid_raster=None
     from src.imageConverterSearchHistory import SearchHistory
     history = SearchHistory()
@@ -319,6 +314,17 @@ def evolve_primitives(image, description, render_fn, *, seconds=None, max_evalua
     journal=(folder/'candidates.jsonl').open('a',encoding='utf-8',buffering=1) if folder else None
     from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions,validate_svg_assertions
     assertions=description_assertions(description)
+    checked_population=[]
+    for item in population:
+        try:
+            validated_population_svg(program,item['parameters'],w,h,background_rgb,assertions,
+                                     expected_identity=item.get('candidate'))
+            checked_population.append(item)
+        except ValueError:
+            continue
+    population=checked_population
+    if best is not None and not any(item.get('candidate')==best.get('candidate') for item in population):
+        best=None
     # RNG checkpoints stay separate by seed. The proposal history includes
     # every seed with the exact same source, description and model binding.
     if folder and resume:
@@ -334,6 +340,10 @@ def evolve_primitives(image, description, render_fn, *, seconds=None, max_evalua
                             values = np.asarray(row['parameters'], dtype=float)
                             if values.shape != (dimension,):
                                 continue
+                            # Old validity flags and scores do not prove that
+                            # the current constructor produces the same SVG.
+                            validated_population_svg(program,values,w,h,background_rgb,assertions,
+                                                     expected_identity=row['candidate'])
                             history.add(values,row['score']+int(not row['valid']))
                             seen.add(row['candidate'])
                             if row.get('raster_sha256'):
@@ -355,8 +365,11 @@ def evolve_primitives(image, description, render_fn, *, seconds=None, max_evalua
                     try:
                         row = json.loads(line)
                         imported = sample_parameters(program,row['svg'],w,h)
-                        if imported is not None:
-                            history.add(imported,float(row['mse']))
+                        if imported is None:
+                            continue
+                        validated_population_svg(program,imported,w,h,background_rgb,assertions,
+                                                 expected_identity=candidate_identity(row['svg']))
+                        history.add(imported,float(row['mse']))
                         seen.add(candidate_identity(row['svg']))
                         if row.get('raster_sha256'):
                             raster_seen.add(row['raster_sha256'])
@@ -509,7 +522,7 @@ def evolve_primitives(image, description, render_fn, *, seconds=None, max_evalua
                            new_attempt=not raster_duplicate and operator not in {'template_initialization','history_initialization'},
                            score=score,mse=mse,overlap=overlap,chamfer=chamfer,relations=relations,
                            valid=valid,passed=bool(valid and quality['passed']),
-                           parameters=np.round(p,8).tolist(),improved=improved),allow_nan=False)+'\n')
+                           parameters=p.tolist(),improved=improved),allow_nan=False)+'\n')
         return item
 
     reason='evaluation_limit'

@@ -54,3 +54,12 @@ def test_global_image_limits_override_the_local_work_quantum(seconds,budget,reas
     assert session.elapsed <= seconds+.051
     assert len(probes) < 65
     assert result is None or not np.allclose(result['parameters'],1.)
+
+
+def test_intermediate_registration_does_not_reserve_full_scene_finalization_time():
+    result, probes, session = fit_with_renderer_cost(.05, seconds=.4)
+    assert len(probes) >= 8
+    assert session.reason() == 'time_limit'
+    assert session.elapsed <= .451
+    assert not session.validated
+    assert result is None or result['search_control']['stop_reason'] == 'time_limit'

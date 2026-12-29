@@ -102,6 +102,29 @@ def test_contradictory_description_does_not_select_left_labeled_path(suffix):
     assert not (len(ir) == 1 and ir[0].get('kind') == 'LeftRotatedSquareKelleTGlyph')
 
 
+@pytest.mark.parametrize('suffix', ['Ohne Schriftzeichen.', 'Kein Text.', 'Schriftzeichen fehlen.'])
+def test_normalized_text_exclusions_do_not_restore_a_native_glyph(suffix):
+    ir = geometry.buildGeometryIrFromDescriptionImpl(DESCRIPTION+' '+suffix)
+    assert not any(element.get('label') for element in ir)
+    assert not any(element.get('kind') == 'LeftRotatedSquareKelleTGlyph' for element in ir)
+
+
+@pytest.mark.parametrize('label', ['P', 'p', 'T'])
+def test_system_font_fit_preserves_contours_in_the_actual_output_axes(label):
+    from src.iCCModules.imageCompositeConverterSystemFonts import render_system_fonts
+    svg = REFERENCE.replace('>P</text>', f'>{label}</text>')
+    image = render_system_fonts(svg,86,62)
+    if image is None:
+        pytest.skip('Optional installed librsvg/Cairo libraries unavailable')
+    def renderer(ir):
+        return render_system_fonts(geometry.renderGeometryIrToSvgImpl(86,62,ir),86,62)
+    result = fit(image,DESCRIPTION.replace('"M"',f'"{label}"'),render_fn=renderer)
+    assert result is not None and result['final_error'] < result['initial_error']
+    output = geometry.renderGeometryIrToSvgImpl(86,62,result['geometry_ir'])
+    assert labeled_square_semantics(output,label,'left') == 1
+    assert measure_quality(image,output,render_fn=render_system_fonts)['satisfactory']
+
+
 @pytest.mark.parametrize('score', [float('nan'), float('inf'), 1.])
 def test_failed_measurement_and_renderer_leave_input_unchanged(score):
     image = render(REFERENCE, 86, 62)

@@ -140,7 +140,7 @@ def test_matching_sample_never_gets_worse_and_reports_description_conflict(tmp_p
     sample.write_bytes(SAMPLE)
     Image.fromarray(render_svg(SAMPLE.decode(), 64, 64)).save(source)
     report = refine(source, sample, output, "Das Motiv enthält genau zwei Kreise, ohne Text.", .01)
-    assert report['template_rejection'] == 'object_count:circle:2:1'
+    assert report['template_rejection'] == 'logical_object_count:circle:2:1'
     assert not report['result'] and not output.exists()
 
 

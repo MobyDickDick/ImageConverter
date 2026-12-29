@@ -1,18 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="40" height="80" viewBox="0 0 40 80">
-  <defs>
-    <linearGradient id="panelGradient" gradientUnits="userSpaceOnUse" x1="1.475" y1="0.500" x2="38.525" y2="0.500">
-      <stop offset="0%" stop-color="#4eb05b"/>
-      <stop offset="45%" stop-color="#4cc65a"/>
-      <stop offset="100%" stop-color="#4eb05b"/>
-    </linearGradient>
-  <clipPath id="innerRect"><rect x="1.475" y="0.5" width="37.05" height="79.0"/></clipPath>
-  </defs>
-  <g data-output-variation="1" transform="translate(-0.0541 0.0650) rotate(0.1206 20.0000 40.0000)">
-
-  <rect x="0" y="0" width="40" height="80" fill="#ffffff" stroke="none"/>
-  <rect x="1.475" y="0.500" width="37.050" height="79.000" fill="url(#panelGradient)" stroke="none"/>
-  <rect x="1.475" y="0.5" width="37.05" height="79.0" fill="none" stroke="#828282" stroke-width="1.80"/>
-  <line x1="28.7067" y1="21.435" x2="11.2932" y2="58.565" stroke="#dce3d8" stroke-width="2.80" clip-path="url(#innerRect)"/>
-  <circle cx="20.00" cy="40.00" r="3.20" fill="#505050"/>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="80" viewBox="0 0 40 80" data-primitive-scene="1" overflow="hidden"><rect width="40" height="80" fill="#cdcfca" data-role="background" /><g transform="matrix(0.996884635514 0 0 0.996884635514 4e-06 0.249225158879)"><g transform="matrix(0.996884635514 0 0 0.996884635514 4e-06 3.9999999899e-06)"><g transform="matrix(0.993788720497 0 0 0.993788720497 4e-06 0.248451180124)"><g transform="matrix(0.993788720497 0 0 0.993788720497 4e-06 3.9999999899e-06)"><g transform="matrix(0.987654222222 0 0 0.987654222222 4e-06 0.493831111111)"><circle cx="26.95327" cy="22.67343" r="1.81962" id="circle_0" fill="#dde4d7" stroke="#4bbd5a" stroke-width="0.85057" stroke-linejoin="round" /><circle cx="26.98093" cy="21.98466" r="2.37081" id="circle_1" fill="#dde4d7" stroke="#4bbd5a" stroke-width="1.12602" stroke-linejoin="round" /><g data-native-refinement="1" transform="matrix(0.989536203141 0 0 0.9975019995 0.21252621992 0.100498122767)"><rect x="1.71553" y="-0.3462" width="38.2158" height="81.1201" transform="matrix(1.0076809551406882 0.0 0.0 1.007680955140689 -0.1584960178832297 -0.30905460498857534)" id="rect_0" fill="#4eba5a" stroke="#869d89" stroke-width="0.88722" stroke-linejoin="round" /><line x1="10.32837" y1="60.8771" x2="18.36935" y2="45.5712" id="diagonal_0" fill="#4fcd61" stroke="#e4eae5" stroke-width="2.66407" stroke-linejoin="round" transform="matrix(1.0076809551406882 0.0 0.0 1.007680955140689 -0.1584960178832297 -0.30905460498857534)" /></g></g></g></g></g></g></svg>
