@@ -424,3 +424,27 @@ No new test case: manual new is empty; this existing parameter belongs to
 rest. Dedicated Linux proof for exactly this parameter is prepared. No main
 merge and no full local suite. The completed checkout retry is recorded
 before pushing, so the new head cannot cancel that successful rerun.
+
+
+## Flame subpixel probe_08 progress budget
+
+At task start a420f7ec4 current-head CI is running with no completed failure.
+The preceding large independent flame Linux single subsequently passes in
+run 52495213174, job 162403054025. Only the explicitly requested probe_08 is
+addressed here; probes 11 and 12 remain pending.
+
+Existing complete-CI evidence at 620a16468 records probe_08 failing at exactly
+30.001 s (job 162366493445, artifact 18133545652), with the Unix alarm masked
+as an SVG render failure. Select only probe_08 in the existing fixture marker
+alongside the already selected probe_14: strict outer cap 240 s, fail after
+30 s without a relative objective improvement of at least 1 percent.
+The fitter, source variation and all quality/geometry/evaluation assertions
+are unchanged. This is no blanket increase of the suite's timeout.
+
+Windows exact probe_08 single: 1 passed in 23.01 s; 65 meaningful measurements,
+22.484 fit seconds. Add a dedicated Linux workflow for exactly this node,
+which rejects skipped, failed or missing proof and checks the progress
+properties. No new test cases were introduced, so manual new remains empty
+and this existing parameter belongs to rest. No other probe is run or changed.
+The individual failed display entry can be removed, but remaining failures
+and aggregate CI are still pending. main is unchanged.
