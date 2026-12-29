@@ -391,3 +391,36 @@ Manual new selects only the wholly new ranking regression module. Existing
 AC0838 and related bottom-handle tests remain rest. Recorded candidate SVGs
 include their CI provenance. Full current-head CI, including the previously
 fluctuating shard, must still complete before any main merge.
+
+
+## Cancelled checkout retry and one large flame progress case
+
+Waited for workflow 52484349288 to complete before retrying only cancelled
+job clipped-rectangular-gradient-parent (old job 162366493181). GitHub had
+blocked retry while other shards were active. Retry job 162399963652 ran
+all checks successfully on unchanged head 620a16468, including both extra
+cohort cases. The original cancellation occurred during checkout, before
+any tests; its log does not establish who cancelled it.
+
+The last completing extended shard exposes four flame runtime failures:
+resolution/palette [2-2-#705028] and subpixel probes 08, 11, 12. Scope this
+change to exactly the first case. Evidence: run 52484349288, job
+162366493445, artifact 18133545652. JUnit durations are respectively 30.002,
+30.001, 30.001 and 30.001 seconds. The Unix default alarm raises the test
+harness timeout inside rendering, whose broad exception handling converts
+it to a generic SVG render failure. Windows, without SIGALRM, completes the
+unchanged first case successfully in 131.17 s. This is a harness-budget
+failure, not a demonstrated invalid flame geometry.
+
+Apply the existing progress_bounded_flame_registration fixture to only
+[2-2-#705028], via its parameter marker: strict outer cap 240 s and failure
+at 30 s without a relative objective gain of at least 1 percent. This keeps
+the original raster, shape, error and evaluation-count assertions unchanged.
+The corrected Windows single passes in 93.65 s, recording 48 meaningful
+measurements over 92.078 fit seconds. No product renderer or global timeout
+rule is changed. The other three cases remain explicitly unaddressed.
+
+No new test case: manual new is empty; this existing parameter belongs to
+rest. Dedicated Linux proof for exactly this parameter is prepared. No main
+merge and no full local suite. The completed checkout retry is recorded
+before pushing, so the new head cannot cancel that successful rerun.

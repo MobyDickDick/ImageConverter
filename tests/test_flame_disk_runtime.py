@@ -101,7 +101,10 @@ def progress_bounded_flame_registration(monkeypatch, request):
     pytest.param(1, -4, '#a13449', marks=[
         pytest.mark.per_test_timeout(240, fail_on_timeout=True, progress_stall_seconds=30.),
     ]),
-    (1, 4, '#27457b'), (2, 2, '#705028'),
+    (1, 4, '#27457b'),
+    pytest.param(2, 2, '#705028', marks=[
+        pytest.mark.per_test_timeout(240, fail_on_timeout=True, progress_stall_seconds=30.),
+    ]),
 ])
 def test_independent_resolution_position_and_palette(scale, shift, color, request):
     budget = request.node.get_closest_marker('per_test_timeout')
