@@ -1,8 +1,6 @@
 {
   "new": [
-    "tests/test_current_svg_reuse.py::test_reloaded_explicit_template_wins_over_saved_and_approved_candidates",
-    "tests/test_symbol_construction_inventory.py::test_symbol_construction_preserves_later_references_and_text_evidence",
-    "tests/test_house_disk_runtime.py::test_observed_highlight_stays_in_source_coordinates_when_wall_is_fitted"
+    "tests/test_gui_process_stop.py"
   ],
   "exclude_files": [
     "*plan_b*",
