@@ -151,7 +151,7 @@ def fit_house_disk(width, height, *, description, image, render_fn, error_fn):
         preceding = contrasts[:peak][outside_window[:peak]]
         if (outside_window[peak] and contrasts[peak]>35 and len(preceding)
                 and contrasts[peak]-np.median(preceding)>25):
-            highlight = (wall_right-(left+peak+.5),1.5)
+            highlight = (peak_x,1.5)
             p = np.r_[p,profile[peak]]
 
     from src.iCCModules.imageCompositeConverterLineEvidence import line_evidence
@@ -166,8 +166,10 @@ def fit_house_disk(width, height, *, description, image, render_fn, error_fn):
         house_fill = _hex(color)
         house_gradient = ''
         if highlight is not None:
-            offset,span = highlight
-            center = (wr-offset-wl)/(wr-wl)
+            # Paint was observed in source coordinates. Changing the fitted
+            # wall must not drag that observed stripe along with the wall.
+            observed_x,span = highlight
+            center = (observed_x-wl)/(wr-wl)
             radius = span/(2*(wr-wl))
             house_fill = 'url(#house_color)'
             house_gradient = (f'<linearGradient id="house_color" gradientUnits="userSpaceOnUse" '

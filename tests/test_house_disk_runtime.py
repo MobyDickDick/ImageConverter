@@ -37,6 +37,38 @@ def test_catalog_raster_passes_without_mutation():
     np.testing.assert_array_equal(image,original)
 
 
+def test_observed_highlight_stays_in_source_coordinates_when_wall_is_fitted(monkeypatch):
+    from src.iCCModules import imageCompositeConverterHouseDisk as house
+    root = ET.fromstring(INDEPENDENT)
+    ns = '{http://www.w3.org/2000/svg}'
+    gradient = ET.SubElement(root[0],ns+'linearGradient',id='facade',
+                            gradientUnits='userSpaceOnUse',x1='27',x2='75',y1='0',y2='0')
+    for offset,color in [('0','#473256'),('.9322917','#473256'),('.9479167','#8e7d99'),
+                         ('.9635417','#473256'),('1','#473256')]:
+        ET.SubElement(gradient,ns+'stop',offset=offset,attrib={'stop-color':color})
+    for node in root.iter():
+        if node.get('fill')=='#473256':
+            node.set('fill','url(#facade)')
+    image = render(ET.tostring(root,encoding='unicode'),104,98)
+    captured = {}
+    def register(*args, **kwargs):
+        captured.update(parameters=args[0].copy(),build=args[2],valid=args[3])
+        return None
+    monkeypatch.setattr(house, '_register', register)
+    assert fit(image) is None  # Capture the real construction without searching.
+    def stripe_x(parameters):
+        svg = ET.fromstring(captured['build'](parameters))
+        paint = next(n for n in svg.iter() if n.get('id')=='house_color')
+        start,end = float(paint.get('x1')),float(paint.get('x2'))
+        return start+(end-start)*float(list(paint)[2].get('offset'))
+    parameters = captured['parameters']
+    original = stripe_x(parameters)
+    changed = parameters.copy()
+    changed[10] += 1.  # Right wall in the existing house parameter model.
+    assert captured['valid'](changed)
+    assert stripe_x(changed)==pytest.approx(original,abs=5e-5)
+
+
 @pytest.mark.parametrize('scale,shift,color',[(.5,0,'#265944'),(1,-3,'#872f35'),(1,3,'#243972'),(2,2,'#704926')])
 def test_independent_resolution_position_and_palette(scale,shift,color):
     root=ET.fromstring(INDEPENDENT)

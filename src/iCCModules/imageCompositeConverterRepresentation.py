@@ -80,7 +80,8 @@ def description_object_limits(text):
         if valve.get('label'):
             inventory['text'] = 1
         return inventory
-    words = re.sub(r'"[^"\n]*"|„[^“\n]*“', '', text).casefold()
+    from src.iCCModules.imageCompositeConverterDescriptionScene import mask_symbol_construction_lines
+    words = re.sub(r'"[^"\n]*"|„[^“\n]*“', '', mask_symbol_construction_lines(text)).casefold()
     from src.iCCModules.imageCompositeConverterDescriptionScene import mask_symmetry_line_references, mask_handle_line_appositions
     words = mask_handle_line_appositions(mask_symmetry_line_references(words))
     # Keep the fitter's original wording intact; this is an inventory synonym.
@@ -399,7 +400,8 @@ def _vertices(points, closed, epsilon=.01):
 
 
 def logical_inventory(svg, limits, symbol_strokes=0, diagonal_rails=False):
-    root = ET.fromstring(svg)
+    from src.iCCModules.imageCompositeConverterSvgStyles import inline_simple_svg_styles
+    root = ET.fromstring(inline_simple_svg_styles(svg))
     inventory = dict.fromkeys(limits, 0)
     viewport_matrix = np.eye(2)
     try:
@@ -627,6 +629,18 @@ def logical_inventory(svg, limits, symbol_strokes=0, diagonal_rails=False):
                 # the closed inventory and hide additional painted objects.
                 inventory[tag] = inventory.get(tag, 0)+1
             for points, closed in paths:
+                if not closed and len(points) == 2:
+                    # An unstroked editor centreline paints no area. Resolve
+                    # inherited/CSS stroke before counting it as another line.
+                    stroke = root.get('stroke', 'none')
+                    ancestor = root
+                    for index in location:
+                        ancestor = ancestor[index]
+                        value = ancestor.get('stroke', 'inherit')
+                        if value != 'inherit':
+                            stroke = value
+                    if stroke.strip().lower() == 'none':
+                        continue
                 points = points @ matrix.T+translation
                 if not np.isfinite(points).all():
                     continue

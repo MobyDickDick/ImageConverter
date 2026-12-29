@@ -565,25 +565,41 @@ def _refine(source: Path, sample: Path, output: Path, description: str, seconds:
                 vector_quality_improves(deliverable['quality'],baseline_quality)):
             deliverable = dict(svg=prepared, rendered=baseline_pixels, error=baseline_error,
                                quality=baseline_quality, rank=baseline_rank)
-    def save_checkpoint(candidate=None):
+    template_refinement = dict(proposals=0,accepted=0,operators={},families={},phase='not_run')
+    def store_deliverable():
+        if deliverable.get('isolated_contained'):
+            # The isolated evaluator has already contained, rendered and
+            # validated these exact bytes. Never render them again here.
+            temporary = output.with_suffix('.svg.tmp')
+            temporary.write_text(deliverable['svg'],encoding='utf-8')
+            temporary.replace(output)
+        else:
+            atomic_svg(output,deliverable['svg'])
+    def save_checkpoint(candidate=None,*,isolated_quality=None,evaluation_deadline=None):
         nonlocal deliverable
         if candidate is not None:
             candidate_svg, pixels = candidate['svg'], candidate['rendered']
-            if topology.error(candidate_svg) or unresolved_lines.error(candidate_svg):
+            if isolated_quality is None and (topology.error(candidate_svg) or unresolved_lines.error(candidate_svg)):
                 return 1000.
             from src.iCCModules.imageCompositeConverterDescriptionScene import validate_known_geometry
             try:
-                validate_known_geometry(candidate_svg, assertions)
+                if isolated_quality is None:
+                    validate_known_geometry(candidate_svg, assertions)
             except ValueError:
                 # A lower pixel loss is still useful for exploration, but a
                 # broken connector/text relation cannot become the checkpoint.
                 return
             error = ''
             try:
-                validate_svg_assertions(candidate_svg, assertions)
+                if isolated_quality is None:
+                    validate_svg_assertions(candidate_svg, assertions)
             except ValueError as exc:
                 error = str(exc)
-            rank, measured = ordering(candidate_svg, pixels, error)
+            if isolated_quality is None:
+                rank, measured = ordering(candidate_svg, pixels, error)
+            else:
+                measured = isolated_quality
+                rank = (False,not measured['passed'],vector_quality_score(measured))
             from src.iCCModules.imageCompositeConverterAdaptiveSearch import _preserves_supported_lines
             if not _preserves_supported_lines(measured,deliverable['quality']):
                 return
@@ -591,7 +607,10 @@ def _refine(source: Path, sample: Path, output: Path, description: str, seconds:
                 return
             if rank >= deliverable['rank']:
                 return
-            deliverable = dict(svg=candidate_svg, rendered=pixels, error=error, quality=measured, rank=rank)
+            if evaluation_deadline is not None and time.monotonic()>=evaluation_deadline:
+                return
+            deliverable = dict(svg=candidate_svg, rendered=pixels, error=error, quality=measured, rank=rank,
+                               isolated_contained=isolated_quality is not None)
         actual = float(np.square(target.astype(float)-deliverable['rendered'].astype(float)).mean()/255**2)
         progress = dict(result=True, search_seed=str(effective_seed), search_budget_seconds=seconds,
             line_detection=dict(detected_segments=len(line_reference.lines),
@@ -600,6 +619,7 @@ def _refine(source: Path, sample: Path, output: Path, description: str, seconds:
             final_quality=deliverable['quality'], improved=actual < initial_mse-1e-10,
             evaluations=evaluations, accepted=accepted, description_error=deliverable['error'],
             stop_reason='searching', alignment=alignment, continuation=None,
+            template_refinement=template_refinement,
             passed=bool(deliverable['quality']['passed'] and not deliverable['error']))
         from src.iCCModules.imageCompositeConverterAdaptiveSearch import current_search
         active = current_search()
@@ -610,9 +630,72 @@ def _refine(source: Path, sample: Path, output: Path, description: str, seconds:
                     active.validate(dict(svg=deliverable['svg']), target)
             progress['continuation'] = active.report()
             progress['evaluations'] += active.evaluations
-        atomic_svg(output, deliverable['svg'])
+        store_deliverable()
         atomic_json(output.with_suffix('.json'), progress)
     save_checkpoint()
+    def refine_construction(until,phase):
+        nonlocal template_refinement,accepted,evaluations
+        import base64
+        from src.imageConverterNativeEvaluation import EvaluationWorker
+        from src.imageConverterNativeRefinement import fit_native_template
+        template_refinement = dict(proposals=0,accepted=0,operators={},families={},phase=phase)
+        initial_loss = (1000. if deliverable['error'] else
+            float(np.square(target.astype(float)-deliverable['rendered'].astype(float)).mean()/255**2)
+            +.1*line_reference.measure(deliverable['rendered'])['violation'])
+        worker = EvaluationWorker(dict(width=width,height=height,description=description,baseline=prepared,
+            target=base64.b64encode(target.tobytes()).decode('ascii')))
+        requests = 0
+        def consider_template(candidate_svg,*,deadline):
+            nonlocal evaluations,requests
+            response = {}
+            requests += 1
+            def evaluate_pixels(svg,w,h):
+                response.update(worker.evaluate(svg,deadline=deadline))
+                if response.get('status')!='ok':
+                    return None
+                try:
+                    keys = ('normalized_mse','foreground_mse','foreground_iou','edge_alignment')
+                    if (not isinstance(response['svg'],str) or not response['svg'].strip()
+                            or not math.isfinite(float(response['loss']))
+                            or not all(math.isfinite(float(response['quality'][key])) for key in keys)
+                            or not isinstance(response['quality']['passed'],bool)
+                            or not math.isfinite(vector_quality_score(response['quality']))):
+                        raise ValueError('invalid evaluation result')
+                    raw = base64.b64decode(response['pixels'],validate=True)
+                    return np.frombuffer(raw,dtype=np.uint8).reshape(h,w,3).copy()
+                except (KeyError,ValueError,TypeError):
+                    response['status'] = 'error'
+                    return None
+            active = current_search()
+            # Each evaluation needs its own geometry/quality proof. The unique
+            # request namespace prevents a cached raster replacing that proof.
+            pixels,_ = active.render_candidate(target,candidate_svg,evaluate_pixels,width,height,
+                renderer=f'isolated-native:{phase}:{requests}')
+            if time.monotonic()>=deadline or response.get('status')=='deadline':
+                return dict(status='deadline',loss=None)
+            if response.get('status')=='invalid':
+                return dict(status='invalid',loss=None)
+            if pixels is None or response.get('status')!='ok':
+                return dict(status='error',loss=None)
+            measured = response['quality']
+            checked_svg = response['svg']
+            evaluations += 1
+            active.measured(checked_svg,float(measured['normalized_mse']),source='template_construction',
+                            scope='full_scene',valid=True,passed=measured['passed'])
+            save_checkpoint(dict(svg=checked_svg,rendered=pixels),isolated_quality=measured,
+                            evaluation_deadline=deadline)
+            if time.monotonic()>=deadline:
+                return dict(status='deadline',loss=None)
+            return dict(status='ok',loss=response['loss'],svg=checked_svg)
+        try:
+            result = fit_native_template(deliverable['svg'],width,height,consider_template,
+                deadline=until,session=current_search(),initial_loss=initial_loss,bounded_evaluations=True,
+                prepare_evaluation=worker.prepare)
+        finally:
+            worker.close()
+        template_refinement = dict(result,phase=phase)
+        accepted += template_refinement['accepted']
+        save_checkpoint()
     continuation = None
     native_model = None
     # A valid template can still encode a construction the local scalar search
@@ -697,6 +780,15 @@ def _refine(source: Path, sample: Path, output: Path, description: str, seconds:
         fit_template(frontier_svg, width, height, consider_local,
                      deadline=local_deadline, session=current_search(), assertions=assertions)
         atomic_svg(output.with_name(output.stem+'-local.svg'), frontier_svg)
+        # The existing specialized fitters normally return immediately for
+        # gradient/frame/band scenes. Use their idle local allowance now:
+        # draft search otherwise consumes the entire remaining image budget.
+        if (not assertions.get('svg_component_description')
+                and time.monotonic()<local_deadline and not current_search().reason()
+                and (not preferred_quality(deliverable['quality']) or deliverable['error'])):
+            from src.imageConverterNativeRefinement import native_refinement_priority
+            if native_refinement_priority(deliverable['svg'],width,height):
+                refine_construction(local_deadline,'local_gradient_frame_band')
         if time.monotonic() < hard_deadline and not current_search().reason():
             from src.imageConverterDraftSearch import search
 
@@ -719,6 +811,16 @@ def _refine(source: Path, sample: Path, output: Path, description: str, seconds:
                 deadline=time.time()+max(0., hard_deadline-time.monotonic()),
                 seed=effective_seed, initial_svg=deliverable['svg'],
                 consider=consider_neighbor, progress=lambda _: None)
+    # Other constructions retain their complete legacy schedule. The tail is
+    # optional; the matching gradient/frame/band path above does not rely on it.
+    if (template_refinement['phase']=='not_run'
+            and native_model is None and not aligned_assembly_passed
+            and not assertions.get('svg_component_description')
+            and time.monotonic() < hard_deadline and not current_search().reason()
+            and (not preferred_quality(deliverable['quality']) or deliverable['error'])):
+        from src.imageConverterNativeRefinement import native_refinement_available
+        if native_refinement_available(deliverable['svg'],width,height):
+            refine_construction(hard_deadline,'unused_time_after_legacy_search')
     final_svg, rendered, description_error = deliverable['svg'], deliverable['rendered'], deliverable['error']
     quality = deliverable['quality']
     best_mse = float(np.square(target.astype(float)-rendered.astype(float)).mean()/255**2)
@@ -736,12 +838,13 @@ def _refine(source: Path, sample: Path, output: Path, description: str, seconds:
                                'quality_target_reached' if accepted_input and not description_error else
                                'sample_alignment_accepted' if quality and quality['passed'] else 'search_complete'),
                   continuation=continuation, template_models=chooser.report(), selected_template_model=native_model, alignment=alignment,
+                  template_refinement=template_refinement,
                   alignment_search=alignment_search,
                   search_goal_reached=bool(preferred_quality(quality) and not description_error),
                   passed=bool(quality and quality["passed"] and not description_error),
                   elapsed=round(time.monotonic() - started, 2))
     output.parent.mkdir(parents=True, exist_ok=True)
-    atomic_svg(output, final_svg)
+    store_deliverable()
     atomic_json(output.with_suffix('.json'), report)
     print(json.dumps(report, ensure_ascii=False), flush=True)
     return report

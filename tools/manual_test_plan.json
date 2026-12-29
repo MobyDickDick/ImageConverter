@@ -1,8 +1,8 @@
 {
   "new": [
-    "tests/test_partitioned_archive_recheck.py::test_flame_archive_is_reported_as_deferred_without_conversion",
-    "tests/test_partitioned_archive_recheck.py::test_mixed_archive_does_not_send_deferred_images_to_cli",
-    "tests/test_partitioned_archive_recheck.py::test_catalogue_deferral_keeps_frozen_manifest_unchanged"
+    "tests/test_current_svg_reuse.py::test_reloaded_explicit_template_wins_over_saved_and_approved_candidates",
+    "tests/test_symbol_construction_inventory.py::test_symbol_construction_preserves_later_references_and_text_evidence",
+    "tests/test_house_disk_runtime.py::test_observed_highlight_stays_in_source_coordinates_when_wall_is_fitted"
   ],
   "exclude_files": [
     "*plan_b*",

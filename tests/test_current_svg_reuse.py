@@ -76,6 +76,55 @@ def test_resized_explicit_template_survives_reselection_and_retry(manager, monke
     assert gui.explicit_sample_selected(retry)
 
 
+@pytest.mark.parametrize('legacy_origin_only', [False, True])
+def test_reloaded_explicit_template_wins_over_saved_and_approved_candidates(
+        manager, monkeypatch, legacy_origin_only):
+    import json
+
+    monkeypatch.setattr(gui.Jobs, '_check_description', lambda *args: None)
+    data = io.BytesIO()
+    Image.new('RGB', (32, 24), 'white').save(data, format='PNG')
+    uploaded = manager.upload('selected.png', data.getvalue())
+    attached = manager.attach_sample(uploaded['id'], 'chosen.svg',
+                                    SVG.replace('#225599', 'green').encode())
+    job = manager.jobs[attached['id']]
+    sample = manager.folder(job['id'])/'sample.svg'
+    chosen = sample.read_bytes()
+    job.update(sample_pending=False, status='done', description='Ein Rechteck.')
+    if legacy_origin_only:
+        job.pop('sample_explicit')
+    manager.save(job)
+
+    project = manager.project_svg(job)
+    project.parent.mkdir(parents=True, exist_ok=True)
+    project.write_text(SVG, encoding='utf-8')
+    approved = manager.project_directory/'approved.svg'
+    approved.write_text(SVG.replace('#225599', 'red'), encoding='utf-8')
+    baseline = dict(passed=False, normalized_mse=.1, foreground_mse=.1,
+                    foreground_iou=.5, edge_alignment=.5,
+                    observed_foreground_pixels=100, output_foreground_pixels=100)
+    better = dict(baseline, passed=True, normalized_mse=0., foreground_mse=0.,
+                  foreground_iou=1., edge_alignment=1.)
+    monkeypatch.setattr(gui, 'saved_svg_quality',
+                        lambda source, path: better if path in (project, approved) else baseline)
+    monkeypatch.setattr(gui, 'result_description_error', lambda *args: '')
+    restored = gui.Jobs(manager.directory)
+    restored.project_directory = manager.project_directory
+    monkeypatch.setattr(restored, 'approved_svg', lambda _: approved)
+    try:
+        recovered = restored.jobs[job['id']]
+        assert gui.explicit_sample_selected(recovered)
+        restored.use_best_svg(recovered)
+        assert sample.read_bytes() == chosen
+        assert recovered['sample_name'] == 'chosen.svg'
+        assert recovered['sample_origin'] == 'Geladene Vorlage'
+        starts = json.loads((sample.parent/'search-starts/manifest.json').read_text(encoding='utf-8'))
+        assert {'Manuell als gelungen bestätigt', 'Gespeichertes Projekt-SVG'} <= {
+            item['origin'] for item in starts['candidates']}
+    finally:
+        restored.close()
+
+
 @pytest.mark.parametrize('stem,expected', [
     ('AC0304_M_sia', ['AC0304_M_sia', 'AC0304_L_sia', 'AC0304_S_sia']),
     ('AC0304_1M_sia', ['AC0304_1M_sia', 'AC0304_1L_sia', 'AC0304_1S_sia']),

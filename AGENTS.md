@@ -4,15 +4,16 @@
   Neue Aufgaben und Korrekturen werden auf `test` bearbeitet; keine weiteren
   Aufgabenbranches anlegen. `main` wird erst nach grünen Tests und ausdrücklicher
   Benutzerfreigabe mit dem geprüften Stand aktualisiert.
-- Keine Tests, Testkonvertierungen oder Benchmarks selbst starten; auch keine
-  CI-Läufe auslösen oder auf Tests warten. Tests ausschliesslich vorbereiten.
+- Tests und CI-Läufe dürfen wieder selbst gestartet und ausgewertet werden.
+  Zuerst neue Regressionen prüfen, danach bei Grün die übrigen Tests.
+  Keine zusätzlichen Benchmarks oder erweiterten Plan-B-/Archivläufe anhängen.
 - Ausschliesslich neu hinzugefügte Testfälle in `tools/manual_test_plan.json`
   für Stufe `new` eintragen. Bestehende, auch direkt betroffene oder angepasste
   Tests gehören zu `rest`. Bei gemischten Modulen nur die neuen Testfunktionen
   mit `Datei::Testname` eintragen, niemals das ganze bestehende Modul.
   Die Auswahl bei jeder Aufgabe aktualisieren; alte Einträge nicht ungeprüft übernehmen.
-  Der Benutzer startet `run_tests_new.bat` und danach bei Grün
-  `run_tests_rest.bat` (Alias `run_test_rest.bat`) selbst. Keine erweiterten Plan-B-/Archivläufe anhängen.
+  `run_tests_new.bat` und danach bei Grün `run_tests_rest.bat`
+  (Alias `run_test_rest.bat`) verwenden. Codex darf diese Läufe starten.
 - Einzelne Tests erhalten im manuellen Ablauf fünf Minuten einschliesslich
   Setup/Teardown. Blockierte Tests protokollieren, übrige Tests fortsetzen.
   Keine künstlichen Timeout-Prüfläufe in diesen Ablauf aufnehmen.
