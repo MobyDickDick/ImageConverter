@@ -11,7 +11,7 @@ from src.iCCModules.imageCompositeConverterRadialDisk import fit_radial_disk
 from src.iCCModules.imageCompositeConverterRendering import render_svg_to_numpy_inprocess
 from tools.evaluate_radial_disk_recheck import radial_disk_semantics, measure
 from tools.review_conversion_quality import normalized_mse
-from tools.run_plan_b_variations import make_variations, measure_quality
+from tools.run_plan_b_variations import CASE_COUNT, make_variations, measure_quality
 
 DESCRIPTION = ('Kugelform: ein gefüllter Kreis mit radialem Farbverlauf, innen hell '
                'und außen dunkler, auf weißem Hintergrund.')
@@ -114,18 +114,29 @@ def test_actual_ring_descriptions_still_reject_disk(extra):
     assert fit(render(source_svg(), 60, 50), DESCRIPTION + extra) is None
 
 
-def test_pose_words_preserve_fit_for_expanded_independent_radial_variations():
-    for case in make_variations(source_svg(color='#775533'), DESCRIPTION, 47021,
-                                expand_canvas=True):
-        image = render(case['svg'], case['width'], case['height'])
-        result = fit(image, case['description'])
-        assert result is not None, case['case_id']
-        assert radial_disk_semantics(result['svg']) == 1
-        # Wording must preserve the raster-derived fit even on independent
-        # geometry; it does not expand this fitter's existing quality coverage.
-        baseline = fit(image, DESCRIPTION)
-        assert baseline is not None, case['case_id']
-        assert result['svg'] == baseline['svg'], case['case_id']
+@pytest.fixture(scope='module')
+def expanded_radial_variations():
+    return make_variations(source_svg(color='#775533'), DESCRIPTION, 47021,
+                           expand_canvas=True)
+
+
+# Each independent pair must complete within its own CI/manual test budget.
+# A single loop over all cases can be interrupted midway through a render,
+# producing a misleading difference between the two descriptions' fits.
+@pytest.mark.parametrize('case_index', range(CASE_COUNT),
+                         ids=lambda index: f'probe_{index+1:02d}')
+def test_pose_words_preserve_fit_for_expanded_independent_radial_variations(
+        expanded_radial_variations, case_index):
+    case = expanded_radial_variations[case_index]
+    image = render(case['svg'], case['width'], case['height'])
+    result = fit(image, case['description'])
+    assert result is not None, case['case_id']
+    assert radial_disk_semantics(result['svg']) == 1
+    # Wording must preserve the raster-derived fit even on independent
+    # geometry; it does not expand this fitter's existing quality coverage.
+    baseline = fit(image, DESCRIPTION)
+    assert baseline is not None, case['case_id']
+    assert result['svg'] == baseline['svg'], case['case_id']
 
 
 @pytest.mark.parametrize('mutation', ['flat', 'hole', 'second', 'ellipse'])

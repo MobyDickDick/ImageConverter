@@ -20,12 +20,16 @@ ist kein bestandener Bildtest und keine Aussage ueber erreichte Bildqualitaet.
   auch bei manuellem Aufruf deaktiviert; es laufen keine alten Einzelpruefungen
   mit widerspruechlicher Erwartung an uebersprungene Tests nach.
 - Der manuelle Testplan schliesst die beiden direkten Bildtestpfade aus.
+- Auch der allgemeine Kataloglauf `tools/run_catalog_conversion.py` stellt
+  Flammen anhand ihrer Beschreibungen vor dem Konverterstart zurueck und
+  dokumentiert sie in `deferred_cases.json`, ohne sie als bestanden zu zaehlen.
 
 Einfache Text-/Parserpruefungen bleiben bestehen. Produktcode fuer die
 Flammenrekonstruktion, Quellen und historische Ergebnisse werden nicht geloescht.
-Die drei neuen Regeltests stehen einzeln in `manual_test_plan.json` unter `new`;
-bestehende oder angepasste Tests bleiben `rest`. Es wird kein neues Testmodul
-angelegt, damit die bestehende CI-Dateiaufteilung stabil bleibt.
+Die Regelauswahl in `manual_test_plan.json` wird je Aufgabe aktualisiert;
+nur neu hinzugefuegte Regeltests gehoeren zu `new`, bestehende oder angepasste
+Tests bleiben `rest`. Die Regeltests verwenden vorhandene Testmodule, damit
+die bestehende CI-Dateiaufteilung stabil bleibt.
 
 ## Spaetere Wiederaufnahme
 
@@ -52,7 +56,9 @@ Die sieben dedizierten Workflow-Dateien wurden auf deaktivierte Jobs und
 fehlende Push-Ausloeser kontrolliert. Keine vollstaendige lokale Archiv- oder
 CI-Serie wurde gestartet. Die neue GitHub-CI bleibt nach dem Push ausstehend.
 
-Die lokale Fehleranzeige wurde nicht bereinigt, weil beim Kontrollieren noch
-vier Testprozesse aktiv waren. Alte Flammenfehler duerfen erst nach Ende
-aktiver Laeufe separat zurueckgestellt werden; keine Eintraege wurden als
-bestanden umgeschrieben.
+Bei der urspruenglichen Aenderung wurde die lokale Fehleranzeige nicht bereinigt,
+weil noch vier Testprozesse aktiv waren. In der anschliessenden Phase-0-Pruefung
+vom 29.12.2026 wurde der alte Fehlereintrag des zurueckgestellten Flammen-
+Archivfalls nach Ende aktiver Laeufe separat aus der Anzeige entfernt und
+gesichert. Der Fall ist zurueckgestellt, nicht bestanden. Die urspruenglichen
+Laufprotokolle bleiben erhalten.

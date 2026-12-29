@@ -1,6 +1,6 @@
 {
   "new": [
-    "tests/test_gui_process_stop.py"
+    "tests/test_run_catalog_conversion.py::test_catalog_respects_flame_deferral_before_launch"
   ],
   "exclude_files": [
     "*plan_b*",
