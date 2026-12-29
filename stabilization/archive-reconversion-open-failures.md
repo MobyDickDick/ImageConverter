@@ -497,3 +497,35 @@ manual new remains empty and probe_12 belongs to rest.
 No other case is modified or tested. The previously identified placeholder
 classification failure for AC0561_sia_S remains open; current-head complete
 CI and probe_12 Linux proof are pending. No full local suite or main merge.
+
+
+## AC0561_sia_S obsolete review expectation
+
+At task start 89529a783 CI is still running. probe_12 dedicated Linux single
+subsequently passes in 23.03 s (run 52504293295, job 162433831316).
+The previously reported heavy-suite failure is the existing unclassified
+SIA description test (job 162429827721, run 52495592811).
+
+The real catalog explicitly describes AC0561_sia_S as an unclassified
+placeholder without final family assignment. The strict similarity resolver
+already rejects such placeholders, including ones that mention circle or
+handle hints. Existing test_catalog_description_sources and
+test_adaptive_catalogue require this rejection rather than fabricated
+geometry. The old heavy test nevertheless allowed auto/manual_review and
+even default M. Its exception is correct current behavior; its expected
+return value is obsolete. Do not bypass the resolver or invent a catalog
+classification to make that expectation pass.
+
+Rename and update this existing regression to require the explicit
+SimilarityReferenceError for the real catalog input before any default
+label is returned. The product code, catalogs, image and conversion behavior
+are unchanged; the missing domain description remains unresolved. This
+corrects a contradictory test, not the catalog's actual domain knowledge.
+
+The first local invocation skipped because the heavy marker is opt-in;
+this was not treated as green. With RUN_HEAVY_CONVERSION_TESTS=1 the original
+single reproduces the GitHub failure in 1.93 s, and the corrected single
+passes in 3.15 s. Existing adaptive placeholder rejection guard passes
+separately in .92 s. Dedicated Linux workflow enables the marker and rejects
+skipped/missing evidence. Adjusted existing node is rest; manual new stays
+empty. Only this reported test is changed. No full local suite or main merge.
