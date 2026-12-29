@@ -498,7 +498,7 @@ def test_native_path_subsegments_count_as_the_described_plus_symbol_only():
            '<path d="M 8 12 H 18 M 13 7 V 17" fill="none" stroke="black"/></svg>')
     validate_svg_assertions(svg, assertions)
     with pytest.raises(DescriptionRejected):
-        validate_svg_assertions(svg.replace('</svg>', '<path d="M 8 25 H 18"/></svg>'), assertions)
+        validate_svg_assertions(svg.replace('</svg>', '<path d="M 8 25 H 18" fill="none" stroke="black"/></svg>'), assertions)
 
 
 def test_composite_shape_words_declare_the_native_objects_and_reject_extras():

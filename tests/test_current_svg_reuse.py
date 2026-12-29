@@ -256,8 +256,13 @@ def test_real_sample_run_follows_raster_and_next_attempt_reuses_saved_svg(manage
     restored = gui.Jobs(manager.directory)
     restored.project_directory = manager.project_directory
     try:
-        retry = restored.editable(result['id'])
+        # An editable retry deliberately retains the user's explicit template.
+        # Exercise automatic reuse with a fresh upload of the same source;
+        # explicit-template persistence has its own regression above.
+        uploaded = restored.upload('contrast.png', (fixture/'source.png').read_bytes())
+        retry = restored.jobs[uploaded['id']]
         retry['description']=description
+        assert not gui.explicit_sample_selected(retry)
         restored.use_best_svg(retry)
         chosen = restored.folder(retry['id'])/'sample.svg'
         if chosen.read_bytes() == saved:

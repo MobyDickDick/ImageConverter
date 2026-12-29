@@ -80,7 +80,8 @@ def description_object_limits(text):
         if valve.get('label'):
             inventory['text'] = 1
         return inventory
-    words = re.sub(r'"[^"\n]*"|„[^“\n]*“', '', text).casefold()
+    from src.iCCModules.imageCompositeConverterDescriptionScene import mask_symbol_construction_lines
+    words = re.sub(r'"[^"\n]*"|„[^“\n]*“', '', mask_symbol_construction_lines(text)).casefold()
     from src.iCCModules.imageCompositeConverterDescriptionScene import mask_symmetry_line_references, mask_handle_line_appositions
     words = mask_handle_line_appositions(mask_symmetry_line_references(words))
     # Keep the fitter's original wording intact; this is an inventory synonym.
