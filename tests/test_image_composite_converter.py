@@ -7864,17 +7864,18 @@ def test_parse_description_uses_xml_loaded_variant_descriptions() -> None:
 
 
 @pytest.mark.blocking_conversion
-def test_parse_description_manual_review_clears_default_label_for_unclassified_sia_symbol() -> None:
+def test_parse_description_rejects_unclassified_sia_placeholder_before_default_label() -> None:
     mapping = conv._loadDescriptionMappingFromXml(
         "artifacts/images_to_convert/Finale_Wurzelformen_V3.xml"
     )
     ref = conv.Reflection(mapping)
 
-    _desc, params = ref.parse_description("AC0561_sia_S", "AC0561_sia_S.jpeg")
+    from src.iCCModules.imageCompositeConverterSimilarity import SimilarityReferenceError
 
-    assert params["mode"] in {"manual_review", "auto"}
-    assert params["label"] in {"", "M"}
-    assert "familienzuordnung" in str(params.get("review_reason", "")).lower()
+    # A documented placeholder cannot authorize geometry or a default M.
+    # Keep the real catalog input subject to the same strict rule as aliases.
+    with pytest.raises(SimilarityReferenceError, match="Platzhalterbeschreibung: fachliche Beschreibung fehlt"):
+        ref.parse_description("AC0561_sia_S", "AC0561_sia_S.jpeg")
 
 
 def test_load_description_mapping_from_xml_falls_back_to_descriptions_directory() -> None:

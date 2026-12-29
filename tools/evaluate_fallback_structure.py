@@ -282,17 +282,51 @@ def evaluate_cli(inputs, output, seconds=8., max_seconds=10., modes=('off', 'com
     return results
 
 
+def placeholder_rejection(inputs, output, case, row):
+    """Require actual CLI rejection evidence for an unclassified frozen input."""
+    from src.iCCModules.imageCompositeConverterSimilarity import resolve_catalog_similarity_description
+    from src.iCCModules.imageCompositeConverterSimilarity import SimilarityReferenceError
+    import csv
+    description = (inputs/case['case_id']/'description.txt').read_text(encoding='utf-8')
+    try:
+        resolve_catalog_similarity_description(description, Path(__file__).resolve().parents[1])
+        return False
+    except SimilarityReferenceError as exc:
+        if not str(exc).startswith('Platzhalterbeschreibung:'):
+            return False
+    if row.get('output_svg') or row.get('model_confirmed') or row.get('satisfactory'):
+        raise AssertionError('Placeholder input must not produce an accepted construction')
+    report = output/row['arm']/case['case_id']/'conversion/reports/batch_failure_summary.csv'
+    if not report.is_file():
+        raise AssertionError('Missing placeholder rejection evidence')
+    with report.open(encoding='utf-8-sig', newline='') as stream:
+        errors = list(csv.DictReader(stream, delimiter=';'))
+    if not any(r.get('reason') == 'SimilarityReferenceError'
+               and r.get('details', '').startswith('Platzhalterbeschreibung:') for r in errors):
+        raise AssertionError('Missing explicit placeholder rejection')
+    return True
+
+
 def validate_cli_results(inputs, output, manifest, results):
-    # Require the circle and both new complete native groups through the real
-    # CLI. The tool/flame motif remains negative; pixel passes remain drafts.
+    # Classified inputs still require actual CLI geometry and independent gates.
+    # Placeholder inputs require explicit rejection; tool/flame models stay drafts.
     from tools.evaluate_svg_text_baseline import render_librsvg
     from src.iCCModules.imageCompositeConverterFallbackGroups import check_relations
     from src.iCCModules.imageCompositeConverterDescriptionLanguage import validate_svg_assertions
     from src.iCCModules.imageCompositeConverterSimilarity import resolve_catalog_similarity_description
-    if any(r.get('blocked_svg_reads') or 'output_svg' not in r for r in results):
+    if any(r.get('blocked_svg_reads') for r in results):
         raise AssertionError('CLI output/reference-access regression')
+    cases = {case['case_id']: case for case in manifest['cases']}
+    rejected = set()
+    for row in results:
+        if placeholder_rejection(inputs, output, cases[row['case_id']], row):
+            rejected.add((row['case_id'], row['arm']))
+        elif not row.get('output_svg'):
+            raise AssertionError('CLI output/reference-access regression')
     for case in manifest['cases'][:3]:
         row=next(r for r in results if r['case_id']==case['case_id'] and r['arm']=='combined')
+        if (case['case_id'], 'combined') in rejected:
+            continue
         path=output/'combined'/row['output_svg']
         image=cv2.imread(str(inputs/case['case_id']/'original.jpg'))
         svg=path.read_text(encoding='utf-8')

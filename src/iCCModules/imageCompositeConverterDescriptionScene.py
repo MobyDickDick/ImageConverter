@@ -77,37 +77,12 @@ def mask_handle_line_appositions(text):
     return ''.join(chars)
 
 
-def mask_symbol_construction_lines(text):
-    """Symbol construction bars are not independently declared scene lines.
-
-    Mask only an explicit plus/minus subject and its construction clause.
-    Keep offsets and subsequent sentences (including independent lines).
-    Run before removing quoted signs, which identify the owning symbol.
-    """
-    chars = list(text)
-    for name, sign, count in (('plus', r'\+', r'(?:zwei|2)'),
-                              ('minus', '[−-]', r'(?:einer|einem|einen|eine|ein|1)')):
-        symbol = (r'(?:["„]'+sign+r'["“]\s*(?:-?\s*zeichen)?|'+name+
-                  r'(?:\s*-?\s*zeichen)?)')
-        modifiers = (r'(?:(?:horizontal|vertikal|waagerecht|waagrecht|senkrecht|'
-                     r'gerad|dünn|schmal|breit|kurz|lang|abgeschnitten|gezeichnet|'
-                     r'grau|dunkelgrau|hellgrau|schwarz|weiß|weiss|rot|blau|grün)[enrms]*\s+){0,6}')
-        pattern = (r'\b(?:das|ein|eine|einem|einen)\s+'+symbol+
-                   r'\s*,?\s*(?:(?:welches|das)\s+)?'
-                   r'(?:besteht\s+aus|bestehend\s+aus|wird\s+aus)\s+'
-                   r'(?P<bars>'+count+r'\s+'+modifiers+r'(?:linien|linie|strichen|strich|balken)\b)')
-        for match in re.finditer(pattern, text, re.I):
-            start, end = match.span('bars')
-            chars[start:end] = ' '*(end-start)
-    return ''.join(chars)
-
-
 def mentions(description):
     """Offsets always refer to the supplied text, never a normalized copy."""
     text = str(description or '')
     # Replace quoted labels with spaces so their offsets and case stay intact.
     words = mask_handle_line_appositions(mask_symmetry_line_references(re.sub(
-        r'"[^"\n]*"|„[^“\n]*“', lambda m: ' '*len(m[0]), mask_symbol_construction_lines(text))))
+        r'"[^"\n]*"|„[^“\n]*“', lambda m: ' '*len(m[0]), text)))
     result = []
     for match in MENTION.finditer(words):
         before = words[:match.start()]
@@ -432,6 +407,16 @@ def description_scene(description, assertions, program=None):
                 name == 'parallel' and assertions.get('hollow_cross_panel') or
                 name == 'contact' and assertions.get('symmetric_circle_lines', {}).get('touches_rim')):
             uncompiled.append(name)
+    from src.iCCModules.imageCompositeConverterDescriptionClauses import half_turn_variant_span
+    half_turn = half_turn_variant_span(description)
+    if half_turn:
+        for relation in relations:
+            if (relation['kind']=='attached' and relation.get('direction') is not None
+                    and relation.get('evidence')
+                    and all(e['end']<=half_turn[0] for e in relation['evidence'])):
+                # Compile the final pose, just as the native renderer does.
+                # Claims stated after the variant directive are already final.
+                relation['direction'] = (relation['direction']+math.pi) % (2*math.pi)
     return dict(schema=SCHEMA, source=dict(text=description,
                 sha256=hashlib.sha256(description.encode('utf-8')).hexdigest()),
                 objects=objects, inventory=dict(inventory), groups=groups, relations=relations, symmetry_axes=axes,

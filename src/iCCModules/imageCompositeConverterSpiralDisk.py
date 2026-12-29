@@ -115,8 +115,20 @@ def fit_spiral_disk(width, height, *, description, image, render_fn, error_fn):
         return error_fn(np.ascontiguousarray(np.rot90(reference, -turns)),
                         np.ascontiguousarray(np.rot90(raster, -turns)))
 
+    from src.iCCModules.imageCompositeConverterLineEvidence import line_evidence
+    original_lines = line_evidence(pixels.astype(np.uint8))
+
+    def source_lines(raster):
+        return original_lines.measure(np.ascontiguousarray(np.rot90(raster, -turns)))
+
+    def source_quality(svg, raster):
+        from src.iCCModules.imageCompositeConverterAdaptiveSearch import vector_candidate_quality
+        original = np.ascontiguousarray(np.rot90(raster, -turns))
+        return vector_candidate_quality(pixels, original, _orient_svg(svg, turns, width, height))['passed']
+
     result = _fit_up(canonical.shape[1], canonical.shape[0], pixels=canonical,
-                     render_fn=render_canonical, error_fn=source_error)
+                     render_fn=render_canonical, error_fn=source_error, source_quality=source_quality,
+                     source_lines=source_lines)
     if result is not None:
         result['svg'] = _orient_svg(result['svg'], turns, width, height)
         result['rendered'] = np.ascontiguousarray(np.rot90(result['rendered'], -turns))
@@ -161,7 +173,7 @@ def _orient_svg(svg, turns, width, height):
     return ET.tostring(root, encoding='unicode')+'\n'
 
 
-def _fit_up(width, height, *, pixels, render_fn, error_fn):
+def _fit_up(width, height, *, pixels, render_fn, error_fn, source_quality=None, source_lines=None):
     mask = (np.min(pixels, axis=2) < 220).astype(np.uint8)
     contours = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0]
     if not contours:
@@ -264,9 +276,35 @@ def _fit_up(width, height, *, pixels, render_fn, error_fn):
     scales[13] = .35
     scales[14] = .03
     scales[11] = .01
-    result = _register(p/scales,17,lambda q: build(q*scales),lambda q: valid(q*scales),
+    if source_lines is None:
+        from src.iCCModules.imageCompositeConverterLineEvidence import line_evidence
+        source_lines = line_evidence(pixels.astype(np.uint8)).measure
+
+    def line_reserve(raster):
+        return sum(max(0., line['loss']-.4) for line in source_lines(raster)['lines'] if line['reliable'])
+
+    def satisfactory(parameters, measured):
+        # Native antialiasing can barely pass while independent rendering loses
+        # the same thin source stroke. Keep a reserve before early acceptance.
+        if line_reserve(measured[3]) > 0:
+            return False
+        if source_quality is not None:
+            return source_quality(measured[2], measured[3])
+        from src.iCCModules.imageCompositeConverterAdaptiveSearch import vector_candidate_quality
+        return vector_candidate_quality(pixels, measured[3], measured[2])['passed']
+
+    # Use original-frame line evidence even when fitting a rotated canonical
+    # model. The same source scope supplies both the loss and acceptance gate.
+    from src.iCCModules.imageCompositeConverterAdaptiveSearch import current_search
+    session = current_search()
+    fit_budget = max(1, session.render_budget-session.renderings-12) if session else None
+    # Do not seed the coordinate order with invisible least-squares roundoff.
+    initial = np.round(p/scales, 4)
+    result = _register(initial,17,lambda q: build(q*scales),lambda q: valid(q*scales),
                        pixels.astype(np.uint8),render_fn,error_fn,'raster_spiral_disk_registration',
-                       preserve_initial_error=True)
+                       preserve_initial_error=True, stall_seconds=2., max_evaluations=fit_budget,
+                       loss_fn=lambda reference,raster:float(np.mean((reference.astype(float)-raster.astype(float))**2))+30*line_reserve(raster),
+                       satisfactory_fn=satisfactory, eager_satisfactory=True)
     if result is not None:
         result['parameters'] = (np.array(result['parameters'])*scales).tolist()
     if result is None:

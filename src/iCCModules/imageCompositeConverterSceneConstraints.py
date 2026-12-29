@@ -224,11 +224,12 @@ def unresolved_symmetry(description, axes, relations=()):
 
 
 def axial_relations(description, objects):
-    """Bind a line on a circle's axis without mirroring unrelated text/objects."""
+    """Bind a line on its circle/square axis without mirroring unrelated text."""
     from src.iCCModules.imageCompositeConverterDescriptionClauses import subject_clauses
     circles = [o for o in objects if o['kind']=='circle']
     lines = [o for o in objects if o['kind']=='line']
-    if len(circles)!=1 or len(lines)!=1:
+    squares = [o for o in objects if o['kind']=='square']
+    if (len(circles)!=1 and len(squares)!=1) or len(lines)!=1:
         return []
     result = []
     for clause in subject_clauses(description):
@@ -236,7 +237,7 @@ def axial_relations(description, objects):
         form_axis = re.fullmatch(r'die\s+form\s+ist\s+(?:spiegel|achsen)?symmetrisch\s+'
             r'(?:bezüglich|in\s+bezug\s+auf)\s+eine[r]?\s+'
             r'(horizontal[enrms]*|waagerecht[enrms]*|vertikal[enrms]*|senkrecht[enrms]*)\s+symmetrieachse',text)
-        if (form_axis and any(o['kind']=='text' for o in objects)
+        if (form_axis and len(circles)==1 and any(o['kind']=='text' for o in objects)
                 and all(o['kind'] in {'circle','line','text'} for o in objects)):
             angle = math.pi/2 if re.match(r'vertikal|senkrecht',form_axis[1]) else 0.
             orientation = lines[0].get('orientation')
@@ -244,8 +245,12 @@ def axial_relations(description, objects):
                 result.append(dict(kind='axial',objects=[circles[0]['id'],lines[0]['id']],
                     evidence=[dict(start=clause['start'],end=clause['end'],text=clause['text'])]))
         if re.fullmatch(r'(?:der|die)\s+(?:griff|linie)\s+liegt\s+auf\s+einer\s+'
-                        r'symmetrieachse\s+des\s+kreises',clause['text'],re.I):
-            result.append(dict(kind='axial',objects=[circles[0]['id'],lines[0]['id']],
+                        r'symmetrieachse\s+des\s+(kreises|quadrats)',clause['text'],re.I):
+            noun = re.search(r'(kreises|quadrats)$',clause['text'].strip(),re.I)[1].casefold()
+            parents = circles if noun=='kreises' else squares
+            if len(parents)!=1:
+                continue
+            result.append(dict(kind='axial',objects=[parents[0]['id'],lines[0]['id']],
                 evidence=[dict(start=clause['start'],end=clause['end'],text=clause['text'])]))
     return result
 

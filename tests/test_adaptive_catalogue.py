@@ -163,3 +163,16 @@ def test_more_passes_require_no_longer_total_time_and_no_lost_case():
         if row['arm'] == 'learned':
             row['total_seconds'] = 3.
     assert not compare([report], manifest)['ap4_quality_target_met']
+
+
+def test_historical_pixel_pass_must_also_preserve_current_line_constraints():
+    from tools.run_plan_b_variations import render, measure_quality
+    source = ('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="60">'
+              '<rect x="3" y="3" width="40" height="50" fill="#777777"/>'
+              '<line x1="55" y1="30" x2="72" y2="30" stroke="#555555" stroke-width="1.5"/></svg>')
+    image = render(source, 80, 60)
+    missing_line = source[:source.index('<line')]+ '</svg>'
+    assert measure_quality(image, missing_line)['satisfactory']
+    assert catalogue.current_native_constraints(image, source, render)['passed']
+    old = catalogue.current_native_constraints(image, missing_line, render)
+    assert not old['passed'] and not old['line_structure_passed']

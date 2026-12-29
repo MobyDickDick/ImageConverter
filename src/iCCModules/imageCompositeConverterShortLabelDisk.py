@@ -17,6 +17,23 @@ from src.iCCModules.imageCompositeConverterPrimitiveScene import _local_quality
 from src.iCCModules.imageCompositeConverterAdaptiveSearch import current_search,pixel_quality
 
 
+def _prefer_short_label_fit(candidate, incumbent, image, *, script=False):
+    if incumbent is None:
+        return True
+    session = current_search()
+    if session is not None and session.is_reference(image):
+        # Whole-image pixel error can improve while a supported source stroke
+        # deteriorates. Preserve full-scene acceptance before comparing error.
+        from src.iCCModules.imageCompositeConverterAdaptiveSearch import vector_candidate_quality
+        quality = [vector_candidate_quality(image,result['rendered'],result['svg'])
+                   for result in (candidate,incumbent)]
+    else:
+        check_quality = pixel_quality if session or script else _local_quality
+        quality = [check_quality(image,result['rendered']) for result in (candidate,incumbent)]
+    passed = [bool(q and q['passed']) for q in quality]
+    return passed[0] if passed[0] != passed[1] else candidate['error'] < incumbent['error']
+
+
 def fit_short_label_disk(width, height, *, description, image, render_fn, error_fn):
     text = normalize_description(description)
     words = text.casefold()
@@ -27,20 +44,44 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
     content = re.sub(r'\b(?:kein(?:e[nrms]?)?|ohne)\s+(?:griff|kelle|anschlüsse|anbauteile)\b', '', words)
     detached = ('keine anschlüsse' in words or bool(re.search(
         r'\bkein griff\b.*\bkeine weiteren anbauteile\b', words)))
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions,DescriptionRejected
+    assertions = description_assertions(text)
+    session = current_search()
+    effective = ((getattr(session,'description_assertions',None) or {})
+                 if session is not None and session.is_reference(image) else assertions)
+    relations = effective.get('description_scene',{}).get('relations',[])
+    directions = [r.get('direction') for r in relations if r.get('kind')=='attached'
+                  and r.get('objects')==['circle_0','line_0'] and r.get('direction') is not None]
+    bound_top = (effective.get('objects')=={'circle':1,'line':1,'text':1}
+                 and bool(directions)
+                 and all(abs(np.sin(direction)+1)<1e-6 for direction in directions))
+    top_stem = bound_top
     bottom_stem = bool(re.search(r'\bgriff\b[^.]*\bnach unten\b',words))
     if bottom_stem:
         content = re.sub(r'\bgriff\b[^.]*\bnach unten\b','',content)
         content = re.sub(r'der griff liegt auf einer symmetrieachse des kreises\.?','',content)
+    if top_stem:
+        # Admit only the effective, uniquely bound upper handle. Text is never rotated.
+        content = re.sub(r'\bgriff(?:e[nrs]?)?\b','',content)
+    attached_stem = bottom_stem or top_stem
+    stem_sign = -1 if top_stem else 1
     if (len(labels) != 1 or not re.search(r'\b(?:kreis|kreisscheibe)\b', words)
-            or 'rand' not in words or not (detached or bottom_stem) or (detached and bottom_stem)
+            or ('rand' not in words and not attached_stem) or not (detached or attached_stem) or (detached and attached_stem)
             or not re.search(r'\b(?:text|beschriftung|inneren)\b', words)
             or re.search(r'\bgriff(?:e[nrs]?)?\b',content)
             or any(token in content for token in ('zusätzlich', 'verlauf', 'dreieck', 'ohne beschriftung'))):
         return None
     label = escape(labels[0])
     script = re.fullmatch(r'([A-Za-z0-9]{2,4})([\^_])([0-9])',labels[0])
-    from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions,DescriptionRejected
-    for claim in description_assertions(text).get('counts',[]):
+    paint_claims = list(assertions.get('scoped_paint',[]))
+    session = current_search()
+    if session is not None and session.is_reference(image):
+        # A legacy alias can add a handle without repeating its parent's rim
+        # adjective. The effective inherited contract remains binding.
+        paint_claims.extend((getattr(session,'description_assertions',None) or {}).get('scoped_paint',[]))
+    gray_rim = any(claim.get('kind')=='circle' and claim.get('stroke_family')=='gray'
+                   and 0 in claim.get('indices',[]) for claim in paint_claims)
+    for claim in assertions.get('counts',[]):
         if claim['kind']=='circle' and claim['count']!=1:
             if current_search():
                 raise DescriptionRejected(f"object_count:circle:{claim['count']}:1")
@@ -57,15 +98,16 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
         return None
     outline = max(contours, key=cv2.contourArea)
     x,y,w,h = cv2.boundingRect(outline)
-    if not bottom_stem and not .85 < w/h < 1.18:
+    if not attached_stem and not .85 < w/h < 1.18:
         return None
     silhouette = np.zeros_like(mask)
     cv2.drawContours(silhouette, [outline], -1, 1, -1)
     if np.count_nonzero(mask & ~silhouette) > max(2, silhouette.sum()*.005):
         return None
     contour = outline[:,0].astype(float)+.5
-    if bottom_stem:
-        contour = contour[(contour[:,1]<y+w*.5)|(np.abs(contour[:,0]-(x+w/2))>w*.2)]
+    if attached_stem:
+        body_half = contour[:,1]>y+h-w*.5 if top_stem else contour[:,1]<y+w*.5
+        contour = contour[body_half|(np.abs(contour[:,0]-(x+w/2))>w*.2)]
         if len(contour)<12:
             return None
     coef = np.linalg.lstsq(np.c_[2*contour,np.ones(len(contour))],(contour**2).sum(axis=1),rcond=None)[0]
@@ -74,18 +116,24 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
     if radius < 5 or np.abs(np.linalg.norm(contour-[cx,cy],axis=1)-radius).mean() > max(.65,radius*.035):
         return None
     stem_end = stem_width = stem_color = None
-    if bottom_stem:
-        start = int(np.ceil(cy+radius+1))
-        sy,sx = np.where(mask[start:])
+    if attached_stem:
+        start = 0 if top_stem else int(np.ceil(cy+radius+1))
+        stop = int(np.floor(cy-radius-1)) if top_stem else height
+        if not 0 <= start < stop <= height:
+            return None
+        region = mask[start:stop]
+        sy,sx = np.where(region)
         if not len(sy):
             return None
         left,right = sx.min(),sx.max()+1
-        if (right-left>radius*.45 or abs((left+right)/2-cx)>radius*.12 or sy.min()>0
-                or not np.array_equal(np.unique(sy),np.arange(sy.max()+1))
-                or mask[start:start+sy.max()+1,left:right].mean()<.85):
+        connected = sy.max()==stop-start-1 if top_stem else sy.min()==0
+        if (right-left>radius*.45 or abs((left+right)/2-cx)>radius*.12 or not connected
+                or not np.array_equal(np.unique(sy),np.arange(sy.min(),sy.max()+1))
+                or region[sy.min():sy.max()+1,left:right].mean()<.85):
             return None
-        stem_end,stem_width = float(start+sy.max()+1),float(right-left)
-        stem_color = np.percentile(pixels[start:][mask[start:].astype(bool)],15,axis=0)
+        stem_end = float(sy.min()) if top_stem else float(start+sy.max()+1)
+        stem_width = float(right-left)
+        stem_color = np.percentile(pixels[start:stop][region.astype(bool)],15,axis=0)
     yy,xx = np.indices((height,width),dtype=float)
     radial = np.hypot(xx+.5-cx,yy+.5-cy)
     body = pixels[(radial > radius*.66)&(radial < radius*.8)]
@@ -154,14 +202,7 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
     glyph_diagnostics = {}
 
     def prefer(candidate, incumbent):
-        if incumbent is None:
-            return True
-        # Absolute color error can favor a pale fill across the foreground
-        # threshold. Prefer an already valid pixel fit before comparing error.
-        check_quality = pixel_quality if current_search() or script else _local_quality
-        quality = [check_quality(np.asarray(image), result['rendered']) for result in (candidate,incumbent)]
-        passed = [bool(q and q['passed']) for q in quality]
-        return passed[0] if passed[0] != passed[1] else candidate['error'] < incumbent['error']
+        return _prefer_short_label_fit(candidate,incumbent,np.asarray(image),script=bool(script))
 
     def validate_glyphs(fitted, blank, positions=None):
         predicted = (np.mean(blank.astype(float)-fitted['rendered'].astype(float),axis=2)>45)&(radial<radius*.8)
@@ -221,13 +262,17 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
             model += f'_index_pose_{script_seed}'
         pose_boxes = script_box_models[script_seed] if script else None
         base_geometry_count = (8 if separate else 9)+5*bool(script)
-        geometry_count = base_geometry_count+2*bottom_stem
+        geometry_count = base_geometry_count+2*attached_stem
         progress('short_label_disk',event='model_started',model=model)
 
         def build(p, blank=False):
             p = np.asarray(p)
             cx,cy,r,sw,tx,ty,size,spacing = p[:8]
             fill,rim,color = p[geometry_count:geometry_count+9].reshape(-1,3)
+            if gray_rim:
+                # An explicitly gray rim has one brightness degree of freedom.
+                # JPEG tint and independent channel moves cannot add chroma.
+                rim = np.full(3, np.mean(rim))
             def glyph(x, value, y=ty, font_size=size, width_scale=None,stroke_width=0.):
                 style = f'font-family="Arial" font-weight="{weight}" font-size="{font_size:.4f}" text-anchor="middle" fill="{_hex(color)}"'
                 if stroke_width>1e-6:
@@ -247,7 +292,7 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
                 glyphs = glyph(tx,label)
             return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}">'
                     f'<rect width="{width}" height="{height}" fill="#ffffff"/>'
-                    +(f'<line x1="{cx:.4f}" y1="{cy+r:.4f}" x2="{cx:.4f}" y2="{p[base_geometry_count]:.4f}" stroke="{_hex(p[-3:])}" stroke-width="{p[base_geometry_count+1]:.4f}"/>' if bottom_stem else '')
+                    +(f'<line x1="{cx:.4f}" y1="{cy+stem_sign*r:.4f}" x2="{cx:.4f}" y2="{p[base_geometry_count]:.4f}" stroke="{_hex(p[-3:])}" stroke-width="{p[base_geometry_count+1]:.4f}"/>' if attached_stem else '')
                     +f'<circle cx="{cx:.4f}" cy="{cy:.4f}" r="{r:.4f}" fill="{_hex(fill)}" stroke="{_hex(rim)}" stroke-width="{sw:.4f}"/>'
                     +('' if blank is True else glyphs)+'</svg>')
 
@@ -271,7 +316,7 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
             # Reuse the otherwise unused native-run spacing slot for its width.
             p[7] = 100.
             p = np.r_[p[:9],ix+iw/2,iy+ih,min(ih*1.35,p[6]*.85),0.,0.,p[9:]]
-        if bottom_stem:
+        if attached_stem:
             p = np.r_[p[:base_geometry_count],stem_end,stem_width,p[base_geometry_count:],stem_color]
         p[2] = min(p[2],cx,width-cx,cy,height-cy)-p[3]/2-1e-4
         for _ in range(3):
@@ -305,7 +350,8 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
                     and (not script or (tx<p[9]<cx+r and 1.5<=p[11]<size*.9
                          and 0<=p[12]<=min(.5,size*.08) and 0<=p[13]<=min(.5,p[11]*.08)
                          and (p[10]<ty if script[2]=='^' else p[10]>ty)))
-                    and (not bottom_stem or (cy+r+.5<p[base_geometry_count]<=height
+                    and (not attached_stem or ((0<=p[base_geometry_count]<cy-r-.5 if top_stem
+                         else cy+r+.5<p[base_geometry_count]<=height)
                          and .3<=p[base_geometry_count+1]<r*.45))
                     and np.all((p[geometry_count:]>=0)&(p[geometry_count:]<=255)))
 
@@ -346,7 +392,7 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
         for weight in (400,700)) if script else ((False,400),(False,700),(True,400),(True,700)))
     session = current_search()
     font_render_limit = (max(32, (session.render_budget-session.renderings)//8)
-                         if session and not bottom_stem and not script else None)
+                         if session and not attached_stem and not script else None)
     finish_models_before = session.finish_model_searches if session else False
     schedule_start = len(session.scheduler_history) if session else 0
     if session:
@@ -396,14 +442,14 @@ def fit_short_label_disk(width, height, *, description, image, render_fn, error_
     # Keep established successful fits unchanged. Unequal glyph advances and
     # intermediate stroke weights matter at small sizes; explore them only
     # when none of the original four models passes the same silhouette test.
-    if not bottom_stem and not script and (best is None or (current_search() and not pixel_quality(image,best['rendered'])['passed'])):
+    if not attached_stem and not script and (best is None or (current_search() and not pixel_quality(image,best['rendered'])['passed'])):
         if session:
             # Completion order is a timing artifact. Refine the strongest
             # measured glyph hypothesis first, rather than the fastest loser.
             rejected_glyph_models.sort(key=lambda item:item[1]['error'])
         refinements = {weight:_refine_glyphs_steps(candidate, width, height, labels[0], weight,
                                                  np.asarray(image), render_fn, error_fn,
-                                                 glyph_validator=validate_glyphs, observed_mask=observed)
+                                                 glyph_validator=validate_glyphs, observed_mask=observed, gray_rim=gray_rim)
                        for weight,candidate in rejected_glyph_models}
         refined_models = (schedule_models(refinements, session, source='short_label_glyphs',emit=progress)
                           if session else ((weight,drain(job)) for weight,job in refinements.items()))
@@ -438,7 +484,7 @@ def _refine_glyphs(candidate, width, height, label, weight, image, render_fn, er
 
 
 def _refine_glyphs_steps(candidate, width, height, label, weight, image, render_fn, error_fn,
-                        *, glyph_validator=None, observed_mask=None):
+                        *, glyph_validator=None, observed_mask=None, gray_rim=False):
     """Refine bounded native glyph positions and stroke weight from a rejected fit."""
     root = ET.fromstring(candidate['svg'])
     texts = [e for e in root.iter() if e.tag.endswith('text')]
@@ -455,6 +501,8 @@ def _refine_glyphs_steps(candidate, width, height, label, weight, image, render_
         cx,cy,r,sw = p[:4]
         ty,size,stroke = p[4+n:7+n]
         fill,rim,color = p[geometry_count:].reshape(-1,3)
+        if gray_rim:
+            rim = np.full(3, np.mean(rim))
         glyphs = ''.join(f'<text x="{p[4+i]:.4f}" y="{ty:.4f}" font-family="Arial" '
                          f'font-weight="{weight}" font-size="{size:.4f}" text-anchor="middle" '
                          f'fill="{_hex(color)}" stroke="{_hex(color)}" stroke-width="{stroke:.4f}" '

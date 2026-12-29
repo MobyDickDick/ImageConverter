@@ -1,6 +1,6 @@
 {
   "schema_version": "diagonal_square_kelle_recheck_manifest_v1",
-  "description": "Kelle mit Quadrat anstelle von Kreis oben. Geometrische Variante: Hauptdiagonal gespiegelt. Der Griff liegt auf einer Symmetrieachse des Kreises.",
+  "description": "Kelle mit einem gefüllten Quadrat mit Randkontur und mittigem waagerechtem Griff nach rechts. Im Quadrat steht als helle aufrechte Innenmarkierung der horizontale Text \"T\". Der Griff liegt auf einer Symmetrieachse des Quadrats. Weißer Hintergrund. Lage, Abmessungen, Strichbreiten, Schriftgröße und Farben ergeben sich aus dem Bild.",
   "provenance": {
     "commit": "bd1b1626181f48aed43070752dbe4e46dd0a0165",
     "baseline_mode": "CLI ablation with main-diagonal square topology disabled; all other runtime paths unchanged",
@@ -30,5 +30,10 @@
       "before_svg": "before/renamed_holdout_large.svg",
       "after_svg": "after/renamed_holdout_large.svg"
     }
-  ]
+  ],
+  "description_revision": {
+    "reason": "Explicit user correction: declare the T interior mark and bind the handle symmetry to the square.",
+    "previous_description": "Kelle mit Quadrat anstelle von Kreis oben. Geometrische Variante: Hauptdiagonal gespiegelt. Der Griff liegt auf einer Symmetrieachse des Kreises.",
+    "historical_image_and_svg_bytes_unchanged": true
+  }
 }

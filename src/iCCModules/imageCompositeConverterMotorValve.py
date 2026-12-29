@@ -110,6 +110,9 @@ def fit_motor_valve(width, height, *, description, image, render_fn, error_fn):
 
     def build(v, blank=False):
         ax,ay,lx,lt,lb,tl,tr,ty,bl,br,by,cx,cy,r,sw,tx,baseline,size,bw,cw = v[:20]
+        # The declared horizontal connector shares its axis with the disk
+        # centre and the common wing apex throughout registration.
+        cy = ay
         low,high,edge,body,rim,ink,line = v[20:].reshape(-1,3)
         triangles = ((ax,ay,lx,lt,lx,lb),(ax,ay,tl,ty,tr,ty),(ax,ay,bl,by,br,by))
         shapes = ''.join(f'<path d="M {a:.5f} {b:.5f} L {c:.5f} {d:.5f} L {e:.5f} {f:.5f} Z" '
@@ -126,6 +129,9 @@ def fit_motor_valve(width, height, *, description, image, render_fn, error_fn):
 
     def valid(v):
         ax,ay,lx,lt,lb,tl,tr,ty,bl,br,by,cx,cy,r,sw,tx,baseline,size,bw,cw = v[:20]
+        # The declared horizontal connector shares its axis with the disk
+        # centre and the common wing apex throughout registration.
+        cy = ay
         return (np.isfinite(v).all() and lx < ax < cx-r and tl < ax < tr and bl < ax < br
             and ty < ay < by and lt < ay < lb and abs(ay-cy) < r*.15
             and r > 4 and 0 <= cx-r-sw/2 and cx+r+sw/2 <= width
@@ -167,8 +173,15 @@ def fit_motor_valve(width, height, *, description, image, render_fn, error_fn):
         return bool((ref&~cover).sum()<=max(3,ref.sum()*.015)
                     and (out&~reverse).sum()<=max(3,out.sum()*.015))
 
+    # Preserve the established schedule when its full work fits. With a
+    # constrained allowance, reach fine geometry before repeating coarse work;
+    # do not let font-dependent SVG fingerprints reshuffle that short prefix.
+    from src.iCCModules.imageCompositeConverterAdaptiveSearch import current_search
+    session = current_search()
+    limited = session is not None and session.render_budget-session.renderings < 16*len(p)
     result = _register(p,geometry_count,build,valid,image,render_fn,error_fn,'raster_motor_valve_v1',
-                       satisfactory_fn=satisfactory, eager_satisfactory=True, reconsider_after=0)
+                       satisfactory_fn=satisfactory, eager_satisfactory=True, reconsider_after=0,
+                       coordinate_sweeps=1 if limited else 2, seeded_order=not limited)
     if result is None or not satisfactory(np.asarray(result['parameters']),
                                          (0.,result['error'],result['svg'],result['rendered'])):
         return None

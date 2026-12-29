@@ -77,3 +77,58 @@ def test_independent_topology_checker_rejects_missing_wing_and_wrong_letter():
     root.remove(root.findall('{*}path')[0])
     assert symbol_semantics(ET.tostring(root,encoding='unicode'),'R')==0
     assert symbol_semantics(svg.replace('>R</text>','>M</text>'),'R')==0
+
+
+def test_independent_motor_decoder_accepts_only_an_exact_intrinsic_viewport_clip():
+    source = (FOLDER/'independent.svg').read_text(encoding='utf-8')
+    for fault in (None, 'smaller', 'transformed', 'object_space', 'viewbox'):
+        root = ET.fromstring(source)
+        root.set('clip-path', 'url(#viewport)')
+        ns = '{http://www.w3.org/2000/svg}'
+        clip = ET.SubElement(ET.SubElement(root, ns+'defs'), ns+'clipPath', id='viewport')
+        rect = ET.SubElement(clip, ns+'rect', x='0', y='0', width=root.get('width'), height=root.get('height'))
+        if fault == 'smaller':
+            rect.set('height', '1')
+        elif fault == 'transformed':
+            rect.set('transform', 'translate(0 10)')
+        elif fault == 'object_space':
+            clip.set('clipPathUnits', 'objectBoundingBox')
+        elif fault == 'viewbox':
+            root.set('viewBox', '0 0 1 1')
+        assert symbol_semantics(ET.tostring(root, encoding='unicode'), 'R') == float(fault is None), fault
+
+
+def test_bounded_motor_control_preserves_horizontal_axis_and_full_description(request):
+    import json
+    from src.iCCModules.imageCompositeConverterAdaptiveSearch import ImageSearch, SearchPolicy, image_search, tracked_renderer
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions, validate_svg_assertions
+    prior = ROOT/'artifacts/evaluation/scheduler_search_v1'
+    case = json.loads((prior/'report.json').read_text(encoding='utf-8'))['cases'][1]
+    image = cv2.imread(str(prior/case['image']))
+    session = ImageSearch(SearchPolicy(seconds=15, max_seconds=15, minimum_seconds=15), seed=17, render_budget=256)
+    session.bind_reference(image)
+    with image_search(session):
+        result = fit(image, case['description'], tracked_renderer(render))
+    assert result is not None, session.report()
+    validate_svg_assertions(result['svg'], description_assertions(case['description']))
+    assert measure_quality(image, result['svg'])['satisfactory']
+    assert symbol_semantics(result['svg']) == 1.
+    assert session.renderings <= 256
+    anchor, improvements = float('inf'), 0
+    for attempt in session.attempts:
+        if (attempt.get('event') != 'candidate_measured'
+                or attempt.get('scope') != 'intermediate'
+                or attempt.get('objective') != 'raster_motor_valve_v1'):
+            continue
+        error = attempt['error']
+        if not np.isfinite(anchor):
+            anchor = error
+        elif anchor-error >= max(1e-9,abs(anchor)*session.policy.relative_gain):
+            anchor = error
+            improvements += 1
+    assert improvements > 0
+    request.node.user_properties.extend([
+        ('meaningful_improvements', improvements), ('relative_gain', session.policy.relative_gain),
+        ('renderings', session.renderings), ('render_budget', session.render_budget),
+        ('initial_error', result['initial_error']), ('final_error', result['error']),
+    ])

@@ -523,3 +523,285 @@ Dieser auf dem älteren Stand fdacd4a8 rote Fall hat damit zusätzlich zum getre
 Genau `tests/test_sample_alignment.py::test_gui_sample_conversion_uses_the_whole_assembly` wurde auf dem aktuellen Arbeitsstand unter Ubuntu 24.04/Python 3.10 einzeln geprüft: **1 passed in 46.68s**. GitHub-Lauf 52082031619, Job 161040844199, conclusion success, getesteter Commit e2486c5c9. Link: https://github.com/MobyDickDick/ImageConverter/actions/runs/52082031619/job/161040844199 .
 
 Der auf dem älteren Stand rot gemeldete Abschlussgrund interrupted tritt im aktuellen Einzeltest nicht auf. Fertige Konvertierung, bestandene Qualität, erfolgreicher Abschlussgrund, Projektablage und vorhandene Baugruppenausrichtung sind bestätigt. Zusätzlich zum früheren Windows-Einzelnachweis liegt jetzt ein aktueller Linux-GitHub-Nachweis vor. Keine neue Produkt- oder Teständerung nötig; hinzugefügt wurde nur der gezielte Einzelworkflow sample-assembly-single.yml. Keine weiteren Tests ausgeführt, keine Qualitätsgrenzen verändert. Keine neuen Testfälle; new geprüft und leer, bestehender Fall rest. Keine passenden offenen lokalen Fehler entfernt. main unverändert; keine vollständige GitHub-Gesamtabnahme behauptet.
+
+
+## Wieder geöffneter GitHub-Fall: Flammen-Archiv GE0204_S nicht stabil freigegeben
+
+Genau `tests/test_archived_native_models.py::test_archived_native_runtime_passes_the_complete_inventory[GE0204_S-fit_flame_disk]` wurde erneut gezielt unter Linux geprüft. Neuer Einzelworkflow flame-archive-single.yml, getesteter Stand 2920a0af4, Lauf 52082335730, Job 161041804200: **1 failed in 29.79s**, state draft statt passed. Link: https://github.com/MobyDickDick/ImageConverter/actions/runs/52082335730/job/161041804200 . Pixelqualität besteht, vollständige Freigabe nicht; full_scene_validations bleibt 0. Dieser aktuelle Befund öffnet den Fall wieder. Frühere grüne Windows-Einzelnachweise bleiben historische Nachweise und belegen keine stabile Freigabe auf allen Plattformen.
+
+Ausschliesslich derselbe Test wurde danach unter Windows mit fünf begrenzten Korrekturversuchen wiederholt: stärkere Liniengewichtung (30.33s), feste Koordinatenreihenfolge (30.65s), gekoppelte Flammenstartposen (30.70s), mittlere plus maximale Linienverletzung (30.60s) und frühere Teilpixelschritte (30.53s). Keiner bestand. Alle experimentellen Produktänderungen und die uncommittete Workflow-Anpassung wurden vollständig auf den vorherigen Stand zurückgenommen. Keine dieser unbestätigten Änderungen gepusht. Keine Grenzwerte oder Zeitbudgets gelockert.
+
+Belege der Windows-Versuche unter `.tmp/group-fixes/flame-linux-single/` (windows.xml, ordered.xml, coupled.xml, mean-lines.xml, subpixel-first.xml, jeweils Logs). Die Ursache ist noch nicht abschliessend isoliert; der früher vermutete reine Linux-Zeitunterschied erklärt die erneuten Windows-Fehler nicht hinreichend. Nächster sinnvoller Schritt ist eine genaue Diagnose der nicht bestandenen vollständigen Linienprüfung am gespeicherten besten Kandidaten, ohne neue breite Testläufe.
+
+Keine anderen Tests ausgeführt. Keine neuen Testfälle; new geprüft und leer, bestehender Fall rest. Keine historischen Fehlereinträge entfernt oder als bestanden umgeschrieben. Der gezielte CI-Workflow und diese Fehlerdokumentation liegen auf dem Arbeitsbranch; der Produktcode bleibt auf dem vorherigen Stand. main und Benutzeränderungen bleiben unberührt. Dieser Fall ist ausdrücklich weiterhin offen.
+
+
+## Flammen-Archiv GE0204_S: Linienfreigabe gezielt korrigiert, Windows und Linux grün
+
+Genau `tests/test_archived_native_models.py::test_archived_native_runtime_passes_the_complete_inventory[GE0204_S-fit_flame_disk]` wurde weiter untersucht und korrigiert. Vorherige grüne Windows-Läufe erwiesen sich als nicht stabil; die aktuelle Diagnose bestätigt die Linienfreigabe als verbleibendes Hindernis. Der Vergleich vor/nach abschliessender SVG-Aufbereitung zeigte keine nachträgliche Qualitätsverschlechterung. Die genaue Linux-Diagnose (Lauf 52084268298, Job 161047982303) grenzte den Restfehler auf eine zuverlässige nahezu senkrechte Kronenkante rechts oben ein: Verlust rund 0.539 bei unverändert erlaubten höchstens 0.5. Die übrigen Linien und die Pixelprüfung bestanden.
+
+Die finale Korrektur bewertet die Überschreitungen aller verlässlichen Linien gemeinsam statt ausschliesslich der jeweils schlechtesten. Zusätzlich erzeugen bereits vorhandene gerade Raster-Linienbeobachtungen begrenzte Startvorschläge für zwei vorhandene Kronenpunkte. Nur ähnlich gerichtete, räumlich nahe Kanten werden vorgeschlagen; keine zusätzlichen Konturpunkte oder SVG-Bestandteile entstehen. Alle bisherigen Form-, Inventar-, Pixel- und Linienprüfungen sowie das 30-Sekunden-Suchbudget bleiben unverändert. Die erfolglosen Randstart-/Prioritätsversuche wurden vollständig zurückgenommen; der gemeinsame Registrierungshelfer ist unverändert. Keine diagnostischen Eingriffe verbleiben im abschliessenden Testaufruf.
+
+Finaler unveränderter Einzeltest unter Windows: **1 passed in 29.89s**, Beleg `.tmp/group-fixes/flame-line-acceptance/edge-seeds.xml`. Die reine Bewertungsänderung allein bestand zuvor zweimal unter Windows (30.19s, 30.42s), scheiterte aber unter Linux und wurde deshalb nicht auf den Arbeitsbranch übernommen. Erst die zusätzliche gezielte Kanteninitialisierung bestand den normalen Linux-Einzeltest auf Prüfcommit 827255270: **1 passed in 29.77s**, GitHub-Lauf 52084614007, Job 161049104099, conclusion success. Link: https://github.com/MobyDickDick/ImageConverter/actions/runs/52084614007/job/161049104099 . Die normale Linux-Prüfung lief ohne Diagnose-Monkeypatches. Nach diesem grünen Nachweis wird die Korrektur auf den bisherigen Arbeitsbranch übernommen.
+
+Ausschliesslich derselbe Archivtest wurde wiederholt, kein anderer Testfall ausgeführt. Andere zuvor grüne Flammenvarianten wurden nach dieser gemeinsamen Fitteränderung nicht erneut geprüft; eine vollständige Regression ist damit nicht bestätigt. Keine neuen Tests; new geprüft und leer, bestehender Archivfall rest. Kein zugehöriger offener lokaler Fehlereintrag vorhanden, daher keine anderen Einträge entfernt oder als bestanden umgeschrieben. main und Benutzeränderungen bleiben unberührt. Der hier wieder geöffnete konkrete Archivfall ist mit diesen Einzelprüfungen nun unter Windows und Linux grün.
+
+
+## PR #2160: CLI-Prozessisolation repariert, Kurzlabel-Schnellpfad erhalten
+
+Der rote Fall `tests/detailtests/test_render_dispatch_helpers.py::test_render_svg_to_numpy_never_retries_failed_isolated_render_in_cli` wurde einzeln reproduziert (1 failed in 0.76s). Der zuvor eingeführte Text-Schnellpfad umging auch in echter CLI-Ausführung die geforderte Isolation. Er wird jetzt wie der bestehende kleine Grundformen-Schnellpfad auf implizite pytest-Ausführung begrenzt. Explizite Isolation und normale CLI-Ausführung bleiben im Unterprozess.
+
+Windows, getrennte unveränderte Einzeltests: CLI-Isolation **1 passed in 0.61s**; Kurzlabel AC0835_S **1 passed in 10.63s**. Linux-Prüfbranch, Lauf 52125518712, Job 161180041530: dieselben getrennten Tests **1 passed in 0.04s** und **1 passed in 3.84s**. Erst nach dem grünen Nachweis Übernahme auf den inzwischen vom Benutzer referenzierten PR-Branch codex/fix-native-baseline-comparison (#2160). Keine neuen Tests für diese Korrektur; new leer, bestehende Fälle rest. Andere Fehler bleiben offen; main nicht verändert.
+
+Der vorherige gezielte Dreiwegeventil-Historienvergleich ist unter Linux ebenfalls grün (Lauf 52086648268, Job 161055538795). Historische SVGs werden getrennt und hashgesichert gespeichert und mit heutigen unveränderten Beschreibungsregeln revalidiert. Korrekte historische Ergebnisse bleiben bytegenau geschützt. PR #2158 wurde zuvor ohne Produktdateiänderung konfliktfrei integriert (52f6ce5f4); eine Zusammenführung in main ist wegen weiterer roter Prüfungen weiterhin gesperrt.
+
+
+## PR #2160: reine Freisuchprofile deaktiviert, 80/20-Suche erhalten
+
+Der Benutzer präzisierte: 20 Prozent alternative Vorschläge innerhalb der gezielten Suche sollen erhalten bleiben; die beiden reinen freien Suchmodi sollen entfallen. Deshalb werden explore5 und explore10 weder in der Oberfläche angeboten noch durch API-Start oder wieder aufgenommene gespeicherte Aufträge gestartet. Der Server meldet primitive_exploration=False. Beim Laden alter Aufträge wählt die Oberfläche ein verfügbares normales Profil. Schnell/Normal/Gründlich, native Modelle und SVG-Vorlagen bleiben verfügbar. SearchCycle und seine 20-Prozent-Entscheidung wurden nicht verändert.
+
+Die bestehenden Tests der abgeschalteten Profile wurden auf die erwartete Ablehnung angepasst, nicht übersprungen. Allgemeine Vorlagenprüfungen verwenden statt des entfernten reinen Modus das normale Profil. 14 ausgewählte Fälle wurden strikt einzeln unter Windows grün geprüft: neun Ablehnungs-/80:20-Entscheidungsfälle, normale Ventilkonvertierung (50.21s inklusive Abschluss), normale Vorlagenvorschau (17.86s), Vorlagenhistorie (13.88s) und beide API-Aufrufreihenfolgen (2.82s/2.88s). Die API-Tests prüfen auch die deaktivierte Fähigkeit. Die neue normale Ventilvariante verfehlte zunächst im verkürzten 18-Sekunden-Budget die unveränderte Qualitätsgrenze; ihr eigenes Budget wurde auf 45 Sekunden begrenzt. Bestehende Schnellprofil-Budgets und sämtliche Qualitätsgrenzen bleiben unverändert. JavaScript-Syntax separat geprüft.
+
+Belege unter `.tmp/group-fixes/disable-pure-free/`, exakte grüne Nachweise in verified-cases.json; fehlgeschlagener erster Normalprofilversuch bleibt separat dokumentiert. Keine neuen Testfälle zusätzlich eingeführt; bestehende angepasste Fälle gehören zu rest, new bleibt leer. Kein zugehöriger alter lokaler Fehlereintrag entfernt. Die Abschaltung betrifft ausdrücklich die eigenständigen GUI-Suchprofile, nicht die für die gewünschte gemischte Suche benötigten Bibliotheksbausteine. Weitere GitHub-Fehler (unter anderem Archiv-Gesamtabgleich, Komponenten- und Modellvergleiche) sind damit nicht automatisch behoben. main bleibt unverändert; Merge erst nach vollständiger grüner Pflichtprüfung.
+
+
+## PR #2160: gezielte Audit- und Modellkorrekturen
+
+- `26f89ec38`: Der Fallback-CLI-Audit verlangt für die eingefrorene Platzhalterbeschreibung `probe_02` eine tatsächliche `SimilarityReferenceError`-Ablehnung statt einer SVG. Fehlende Ausgaben für klassifizierte Eingaben, verbotene SVG-Zugriffe sowie positive Qualitäts-, Zertifikats- und Detailprüfungen bleiben Fehler. Zwei neue Windows-Einzeltests grün; gespeicherte Linux-CLI-Nachweise aus Run `52127539058`, Artifact `17983890108`, mit dem korrigierten Audit vollständig erfolgreich nachgeprüft.
+- `78e3e10c9`: Die Pumpenregistrierung bindet die ausdrücklich beschriebene Spitzenrichtung standardmässig exakt. Die historische, nur bildlich zufriedenstellende SVG verletzt diese Beschreibung und wird nicht mehr als korrekter Standard eingefroren. Regression und unabhängiger Positiv-/Negativtest einzeln grün (2,19 / 1,91 s); historischer Vergleich für Seeds 17, 18 und 18446744073709551615 grün, mit verbessertem Bildfehler.
+- `76115b637`: Ausdrücklich rechteckige Stiele werden wie rechteckige Schäfte im vollständigen Inventar gezählt. Neue Einzelprüfung deckt Einzahl, Mehrzahl, Verneinung und unbekannte Form ab (0,81 s). Unabhängiger Modelltest grün (3,69 s); alle drei Vergleichsseeds grün, ohne Änderung der erzeugten SVG.
+- Innenzeichen-Nachweis: Die bestehende Testvorlage enthält ein nicht beschriebenes Innenzeichen und ist deshalb ein expliziter Inventar-Negativfall. Der Vergleich verlangt weiterhin den unveränderten Bildnachweis und zusätzlich genau `unexpected_described_objects`; eine beliebige semantische Ablehnung genügt nicht, eine vollständige Modellbestätigung bleibt ein Fehler. Neuer Vertrags-Einzeltest grün (0,52 s), unabhängiger Modelltest grün (1,45 s), tatsächlicher Laufzeit-Negativtest Grösse S grün (1,37 s), historischer Vergleich aller drei Seeds grün. Der Fall bleibt ausdrücklich semantisch abgelehnt, nicht als bestätigtes Modell ausgewiesen.
+
+Lokale Nachweise: `.tmp/group-fixes/placeholder-fallback-audit/`, `pump-scene-validation/`, `rectangular-stem-inventory/`, `interior-mark-negative/`. Die letzten drei Verzeichnisse liegen ebenfalls unter `.tmp/group-fixes/`. Keine zugehörigen offenen Fehlereinträge in der lokalen Zyklushistorie vorhanden. Bestehende Benutzeränderungen und `main` bleiben unverändert. Die Gesamtfreigabe und ein Merge hängen weiterhin von sämtlichen erforderlichen GitHub-Prüfungen des aktuellen PR-Heads ab; lokale Einzelprüfungen ersetzen diese nicht.
+
+
+### Motor-Kontrollfall aus dem roten Komponentenlauf
+
+Der Linux-Komponentenlauf `52089854743`, Job `161065838270`, Artifact `17968358386`, verlor beim Motorfall `case_00` die Ausgabe unter dem festen Budget von 15 Sekunden / 256 Renderaufrufen. Derselbe echte CLI-Kontrollfall wurde unter Windows reproduziert. Ursache: Die unabhängigen Kreis-/Apex-Koordinaten liessen den ausdrücklich waagerechten Griff kippen; die vollständige Beschreibungsprüfung lehnte ihn korrekt ab. Die Motorregistrierung bindet Kreiszentrum, Griff und gemeinsamen Dreieckspunkt jetzt auf dieselbe horizontale Achse. Ein versuchsweise geänderter Verfeinerungsplan half nicht und wurde vollständig zurückgenommen.
+
+Danach erkannte der unabhängige Topologieprüfer den exakten intrinsischen Canvas-Clip fälschlich als weitere Form. Nur dieser unveränderte Viewport-Clip wird nun als Publikationsmetadatum dekodiert; kleinere, transformierte, objektbezogene oder von der ViewBox abweichende Clips bleiben abgelehnt. Qualitätsgrenzen und Renderbudget bleiben unverändert.
+
+Windows-Nachweise, sämtlich einzeln: neuer Clip-Vertrag 0,63 s; neuer begrenzter Motor-/Semantiktest 4,79 s; bestehender Katalogfall S 7,81 s; bestehende Negativkontrolle für fehlenden Flügel / falschen Buchstaben 1,32 s. Vier echte CLI-Kontrollen für genau `case_00` nacheinander geprüft: beide Anbieter und Anbieter B erzeugen dieselbe zufriedenstellende SVG (247 Renderaufrufe), ohne Anbieter bleibt die Ausgabe aus, zusätzlicher Messaufwand erhält identische SVG-Bytes. Die unveränderte `control_summary` bestätigt für dieses Paar sämtliche vier Kriterien und 2,265 s zusätzlichen Aufwand. Belege: `.tmp/group-fixes/motor-control-budget/`. Der vollständige Komponentenlauf einschliesslich des separaten Schriftfalls und die Linux-Prüfung des aktuellen Heads bleiben separat zu prüfen; kein vollständiger Benchmark wurde lokal gestartet.
+
+
+### GE0204_L: historische Vergleichsgates und verbleibender Entwurf
+
+Der ältere rote adaptive Katalogvergleich `52089854786` meldet ausschliesslich GE0204_L als verlorenen Baseline-Erfolg (drei Wiederholungen). Die historische SVG wurde unverändert aus Artifact `17967499660` gelesen und ihr Hash gegen die Messung aus `17968204737` geprüft. Beide heutigen Renderer lehnen diese alte SVG jedoch an derselben Produktions-Linienprüfung ab: Linienverlust MuPDF 0,7359066 / librsvg 0,7360023. Sie ist deshalb keine gültige heutige Erfolgsbasis. Der Audit misst diese Linien-/Geometriegates nun identisch für historische und neue Ausgaben; keine Erfolgsschwelle wurde gelockert. Neuer Einzeltest mit bildlich akzeptabler, aber fehlender Linie grün (1,08 s); bestehender Schutz gegen echte Regressionen trotz verbesserter Gesamtsummen grün (0,14 s).
+
+**GE0204_L selbst bleibt offen:** Die unveränderte aktuelle CLI-Einzelprüfung unter Windows, gelerntes Modell, Seed 42, 20 s / 448 Renderaufrufe endet mit `worker_time_limit` (270 Renderaufrufe). Eine SVG bleibt als unbestätigter Entwurf erhalten. Unter beiden Renderern scheitert sie ebenfalls an der Linienprüfung (0,6426842 / 0,6417482); sie wird ausdrücklich nicht als bestanden oder als bestätigt gezählt. Nachweise: `.tmp/group-fixes/flame-large-budget/`. Es wurde kein neuer breiter Katalog-/Benchmarklauf lokal gestartet; die vollständige erneute Vergleichsprüfung erfolgt in CI.
+
+
+## GE0204_L: geprüfte Rand-/Schattierungskorrektur
+
+Ausgangspunkt PR #2160 / `2d78a6e69`: aktuelle GitHub-Ergebnisse vollständig gelesen, 105 Prüfungen = 92 erfolgreich, 6 fehlgeschlagen, 7 übersprungen. PR nicht zusammengeführt, main unverändert bei `e6555bb4537f2355802db9388141855e3fb7fe22`. Die roten Gruppen sind zwei adaptive Katalogvergleiche, Komponentenwert, der begrenzte Motor-Kontrolltest, die Archiv-Sammelprüfung und eine unabhängige verschobene Flammenvorlage mit Renderfehler. Diese Aufgabe korrigiert ausschliesslich GE0204_L und sichert direkt betroffene Nachbarn ab.
+
+Ursachen von GE0204_L: Die kontraststarke Innenfläche verdeckte bei der Kreisinitialisierung den schwächeren hellen Rand; ausserdem ging eine innere Rot-Schattierung im einfarbigen Flammenmodell verloren. Die neue, konzentrisch geprüfte Randmessung verwendet Bilddaten und Rauschmessung; sie wird verworfen, wenn sie die unveränderten Bildgrenzen verletzt. Nur diese zusätzlich belegte Randvariante kann einen einzelnen, aus genügend verschiedenen Bildpunkten vermessenen inneren Farbverlauf erhalten. Varianten ohne entsprechenden Randnachweis behalten die bisherige Registrierung. Keine Katalogkennung und keine gespeicherte SVG-Vorlage steuern die Modellwahl. Die äussere Flamme bleibt dasselbe native Polygon-/Bogenobjekt; es werden keine zusätzlichen Bildzeichen eingefügt.
+
+Für neu geschätzte Schattierungen fordert die Registrierung einen strengeren internen Linienabstand zur Freigabegrenze, damit unterschiedliche Antialiasing-Renderer nicht an einer gerade noch akzeptierten Kante auseinanderlaufen. Öffentliche Pixel-, Geometrie-, Linien-, Inventar- und Beschreibungsgates bleiben unverändert. Das ursprüngliche Budget bleibt 20 Sekunden / 448 Renderaufrufe / Seed 42.
+
+Der neue echte CLI-Regressionstest verwendet ausdrücklich die Renderer-Einstellung `IMAGE_CONVERTER_ISOLATE_SVG_RENDER=0` aus `.github/workflows/adaptive-catalogue.yml`. Sein erster Pytest-Lauf ohne diese Festlegung lief unter einer abweichenden Renderer-Konfiguration ins Zeitlimit; er wurde nicht als Erfolg behandelt.
+
+Abschliessende Windows-Einzelprüfungen, strikt nacheinander:
+- `tests/test_flame_disk_runtime.py::test_large_catalog_flame_passes_both_renderers_with_original_cli_budget`: 1 passed, 16,79 s; beide Renderer inklusive sämtlicher aktueller nativer Gates erfolgreich.
+- `tests/test_archived_native_models.py::test_archived_native_runtime_passes_the_complete_inventory[GE0204_S-fit_flame_disk]`: 1 passed, 30,15 s; zuvor gefundene Nebenwirkungen am kleinen Fall vor dem Commit korrigiert.
+- `tests/test_flame_disk_runtime.py::test_incompatible_raster_evidence_is_rejected[extra_mark]`: 1 passed, 1,54 s.
+
+JUnit-Belege: `.tmp/group-fixes/flame-large-budget/{large-cli,small-regression,extra-mark}.xml`. Ausschliesslich der neue GE0204_L-Test steht im manuellen Abschnitt `new`; bestehende Prüfungen bleiben `rest`. Die bestehende gezielte Linux-Workflowdatei prüft diese drei Fälle ebenfalls nacheinander und verwirft Fehler, Auslassungen und xfails ausdrücklich. Linux-/Gesamt-CI bleibt bis zum tatsächlichen Abschluss separat offen; kein Merge vor vollständig grünen erforderlichen Prüfungen.
+
+
+## Ein weiterer roter Einzeltest: verschobene unabhängige Flamme
+
+Ausgewählter Fall: `tests/test_flame_disk_runtime.py::test_independent_resolution_position_and_palette[1--4-#a13449]`. Beim Aufgabenbeginn hatte PR #2160 / `28cc29e4e` noch laufende Prüfungen (9 erfolgreich, 20 laufend, 68 wartend), keine bereits abgeschlossene rote Prüfung. Der Fall war im letzten abgeschlossenen Kopf `2d78a6e69` rot: Job `161202033549`, Run `52132343437`, Artifact `17987321529`. Die originale JUnit-Datei `extended-7/results.xml` belegt 30,001 Sekunden und `ValueError: SVG could not be rendered`. Der allgemeine Unix-Testalarm wurde in der Renderer-Fehlerbehandlung abgefangen. Derselbe unveränderte Test bestand auf Windows ohne SIGALRM nach 38,75 Sekunden.
+
+Auf ausdrücklichen Benutzerhinweis erfolgt die Korrektur nicht allein durch ein höheres starres Limit: Ausschliesslich dieser bestehende Parameterfall aktiviert eine lokale Fortschritts-Fixture. Sie überwacht dasselbe vollständige Bildfehlerziel wie vorher. Eine kumulierte Fehlerverbesserung um mindestens 1 % setzt die 30-Sekunden-Stillstandsfrist zurück; ohne solchen Fortschritt schlägt der Test ausdrücklich fehl. Reines Rechnen oder minimale numerische Schwankungen verlängern die Frist nicht. Die äussere, strikt fehlschlagende 240-Sekunden-Grenze sichert lediglich Hänger ab. Andere Parameterfälle und die Produktions-Suchbudgets bleiben unverändert; vorhandene Bild-, Semantik-, Komplexitäts- und Verbesserungsprüfungen werden nicht gelockert.
+
+Abschliessende Windows-Einzelprüfung: 1 passed in 74,27 s. Die JUnit-Eigenschaften protokollieren `progress_stall_seconds=30`, `relative_gain=0.01`, 77 sinnvolle Messpunkte einschliesslich des Startwertes und 72,782 s eigentliche Anpassung. Kein skip oder xfail. Beleg: `.tmp/group-fixes/shifted-flame-single/verified-progress.xml`. Vorherige Zwischenversuche sind keine finalen Erfolgsnachweise. Kein zugehöriger offener Eintrag in der lokalen Zyklushistorie vorhanden.
+
+Es wurde kein neuer Testfall angelegt; `manual_test_plan.json` hat deshalb `new=[]`. Der bestehende gezielte Linux-Workflow prüft den ausgewählten Fall als eigenen Pytest-Prozess zuerst und behält seine strikt nacheinander ausgeführten Flammen-Schutzprüfungen bei. Die tatsächliche Linux-Bestätigung und die vollständige aktuelle PR-Freigabe bleiben separat erforderlich. Genau dieser eine bisher rote Test wurde in dieser Aufgabe bearbeitet; main bleibt unverändert.
+
+
+## Ein weiterer roter Einzeltest: begrenzte Motorregistrierung
+
+Ausgewählter bestehender Fall: `tests/test_motor_valve_runtime.py::test_bounded_motor_control_preserves_horizontal_axis_and_full_description`. Beim Aufgabenbeginn liefen die aktuellen Prüfungen von PR #2160 / `958773235` noch (13 erfolgreich, 20 laufend, 64 wartend; kein bereits abgeschlossenes Rot). Der ausgewählte Fall war im letzten abgeschlossenen Lauf `52132343437`, Job `161202033620`, rot. Artifact `17985858751`, `extended-3/results.xml`, belegt `assert None is not None` nach 3,264 Sekunden. Es handelt sich somit nicht um den zuvor korrigierten pauschalen 30-Sekunden-Testalarm. Der unveränderte Fall bestand unter Windows in 9,89 s.
+
+Korrektur: Nur wenn das verbleibende Renderbudget nicht für den bisherigen vollständigen Koordinatenplan reicht, führt die native Motorregistrierung pro Auflösung einen stabilen, geometrieorientierten Durchgang aus, bevor sie feinere Schritte prüft. Wiederholte grobe Durchgänge und von der anfänglichen SVG-/Schrift-Darstellung abhängige Koordinatenmischung verbrauchen diesen knappen Prefix dann nicht mehr. Bei ausreichendem Budget oder ohne adaptive Sitzung bleibt der bisherige Plan unverändert. Die allgemeine gemischte Suchpolitik ist nicht betroffen.
+
+Der konkrete Test behält seine ursprünglichen 15 Sekunden und 256 Renderaufrufe. Weder Buchstaben-, Struktur-, Richtungs-, Bildqualitäts- noch vollständige Beschreibungsgates wurden gelockert. Der Test protokolliert zusätzlich echte Fortschritte um mindestens 1 %; dafür werden ausschliesslich vergleichbare Fehlerwerte desselben Zwischenziels `raster_motor_valve_v1` betrachtet, keine anders skalierten Vollbild-Zertifikatswerte. Ein unverändert kreisender Suchlauf reicht nicht als Fortschrittsnachweis. Ohne gültiges Ergebnis werden nun die tatsächlichen Such-Abbruchdaten angezeigt.
+
+Abschliessende Windows-Einzelprüfung: 1 passed in 8,61 s; 244/256 Renderaufrufe, zwei sinnvolle Verbesserungen; Anfangsfehler 1613,0762939, Endfehler 1542,5251465 im unveränderten Modellziel. Beleg `.tmp/group-fixes/bounded-motor-single/verified.xml`, ohne skip oder xfail. Kein passender offener Fehler in der lokalen Zyklushistorie. Kein neuer Testfall; `new=[]`, bestehender Fall bleibt `rest`. Der neue gezielte Linux-Workflow führt ausschliesslich diesen einen Test aus und verlangt explizit eine tatsächliche erfolgreiche JUnit-Prüfung. Linux-Bestätigung und vollständige aktuelle PR-Freigabe bleiben bis zum tatsächlichen Ergebnis offen. Main bleibt unverändert.
+
+
+## Aktuelle Regression AC0424_2_S: quellrahmenbezogene, fortschrittsabhängige Spiralenregistrierung
+
+Die aktuelle CI von `deaec9dcf` wurde zunächst ohne neue Änderungen abgewartet. Bei 99 Prüfungen waren 87 grün, zehn laufend und zwei rot: die adaptiven Katalogvergleiche Windows und Ubuntu, beide mit ausschliesslich AC0424_2_S als verlorener Baseline-Erfolg in allen drei Wiederholungen. Aktueller Run `52171866482`, Jobs `161336843508` / `161336843519`. Linux-Vergleichsartifact `18001598219`, zugehörige unveränderte SVGs aus `18000948587`. Die historische Ausgabe besteht bereits die heutigen Geometrie- und Liniengates; die aktuelle verliert Linienkontrast. Dies ist eine echte Regression, keine nachträgliche Requalifizierung einer ungültigen historischen Basis.
+
+Vorheriger Windows-CLI-Einzelfall: 10,437 s, 318 Renderaufrufe, beide nativen Renderer-Gates rot. Das native Modell gab nach 117 Renderauswertungen mit `structure_reconsideration` auf: ein fester lokaler Zwei-Sekunden-Abschnitt schnitt die feinere Anpassung ab, obwohl weitere Fortschritte möglich waren. Eine reine Verlängerung dieser Arbeit reichte nicht: Eine konkurrierende lokale Linienstrafe im gedrehten Hilfsrahmen konnte weiterhin einen pixelgünstigen, aber quellrahmenbezogen unqualifizierten Zwischenstand zurücklassen.
+
+Korrektur ausschliesslich für diese Modellfamilie: Die gemeinsame Registrierung erhält einen optionalen Stillstandsparameter; ohne Opt-in bleibt ihr bisheriges Verhalten unverändert. Das Spiralenmodell nutzt zwei Sekunden ohne mindestens 1 % Verbesserung seines eigenen Zielfehlers statt eines starren lokalen Arbeitsabschnitts. Diese lokalen Fortschritte verlängern weder das Gesamtbildbudget noch erzeugen sie ein Vollbildzertifikat. Die kontinuierliche Polarform wird photometrisch angepasst; die unveränderten Linien- und Geometriegates qualifizieren Kandidaten im tatsächlichen ursprünglichen Bildrahmen vor deren Annahme. Ein bereits qualifizierter Zwischenstand kann so als solcher erhalten bleiben. Beschreibung, Topologie und Erklärbarkeit werden danach weiterhin geprüft. Kein Bild-/Linienlimit wurde gelockert, keine historischen SVGs oder Katalogkoordinaten steuern die produktive Modellanpassung.
+
+Nachher: echter fester CLI-Einzelfall grün, 5,453 s, 172/448 Renderaufrufe. Neuer einzelner Regressionstest mit beiden Renderern, voller Semantik und unverändertem Budget 20 s / 448 Renderaufrufe / Seed 42: feste Route 1 passed in 6,55 s; abschliessend die tatsächlich verglichene gelernte Route 1 passed in 6,19 s. 27 dokumentierte Zielfortschritte von 300,7041667 auf 120,825; zwei Sekunden Stillstandsfrist im nativen Vertrag nachgewiesen. Bestehende separate Orientierungskontrolle auf nichtquadratischer unabhängiger Vorlage `[3-up-oben]`: 1 passed in 2,34 s. Bestehende Standard-Schutzprüfung gegen die Vergabe eines zweiten Renderbudgets: 1 passed in 0,42 s. Belege `.tmp/group-fixes/ac0424-small/{verified,verified-learned,orientation-guard,budget-guard}.xml`. Keine skips oder xfails; kein passender offener Fehler in der lokalen Zyklushistorie.
+
+Nur die neue Testfunktion steht unter `manual_test_plan.json:new`; bestehende Fälle bleiben `rest`. Der neue gezielte Linux-Workflow prüft ausschliesslich diesen CLI-Regressionstest und verwirft Fehler, skips sowie xfails explizit. Linux-Bestätigung und vollständige aktuelle CI bleiben bis zum tatsächlichen Ergebnis offen. Es wurde genau dieser eine aktuelle Fehlerfall bearbeitet; main bleibt unverändert.
+
+
+## Ein weiterer aktueller roter Test: Flammen-Teilpixelvariante probe_14
+
+Aktuelle abgeschlossene CI auf PR #2160 / `eaebfc791`: 106 Prüfungen, 97 erfolgreich, zwei rote Jobs, sieben übersprungen. In den beiden roten Jobs stehen drei konkrete Fehlerfälle. Ausschliesslich `tests/test_flame_disk_runtime.py::test_independent_subpixel_variations[probe_14]` wurde für diese Aufgabe gewählt. Der erneute librsvg-Linienfehler von GE0204_L sowie die Archiv-Sammelprüfung bleiben getrennte offene Aufgaben; main ist unverändert.
+
+Beleg: Run `52176358436`, Job `161343534212`, Artifact `18003463646`, JUnit `extended-7/results.xml`, Klassenname `tests.test_flame_disk_runtime`. Der ausgewählte Fall scheiterte nach exakt 30,001 s mit `ValueError: SVG could not be rendered`; der allgemeine Unix-Testalarm wurde von der Renderer-Fehlerbehandlung abgefangen. Gleichnamige probe_14-Fälle anderer Module im selben Artefakt sind keine Nachweise für diesen Test. Der unveränderte konkrete Flammentest bestand unter Windows ohne SIGALRM nach 69,70 s; das Bild und die bestehenden Qualitätsprüfungen sind grundsätzlich erfüllbar.
+
+Nur der bestehende Parameter probe_14 aktiviert nun die bereits vorhandene Fortschritts-Fixture: Eine kumulierte Bildfehlerverbesserung um mindestens 1 % erneuert die 30-Sekunden-Stillstandsfrist; ohne solchen messbaren Fortschritt schlägt der Test ausdrücklich fehl. Ein strikt fehlschlagender 240-Sekunden-Rahmen bleibt als Hängerschutz. Andere Varianten behalten ihre bisherige Steuerung. Es gibt keine Änderung am Konverter, an SVG-Vorlagen, Eingabedaten, Qualitäts-/Semantikassertionen oder Produktionsbudgets und keine neuen Testfälle. `new=[]`, der bestehende Fall bleibt `rest`.
+
+Abschliessende Windows-Einzelprüfung: 1 passed in 45,52 s, ohne skip oder xfail. JUnit belegt 74 sinnvolle Messpunkte einschliesslich Startwert, 44,156 s eigentliche Anpassung, Stillstandsfrist 30 s und relative Mindestverbesserung 0,01. Beleg `.tmp/group-fixes/flame-probe14/verified.xml`. Kein passender offener Eintrag in der lokalen Zyklushistorie. Die gezielte neue Linux-Prüfung führt ausschliesslich diesen Fall aus und verlangt zusätzlich zum echten JUnit-Erfolg die aktivierte Fortschrittsüberwachung mit mehr als einem Messpunkt. Linux-Bestätigung und vollständige aktuelle PR-Freigabe bleiben bis zum tatsächlichen Ergebnis separat offen. Kein Merge vor vollständig grünen erforderlichen Prüfungen.
+
+
+### GE0204_L: stronger renderer contrast reserve and progress-bound refinement
+
+Current head 53422d510 still fails the dedicated Linux check (run 52249918515,
+job 161578548828): GE0204_L exports a vector, but librsvg rejects current native
+constraints after 7.51 s / 178 renderings. This is not the generic 30-second
+alarm. Windows baseline passes in 16.97 s, but a reliable thin crown edge loses
+0.424 under MuPDF versus 0.464 under librsvg, close to the unchanged 0.5 limit.
+The existing five-point internal reserve is insufficient across renderers.
+
+Only the newly inferred shaded/light-rim flame hypothesis now requires a
+0.4 internal line-loss target before early acceptance (previously 0.45).
+It opts into the existing two-second no-meaningful-objective-progress policy;
+>=1% gains renew local work, while the original 20 s / 448-render global budget
+and seed 42 remain binding. Plain flames retain their existing schedule and
+threshold. No public quality/semantic gates or output inventory are relaxed.
+
+The existing GE0204_L regression now requires progress contract/evidence as
+well as both renderers' unchanged full gates. Final Windows single verification:
+1 passed in 24.63 s; 243/448 renderings; 32 meaningful objective measurements,
+160.07034894464329 -> 5.639618559336492. An earlier corrected single check also
+passed (23.89 s). Dedicated Linux workflow checks exactly this case and rejects
+skips/xfails, missing progress or excess renders; its result is pending at commit.
+
+Manual test selection reviewed: new remains empty; this is an existing rest
+case. No matching GE0204_L failure entry exists in cycle-history.json to remove.
+Archive reconversion and other failures remain separate; no main merge.
+
+
+GE0204_L follow-up within the same task: the first targeted Linux run exhausted
+448 renders without export (13.36 s). Windows could reproduce the independent
+renderer failure after changing the coordinate schedule. Inspecting source-line
+positions established a half-pixel convention error in line-derived seeds:
+LineEvidence uses OpenCV array-index centres, whereas emitted SVG geometry uses
+index+0.5. Correct these analytic endpoint seeds by +0.5 in each axis. Retain
+the established seeded coordinate schedule and objective weighting; experiments
+with fixed ordering and stronger loss weights were discarded. The corrected
+single Windows test passes in 24.18 s with full gates and progress assertions.
+The Linux single workflow now retains record, SVG and progress artifacts too.
+
+
+Further same-case evidence: Linux b9e306fac still exhausted the render cap,
+with no full-scene validation (448 renders, objective improving until the end).
+Keep twelve renders inside the original allowance for finalization, including
+when no early satisfactory candidate exists. This is model-local and only for
+the inferred shaded flame; no global allowance increase. Canonicalize its
+initial parameters to the emitted SVG's four decimal places before deriving
+the seeded ordering, so invisible least-squares rounding cannot choose a
+completely different coordinate schedule across platforms. Existing non-shaded
+flames retain their original path. Windows final single check: 1 passed in
+23.89 s, both renderers and progress assertions; Linux confirmation pending.
+
+
+### One further red test: invalid background reference synchronization
+
+Current head 4accdb813 completed CI: 108 checks, 98 successful, three failed
+jobs, seven skipped. Pick exactly the Windows acceptance failure:
+`tests/test_catalog_background_conversion.py::test_invalid_reference_is_recorded_once_and_other_images_continue`
+(job 161586883165, run 52252509697). Its fixed five-second thread join expired
+with the worker still running and six completed attempts. Other failure groups
+(AC0424_2_S independent-renderer regression and archive aggregate) stay separate.
+
+The service is not changed. Only this existing test now waits for actual thread
+completion, allowing 30 seconds without a newly completed attempt. Merely
+changing status/log text cannot reset the window. A strict 240-second outer
+failure watchdog bounds hangs; all existing assertions remain: nine attempts,
+exactly one invalid-reference error, successful other images, released catalog,
+then one successful retry after correcting the description. Fast thread exits
+are observed too. No failure is skipped or converted to xfail.
+
+Original isolated Windows case passed in 6.29 s, confirming a load-sensitive
+fixed-join race rather than a consistently broken service. Corrected case
+passed in 3.63 s; final single verification passed in 3.52 s. JUnit records
+both completed runs and genuine progress observations. Dedicated CI runs only
+this case on Windows, then Linux (matrix max-parallel=1), requiring real green
+and progress proof. CI confirmation pending at commit time.
+
+Manual selection reviewed: new remains empty (existing case belongs to rest).
+No active local test runner remained. Its cycle-history entry already says
+passed from a historical local run, so no failed entry was removed or relabelled.
+No other failure group addressed and no main merge.
+
+
+### One next case after green catalog-reference Linux: AC0424_2_S
+
+Required previous Linux single case is green: job 161809591746, run 52319295327,
+1 passed in 0.58 s, including completion/progress XML proof. Only then select
+one still-open regression from the last completed full head (4accdb813):
+`test_small_catalog_spiral_preserves_source_lines_with_progress_budget` failed
+in extended shard 5 (job 161587000809) with librsvg current native constraints,
+3.071 s and 122 renders. The source was unchanged by the intervening catalog
+test-only commit 86a2229a0; its full current CI is still pending.
+
+The polar fitter accepted the first native line-gate pass, with no reserve
+for renderer-dependent thin-stroke antialiasing. Add a 0.4 internal source-line
+reserve before early acceptance and include its violation in the same native
+objective. For rotated symbols both the loss and acceptance use original-frame
+source evidence, never line evidence detected after canonical rotation. Public
+0.5 line gates, semantics and regional/pixel requirements remain unchanged.
+Canonicalize the scaled initial parameters to four decimals before seeded
+coordinate ordering, excluding invisible least-squares variation; reserve
+12 existing renders for final validation inside the original allowance.
+The established two-second no-meaningful-progress policy and >=1% gains remain.
+Original global bounds: 20 s, 448 renders, seed 42. No extra image budget.
+
+Windows baseline single test passes in 13.91 s. Corrected single test passes
+in 15.75 s, 271/448 renders, 38 meaningful objective measurements from
+390.29751316782824 to 86.20015097998271. Both current native constraints pass;
+combined line loss MuPDF 0.2222 / librsvg 0.2155 versus baseline 0.2875 / 0.2944.
+The dedicated existing Linux workflow now requires progress evidence and
+retains SVG/record/progress artifacts. Linux confirmation pending at commit.
+
+Manual selection rechecked: new remains empty, existing test belongs to rest.
+No matching cycle-history entry exists. Archive aggregate remains separate;
+exactly this one additional red case was addressed, no main merge.
+
+
+### One further current red case: AC0835_L native short label
+
+Current full CI at 8d3e5e368 completed: 106 checks, 97 successful, two failed
+jobs, seven skipped. Select only the concrete failure in extended shard 0:
+`test_archived_native_runtime_passes_the_complete_inventory[AC0835_L-fit_short_label_disk]`.
+Job 161814085543 / run 52320578663 rejected its native candidate with
+`primitive_relation:description_scene:missing_related_objects` at 29.521 s.
+The failed JUnit artifact confirms the complete inventory and gray circle-rim
+paint claim. The scene has no geometric relations: its only scoped shape
+requirement is the explicitly gray circle stroke. The independent channel
+search could tint this paint beyond the unchanged gray-family tolerance.
+
+The short-label model now binds an explicitly declared gray circle rim to one
+brightness (the channel mean), both in native/separate font constructions and
+in per-glyph refinement. Other rim colors remain free when not constrained by
+the description. No semantic checker or gray-family threshold was weakened.
+
+The same existing case now independently asserts the selected stroke is gray,
+requires >=1% meaningful full-image MSE improvements, and records search counts.
+A strict 60-second test watchdog prevents the original 30-second effort floor
+from turning into a generic Unix alarm/xfail. Production search remains exactly
+30 seconds / 4096 renders, seed 0, including its minimum effort floor. Existing
+adaptive progress scheduling is retained. No new test case was introduced.
+
+Original Windows single case passed in 30.50 s (the tint is scheduler-dependent).
+Corrected single case passes in 30.33 s, 2132/4096 renders, 36 meaningful MSE
+measurements from 2090.0464 to 164.73333333333332. Existing complete model,
+semantic, text and pixel assertions pass. Dedicated Linux single workflow
+rejects skips/xfails and requires the same progress/budget proof; pending at
+commit time. Archive aggregate remains separately open; no main merge.
+
+Manual selection reviewed: new remains empty; this existing case belongs to
+rest. Its cycle-history entry already says passed, so no failed entry was
+removed or relabelled. Other entries are untouched.

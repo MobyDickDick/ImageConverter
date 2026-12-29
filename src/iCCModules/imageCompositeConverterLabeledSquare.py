@@ -265,6 +265,10 @@ def fit_labeled_square(geometry_ir, *, image, render_fn, error_fn, _refine_conto
                 and 0 < candidate['connector_width']*scale < w*.3
                 and 0 < candidate['font_size']*scale < h):
             return None
+        if candidate.get('connector_axis') == 'body_center':
+            # Keep an explicitly declared handle axis exact during fitting.
+            for endpoint in candidate['connector']:
+                endpoint[0] = (x+w/2)/width
         candidate['connector'][0] = [candidate['connector'][1][0], (y+h)/height]
         if abs(candidate['connector'][0][0]*width-(x+w/2)) > w*.1:
             return None

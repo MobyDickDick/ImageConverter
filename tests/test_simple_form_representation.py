@@ -235,3 +235,11 @@ def test_rounded_warning_triangle_is_one_native_triangle():
         '<path d="M 40 13 L 65 62 L 15 62 Z" fill="white" stroke="gray" stroke-linejoin="round"/>'
         '<rect x="39" y="28" width="2" height="18" fill="black"/>'
         '<circle cx="40" cy="53" r="2" fill="black"/>'), assertions)
+
+
+def test_rectangular_stem_inventory_preserves_counts_and_negation():
+    from src.iCCModules.imageCompositeConverterRepresentation import description_object_limits
+    assert description_object_limits('Ein Dreieck und ein rechteckiger Stiel.') == {'triangle': 1, 'rect': 1}
+    assert description_object_limits('Ein Dreieck und zwei rechteckige Stiele.') == {'triangle': 1, 'rect': 2}
+    assert description_object_limits('Ein Dreieck ohne einen rechteckigen Stiel.') == {'triangle': 1}
+    assert description_object_limits('Ein Dreieck und ein unbekannter Stiel.') == {'triangle': 1}

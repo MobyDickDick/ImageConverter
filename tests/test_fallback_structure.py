@@ -262,3 +262,37 @@ def test_frozen_audit_circle_recovers_both_chords_without_model_approval():
     assert inventory(result['svg']).get('line') == 2
     assert all(r['passed'] for r in local_regions(image, result['rendered'], manifest['cases'][1]['regions']))
     assert not session.validated and not report['model_confirmed']
+
+
+
+def test_placeholder_audit_requires_explicit_cli_rejection(tmp_path):
+    import pytest
+    from tools.evaluate_fallback_structure import placeholder_rejection
+    case = {'case_id': 'placeholder'}
+    inputs, output = tmp_path/'inputs', tmp_path/'output'
+    (inputs/'placeholder').mkdir(parents=True)
+    (inputs/'placeholder/description.txt').write_text(
+        'Unzugeordnete Wurzelform. Bitte einer finalen Wurzelform-Kategorie zuordnen.', encoding='utf-8')
+    report = output/'combined/placeholder/conversion/reports/batch_failure_summary.csv'
+    report.parent.mkdir(parents=True)
+    report.write_text('reason;details\nSimilarityReferenceError;Platzhalterbeschreibung: fachliche Beschreibung fehlt.\n', encoding='utf-8')
+    row = dict(case_id='placeholder', arm='combined', model_confirmed=False, satisfactory=False)
+    assert placeholder_rejection(inputs, output, case, row)
+    with pytest.raises(AssertionError, match='must not produce'):
+        placeholder_rejection(inputs, output, case, dict(row, model_confirmed=True))
+    report.write_text('reason;details\nOtherError;unrelated failure\n', encoding='utf-8')
+    with pytest.raises(AssertionError, match='explicit placeholder'):
+        placeholder_rejection(inputs, output, case, row)
+
+
+def test_missing_classified_output_is_not_a_placeholder_success(tmp_path):
+    import pytest
+    from tools.evaluate_fallback_structure import placeholder_rejection, validate_cli_results
+    case = {'case_id': 'classified'}
+    inputs, output = tmp_path/'inputs', tmp_path/'output'
+    (inputs/'classified').mkdir(parents=True)
+    (inputs/'classified/description.txt').write_text('Ein roter Kreis mit grauem Rand.', encoding='utf-8')
+    row = dict(case_id='classified', arm='combined', model_confirmed=False, satisfactory=False)
+    assert not placeholder_rejection(inputs, output, case, row)
+    with pytest.raises(AssertionError, match='output/reference-access'):
+        validate_cli_results(inputs, output, {'cases': [case]}, [row])

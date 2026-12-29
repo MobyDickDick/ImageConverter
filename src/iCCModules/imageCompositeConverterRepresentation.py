@@ -80,8 +80,7 @@ def description_object_limits(text):
         if valve.get('label'):
             inventory['text'] = 1
         return inventory
-    from src.iCCModules.imageCompositeConverterDescriptionScene import mask_symbol_construction_lines
-    words = re.sub(r'"[^"\n]*"|„[^“\n]*“', '', mask_symbol_construction_lines(text)).casefold()
+    words = re.sub(r'"[^"\n]*"|„[^“\n]*“', '', text).casefold()
     from src.iCCModules.imageCompositeConverterDescriptionScene import mask_symmetry_line_references, mask_handle_line_appositions
     words = mask_handle_line_appositions(mask_symmetry_line_references(words))
     # Keep the fitter's original wording intact; this is an inventory synonym.
@@ -98,7 +97,7 @@ def description_object_limits(text):
                  r'\1 \2 \5 und \3 \4 \5',words)
     words = re.sub(r'\bsteg\b', 'linie', words)
     words = re.sub(r'\bdreieckig[enrms]*\s+spitze\b', 'dreieck', words)
-    words = re.sub(r'\brechteckig[enrms]*\s+(?:(?:horizontal|vertikal|waagerecht|senkrecht)[enrms]*\s+)?schaft\b', 'rechteck', words)
+    words = re.sub(r'\brechteckig[enrms]*\s+(?:(?:horizontal|vertikal|waagerecht|senkrecht)[enrms]*\s+)?(?:schaft|stiel(?:e[n]?)?)\b', 'rechteck', words)
     square_head = bool(re.search(r'\bquadrat\s+(?:anstelle von|statt(?:\s+eines)?)\s+(?:dem\s+|einem\s+)?kreis(?:es)?\b', words))
     if square_head:
         words = re.sub(r'\b(?:anstelle von|statt(?:\s+eines)?)\s+(?:dem\s+|einem\s+)?kreis(?:es)?\b', '', words)
@@ -400,8 +399,7 @@ def _vertices(points, closed, epsilon=.01):
 
 
 def logical_inventory(svg, limits, symbol_strokes=0, diagonal_rails=False):
-    from src.iCCModules.imageCompositeConverterSvgStyles import inline_simple_svg_styles
-    root = ET.fromstring(inline_simple_svg_styles(svg))
+    root = ET.fromstring(svg)
     inventory = dict.fromkeys(limits, 0)
     viewport_matrix = np.eye(2)
     try:
@@ -629,20 +627,6 @@ def logical_inventory(svg, limits, symbol_strokes=0, diagonal_rails=False):
                 # the closed inventory and hide additional painted objects.
                 inventory[tag] = inventory.get(tag, 0)+1
             for points, closed in paths:
-                if not closed and len(points) == 2:
-                    # Editor exports can retain the original centreline beside
-                    # its filled outline. Two points enclose no fill area and
-                    # paint nothing without a stroke; they are not a second
-                    # described diagonal. Resolve inherited/CSS stroke first.
-                    stroke = root.get('stroke', 'none')
-                    ancestor = root
-                    for index in location:
-                        ancestor = ancestor[index]
-                        value = ancestor.get('stroke', 'inherit')
-                        if value != 'inherit':
-                            stroke = value
-                    if stroke.strip().lower() == 'none':
-                        continue
                 points = points @ matrix.T+translation
                 if not np.isfinite(points).all():
                     continue
