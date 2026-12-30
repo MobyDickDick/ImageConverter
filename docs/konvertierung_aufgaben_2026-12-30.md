@@ -28,6 +28,54 @@ Abnahme: nachvollziehbarer Ausgangsstand, keine Gleichsetzung alter Pass-Einträ
 mit einer heutigen Gesamtabnahme. Anschluss: `phase_0_stabilisierung.md` und
 `phase_0_regression_checks_2026-12-30.md`.
 
+### KONS-08 — Repository und lokale Arbeitskopien verkleinern (P0; vor KONS-01)
+
+Dringender Benutzerauftrag vom 30.12.2026. Nächste offene Aufgabe vor weiteren
+Produktarbeiten; die Kennungen KONS-01 bis KONS-07 bleiben unverändert.
+
+- [ ] Speicherbilanz in GiB und Dateizahlen erstellen: Git-Objekte/Historie,
+  versionierte Nutzdaten, ignorierte Ausgaben, Testläufe, Abhängigkeiten und
+  zusätzliche lokale Klone/Worktrees getrennt ausweisen; grösste Verursacher nennen.
+- [ ] Entbehrliche erzeugte Daten und abgeschlossene Arbeitskopien nach Prüfung
+  entfernen; aktive Läufe, uncommittete Arbeit, Originalbilder, Beschreibungen,
+  manuelle Vorlagen und benötigte Regressionsevidenz schützen. Referenzierte
+  Berichte und Seeds vor einer Entfernung kompakt erhalten bzw. Verweise anpassen.
+- [ ] Versionierte Massendaten auf tatsächliche Notwendigkeit prüfen. Historie
+  nur bei belegtem Nutzen und gesonderter ausdrücklicher Freigabe umschreiben;
+  keine automatische History-Purge und kein Force-Push. Sparse-Checkout allein
+  gilt nicht als Verkleinerung des Git-Objektbestands.
+- [ ] Ausgabe des Image-Konverters in GUI, CLI und Worker prüfen: normale
+  Erfolgs-, Fehler-, Wiederholungs- und Abbruchpfade einschliesslich Vorschauen,
+  Zwischenbildern, SVG-/PNG-Varianten, Differenzbildern, Logs, Reports, Archiven
+  und temporären Dateien inventarisieren. Pro Konvertierung Dateizahl/Bytes,
+  Speicherorte und Wachstum bei Wiederholung messen; unnötige Duplikate und
+  standardmässige Diagnose-/Zwischenausgaben beseitigen.
+- [ ] Normale Konvertierungen erhalten begrenzte Aufbewahrung und ein wirksames
+  Gesamtspeicherbudget für erzeugte Hilfsdaten; Diagnoseausgaben nur gezielt
+  aktivieren. Aufräumen nach Erfolg, Fehler und Abbruch sicherstellen, verwaiste
+  Laufdaten behandeln und bei knappem Speicher kontrolliert reagieren.
+  Gewollte Benutzerexporte und manuelle Vorlagen vor automatischer Löschung schützen.
+- [ ] Mit gezielten Regressionen nachweisen, dass wiederholte normale
+  Konvertierungen und Fehler-/Abbruchfälle innerhalb des Hilfsdatenbudgets
+  bleiben und die Bereinigung keine Benutzerdateien löscht. Die Ausgabeprüfung
+  ist verpflichtender Teil der Abnahme, keine spätere Zusatzaufgabe.
+- [ ] Dauerhafte Grössenbudgets, Aufbewahrungsfristen und gezielte Bereinigung
+  für Test-/Konvertierungsausgaben festlegen, damit der Bestand nicht erneut wächst.
+- [ ] Vorher/Nachher-Bilanz, freigegebenen Platz und verbleibende Pflichtdaten
+  dokumentieren; benötigte Eingaben und Referenzen prüfen. Bei Produktänderungen
+  neue Regressionen und danach rest gemäss AGENTS.md ausführen.
+
+Abnahmeziel: reguläre lokale Arbeitskopie einschliesslich `.git` und `.venv`
+unter **10 GiB**, regenerierbare Laufdaten zusammen unter **2 GiB**; notwendige
+Abweichungen mit gemessenen Pflichtdaten begründen. Zusätzliche Worktrees/Klone
+separat bilanzieren und entbehrliche Kopien abbauen. Keine Datenverluste; normales Konvertieren darf durch Hilfsdaten die Platte
+nicht fortlaufend füllen. Keine Erledigtmeldung allein aufgrund neuer Ignore-Regeln.
+
+Erste Teilmessung: `git count-objects -vH` meldet **2,01 GiB Packdateien** und
+**5,22 MiB lose Objekte**. Das ist keine Gesamtgrösse des lokalen Verzeichnisses.
+Mehrere zusätzliche Worktrees und `.tmp/k0` sind vorhanden; ihr Zustand und
+Speicheranteil sind noch zu prüfen. Die Bereinigung ist **offen**.
+
 ### KONS-01 — Erfolgsbestand und Qualitätsprofil klären (P0)
 
 - [ ] Die 786 gespeicherten Pixelpässe aus dem Manifest mit Prüfsummen exportieren;
@@ -149,18 +197,19 @@ offene Grenzen und nächste Aufgabe. Kein Abschluss nur wegen vorhandenen Codes.
 Bestehende Aufgabenkennungen bleiben in dieser Zuordnung auffindbar. Historische
 Berichte bleiben erhalten; neue Erkenntnisse erhalten datierte Nachträge.
 
-Umsetzung ausschliesslich auf `test`, keine zusätzlichen Branches. Änderungen
-uncommittet bereitstellen. Nur neue Testfunktionen für `new` in
+Umsetzung ausschliesslich auf `test`, keine zusätzlichen Branches. Abgeschlossene Änderungen
+gemäss AGENTS.md selbstständig auf `test` committen. Nur neue Testfunktionen für `new` in
 `tools/manual_test_plan.json` auswählen, bestehende nach `rest`.
 `run_tests_new.bat`, bei Grün `run_tests_rest.bat`; fünf Minuten je Test inklusive
 Setup/Teardown, Blockaden protokollieren und übrige Tests fortsetzen. Keine
 zusätzlichen Benchmark-/Plan-B-/Archivläufe oder künstlichen Timeout-Prüfläufe.
 Nach Fehlerkorrekturen nur die bearbeiteten Fehlereinträge ausserhalb aktiver
 Läufe aus der Zyklusanzeige entfernen, niemals dadurch als bestanden markieren.
-Commit durch den Benutzer; Aktualisierung von `main` erst nach grünen Tests und
+Aktualisierung von `main` erst nach grünen Tests und
 ausdrücklicher Benutzerfreigabe.
 
 Für diese reine Dokumentationsaufgabe gibt es keine neuen Testfälle (`new: []`).
 Keine Produkt-, GUI-, Konvertierungs- oder CI-Prüfung wird hier als durchgeführt
-behauptet. Die nächste Produktarbeit beginnt mit KONS-00 und der vorhandenen
-Stabilisierung, während KONS-01/05 zunächst gespeicherte Daten auswerten.
+behauptet. Als nächste offene Aufgabe folgt KONS-08. Produktarbeit setzt weiterhin die
+vorhandene Stabilisierung und die konkreten Prüflücken aus KONS-00 voraus;
+KONS-01/05 werten zunächst gespeicherte Daten aus.
