@@ -9,6 +9,9 @@ on:
       - master
       - work
   workflow_dispatch:
+  schedule:
+    # Once nightly: 03:17 CET / 04:17 CEST, on GitHub's default branch.
+    - cron: '17 2 * * *'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
