@@ -22,7 +22,8 @@ class CatalogError(ValueError):
 
 
 def read_json(path, default=None):
-    return json.loads(path.read_text(encoding='utf-8')) if path.is_file() else default
+    from src.iCCModules.imageCompositeConverterStorage import read_json_document
+    return read_json_document(path, default)
 
 
 def atomic_json(path, value):
@@ -244,7 +245,8 @@ class CatalogQuality:
         run_id = pointer.get('id', '')
         if len(run_id) == 32 and all(c in '0123456789abcdef' for c in run_id):
             folder = self.directory/run_id/'report'
-            if (folder/'manifest.json').is_file():
+            from src.iCCModules.imageCompositeConverterStorage import json_document_path
+            if json_document_path(folder/'manifest.json').is_file():
                 return folder
         return self.root/'artifacts/catalog_inventory'
 
@@ -328,7 +330,8 @@ class CatalogQuality:
 
     def payload(self):
         with self.lock:
-            path = self.report_folder()/'manifest.json'
+            from src.iCCModules.imageCompositeConverterStorage import json_document_path
+            path = json_document_path(self.report_folder()/'manifest.json')
             if not path.is_file():
                 return dict(rows=[], summary={}, labels={})
             reservations = sorted((self.root/'config').glob('real_composition_holdout*.json'))
@@ -408,7 +411,8 @@ class CatalogQuality:
         command = [sys.executable, '-m', 'tools.build_catalog_inventory', '--root', str(self.root),
                    '--output', str(folder/'report'), '--progress-file', str(folder/'progress.json'), '--no-html']
         if self.job.get('candidate'):
-            command += ['--update-manifest', str(self.report_folder()/'manifest.json'),
+            from src.iCCModules.imageCompositeConverterStorage import json_document_path
+            command += ['--update-manifest', str(json_document_path(self.report_folder()/'manifest.json')),
                         '--filename', self.job['filename'], '--candidate', self.job['candidate']]
         elif cache.is_file():
             command += ['--cache', str(cache)]

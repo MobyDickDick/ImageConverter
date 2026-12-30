@@ -7,6 +7,7 @@ can still be delivered. Limits are decimal bytes, as in KONS-08.
 from __future__ import annotations
 
 from functools import wraps
+import gzip
 import json
 import os
 from pathlib import Path
@@ -20,6 +21,7 @@ JOURNAL_BYTES = 256_000
 ATTEMPT_BYTES = 1_000_000
 FREE_BYTES = 64_000_000
 ROOT = Path(__file__).resolve().parents[2]
+WORKING_RESERVE_BYTES = 20_000_000
 _lock = threading.RLock()
 _runtime = threading.local()
 
@@ -51,6 +53,21 @@ class StorageLimitError(OSError):
     pass
 
 
+def json_document_path(path):
+    path = Path(path)
+    compressed = path.with_suffix(path.suffix + '.gz')
+    return path if path.is_file() or not compressed.is_file() else compressed
+
+
+def read_json_document(path, default=None):
+    path = json_document_path(path)
+    if not path.is_file():
+        return default
+    opener = gzip.open if path.suffix == '.gz' else open
+    with opener(path, 'rt', encoding='utf-8-sig') as stream:
+        return json.load(stream)
+
+
 def tree_bytes(root, *, project=False):
     root = Path(root)
     total = 0
@@ -65,7 +82,9 @@ def tree_bytes(root, *, project=False):
                     if entry.is_symlink():
                         continue
                     if entry.is_dir(follow_symlinks=False):
-                        if project and Path(current) == root and entry.name in {'.git', '.venv', 'venv', 'vendor'}:
+                        # Installed tools stay excluded in disposable nested
+                        # checkouts too, not just in the main project root.
+                        if project and entry.name in {'.git', '.venv', 'venv', 'vendor'}:
                             continue
                         stack.append(entry.path)
                     elif entry.is_file(follow_symlinks=False):
@@ -86,6 +105,9 @@ def ensure_capacity(directory, additional=0):
     the conversion budget itself. A new conversion always resets the snapshot.
     """
     directory = Path(directory).resolve()
+    if directory.is_relative_to(ROOT):
+        from src.imageConverterTemporary import clean_temporary
+        clean_temporary(ROOT)
     existing = directory
     while not existing.exists():
         existing = existing.parent
@@ -102,7 +124,8 @@ def ensure_capacity(directory, additional=0):
         cache = dict(key=key, other=max(0, tree_bytes(ROOT, project=True) - output_size), checked=time.monotonic())
         _runtime.capacity_cache = cache
     if cache['other'] + output_size + additional > PROJECT_BYTES:
-        # An external cleanup may have released space since the last snapshot.
+        from src.imageConverterTemporary import clean_temporary
+        clean_temporary(ROOT, force=True)
         cache['other'] = max(0, tree_bytes(ROOT, project=True) - output_size)
         cache['checked'] = time.monotonic()
         if cache['other'] + output_size + additional > PROJECT_BYTES:

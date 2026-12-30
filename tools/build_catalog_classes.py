@@ -24,7 +24,8 @@ def build_classes(root, quality_path=None):
     if quality_path is None:
         pointer = read_json(root/'artifacts/gui/catalog-quality/current.json', {})
         report_id = pointer.get('id', '')
-        live = root/'artifacts/gui/catalog-quality'/report_id/'report/manifest.json'
+        from src.iCCModules.imageCompositeConverterStorage import json_document_path
+        live = json_document_path(root/'artifacts/gui/catalog-quality'/report_id/'report/manifest.json')
         valid_id = len(report_id) == 32 and all(c in '0123456789abcdef' for c in report_id)
         quality_path = live if valid_id and live.is_file() else root/'artifacts/catalog_inventory/manifest.json'
     quality = read_json(quality_path, {})

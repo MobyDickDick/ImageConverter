@@ -42,7 +42,8 @@ def digest(data):
 
 
 def read_json(path, default=None):
-    return json.loads(path.read_text(encoding='utf-8-sig')) if path.is_file() else default
+    from src.iCCModules.imageCompositeConverterStorage import read_json_document
+    return read_json_document(path, default)
 
 
 def inside(root, path):
@@ -399,8 +400,17 @@ def write_report(root, output, rows, summary, metadata, *, standalone_html=True)
     manifest = json.dumps(payload, ensure_ascii=False, separators=(',', ':'))+'\n'
     html = render_catalog_html((Path(__file__).parent/'templates/catalog_inventory.html').read_text(encoding='utf-8'), payload) if standalone_html else ''
     from src.iCCModules.imageCompositeConverterStorage import ensure_capacity
-    ensure_capacity(output, additional=len(manifest.encode('utf-8')) + len(html.encode('utf-8')) + 256_000)
-    (output/'manifest.json').write_text(manifest, encoding='utf-8')
+    data = manifest.encode('utf-8')
+    compressed = not standalone_html and len(data) > 1_000_000
+    if compressed:
+        import gzip
+        data = gzip.compress(data, mtime=0)
+    ensure_capacity(output, additional=len(data) + len(html.encode('utf-8')) + 256_000)
+    target = output / ('manifest.json.gz' if compressed else 'manifest.json')
+    temporary = target.with_suffix(target.suffix + '.tmp')
+    temporary.write_bytes(data)
+    temporary.replace(target)
+    (output / ('manifest.json' if compressed else 'manifest.json.gz')).unlink(missing_ok=True)
     (output/'summary.json').write_text(json.dumps(summary, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
     (output/'sources.json').write_text(json.dumps(metadata, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
     if standalone_html:

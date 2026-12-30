@@ -17,6 +17,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import tarfile
 
 ROOT = Path(__file__).resolve().parents[1]
 JOB = re.compile(r"[0-9a-f]{32}")
@@ -158,6 +159,56 @@ def compact_gui(root=ROOT, *, apply=False, skip_incomplete=False):
     return result
 
 
+def preserved_object(path, archive):
+    if path.is_file():
+        data = path.read_bytes()
+    else:
+        with tarfile.open(archive / 'objects.tar.xz', 'r:xz') as bundle:
+            member = bundle.getmember(path.name)
+            if not member.isfile():
+                raise ValueError('Invalid preserved object')
+            data = bundle.extractfile(member).read()
+    if hashlib.sha256(data).hexdigest() != path.stem:
+        raise ValueError('Preserved object hash mismatch')
+    return data
+
+
+def pack_preserved_objects(root=ROOT):
+    """Explicit lossless repack, never an automatic user-data eviction."""
+    archive = Path(root).resolve() / 'artifacts/preserved_gui'
+    source = archive / 'objects'
+    files = list(source.iterdir()) if source.exists() else []
+    if any(not p.is_file() or p.is_symlink() for p in files):
+        raise ValueError('Unexpected preserved object entry')
+    target = archive / 'objects.tar.xz'
+    if not target.exists():
+        temporary = target.with_suffix('.xz.tmp')
+        with tarfile.open(temporary, 'w:xz') as bundle:
+            for path in files:
+                if hashlib.sha256(path.read_bytes()).hexdigest() != path.stem:
+                    raise ValueError('Preserved object hash mismatch')
+                bundle.add(path, arcname=path.name, recursive=False)
+        temporary.replace(target)
+    # Verify every stored object, and every remaining source, before any removal.
+    with tarfile.open(target, 'r:xz') as bundle:
+        objects = {}
+        for member in bundle:
+            if not member.isfile() or Path(member.name).name != member.name:
+                raise ValueError('Invalid preserved archive member')
+            data = bundle.extractfile(member).read()
+            if hashlib.sha256(data).hexdigest() != Path(member.name).stem:
+                raise ValueError('Preserved archive hash mismatch')
+            objects[member.name] = hashlib.sha256(data).digest()
+    for path in files:
+        if objects.get(path.name) != hashlib.sha256(path.read_bytes()).digest():
+            raise ValueError('Protected file changed during repack')
+    for path in files:
+        path.unlink()
+    if source.exists():
+        source.rmdir()
+    return {'verified_objects': len(objects), 'archive_bytes': target.stat().st_size}
+
+
 def restore_gui_job(job_id, root=ROOT):
     """Restore an archived job explicitly; never restart its former workers."""
     from src.iCCModules.imageCompositeConverterStorage import ensure_capacity
@@ -187,9 +238,7 @@ def restore_gui_job(job_id, root=ROOT):
         path = (root / source).resolve()
         if not path.is_relative_to(archive / 'objects'):
             raise ValueError('Preserved object outside archive')
-        data = path.read_bytes()
-        if hashlib.sha256(data).hexdigest() != path.stem:
-            raise ValueError('Preserved object hash mismatch')
+        data = preserved_object(path, archive)
         files[name] = data
     job = dict(record['job'])
     if job.get('status') == 'running':
@@ -220,7 +269,7 @@ def finish_gui_removal(root=ROOT):
         path = (root / name).resolve()
         if not path.is_relative_to(archive / 'objects'):
             raise ValueError('Preserved object outside archive')
-        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        digest = hashlib.sha256(preserved_object(path, archive)).hexdigest()
         if digest != path.stem:
             raise ValueError('Preserved object hash mismatch')
         return digest

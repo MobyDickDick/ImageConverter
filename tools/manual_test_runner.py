@@ -474,6 +474,8 @@ def run_stage(stage, plan, *, show_report=False, resume=False, failed_only=False
         report['counts'] = dict(Counter(r['status'] for r in report['results']))
         write_json(folder/'summary.json', report)
         write_json(latest, report)
+        from src.imageConverterTemporary import clean_temporary
+        clean_temporary(ROOT, tests_locked=True, force=True)
         summary = (f'Stufe {stage}: {report["status"]}\n{report["counts"]}\nFehler: {failures}\n'
                    f'Blockiert: {blocked}\n'+'\n'.join(report['logging_errors'])+'\n')
         (folder/'summary.txt').write_text(summary, encoding='utf-8')

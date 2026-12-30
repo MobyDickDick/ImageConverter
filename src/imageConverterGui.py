@@ -263,6 +263,8 @@ def open_file_dialog(kind: str, initial_directory: str) -> dict:
 
 class Jobs:
     def __init__(self, directory: Path):
+        from src.imageConverterTemporary import clean_temporary
+        clean_temporary(ROOT)
         self.directory = directory.resolve()
         self.directory.mkdir(parents=True, exist_ok=True)
         self.lock = threading.RLock()

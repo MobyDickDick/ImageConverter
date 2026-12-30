@@ -133,3 +133,26 @@ zusätzliche gespeicherte Diagnosebilder, nicht Qualitätsprüfungen.
 Der angeforderte Zwischenstand wurde als `d79e780b8` auf `test` gepusht;
 der Prüfbeleg und die letzte bestehende Testanpassung folgen auf demselben Branch. Die vollständige
 Restabnahme steht aus; `main` wird nicht aktualisiert.
+
+## Korrektur: temporäre Prüfkopie blockierte den Konverter
+
+Eine zusätzliche Prüfkopie unter `.tmp/kons02-check` enthielt rund 280 MB
+installierte Python-Abhängigkeiten. Der Zähler schloss solche Programme bisher
+nur im Projektstamm aus. Installationsverzeichnisse werden jetzt auch in
+verschachtelten Prüfkopien ausgenommen; tatsächliche temporäre Daten zählen
+weiterhin mit. Der neu hinzugefügte Regressionstest prüft beide Eigenschaften.
+
+Die ungenutzte Prüfkopie wurde nach Prozessprüfung entfernt; ihre 1.296
+Quell-/Berichtsdateien sind vorab SHA-geprüft komprimiert gesichert. Der eigene
+alte Restlauf wurde für die Korrektur unterbrochen (3.406 bestanden,
+29 übersprungen, zwei fehlgeschlagen, ein Fehler; keine Gesamtabnahme).
+Seine Protokolle sind unverändert im lokalen Archiv
+`artifacts/preserved_checkouts/interrupted-full-rest-205040.tar.xz` erhalten.
+Die Fehlerhistorie wurde nicht bereinigt.
+
+Nach der Bereinigung: 194.493.670 Bytes. Die Startprüfungen für GUI und CLI mit
+zusätzlichen 256 KB bestehen wieder. Originale/manuelle Vorlagen wurden nicht
+entfernt. `.tmp` enthält entbehrliche Arbeitsdaten; eine Bereinigung setzt voraus,
+dass der zugehörige Prozess beendet ist. Quellen und Benutzeroriginale gehören
+nicht in temporäre Prüfkopien. Der neue Test ist grün; die vollständige
+Restprüfung wird auf dem korrigierten Stand neu gestartet.

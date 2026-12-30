@@ -207,6 +207,25 @@ def test_installed_dependencies_and_git_are_the_only_project_exclusions(tmp_path
     assert storage.tree_bytes(tmp_path, project=True) == 30
 
 
+def test_nested_installed_programs_do_not_block_conversion_but_tmp_data_counts(tmp_path, monkeypatch):
+    monkeypatch.setattr(storage, 'ROOT', tmp_path)
+    monkeypatch.setattr(storage, 'PROJECT_BYTES', 100)
+    monkeypatch.setattr(storage, 'OUTPUT_BYTES', 100)
+    checkout = tmp_path / '.tmp' / 'check'
+    for name in ('.git', '.venv', 'venv', 'vendor'):
+        folder = checkout / name
+        folder.mkdir(parents=True)
+        (folder / 'installed-program').write_bytes(b'x' * 200)
+    (checkout / 'report.json').write_bytes(b'x' * 20)
+    (tmp_path / 'original.png').write_bytes(b'x' * 50)
+    assert storage.tree_bytes(tmp_path, project=True) == 70
+    output = tmp_path / 'output'
+    storage.ensure_capacity(output, 25)
+    with pytest.raises(storage.StorageLimitError, match='Projektbudget'):
+        storage.ensure_capacity(output, 31)
+    assert (tmp_path / 'original.png').read_bytes() == b'x' * 50
+
+
 def test_history_database_stops_at_its_size_limit_and_remains_readable(tmp_path):
     from src.imageConverterHistoryIndex import HistoryIndex
     with HistoryIndex(tmp_path / 'history.sqlite') as history:
