@@ -17,8 +17,12 @@
 - Einzelne Tests erhalten im manuellen Ablauf fünf Minuten einschliesslich
   Setup/Teardown. Blockierte Tests protokollieren, übrige Tests fortsetzen.
   Keine künstlichen Timeout-Prüfläufe in diesen Ablauf aufnehmen.
-- Änderungen uncommittet zur Prüfung bereitstellen; der Benutzer führt nach
-  grünen Tests den finalen Commit aus. Ausstehende Prüfungen ausdrücklich nennen.
+- Codex startet Tests und CI-Läufe selbstständig und wertet sie aus.
+  Abgeschlossene Änderungen committet Codex selbstständig auf `test`, bei
+  Produktänderungen nach grünen vorgeschriebenen Tests. Reine Dokumentations-
+  und Regeländerungen benötigen passende Dokumentprüfungen statt Produktläufen.
+  Ausstehende oder blockierte Prüfungen ausdrücklich nennen. Die Übernahme nach
+  `main` benötigt weiterhin grüne Tests und ausdrückliche Benutzerfreigabe.
 - Nach jeder Korrektur fehlgeschlagener Tests die bearbeiteten Fehlereinträge
   aus der Anzeige entfernen (zugehörige Einträge in
   `.tmp/manual-tests/cycle-history.json`). Andere Fehlereinträge beibehalten.
