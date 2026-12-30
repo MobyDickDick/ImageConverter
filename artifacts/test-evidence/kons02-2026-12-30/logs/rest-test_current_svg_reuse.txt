@@ -1,0 +1,21 @@
+============================= test session starts =============================
+platform win32 -- Python 3.10.11, pytest-8.4.2, pluggy-1.6.0 -- C:\Users\marku\myCloud\imageConverter\.tmp\kons02-check\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\marku\myCloud\imageConverter\.tmp\kons02-check
+configfile: pytest.ini
+collecting ... collected 24 items / 13 deselected / 11 selected
+
+tests/test_current_svg_reuse.py::test_resized_explicit_template_survives_reselection_and_retry[False] PASSED [  9%]
+tests/test_current_svg_reuse.py::test_resized_explicit_template_survives_reselection_and_retry[True] PASSED [ 18%]
+tests/test_current_svg_reuse.py::test_reloaded_explicit_template_wins_over_saved_and_approved_candidates[False] PASSED [ 27%]
+tests/test_current_svg_reuse.py::test_reloaded_explicit_template_wins_over_saved_and_approved_candidates[True] PASSED [ 36%]
+tests/test_current_svg_reuse.py::test_explicit_template_is_used_despite_disabled_automatic_reuse[False-False] PASSED [ 45%]
+tests/test_current_svg_reuse.py::test_explicit_template_is_used_despite_disabled_automatic_reuse[True-False] PASSED [ 54%]
+tests/test_current_svg_reuse.py::test_explicit_template_is_used_despite_disabled_automatic_reuse[True-True] PASSED [ 63%]
+tests/test_current_svg_reuse.py::test_worker_receives_explicit_sample_and_search_start_manifest[Ein blaues Rechteck.-src.imageConverterSample] PASSED [ 72%]
+tests/test_current_svg_reuse.py::test_worker_receives_explicit_sample_and_search_start_manifest[Ein Rechteck. Unten am Rechteck befindet sich eine vertikale Linie.-src.imageConverterSample] PASSED [ 81%]
+tests/test_current_svg_reuse.py::test_removing_explicit_template_allows_a_fresh_start PASSED [ 90%]
+tests/test_current_svg_reuse.py::test_disabled_checkbox_runs_regular_converter_and_still_saves_improvement PASSED [100%]
+
+- generated xml file: C:\Users\marku\myCloud\imageConverter\.tmp\kons02-check\.tmp\manual-tests\20261230-213313-6e2a7fa4\rest\tests\test_current_svg_reuse\1\junit.xml -
+====================== 11 passed, 13 deselected in 6.74s ======================

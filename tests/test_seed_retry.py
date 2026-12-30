@@ -38,7 +38,7 @@ def test_retry_after_no_rendering_uses_a_new_seed_and_a_fresh_search(jobs):
     assert second['status']=='running' and session['attempts']==2
     assert second['search_seed'] != int(first['search_seed'])
     assert second['description']==first['description'] and second['profile']=='quick'
-    assert second['use_current_svg'] is True
+    assert second['use_current_svg'] is False
     assert jobs.snapshot(first['id'])['seed_retry']['current_job_id']==second['id']
     jobs.seed_retry.toggle(first['id'], '', 'quick')
     assert not session['active'] and second['status']=='cancelled'
@@ -62,7 +62,7 @@ def test_best_is_frozen_and_worse_or_missing_results_cannot_replace_it(jobs, mon
         normalized_mse=.1 if 'better' in args[1].read_text() else .5))
     monkeypatch.setattr(gui, 'result_description_error', lambda *args: '')
     monkeypatch.setattr(gui, 'vector_comparison_score', lambda q:q['normalized_mse'])
-    first = jobs.seed_retry.toggle(upload(jobs), 'Ein Kreis.', 'quick', seed=17)
+    first = jobs.seed_retry.toggle(upload(jobs), 'Ein Kreis.', 'quick', seed=17, use_current_svg=True)
     def result(job_id, label):
         (jobs.folder(job_id)/'result.svg').write_text(
             f'<svg xmlns="http://www.w3.org/2000/svg" width="32" height="24">'

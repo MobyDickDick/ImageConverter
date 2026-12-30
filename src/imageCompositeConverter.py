@@ -129,17 +129,28 @@ from src.iCCModules import imageCompositeConverterForms as forms_helpers
 from src.iCCModules import imageCompositeConverterCoreClasses as core_class_helpers
 from src.iCCModules.imageCompositeConverterPerceptionReflection import Perception, Reflection
 from src.iCCModules import imageCompositeConverterColorUtils as color_utils_helpers
-from src.successfulConversions import (
-    AC08_MITIGATION_STATUS,
-    AC08_PREVIOUSLY_GOOD_ANCHOR_COUNT,
-    AC08_PREVIOUSLY_GOOD_VARIANTS,
-    AC08_REGRESSION_CASES,
-    AC08_REGRESSION_SET_NAME,
-    AC08_REGRESSION_VARIANTS,
-    SUCCESSFUL_CONVERSIONS,
-    SUCCESSFUL_CONVERSIONS_MANIFEST,
-    _loadSuccessfulConversions,
-)
+# Automatic conversion does not import catalog/regression data or scan archives.
+AC08_MITIGATION_STATUS = {}
+AC08_PREVIOUSLY_GOOD_ANCHOR_COUNT = 0
+AC08_PREVIOUSLY_GOOD_VARIANTS = AC08_REGRESSION_CASES = AC08_REGRESSION_VARIANTS = ()
+AC08_REGRESSION_SET_NAME = 'explicit_legacy_regression'
+SUCCESSFUL_CONVERSIONS = ()
+SUCCESSFUL_CONVERSIONS_MANIFEST = Path('artifacts/converted_images/reports/successful_conversions.txt')
+
+
+def _loadSuccessfulConversions(*args, **kwargs):
+    from src.successfulConversions import _loadSuccessfulConversions as load
+    return load(*args, **kwargs)
+
+
+def _load_legacy_catalog_metadata():
+    """Only explicitly requested legacy/reporting operations need catalog lists."""
+    from src import successfulConversions as metadata
+    for name in ('AC08_MITIGATION_STATUS', 'AC08_PREVIOUSLY_GOOD_ANCHOR_COUNT',
+                 'AC08_PREVIOUSLY_GOOD_VARIANTS', 'AC08_REGRESSION_CASES',
+                 'AC08_REGRESSION_SET_NAME', 'AC08_REGRESSION_VARIANTS', 'SUCCESSFUL_CONVERSIONS'):
+        globals()[name] = getattr(metadata, name)
+        imageCompositeConverterRemaining_helpers.__dict__[name] = getattr(metadata, name)
 from src.iCCModules import imageCompositeConverterRemaining as imageCompositeConverterRemaining_helpers
 
 
@@ -2526,11 +2537,16 @@ def convertRange(
     deterministic_order: bool = False,
     debug_jpeg_load: bool = False,
     debug_trace_path: str | None = None,
-    semantic_only: bool = False,
+    semantic_only: bool = True,
 ) -> str:
+    from contextlib import nullcontext
+    from src.iCCModules.imageCompositeConverterSearchPortfolio import two_input_configuration
+    if not semantic_only:
+        _load_legacy_catalog_metadata()
     previous_bindings = _syncRemainingRuntimeBindings()
     try:
-        return imageCompositeConverterRemaining_helpers.convertRange(folder_path, csv_path, iterations, start_ref, end_ref, debug_ac0811_dir, debug_element_diff_dir, output_root, selected_variants, deterministic_order, debug_jpeg_load, debug_trace_path, semantic_only)
+        with two_input_configuration() if semantic_only else nullcontext():
+            return imageCompositeConverterRemaining_helpers.convertRange(folder_path, csv_path, iterations, start_ref, end_ref, debug_ac0811_dir, debug_element_diff_dir, output_root, selected_variants, deterministic_order, debug_jpeg_load, debug_trace_path, semantic_only)
     finally:
         _restoreRemainingRuntimeBindings(previous_bindings)
 
@@ -2762,7 +2778,12 @@ def writeSuccessfulConversionQualityReport(
 
 
 def parseArgs(argv: list[str] | None = None) -> argparse.Namespace:
-    return imageCompositeConverterRemaining_helpers.parseArgs(argv)
+    arguments = sys.argv[1:] if argv is None else argv
+    if any(arg == '--ac08-regression-set' or arg.startswith('--ac08-regression-variant') for arg in arguments):
+        _load_legacy_catalog_metadata()
+    return cli_helpers.parseArgsImpl(argv=argv, ac08_regression_set_name=AC08_REGRESSION_SET_NAME,
+        ac08_regression_variants=AC08_REGRESSION_VARIANTS,
+        svg_render_subprocess_timeout_sec=SVG_RENDER_SUBPROCESS_TIMEOUT_SEC)
 
 
 @contextlib.contextmanager
@@ -2792,6 +2813,8 @@ def repairAc0223BestlistArtifacts(output_root: str) -> dict[str, object]:
 
 def main(argv: list[str] | None = None) -> int:
     args = parseArgs(argv)
+    if getattr(args, 'execution_mode', 'semantic-only') == 'standard' or getattr(args, 'ac08_regression_set', False):
+        _load_legacy_catalog_metadata()
     return cli_helpers.runMainImpl(
         args,
         run_svg_render_subprocess_entrypoint_fn=_runSvgRenderSubprocessEntrypoint,

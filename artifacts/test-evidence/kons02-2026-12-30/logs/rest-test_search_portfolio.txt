@@ -1,0 +1,19 @@
+============================= test session starts =============================
+platform win32 -- Python 3.10.11, pytest-8.4.2, pluggy-1.6.0 -- C:\Users\marku\myCloud\imageConverter\.tmp\kons02-check\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\marku\myCloud\imageConverter\.tmp\kons02-check
+configfile: pytest.ini
+collecting ... collected 9 items
+
+tests/test_search_portfolio.py::test_joint_restart_escapes_coordinate_trap_and_has_a_shared_budget PASSED [ 11%]
+tests/test_search_portfolio.py::test_seeds_reproduce_search_and_change_paths PASSED [ 22%]
+tests/test_search_portfolio.py::test_custom_loss_cannot_accept_worse_caller_error PASSED [ 33%]
+tests/test_search_portfolio.py::test_pending_proposals_are_saved_without_becoming_validated_memory PASSED [ 44%]
+tests/test_search_portfolio.py::test_semantic_only_does_not_read_strategy_history PASSED [ 55%]
+tests/test_search_portfolio.py::test_only_validated_pixel_pass_updates_strategy_history PASSED [ 66%]
+tests/test_search_portfolio.py::test_invalid_budget_rejected[0] PASSED   [ 77%]
+tests/test_search_portfolio.py::test_invalid_budget_rejected[31] PASSED  [ 88%]
+tests/test_search_portfolio.py::test_invalid_budget_rejected[10001] PASSED [100%]
+
+- generated xml file: C:\Users\marku\myCloud\imageConverter\.tmp\kons02-check\.tmp\manual-tests\20261230-213313-6e2a7fa4\rest\tests\test_search_portfolio\1\junit.xml -
+============================== 9 passed in 1.34s ==============================

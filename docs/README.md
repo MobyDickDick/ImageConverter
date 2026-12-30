@@ -1,5 +1,7 @@
 # Dokumentationsindex
 
+- [KONS-02: kalte automatische Konvertierung aus Bild und Beschreibung; gezielte Prüfung (30.12.2026)](kons02_zwei_eingaben_2026-12-30.md)
+
 - [KONS-01: 786 gespeicherte Pixelpässe, manuelle Freigaben und feste Qualitätskriterien (30.12.2026)](kons01_erfolgsbestand_und_qualitaet_2026-12-30.md)
 
 - [Konvertierung: konsolidierte Bestandsaufnahme der bisherigen Versuche (30.12.2026)](konvertierung_versuche_2026-12-30.md)

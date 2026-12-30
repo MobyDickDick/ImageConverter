@@ -1339,6 +1339,9 @@ def _sanitize_sample_svg(svg_content: str) -> str:
 
 
 def _try_load_sample_svg(*, img_path: str, base_name: str, description: str = "", image_variant_name: str | None = None):
+    from src.iCCModules.imageCompositeConverterSearchPortfolio import settings
+    if (settings() or {}).get('two_input_only'):
+        return None
     img_parent = Path(img_path).parent
     has_explicit_image_dir = img_parent != Path(".")
     fallback_dirs: list[str] = []
@@ -1651,7 +1654,7 @@ def runNonCompositeIterationImpl(
     # An unresolved description must remain unresolved. No template lookup,
     # guessed panel, placeholder or raster-only scene can fill its gaps.
     sample_svg = None
-    if mode == 'manual_review':
+    if mode == 'manual_review' or (settings() or {}).get('two_input_only'):
         write_validation_log_fn(exhausted_validation_lines('insufficient_description_no_raster_fallback',params))
         return None
 

@@ -1,0 +1,579 @@
+{
+  "schema": "two_input_boundary_verification_v1",
+  "base_commit": "575f548d1eb759134bea8e409891fd51f23d65ff",
+  "scope": "12 new regressions plus 67 selected existing regressions; not a full suite or catalogue acceptance",
+  "tested_working_file_sha256": {
+    "src/iCCModules/imageCompositeConverterCli.py": "968a5432802582fc1fc3a7448ae65e383f4c4e21d3e42f7216574dbf4f6b97b0",
+    "src/iCCModules/imageCompositeConverterDeadline.py": "b065d7b992f3a69319364c1cbd09fd53c1b8650abd69e6f7fbdb7bc124f92980",
+    "src/iCCModules/imageCompositeConverterNonCompositeRuntime.py": "5707c3d5d07fbed501348861b382d2f83de22004a63aef2f5a44fef380e6a1ff",
+    "src/iCCModules/imageCompositeConverterPerceptionReflection.py": "eb1d159e6f35fae29dcaab8db7b39d8c179b017f22fe83b3d7bf2767aa14bafa",
+    "src/iCCModules/imageCompositeConverterPrimitiveEvolution.py": "eef9d742e49e45568e1f77a6af08d23ae0282026058d90e4d7baf5c7beccfe56",
+    "src/iCCModules/imageCompositeConverterRemaining.py": "1c57367492ca07da0a1ab74317906a9f648724e778946a22b9d205c8a1640431",
+    "src/iCCModules/imageCompositeConverterSearchPortfolio.py": "8dc199c63a9467fb55bac49f9be9b5c255cd20d08147fa4bba669b71a8d56b66",
+    "src/iCCModules/imageCompositeConverterSemanticBadgeRuntime.py": "60c70c1f7564ff6461fe146c7261e22a4ab1265774f67af3df5f0f3cc8177594",
+    "src/iCCModules/imageCompositeConverterSemanticParams.py": "cb0e63a75a55eb53cc9c8f0e1ae3ab49d062a620f04228edd820f712fd427280",
+    "src/imageCompositeConverter.py": "005ab20dd7fe5dde167075220fe5773e1ee5ccdb81926c91aeeedf309a9170ec",
+    "src/imageConverterDraft.py": "fa70b14d6553691e9bc807794c16da601fe4629a0b55de17ed3330395e401d90",
+    "src/imageConverterGui.py": "d3b65891479e2f59b77ab7804204979e38050a900e4a560089b62b2714fb8d4c",
+    "src/imageConverterPreview.py": "0f843cc440a7fb734fe7b82a4188aab78b27c852317f472d02d463cce9f88e70",
+    "src/imageConverterSeedRetry.py": "33445043f7e5ef25cda6c97d592311af0051f7fdba6d4743de640bf5fdd107e5",
+    "tests/test_seed_retry.py": "6c8ff5b9527622a0995c531a8bcf88f63e577521ce408cecc56d840a96f996e3",
+    "tests/test_two_input_boundary.py": "a25df9d2155ddc624150f0e07113b5fcb6b8dffc408ab1ea0bd94c96775c61bd",
+    "tools/manual_test_plan.json": "5be6b94a2dfd2232aa2b6669d31c00ca1861a89923ef7bd44528da0446704d60",
+    "web/app.js": "e528a489dc20756dc652cea7abf2fd57b5d2c459b43ed939f1f23fa7027168e0",
+    "web/index.html": "39db9e4ec478ebb16e4bb8f40cbc0ef015c3658a075ecd7caa26cfc02d4334f8"
+  },
+  "new": {
+    "stage": "new",
+    "status": "passed",
+    "scope": "full",
+    "fingerprint": "7e2607a96bf910537698aad44074f4e8c4ba89db3245a1dfa8244b142a35c99f",
+    "fingerprint_after": "7e2607a96bf910537698aad44074f4e8c4ba89db3245a1dfa8244b142a35c99f",
+    "counts": {
+      "passed": 12
+    },
+    "folder": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\kons02-check\\.tmp\\manual-tests\\20261230-213144-8e51210c\\new",
+    "requested_nodes": null,
+    "logging_errors": [],
+    "results": [
+      {
+        "nodeid": "tests/test_two_input_boundary.py::test_strict_configuration_drops_target_memory_and_restores_parent",
+        "status": "passed",
+        "seconds": 0.031,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/test_two_input_boundary.py::test_public_conversion_defaults_to_strict_even_inside_assisted_context",
+        "status": "passed",
+        "seconds": 1.297,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/test_two_input_boundary.py::test_regression_data_is_requested_only_for_explicit_regression_arguments",
+        "status": "passed",
+        "seconds": 0.031,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/test_two_input_boundary.py::test_catalog_parameters_and_sample_lookup_are_not_consulted[AC0811_L]",
+        "status": "passed",
+        "seconds": 0.016,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/test_two_input_boundary.py::test_catalog_parameters_and_sample_lookup_are_not_consulted[unseen-picture]",
+        "status": "passed",
+        "seconds": 0.0,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/test_two_input_boundary.py::test_strict_population_does_not_open_memory_lock_or_folder",
+        "status": "passed",
+        "seconds": 0.407,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/test_two_input_boundary.py::test_reflection_never_uses_catalog_family_recipes_in_automatic_mode",
+        "status": "passed",
+        "seconds": 0.046,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/test_two_input_boundary.py::test_strict_handoff_retains_counters_but_discards_cached_rasters",
+        "status": "passed",
+        "seconds": 0.047,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/test_two_input_boundary.py::test_gui_cold_default_and_explicit_template_have_different_input_modes[False]",
+        "status": "passed",
+        "seconds": 0.297,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/test_two_input_boundary.py::test_gui_cold_default_and_explicit_template_have_different_input_modes[True]",
+        "status": "passed",
+        "seconds": 0.078,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/test_two_input_boundary.py::test_strict_preview_ignores_foreign_history_and_saved_output",
+        "status": "passed",
+        "seconds": 0.047,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/test_two_input_boundary.py::test_real_cli_is_filename_invariant_with_poisoned_saved_solutions",
+        "status": "passed",
+        "seconds": 17.234,
+        "detail": ""
+      }
+    ]
+  },
+  "rest": {
+    "stage": "rest",
+    "status": "selected_passed",
+    "scope": "targeted_existing_regressions",
+    "fingerprint": "7e2607a96bf910537698aad44074f4e8c4ba89db3245a1dfa8244b142a35c99f",
+    "fingerprint_after": "7e2607a96bf910537698aad44074f4e8c4ba89db3245a1dfa8244b142a35c99f",
+    "counts": {
+      "passed": 67
+    },
+    "folder": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\kons02-check\\.tmp\\manual-tests\\20261230-213313-6e2a7fa4\\rest",
+    "requested_nodes": {
+      "tests/detailtests/test_cli_helpers.py": [],
+      "tests/test_search_portfolio.py": [],
+      "tests/test_seed_retry.py": [],
+      "tests/test_primitive_evolution.py": [
+        "tests/test_primitive_evolution.py::test_checkpoint_resumes_population_and_keeps_other_seeds_separate",
+        "tests/test_primitive_evolution.py::test_loaded_success_is_rechecked_instead_of_trusting_saved_flags"
+      ],
+      "tests/test_current_svg_reuse.py": [
+        "tests/test_current_svg_reuse.py::test_resized_explicit_template_survives_reselection_and_retry",
+        "tests/test_current_svg_reuse.py::test_reloaded_explicit_template_wins_over_saved_and_approved_candidates",
+        "tests/test_current_svg_reuse.py::test_explicit_template_is_used_despite_disabled_automatic_reuse",
+        "tests/test_current_svg_reuse.py::test_worker_receives_explicit_sample_and_search_start_manifest",
+        "tests/test_current_svg_reuse.py::test_removing_explicit_template_allows_a_fresh_start",
+        "tests/test_current_svg_reuse.py::test_disabled_checkbox_runs_regular_converter_and_still_saves_improvement"
+      ]
+    },
+    "logging_errors": [],
+    "results": [
+      {
+        "nodeid": "tests/detailtests/test_cli_helpers.py::test_adaptive_search_time_limits_require_finite_positive_ordered_values[arguments0]",
+        "status": "passed",
+        "seconds": 0.047,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/detailtests/test_cli_helpers.py::test_adaptive_search_time_limits_require_finite_positive_ordered_values[arguments1]",
+        "status": "passed",
+        "seconds": 0.015,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/detailtests/test_cli_helpers.py::test_adaptive_search_time_limits_require_finite_positive_ordered_values[arguments2]",
+        "status": "passed",
+        "seconds": 0.016,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/detailtests/test_cli_helpers.py::test_adaptive_search_time_limits_require_finite_positive_ordered_values[arguments3]",
+        "status": "passed",
+        "seconds": 0.015,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/detailtests/test_cli_helpers.py::test_adaptive_search_time_limits_require_finite_positive_ordered_values[arguments4]",
+        "status": "passed",
+        "seconds": 0.016,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/detailtests/test_cli_helpers.py::test_adaptive_search_time_limits_require_finite_positive_ordered_values[arguments5]",
+        "status": "passed",
+        "seconds": 0.015,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/detailtests/test_cli_helpers.py::test_adaptive_search_time_limits_require_finite_positive_ordered_values[arguments6]",
+        "status": "passed",
+        "seconds": 0.016,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/detailtests/test_cli_helpers.py::test_parse_args_impl_applies_named_iterations_override",
+        "status": "passed",
+        "seconds": 0.015,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/detailtests/test_cli_helpers.py::test_parse_args_impl_accepts_semantic_only_execution_mode",
+        "status": "passed",
+        "seconds": 0.016,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/detailtests/test_cli_helpers.py::test_parse_args_impl_requires_explicit_opt_in_for_artifact_reuse",
+        "status": "passed",
+        "seconds": 0.015,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/detailtests/test_cli_helpers.py::test_parse_args_impl_accepts_strict_batch_failure_exit_flag",
+        "status": "passed",
+        "seconds": 0.016,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/detailtests/test_cli_helpers.py::test_parse_args_impl_accepts_debug_trace_with_optional_path",
+        "status": "passed",
+        "seconds": 0.015,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/detailtests/test_cli_helpers.py::test_parse_args_impl_accepts_optimization_telemetry_regression_exit_flag",
+        "status": "passed",
+        "seconds": 0.016,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/detailtests/test_cli_helpers.py::test_parse_args_impl_accepts_input_dir_alias",
+        "status": "passed",
+        "seconds": 0.0,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/detailtests/test_cli_helpers.py::test_auto_detect_csv_path_prefers_reference_like_names",
+        "status": "passed",
+        "seconds": 0.016,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/detailtests/test_cli_helpers.py::test_auto_detect_csv_path_finds_descriptions_sibling_folder",
+        "status": "passed",
+        "seconds": 0.016,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/detailtests/test_cli_helpers.py::test_resolve_cli_csv_and_output_impl_resolves_xml_paths",
+        "status": "passed",
+        "seconds": 0.016,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/detailtests/test_cli_helpers.py::test_resolve_cli_csv_and_output_impl_treats_numeric_second_positional_as_iterations",
+        "status": "passed",
+        "seconds": 0.015,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/detailtests/test_cli_helpers.py::test_optional_log_capture_impl_writes_stdout_and_stderr",
+        "status": "passed",
+        "seconds": 0.031,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/detailtests/test_cli_helpers.py::test_tee_text_io_flush_ignores_closed_streams",
+        "status": "passed",
+        "seconds": 0.0,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/detailtests/test_cli_helpers.py::test_format_user_diagnostic_impl_formats_mapping_span",
+        "status": "passed",
+        "seconds": 0.0,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/detailtests/test_cli_helpers.py::test_prompt_interactive_range_impl_uses_substring_filter_message",
+        "status": "passed",
+        "seconds": 0.0,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/detailtests/test_cli_helpers.py::test_run_main_impl_prints_vendor_command_and_exits",
+        "status": "passed",
+        "seconds": 0.328,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/detailtests/test_cli_helpers.py::test_run_main_impl_convert_mode_rejects_missing_semantic_description",
+        "status": "passed",
+        "seconds": 0.016,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/detailtests/test_cli_helpers.py::test_run_main_impl_convert_mode_rejects_missing_semantic_description_file",
+        "status": "passed",
+        "seconds": 0.015,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/detailtests/test_cli_helpers.py::test_run_main_impl_convert_mode_invokes_convert_with_selected_variants",
+        "status": "passed",
+        "seconds": 0.016,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/detailtests/test_cli_helpers.py::test_run_main_impl_auto_enables_isolated_render_for_ac08_regression_set[False]",
+        "status": "passed",
+        "seconds": 0.0,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/detailtests/test_cli_helpers.py::test_run_main_impl_auto_enables_isolated_render_for_ac08_regression_set[True]",
+        "status": "passed",
+        "seconds": 0.0,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/detailtests/test_cli_helpers.py::test_run_main_impl_auto_enables_isolated_render_for_full_ac08_range",
+        "status": "passed",
+        "seconds": 0.016,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/detailtests/test_cli_helpers.py::test_run_main_impl_repair_mode_requires_repair_callback",
+        "status": "passed",
+        "seconds": 0.0,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/detailtests/test_cli_helpers.py::test_compat_cli_main_delegates_to_canonical_app",
+        "status": "passed",
+        "seconds": 0.0,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/detailtests/test_cli_helpers.py::test_has_batch_failures_detects_non_empty_summary",
+        "status": "passed",
+        "seconds": 0.015,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/detailtests/test_cli_helpers.py::test_has_optimization_render_telemetry_regression_reads_gate_status",
+        "status": "passed",
+        "seconds": 0.016,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/detailtests/test_cli_helpers.py::test_has_optimization_render_telemetry_regression_ignores_missing_gate",
+        "status": "passed",
+        "seconds": 0.031,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/detailtests/test_cli_helpers.py::test_run_main_impl_convert_mode_warns_but_returns_0_when_batch_failures_exist",
+        "status": "passed",
+        "seconds": 0.016,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/detailtests/test_cli_helpers.py::test_run_main_impl_convert_mode_returns_1_when_strict_batch_failures_enabled",
+        "status": "passed",
+        "seconds": 0.0,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/detailtests/test_cli_helpers.py::test_run_main_impl_returns_1_for_optimization_telemetry_regression",
+        "status": "passed",
+        "seconds": 0.016,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/detailtests/test_cli_helpers.py::test_parse_args_accepts_single_ac08_regression_segment",
+        "status": "passed",
+        "seconds": 0.016,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/test_search_portfolio.py::test_joint_restart_escapes_coordinate_trap_and_has_a_shared_budget",
+        "status": "passed",
+        "seconds": 0.016,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/test_search_portfolio.py::test_seeds_reproduce_search_and_change_paths",
+        "status": "passed",
+        "seconds": 0.015,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/test_search_portfolio.py::test_custom_loss_cannot_accept_worse_caller_error",
+        "status": "passed",
+        "seconds": 0.016,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/test_search_portfolio.py::test_pending_proposals_are_saved_without_becoming_validated_memory",
+        "status": "passed",
+        "seconds": 0.078,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/test_search_portfolio.py::test_semantic_only_does_not_read_strategy_history",
+        "status": "passed",
+        "seconds": 0.016,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/test_search_portfolio.py::test_only_validated_pixel_pass_updates_strategy_history",
+        "status": "passed",
+        "seconds": 0.016,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/test_search_portfolio.py::test_invalid_budget_rejected[0]",
+        "status": "passed",
+        "seconds": 0.0,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/test_search_portfolio.py::test_invalid_budget_rejected[31]",
+        "status": "passed",
+        "seconds": 0.015,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/test_search_portfolio.py::test_invalid_budget_rejected[10001]",
+        "status": "passed",
+        "seconds": 0.016,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/test_seed_retry.py::test_retry_after_no_rendering_uses_a_new_seed_and_a_fresh_search",
+        "status": "passed",
+        "seconds": 0.641,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/test_seed_retry.py::test_enable_during_a_run_and_stop_through_an_old_job_id",
+        "status": "passed",
+        "seconds": 0.141,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/test_seed_retry.py::test_best_is_frozen_and_worse_or_missing_results_cannot_replace_it",
+        "status": "passed",
+        "seconds": 1.203,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/test_seed_retry.py::test_restart_interrupts_the_loop_without_losing_history",
+        "status": "passed",
+        "seconds": 0.172,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/test_seed_retry.py::test_invalid_input_never_starts_a_retry_loop",
+        "status": "passed",
+        "seconds": 0.046,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/test_seed_retry.py::test_only_one_foreground_loop_is_admitted_and_background_lane_is_independent",
+        "status": "passed",
+        "seconds": 0.204,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/test_seed_retry.py::test_stop_during_cleanup_prevents_the_next_attempt",
+        "status": "passed",
+        "seconds": 0.093,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/test_primitive_evolution.py::test_checkpoint_resumes_population_and_keeps_other_seeds_separate",
+        "status": "passed",
+        "seconds": 7.172,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/test_primitive_evolution.py::test_loaded_success_is_rechecked_instead_of_trusting_saved_flags",
+        "status": "passed",
+        "seconds": 2.969,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/test_current_svg_reuse.py::test_resized_explicit_template_survives_reselection_and_retry[False]",
+        "status": "passed",
+        "seconds": 1.469,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/test_current_svg_reuse.py::test_resized_explicit_template_survives_reselection_and_retry[True]",
+        "status": "passed",
+        "seconds": 0.469,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/test_current_svg_reuse.py::test_reloaded_explicit_template_wins_over_saved_and_approved_candidates[False]",
+        "status": "passed",
+        "seconds": 0.328,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/test_current_svg_reuse.py::test_reloaded_explicit_template_wins_over_saved_and_approved_candidates[True]",
+        "status": "passed",
+        "seconds": 0.297,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/test_current_svg_reuse.py::test_explicit_template_is_used_despite_disabled_automatic_reuse[False-False]",
+        "status": "passed",
+        "seconds": 0.484,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/test_current_svg_reuse.py::test_explicit_template_is_used_despite_disabled_automatic_reuse[True-False]",
+        "status": "passed",
+        "seconds": 0.5,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/test_current_svg_reuse.py::test_explicit_template_is_used_despite_disabled_automatic_reuse[True-True]",
+        "status": "passed",
+        "seconds": 0.453,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/test_current_svg_reuse.py::test_worker_receives_explicit_sample_and_search_start_manifest[Ein blaues Rechteck.-src.imageConverterSample]",
+        "status": "passed",
+        "seconds": 0.516,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/test_current_svg_reuse.py::test_worker_receives_explicit_sample_and_search_start_manifest[Ein Rechteck. Unten am Rechteck befindet sich eine vertikale Linie.-src.imageConverterSample]",
+        "status": "passed",
+        "seconds": 0.359,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/test_current_svg_reuse.py::test_removing_explicit_template_allows_a_fresh_start",
+        "status": "passed",
+        "seconds": 0.235,
+        "detail": ""
+      },
+      {
+        "nodeid": "tests/test_current_svg_reuse.py::test_disabled_checkbox_runs_regular_converter_and_still_saves_improvement",
+        "status": "passed",
+        "seconds": 0.359,
+        "detail": ""
+      }
+    ]
+  },
+  "test_environment": {
+    "isolated_source_bytes": 16737654,
+    "image_archives_copied": false,
+    "regression_metadata_copied": false,
+    "git_clone_created": false
+  },
+  "historical_evidence_used_for_selection": {
+    "tests/detailtests/test_cli_helpers.py": 38,
+    "tests/test_current_svg_reuse.py": 24
+  },
+  "limitations": [
+    "No new catalogue conversion or benchmark.",
+    "No full-suite/CI acceptance claimed.",
+    "Legacy compatibility mode is explicitly outside the automatic two-input contract.",
+    "A pre-existing shared rest run was not used as evidence or stopped."
+  ],
+  "retained_log_sha256": {
+    "artifacts/test-evidence/kons02-2026-12-30/logs/new-test_two_input_boundary.txt": "eb3dc64947f5f189f328ce93507eee54892b008cb442d52a4e6f13a2ba5b0954",
+    "artifacts/test-evidence/kons02-2026-12-30/logs/rest-test_cli_helpers.txt": "1f16f8204f187b2ba8390a973b97de5873b2a65fd78e43586d002d44f634096d",
+    "artifacts/test-evidence/kons02-2026-12-30/logs/rest-test_current_svg_reuse.txt": "f309897404a6ef699e5aa61487f61c0503f463c91571723e8ecb1a0084181889",
+    "artifacts/test-evidence/kons02-2026-12-30/logs/rest-test_primitive_evolution.txt": "bb2baf5a41627260102bcbe5fe639e436cd2cce671135bee9114706ddfed7f5f",
+    "artifacts/test-evidence/kons02-2026-12-30/logs/rest-test_search_portfolio.txt": "9954eba2f3170de90b2d6fd9d5095a4af0d4fa5a9ea16ba88a5e6f31012dcf50",
+    "artifacts/test-evidence/kons02-2026-12-30/logs/rest-test_seed_retry.txt": "1dfeaeebf006d3fd233250983cb54132000c542ac8bccae10f07dbc028c49f32"
+  },
+  "frontend_check": "node --check web/app.js: exit 0",
+  "additional_checks": [
+    "Modified Python source syntax valid",
+    "Frontend JavaScript syntax valid",
+    "Fresh GUI checkbox has no checked default",
+    "Local documentation links valid",
+    "Tested snapshot matches current 19 changed files byte-for-byte"
+  ],
+  "evidence_storage": "Retained text logs normalized to LF; test content unchanged."
+}

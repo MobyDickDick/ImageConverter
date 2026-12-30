@@ -188,6 +188,9 @@ def runSemanticBadgeIterationImpl(
         write_attempt_artifacts_fn(fitted['svg'], fitted['rendered'])
         write_validation_log_fn(['status='+selected.model, 'model_state='+selected.state])
         return base, description, params, 1, fitted['error']
+    from src.iCCModules.imageCompositeConverterSearchPortfolio import settings
+    if (settings() or {}).get('two_input_only'):
+        return None  # Native description/raster models exhausted; no catalog fallback.
     badge_params = make_badge_params_fn(width, height, perc_base_name, perc_img)
     variant_name = str(params.get("variant_name", perc_base_name) or perc_base_name)
     if badge_params is None and "_" in variant_name:

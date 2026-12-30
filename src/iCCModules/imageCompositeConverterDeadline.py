@@ -225,7 +225,8 @@ def conversion_worker(connection, payload):
                     neural_model=config.get('neural_model'),
                     primitive_exploration=config.get('primitive_exploration', False),
                     primitive_memory=config.get('primitive_memory'),
-                    form_memory=config.get('form_memory'), form_history=config.get('form_history', 'learned'))
+                    form_memory=config.get('form_memory'), form_history=config.get('form_history', 'learned'),
+                    two_input_only=config.get('two_input_only', False))
     failures = []
     log_path = Path(spec['reports_out_dir'])/(Path(spec['filename']).stem+'_worker.log')
     with app._optionalLogCapture(str(log_path)), portfolio.search_configuration(**settings):

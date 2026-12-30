@@ -24,7 +24,7 @@ class SeedRetry:
         return any(job.get('seed_retry', {}).get('active') and job['id'] != exclude
                    for job in self.jobs.jobs.values())
 
-    def toggle(self, job_id, description, profile, *, seed=None, use_current_svg=True):
+    def toggle(self, job_id, description, profile, *, seed=None, use_current_svg=False):
         jobs = self.jobs
         with jobs.lock:
             jobs.folder(job_id)
@@ -100,7 +100,7 @@ class SeedRetry:
                 # A new seed adds exploration around the measured incumbent;
                 # it must not discard a useful configuration from earlier runs.
                 jobs.start(job_id, job['description'], job['profile'], seed=seed,
-                           use_current_svg=True, _retry_root=session['root_id'])
+                           use_current_svg=job.get('use_current_svg', False), _retry_root=session['root_id'])
             except Exception as exc:
                 session.update(active=False, message=f'Automatische Fortsetzung beendet: {exc}')
             finally:

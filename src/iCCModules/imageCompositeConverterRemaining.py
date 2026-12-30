@@ -773,6 +773,9 @@ def _computeSuccessfulConversionsErrorThreshold(
     ``SUCCESSFUL_CONVERSIONS``) unless explicitly provided. Returns ``inf`` when
     no finite samples are available.
     """
+    from src.iCCModules.imageCompositeConverterSearchPortfolio import settings as search_settings
+    if (search_settings() or {}).get('two_input_only'):
+        return float('inf')
     return optimization_pass_helpers.computeSuccessfulConversionsErrorThresholdImpl(
         rows,
         successful_variants=successful_variants or SUCCESSFUL_CONVERSIONS,
@@ -1150,6 +1153,12 @@ def convertRange(
     debug_trace_path: str | None = None,
     semantic_only: bool = False,
 ) -> str:
+    from src.iCCModules.imageCompositeConverterSearchPortfolio import settings as search_settings, two_input_configuration
+    if semantic_only and not (search_settings() or {}).get('two_input_only'):
+        with two_input_configuration():
+            return convertRange(folder_path, csv_path, iterations, start_ref, end_ref,
+                debug_ac0811_dir, debug_element_diff_dir, output_root, selected_variants,
+                deterministic_order, debug_jpeg_load, debug_trace_path, semantic_only)
     out_root = output_root or _defaultConvertedSymbolsRoot()
     svg_out_dir = _convertedSvgOutputDir(out_root)
     diff_out_dir = _diffOutputDir(out_root)
@@ -1260,7 +1269,7 @@ def convertRange(
         )
     except Exception:
         base_names = set()
-    initial_pass_only_base_names = {
+    initial_pass_only_base_names = set() if semantic_only else {
         base.strip().upper()
         for base in os.environ.get("ICC_INITIAL_PASS_ONLY_BASE_NAMES", "").split(",")
         if base.strip()
@@ -1271,6 +1280,8 @@ def convertRange(
         override_quality_passes=os.environ.get("ICC_MAX_QUALITY_PASSES", ""),
         initial_pass_only_base_names=initial_pass_only_base_names,
     )
+    if semantic_only:
+        max_quality_passes, quality_pass_policy_reason = 0, 'two-input-native-search'
     quality_logs: list[dict[str, object]] = []
     result_map: dict[str, dict[str, object]] = {}
     conversion_bestlist_path = _conversionBestlistManifestPath(reports_out_dir)
@@ -1354,7 +1365,7 @@ def convertRange(
             f"{len(process_files)} Dateien werden neu berechnet. "
             "Mit ICC_FORCE_RECONVERT=1 kann eine vollständige Neuberechnung erzwungen werden."
         )
-    cfg = _loadQualityConfig(reports_out_dir)
+    cfg = {} if semantic_only else _loadQualityConfig(reports_out_dir)
     from src.iCCModules.imageCompositeConverterSearchPortfolio import settings as search_settings
     max_mean_delta2, max_std_delta2 = quality_threshold_helpers.resolvePixelErrorAcceptanceImpl(cfg)
     early_quality_gate = early_quality_gate_helpers.resolveEarlyQualityGateImpl(
@@ -1388,6 +1399,9 @@ def convertRange(
         "resumed_from_run_id": previous_run_id if checkpoint_resume_rows else None,
         "execution_mode": "semantic-only" if semantic_only else "standard",
         "run_seed": run_seed, "iterations": base_iterations,
+        "input_contract": {"mode": "image_description" if semantic_only else "legacy_compatibility",
+                           "prior_solutions_allowed": not semantic_only,
+                           "legacy_quality_passes": max_quality_passes},
         "search_policy": vars((search_settings() or {}).get("policy")) if (search_settings() or {}).get("policy") else None,
         "external_timeout_seconds": conversion_timeout_sec,
     })

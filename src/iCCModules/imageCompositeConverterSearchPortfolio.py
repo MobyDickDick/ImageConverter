@@ -33,7 +33,7 @@ def search_configuration(*, mode='legacy', seed=0, budget=384, directory=None, a
                          adaptive=False, seconds=60., max_seconds=120., isolate=False,
                          disabled_bots=(), component_observation=True, neural_model=None, minimum_seconds=0.,
                          handoff=None, primitive_exploration=False, primitive_memory=None,compatibility_drafts=False,
-                         form_memory=None, form_history='learned'):
+                         form_memory=None, form_history='learned', two_input_only=False):
     if mode not in {'legacy', 'portfolio'} or not 32 <= budget <= (1000000 if primitive_exploration else 10000):
         raise ValueError('Search mode or render budget is invalid')
     if form_history not in {'fixed', 'learned'}:
@@ -45,7 +45,11 @@ def search_configuration(*, mode='legacy', seed=0, budget=384, directory=None, a
         raise ValueError('Bot switches require the adaptive portfolio')
     if type(seed) is not int or not 0 <= seed < 2**64:
         raise ValueError('Seed must be an unsigned 64-bit integer')
-    config = dict(mode=mode, seed=seed, budget=int(budget),
+    if two_input_only:
+        allow_memory = compatibility_drafts = False
+        primitive_memory = form_memory = None
+        form_history = 'fixed'
+    config = dict(mode=mode, seed=seed, budget=int(budget), two_input_only=bool(two_input_only),
                                directory=Path(directory) if directory else None,
                                allow_memory=allow_memory,adaptive=adaptive and mode=='portfolio',
                                policy=policy,images={},isolate=isolate,
@@ -69,6 +73,24 @@ def search_configuration(*, mode='legacy', seed=0, budget=384, directory=None, a
 
 def settings():
     return _SETTINGS.get()
+
+
+@contextmanager
+def two_input_configuration():
+    """Keep general search settings, but never inherit target-bound solutions."""
+    config = settings()
+    if config is None:
+        with search_configuration(mode='portfolio', budget=4096, two_input_only=True):
+            yield
+        return
+    protected = dict(config, two_input_only=True, allow_memory=False,
+                     compatibility_drafts=False, primitive_memory=None,
+                     form_memory=None, form_history='fixed', images={})
+    token = _SETTINGS.set(protected)
+    try:
+        yield
+    finally:
+        _SETTINGS.reset(token)
 
 
 def proposal_rng(context, identity, *, seed=None):
@@ -105,6 +127,9 @@ def configured_image_search(identity):
             raise ValueError('Search context source changed')
         if config['seed'] != state['seed'] or config['budget'] != state['render_budget']:
             raise ValueError('Search context settings changed')
+        if config.get('two_input_only'):
+            # A same-run handoff may carry budget counters, never cached fits/renders.
+            state = dict(state, candidates=[], rasters=[])
         session = ImageSearch.from_handoff(state, emit=lambda **values: progress(str(identity), **values))
         config['return_handoff'] = Path(str(config['handoff'])+'.completed.json')
         config['handoff'] = None
@@ -150,7 +175,7 @@ def conversion_search_context(function):
 
 @contextmanager
 def standalone_image_search(identity, *, seconds, seed=None, directory=None, render_budget=384,
-                            primitive_exploration=False):
+                            primitive_exploration=False, two_input_only=False):
     """Public template/component workers share an existing context when nested."""
     active = current_search()
     if active is not None:
@@ -163,7 +188,7 @@ def standalone_image_search(identity, *, seconds, seed=None, directory=None, ren
         return
     with search_configuration(mode='portfolio', adaptive=True, seed=0 if seed is None else seed,
             budget=render_budget, seconds=max(.001, seconds), max_seconds=max(.001, seconds),
-            directory=directory, primitive_exploration=primitive_exploration):
+            directory=directory, primitive_exploration=primitive_exploration, two_input_only=two_input_only):
         with configured_image_search(identity) as session:
             yield session
 

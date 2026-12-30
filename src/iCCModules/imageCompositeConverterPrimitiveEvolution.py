@@ -89,6 +89,8 @@ def locked_memory(function):
     @wraps(function)
     def run(image,description,render_fn,**options):
         config=settings() or {}
+        if config.get('two_input_only'):
+            return function(image,description,render_fn,**dict(options,resume=False))
         directory=options.get('directory') or config.get('primitive_memory') or config.get('directory')
         seed=options.get('seed') if options.get('seed') is not None else config.get('seed',0)
         if not directory:
@@ -136,7 +138,7 @@ def evolve_primitives(image, description, render_fn, *, seconds=None, max_evalua
     rng=np.random.default_rng(seed)
     binding=search_binding(image,description,program,color_order)
     directory=Path(directory) if directory else config.get('primitive_memory') or config.get('directory')
-    folder=memory_folder(image,description,seed,directory,color_order) if directory else None
+    folder=memory_folder(image,description,seed,directory,color_order) if directory and not config.get('two_input_only') else None
     if folder:
         folder.mkdir(parents=True,exist_ok=True)
     background=np.median(np.concatenate((image[0],image[-1],image[:,0],image[:,-1])),axis=0)
@@ -360,7 +362,7 @@ def evolve_primitives(image, description, render_fn, *, seconds=None, max_evalua
             except (OSError,ValueError,KeyError,TypeError):
                 continue
     preview_output = os.environ.get('ICC_GUI_PREVIEW_OUTPUT')
-    if preview_output:
+    if preview_output and not config.get('two_input_only'):
         from src.iCCModules.imageCompositeConverterSceneProgram import sample_parameters
         prior = Path(preview_output).parent/'search-starts/history.jsonl'
         if prior.is_file():

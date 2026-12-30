@@ -24,6 +24,7 @@ def saved_start_paths(folder):
 
 
 def draft(source: Path, output: Path, *, deadline: float, description='', seed=0):
+    two_input_only = os.environ.get('ICC_TWO_INPUT_ONLY', '1') != '0'
     import numpy as np
     from PIL import Image
     from src.imageConverterSample import prepare_sample, render_svg
@@ -38,6 +39,7 @@ def draft(source: Path, output: Path, *, deadline: float, description='', seed=0
     image = rgb[:, :, ::-1].copy()
     height, width = image.shape[:2]
     report = dict(passed=False, model_confirmed=False, result=False, evaluations=0,
+                  conversion_inputs='image_description' if two_input_only else 'saved_svg_reuse',
                   stop_reason='no_geometric_model', source='analytic_geometry')
     best = None
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -96,21 +98,21 @@ def draft(source: Path, output: Path, *, deadline: float, description='', seed=0
                ((fit_two_way_valve, 'two_way_valve'), *scene_reconstruction_fitters()))
     with standalone_image_search(str(source.resolve()), seconds=max(.001, deadline-time.time()),
                                  seed=seed,directory=output.parent/'output'/'search',
-                                 render_budget=1000000, primitive_exploration=True) as session:
+                                 render_budget=1000000, primitive_exploration=True, two_input_only=two_input_only) as session:
         session.bind_reference(image)
         # Keep a previous phase's vector before exploring poorer branches.
         starts = []
         saved_starts = output.parent/'search-starts'
-        reuse = os.environ.get('ICC_GUI_USE_STARTS', '1') != '0'
+        reuse = not two_input_only and os.environ.get('ICC_GUI_USE_STARTS', '1') != '0'
         # Preserve the displayed incumbent first. Saved alternatives must not
         # all be rendered before independent exploration gets any time.
         saved_paths = saved_start_paths(saved_starts) if reuse else []
         np.random.default_rng(seed).shuffle(saved_paths)
         starts_deadline = min(deadline,time.time()+max(.1,(deadline-time.time())*.15))
-        for path in (*((output.with_name('sample.svg'),) if reuse else ()),
+        for path in (() if two_input_only else (*((output.with_name('sample.svg'),) if reuse else ()),
                      output, output.with_name('result.svg'), output.with_name('live-preview.svg'),
                      *saved_paths,
-                     ):
+                     )):
             if starts and time.time()>=starts_deadline:
                 break  # Remaining indexed observations still enter incrementally.
             if path.is_file() and time.time()<deadline:
@@ -126,6 +128,8 @@ def draft(source: Path, output: Path, *, deadline: float, description='', seed=0
                 except (OSError,ValueError,SyntaxError):
                     pass
         def observations():
+            if two_input_only:
+                return
             configuration = saved_starts/'history.json'
             if configuration.is_file():
                 from src.imageConverterHistoryIndex import HistoryIndex
@@ -175,7 +179,7 @@ def draft(source: Path, output: Path, *, deadline: float, description='', seed=0
             report.update(search(image, description, deadline=deadline, seed=seed,
                                  consider=consider, progress=progress,
                                  initial_svg=starts[0] if reuse and starts else
-                                     output.read_text(encoding='utf-8') if output.is_file() else None,
+                                     output.read_text(encoding='utf-8') if best is not None and output.is_file() else None,
                                  initial_svgs=starts, historical_observations=observations()))
         report['evaluations'] = session.renderings
     save_progress()

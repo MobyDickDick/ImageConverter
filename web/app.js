@@ -223,7 +223,7 @@ function renderJob(job, select = false) {
   if (select || current?.id !== job.id) {
     $("seed").value = job.search_seed ?? randomSeed();
     validateSeed();
-    if (job.status === 'running' && typeof job.use_current_svg === 'boolean') $("use-current-svg").checked = job.use_current_svg;
+    $("use-current-svg").checked = job.use_current_svg === true || explicitSample(job);
   }
   if (current?.id !== job.id && attemptWindow && !attemptWindow.closed) {
     attemptWindow.location.replace(`/attempts?job=${job.id}`);

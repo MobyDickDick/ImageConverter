@@ -1,0 +1,48 @@
+============================= test session starts =============================
+platform win32 -- Python 3.10.11, pytest-8.4.2, pluggy-1.6.0 -- C:\Users\marku\myCloud\imageConverter\.tmp\kons02-check\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\marku\myCloud\imageConverter\.tmp\kons02-check
+configfile: pytest.ini
+collecting ... collected 38 items
+
+tests/detailtests/test_cli_helpers.py::test_adaptive_search_time_limits_require_finite_positive_ordered_values[arguments0] PASSED [  2%]
+tests/detailtests/test_cli_helpers.py::test_adaptive_search_time_limits_require_finite_positive_ordered_values[arguments1] PASSED [  5%]
+tests/detailtests/test_cli_helpers.py::test_adaptive_search_time_limits_require_finite_positive_ordered_values[arguments2] PASSED [  7%]
+tests/detailtests/test_cli_helpers.py::test_adaptive_search_time_limits_require_finite_positive_ordered_values[arguments3] PASSED [ 10%]
+tests/detailtests/test_cli_helpers.py::test_adaptive_search_time_limits_require_finite_positive_ordered_values[arguments4] PASSED [ 13%]
+tests/detailtests/test_cli_helpers.py::test_adaptive_search_time_limits_require_finite_positive_ordered_values[arguments5] PASSED [ 15%]
+tests/detailtests/test_cli_helpers.py::test_adaptive_search_time_limits_require_finite_positive_ordered_values[arguments6] PASSED [ 18%]
+tests/detailtests/test_cli_helpers.py::test_parse_args_impl_applies_named_iterations_override PASSED [ 21%]
+tests/detailtests/test_cli_helpers.py::test_parse_args_impl_accepts_semantic_only_execution_mode PASSED [ 23%]
+tests/detailtests/test_cli_helpers.py::test_parse_args_impl_requires_explicit_opt_in_for_artifact_reuse PASSED [ 26%]
+tests/detailtests/test_cli_helpers.py::test_parse_args_impl_accepts_strict_batch_failure_exit_flag PASSED [ 28%]
+tests/detailtests/test_cli_helpers.py::test_parse_args_impl_accepts_debug_trace_with_optional_path PASSED [ 31%]
+tests/detailtests/test_cli_helpers.py::test_parse_args_impl_accepts_optimization_telemetry_regression_exit_flag PASSED [ 34%]
+tests/detailtests/test_cli_helpers.py::test_parse_args_impl_accepts_input_dir_alias PASSED [ 36%]
+tests/detailtests/test_cli_helpers.py::test_auto_detect_csv_path_prefers_reference_like_names PASSED [ 39%]
+tests/detailtests/test_cli_helpers.py::test_auto_detect_csv_path_finds_descriptions_sibling_folder PASSED [ 42%]
+tests/detailtests/test_cli_helpers.py::test_resolve_cli_csv_and_output_impl_resolves_xml_paths PASSED [ 44%]
+tests/detailtests/test_cli_helpers.py::test_resolve_cli_csv_and_output_impl_treats_numeric_second_positional_as_iterations PASSED [ 47%]
+tests/detailtests/test_cli_helpers.py::test_optional_log_capture_impl_writes_stdout_and_stderr PASSED [ 50%]
+tests/detailtests/test_cli_helpers.py::test_tee_text_io_flush_ignores_closed_streams PASSED [ 52%]
+tests/detailtests/test_cli_helpers.py::test_format_user_diagnostic_impl_formats_mapping_span PASSED [ 55%]
+tests/detailtests/test_cli_helpers.py::test_prompt_interactive_range_impl_uses_substring_filter_message PASSED [ 57%]
+tests/detailtests/test_cli_helpers.py::test_run_main_impl_prints_vendor_command_and_exits PASSED [ 60%]
+tests/detailtests/test_cli_helpers.py::test_run_main_impl_convert_mode_rejects_missing_semantic_description PASSED [ 63%]
+tests/detailtests/test_cli_helpers.py::test_run_main_impl_convert_mode_rejects_missing_semantic_description_file PASSED [ 65%]
+tests/detailtests/test_cli_helpers.py::test_run_main_impl_convert_mode_invokes_convert_with_selected_variants PASSED [ 68%]
+tests/detailtests/test_cli_helpers.py::test_run_main_impl_auto_enables_isolated_render_for_ac08_regression_set[False] PASSED [ 71%]
+tests/detailtests/test_cli_helpers.py::test_run_main_impl_auto_enables_isolated_render_for_ac08_regression_set[True] PASSED [ 73%]
+tests/detailtests/test_cli_helpers.py::test_run_main_impl_auto_enables_isolated_render_for_full_ac08_range PASSED [ 76%]
+tests/detailtests/test_cli_helpers.py::test_run_main_impl_repair_mode_requires_repair_callback PASSED [ 78%]
+tests/detailtests/test_cli_helpers.py::test_compat_cli_main_delegates_to_canonical_app PASSED [ 81%]
+tests/detailtests/test_cli_helpers.py::test_has_batch_failures_detects_non_empty_summary PASSED [ 84%]
+tests/detailtests/test_cli_helpers.py::test_has_optimization_render_telemetry_regression_reads_gate_status PASSED [ 86%]
+tests/detailtests/test_cli_helpers.py::test_has_optimization_render_telemetry_regression_ignores_missing_gate PASSED [ 89%]
+tests/detailtests/test_cli_helpers.py::test_run_main_impl_convert_mode_warns_but_returns_0_when_batch_failures_exist PASSED [ 92%]
+tests/detailtests/test_cli_helpers.py::test_run_main_impl_convert_mode_returns_1_when_strict_batch_failures_enabled PASSED [ 94%]
+tests/detailtests/test_cli_helpers.py::test_run_main_impl_returns_1_for_optimization_telemetry_regression PASSED [ 97%]
+tests/detailtests/test_cli_helpers.py::test_parse_args_accepts_single_ac08_regression_segment PASSED [100%]
+
+- generated xml file: C:\Users\marku\myCloud\imageConverter\.tmp\kons02-check\.tmp\manual-tests\20261230-213313-6e2a7fa4\rest\tests\detailtests\test_cli_helpers\1\junit.xml -
+============================= 38 passed in 2.36s ==============================

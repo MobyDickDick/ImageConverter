@@ -188,10 +188,15 @@ class PreviewPublisher:
         import hashlib
         from src.imageConverterHistoryIndex import HistoryIndex
         self.history_source = os.environ.get('ICC_GUI_SOURCE_SHA256') or hashlib.sha256(source.read_bytes()).hexdigest()
-        self.history = HistoryIndex(Path(os.environ.get('ICC_GUI_HISTORY_DATABASE') or output.parent/'history.sqlite'))
-        self.history.import_journal(self.history_source, self.attempts.records, output.parent.name)
+        from src.iCCModules.imageCompositeConverterSearchPortfolio import settings
+        two_input_only = (settings() or {}).get('two_input_only') or os.environ.get('ICC_TWO_INPUT_ONLY') == '1'
+        self.history = HistoryIndex(Path(':memory:') if two_input_only else
+                                   Path(os.environ.get('ICC_GUI_HISTORY_DATABASE') or output.parent/'history.sqlite'))
+        if not two_input_only:
+            self.history.import_journal(self.history_source, self.attempts.records, output.parent.name)
         # Compatibility migration for searches prepared before the shared index.
-        self.history.import_journal(self.history_source, output.parent/'search-starts/history.jsonl', 'history')
+        if not two_input_only:
+            self.history.import_journal(self.history_source, output.parent/'search-starts/history.jsonl', 'history')
         count = self.attempts.count
         self.unique_attempts = self.attempts.read(count).get('attempt_number', count) if count else 0
         self.best_error = float('inf')
@@ -208,7 +213,7 @@ class PreviewPublisher:
             self.assertions, self.assertion_error = {}, True
         # Recovery is a new process. Recheck the previous phase's preview so
         # its first (usually poor) seed cannot reset the displayed incumbent.
-        if output.is_file():
+        if not two_input_only and output.is_file():
             try:
                 import cv2
                 import fitz
@@ -255,7 +260,7 @@ class PreviewPublisher:
         # Each worker rechecks the actual uploaded SVG, including after a phase
         # restart. A weighted edge score cannot discard better reference pixels.
         reference = output.parent/'sample.svg'
-        if os.environ.get('ICC_GUI_USE_STARTS', '1') != '0' and reference.is_file() and not self.assertion_error:
+        if not two_input_only and os.environ.get('ICC_GUI_USE_STARTS', '1') != '0' and reference.is_file() and not self.assertion_error:
             try:
                 import cv2
                 import fitz

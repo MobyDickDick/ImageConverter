@@ -738,7 +738,7 @@ class Jobs:
             return self.snapshot(job_id)
 
     def start(self, job_id: str, description: str, profile: str, *, background: bool = False,
-              seed: str | int | None = None, use_current_svg: bool = True, _retry_root=None) -> dict:
+              seed: str | int | None = None, use_current_svg: bool = False, _retry_root=None) -> dict:
         if not isinstance(description, str) or not description.strip() or len(description) > 12000:
             raise RequestError("Bitte eine Bildbeschreibung mit 1 bis 12'000 Zeichen eingeben.")
         if profile in DISABLED_SEARCH_PROFILES:
@@ -786,6 +786,11 @@ class Jobs:
                        description_origin=origin,
                        search_seed=secrets.randbits(64) if seed is None else seed,
                        started=time.time(), message="Sample wird am Original verbessert …" if job.get("sample") else "Bild wird konvertiert …")
+            job['conversion_inputs'] = ('svg_components' if components else
+                'explicit_template' if explicit_sample_selected(job) else
+                'saved_svg_reuse' if job['use_current_svg'] else 'image_description')
+            if job['conversion_inputs'] == 'image_description':
+                job.update(sample=False, sample_pending=False, sample_origin='')
             if _retry_root:
                 job['seed_retry_root'] = _retry_root
                 session = self.jobs[_retry_root]['seed_retry']
@@ -975,7 +980,10 @@ class Jobs:
             seconds, maximum = PROFILES[job["profile"]]
             from src.iCCModules.imageCompositeConverterSvgComponents import parse_components
             component_mode = bool(parse_components(job['description']))
-            if not component_mode:
+            job['conversion_inputs'] = ('svg_components' if component_mode else
+                'explicit_template' if explicit_sample_selected(job) else
+                'saved_svg_reuse' if job.get('use_current_svg', False) else 'image_description')
+            if not component_mode and (explicit_sample_selected(job) or job.get('use_current_svg', False)):
                 # History preparation can involve large journals and render
                 # comparisons. Keep it in the worker, outside the HTTP/global
                 # jobs lock, so status and cancellation remain responsive.
@@ -1070,7 +1078,8 @@ class Jobs:
             environment.update(PYTHONUNBUFFERED="1", PYTHONIOENCODING="utf-8",
                                ICC_STORAGE_OUTPUT_ROOT=str(self.directory),
                                ICC_MAX_QUALITY_PASSES="0", ICC_CONVERSION_TIMEOUT_SEC=str(maximum),
-                               ICC_GUI_USE_STARTS=str(int(job.get('use_current_svg',True) and not job.get('sample_disabled'))))
+                               ICC_GUI_USE_STARTS=str(int(job.get('use_current_svg',False) and not job.get('sample_disabled'))),
+                               ICC_TWO_INPUT_ONLY=str(int(job.get('conversion_inputs') == 'image_description')))
             # This whole CLI already runs in a killable, deadline-supervised
             # process tree. Per-candidate renderer IPC consumes the model's
             # budget before multi-part scenes finish. Keep explicit overrides.
@@ -1088,7 +1097,8 @@ class Jobs:
                     resolution_error=job.get('description_resolution_error', '')),
                     ensure_ascii=False, indent=2), encoding='utf-8')
                 environment.update(ICC_GUI_PREVIEW_SOURCE=str(folder / 'source.png'),
-                                   ICC_GUI_HISTORY_DATABASE=str(self.directory/'search-history.sqlite'),
+                                   ICC_GUI_HISTORY_DATABASE=str(folder/'history.sqlite' if job.get('conversion_inputs') == 'image_description'
+                                                                else self.directory/'search-history.sqlite'),
                                    ICC_GUI_SOURCE_SHA256=job.get('source_sha256', ''),
                                    ICC_GUI_PREVIEW_OUTPUT=str(folder / 'live-preview.svg'),
                                    ICC_GUI_PREVIEW_DESCRIPTION_FILE=str(preview_description),
@@ -2602,14 +2612,14 @@ class Handler(BaseHTTPRequestHandler):
                                 raise RequestError('In der Workbench läuft eine Konvertierung.', 409)
                             return self.json(jobs.start(job_id, payload.get("description", ""),
                                                         payload.get("profile", "normal"), seed=payload.get('seed'),
-                                                        use_current_svg=payload.get('use_current_svg',True)))
+                                                        use_current_svg=payload.get('use_current_svg',False)))
                     if not remove and action == 'repeat':
                         with jobs.lock:
                             if self.server.workbench.busy():
                                 raise RequestError('In der Workbench läuft eine Konvertierung.', 409)
                             return self.json(jobs.seed_retry.toggle(job_id, payload.get('description', ''),
                                 payload.get('profile', 'normal'), seed=payload.get('seed'),
-                                use_current_svg=payload.get('use_current_svg', True)))
+                                use_current_svg=payload.get('use_current_svg', False)))
                     if not remove and action == 'recognize':
                         return self.json(jobs.recognize(job_id))
                     if not remove and action == 'description':

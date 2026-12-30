@@ -87,9 +87,9 @@ def parseArgsImpl(
     parser.add_argument('--primitive-exploration', action='store_true',
                         help='Freie Population aus beschriebenen Grundformen statt vorbereiteten Motivmodellen suchen')
     parser.add_argument('--primitive-memory', type=Path,
-                        help='Suchpopulation und Lösungen hier speichern; gleicher Seed setzt dieselbe Bild-/Beschreibungssuche fort')
+                        help='Nur standard: Suchpopulation speichern und bei gleichem Seed fortsetzen; semantic-only startet kalt')
     parser.add_argument('--form-memory', type=Path,
-                        help='Dauerhaftes Formmodellgedächtnis (Default: Ausgabeverzeichnis/search/form-history.sqlite3)')
+                        help='Nur standard: dauerhaftes Formmodellgedächtnis; semantic-only liest keine frühere Bildhistorie')
     parser.add_argument('--form-history', choices=('learned', 'fixed'), default='learned',
                         help='learned: Strategiereihenfolge lernen und erfolglose Bereiche merken; fixed: feste Modellreihenfolge ohne Historie')
     from src.iCCModules.imageCompositeConverterComponents import BOT_NAMES
@@ -115,8 +115,8 @@ def parseArgsImpl(
         default="semantic-only",
         help=(
             "semantic-only (Default)=erzeugt jede Ausgabe ausschließlich aus dem jeweiligen Bild "
-            "und seiner sprachlichen Beschreibung (keine automatischen SVG-Donoren; "
-            "die explizite freie Grundformensuche darf ihre Population speichern); standard=Kompatibilitätsmodus mit "
+            "und seiner sprachlichen Beschreibung (keine SVG-Donoren, Katalogrezepte oder "
+            "gespeicherten Suchpopulationen); standard=Kompatibilitätsmodus mit "
             "vorhandenen Ergebnisartefakten und ausdrücklich ungeprüften geometrischen Entwürfen."
         ),
     )
@@ -613,6 +613,7 @@ def runMainImpl(
         form_memory=getattr(args, 'form_memory', None) or
             Path(getattr(args, 'output_dir', None) or 'artifacts/converted_images')/'search/form-history.sqlite3',
         form_history=getattr(args, 'form_history', 'learned'),
+        two_input_only=getattr(args, 'execution_mode', 'semantic-only') == 'semantic-only',
     ):
         try:
             if args.ac08_regression_set:

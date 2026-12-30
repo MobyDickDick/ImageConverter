@@ -2,10 +2,12 @@
 
 ## Ziel
 Der Konverter soll **allgemeingültig** arbeiten: Aus
-1. Bildpfad/-bezeichnung und
-2. Bildbeschreibung
+1. den aktuellen Bildpixeln und
+2. der eigenständigen Bildbeschreibung
 
-wird ein SVG erzeugt, ohne dass dafür bildspezifische Sonderfälle im Code hinterlegt werden müssen.
+wird ein SVG erzeugt. Dateinamen dienen ausschliesslich Verwaltung und
+Beschreibungszuordnung, nicht der Ergänzung von Geometrie oder Beschriftung.
+Massgeblich ist die [KONS-02-Eingabegrenze](kons02_zwei_eingaben_2026-12-30.md).
 
 ## Verbindliche Regeln (No-Insellösungen)
 - Keine hartcodierten Symbol-zu-Symbol-Aliaslisten (z. B. `AC0010 -> AC0100`) in Runtime-Modulen.
@@ -13,9 +15,13 @@ wird ein SVG erzeugt, ohne dass dafür bildspezifische Sonderfälle im Code hint
 - Heuristiken müssen regelbasiert und auf Klassen von Fällen anwendbar sein (z. B. Suffix-Normalisierung `_L/_M/_S`), nicht auf einzelne IDs.
 - Falls ein Sonderfall unvermeidbar erscheint, muss stattdessen zuerst ein allgemeineres Merkmal/Regel-Set definiert werden.
 
-## Plan-B-Sample-Auswahl (konkret für Non-Composite Runtime)
-- Kandidaten dürfen nur aus dem aktuellen `base_name` und generischen Suffix-Regeln abgeleitet werden.
-- Zulässig sind nur transformationsbasierte Kandidaten (z. B. root ohne Suffix, benachbarte Größen-Suffixe), keine externen ID-Mapping-Tabellen.
+## Vorlagen sind ausdrücklich zusätzliche Eingaben
+- Im automatischen Zwei-Eingaben-Modus keine gespeicherten SVGs, Nachbargrössen,
+  Katalogrezepte oder bildgebundenen Suchhistorien laden.
+- Eine bewusst gewählte Vorlage oder SVG-Wiederverwendung bleibt als eigener
+  Bearbeitungsmodus erhalten. Sie zählt nicht als Zwei-Eingaben-Erfolg.
+- Die frühere Erlaubnis einer automatischen Sample-Auswahl über `base_name`
+  und Grössensuffixe gilt nicht für automatische Konvertierungen.
 
 ## Qualitätskriterium
 Jede neue Verbesserung muss mindestens eine der folgenden Eigenschaften haben:

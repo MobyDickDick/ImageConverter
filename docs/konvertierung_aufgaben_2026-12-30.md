@@ -114,13 +114,18 @@ Führt KATALOG-01 und die Statusanteile von KATALOG-06 weiter.
 
 ### KONS-02 — Eingabegrenze durchsetzen (P0; nach KONS-00)
 
-- [ ] Kernschnittstelle auf Pixel, Text und allgemeine Konfiguration begrenzen;
+- [x] Kernschnittstelle auf Pixel, Text und allgemeine Konfiguration begrenzen;
   Verwaltungsmetadaten ausserhalb halten. Versteckte Archive-/Varianten-/SVG-Lesewege prüfen.
-- [ ] Kalten Lauf ohne Ergebnisarchiv und ohne Zielcache ermöglichen; geladene
+- [x] Kalten Lauf ohne Ergebnisarchiv und ohne Zielcache ermöglichen; geladene
   Ressourcen samt Zweck protokollieren. Vorlagenmodus explizit kennzeichnen.
-- [ ] Regressionen für neutralen Dateinamen, geänderte Katalogkennung bei gleichen
+- [x] Regressionen für neutralen Dateinamen, geänderte Katalogkennung bei gleichen
   Pixeln/Text und fehlendes Lösungsarchiv vorbereiten. Allgemeine Fonts/Renderer
   bleiben erlaubte Softwareabhängigkeiten.
+
+Umsetzung und Eingabemodi: [KONS-02](kons02_zwei_eingaben_2026-12-30.md).
+12 neue und 67 bestehende gezielt ausgewählte Fälle bestanden; kein Gesamtlauf
+und keine neue Katalogabnahme. Der ausdrückliche Legacy-Kompatibilitätsmodus
+liegt ausserhalb dieses automatischen Zwei-Eingaben-Vertrags.
 
 Abnahme: gleiche fachliche Ergebnisse unter festem Seed und Budget bei neutraler
 Benennung; kein Lesen versteckter Zielgeometrie. Alte Regeln zur automatischen
