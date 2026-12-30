@@ -1,5 +1,9 @@
 # Dokumentationsindex
 
+- [Konvertierung: konsolidierte Bestandsaufnahme der bisherigen Versuche (30.12.2026)](konvertierung_versuche_2026-12-30.md)
+- [Konvertierung: gemeinsames Konzept, Qualitätsmasse und Vorlagenpflege (30.12.2026)](konvertierung_neukonzept_2026-12-30.md)
+- [Konvertierung: aktuelle Aufgabenführung KONS-00 bis KONS-07 (30.12.2026)](konvertierung_aufgaben_2026-12-30.md)
+
 - [Misslungenen Musterlauf verstehen: gesicherte Belege, erfolgreiche Ausrichtung und vorbereitete manuelle Prüfung (2026-12-12)](failed_sample_walkthrough_2026-12-12.md)
 
 - [CONVERSION-BASELINE-01: reale GUI-/CLI-Ausgangsmessung und getrennte Reserven (2026-12-05)](conversion_baseline_2026-12-05.md)
