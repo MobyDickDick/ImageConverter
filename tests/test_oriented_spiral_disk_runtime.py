@@ -142,3 +142,31 @@ def test_saved_cli_evidence_passes_both_regular_gates_without_regression():
     report = evaluate(MANIFEST, EVIDENCE)
     assert all(case['satisfactory'] and not case['regressed_metrics']
                for case in report['satisfaction_gate']['cases'])
+
+
+@pytest.mark.per_test_timeout(60, fail_on_timeout=True)
+def test_small_catalog_spiral_preserves_source_lines_with_progress_budget(tmp_path, monkeypatch, request):
+    from tools.evaluate_adaptive_catalogue import run_case, journal
+    monkeypatch.setenv('IMAGE_CONVERTER_ISOLATE_SVG_RENDER', '0')
+    manifest = json.loads((ROOT/'artifacts/evaluation/adaptive_catalogue_v1/manifest.json').read_text(encoding='utf-8'))
+    case = next(c for c in manifest['cases'] if c['name']=='AC0424_2_S')
+    assert (manifest['seconds'],manifest['render_budget'],manifest['seed']) == (20.,448,42)
+    destination = tmp_path/'conversion'
+    record = run_case(case,'learned',ROOT,destination,tmp_path/'memory.sqlite3',manifest)
+    assert record['passed'], record['failures']
+    assert record['semantics']
+    assert record['quality']['satisfactory'] and record['independent_quality']['satisfactory']
+    assert all(gate['passed'] for gate in record['native_constraints'].values())
+    events = journal(destination/'output/search/progress.jsonl')
+    gains = [e for e in events if e.get('event')=='registration_objective_progress'
+             and e.get('source')=='raster_spiral_disk_registration']
+    contracts = [e for e in events if e.get('event')=='registration_contract'
+                 and e.get('model')=='raster_spiral_disk_registration']
+    assert contracts and all(e['stall_seconds']==2. for e in contracts)
+    assert len(gains)>=2 and gains[-1]['objective_loss']<gains[0]['objective_loss']
+    assert record['renderings']<=448
+    request.node.user_properties.extend([
+        ('meaningful_measurements',len(gains)),('stall_seconds',2.),
+        ('initial_objective',gains[0]['objective_loss']),('final_objective',gains[-1]['objective_loss']),
+        ('renderings',record['renderings']),('render_budget',448),
+    ])

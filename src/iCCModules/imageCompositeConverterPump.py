@@ -13,7 +13,7 @@ def _color(bgr):
     return '#' + ''.join(f'{int(v):02x}' for v in np.clip(np.rint(bgr[::-1]), 0, 255))
 
 
-def fit_pump_geometry(geometry_ir, *, image, description, render_fn, error_fn, strict_direction=False):
+def fit_pump_geometry(geometry_ir, *, image, description, render_fn, error_fn, strict_direction=True):
     """Infer colors/geometry, then accept only improving render comparisons.
 
     This deliberately narrow hypothesis requires an elliptical outer contour

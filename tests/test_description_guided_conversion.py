@@ -88,18 +88,13 @@ def test_old_pixel_copy_cannot_be_uploaded_as_a_sample(jobs):
 
 
 @pytest.mark.parametrize('description', ['Ein unbekanntes Bauteil.', 'Die Form ist wie AC9999.jpg.'])
-def test_unknown_description_finishes_without_manufacturing_pixel_geometry(jobs, monkeypatch, description):
-    monkeypatch.setitem(gui.PROFILES, 'explore5', (2, 4))
+def test_disabled_free_search_rejects_unknown_description_before_start(jobs, monkeypatch, description):
     job, folder = upload(jobs)
-    started = jobs.start(job['id'], description, 'explore5', use_current_svg=False)
-    jobs.threads[-1].join(timeout=25)
-    result = jobs.snapshot(started['id'])
-    assert result['status'] != 'running', result
-    assert not jobs.busy()
-    for candidate in folder.glob('*.svg'):
-        prepare_sample(candidate.read_bytes(), result['width'], result['height'])
-    if not result['result']:
-        assert result['status'] == 'error' and 'geometrisch' in result['message']
+    with pytest.raises(gui.RequestError, match='deaktiviert'):
+        jobs.start(job['id'], description, 'explore5', use_current_svg=False)
+    assert not jobs.threads
+    assert not list(folder.glob('*.svg'))
+
 
 
 @pytest.mark.parametrize('collector', ['normal', 'sample', 'preview'])
@@ -131,9 +126,11 @@ def test_expired_search_does_not_overwrite_an_existing_vector(jobs):
     assert output.read_text() == NATIVE
 
 
-@pytest.mark.parametrize('profile,reuse', [('quick', False), ('explore5', False), ('quick', True)])
+@pytest.mark.parametrize('profile,reuse', [('quick', False),
+    pytest.param('normal', False, marks=pytest.mark.per_test_timeout(60, fail_on_timeout=True)),
+    ('quick', True)])
 def test_reported_valve_has_circle_triangles_gradient_and_native_text(jobs, monkeypatch, profile, reuse):
-    monkeypatch.setitem(gui.PROFILES, profile, (12, 18))
+    monkeypatch.setitem(gui.PROFILES, profile, (30, 45) if profile == 'normal' else (12, 18))
     from src.iCCModules.imageCompositeConverterDescriptions import loadCatalogDescriptionMappingImpl
     catalog = loadCatalogDescriptionMappingImpl(gui.ROOT)
     monkeypatch.setattr(gui, 'catalog_descriptions', lambda: catalog)

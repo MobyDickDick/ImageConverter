@@ -14,6 +14,24 @@ from tools.run_plan_b_variations import measure_quality
 def symbol_semantics(svg, label='M'):
     try:
         root = ET.fromstring(svg)
+        # The publication crop describes the intrinsic canvas, not another
+        # painted rectangle. Only an exact untransformed viewport is neutral.
+        reference = root.get('clip-path', '')
+        if reference.startswith('url(#') and reference.endswith(')') and not root.get('transform'):
+            for definitions in root:
+                if definitions.tag.rsplit('}', 1)[-1] != 'defs':
+                    continue
+                for clip in list(definitions):
+                    if (clip.tag.rsplit('}', 1)[-1] != 'clipPath'
+                            or clip.attrib != {'id': reference[5:-1]} or len(clip) != 1):
+                        continue
+                    rect = clip[0]
+                    if (rect.tag.rsplit('}', 1)[-1] == 'rect' and not list(rect)
+                            and rect.attrib == {'x': '0', 'y': '0', 'width': root.get('width'),
+                                               'height': root.get('height')}
+                            and root.get('viewBox') in {None, f'0 0 {root.get("width")} {root.get("height")}'}):
+                        root.attrib.pop('clip-path')
+                        definitions.remove(clip)
         allowed = {'svg','defs','linearGradient','stop','rect','line','path','circle','text'}
         if any(e.tag.rsplit('}',1)[-1] not in allowed or e.get('transform') for e in root.iter()):
             return 0.

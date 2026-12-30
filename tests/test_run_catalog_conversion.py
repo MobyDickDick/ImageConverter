@@ -85,6 +85,39 @@ def test_catalog_preserves_explicit_renderer_configuration(monkeypatch):
     assert env['IMAGE_CONVERTER_REUSE_RENDER_WORKER'] == '0'
 
 
+@pytest.mark.parametrize('opt_in', [False, True])
+def test_catalog_respects_flame_deferral_before_launch(catalog_run, monkeypatch, opt_in):
+    import json
+
+    inputs, report = catalog_run
+    for name in ('neutral_L.jpg', 'ordinary.jpg'):
+        (inputs/name).write_bytes(b'not converted: subprocess is mocked')
+    (inputs/'descriptions.xml').write_text(
+        '<forms><entry key="neutral"><beschreibung>Ein Kreis mit einer Flamme.</beschreibung>'
+        '</entry><entry key="ordinary"><beschreibung>Ein gefüllter Kreis.</beschreibung>'
+        '</entry></forms>', encoding='utf-8')
+    if opt_in:
+        monkeypatch.setenv('RUN_DEFERRED_FLAME_TESTS', '1')
+    else:
+        monkeypatch.delenv('RUN_DEFERRED_FLAME_TESTS', raising=False)
+    called = []
+    def convert(command, **kwargs):
+        called.append(command[command.index('--start')+1])
+        return subprocess.CompletedProcess(command, 0)
+    monkeypatch.setattr(subprocess, 'run', convert)
+
+    assert run_catalog_conversion.main() == 0
+    expected = {'neutral_L', 'ordinary'} if opt_in else {'ordinary'}
+    assert set(called) == expected
+    assert completed_variants(report) == expected
+    deferred = json.loads((report.parent/'deferred_cases.json').read_text(encoding='utf-8'))
+    assert deferred['deferred_count'] == (0 if opt_in else 1)
+    assert [case['variant'] for case in deferred['deferred_cases']] == ([] if opt_in else ['neutral_L'])
+    if not opt_in:
+        assert deferred['deferred_cases'][0]['status'] == 'deferred'
+        assert 'keine bestandene' in deferred['deferred_cases'][0]['reason']
+
+
 def test_main_returns_failure_when_a_converter_fails(tmp_path: Path, monkeypatch, capsys) -> None:
     input_dir = tmp_path / "input"
     input_dir.mkdir()

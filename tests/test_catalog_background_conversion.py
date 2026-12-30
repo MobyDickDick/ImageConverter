@@ -165,12 +165,31 @@ def test_gif_at_head_of_worklist_converts_and_other_images_continue(service):
     assert manager.catalog.conversion_owner is None
 
 
-def test_invalid_reference_is_recorded_once_and_other_images_continue(service):
+@pytest.mark.per_test_timeout(240, fail_on_timeout=True)
+def test_invalid_reference_is_recorded_once_and_other_images_continue(service, request):
     manager, rows, _ = service
+    observed_progress = 0
+
+    def wait_for_attempts():
+        # Windows persistence can outlast a fixed five-second join. Only
+        # completed attempts renew this window; status/log churn is no progress.
+        nonlocal observed_progress
+        last_completed = 0
+        last_progress = time.monotonic()
+        while True:
+            manager.thread.join(.05)
+            result = manager.snapshot()
+            completed = result['completed']
+            if completed > last_completed:
+                observed_progress += 1
+                last_completed, last_progress = completed, time.monotonic()
+            if not manager.thread.is_alive():
+                return result
+            if time.monotonic()-last_progress >= 30:
+                pytest.fail(f'Background reference check: 30 seconds without a completed attempt: {result}')
     rows[1]['description'] = 'Form ähnlich wie MISSING.'
     manager.start()
-    manager.thread.join(5)
-    result = manager.snapshot()
+    result = wait_for_attempts()
     assert result['status'] == 'done', result
     assert result['completed'] == 9
     assert result['history'][0]['filename'] == rows[1]['filename']
@@ -187,11 +206,15 @@ def test_invalid_reference_is_recorded_once_and_other_images_continue(service):
     # A correction is retried on the next explicit start.
     rows[1]['description'] = 'Ein Quadrat.'
     manager.start()
-    manager.thread.join(5)
-    result = manager.snapshot()
+    result = wait_for_attempts()
     assert result['status'] == 'done', result
     assert result['completed'] == 1
     assert result['description_errors'] == {}
+
+    request.node.user_properties.extend([
+        ('progress_stall_seconds',30), ('completed_runs','9,1'),
+        ('observed_progress_events',observed_progress),
+    ])
 
 
 def test_worker_description_mismatch_remains_retryable(service, monkeypatch):

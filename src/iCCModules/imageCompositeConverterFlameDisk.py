@@ -149,6 +149,71 @@ def _model_outline(model, count):
     return np.concatenate([crown, second[::-1], first[::-1]]).astype(np.float32)
 
 
+def _light_rim_seed(pixels, background, cx, cy, radius):
+    """Separate a faint concentric rim from the high-contrast disk field."""
+    height, width = pixels.shape[:2]
+    pad = max(1, min(height, width)//12)
+    corners = np.concatenate([pixels[:pad,:pad].reshape(-1,3), pixels[:pad,-pad:].reshape(-1,3),
+                              pixels[-pad:,:pad].reshape(-1,3), pixels[-pad:,-pad:].reshape(-1,3)])
+    noise = np.percentile(np.max(abs(corners-background), axis=1), 95)
+    threshold = min(30., max(6., noise+3.))
+    mask = _component(np.max(abs(pixels-background), axis=2)>threshold, minimum=30)
+    if mask is None:
+        return None
+    contour = max(cv2.findContours(mask,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE)[0],key=cv2.contourArea)[:,0].astype(float)+.5
+    coefficients = np.linalg.lstsq(np.c_[2*contour,np.ones(len(contour))],(contour**2).sum(axis=1),rcond=None)[0]
+    center = coefficients[:2]
+    outer = float(np.sqrt(max(0.,coefficients[2]+center@center)))
+    if (not radius+.75 < outer < radius*1.15 or np.linalg.norm(center-[cx,cy])>.5
+            or np.mean(abs(np.linalg.norm(contour-center,axis=1)-outer))>max(.7,outer*.035)):
+        return None
+    yy,xx = np.indices((height,width),dtype=float)
+    distance = np.hypot(xx+.5-cx,yy+.5-cy)
+    shell = pixels[(distance>radius+.5)&(distance<outer-.3)]
+    if len(shell)<12:
+        return None
+    rim = np.median(shell,axis=0)
+    if np.min(rim)<190:
+        return None
+    seed_radius,stroke = (radius+outer)/2,min(3.,outer-radius+.6)
+    extent = seed_radius+stroke/2
+    if not (0<=cx-extent and cx+extent<=width and 0<=cy-extent and cy+extent<=height):
+        return None
+    return seed_radius,stroke,rim
+
+
+def _interior_shade(pixels, outer, inner, evidence, fill, missing):
+    """Measure one low-contrast paint transition inside the outer flame."""
+    options = []
+    height,width = outer.shape
+    for line, score in zip(evidence.lines,missing['lines']):
+        if not line['reliable_geometry'] or score['loss']<=.5:
+            continue
+        a,b = line['points']
+        centers = a+np.linspace(.15,.85,12)[:,None]*(b-a)
+        samples = []
+        for sign in (-1,1):
+            points = centers+sign*1.5*line['normal']
+            x,y = np.rint(points).astype(int).T
+            # Repeated interpolated samples on a tiny segment cannot establish
+            # an independent paint transition with two robust color estimates.
+            if len(np.unique(np.c_[x,y],axis=0))<6:
+                break
+            if (np.any(x<0) or np.any(x>=width) or np.any(y<0) or np.any(y>=height)
+                    or np.mean((outer[y,x]>0)&(inner[y,x]==0))<.9):
+                break
+            samples.append(np.median(pixels[y,x],axis=0))
+        if len(samples)!=2 or any(np.linalg.norm(color-fill)>80 for color in samples):
+            continue
+        contrast = np.linalg.norm(samples[1]-samples[0])
+        if 10<contrast<80:
+            options.append((score['loss'],centers.mean(axis=0)+.5,line['normal'],samples))
+    if not options:
+        return None
+    _,center,normal,colors = max(options,key=lambda item:item[0])
+    return center-1.5*normal,center+1.5*normal,np.asarray(colors)-fill
+
+
 def fit_flame_disk(width, height, *, description, image, render_fn, error_fn):
     text = normalize_description(description, orientations=True).casefold()
     if not gradient_direction(text, 'senkrecht'):
@@ -216,18 +281,35 @@ def fit_flame_disk(width, height, *, description, image, render_fn, error_fn):
     rim = np.median(pixels[(distance > radius*.94) & (distance < radius*1.01)], axis=0)
     n, k = (len(outer_p)-2)//2, (len(inner_p)-2)//2
     geometry = 4+len(outer_p)+len(inner_p)
-    p = np.r_[cx, cy, radius-.3, 1., outer_p, inner_p, colors.ravel(), rim, fill, light, background]
+    disk_radius, rim_width = radius-.3, 1.
+    observed_rim = _light_rim_seed(pixels,background,cx,cy,radius)
+    if observed_rim is not None:
+        disk_radius,rim_width,rim = observed_rim
+        # Keep the observed vertical field after the stroke centre moves out.
+        seed_t = (yy+.5-(cy-disk_radius))/(2*disk_radius)
+        colors = np.linalg.lstsq(np.c_[1-seed_t[exposed],seed_t[exposed]],pixels[exposed],rcond=None)[0]
+    p = np.r_[cx, cy, disk_radius, rim_width, outer_p, inner_p, colors.ravel(), rim, fill, light, background]
+
+    shade = None
 
     def build(p):
         cx, cy, r, sw = p[:4]
         top, bottom, rim, fill, light, background = p[geometry:].reshape(-1, 3)
+        paint,outer_fill = '',_hex(fill)
+        if shade is not None:
+            a,b,offsets = shade
+            paint = (f'<linearGradient id="flame_shade" gradientUnits="userSpaceOnUse" '
+                     f'x1="{a[0]:.4f}" y1="{a[1]:.4f}" x2="{b[0]:.4f}" y2="{b[1]:.4f}">'
+                     f'<stop offset="0" stop-color="{_hex(fill+offsets[0])}"/>'
+                     f'<stop offset="1" stop-color="{_hex(fill+offsets[1])}"/></linearGradient>')
+            outer_fill = 'url(#flame_shade)'
         return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">'
                 '<defs><linearGradient id="disk_color" x1="0" y1="0" x2="0" y2="1">'
                 f'<stop offset="0" stop-color="{_hex(top)}"/><stop offset="1" stop-color="{_hex(bottom)}"/>'
-                '</linearGradient></defs>'
+                '</linearGradient>'+paint+'</defs>'
                 f'<rect width="{width}" height="{height}" fill="{_hex(background)}"/>'
                 f'<circle cx="{cx:.4f}" cy="{cy:.4f}" r="{r:.4f}" fill="url(#disk_color)" stroke="{_hex(rim)}" stroke-width="{sw:.4f}"/>'
-                +flame_parts(p[4:4+len(outer_p)], n, _hex(fill))
+                +flame_parts(p[4:4+len(outer_p)], n, outer_fill)
                 +flame_parts(p[4+len(outer_p):geometry], k, _hex(light))+'</svg>\n')
 
     def valid(p):
@@ -249,14 +331,73 @@ def fit_flame_disk(width, height, *, description, image, render_fn, error_fn):
 
     from src.iCCModules.imageCompositeConverterLineEvidence import line_evidence
     evidence = line_evidence(pixels.astype(np.uint8))
+    # Extend only the newly supported light-rim hypothesis. Without evidence
+    # for that model, preserve the established plain-disk registration exactly.
+    if observed_rim is not None:
+        unshaded = render_fn(build(p),width,height)
+        if unshaded is not None:
+            shade = _interior_shade(pixels,outer,inner,evidence,fill,evidence.measure(unshaded))
+
+    # A newly inferred paint transition needs a contrast reserve: different
+    # antialiasing renderers must not turn a borderline fit into lost ink.
+    # A five-point reserve still exported a failing thin crown edge under
+    # librsvg; require a ten-point reserve before early acceptance instead.
+    line_target = .4 if shade is not None else .5
+
+    def stable_lines(raster):
+        return all(line['loss']<=line_target for line in evidence.measure(raster)['lines'] if line['reliable'])
 
     def fit_loss(reference, raster):
         # Thin crown edges must survive the same line-evidence gate used at
         # publication; whole-image color error alone hides missing tongues.
         lines = evidence.measure(raster)
-        return float(error_fn(reference, raster))+30*lines.get('violation', 0.)
+        violations = sum(max(0., line['loss']-line_target) for line in lines['lines'] if line['reliable'])
+        return float(error_fn(reference, raster))+30*violations
 
+    def line_seeds():
+        # Reliable straight-edge evidence can span a raster-rounded crown
+        # corner. Move existing endpoints together; never add contour points.
+        for line in evidence.lines:
+            if not line['reliable_geometry']:
+                continue
+            # OpenCV line positions address pixel centres by array index;
+            # SVG centres are half a pixel further along both axes.
+            segment = np.asarray(line['points'], dtype=float)+.5
+            direction = segment[1]-segment[0]
+            if np.linalg.norm(direction) < 3:
+                continue
+            options = []
+            for start, count in ((4, n), (4+len(outer_p), k)):
+                crown = p[start:start+2*count].reshape(-1, 2)
+                for index in range(count-1):
+                    edge = crown[index+1]-crown[index]
+                    denominator = np.linalg.norm(edge)*np.linalg.norm(direction)
+                    if denominator <= 0 or abs(np.dot(edge, direction))/denominator < .85:
+                        continue
+                    ordered = segment if np.dot(edge, direction) > 0 else segment[::-1]
+                    distances = np.linalg.norm(crown[index:index+2]-ordered, axis=1)
+                    if distances.max() <= 4:
+                        options.append((distances.sum(), start+2*index, ordered))
+            if options:
+                _, index, ordered = min(options, key=lambda item:item[0])
+                candidate = p.copy()
+                candidate[index:index+4] = ordered.ravel()
+                yield candidate
+
+    from src.iCCModules.imageCompositeConverterAdaptiveSearch import current_search
+    session = current_search()
+    # Improving intermediate fits still need renders for full-scene validation.
+    # Keep that work inside the original allowance, also on faster runners
+    # that hit the render cap before the wall-clock finalization reserve.
+    if shade is not None:
+        # The SVG serializer uses four decimal places. Do not seed the search
+        # order with invisible LAPACK rounding differences below that precision.
+        p = np.round(p, 4)
+    fit_budget = (max(1, session.render_budget-session.renderings-12)
+                  if shade is not None and session is not None else None)
     return _register(p, geometry, build, valid, pixels.astype(np.uint8), render_fn, error_fn,
                      'raster_flame_disk_registration',preserve_initial_error=True,
-                     satisfactory_fn=lambda parameters,measured:valid(parameters),
-                     eager_satisfactory=True,reconsider_after=0,loss_fn=fit_loss)
+                     satisfactory_fn=lambda parameters,measured:valid(parameters) and (shade is None or stable_lines(measured[3])),
+                     eager_satisfactory=True,reconsider_after=0,loss_fn=fit_loss,
+                     initial_candidates=line_seeds(), max_evaluations=fit_budget,
+                     stall_seconds=2. if shade is not None else None)

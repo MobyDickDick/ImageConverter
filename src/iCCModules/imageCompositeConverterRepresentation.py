@@ -98,7 +98,7 @@ def description_object_limits(text):
                  r'\1 \2 \5 und \3 \4 \5',words)
     words = re.sub(r'\bsteg\b', 'linie', words)
     words = re.sub(r'\bdreieckig[enrms]*\s+spitze\b', 'dreieck', words)
-    words = re.sub(r'\brechteckig[enrms]*\s+(?:(?:horizontal|vertikal|waagerecht|senkrecht)[enrms]*\s+)?schaft\b', 'rechteck', words)
+    words = re.sub(r'\brechteckig[enrms]*\s+(?:(?:horizontal|vertikal|waagerecht|senkrecht)[enrms]*\s+)?(?:schaft|stiel(?:e[n]?)?)\b', 'rechteck', words)
     square_head = bool(re.search(r'\bquadrat\s+(?:anstelle von|statt(?:\s+eines)?)\s+(?:dem\s+|einem\s+)?kreis(?:es)?\b', words))
     if square_head:
         words = re.sub(r'\b(?:anstelle von|statt(?:\s+eines)?)\s+(?:dem\s+|einem\s+)?kreis(?:es)?\b', '', words)
@@ -630,10 +630,8 @@ def logical_inventory(svg, limits, symbol_strokes=0, diagonal_rails=False):
                 inventory[tag] = inventory.get(tag, 0)+1
             for points, closed in paths:
                 if not closed and len(points) == 2:
-                    # Editor exports can retain the original centreline beside
-                    # its filled outline. Two points enclose no fill area and
-                    # paint nothing without a stroke; they are not a second
-                    # described diagonal. Resolve inherited/CSS stroke first.
+                    # An unstroked editor centreline paints no area. Resolve
+                    # inherited/CSS stroke before counting it as another line.
                     stroke = root.get('stroke', 'none')
                     ancestor = root
                     for index in location:

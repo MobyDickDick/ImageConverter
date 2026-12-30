@@ -50,6 +50,20 @@ def test_independent_line_is_still_required_beside_plus():
         validate_object_limits(svg, assertions['objects'], complete=True, symbol_strokes=2)
 
 
+@pytest.mark.parametrize('clause', [
+    'Das "+"-Zeichen besteht aus zwei grauen Linien.',
+    'Das Minuszeichen besteht aus einer horizontalen Linie.',
+])
+def test_symbol_construction_preserves_later_references_and_text_evidence(clause):
+    text = 'Ein Rechteck. '+clause+'\nZwei zusätzliche Linien rechts. Die beiden Linien sind schwarz.'
+    assert description_assertions(text)['objects'] == dict(rect=1, line=2)
+    lines = [item for item in mentions(text) if item['kind'] == 'line']
+    assert len(lines) == 2 and not lines[0]['reference'] and lines[1]['reference']
+    for item in lines:
+        evidence = item['evidence']
+        assert text[evidence['start']:evidence['end']] == evidence['text']
+
+
 @pytest.mark.parametrize('text', [
     'Ein Kreis besteht aus zwei Linien.',
     'Ein Pluszeichen. Zwei Linien rechts.',

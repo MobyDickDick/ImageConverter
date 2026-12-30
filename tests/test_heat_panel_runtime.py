@@ -54,8 +54,19 @@ def test_actual_jpeg_preserves_plus_instead_of_inventing_minus(catalog_descripti
     assert result['rendered'][9:16, 13].mean() < 170
 
 
+def test_small_observed_plus_survives_heat_panel_registration():
+    image = cv2.imread(str(ROOT/'artifacts/images_to_convert/AC0100_S.jpg'))
+    assert image is not None
+    result = fit(image)
+    assert result is not None
+    assert pixel_quality(image, result['rendered'])['passed']
+    assert result['observed_glyphs'] == ['plus']
+    assert '<image' not in result['svg']
+
+
 @pytest.mark.parametrize('scale', [1, 2, 3])
 @pytest.mark.parametrize('minus', [False, True])
+@pytest.mark.per_test_timeout(300, fail_on_timeout=True)
 def test_independent_geometry_at_multiple_sizes(scale, minus):
     image = synthetic(scale, minus)
     result = fit(image)

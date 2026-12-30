@@ -204,11 +204,13 @@ def fit_warning_disk(width, height, *, description, image, render_fn, error_fn):
         unexplained = cv2.erode((difference>45).astype(np.uint8),np.ones((3,3),np.uint8))
         return np.count_nonzero(unexplained)<=max(2,area*.001)
 
+    # Keep model selection and SVG export inside the existing image allowance.
+    # Fast runners can reach the render cap before the wall-clock reserve.
     result = _register(p,17,build,valid,pixels.astype(np.uint8),render_fn,error_fn,
                        'raster_warning_disk_registration',preserve_initial_error=True,
                        satisfactory_fn=lambda parameters,measured:explained(measured[3]),
                        reconsider_after=0,loss_fn=error_fn,
-                       initial_candidates=rim_candidates)
+                       initial_candidates=rim_candidates,finalization_renders=12)
     if result is None:
         return None
     # Unexplained connected regions catch foreign marks and wrong topology.

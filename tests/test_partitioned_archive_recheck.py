@@ -3,6 +3,8 @@ import json
 import pytest
 
 from tools import recheck_satisfactory_archive as archive_tool
+from tools.recheck_satisfactory_archive import recheck,recheck_partitioned
+from tools.deferred_flame_tests import partition_flame_cases
 
 
 @pytest.mark.parametrize('failing_variant', [None, 'beta_S'])
@@ -69,3 +71,65 @@ def test_partitioning_retains_cross_family_compatibility_context(tmp_path, monke
     assert archive_tool.recheck_partitioned(archive, tmp_path/'output', max_cases)['passed'] == 4
     assert workers == ([['beta', 'zeta'], ['alpha', 'gamma']] if max_cases == 2 else
                        [['beta'], ['zeta'], ['alpha', 'gamma']])
+
+
+def test_flame_archive_is_reported_as_deferred_without_conversion(tmp_path,monkeypatch):
+    monkeypatch.delenv('RUN_DEFERRED_FLAME_TESTS',raising=False)
+    cases=[dict(variant='complex',description='Eine gefuellte Flamme.',execution_mode='semantic-only')]
+    active,deferred=partition_flame_cases(cases+[dict(variant='ordinary',description='Ein Kreis.')])
+    assert [c['variant'] for c in active]==['ordinary']
+    assert len(deferred)==1 and deferred[0]['status']=='deferred'
+    archive=tmp_path/'archive';archive.mkdir()
+    (archive/'index.json').write_text(json.dumps(dict(cases=cases)))
+    def forbidden(*args,**kwargs):
+        pytest.fail('A deferred flame must not start conversion')
+    monkeypatch.setattr('tools.recheck_satisfactory_archive.subprocess.run',forbidden)
+    for name,run in [('single',lambda out:recheck(archive,out)),
+                     ('partitioned',lambda out:recheck_partitioned(archive,out,2))]:
+        report=run(tmp_path/name)
+        assert report['case_count']==report['passed']==0
+        assert report['cases']==[]
+        assert report['deferred_count']==1 and report['deferred_cases']==deferred
+    monkeypatch.setenv('RUN_DEFERRED_FLAME_TESTS','1')
+    active,deferred=partition_flame_cases(cases)
+    assert active==cases and deferred==[]
+
+
+def test_mixed_archive_does_not_send_deferred_images_to_cli(tmp_path,monkeypatch):
+    from types import SimpleNamespace
+    from pathlib import Path
+    from tools.refresh_satisfactory_archive import digest
+    monkeypatch.delenv('RUN_DEFERRED_FLAME_TESTS',raising=False)
+    archive=tmp_path/'archive';archive.mkdir()
+    rows=[]
+    for name,description in [('complex','Eine Flamme.'),('ordinary','Ein Kreis.')]:
+        image=archive/(name+'.jpg');image.write_bytes(b'fixture')
+        svg=archive/(name+'.svg');svg.write_text('<svg/>')
+        rows.append(dict(variant=name,description=description,execution_mode='semantic-only',
+                         image=image.name,svg=svg.name,image_sha256=digest(image),svg_sha256=digest(svg)))
+    (archive/'index.json').write_text(json.dumps(dict(cases=rows)))
+    def worker(command,**kwargs):
+        output=Path(command[command.index('--output-dir')+1])
+        inputs=output.parent/'semantic-only-inputs'
+        assert {p.name for p in inputs.iterdir()}=={'ordinary.jpg'}
+        (output.parent/'reference_access.json').write_text(json.dumps(dict(blocked_svg_reads=[])))
+        return SimpleNamespace(returncode=0)
+    monkeypatch.setattr('tools.recheck_satisfactory_archive.subprocess.run',worker)
+    report=recheck(archive,tmp_path/'out')
+    assert report['case_count']==1 and report['passed']==0
+    assert report['cases'][0]['variant']=='ordinary'
+    assert report['deferred_count']==1
+
+
+def test_catalogue_deferral_keeps_frozen_manifest_unchanged(monkeypatch):
+    from tools.evaluate_adaptive_catalogue import deferred_catalogue_scope
+    monkeypatch.delenv('RUN_DEFERRED_FLAME_TESTS',raising=False)
+    manifest=dict(cases=[dict(name='complex',description='Eine Flamme.'),
+                         dict(name='ordinary',description='Ein Kreis.')],
+                  training_names=['complex','ordinary'])
+    before=json.dumps(manifest)
+    selected,deferred=deferred_catalogue_scope(manifest)
+    assert [c['name'] for c in selected['cases']]==['ordinary']
+    assert selected['training_names']==['ordinary']
+    assert deferred[0]['variant']=='complex' and deferred[0]['status']=='deferred'
+    assert json.dumps(manifest)==before

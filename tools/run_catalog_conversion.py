@@ -18,6 +18,12 @@ from pathlib import Path
 
 SUPPORTED_SUFFIXES = {".bmp", ".jpeg", ".jpg", ".png"}
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from src.iCCModules.imageCompositeConverterDescriptions import loadDescriptionMappingImpl
+from src.iCCModules.imageCompositeConverterNaming import getBaseNameFromFileImpl
+from tools.deferred_flame_tests import partition_flame_cases
 
 
 def parse_args() -> argparse.Namespace:
@@ -140,6 +146,18 @@ def main() -> int:
     shard_dir.mkdir(parents=True, exist_ok=True)
     done = completed_variants(report_path) if args.resume else set()
     images = selected_images(args.input_dir, args.shard_index, args.shard_count)
+    descriptions = loadDescriptionMappingImpl(str(args.descriptions_path),
+                                              get_base_name_from_file_fn=getBaseNameFromFileImpl)
+    described = [dict(path=path, variant=path.stem, description=descriptions.get(path.name,
+        descriptions.get(path.stem, descriptions.get(getBaseNameFromFileImpl(path.name), ''))))
+        for path in images]
+    active, deferred = partition_flame_cases(described)
+    images = [case['path'] for case in active]
+    (shard_dir/'deferred_cases.json').write_text(json.dumps(
+        dict(deferred_count=len(deferred), deferred_cases=deferred), ensure_ascii=False, indent=2)+'\n',
+        encoding='utf-8')
+    for case in deferred:
+        print(f"[CATALOG] deferred; not converted: {case['variant']}: {case['reason']}", flush=True)
     pending = [path for path in images if path.stem not in done]
     print(
         f"[CATALOG] shard={args.shard_index}/{args.shard_count} "

@@ -127,6 +127,17 @@ def case_description(mapping, filename):
         return mapping.get(name, ''), str(exc)
 
 
+def current_native_constraints(image, svg, render_fn):
+    """Apply today's same geometry and line gates to historical/current SVGs."""
+    from src.iCCModules.imageCompositeConverterAdaptiveSearch import vector_candidate_quality
+    height, width = image.shape[:2]
+    quality = vector_candidate_quality(image, render_fn(svg, width, height), svg)
+    return dict(passed=quality['passed'],
+        regional_geometry_passed=quality['regional_geometry']['passed'],
+        line_structure_passed=quality['line_structure']['passed'],
+        line_structure_loss=quality['line_structure']['loss'])
+
+
 def run_case(case, arm, checkout, destination, memory, manifest):
     import cv2
     from src.iCCModules.imageCompositeConverterDescriptions import loadDescriptionMappingImpl
@@ -178,6 +189,7 @@ def run_case(case, arm, checkout, destination, memory, manifest):
     description, description_error = case_description(mapping, filename)
     certification_started = time.monotonic()
     quality, independent, semantics, semantic_failure, svg_hash = None, None, False, description_error, None
+    native_constraints = {}
     vectors = list((output/'converted_svgs').glob('*.svg'))
     if len(vectors) > 1:
         raise ValueError('Unexpected extra CLI outputs')
@@ -188,6 +200,9 @@ def run_case(case, arm, checkout, destination, memory, manifest):
         quality = measure_quality(image, svg, description=None if description_error else description)
         independent = measure_quality(image, svg, render_fn=render_librsvg,
                                       description=None if description_error else description)
+        from tools.run_plan_b_variations import render
+        native_constraints = {name: current_native_constraints(image, svg, renderer)
+                              for name, renderer in (('mupdf', render), ('librsvg', render_librsvg))}
         try:
             validate_svg_assertions(svg, description_assertions(description))
             semantics = description_error is None
@@ -211,6 +226,8 @@ def run_case(case, arm, checkout, destination, memory, manifest):
     for renderer, metrics in (('mupdf', quality), ('librsvg', independent)):
         if metrics and not metrics['satisfactory']:
             reasons += [renderer+':'+f for f in metrics['failures']]
+    reasons += [renderer+':current_native_constraints' for renderer, gates in native_constraints.items()
+                if not gates['passed']]
     if renderings > manifest['render_budget']:
         reasons.append('render_budget_exceeded')
     if not contexts:
@@ -225,7 +242,7 @@ def run_case(case, arm, checkout, destination, memory, manifest):
         total_seconds=total_seconds, search_seconds=search_seconds, renderings=renderings,
         certification_seconds=time.monotonic()-certification_started,
         semantics=semantics, semantic_failure=semantic_failure, quality=quality,
-        independent_quality=independent, svg_sha256=svg_hash, contexts=contexts,
+        independent_quality=independent, native_constraints=native_constraints, svg_sha256=svg_hash, contexts=contexts,
         worker_failures=worker_failures, comparisons=comparisons, failed_model_attempts=sum(
             e.get('event') == 'form_model_attempt' and not e.get('pixel_passed', False) for e in events),
         image_sha256=case['image_sha256'], description=description,
@@ -235,11 +252,30 @@ def run_case(case, arm, checkout, destination, memory, manifest):
     return record
 
 
+def deferred_catalogue_scope(manifest):
+    """Retain the frozen manifest while explicitly deferring complex flames."""
+    from tools.deferred_flame_tests import partition_flame_cases
+    cases = manifest['cases']
+    if 'descriptions' in manifest:
+        from src.iCCModules.imageCompositeConverterDescriptions import loadDescriptionMappingImpl
+        from src.iCCModules.imageCompositeConverterNaming import getBaseNameFromFileImpl
+        mapping = loadDescriptionMappingImpl(str(ROOT/manifest['descriptions']),
+                                            get_base_name_from_file_fn=getBaseNameFromFileImpl)
+        described = [dict(case,description=case_description(mapping,Path(case['image']).name)[0]) for case in cases]
+    else:
+        described = cases
+    active,deferred = partition_flame_cases(described)
+    names = {case['name'] for case in active}
+    return dict(manifest,cases=[case for case in cases if case['name'] in names],
+                training_names=[name for name in manifest.get('training_names',[]) if name in names]),deferred
+
+
 def evaluate(args):
     if os.environ.get('GITHUB_ACTIONS') != 'true':
         raise RuntimeError('Conversions and benchmarks run on GitHub Actions only')
     manifest = json.loads(args.manifest.read_text(encoding='utf-8'))
     validate_manifest(manifest)
+    manifest,deferred = deferred_catalogue_scope(manifest)
     args.output = args.output.resolve()
     args.output.mkdir(parents=True, exist_ok=False)
     baseline = args.baseline.resolve()
@@ -274,7 +310,8 @@ def evaluate(args):
         raise ValueError('Holdout modified training snapshot')
     report = dict(manifest_sha256=sha(args.manifest), shard=args.shard,
         revision=subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
-        baseline_commit=actual, training_sha256=training_hash, training=training, cases=records)
+        baseline_commit=actual, training_sha256=training_hash, training=training, cases=records,
+        deferred_cases=deferred,deferred_count=len(deferred))
     write(args.output/'summary.json', report)
     if any(r['process_timeout'] or r['returncode'] != 0 or 'forbidden_reference_access' in r['failures'] or
            'missing_search_evidence' in r['failures'] or 'render_budget_exceeded' in r['failures'] for r in records+training):
@@ -282,6 +319,7 @@ def evaluate(args):
 
 
 def compare(reports, manifest):
+    manifest,deferred = deferred_catalogue_scope(manifest)
     records = [r for report in reports for r in report['cases']]
     expected = {(c['name'], repeat, arm) for c in manifest['cases']
                 for repeat in range(manifest['repeats']) for arm in ARMS}
@@ -314,7 +352,8 @@ def compare(reports, manifest):
                 and after['total_seconds'] <= before['total_seconds'])
     return dict(totals=totals, regressions=regressions, ap4_quality_target_met=accepted,
         population_success_estimate=None, estimated_one_third_verified=False,
-        scope=manifest['scope'], manifest_sha256=reports[0]['manifest_sha256'],
+        scope=manifest['scope'], deferred_cases=deferred,deferred_count=len(deferred),
+        manifest_sha256=reports[0]['manifest_sha256'],
         revisions=sorted({r['revision'] for r in reports}),
         baseline_commit=manifest['baseline_commit'], measurements=records,
         training=[dict(shard=r['shard'], sha256=r['training_sha256'], cases=r['training']) for r in reports])

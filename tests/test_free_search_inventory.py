@@ -127,26 +127,17 @@ def test_continuation_discards_an_old_foreign_incumbent_before_rendering(tmp_pat
 
 @pytest.mark.parametrize('profile', ['explore5', 'explore10'])
 @pytest.mark.per_test_timeout(40, fail_on_timeout=True)
-def test_reported_original_through_real_gui_worker_keeps_the_inventory(tmp_path, monkeypatch, profile):
+def test_disabled_free_search_cannot_start_reported_original(tmp_path, monkeypatch, profile):
     monkeypatch.setattr(gui, 'catalog_descriptions', lambda: {})
     # Short acceptance budget exercises real subprocesses, not search quality.
     monkeypatch.setitem(gui.PROFILES, profile, (4, 7))
     jobs = gui.Jobs(tmp_path/'jobs'); jobs.project_directory = tmp_path/'project'
     try:
         uploaded = jobs.upload('anonymous.jpg', (ROOT/'artifacts/images_to_convert/AC0301_1L_sia.jpg').read_bytes())
-        jobs.start(uploaded['id'], DESCRIPTION, profile, seed=17, use_current_svg=False)
-        jobs.threads[-1].join(25)
-        result = jobs.snapshot(uploaded['id'])
-        (tmp_path/'job.json').write_text(json.dumps(result, indent=2), encoding='utf-8')
-        assert result['status'] == 'done' and result['result'], result
-        journal = AttemptJournal(jobs.folder(uploaded['id']))
-        assert journal.count > 1
-        assertions = description_assertions(DESCRIPTION)
-        for index in range(1, journal.count+1):
-            validate_svg_assertions(journal.read(index)['svg'], assertions)
-        svg = jobs.export_file(uploaded['id']).read_text(encoding='utf-8')
-        validate_svg_assertions(svg, assertions)
-        assert '1 Kreis' in result['inventory_feedback'] and '1 Dreieck' in result['inventory_feedback']
+        with pytest.raises(gui.RequestError, match='deaktiviert'):
+            jobs.start(uploaded['id'], DESCRIPTION, profile, seed=17, use_current_svg=False)
+        assert not jobs.threads
+        assert jobs.snapshot(uploaded['id'])['status'] == 'ready'
     finally:
         jobs.close()
 

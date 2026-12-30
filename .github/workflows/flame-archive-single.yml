@@ -1,20 +1,20 @@
 name: Flame archive single regression
+# User-requested deferral: no automatic flame image checks.
 on:
-  push:
-    branches: ['codex/restore-pump-svg-compatibility']
-    paths:
-      - '.github/workflows/flame-archive-single.yml'
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   flame-archive-single:
+    # Deferred, not passed. Restore explicitly when the motif is supported.
+    if: ${{ false }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
       OPENBLAS_NUM_THREADS: '1'
       IMAGE_CONVERTER_ISOLATE_SVG_RENDER: '0'
       PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PYTEST_PER_TEST_TIMEOUT_SECONDS: '300'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -22,10 +22,26 @@ jobs:
           python-version: '3.10'
       - uses: ./.github/actions/setup-svg-renderer
       - run: python -m pip install -r requirements-dev.txt
-      - name: Check exactly the reported archived flame case
-        run: python -m pytest -q --tb=short 'tests/test_archived_native_models.py::test_archived_native_runtime_passes_the_complete_inventory[GE0204_S-fit_flame_disk]' --junitxml=flame-archive-single.xml
+      - name: Check the affected cases sequentially with explicit evidence
+        run: |
+          python - <<'PY'
+          import subprocess, sys
+          from xml.etree import ElementTree as ET
+          cases = [
+              'tests/test_flame_disk_runtime.py::test_independent_resolution_position_and_palette[1--4-#a13449]',
+              'tests/test_flame_disk_runtime.py::test_large_catalog_flame_passes_both_renderers_with_original_cli_budget',
+              'tests/test_archived_native_models.py::test_archived_native_runtime_passes_the_complete_inventory[GE0204_S-fit_flame_disk]',
+              'tests/test_flame_disk_runtime.py::test_incompatible_raster_evidence_is_rejected[extra_mark]',
+          ]
+          for index, node in enumerate(cases):
+              proof = 'flame-single-'+str(index)+'.xml'
+              subprocess.run([sys.executable, '-m', 'pytest', '-q', '--tb=short', node, '--junitxml='+proof], check=True, timeout=300)
+              report = ET.parse(proof).getroot()
+              assert len(report.findall('.//testcase')) == 1
+              assert not any(report.findall('.//'+tag) for tag in ('failure', 'error', 'skipped')), node
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: flame-archive-single-linux
-          path: flame-archive-single.xml
+          path: 'flame-single-*.xml'

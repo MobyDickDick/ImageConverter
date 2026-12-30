@@ -25,8 +25,8 @@ _PER_TEST_TIMEOUT_SECONDS = int(os.environ.get("PYTEST_PER_TEST_TIMEOUT_SECONDS"
 _SIGALRM = getattr(signal, "SIGALRM", None)
 
 
-class _PerTestTimeout(Exception):
-    """Internal timeout marker for per-test hard limits."""
+class _PerTestTimeout(BaseException):
+    """Test cancellation must escape application render/error recovery."""
 
 
 def _timeout_handler(_signum: int, _frame) -> None:
