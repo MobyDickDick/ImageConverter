@@ -98,7 +98,7 @@ zusätzliche gespeicherte Diagnosebilder, nicht Qualitätsprüfungen.
 ## Prüfstand
 
 - `run_tests_new.bat`: **30 bestanden**, Bericht
-  `.tmp/manual-tests/20261230-203913-0f8784a9/new/summary.json`.
+  `.tmp/manual-tests/20261230-204954-52d46b75/new/summary.json`.
 - Der vom Benutzer gestartete Restlauf wurde mit **3.027 bestanden,
   29 übersprungen und 147 fehlgeschlagen** kontrolliert unterbrochen.
   Mindestens 127 Fehler waren auf angesammelte Testdaten im Projekt und die
@@ -114,6 +114,15 @@ zusätzliche gespeicherte Diagnosebilder, nicht Qualitätsprüfungen.
   Routinemeldungen gesättigtes Fortschrittsjournal. Innerhalb der unveränderten
   256-KB-Grenze ist jetzt Platz für Registrierungsabschlüsse und erfolgreiche
   Modellresultate reserviert. Der neue Sättigungsregressionstest ist grün.
+- Alle **147 ursprünglich fehlgeschlagenen Fälle** haben in den Wiederholungen
+  bestanden. [Einzelergebnisse](../artifacts/test-evidence/kons08-2026-12-30/failed-case-rechecks.json).
+  Ein bestehender Katalogtest prüft nun die neue Aufbewahrung: unveränderten
+  Originalbericht und vollständigen aktuellen Bericht behalten, überholten
+  erzeugten Bericht freigeben. Er bleibt als bestehender Test in `rest`.
+- Die vollständige Restprüfung läuft erneut unter
+  `.tmp/manual-tests/20261230-205040-cd566bf4/rest`; ihre Abnahme steht aus.
+- Gegenmessung während dieses Laufs: **190.614.775 Bytes**; alle 5.877 geschützten
+  Dateien erneut ohne SHA-256-Abweichung geprüft.
 - Nur die behobenen Budgetfehler wurden bei freier Testsperre aus der Anzeige
   entfernt, ohne sie als bestanden zu markieren. Andere Fehlereinträge bleiben.
 - Frühere Teil-Restläufe und Protokolle liegen SHA-geprüft komprimiert in
@@ -121,5 +130,6 @@ zusätzliche gespeicherte Diagnosebilder, nicht Qualitätsprüfungen.
   aktuelle Protokolle und die Fehlerhistorie bleiben direkt verfügbar.
 - Keine zusätzlichen Benchmark-, Plan-B-, Archiv-Konvertierungs- oder CI-Serien.
 
-Der angeforderte Push erfolgt als Zwischenstand auf `test`. Die vollständige
+Der angeforderte Zwischenstand wurde als `d79e780b8` auf `test` gepusht;
+der Prüfbeleg und die letzte bestehende Testanpassung folgen auf demselben Branch. Die vollständige
 Restabnahme steht aus; `main` wird nicht aktualisiert.

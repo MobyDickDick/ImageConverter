@@ -1,12 +1,14 @@
 {
   "protected_files": 5877,
   "mismatches": [],
-  "project_bytes": 189902278,
+  "project_bytes": 190614775,
   "excluded_root_directories": [
     ".git",
     ".venv",
     "venv",
     "vendor"
   ],
-  "tests": "29 new passed; previous-failure rest retry running; full rest not accepted"
+  "new_passed": 30,
+  "previously_failed_cases_now_passed": 147,
+  "full_rest": "running; no full acceptance yet"
 }

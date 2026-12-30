@@ -1,0 +1,891 @@
+{
+  "scope": "previous_failures_only",
+  "full_rest_acceptance": false,
+  "counts": {
+    "passed": 147
+  },
+  "results": [
+    {
+      "nodeid": "tests/test_ac0724_archive_descriptions.py::test_corrected_archive_description_reconverts_one_case[AC0724_1_L]",
+      "status": "passed",
+      "seconds": 25.219,
+      "run": "20261230-203334-ab72f53b"
+    },
+    {
+      "nodeid": "tests/test_ac0724_archive_descriptions.py::test_corrected_archive_description_reconverts_one_case[AC0724_1_M]",
+      "status": "passed",
+      "seconds": 10.172,
+      "run": "20261230-203334-ab72f53b"
+    },
+    {
+      "nodeid": "tests/test_ac0724_archive_descriptions.py::test_corrected_archive_description_reconverts_one_case[AC0724_1_S]",
+      "status": "passed",
+      "seconds": 8.844,
+      "run": "20261230-203334-ab72f53b"
+    },
+    {
+      "nodeid": "tests/test_ac0813_archive_runtime.py::test_ac0813_large_reconverts_with_exact_vertical_axis",
+      "status": "passed",
+      "seconds": 8.969,
+      "run": "20261230-203334-ab72f53b"
+    },
+    {
+      "nodeid": "tests/test_ac0813_archive_runtime.py::test_ac0813_medium_reconverts_with_exact_vertical_axis",
+      "status": "passed",
+      "seconds": 7.25,
+      "run": "20261230-203334-ab72f53b"
+    },
+    {
+      "nodeid": "tests/test_ac0836_archive_runtime.py::test_ac0836_large_reconverts_with_one_centered_bottom_handle",
+      "status": "passed",
+      "seconds": 34.0,
+      "run": "20261230-203334-ab72f53b"
+    },
+    {
+      "nodeid": "tests/test_ac0836_archive_runtime.py::test_ac0836_small_reconverts_with_one_centered_bottom_handle",
+      "status": "passed",
+      "seconds": 33.203,
+      "run": "20261230-203334-ab72f53b"
+    },
+    {
+      "nodeid": "tests/test_ac0838_archive_runtime.py::test_ac0838_medium_reconverts_with_one_centered_top_handle",
+      "status": "passed",
+      "seconds": 34.031,
+      "run": "20261230-203334-ab72f53b"
+    },
+    {
+      "nodeid": "tests/test_ac0920_archive_runtime.py::test_small_q_disk_archive_reconverts_without_reference_svg",
+      "status": "passed",
+      "seconds": 34.984,
+      "run": "20261230-203334-ab72f53b"
+    },
+    {
+      "nodeid": "tests/test_ac0920_archive_runtime.py::test_small_q_disk_retains_export_renders_at_render_limit",
+      "status": "passed",
+      "seconds": 16.062,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_ac0921_archive_runtime.py::test_medium_q_disk_archive_reconverts_with_one_centered_bottom_handle",
+      "status": "passed",
+      "seconds": 38.64,
+      "run": "20261230-203334-ab72f53b"
+    },
+    {
+      "nodeid": "tests/test_canvas_containment.py::test_project_export_replaces_an_older_overflowing_result",
+      "status": "passed",
+      "seconds": 0.343,
+      "run": "20261230-203334-ab72f53b"
+    },
+    {
+      "nodeid": "tests/test_catalog_background_conversion.py::test_background_retry_links_same_input_for_visual_comparison",
+      "status": "passed",
+      "seconds": 0.359,
+      "run": "20261230-203334-ab72f53b"
+    },
+    {
+      "nodeid": "tests/test_catalog_background_conversion.py::test_defers_after_three_failures_then_resets_all_marks_and_repeats",
+      "status": "passed",
+      "seconds": 1.391,
+      "run": "20261230-203334-ab72f53b"
+    },
+    {
+      "nodeid": "tests/test_catalog_background_conversion.py::test_background_attempt_preserves_an_explicit_user_correction",
+      "status": "passed",
+      "seconds": 0.172,
+      "run": "20261230-203334-ab72f53b"
+    },
+    {
+      "nodeid": "tests/test_catalog_background_conversion.py::test_internal_color_comparison_does_not_abort_background_service",
+      "status": "passed",
+      "seconds": 1.391,
+      "run": "20261230-203334-ab72f53b"
+    },
+    {
+      "nodeid": "tests/test_catalog_background_conversion.py::test_gif_at_head_of_worklist_converts_and_other_images_continue",
+      "status": "passed",
+      "seconds": 1.39,
+      "run": "20261230-203334-ab72f53b"
+    },
+    {
+      "nodeid": "tests/test_catalog_background_conversion.py::test_invalid_reference_is_recorded_once_and_other_images_continue",
+      "status": "passed",
+      "seconds": 1.266,
+      "run": "20261230-203334-ab72f53b"
+    },
+    {
+      "nodeid": "tests/test_catalog_background_conversion.py::test_worker_description_mismatch_remains_retryable",
+      "status": "passed",
+      "seconds": 1.094,
+      "run": "20261230-203334-ab72f53b"
+    },
+    {
+      "nodeid": "tests/test_catalog_background_conversion.py::test_resuming_validation_records_failure_once_before_selecting_next_image",
+      "status": "passed",
+      "seconds": 0.187,
+      "run": "20261230-203334-ab72f53b"
+    },
+    {
+      "nodeid": "tests/test_catalog_background_conversion.py::test_attempt_without_svg_never_triggers_catalog_measurement",
+      "status": "passed",
+      "seconds": 0.14,
+      "run": "20261230-203334-ab72f53b"
+    },
+    {
+      "nodeid": "tests/test_catalog_background_conversion.py::test_last_result_is_visible_before_validation_and_survives_restart",
+      "status": "passed",
+      "seconds": 1.391,
+      "run": "20261230-203334-ab72f53b"
+    },
+    {
+      "nodeid": "tests/test_catalog_background_conversion.py::test_interrupted_validation_keeps_svg_without_claiming_success_or_failure",
+      "status": "passed",
+      "seconds": 0.187,
+      "run": "20261230-203334-ab72f53b"
+    },
+    {
+      "nodeid": "tests/test_catalog_background_conversion.py::test_stop_while_waiting_leaves_foreground_job_alone_and_allows_restart",
+      "status": "passed",
+      "seconds": 1.172,
+      "run": "20261230-203334-ab72f53b"
+    },
+    {
+      "nodeid": "tests/test_catalog_background_conversion.py::test_stop_cancels_active_conversion_and_starts_no_next_image",
+      "status": "passed",
+      "seconds": 0.078,
+      "run": "20261230-203334-ab72f53b"
+    },
+    {
+      "nodeid": "tests/test_catalog_background_conversion.py::test_deferred_marks_and_round_survive_stop_and_server_restart",
+      "status": "passed",
+      "seconds": 1.157,
+      "run": "20261230-203334-ab72f53b"
+    },
+    {
+      "nodeid": "tests/test_catalog_background_conversion.py::test_recomputes_best_failing_image_after_each_attempt",
+      "status": "passed",
+      "seconds": 1.235,
+      "run": "20261230-203334-ab72f53b"
+    },
+    {
+      "nodeid": "tests/test_catalog_background_conversion.py::test_real_reports_publish_fresh_background_candidate_and_new_pass",
+      "status": "passed",
+      "seconds": 1.359,
+      "run": "20261230-203334-ab72f53b"
+    },
+    {
+      "nodeid": "tests/test_catalog_background_conversion.py::test_stop_during_real_refresh_kills_child_and_preserves_last_report",
+      "status": "passed",
+      "seconds": 2.672,
+      "run": "20261230-203334-ab72f53b"
+    },
+    {
+      "nodeid": "tests/test_catalog_classes.py::test_full_rebuild_uses_current_sources_and_invalidates_stale_quality",
+      "status": "passed",
+      "seconds": 0.125,
+      "run": "20261230-203334-ab72f53b"
+    },
+    {
+      "nodeid": "tests/test_catalog_classes.py::test_live_catalog_exports_class_and_keeps_quality_timestamp",
+      "status": "passed",
+      "seconds": 0.062,
+      "run": "20261230-203334-ab72f53b"
+    },
+    {
+      "nodeid": "tests/test_catalog_inventory.py::test_report_escapes_source_text_and_keeps_all_records",
+      "status": "passed",
+      "seconds": 0.094,
+      "run": "20261230-203334-ab72f53b"
+    },
+    {
+      "nodeid": "tests/test_catalog_inventory_html.py::test_rows_and_links_exist_in_html_without_executing_javascript",
+      "status": "passed",
+      "seconds": 0.11,
+      "run": "20261230-203334-ab72f53b"
+    },
+    {
+      "nodeid": "tests/test_catalog_inventory_html.py::test_static_text_is_escaped_and_marker_text_is_preserved",
+      "status": "passed",
+      "seconds": 0.047,
+      "run": "20261230-203334-ab72f53b"
+    },
+    {
+      "nodeid": "tests/test_catalog_inventory_html.py::test_reserved_records_remain_visible_without_loading_a_thumbnail",
+      "status": "passed",
+      "seconds": 0.047,
+      "run": "20261230-203334-ab72f53b"
+    },
+    {
+      "nodeid": "tests/test_catalog_inventory_html.py::test_every_record_is_saved_even_above_the_default_page_limit",
+      "status": "passed",
+      "seconds": 0.141,
+      "run": "20261230-203334-ab72f53b"
+    },
+    {
+      "nodeid": "tests/test_catalog_inventory_html.py::test_raw_template_links_to_real_report_and_generated_report_has_no_template_notice",
+      "status": "passed",
+      "seconds": 0.047,
+      "run": "20261230-203334-ab72f53b"
+    },
+    {
+      "nodeid": "tests/test_catalog_manual_acceptance.py::test_acceptance_is_green_distinct_reversible_and_persistent",
+      "status": "passed",
+      "seconds": 0.219,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_catalog_manual_acceptance.py::test_running_background_queue_drops_accepted_and_restores_revoked_image",
+      "status": "passed",
+      "seconds": 0.125,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_catalog_manual_acceptance.py::test_deleting_another_image_does_not_bake_acceptance_into_the_measured_report",
+      "status": "passed",
+      "seconds": 0.188,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_catalog_manual_acceptance.py::test_fresh_measurements_and_new_candidates_keep_the_reviewed_svg_selected",
+      "status": "passed",
+      "seconds": 0.156,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_catalog_manual_acceptance.py::test_older_inflight_report_cannot_erase_acceptance",
+      "status": "passed",
+      "seconds": 0.343,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_catalog_manual_acceptance.py::test_changed_or_missing_files_invalidate_acceptance_without_server_restart[change-source]",
+      "status": "passed",
+      "seconds": 0.141,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_catalog_manual_acceptance.py::test_changed_or_missing_files_invalidate_acceptance_without_server_restart[change-svg]",
+      "status": "passed",
+      "seconds": 0.141,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_catalog_manual_acceptance.py::test_changed_or_missing_files_invalidate_acceptance_without_server_restart[remove-source]",
+      "status": "passed",
+      "seconds": 0.14,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_catalog_manual_acceptance.py::test_changed_or_missing_files_invalidate_acceptance_without_server_restart[remove-svg]",
+      "status": "passed",
+      "seconds": 0.125,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_catalog_manual_acceptance.py::test_bad_or_stale_requests_do_not_create_an_acceptance[changes0]",
+      "status": "passed",
+      "seconds": 0.125,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_catalog_manual_acceptance.py::test_bad_or_stale_requests_do_not_create_an_acceptance[changes1]",
+      "status": "passed",
+      "seconds": 0.11,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_catalog_manual_acceptance.py::test_bad_or_stale_requests_do_not_create_an_acceptance[changes2]",
+      "status": "passed",
+      "seconds": 0.109,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_catalog_manual_acceptance.py::test_bad_or_stale_requests_do_not_create_an_acceptance[changes3]",
+      "status": "passed",
+      "seconds": 0.109,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_catalog_manual_acceptance.py::test_bad_or_stale_requests_do_not_create_an_acceptance[changes4]",
+      "status": "passed",
+      "seconds": 0.11,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_catalog_manual_acceptance.py::test_bad_or_stale_requests_do_not_create_an_acceptance[changes5]",
+      "status": "passed",
+      "seconds": 0.109,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_catalog_manual_acceptance.py::test_bad_or_stale_requests_do_not_create_an_acceptance[changes6]",
+      "status": "passed",
+      "seconds": 0.109,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_catalog_manual_acceptance.py::test_bad_or_stale_requests_do_not_create_an_acceptance[changes7]",
+      "status": "passed",
+      "seconds": 0.109,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_catalog_manual_acceptance.py::test_reservation_overrides_a_previous_visual_acceptance",
+      "status": "passed",
+      "seconds": 0.141,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_catalog_manual_acceptance.py::test_storage_failure_keeps_previous_decision",
+      "status": "passed",
+      "seconds": 0.125,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_catalog_manual_acceptance.py::test_ineligible_rows_cannot_be_accepted[no_svg]",
+      "status": "passed",
+      "seconds": 0.109,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_catalog_manual_acceptance.py::test_ineligible_rows_cannot_be_accepted[source_conflict]",
+      "status": "passed",
+      "seconds": 0.109,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_catalog_manual_acceptance.py::test_ineligible_rows_cannot_be_accepted[auxiliary]",
+      "status": "passed",
+      "seconds": 0.11,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_catalog_manual_acceptance.py::test_accepted_pair_with_fresh_passing_measurements_uses_pixel_pass_label",
+      "status": "passed",
+      "seconds": 0.14,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_catalog_quality_server.py::test_real_cli_worker_publishes_new_complete_report_and_retains_previous",
+      "status": "passed",
+      "seconds": 1.797,
+      "run": "20261230-205015-3294f264"
+    },
+    {
+      "nodeid": "tests/test_catalog_quality_server.py::test_xml_correction_replaces_cached_manifest_description_without_measurement",
+      "status": "passed",
+      "seconds": 0.109,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_catalog_quality_server.py::test_secondary_fallback_correction_invalidates_catalog_cache",
+      "status": "passed",
+      "seconds": 0.094,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_catalog_quality_server.py::test_delete_moves_all_original_copies_and_persists_the_reduced_catalog",
+      "status": "passed",
+      "seconds": 0.156,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_catalog_quality_server.py::test_delete_rejects_invalid_or_stale_selection_without_removing_files[None]",
+      "status": "passed",
+      "seconds": 0.078,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_catalog_quality_server.py::test_delete_rejects_invalid_or_stale_selection_without_removing_files[selection1]",
+      "status": "passed",
+      "seconds": 0.094,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_catalog_quality_server.py::test_delete_rejects_invalid_or_stale_selection_without_removing_files[AA0010.jpg]",
+      "status": "passed",
+      "seconds": 0.078,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_catalog_quality_server.py::test_delete_rejects_invalid_or_stale_selection_without_removing_files[selection3]",
+      "status": "passed",
+      "seconds": 0.094,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_catalog_quality_server.py::test_delete_rejects_invalid_or_stale_selection_without_removing_files[selection4]",
+      "status": "passed",
+      "seconds": 0.093,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_catalog_quality_server.py::test_delete_rejects_invalid_or_stale_selection_without_removing_files[selection5]",
+      "status": "passed",
+      "seconds": 0.094,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_catalog_quality_server.py::test_delete_rejects_busy_reserved_and_untrusted_paths",
+      "status": "passed",
+      "seconds": 0.094,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_catalog_quality_server.py::test_delete_rolls_back_originals_when_report_publication_fails",
+      "status": "passed",
+      "seconds": 0.109,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_catalog_quality_server.py::test_cancel_kills_worker_and_child_keeps_prior_list_and_allows_restart",
+      "status": "passed",
+      "seconds": 3.094,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_catalog_quality_server.py::test_failed_worker_cannot_publish_incomplete_report",
+      "status": "passed",
+      "seconds": 0.234,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_catalog_quality_server.py::test_inventory_work_owns_and_releases_power_scope[False]",
+      "status": "passed",
+      "seconds": 0.125,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_catalog_quality_server.py::test_inventory_work_owns_and_releases_power_scope[True]",
+      "status": "passed",
+      "seconds": 0.109,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_catalog_quality_server.py::test_restart_marks_interrupted_job_and_preserves_report",
+      "status": "passed",
+      "seconds": 0.11,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_catalog_quality_server.py::test_csv_and_assets_are_limited_to_published_inventory",
+      "status": "passed",
+      "seconds": 0.109,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_catalog_quality_server.py::test_new_reservations_override_old_published_inventory_without_measurement",
+      "status": "passed",
+      "seconds": 0.11,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_catalog_quality_server.py::test_http_catalog_routes_downloads_and_origin_protection",
+      "status": "passed",
+      "seconds": 0.921,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_catalog_quality_server.py::test_stop_command_closes_server_and_both_conversion_processes",
+      "status": "passed",
+      "seconds": 4.204,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_catalog_updates.py::test_backfill_checks_both_renderers_and_survives_reload[False]",
+      "status": "passed",
+      "seconds": 0.469,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_catalog_updates.py::test_backfill_checks_both_renderers_and_survives_reload[True]",
+      "status": "passed",
+      "seconds": 0.25,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_catalog_updates.py::test_real_both_renderer_measurement_updates_manual_success",
+      "status": "passed",
+      "seconds": 0.953,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_catalog_updates.py::test_slower_catalog_report_cannot_overwrite_manual_admission",
+      "status": "passed",
+      "seconds": 0.5,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_catalog_updates.py::test_same_filename_with_different_pixels_cannot_change_catalog",
+      "status": "passed",
+      "seconds": 0.172,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_catalog_updates.py::test_finished_new_attempt_is_submitted_without_waiting_for_restart",
+      "status": "passed",
+      "seconds": 0.203,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_catalog_updates.py::test_new_reservation_blocks_replaying_an_older_manual_measurement",
+      "status": "passed",
+      "seconds": 0.203,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_catalog_updates.py::test_single_template_approval_updates_catalog_without_a_successful_conversion[False-pass]",
+      "status": "passed",
+      "seconds": 2.547,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_catalog_updates.py::test_single_template_approval_updates_catalog_without_a_successful_conversion[False-fail]",
+      "status": "passed",
+      "seconds": 0.406,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_catalog_updates.py::test_single_template_approval_updates_catalog_without_a_successful_conversion[False-error]",
+      "status": "passed",
+      "seconds": 0.328,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_catalog_updates.py::test_single_template_approval_updates_catalog_without_a_successful_conversion[True-pass]",
+      "status": "passed",
+      "seconds": 0.344,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_catalog_updates.py::test_single_template_approval_updates_catalog_without_a_successful_conversion[True-fail]",
+      "status": "passed",
+      "seconds": 0.391,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_catalog_updates.py::test_single_template_approval_updates_catalog_without_a_successful_conversion[True-error]",
+      "status": "passed",
+      "seconds": 0.39,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_catalog_updates.py::test_single_view_revoke_cannot_be_undone_by_an_inflight_measurement",
+      "status": "passed",
+      "seconds": 0.36,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_catalog_updates.py::test_single_view_revocation_invalidates_catalog_overlay_immediately",
+      "status": "passed",
+      "seconds": 0.406,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_category_collection.py::test_stored_pixel_pass_does_not_claim_a_new_conversion",
+      "status": "passed",
+      "seconds": 0.328,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_category_collection.py::test_reopening_is_idempotent_and_explicit_fresh_attempt_is_separate",
+      "status": "passed",
+      "seconds": 0.109,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_category_collection.py::test_selected_catalog_description_beats_secondary_table_but_keeps_user_edits",
+      "status": "passed",
+      "seconds": 0.125,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_category_collection.py::test_retries_keep_collection_identity_and_passes_remain_when_later_attempt_fails",
+      "status": "passed",
+      "seconds": 0.11,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_category_collection.py::test_collection_provenance_survives_restart",
+      "status": "passed",
+      "seconds": 0.093,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_category_collection.py::test_changed_reserved_or_reclassified_sources_cannot_be_loaded[changed]",
+      "status": "passed",
+      "seconds": 0.079,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_category_collection.py::test_changed_reserved_or_reclassified_sources_cannot_be_loaded[reserved]",
+      "status": "passed",
+      "seconds": 0.078,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_category_collection.py::test_changed_reserved_or_reclassified_sources_cannot_be_loaded[wrong_class]",
+      "status": "passed",
+      "seconds": 0.078,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_category_collection.py::test_arbitrary_ids_and_invalid_flags_are_rejected",
+      "status": "passed",
+      "seconds": 0.062,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_colored_symmetric_circle_lines.py::test_real_worker_and_independent_renderer[quick-17-False]",
+      "status": "passed",
+      "seconds": 46.14,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_colored_symmetric_circle_lines.py::test_real_worker_and_independent_renderer[quick-18-False]",
+      "status": "passed",
+      "seconds": 46.016,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_colored_symmetric_circle_lines.py::test_real_worker_and_independent_renderer[normal-17-False]",
+      "status": "passed",
+      "seconds": 121.063,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_colored_symmetric_circle_lines.py::test_real_worker_and_independent_renderer[quick-17-True]",
+      "status": "passed",
+      "seconds": 46.25,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_conversion_deadline.py::test_completed_failure_without_result_keeps_real_supervision_evidence",
+      "status": "passed",
+      "seconds": 0.5,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_conversion_deadline.py::test_only_bound_validated_checkpoints_survive_blocked_finalization[None]",
+      "status": "passed",
+      "seconds": 1.563,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_conversion_deadline.py::test_completed_handoff_then_timeout_preserves_best_and_cumulative_budget",
+      "status": "passed",
+      "seconds": 2.125,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_conversion_deadline.py::test_checked_checkpoint_takes_priority_over_an_unvalidated_lower_score",
+      "status": "passed",
+      "seconds": 2.14,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_conversion_deadline.py::test_completed_worker_without_result_retains_its_checked_checkpoint",
+      "status": "passed",
+      "seconds": 0.516,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_conversion_deadline.py::test_real_late_progress_can_extend_but_never_beyond_maximum",
+      "status": "passed",
+      "seconds": 2.39,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_conversion_deadline.py::test_crash_is_recorded_and_a_new_image_can_still_complete",
+      "status": "passed",
+      "seconds": 0.875,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_conversion_deadline.py::test_changed_input_cannot_reuse_a_previous_output_or_search_state",
+      "status": "passed",
+      "seconds": 0.485,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_conversion_deadline.py::test_production_cli_does_not_render_in_parent_reporting",
+      "status": "passed",
+      "seconds": 62.265,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_conversion_deadline.py::test_spawned_production_worker_blocks_and_reports_foreign_reference_svg",
+      "status": "passed",
+      "seconds": 1.032,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_conversion_persistence.py::test_public_range_persists_cancellation_and_failure_before_next_image[KeyboardInterrupt]",
+      "status": "passed",
+      "seconds": 1.063,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_conversion_persistence.py::test_public_range_persists_cancellation_and_failure_before_next_image[SystemExit]",
+      "status": "passed",
+      "seconds": 0.75,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_conversion_persistence.py::test_public_range_persists_cancellation_and_failure_before_next_image[ValueError]",
+      "status": "passed",
+      "seconds": 0.687,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_conversion_regression_smoke.py::test_ac08_regression_smoke_run_creates_expected_outputs",
+      "status": "passed",
+      "seconds": 4.359,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_conversion_regression_smoke.py::test_ac0100_quality_uses_algorithmic_elementwise_fit[AC0010]",
+      "status": "passed",
+      "seconds": 8.11,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_conversion_regression_smoke.py::test_ac0100_quality_uses_algorithmic_elementwise_fit[AC0100_L]",
+      "status": "passed",
+      "seconds": 31.078,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_conversion_regression_smoke.py::test_ac0100_quality_uses_algorithmic_elementwise_fit[AC0100_M]",
+      "status": "passed",
+      "seconds": 7.234,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_conversion_regression_smoke.py::test_ac0100_quality_uses_algorithmic_elementwise_fit[AC0100_S]",
+      "status": "passed",
+      "seconds": 7.469,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_current_svg_reuse.py::test_resized_explicit_template_survives_reselection_and_retry[False]",
+      "status": "passed",
+      "seconds": 0.422,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_current_svg_reuse.py::test_resized_explicit_template_survives_reselection_and_retry[True]",
+      "status": "passed",
+      "seconds": 0.203,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_current_svg_reuse.py::test_reloaded_explicit_template_wins_over_saved_and_approved_candidates[False]",
+      "status": "passed",
+      "seconds": 0.172,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_current_svg_reuse.py::test_reloaded_explicit_template_wins_over_saved_and_approved_candidates[True]",
+      "status": "passed",
+      "seconds": 0.156,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_current_svg_reuse.py::test_larger_size_sample_enters_gui_start_selection",
+      "status": "passed",
+      "seconds": 0.078,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_current_svg_reuse.py::test_better_history_is_used_even_when_a_current_project_svg_exists",
+      "status": "passed",
+      "seconds": 0.094,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_current_svg_reuse.py::test_previous_result_is_reused_by_image_content_after_renaming",
+      "status": "passed",
+      "seconds": 0.078,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_current_svg_reuse.py::test_explicit_template_is_used_despite_disabled_automatic_reuse[False-False]",
+      "status": "passed",
+      "seconds": 0.219,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_current_svg_reuse.py::test_explicit_template_is_used_despite_disabled_automatic_reuse[True-False]",
+      "status": "passed",
+      "seconds": 0.203,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_current_svg_reuse.py::test_explicit_template_is_used_despite_disabled_automatic_reuse[True-True]",
+      "status": "passed",
+      "seconds": 0.203,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_current_svg_reuse.py::test_worker_receives_explicit_sample_and_search_start_manifest[Ein blaues Rechteck.-src.imageConverterSample]",
+      "status": "passed",
+      "seconds": 0.187,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_current_svg_reuse.py::test_worker_receives_explicit_sample_and_search_start_manifest[Ein Rechteck. Unten am Rechteck befindet sich eine vertikale Linie.-src.imageConverterSample]",
+      "status": "passed",
+      "seconds": 0.203,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_current_svg_reuse.py::test_removing_explicit_template_allows_a_fresh_start",
+      "status": "passed",
+      "seconds": 0.125,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_current_svg_reuse.py::test_disabled_checkbox_runs_regular_converter_and_still_saves_improvement",
+      "status": "passed",
+      "seconds": 0.266,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_current_svg_reuse.py::test_real_sample_run_follows_raster_and_next_attempt_reuses_saved_svg[faded.svg]",
+      "status": "passed",
+      "seconds": 46.859,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_current_svg_reuse.py::test_real_sample_run_follows_raster_and_next_attempt_reuses_saved_svg[without_template.svg]",
+      "status": "passed",
+      "seconds": 46.656,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_current_svg_reuse.py::test_smaller_global_error_cannot_replace_svg_with_better_contours",
+      "status": "passed",
+      "seconds": 0.063,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_current_svg_reuse.py::test_reuse_option_rejects_ambiguous_non_boolean_values[false]",
+      "status": "passed",
+      "seconds": 0.031,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_current_svg_reuse.py::test_reuse_option_rejects_ambiguous_non_boolean_values[0]",
+      "status": "passed",
+      "seconds": 0.031,
+      "run": "20261230-203941-e8c1101a"
+    },
+    {
+      "nodeid": "tests/test_current_svg_reuse.py::test_reuse_option_rejects_ambiguous_non_boolean_values[None]",
+      "status": "passed",
+      "seconds": 0.016,
+      "run": "20261230-203941-e8c1101a"
+    }
+  ]
+}

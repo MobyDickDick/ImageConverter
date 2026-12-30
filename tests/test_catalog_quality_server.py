@@ -56,7 +56,12 @@ def test_real_cli_worker_publishes_new_complete_report_and_retains_previous(cata
     catalog.thread.join(timeout=35)
     assert catalog.snapshot()['status'] == 'done'
     assert catalog.snapshot()['summary']['measurements_reused'] >= 1
-    assert previous.is_dir()
+    # Keep the static source report intact, but release superseded generated
+    # reports after the replacement is complete (KONS-08 storage contract).
+    assert not previous.exists()
+    assert old.read_bytes() == original
+    assert (catalog.report_folder()/'manifest.json').is_file()
+    assert len(catalog.payload()['rows']) == 1
 
 
 def test_xml_correction_replaces_cached_manifest_description_without_measurement(catalog):
