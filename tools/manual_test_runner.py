@@ -15,6 +15,7 @@ import json
 import os
 from pathlib import Path
 import signal
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -210,13 +211,16 @@ def stop_worker(process):
         process.kill()
 
 
-def worker_environment(selection, events):
+def worker_environment(selection, events, workspace=None):
     env = dict(os.environ)
     # The parent owns the generous deadline, including Windows/native hangs.
     env.update(IMAGE_CONVERTER_MANUAL_TESTS='1', PYTEST_PER_TEST_TIMEOUT_SECONDS='0',
                MANUAL_TEST_SELECTION=str(selection), MANUAL_TEST_EVENTS=str(events),
                PYTHONUNBUFFERED='1', PYTHONIOENCODING='utf-8', PYTEST_ADDOPTS='',
-               PYTEST_DISABLE_PLUGIN_AUTOLOAD='1')
+               PYTEST_DISABLE_PLUGIN_AUTOLOAD='1', PYTHONDONTWRITEBYTECODE='1',
+               ICC_EVIDENCE_REGISTRY=str(Path(selection).parent/'evidence-metadata.json'))
+    if workspace is not None:
+        env['ICC_TEST_WORKSPACE'] = str(workspace)
     for name in ('RUN_HEAVY_CONVERSION_TESTS', 'RECHECK_SATISFACTORY_ARCHIVE'):
         env.pop(name, None)
     return env
@@ -235,62 +239,85 @@ def run_file(file, include, exclude, plan, folder, record, completed=(), *, test
         if history is not None:
             selected['history'] = history
         write_json(selection, selected)
-        command = [sys.executable, '-u', '-m', 'pytest', '-p', 'tools.manual_pytest_events',
-                   '-o', 'addopts=', '--maxfail=0', '-vv', '--tb=short', '-ra', '--color=no',
-                   f'--basetemp={attempt_dir / "artifacts"}',
-                   f'--junitxml={attempt_dir / "junit.xml"}', *(test_files or [file])]
-        before = len(done)
-        active, since = None, time.monotonic()
-        reader = EventTail(events)
-        stopped = False
-        attempt_failed = False
+        from tools.test_workspace import worker_workspace
+        workspace_state = {}
+        with worker_workspace(attempt_dir, workspace_state) as artifacts:
+            command = [sys.executable, '-u', '-m', 'pytest', '-p', 'tools.manual_pytest_events',
+                       '-o', 'addopts=', '--maxfail=0', '-vv', '--tb=short', '-ra', '--color=no',
+                       f'--basetemp={artifacts}',
+                       f'--junitxml={attempt_dir / "junit.xml"}', *(test_files or [file])]
+            before = len(done)
+            active, since = None, time.monotonic()
+            reader = EventTail(events)
+            stopped = False
+            storage_checked = time.monotonic()
+            attempt_failed = False
 
-        def consume():
-            nonlocal active, since, collected, attempt_failed
-            for event in reader.read():
-                kind = event['event']
-                if kind == 'collected':
-                    collected = event['nodes']
-                elif kind == 'start':
-                    active, since = event['nodeid'], time.monotonic()
-                    print('  START '+active, flush=True)
-                elif kind == 'finish':
-                    node = event['nodeid']
-                    if node not in done:
-                        record(dict(event, log=str(log),artifacts=str(attempt_dir/'artifacts')))
-                        done.add(node)
-                        attempt_failed |= event['status'] in BAD
-                    active, since = None, time.monotonic()
-                elif kind == 'collection_error':
-                    attempt_failed = True
-                    record(dict(nodeid=event['nodeid'] or file, status='error',
-                                detail=event['detail'], log=str(log)))
+            def consume():
+                nonlocal active, since, collected, attempt_failed
+                for event in reader.read():
+                    kind = event['event']
+                    if kind == 'collected':
+                        collected = event['nodes']
+                    elif kind == 'start':
+                        active, since = event['nodeid'], time.monotonic()
+                        print('  START '+active, flush=True)
+                    elif kind == 'finish':
+                        node = event['nodeid']
+                        if node not in done:
+                            record(dict(event, log=str(log),artifacts=str(artifacts), artifacts_retained=False))
+                            done.add(node)
+                            attempt_failed |= event['status'] in BAD
+                        active, since = None, time.monotonic()
+                    elif kind == 'collection_error':
+                        attempt_failed = True
+                        record(dict(nodeid=event['nodeid'] or file, status='error',
+                                    detail=event['detail'], log=str(log)))
 
-        with log.open('wb') as stream:
-            options = ({'creationflags':subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == 'nt'
-                       else {'start_new_session':True})
-            process = subprocess.Popen(command, cwd=ROOT, env=worker_environment(selection, events),
-                                       stdout=stream, stderr=subprocess.STDOUT, **options)
-            try:
-                while True:
-                    consume()
-                    if process.poll() is not None:
+            with log.open('wb') as stream:
+                options = ({'creationflags':subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == 'nt'
+                           else {'start_new_session':True})
+                process = subprocess.Popen(command, cwd=ROOT, env=worker_environment(selection, events, artifacts),
+                                           stdout=stream, stderr=subprocess.STDOUT, **options)
+                try:
+                    while True:
                         consume()
-                        break
-                    if time.monotonic()-since >= SECONDS:
-                        node = active or file+'::[collection-or-session]'
-                        record(dict(nodeid=node, status='timeout', seconds=SECONDS, log=str(log),
-                                    detail='Fünf Minuten ohne Testabschluss; eigener Worker samt Unterprozessen beendet.'))
-                        if active:
-                            done.add(active)
-                        stop_worker(process)
-                        consume()
-                        stopped = True
-                        break
-                    time.sleep(.1)
-            except BaseException:
-                stop_worker(process)
-                raise
+                        if process.poll() is not None:
+                            consume()
+                            break
+                        if time.monotonic()-since >= SECONDS:
+                            node = active or file+'::[collection-or-session]'
+                            record(dict(nodeid=node, status='timeout', seconds=SECONDS, log=str(log),
+                                        detail='Fünf Minuten ohne Testabschluss; eigener Worker samt Unterprozessen beendet.'))
+                            if active:
+                                done.add(active)
+                            stop_worker(process)
+                            consume()
+                            stopped = True
+                            break
+                        if time.monotonic() - storage_checked >= 1.:
+                            from src.iCCModules.imageCompositeConverterStorage import tree_bytes
+                            from tools.test_workspace import WORKSPACE_BYTES
+                            storage_checked = time.monotonic()
+                            if tree_bytes(artifacts) > WORKSPACE_BYTES:
+                                node = active or file+'::[collection-or-session]'
+                                record(dict(nodeid=node, status='blocked', log=str(log),
+                                            detail='Temporäre Testdaten überschreiten 64 MB; eigener Worker beendet und Arbeitsbereich freigegeben.'))
+                                if active:
+                                    done.add(active)
+                                stop_worker(process)
+                                consume()
+                                stopped = True
+                                break
+                        time.sleep(.1)
+                except BaseException:
+                    workspace_state['failed'] = True
+                    stop_worker(process)
+                    raise
+                finally:
+                    workspace_state['failed'] = workspace_state.get('failed', False) or attempt_failed or stopped or process.returncode not in (0, 5)
+        from tools.evaluation_metadata import release as release_evaluation_metadata
+        release_evaluation_metadata(attempt_dir / 'evidence-metadata.json')
         remaining = set(collected or [])-done
         if collected is None:
             if not attempt_failed and not stopped:
@@ -310,6 +337,17 @@ def run_file(file, include, exclude, plan, folder, record, completed=(), *, test
                 record(dict(nodeid=node, status='not_run', detail='Worker ohne Testfortschritt abgebrochen.', log=str(log)))
             return
         print('  Worker neu starten; bereits abgeschlossene Tests werden ausgelassen.', flush=True)
+
+
+def discard_successful_test_data(attempt_dir):
+    """The worker has exited; keep its logs/results, release generated fixtures."""
+    attempt_dir = Path(attempt_dir).resolve()
+    artifacts = attempt_dir / 'artifacts'
+    if artifacts.is_dir() and not artifacts.is_symlink() and artifacts.resolve().is_relative_to(attempt_dir):
+        shutil.rmtree(artifacts)
+        write_json(attempt_dir / 'test-data-retention.json', {
+            'artifacts_retained': False,
+            'reason': 'Successful worker exited; generated test data removed. Logs and results retained.'})
 
 
 def format_test_report(report):
@@ -336,7 +374,17 @@ def format_test_report(report):
     return '\n'.join(lines)+'\n'
 
 
-def run_stage(stage, plan, *, show_report=False, resume=False):
+def failed_selection(previous, allowed_files, plan):
+    selected = {}
+    for row in previous.get('results', []):
+        node = row.get('nodeid', '')
+        file = node.split('::', 1)[0]
+        if row.get('status') in PROBLEMS and file in allowed_files and not excluded_node(node, plan):
+            selected.setdefault(file, []).append(node)
+    return selected
+
+
+def run_stage(stage, plan, *, show_report=False, resume=False, failed_only=False):
     stamp = datetime.now().strftime('%Y%m%d-%H%M%S')+'-'+uuid.uuid4().hex[:8]
     folder = OUTPUT/stamp/stage
     folder.mkdir(parents=True)
@@ -347,8 +395,19 @@ def run_stage(stage, plan, *, show_report=False, resume=False):
             print('Stufe rest gesperrt: zuerst run_tests.bat new mit unverändertem Code grün abschliessen.')
             return 2
     files, new = stage_files(stage, plan)
+    retry = {}
+    previous_retry = None
+    if failed_only:
+        source = OUTPUT/'latest-rest.json'
+        previous_retry = json.loads(source.read_text(encoding='utf-8')) if source.exists() else {}
+        retry = failed_selection(previous_retry, files, plan)
+        files = [file for file in files if file in retry]
     report = dict(stage=stage, status='running', fingerprint=current, folder=str(folder),
-                  timeout_seconds=SECONDS, excluded_policy=plan, results=[], files=files)
+                  timeout_seconds=SECONDS, excluded_policy=plan, results=[], files=files,
+                  scope='previous_failures' if failed_only else 'full')
+    if failed_only:
+        report['retry_of'] = previous_retry.get('folder')
+        report['requested_nodes'] = retry
     latest = OUTPUT/f'latest-{stage}.json'
     if resume and stage == 'rest' and latest.is_file():
         previous = json.loads(latest.read_text(encoding='utf-8'))
@@ -390,7 +449,7 @@ def run_stage(stage, plan, *, show_report=False, resume=False):
         for i, file in enumerate(files, 1):
             print(f'[{i}/{len(files)}] {file}', flush=True)
             try:
-                run_file(file, new[file] if stage == 'new' else [],
+                run_file(file, new[file] if stage == 'new' else retry.get(file, []),
                          new.get(file, []) if stage == 'rest' else [], plan, folder, record,
                          completed=[r['nodeid'] for r in report['results']
                                     if r['nodeid'].startswith(file+'::') and r['status'] != 'not_run'])
@@ -398,6 +457,8 @@ def run_stage(stage, plan, *, show_report=False, resume=False):
                 record(dict(nodeid=file, status='error', detail=str(exc)))
         empty_new = (stage=='new' and plan.get('new')==[] and not files and not report['results'])
         report['status'] = 'passed' if empty_new else stage_status(report['results'])
+        if failed_only and (report['status'] == 'passed' or not files):
+            report['status'] = 'selected_passed'
     except KeyboardInterrupt:
         report['status'] = 'interrupted'
         print('Manueller Abbruch; weitere Tests werden nicht gestartet.')
@@ -419,15 +480,18 @@ def run_stage(stage, plan, *, show_report=False, resume=False):
         print(summary, flush=True)
         if show_report:
             print(format_test_report(report),flush=True)
-    return 0 if report['status'] == 'passed' else 3 if report['status'] == 'incomplete' else 1
+    return 0 if report['status'] in {'passed', 'selected_passed'} else 3 if report['status'] == 'incomplete' else 1
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('stage', choices=('new', 'rest', 'all', 'plan'), nargs='?', default='new')
     parser.add_argument('--report',action='store_true',help='Ausführlichen Abschlussbericht einschliesslich Skips anzeigen.')
+    parser.add_argument('--failed-only', action='store_true', help='Nur vorherige Rest-Fehler nachprüfen; ausdrücklich keine vollständige Restabnahme.')
     parser.add_argument('--resume', action='store_true', help='Unterbrochenen rest-Lauf bei gleichem Code fortsetzen.')
     args = parser.parse_args(argv)
+    if args.failed_only and args.stage != 'rest':
+        parser.error('--failed-only ist nur für rest zulässig')
     try:
         plan = load_plan()
     except (ValueError, OSError) as exc:
@@ -455,7 +519,7 @@ def main(argv=None):
             print('Die Sperre wird vom laufenden Prozess gehalten; die Sperrdatei nicht löschen.')
             return 2
         try:
-            return run_stage(args.stage, plan, show_report=args.report, **({'resume': True} if args.resume else {}))
+            return run_stage(args.stage, plan, show_report=args.report, failed_only=args.failed_only, **({'resume': True} if args.resume else {}))
         finally:
             lock.close()
     return run_stage(args.stage, plan,show_report=args.report)

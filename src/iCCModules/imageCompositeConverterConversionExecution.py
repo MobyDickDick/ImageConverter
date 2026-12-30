@@ -1031,7 +1031,8 @@ def convertOneImpl(
         f"Dauer={elapsed_sec:.1f}s"
     )
     _emit_anchor_variant_event("variant_done", status="ok")
-    if os.path.exists(svg_path) and img is not None and hasattr(cv2_module, "imwrite"):
+    if (os.environ.get("ICC_DIAGNOSTICS", "").lower() in {"1", "true", "yes"}
+            and os.path.exists(svg_path) and img is not None and hasattr(cv2_module, "imwrite")):
         try:
             with open(svg_path, "r", encoding="utf-8") as handle:
                 png_svg_content = handle.read()

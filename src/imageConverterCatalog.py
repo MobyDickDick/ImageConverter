@@ -27,10 +27,17 @@ def read_json(path, default=None):
 
 def atomic_json(path, value):
     temporary = path.with_suffix('.tmp')
-    temporary.write_text(json.dumps(value, ensure_ascii=False, indent=2), encoding='utf-8')
+    from src.iCCModules.imageCompositeConverterStorage import compact_report, ensure_write_capacity
+    value = compact_report(value)
+    text = json.dumps(value, ensure_ascii=False, separators=(',', ':'))
+    ensure_write_capacity(len(text.encode('utf-8')))
+    temporary.write_text(text, encoding='utf-8')
     for attempt in range(6):
         try:
             temporary.replace(path)
+            if path.name == 'current.json' and isinstance(value, dict) and value.get('id'):
+                from src.iCCModules.imageCompositeConverterStorage import retain_catalog_report
+                retain_catalog_report(path.parent, value['id'])
             return
         except PermissionError:
             if attempt == 5:
@@ -212,7 +219,7 @@ class CatalogQuality:
             if (previous/'measurements.json').is_file():
                 metadata.setdefault('measurement_cache', str(previous/'measurements.json'))
             write_report(self.root, self.directory/run_id/'report', rows, summary,
-                         metadata)
+                         metadata, standalone_html=False)
             atomic_json(self.directory/'current.json', dict(id=run_id))
             if approval is not None:
                 from tools.build_catalog_inventory import classify
@@ -309,7 +316,7 @@ class CatalogQuality:
                 if (previous/'measurements.json').is_file():
                     metadata.setdefault('measurement_cache', str(previous/'measurements.json'))
                 write_report(self.root, self.directory/run_id/'report', remaining, summary,
-                             metadata)
+                             metadata, standalone_html=False)
                 atomic_json(self.directory/'current.json', dict(id=run_id))
             except Exception as exc:
                 for path, target in reversed(moved):
@@ -399,7 +406,7 @@ class CatalogQuality:
 
     def command(self, folder, force, cache):
         command = [sys.executable, '-m', 'tools.build_catalog_inventory', '--root', str(self.root),
-                   '--output', str(folder/'report'), '--progress-file', str(folder/'progress.json')]
+                   '--output', str(folder/'report'), '--progress-file', str(folder/'progress.json'), '--no-html']
         if self.job.get('candidate'):
             command += ['--update-manifest', str(self.report_folder()/'manifest.json'),
                         '--filename', self.job['filename'], '--candidate', self.job['candidate']]
@@ -467,7 +474,7 @@ class CatalogQuality:
                     if changed:
                         from tools.build_catalog_inventory import write_report
                         write_report(self.root, folder/'report', payload['rows'], payload['summary'],
-                                     read_json(folder/'report/sources.json', {}))
+                                     read_json(folder/'report/sources.json', {}), standalone_html=False)
                     atomic_json(self.directory/'current.json', dict(id=folder.name))
                     self.job.update(status='done', message='Vollständige Qualitätsliste aktualisiert.')
         except Exception as exc:

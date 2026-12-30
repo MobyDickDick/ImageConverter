@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+
 from collections.abc import Callable
 from typing import Any
 
@@ -53,6 +55,7 @@ def buildIterationArtifactCallbacksImpl(
             rendered_img=rendered_img,
             diff_img=diff_img,
             failed=failed,
+            create_diagnostics=os.environ.get("ICC_DIAGNOSTICS", "").lower() in {"1", "true", "yes"},
         )
 
     def record_render_failure(

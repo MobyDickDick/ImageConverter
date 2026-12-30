@@ -4,6 +4,7 @@ import argparse
 import builtins
 import contextlib
 import io
+from src.iCCModules.imageCompositeConverterStorage import StorageLimitError
 import json
 import os
 import sys
@@ -468,12 +469,17 @@ def optionalLogCaptureImpl(log_path: str):
 
     path = Path(log_path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", encoding="utf-8") as logfile:
+    from src.iCCModules.imageCompositeConverterStorage import bounded_journal
+    path.write_text("", encoding="utf-8")
+    logfile = bounded_journal(path)
+    try:
         tee_stdout = TeeTextIO(sys.stdout, logfile)
         tee_stderr = TeeTextIO(sys.stderr, logfile)
         with contextlib.redirect_stdout(tee_stdout), contextlib.redirect_stderr(tee_stderr):
             print(f"[INFO] Schreibe Konsolen-Output nach: {path}")
             yield
+    finally:
+        logfile.close()
 
 
 def _hasBatchFailures(reports_out_dir: str) -> bool:
@@ -752,6 +758,9 @@ def runMainImpl(
                 )
                 return 1
             return 0
+        except StorageLimitError as exc:
+            print(f"[ERROR] {exc}")
+            return 2
         except description_mapping_error_type as exc:
             print(f"[ERROR] {format_user_diagnostic_fn(exc)}")
             return 2

@@ -30,6 +30,7 @@ import warnings
 import webbrowser
 import zipfile
 
+from src.iCCModules.imageCompositeConverterStorage import StorageLimitError, ensure_capacity, wait_with_storage_budget
 from src.imageConverterCatalog import CatalogError, CatalogQuality, atomic_json
 from src.imageConverterCatalogConversion import CatalogConversion
 from src.imageConverterCatalogUpdates import CatalogUpdates
@@ -202,11 +203,15 @@ def stop_process_tree(process: subprocess.Popen) -> None:
 
 
 def write_description_table(path: Path, description: str, catalog: dict[str, str]) -> None:
-    # Keep referenced catalog descriptions available to the existing parser.
+    # Keep transitive reference text, rather than a multi-megabyte catalog
+    # copy for every attempt. The parser still resolves the original prose.
+    from src.iCCModules.imageCompositeConverterSimilarity import referenced_descriptions
+    from src.iCCModules.imageCompositeConverterNaming import getBaseNameFromFileImpl
+    referenced = referenced_descriptions(description, catalog, base_name=getBaseNameFromFileImpl)
     with path.open("w", encoding="utf-8", newline="") as stream:
         writer = csv.writer(stream)
         writer.writerow(["Wurzelform", "Beschreibung"])
-        writer.writerows(catalog.items())
+        writer.writerows(referenced.items())
         writer.writerow(["UPLOAD", description])
 
 
@@ -332,7 +337,10 @@ class Jobs:
 
     def save(self, job: dict) -> None:
         folder = self.folder(job["id"])
-        atomic_json(folder/'job.json',job)
+        from src.iCCModules.imageCompositeConverterStorage import compact_report
+        payload = compact_report(job)
+        ensure_capacity(self.directory, additional=len(json.dumps(payload, ensure_ascii=False, separators=(',', ':')).encode('utf-8')))
+        atomic_json(folder/'job.json',payload)
 
     def snapshot(self, job_id: str) -> dict:
         with self.lock:
@@ -632,7 +640,11 @@ class Jobs:
                 Image.DecompressionBombWarning) as exc:
             raise RequestError("Das Bild ist beschädigt, zu gross oder wird nicht unterstützt.") from exc
         description = self.catalog_description(name)
+        normalized = io.BytesIO()
+        background.save(normalized, format="PNG")
+        normalized_data = normalized.getvalue()
         with self.lock:
+            ensure_capacity(self.directory, additional=len(normalized_data) + 256_000)
             source_sha256 = hashlib.sha256(
                 f'{background.width}x{background.height}:'.encode()+background.tobytes()).hexdigest()
             previous = next((job for job in sorted(self.jobs.values(), key=lambda j:j.get('description_saved_at', j.get('started', j['created'])), reverse=True)
@@ -644,7 +656,7 @@ class Jobs:
             job_id = uuid.uuid4().hex
             folder = self.directory / job_id
             folder.mkdir()
-            background.save(folder / "source.png")
+            (folder / "source.png").write_bytes(normalized_data)
             job = dict(id=job_id, name=name, width=background.width, height=background.height,
                        description=description, status="ready", created=time.time(),
                        message="Bild geladen. Beschreibung prüfen und Konvertierung starten.",
@@ -758,6 +770,7 @@ class Jobs:
         with self.lock:
             if self.closed or self.busy(background=background, retry_root=_retry_root):
                 raise RequestError("Es läuft bereits eine Konvertierung. Bitte warten oder abbrechen.", 409)
+            ensure_capacity(self.directory, additional=1_000_000)
             self.folder(job_id)
             previous = self.jobs[job_id]
             if previous['status'] == 'running' or job_id in self.processes:
@@ -832,6 +845,7 @@ class Jobs:
                     histories.append((previous['id'],journal))
         best, seen, starts, options = None, set(), [], []
         measured = {}
+        stored_starts = set()
         starts_folder = folder/'search-starts'
         starts_folder.mkdir(exist_ok=True)
         # One durable source index replaces full journal copies per new job.
@@ -862,9 +876,12 @@ class Jobs:
                 continue
             rank = (bool(error),not quality['passed'],vector_comparison_score(quality))
             snapshot = starts_folder/(identity+'.svg')
-            snapshot.write_bytes(data)
-            starts.append(dict(file=snapshot.name, origin=origin, name=path.name,
-                               sha256=identity, rank=rank, description_error=error))
+            if identity not in stored_starts:
+                ensure_capacity(self.directory, additional=len(data) + 512)
+                snapshot.write_bytes(data)
+                stored_starts.add(identity)
+                starts.append(dict(file=snapshot.name, origin=origin, name=path.name,
+                                   sha256=identity, rank=rank, description_error=error))
             if best is None or rank < best[0]:
                 best = rank,path,origin,quality
             options.append((rank,path,origin,quality))
@@ -948,6 +965,7 @@ class Jobs:
             # Reserve time for a useful visual draft if a strict model fails.
             reserve = min(10., PROFILES[job['profile']][1] / 4) if relaxed else 0.
             model_deadline = deadline - reserve
+            ensure_capacity(self.directory, additional=(folder / "source.png").stat().st_size)
             input_dir.mkdir()
             shutil.copyfile(folder / "source.png", input_dir / "UPLOAD.png")
             descriptions = folder / "description.csv"
@@ -1050,6 +1068,7 @@ class Jobs:
                 command = geometric_search_command(folder,job,deadline)
             environment = os.environ.copy()
             environment.update(PYTHONUNBUFFERED="1", PYTHONIOENCODING="utf-8",
+                               ICC_STORAGE_OUTPUT_ROOT=str(self.directory),
                                ICC_MAX_QUALITY_PASSES="0", ICC_CONVERSION_TIMEOUT_SEC=str(maximum),
                                ICC_GUI_USE_STARTS=str(int(job.get('use_current_svg',True) and not job.get('sample_disabled'))))
             # This whole CLI already runs in a killable, deadline-supervised
@@ -1092,7 +1111,7 @@ class Jobs:
                     self.processes[job_id] = process
                 try:
                     # Cancellation terminates the process tree and releases this wait.
-                    process.wait(timeout=max(.01, (deadline if image_draft_only else model_deadline)-time.monotonic()))
+                    wait_with_storage_budget(process, timeout=max(.01, (deadline if image_draft_only else model_deadline)-time.monotonic()), directory=self.directory)
                 except subprocess.TimeoutExpired:
                     with self.lock:
                         stop_process_tree(process)
@@ -1121,7 +1140,7 @@ class Jobs:
                                                    stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, **options)
                     self.processes[job_id] = process
                 try:
-                    process.wait(timeout=max(.01, deadline-time.monotonic()))
+                    wait_with_storage_budget(process, timeout=max(.01, deadline-time.monotonic()), directory=self.directory)
                 except subprocess.TimeoutExpired:
                     stop_process_tree(process)
             if relaxed:
@@ -1208,6 +1227,7 @@ class Jobs:
                 raise RequestError("Bitte zuerst die laufende Konvertierung beenden.", 409)
             prepared = None
             if data is not None:
+                ensure_capacity(self.directory, additional=len(data) + 256_000)
                 try:
                     prepared = prepare_sample(data, job["width"], job["height"])
                 except (ValueError, SyntaxError) as exc:
@@ -2604,6 +2624,8 @@ class Handler(BaseHTTPRequestHandler):
             raise RequestError("Nicht gefunden.", 404)
         except (RequestError, CatalogError) as exc:
             self.json({"error": str(exc)}, exc.status)
+        except StorageLimitError as exc:
+            self.json({"error": str(exc)}, 507)
         except (ValueError, TypeError):
             self.json({"error": "Ungültige Anfrage."}, 400)
         except (BrokenPipeError, ConnectionResetError):

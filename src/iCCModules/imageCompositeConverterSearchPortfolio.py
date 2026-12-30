@@ -216,6 +216,8 @@ def validated_result(result, image, *, scope='full_scene'):
 
 
 def progress(source, **values):
+    from src.iCCModules.imageCompositeConverterStorage import check_runtime_capacity
+    check_runtime_capacity()
     config = settings()
     if not config:
         return
@@ -225,8 +227,16 @@ def progress(source, **values):
     if config['directory']:
         config['directory'].mkdir(parents=True, exist_ok=True)
         if not config.get('journal'):
-            config['journal'] = (config['directory']/'progress.jsonl').open('a', encoding='utf-8', buffering=1)
-        config['journal'].write(json.dumps(record, ensure_ascii=False, allow_nan=False)+'\n')
+            from src.iCCModules.imageCompositeConverterStorage import bounded_journal, JOURNAL_BYTES
+            config['journal'] = bounded_journal(config['directory']/'progress.jsonl', reserve=JOURNAL_BYTES // 2)
+        text = json.dumps(record, ensure_ascii=False, allow_nan=False)+'\n'
+        if values.get('event') in {'image_search_finished', 'image_search_context_finished'}:
+            config['journal'].write_final(text)
+        elif (values.get('event') in {'registration_finished', 'candidate_satisfactory'} or
+              values.get('event') == 'model_outcome' and values.get('state') in {'passed', 'draft'}):
+            config['journal'].write_important(text)
+        else:
+            config['journal'].write(text)
 
 
 def _read_memory(directory):

@@ -291,11 +291,8 @@ def refit_description(source, output, description, *, seed, hard_deadline, initi
     inputs.mkdir()
     shutil.copyfile(source, inputs/'UPLOAD.png')
     table = folder/'description.csv'
-    with table.open('w', encoding='utf-8', newline='') as stream:
-        writer = csv.writer(stream)
-        writer.writerow(['Wurzelform', 'Beschreibung'])
-        writer.writerows(catalog_descriptions().items())
-        writer.writerow(['UPLOAD', description])
+    from src.imageConverterGui import write_description_table
+    write_description_table(table, description, catalog_descriptions())
     remaining = max(0., hard_deadline-time.monotonic())
     report = dict(passed=False, result=False, improved=False, evaluations=0, accepted=0,
         continuation=None, alignment=None, search_seed=str(seed),

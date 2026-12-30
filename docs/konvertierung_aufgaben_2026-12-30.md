@@ -33,6 +33,8 @@ mit einer heutigen Gesamtabnahme. Anschluss: `phase_0_stabilisierung.md` und
 Dringender Benutzerauftrag vom 30.12.2026. Nächste offene Aufgabe vor weiteren
 Produktarbeiten; die Kennungen KONS-01 bis KONS-07 bleiben unverändert.
 
+Umsetzung und laufende Abnahme: [KONS-08-Speicherbericht](kons08_repository_speicher_2026-12-30.md).
+
 - [ ] Speicherbilanz in GiB und Dateizahlen erstellen: Git-Objekte/Historie,
   versionierte Nutzdaten, ignorierte Ausgaben, Testläufe, Abhängigkeiten und
   zusätzliche lokale Klone/Worktrees getrennt ausweisen; grösste Verursacher nennen.

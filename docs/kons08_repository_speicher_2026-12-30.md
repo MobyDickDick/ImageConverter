@@ -1,0 +1,125 @@
+# KONS-08: Repository-Grösse und begrenzte Konverterausgaben
+
+Stand: 30.12.2026, Umsetzung auf `test`, Restprüfung läuft. Kein Update von `main`.
+Auftrag: [KONS-08](konvertierung_aufgaben_2026-12-30.md).
+
+## Messgrenze und Ausgangslage
+
+Verbindliche Obergrenze: **200.000.000 Bytes** für den lokalen Projektbestand.
+Ausgenommen sind nur `.git` sowie die installierten Abhängigkeiten in `.venv`,
+`venv` und `vendor`. Code, Tests, Dokumente, Eingaben, lokale Sicherungen und
+sämtliche verbleibenden Laufdaten zählen mit. Komprimierte Sicherungen wurden
+nicht ausserhalb dieser Messgrenze versteckt.
+
+Die vollständige Eingangsmessung ergab **514.246.188.055 Bytes** (rund 479 GiB),
+mit null Lesefehlern. Davon lagen 510.122.389.109 Bytes unter `artifacts` und
+4.070.985.327 Bytes unter `.tmp`. Git-Packdateien lagen separat bei rund 2 GiB.
+Die Gegenmessung nach Bereinigung und Protokollkompression ergab
+**189.902.278 Bytes** einschliesslich lokaler Sicherungen. Laufende Prüfungen
+können durch begrenzt materialisierte Testbelege geringfügig schwanken.
+
+Die wichtigsten Ursachen waren 26.544 historische GUI-Aufträge, 10.157
+Katalogbericht-Verzeichnisse, vollständige Beschreibungsdatenbank-Kopien je
+Auftrag, kopierte Suchhistorien, eine Suchdatenbank mit 3.739.881.472 Bytes und
+nicht freigegebene Test-/Arbeitskopien. Alte Aufträge speicherten zusätzlich
+umfangreiche generierte Suchverläufe in ihren JSON-Berichten.
+
+## Datenerhalt und Bereinigung
+
+Vor der Bereinigung wurden **5.877 Dateien** aus den Original-, Beschreibungs-,
+Vorlagen-, Ergebnis- und Freigabeordnern mit SHA-256 erfasst:
+[Schutzinventar](../artifacts/test-evidence/kons08-2026-12-30/protected-files.json).
+Die SHA-256-Gegenprüfung aller 5.877 Dateien ergab am 30.12.2026 keine Abweichung.
+Die bereits beim Aufgabenbeginn vorhandenen Benutzeränderungen an XML/SVGs
+werden weder zurückgesetzt noch in den Produktcommit aufgenommen.
+
+Historische GUI-Uploads, manuelle Samples und letzte SVGs liegen unverändert
+und nach Inhalt dedupliziert unter `artifacts/preserved_gui/objects/`.
+`jobs.jsonl.xz` ordnet sämtliche ursprünglichen Aufträge/Dateinamen zu und
+enthält unveränderte Beschreibungen, Seeds und Vorlagenzuordnungen. Ausschliesslich
+generierte Suchdetails werden mit Skalaren und ausdrücklichen Auslassungszahlen
+zusammengefasst; eine solche Zusammenfassung ist keine neue Qualitätsabnahme.
+Verzeichnisse ohne Auftragsmetadaten wurden erhalten.
+
+Ein einzelner Auftrag kann ohne automatischen Workerstart wiederhergestellt
+werden:
+
+```bat
+.venv\Scripts\python.exe -m tools.reduce_repository_storage --restore-job JOB_ID
+```
+
+Uncommittete Änderungen aus sechs alten Arbeitskopien wurden vor deren Abbau
+als unveränderte Dateien und Git-Patches mit Ausgangscommit gesichert.
+Geprüfte TAR/XZ-/ZIP-Sicherungen unter `artifacts/preserved_checkouts/` erhalten
+auch alte Test-/CI-Berichte. Manuelle Freigaben, Originale und vorhandene
+Vorlagen sind keine automatischen Löschkandidaten.
+
+Historische erzeugte Auswertungstabellen, Telemetrie und duplizierte
+Beschreibungsprofile aus 183 Studien wurden **bytegetreu** verpackt:
+68.109.330 Bytes liegen in 4.009.704 Bytes komprimierten Testdaten vor.
+Der Index unter `tests/fixtures/evaluation-metadata/` bindet jeden Originalpfad
+an seine unveränderte SHA-256. Bilder, SVGs, Manifeste und Siegel bleiben direkt
+verfügbar. Pytest stellt nur benötigte Studien bereit und entfernt unveränderte
+materialisierte Kopien wieder; auch der manuelle Runner räumt sie nach dem
+Workerende auf. Assertions, alte Messwerte und Qualitätsgrenzen bleiben erhalten.
+Eine explizite Wiederherstellung startet keine Auswertung:
+
+```bat
+.venv\Scripts\python.exe -m tools.evaluation_metadata --restore STUDIE
+```
+
+## Dauerhafte Ausgabegrenzen
+
+| Bereich | Grenze / Verhalten |
+| --- | --- |
+| Lokaler Projektbestand | 200.000.000 Bytes; neue Arbeit wird vor einer Überschreitung abgewiesen |
+| Verwalteter Ausgabebestand | 32.000.000 Bytes; vorhandene Benutzerdateien werden nicht verdrängt |
+| Normale PNG-Diagnosen | ausgeschaltet; gezielte Aktivierung über `ICC_DIAGNOSTICS=1` |
+| Fortschritts-/Debug-/Funktionsjournale | 256.000 Bytes; ganze UTF-8-Einträge, Abschlussbilanz bleibt erhalten |
+| GUI-Versuchsjournal inkl. Offsetindex | 1.000.000 Bytes; Vorschau/Bestresultat bleiben unabhängig |
+| SQLite-Suchindex | maximal rund 2 MB Datenbank; optionale Beobachtungen stoppen bei voller Datenbank |
+| Bericht-Zeitreihen | erste/letzte vier Beobachtungen und ehrliche Auslassungszahlen |
+| Katalogberichte | ein aktueller JSON-Bericht; vorheriger erzeugter Bericht wird nach Veröffentlichung entfernt |
+| Normale GUI-Katalogausgabe | keine zusätzliche vollständige HTML-Kopie; explizite CLI-HTML-Ausgabe bleibt möglich |
+| Laufarchive | neuester erreichbarer Checkpoint je Lauf; aktueller und ein vorheriger abgeschlossener Lauf |
+| Beschreibungsübergabe | Originaltext und transitive Textreferenzen statt vollständiger Datenbankkopie |
+| Alle Test-Worker | Temporärer Arbeitsbereich ausserhalb des Repositories, maximal 64 MB; Freigabe auch nach Fehler/Abbruch |
+| Testdiagnosen | Logauszüge maximal 256 KB je Versuch und 8 MB je Stufe; erfolgreiche tmp_path-Daten werden nach jedem Fall freigegeben |
+| Freier Plattenplatz | mindestens 64 MB Reserve vor zusätzlichem Schreiben |
+
+Die GUI reserviert die **tatsächliche normalisierte PNG-Grösse**, prüft auch
+interne Eingabekopien und überwacht ihre Worker. Serialisierte Worker-Handoffs
+und atomare Dateien werden vor dem Schreiben nach ihrer tatsächlichen Grösse
+geprüft. Volle Budgets werden in der GUI als erklärter Fehler (HTTP 507) und in
+der CLI mit Fehlerstatus behandelt. Originale werden dadurch nicht gelöscht.
+Die Rasterberechnungen für Qualitätsprüfungen laufen weiter; unterdrückt werden
+zusätzliche gespeicherte Diagnosebilder, nicht Qualitätsprüfungen.
+
+## Prüfstand
+
+- `run_tests_new.bat`: **30 bestanden**, Bericht
+  `.tmp/manual-tests/20261230-203913-0f8784a9/new/summary.json`.
+- Der vom Benutzer gestartete Restlauf wurde mit **3.027 bestanden,
+  29 übersprungen und 147 fehlgeschlagen** kontrolliert unterbrochen.
+  Mindestens 127 Fehler waren auf angesammelte Testdaten im Projekt und die
+  dadurch korrekt ausgelöste 200-MB-Sperre zurückzuführen.
+- Korrektur: Der überwachende Runner besitzt und entfernt begrenzte temporäre
+  Arbeitsbereiche nach jedem Worker, auch bei Fehlern und Prozessabbrüchen.
+  Erfolgreiche temporäre Falldaten werden bereits nach dem jeweiligen Teardown
+  freigegeben. Die Produktbudgets und Qualitätsgrenzen wurden nicht erhöht.
+- `run_tests_rest.bat --failed-only` prüft die zuvor fehlgeschlagenen Fälle erneut
+  (`20261230-203941-e8c1101a/rest`). Diese Auswahl wird ausdrücklich als Teilprüfung
+  ausgewiesen und ersetzt keine vollständige Restabnahme.
+- Die erste Wiederholung bestand 36 Fälle; ein weiterer Fehler betraf ein durch
+  Routinemeldungen gesättigtes Fortschrittsjournal. Innerhalb der unveränderten
+  256-KB-Grenze ist jetzt Platz für Registrierungsabschlüsse und erfolgreiche
+  Modellresultate reserviert. Der neue Sättigungsregressionstest ist grün.
+- Nur die behobenen Budgetfehler wurden bei freier Testsperre aus der Anzeige
+  entfernt, ohne sie als bestanden zu markieren. Andere Fehlereinträge bleiben.
+- Frühere Teil-Restläufe und Protokolle liegen SHA-geprüft komprimiert in
+  `artifacts/preserved_checkouts/completed-test-logs-kons08.tar.xz`;
+  aktuelle Protokolle und die Fehlerhistorie bleiben direkt verfügbar.
+- Keine zusätzlichen Benchmark-, Plan-B-, Archiv-Konvertierungs- oder CI-Serien.
+
+Der angeforderte Push erfolgt als Zwischenstand auf `test`. Die vollständige
+Restabnahme steht aus; `main` wird nicht aktualisiert.

@@ -1,5 +1,11 @@
 # Vollständige Katalogübersicht
 
+KONS-08, 30.12.2026: Die doppelte statische HTML-/Manifestkopie wurde durch
+einen kleinen Verweis auf die aktuelle GUI-Liste ersetzt. Der alte Quellbestand
+liegt bytegetreu komprimiert unter `../preserved_gui/catalogue/`. Aktuelle
+Werkzeuge verwenden den Bericht aus `../gui/catalog-quality/current.json`;
+Originalbilder, Beschreibungen, Vorlagen und Freigaben bleiben unverändert.
+
 Die neue [geometrische Klassenliste](../catalog_classes/index.html) ordnet den
 gesamten Bestand nach Bildaufbau und vorhandenen nativen Teilmodellen.
 Der lokale Webserver zeigt diese Klassen zusätzlich als Filter und im Export.

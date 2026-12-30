@@ -12,18 +12,34 @@ def pytest_configure(config: pytest.Config) -> None:
     # Own the default directory so failures also release their generated data.
     # An explicitly supplied --basetemp remains under the caller's control.
     if config.option.basetemp is None:
-        parent = Path(__file__).resolve().parent/'.tmp'
-        parent.mkdir(exist_ok=True)
-        work = TemporaryDirectory(prefix='pytest-', dir=parent)
+        work = TemporaryDirectory(prefix='imageconverter-pytest-')
         config._imageconverter_temp = work
         config.option.basetemp = str(Path(work.name)/'tests')
 
 
 @pytest.hookimpl(trylast=True)
 def pytest_unconfigure(config: pytest.Config) -> None:
+    registry = getattr(config, '_evaluation_metadata_registry', None)
+    if registry:
+        from tools.evaluation_metadata import release
+        release(registry)
     work = getattr(config, '_imageconverter_temp', None)
     if work is not None:
         work.cleanup()
+
+
+def pytest_collect_file(file_path: Path, parent):
+    if file_path.suffix != '.py' or not file_path.name.startswith('test_'):
+        return
+    requested = [Path(arg.split('::', 1)[0]).resolve() for arg in parent.config.args]
+    if not any(file_path.resolve() == path or path.is_dir() and file_path.resolve().is_relative_to(path)
+               for path in requested):
+        return
+    from tools.evaluation_metadata import prepare_for_test
+    registry = Path(os.environ.get('ICC_EVIDENCE_REGISTRY') or
+                    Path(__file__).resolve().parent / '.tmp/evaluation-metadata' / f'{os.getpid()}.json')
+    parent.config._evaluation_metadata_registry = registry
+    prepare_for_test(file_path, registry)
 
 
 HEAVY_TEST_MODULES = {

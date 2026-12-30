@@ -102,7 +102,10 @@ def atomic_json(path, value):
     path=Path(path)
     path.parent.mkdir(parents=True,exist_ok=True)
     temporary=path.with_suffix('.tmp')
-    temporary.write_text(json.dumps(value,ensure_ascii=False,allow_nan=False),encoding='utf-8')
+    text = json.dumps(value,ensure_ascii=False,allow_nan=False)
+    from src.iCCModules.imageCompositeConverterStorage import ensure_write_capacity
+    ensure_write_capacity(len(text.encode('utf-8')))
+    temporary.write_text(text,encoding='utf-8')
     temporary.replace(path)
 
 
@@ -311,7 +314,8 @@ def evolve_primitives(image, description, render_fn, *, seconds=None, max_evalua
         except (OSError,ValueError,KeyError,TypeError):
             # A malformed file is never a source of executable instructions.
             population=[]; best=None; seen=set(); geometry_seen=set()
-    journal=(folder/'candidates.jsonl').open('a',encoding='utf-8',buffering=1) if folder else None
+    from src.iCCModules.imageCompositeConverterStorage import bounded_journal
+    journal=bounded_journal(folder/'candidates.jsonl') if folder else None
     from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions,validate_svg_assertions
     assertions=description_assertions(description)
     checked_population=[]

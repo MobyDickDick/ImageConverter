@@ -43,6 +43,8 @@ def atomic_preview(path: Path, svg: str) -> None:
 
 def atomic_text(path: Path, text: str) -> None:
     """Publish worker artifacts despite short-lived Windows reader locks."""
+    from src.iCCModules.imageCompositeConverterStorage import ensure_write_capacity
+    ensure_write_capacity(len(text.encode("utf-8")))
     temporary = path.with_suffix(path.suffix+'.tmp')
     temporary.write_text(text, encoding='utf-8')
     for attempt in range(6):
@@ -81,15 +83,20 @@ class AttemptJournal:
         return self.index.stat().st_size // 8 if self.index.exists() else 0
 
     def append(self, svg, error, *, selection_rank=None, identity=None):
+        from src.iCCModules.imageCompositeConverterStorage import ATTEMPT_BYTES
         record = dict(svg=svg, mse=error / 255**2,
                       phase=os.environ.get('ICC_GUI_PREVIEW_PHASE', 'Suche'))
         if selection_rank is not None:
             record['selection_rank'] = selection_rank
         if identity:
             record.update(identity)
+        data = (json.dumps(record, ensure_ascii=False) + '\n').encode('utf-8')
+        current = self.records.stat().st_size if self.records.exists() else 0
+        if current + len(data) + (self.count + 1) * 8 > ATTEMPT_BYTES:
+            return None
         def commit(stream,index):
             offset = stream.tell()
-            stream.write((json.dumps(record, ensure_ascii=False) + '\n').encode('utf-8'))
+            stream.write(data)
             stream.flush()
             index.write(offset.to_bytes(8, 'little'))
             index.flush()
@@ -329,6 +336,8 @@ class PreviewPublisher:
 
     def consider(self, svg, rendered, *, bgr=True):
         import numpy as np
+        from src.iCCModules.imageCompositeConverterStorage import check_runtime_capacity
+        check_runtime_capacity()
 
         if rendered is None or rendered.shape != self.target.shape:
             return
@@ -375,8 +384,9 @@ class PreviewPublisher:
         if previous is not None:
             identity['duplicate_of'] = previous
         record = self.attempts.append(svg, error, selection_rank=rank, identity=identity)
-        self.history.add(self.history_source, self.output.parent.name, self.attempts.count,
-                         record, journal=self.attempts.records)
+        if record is not None:
+            self.history.add(self.history_source, self.output.parent.name, self.attempts.count,
+                             record, journal=self.attempts.records)
         # All trials still inform history, even when they cannot replace the
         # supplied solution in the preview or the manual export.
         try:

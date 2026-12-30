@@ -5,6 +5,7 @@ set "STAGE=new"
 set "INSTALL_DEPS=0"
 set "SHOW_REPORT=0"
 set "REPORT_ARG="
+set "RETRY_ARG="
 set "RESULT_CODE=0"
 set "PYTHON_BIN=.venv\Scripts\python.exe"
 
@@ -15,6 +16,11 @@ if /I "%~1"=="-h" goto :help
 if /I "%~1"=="--report" (
   set "SHOW_REPORT=1"
   set "REPORT_ARG=--report"
+  shift
+  goto :parse
+)
+if /I "%~1"=="--failed-only" (
+  set "RETRY_ARG=--failed-only"
   shift
   goto :parse
 )
@@ -71,7 +77,7 @@ if not exist "%PYTHON_BIN%" (
 echo.
 echo ImageConverter: manuelle Teststufe %STAGE%
 echo Keine erweiterten Plan-B-/Archivlaeufe. Je Test maximal fuenf Minuten.
-"%PYTHON_BIN%" -m tools.manual_test_runner %STAGE% %REPORT_ARG%
+"%PYTHON_BIN%" -m tools.manual_test_runner %STAGE% %REPORT_ARG% %RETRY_ARG%
 set "RESULT_CODE=%ERRORLEVEL%"
 goto :finish
 

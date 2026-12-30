@@ -23,6 +23,8 @@ def newRunIdImpl() -> str:
 
 def atomicWriteTextImpl(path: str | Path, content: str) -> None:
     """Replace *path* atomically after flushing the sibling temporary file."""
+    from src.iCCModules.imageCompositeConverterStorage import ensure_write_capacity
+    ensure_write_capacity(len(content.encode("utf-8")))
     with atomicTextFileImpl(path, newline="") as stream:
         stream.write(content)
 
@@ -89,6 +91,8 @@ class RunArchive:
         digest = hashlib.sha256(data).hexdigest()
         target = self.root / "objects" / digest
         if not target.exists():
+            from src.iCCModules.imageCompositeConverterStorage import ensure_write_capacity
+            ensure_write_capacity(len(data))
             target.parent.mkdir(parents=True, exist_ok=True)
             temporary = target.with_name(f".{uuid.uuid4().hex}.tmp")
             try:
@@ -211,6 +215,10 @@ class RunArchive:
         atomicWriteJsonImpl(revision / "checkpoint.json", committed)
         atomicWriteJsonImpl(self.root / "latest_checkpoint.json", committed)
         atomicWriteJsonImpl(self.reports / "conversion_checkpoint.json", committed)
+        from src.iCCModules.imageCompositeConverterStorage import prune_run_archive, retain_completed_runs, check_runtime_capacity
+        prune_run_archive(self)
+        retain_completed_runs(self)
+        check_runtime_capacity(force=True)
         return committed
 
 

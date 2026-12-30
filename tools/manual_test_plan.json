@@ -1,5 +1,7 @@
 {
-  "new": [],
+  "new": [
+    "tests/test_storage_limits.py"
+  ],
   "exclude_files": [
     "*plan_b*",
     "*workbench*",

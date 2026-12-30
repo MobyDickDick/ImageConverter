@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import importlib
 import json
+from src.iCCModules.imageCompositeConverterStorage import conversion_storage
 import os
 from pathlib import Path
 from src.iCCModules.imageCompositeConverterPower import conversion_awake
@@ -70,6 +71,7 @@ def detectRelevantRegions(img) -> list[dict[str, object]]:
 def annotateImageRegions(img, regions: list[dict[str, object]]):
     return annotateImageRegionsImpl(img, regions, cv2_module=cv2)
 
+@conversion_storage
 def analyzeRange(folder_path: str, output_root: str | None = None, start_ref: str = "", end_ref: str = "ZZZZZZ") -> str:
     return analyzeRangeImpl(
         folder_path=folder_path,
@@ -1132,6 +1134,7 @@ def _restoreBestlistSnapshotsForSelectedRegressions(
 
 
 @conversion_awake()
+@conversion_storage
 def convertRange(
     folder_path: str,
     csv_path: str,

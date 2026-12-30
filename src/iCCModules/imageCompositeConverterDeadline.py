@@ -88,8 +88,11 @@ class ProcessTree:
 
 def _atomic_pickle(path, value):
     temporary = path.with_suffix('.writing')
+    data = pickle.dumps(value, protocol=pickle.HIGHEST_PROTOCOL)
+    from src.iCCModules.imageCompositeConverterStorage import ensure_write_capacity
+    ensure_write_capacity(len(data))
     with temporary.open('wb') as handle:
-        pickle.dump(value, handle, protocol=pickle.HIGHEST_PROTOCOL)
+        handle.write(data)
     os.replace(temporary, path)
 
 
@@ -97,6 +100,8 @@ def _entry(connection, payload, worker):
     from src import function_tracer
 
     function_tracer.start()
+    if payload.get('storage_output_root'):
+        os.environ['ICC_STORAGE_OUTPUT_ROOT'] = payload['storage_output_root']
 
     try:
         if os.name != 'nt':
@@ -331,7 +336,7 @@ class ImageDeadline:
                 payload = dict(spec=staged, stage=str(stage), config=worker_config, action=action,
                                session=pickle.dumps(child_session), started=started,
                                render_isolated=render_isolated, render_timeout=render_timeout,
-                               source_file_hash=current_hash)
+                               source_file_hash=current_hash, storage_output_root=str(root.parent))
                 if self.source_file_hash is None:
                     self.source_file_hash = payload['source_file_hash']
                 try:

@@ -1,0 +1,39 @@
+{
+  "removed": {
+    "tests/test_ac0724_archive_descriptions.py::test_corrected_archive_description_reconverts_one_case[AC0724_1_L]": {
+      "nodeid": "tests/test_ac0724_archive_descriptions.py::test_corrected_archive_description_reconverts_one_case[AC0724_1_L]",
+      "status": "timeout",
+      "seconds": 300,
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-185107-1d889f5e\\rest\\tests\\test_ac0724_archive_descriptions\\1\\pytest.log",
+      "detail": "Fünf Minuten ohne Testabschluss; eigener Worker samt Unterprozessen beendet.",
+      "finished_at": 1798653800.2223206,
+      "attempts": 7,
+      "problem": {
+        "nodeid": "tests/test_ac0724_archive_descriptions.py::test_corrected_archive_description_reconverts_one_case[AC0724_1_L]",
+        "status": "timeout",
+        "seconds": 300,
+        "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-185107-1d889f5e\\rest\\tests\\test_ac0724_archive_descriptions\\1\\pytest.log",
+        "detail": "Fünf Minuten ohne Testabschluss; eigener Worker samt Unterprozessen beendet.",
+        "finished_at": 1798653800.2223206
+      }
+    },
+    "tests/test_ac0724_archive_descriptions.py::test_corrected_archive_description_reconverts_one_case[AC0724_1_M]": {
+      "nodeid": "tests/test_ac0724_archive_descriptions.py::test_corrected_archive_description_reconverts_one_case[AC0724_1_M]",
+      "status": "timeout",
+      "seconds": 300,
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-185107-1d889f5e\\rest\\tests\\test_ac0724_archive_descriptions\\2\\pytest.log",
+      "detail": "Fünf Minuten ohne Testabschluss; eigener Worker samt Unterprozessen beendet.",
+      "finished_at": 1798654102.6172278,
+      "attempts": 7,
+      "problem": {
+        "nodeid": "tests/test_ac0724_archive_descriptions.py::test_corrected_archive_description_reconverts_one_case[AC0724_1_M]",
+        "status": "timeout",
+        "seconds": 300,
+        "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-185107-1d889f5e\\rest\\tests\\test_ac0724_archive_descriptions\\2\\pytest.log",
+        "detail": "Fünf Minuten ohne Testabschluss; eigener Worker samt Unterprozessen beendet.",
+        "finished_at": 1798654102.6172278
+      }
+    }
+  },
+  "reverification": "pending; not marked passed"
+}
