@@ -1,13 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="30" height="60" viewBox="0 0 30 60">
-  <defs>
-    <linearGradient id="panelGradient" gradientUnits="userSpaceOnUse" x1="4.560" y1="3.645" x2="4.560" y2="56.355">
-      <stop offset="24.502929%" stop-color="#d2d2d0" />
-      <stop offset="83.059968%" stop-color="#ffffff" />
-      <stop offset="100.000000%" stop-color="#d2d2d0" />
-    </linearGradient>
-  <clipPath id="innerRect"><rect x="4.5600000000000005" y="3.6447" width="20.88" height="52.7106" /></clipPath>
-  </defs>
-  <g transform="translate(-3.037184 -0.726268) scale(1.023727)"><rect x="0" y="0" width="30" height="60" fill="#ffffff" stroke="none" />
-  <rect x="4.560" y="3.645" width="20.880" height="52.711" fill="url(#panelGradient)" stroke="none" />
-  <rect x="4.5600000000000005" y="3.6447" width="20.88" height="52.7106" fill="none" stroke="#c7b2ba" stroke-width="0.413929" />
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="30" height="60" viewBox="0 0 30 60" data-primitive-scene="1" overflow="hidden"><defs><linearGradient id="square_0_paint" x1="-2.98397" y1="0" x2="0.49776" y2="-0.24458"><stop offset="0" stop-color="#ededed" /><stop offset="1" stop-color="#f1f1f1" /></linearGradient></defs><rect width="30" height="60" fill="#ffffff" data-role="background" /><circle cx="9.95018" cy="10.84082" r="1.98314" id="circle_0" fill="#bababa" stroke="#888888" stroke-width="1.25000" stroke-linejoin="round" transform="matrix(0.9769985647663119 0.0 0.0 0.9769985647663119 0.22886842083353903 0.24935441911007106)" /><g data-native-refinement="1" transform="matrix(0.9985005 0 0 0.9985005 0.0224925 0.0159081589)"><rect x="7.75000" y="3.3422" width="14.50000" height="14.50000" transform="matrix(1.0066426567431213 -0.0087848373779351 0.0087848373779351 1.0066426567431213 -0.19313257078986673 0.06107801985379131)" id="square_0" fill="url(#square_0_paint)" stroke="#a2a2a2" stroke-width="1.50000" stroke-linejoin="round" /><line x1="10.70339" y1="13.03211" x2="18.06913" y2="33.53104" id="line_0" fill="#ffffff" stroke="#8c8c8c" stroke-width="1.5" stroke-linejoin="round" /><line x1="8.18701" y1="3.56868" x2="22.31299" y2="18.32509" id="diagonal_0" fill="#ffffff" stroke="#909090" stroke-width="1.69733" stroke-linejoin="round" transform="matrix(1.0066809880705039 0.0 0.0 1.0066809880705039 -0.10021482105755983 -0.0711024823502194)" /><line x1="22.18646" y1="3.38431" x2="8.02468" y2="17.95550" id="diagonal_1" fill="#fbfbfb" stroke="#8c8c8c" stroke-width="1.62992" stroke-linejoin="round" transform="matrix(1.0066809880705039 0.0 0.0 1.0066809880705039 -0.10021482105755983 -0.0711024823502194)" /></g></svg>
