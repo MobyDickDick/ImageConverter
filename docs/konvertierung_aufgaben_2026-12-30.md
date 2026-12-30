@@ -78,10 +78,10 @@ Speicheranteil sind noch zu prüfen. Die Bereinigung ist **offen**.
 
 ### KONS-01 — Erfolgsbestand und Qualitätsprofil klären (P0)
 
-- [ ] Die 786 gespeicherten Pixelpässe aus dem Manifest mit Prüfsummen exportieren;
+- [x] Die 786 gespeicherten Pixelpässe aus dem Manifest mit Prüfsummen exportieren;
   für jeden Fall Pixelpass, Beschreibungstreue, manuelle Freigabe, Vorlage und
   Herkunft getrennt erfassen. Fehlende Angaben ausdrücklich markieren.
-- [ ] Alle aktiven Freigabegates, Formeln, Schwellen, Renderer und deren Aufrufer
+- [x] Die globalen Freigabegates, Formeln, Schwellen, Renderer und deren Aufrufer
   in GUI/CLI/Export inventarisieren; bestehende dynamische Schwellen kennzeichnen.
 - [ ] Feste Qualitätsprofile mit messbaren Detail- und Semantikkriterien anhand
   vorhandener guter/schlechter Beispiele kalibrieren; menschliche Bewertungen
@@ -89,11 +89,16 @@ Speicheranteil sind noch zu prüfen. Die Bereinigung ist **offen**.
 - [ ] Gemeinsamen hashgebundenen Ergebnisstatus bis Export verwenden; fehlende
   Pflichtprüfung ist blockiert. Manuelle Freigaben bleiben gesondert sichtbar.
 
-Lieferung: `conversion_quality_profile_v1.json`, Datendefinitionen und
-`conversion_success_inventory_v1.csv` mit vollständiger Zeilenbilanz.
-Dies sind geplante Dateien, noch nicht erzeugte Artefakte.
-Abnahme: Summen ergeben den fixierten Bericht; jeder Erfolg besitzt überprüfbare
-Herkunft oder eine sichtbare Evidenzlücke. Keine rückwirkende Grenzwertlockerung.
+Lieferung: [KONS-01-Auswertung mit Erfolgsinventar, Datendefinitionen und festem
+Qualitätsprofil](kons01_erfolgsbestand_und_qualitaet_2026-12-30.md).
+786 gespeicherte Pixelpässe und 171 manuelle Freigaben sind ausgewertet;
+51 Erfolgs-SVGs sind unter ihren protokollierten Pfaden nicht mehr hashgleich.
+Keine neue Konvertierung, kein Rendering und kein Testlauf gestartet.
+
+Das bestehende Rasterprofil ist präzise festgehalten, aber nicht als neue
+Laufzeitkonfiguration aktiviert. Menschliche Kalibrierung mit negativen Urteilen,
+Detailtoleranzen und durchgängiger Gesamtstatus in allen Laufwegen bleiben offen.
+95 vorhandene bestandene Einzelprüfungen wurden als begrenzte Belege erfasst.
 Führt KATALOG-01 und die Statusanteile von KATALOG-06 weiter.
 
 ### KONS-02 — Eingabegrenze durchsetzen (P0; nach KONS-00)

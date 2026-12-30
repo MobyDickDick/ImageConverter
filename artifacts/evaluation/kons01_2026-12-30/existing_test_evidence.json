@@ -1,0 +1,742 @@
+{
+  "source": ".tmp\\manual-tests\\cycle-history.json",
+  "source_sha256": "99f7152801d6ca2e8547e6362821a2cf837e7f56280e87e02ab5f0be4e9d48db",
+  "new_tests_started": 0,
+  "modules": [
+    {
+      "module": "tests/test_catalog_inventory.py",
+      "current_module_sha256": "b60f22ddedbbef4705076f38959ef2018fb6fed3738a5f16a0e90af904f9a4e2",
+      "recorded_counts": {
+        "passed": 19
+      },
+      "recorded_cases": [
+        {
+          "nodeid": "tests/test_catalog_inventory.py::test_archive_admission_and_fresh_pixel_checks_remain_distinct",
+          "status": "passed",
+          "seconds": 0.047,
+          "finished_at": 1798628233.839154,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_catalog_inventory\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/test_catalog_inventory.py::test_changed_source_and_description_are_not_hidden_by_archive_membership",
+          "status": "passed",
+          "seconds": 0.047,
+          "finished_at": 1798628234.0047593,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_catalog_inventory\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/test_catalog_inventory.py::test_reserved_inputs_and_conflicting_source_copies_are_never_measured[True-False]",
+          "status": "passed",
+          "seconds": 0.031,
+          "finished_at": 1798628234.128138,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_catalog_inventory\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/test_catalog_inventory.py::test_reserved_inputs_and_conflicting_source_copies_are_never_measured[False-True]",
+          "status": "passed",
+          "seconds": 0.032,
+          "finished_at": 1798628234.3509848,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_catalog_inventory\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/test_catalog_inventory.py::test_additional_sealed_family_manifest_also_blocks_catalog_measurement",
+          "status": "passed",
+          "seconds": 0.031,
+          "finished_at": 1798628234.475027,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_catalog_inventory\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/test_catalog_inventory.py::test_missing_svg_means_unknown_and_auxiliary_gifs_do_not_inflate_catalog",
+          "status": "passed",
+          "seconds": 0.047,
+          "finished_at": 1798628234.5946307,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_catalog_inventory\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/test_catalog_inventory.py::test_cache_requires_image_svg_and_runtime_signature_and_errors_are_retried",
+          "status": "passed",
+          "seconds": 0.078,
+          "finished_at": 1798628234.7248816,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_catalog_inventory\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/test_catalog_inventory.py::test_one_passing_renderer_cannot_certify_the_pair[mupdf]",
+          "status": "passed",
+          "seconds": 0.015,
+          "finished_at": 1798628234.8632646,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_catalog_inventory\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/test_catalog_inventory.py::test_one_passing_renderer_cannot_certify_the_pair[librsvg]",
+          "status": "passed",
+          "seconds": 0.0,
+          "finished_at": 1798628234.9955466,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_catalog_inventory\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/test_catalog_inventory.py::test_candidate_selection_requires_both_renderers_before_smaller_mse",
+          "status": "passed",
+          "seconds": 0.031,
+          "finished_at": 1798628235.136803,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_catalog_inventory\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/test_catalog_inventory.py::test_report_escapes_source_text_and_keeps_all_records",
+          "status": "passed",
+          "seconds": 0.047,
+          "finished_at": 1798628235.3041332,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_catalog_inventory\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/test_catalog_inventory.py::test_evidence_cannot_escape_the_repository",
+          "status": "passed",
+          "seconds": 0.0,
+          "finished_at": 1798628235.4532108,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_catalog_inventory\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/test_catalog_inventory.py::test_real_isolated_measurement_uses_two_renderers_and_closes_its_worker",
+          "status": "passed",
+          "seconds": 0.657,
+          "finished_at": 1798628235.6078503,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_catalog_inventory\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/test_catalog_inventory.py::test_single_candidate_update_never_discovers_or_opens_other_images",
+          "status": "passed",
+          "seconds": 0.047,
+          "finished_at": 1798628235.7476213,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_catalog_inventory\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/test_catalog_inventory.py::test_single_candidate_refuses_changed_sources_reservations_and_wrong_paths[source]",
+          "status": "passed",
+          "seconds": 0.031,
+          "finished_at": 1798628235.8926792,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_catalog_inventory\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/test_catalog_inventory.py::test_single_candidate_refuses_changed_sources_reservations_and_wrong_paths[copy]",
+          "status": "passed",
+          "seconds": 0.047,
+          "finished_at": 1798628236.0552752,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_catalog_inventory\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/test_catalog_inventory.py::test_single_candidate_refuses_changed_sources_reservations_and_wrong_paths[reserved]",
+          "status": "passed",
+          "seconds": 0.046,
+          "finished_at": 1798628236.1988711,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_catalog_inventory\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/test_catalog_inventory.py::test_single_candidate_refuses_changed_sources_reservations_and_wrong_paths[outside]",
+          "status": "passed",
+          "seconds": 0.047,
+          "finished_at": 1798628236.3361194,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_catalog_inventory\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/test_catalog_inventory.py::test_identical_attempts_keep_provenance_without_duplicate_candidates",
+          "status": "passed",
+          "seconds": 0.047,
+          "finished_at": 1798628236.485398,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_catalog_inventory\\1\\pytest.log"
+        }
+      ],
+      "scope": "Existing individual results; not a new complete run and not proof of current end-to-end calibration."
+    },
+    {
+      "module": "tests/test_export_quality_status.py",
+      "current_module_sha256": "7a957b53bc819a4ee5fa82ed23713759750457167855752c246b5bf900ed58c7",
+      "recorded_counts": {
+        "passed": 10
+      },
+      "recorded_cases": [
+        {
+          "nodeid": "tests/test_export_quality_status.py::test_renderer_policy_is_shared_with_diagnostics[True-passed]",
+          "status": "passed",
+          "seconds": 0.016,
+          "finished_at": 1798631166.7479758,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_export_quality_status\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/test_export_quality_status.py::test_renderer_policy_is_shared_with_diagnostics[False-failed]",
+          "status": "passed",
+          "seconds": 0.0,
+          "finished_at": 1798631166.9784703,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_export_quality_status\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/test_export_quality_status.py::test_renderer_policy_is_shared_with_diagnostics[None-unverified]",
+          "status": "passed",
+          "seconds": 0.015,
+          "finished_at": 1798631167.204655,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_export_quality_status\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/test_export_quality_status.py::test_saved_renderer_conflicts_remain_failed[AC0100_L]",
+          "status": "passed",
+          "seconds": 0.016,
+          "finished_at": 1798631167.4448416,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_export_quality_status\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/test_export_quality_status.py::test_saved_renderer_conflicts_remain_failed[AC0881_M]",
+          "status": "passed",
+          "seconds": 0.0,
+          "finished_at": 1798631167.6709557,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_export_quality_status\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/test_export_quality_status.py::test_evidence_binds_exact_bytes_and_keeps_semantic_acceptance_open",
+          "status": "passed",
+          "seconds": 0.313,
+          "finished_at": 1798631168.0225797,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_export_quality_status\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/test_export_quality_status.py::test_known_failure_is_not_hidden_by_missing_other_renderer",
+          "status": "passed",
+          "seconds": 0.015,
+          "finished_at": 1798631168.320906,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_export_quality_status\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/test_export_quality_status.py::test_export_snapshot_preserves_the_conversion_failure_message[passed]",
+          "status": "passed",
+          "seconds": 0.61,
+          "finished_at": 1798631168.5498164,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_export_quality_status\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/test_export_quality_status.py::test_export_snapshot_preserves_the_conversion_failure_message[failed]",
+          "status": "passed",
+          "seconds": 0.047,
+          "finished_at": 1798631168.7542377,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_export_quality_status\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/test_export_quality_status.py::test_export_snapshot_preserves_the_conversion_failure_message[unverified]",
+          "status": "passed",
+          "seconds": 0.031,
+          "finished_at": 1798631168.961677,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_export_quality_status\\1\\pytest.log"
+        }
+      ],
+      "scope": "Existing individual results; not a new complete run and not proof of current end-to-end calibration."
+    },
+    {
+      "module": "tests/detailtests/test_good_solution_gate.py",
+      "current_module_sha256": "a0b9045bb0ad4d271224ef2017d3c9082cbfa45e67c96b7f6a346f6d58f5470b",
+      "recorded_counts": {
+        "passed": 10
+      },
+      "recorded_cases": [
+        {
+          "nodeid": "tests/detailtests/test_good_solution_gate.py::test_good_solution_gate_classifies_all_three_statuses",
+          "status": "passed",
+          "seconds": 0.015,
+          "finished_at": 1798626932.135857,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\detailtests\\test_good_solution_gate\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/detailtests/test_good_solution_gate.py::test_primary_metrics_cannot_be_compensated_by_an_excellent_pixel_score",
+          "status": "passed",
+          "seconds": 0.0,
+          "finished_at": 1798626932.4290192,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\detailtests\\test_good_solution_gate\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/detailtests/test_good_solution_gate.py::test_pixel_error_is_secondary_after_primary_metrics_pass",
+          "status": "passed",
+          "seconds": 0.016,
+          "finished_at": 1798626932.693148,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\detailtests\\test_good_solution_gate\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/detailtests/test_good_solution_gate.py::test_report_exposes_status_thresholds_and_reasons_for_every_file",
+          "status": "passed",
+          "seconds": 0.031,
+          "finished_at": 1798626933.0276432,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\detailtests\\test_good_solution_gate\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/detailtests/test_good_solution_gate.py::test_cli_writes_the_same_machine_readable_report",
+          "status": "passed",
+          "seconds": 0.281,
+          "finished_at": 1798626933.2835248,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\detailtests\\test_good_solution_gate\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/detailtests/test_good_solution_gate.py::test_cli_returns_canonical_exit_code_when_requested",
+          "status": "passed",
+          "seconds": 0.25,
+          "finished_at": 1798626933.5333004,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\detailtests\\test_good_solution_gate\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/detailtests/test_good_solution_gate.py::test_canonical_unreachable_statuses_keep_their_specific_classification",
+          "status": "passed",
+          "seconds": 0.0,
+          "finished_at": 1798626933.765974,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\detailtests\\test_good_solution_gate\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/detailtests/test_good_solution_gate.py::test_missing_physical_dimension_evidence_is_a_dimension_violation",
+          "status": "passed",
+          "seconds": 0.0,
+          "finished_at": 1798626934.059281,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\detailtests\\test_good_solution_gate\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/detailtests/test_good_solution_gate.py::test_actual_wrong_svg_dimensions_are_a_hard_suboptimal_rule",
+          "status": "passed",
+          "seconds": 0.032,
+          "finished_at": 1798626934.3135352,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\detailtests\\test_good_solution_gate\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/detailtests/test_good_solution_gate.py::test_raster_dimensions_support_jpeg_without_pillow",
+          "status": "passed",
+          "seconds": 0.015,
+          "finished_at": 1798626934.564801,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\detailtests\\test_good_solution_gate\\1\\pytest.log"
+        }
+      ],
+      "scope": "Existing individual results; not a new complete run and not proof of current end-to-end calibration."
+    },
+    {
+      "module": "tests/detailtests/test_quality_threshold_helpers.py",
+      "current_module_sha256": "be2b1b5dee1b05d8baf3b37bdcf2c595b4d24cb3bf162848865b3ca66fa2e2d1",
+      "recorded_counts": {
+        "passed": 3
+      },
+      "recorded_cases": [
+        {
+          "nodeid": "tests/detailtests/test_quality_threshold_helpers.py::test_resolve_allowed_error_uses_successful_threshold_by_default",
+          "status": "passed",
+          "seconds": 0.031,
+          "finished_at": 1798627072.4298985,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\detailtests\\test_quality_threshold_helpers\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/detailtests/test_quality_threshold_helpers.py::test_resolve_allowed_error_falls_back_to_initial_and_manual_override",
+          "status": "passed",
+          "seconds": 0.0,
+          "finished_at": 1798627072.6944988,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\detailtests\\test_quality_threshold_helpers\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/detailtests/test_quality_threshold_helpers.py::test_resolve_pixel_error_acceptance_reads_independent_optional_limits",
+          "status": "passed",
+          "seconds": 0.0,
+          "finished_at": 1798627072.9523916,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\detailtests\\test_quality_threshold_helpers\\1\\pytest.log"
+        }
+      ],
+      "scope": "Existing individual results; not a new complete run and not proof of current end-to-end calibration."
+    },
+    {
+      "module": "tests/detailtests/test_semantic_only_satisfaction_gate.py",
+      "current_module_sha256": "e4e2036f399426504d7e4c73780246b5012e6898c3bff7cb105248bc472ea037",
+      "recorded_counts": {
+        "passed": 14
+      },
+      "recorded_cases": [
+        {
+          "nodeid": "tests/detailtests/test_semantic_only_satisfaction_gate.py::test_report_separates_completion_improvement_and_satisfaction",
+          "status": "passed",
+          "seconds": 0.032,
+          "finished_at": 1798627200.4040236,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\detailtests\\test_semantic_only_satisfaction_gate\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/detailtests/test_semantic_only_satisfaction_gate.py::test_hard_rejections_cannot_be_satisfactory[<lambda>-semantic_score_below_min]",
+          "status": "passed",
+          "seconds": 0.0,
+          "finished_at": 1798627200.6677213,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\detailtests\\test_semantic_only_satisfaction_gate\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/detailtests/test_semantic_only_satisfaction_gate.py::test_hard_rejections_cannot_be_satisfactory[<lambda>-embedded_raster_copy]",
+          "status": "passed",
+          "seconds": 0.0,
+          "finished_at": 1798627200.9380612,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\detailtests\\test_semantic_only_satisfaction_gate\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/detailtests/test_semantic_only_satisfaction_gate.py::test_hard_rejections_cannot_be_satisfactory[<lambda>-svg_dimension_mismatch]",
+          "status": "passed",
+          "seconds": 0.0,
+          "finished_at": 1798627201.2070768,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\detailtests\\test_semantic_only_satisfaction_gate\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/detailtests/test_semantic_only_satisfaction_gate.py::test_any_metric_regression_blocks_satisfaction",
+          "status": "passed",
+          "seconds": 0.0,
+          "finished_at": 1798627201.4406643,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\detailtests\\test_semantic_only_satisfaction_gate\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/detailtests/test_semantic_only_satisfaction_gate.py::test_modified_baseline_is_rejected",
+          "status": "passed",
+          "seconds": 0.0,
+          "finished_at": 1798627201.7126284,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\detailtests\\test_semantic_only_satisfaction_gate\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/detailtests/test_semantic_only_satisfaction_gate.py::test_documented_missing_baseline_has_no_invented_metrics_or_measured_improvement",
+          "status": "passed",
+          "seconds": 0.0,
+          "finished_at": 1798627201.9688349,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\detailtests\\test_semantic_only_satisfaction_gate\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/detailtests/test_semantic_only_satisfaction_gate.py::test_missing_baseline_never_waives_absolute_candidate_gates[<lambda>0]",
+          "status": "passed",
+          "seconds": 0.0,
+          "finished_at": 1798627202.2252972,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\detailtests\\test_semantic_only_satisfaction_gate\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/detailtests/test_semantic_only_satisfaction_gate.py::test_missing_baseline_never_waives_absolute_candidate_gates[<lambda>1]",
+          "status": "passed",
+          "seconds": 0.0,
+          "finished_at": 1798627202.516394,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\detailtests\\test_semantic_only_satisfaction_gate\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/detailtests/test_semantic_only_satisfaction_gate.py::test_missing_baseline_never_waives_absolute_candidate_gates[<lambda>2]",
+          "status": "passed",
+          "seconds": 0.0,
+          "finished_at": 1798627202.8060875,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\detailtests\\test_semantic_only_satisfaction_gate\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/detailtests/test_semantic_only_satisfaction_gate.py::test_missing_baseline_never_waives_absolute_candidate_gates[<lambda>3]",
+          "status": "passed",
+          "seconds": 0.015,
+          "finished_at": 1798627203.0890143,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\detailtests\\test_semantic_only_satisfaction_gate\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/detailtests/test_semantic_only_satisfaction_gate.py::test_missing_baseline_never_waives_absolute_candidate_gates[<lambda>4]",
+          "status": "passed",
+          "seconds": 0.016,
+          "finished_at": 1798627203.3653655,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\detailtests\\test_semantic_only_satisfaction_gate\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/detailtests/test_semantic_only_satisfaction_gate.py::test_missing_baseline_never_waives_absolute_candidate_gates[<lambda>5]",
+          "status": "passed",
+          "seconds": 0.015,
+          "finished_at": 1798627203.642004,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\detailtests\\test_semantic_only_satisfaction_gate\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/detailtests/test_semantic_only_satisfaction_gate.py::test_missing_baseline_requires_a_documented_conversion_failure",
+          "status": "passed",
+          "seconds": 0.0,
+          "finished_at": 1798627203.9202518,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\detailtests\\test_semantic_only_satisfaction_gate\\1\\pytest.log"
+        }
+      ],
+      "scope": "Existing individual results; not a new complete run and not proof of current end-to-end calibration."
+    },
+    {
+      "module": "tests/test_catalog_updates.py",
+      "current_module_sha256": "1fcba603f52c6d8e2bc1445a4c8b6aedcb856db19a5578b193605f0615674cd8",
+      "recorded_counts": {
+        "passed": 15
+      },
+      "recorded_cases": [
+        {
+          "nodeid": "tests/test_catalog_updates.py::test_backfill_checks_both_renderers_and_survives_reload[False]",
+          "status": "passed",
+          "seconds": 0.688,
+          "finished_at": 1798628280.8836522,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_catalog_updates\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/test_catalog_updates.py::test_backfill_checks_both_renderers_and_survives_reload[True]",
+          "status": "passed",
+          "seconds": 0.297,
+          "finished_at": 1798628281.1761575,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_catalog_updates\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/test_catalog_updates.py::test_real_both_renderer_measurement_updates_manual_success",
+          "status": "passed",
+          "seconds": 1.094,
+          "finished_at": 1798628282.247769,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_catalog_updates\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/test_catalog_updates.py::test_slower_catalog_report_cannot_overwrite_manual_admission",
+          "status": "passed",
+          "seconds": 0.531,
+          "finished_at": 1798628282.7744973,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_catalog_updates\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/test_catalog_updates.py::test_same_filename_with_different_pixels_cannot_change_catalog",
+          "status": "passed",
+          "seconds": 0.187,
+          "finished_at": 1798628283.0921402,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_catalog_updates\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/test_catalog_updates.py::test_finished_new_attempt_is_submitted_without_waiting_for_restart",
+          "status": "passed",
+          "seconds": 0.282,
+          "finished_at": 1798628283.3866456,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_catalog_updates\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/test_catalog_updates.py::test_new_reservation_blocks_replaying_an_older_manual_measurement",
+          "status": "passed",
+          "seconds": 0.25,
+          "finished_at": 1798628283.6782112,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_catalog_updates\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/test_catalog_updates.py::test_single_template_approval_updates_catalog_without_a_successful_conversion[False-pass]",
+          "status": "passed",
+          "seconds": 3.468,
+          "finished_at": 1798628286.9220586,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_catalog_updates\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/test_catalog_updates.py::test_single_template_approval_updates_catalog_without_a_successful_conversion[False-fail]",
+          "status": "passed",
+          "seconds": 0.516,
+          "finished_at": 1798628287.4574587,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_catalog_updates\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/test_catalog_updates.py::test_single_template_approval_updates_catalog_without_a_successful_conversion[False-error]",
+          "status": "passed",
+          "seconds": 0.516,
+          "finished_at": 1798628287.9434345,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_catalog_updates\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/test_catalog_updates.py::test_single_template_approval_updates_catalog_without_a_successful_conversion[True-pass]",
+          "status": "passed",
+          "seconds": 0.546,
+          "finished_at": 1798628288.489114,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_catalog_updates\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/test_catalog_updates.py::test_single_template_approval_updates_catalog_without_a_successful_conversion[True-fail]",
+          "status": "passed",
+          "seconds": 0.532,
+          "finished_at": 1798628289.0990093,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_catalog_updates\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/test_catalog_updates.py::test_single_template_approval_updates_catalog_without_a_successful_conversion[True-error]",
+          "status": "passed",
+          "seconds": 0.578,
+          "finished_at": 1798628289.6053264,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_catalog_updates\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/test_catalog_updates.py::test_single_view_revoke_cannot_be_undone_by_an_inflight_measurement",
+          "status": "passed",
+          "seconds": 0.515,
+          "finished_at": 1798628290.1893167,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_catalog_updates\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/test_catalog_updates.py::test_single_view_revocation_invalidates_catalog_overlay_immediately",
+          "status": "passed",
+          "seconds": 0.532,
+          "finished_at": 1798628290.7393358,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_catalog_updates\\1\\pytest.log"
+        }
+      ],
+      "scope": "Existing individual results; not a new complete run and not proof of current end-to-end calibration."
+    },
+    {
+      "module": "tests/test_current_svg_reuse.py",
+      "current_module_sha256": "8b0a6d0f33ebb8a72077f3a02d28fa5d175c5d42a830da22a9d00c25148c5126",
+      "recorded_counts": {
+        "passed": 24
+      },
+      "recorded_cases": [
+        {
+          "nodeid": "tests/test_current_svg_reuse.py::test_resized_explicit_template_survives_reselection_and_retry[False]",
+          "status": "passed",
+          "seconds": 1.016,
+          "finished_at": 1798630047.6127658,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_current_svg_reuse\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/test_current_svg_reuse.py::test_resized_explicit_template_survives_reselection_and_retry[True]",
+          "status": "passed",
+          "seconds": 0.344,
+          "finished_at": 1798630047.9777513,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_current_svg_reuse\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/test_current_svg_reuse.py::test_sample_size_candidates_keep_numbered_and_standard_variants[AC0304_M_sia-expected0]",
+          "status": "passed",
+          "seconds": 0.016,
+          "finished_at": 1798630048.9689467,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_current_svg_reuse\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/test_current_svg_reuse.py::test_sample_size_candidates_keep_numbered_and_standard_variants[AC0304_1M_sia-expected1]",
+          "status": "passed",
+          "seconds": 0.0,
+          "finished_at": 1798630049.174752,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_current_svg_reuse\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/test_current_svg_reuse.py::test_sample_size_candidates_keep_numbered_and_standard_variants[AC0561_sia_M-expected2]",
+          "status": "passed",
+          "seconds": 0.016,
+          "finished_at": 1798630049.3898902,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_current_svg_reuse\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/test_current_svg_reuse.py::test_sample_size_candidates_keep_numbered_and_standard_variants[picture-expected3]",
+          "status": "passed",
+          "seconds": 0.015,
+          "finished_at": 1798630049.6316574,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_current_svg_reuse\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/test_current_svg_reuse.py::test_larger_size_sample_enters_gui_start_selection",
+          "status": "passed",
+          "seconds": 0.125,
+          "finished_at": 1798630049.8588474,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_current_svg_reuse\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/test_current_svg_reuse.py::test_better_history_is_used_even_when_a_current_project_svg_exists",
+          "status": "passed",
+          "seconds": 0.188,
+          "finished_at": 1798630050.2099004,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_current_svg_reuse\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/test_current_svg_reuse.py::test_previous_result_is_reused_by_image_content_after_renaming",
+          "status": "passed",
+          "seconds": 0.109,
+          "finished_at": 1798630050.4701102,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_current_svg_reuse\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/test_current_svg_reuse.py::test_explicit_template_is_used_despite_disabled_automatic_reuse[False-False]",
+          "status": "passed",
+          "seconds": 0.391,
+          "finished_at": 1798630050.7057753,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_current_svg_reuse\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/test_current_svg_reuse.py::test_explicit_template_is_used_despite_disabled_automatic_reuse[True-False]",
+          "status": "passed",
+          "seconds": 0.406,
+          "finished_at": 1798630050.930259,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_current_svg_reuse\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/test_current_svg_reuse.py::test_explicit_template_is_used_despite_disabled_automatic_reuse[True-True]",
+          "status": "passed",
+          "seconds": 0.359,
+          "finished_at": 1798630051.1453383,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_current_svg_reuse\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/test_current_svg_reuse.py::test_worker_receives_explicit_sample_and_search_start_manifest[Ein blaues Rechteck.-src.imageConverterSample]",
+          "status": "passed",
+          "seconds": 0.312,
+          "finished_at": 1798630051.508251,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_current_svg_reuse\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/test_current_svg_reuse.py::test_worker_receives_explicit_sample_and_search_start_manifest[Ein Rechteck. Unten am Rechteck befindet sich eine vertikale Linie.-src.imageConverterSample]",
+          "status": "passed",
+          "seconds": 0.313,
+          "finished_at": 1798630051.7215602,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_current_svg_reuse\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/test_current_svg_reuse.py::test_removing_explicit_template_allows_a_fresh_start",
+          "status": "passed",
+          "seconds": 0.219,
+          "finished_at": 1798630051.9453409,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_current_svg_reuse\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/test_current_svg_reuse.py::test_disabled_checkbox_runs_regular_converter_and_still_saves_improvement",
+          "status": "passed",
+          "seconds": 0.438,
+          "finished_at": 1798630052.1752243,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_current_svg_reuse\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/test_current_svg_reuse.py::test_smaller_global_error_cannot_replace_svg_with_better_contours",
+          "status": "passed",
+          "seconds": 0.063,
+          "finished_at": 1798630147.7459955,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_current_svg_reuse\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/test_current_svg_reuse.py::test_reuse_option_rejects_ambiguous_non_boolean_values[false]",
+          "status": "passed",
+          "seconds": 0.032,
+          "finished_at": 1798630148.120763,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_current_svg_reuse\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/test_current_svg_reuse.py::test_reuse_option_rejects_ambiguous_non_boolean_values[0]",
+          "status": "passed",
+          "seconds": 0.031,
+          "finished_at": 1798630148.379356,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_current_svg_reuse\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/test_current_svg_reuse.py::test_reuse_option_rejects_ambiguous_non_boolean_values[None]",
+          "status": "passed",
+          "seconds": 0.047,
+          "finished_at": 1798630148.621098,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_current_svg_reuse\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/test_current_svg_reuse.py::test_reloaded_explicit_template_wins_over_saved_and_approved_candidates[False]",
+          "status": "passed",
+          "seconds": 0.281,
+          "finished_at": 1798630048.360638,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_current_svg_reuse\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/test_current_svg_reuse.py::test_reloaded_explicit_template_wins_over_saved_and_approved_candidates[True]",
+          "status": "passed",
+          "seconds": 0.281,
+          "finished_at": 1798630048.7177706,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_current_svg_reuse\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/test_current_svg_reuse.py::test_real_sample_run_follows_raster_and_next_attempt_reuses_saved_svg[faded.svg]",
+          "status": "passed",
+          "seconds": 48.093,
+          "finished_at": 1798630099.485296,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_current_svg_reuse\\1\\pytest.log"
+        },
+        {
+          "nodeid": "tests/test_current_svg_reuse.py::test_real_sample_run_follows_raster_and_next_attempt_reuses_saved_svg[without_template.svg]",
+          "status": "passed",
+          "seconds": 47.969,
+          "finished_at": 1798630147.5309014,
+          "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest\\tests\\test_current_svg_reuse\\1\\pytest.log"
+        }
+      ],
+      "scope": "Existing individual results; not a new complete run and not proof of current end-to-end calibration."
+    }
+  ]
+}
