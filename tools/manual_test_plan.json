@@ -1,6 +1,6 @@
 {
   "new": [
-    "tests/test_gui_process_stop.py::test_windows_stop_waits_for_exit_when_taskkill_reports_no_instance"
+    "tests/test_heat_panel_runtime.py::test_small_observed_plus_survives_heat_panel_registration"
   ],
   "exclude_files": [
     "*plan_b*",

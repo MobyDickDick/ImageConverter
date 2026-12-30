@@ -95,6 +95,10 @@ def fit_heat_panel(width, height, *, description, image, render_fn, error_fn):
     halfx, halfy = (bw-1)/2, (bh-1)/2
     glyph_width = float(np.median([np.count_nonzero(labels[by:by+bh, bx] == label),
                                   np.count_nonzero(labels[by, bx:bx+bw] == label)]))
+    # JPEG fringes can make this initial estimate wider than its own domain
+    # on tiny glyphs. Start inside the existing bounds; pixel/shape gates and
+    # the subsequent search still decide whether this observed plus fits.
+    glyph_width = float(np.clip(glyph_width, .4, min(bw, bh)*.5))
     line_width = len(dx)/(np.ptp(ys)*np.hypot(1, slope))
     # Pixel support describes the outside of a thick frame, not its centerline.
     # Measure all four rim cores so larger inputs do not inherit a one-pixel rim.
