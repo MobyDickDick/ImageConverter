@@ -65,10 +65,19 @@ Produktarbeiten; die Kennungen KONS-01 bis KONS-07 bleiben unverändert.
   dokumentieren; benötigte Eingaben und Referenzen prüfen. Bei Produktänderungen
   neue Regressionen und danach rest gemäss AGENTS.md ausführen.
 
-Abnahmeziel: reguläre lokale Arbeitskopie einschliesslich `.git` und `.venv`
-unter **10 GiB**, regenerierbare Laufdaten zusammen unter **2 GiB**; notwendige
-Abweichungen mit gemessenen Pflichtdaten begründen. Zusätzliche Worktrees/Klone
-separat bilanzieren und entbehrliche Kopien abbauen. Keine Datenverluste; normales Konvertieren darf durch Hilfsdaten die Platte
+Verbindliches Abnahmeziel laut Benutzernachtrag: maximal **200 MB
+(200.000.000 Bytes)** lokaler Projektbestand, ohne `.git` und installierte
+Programme/Abhängigkeiten (z. B. `.venv`). Quellcode, erforderliche Projektdaten,
+Testdaten sowie sämtliche im Projekt verbleibenden Konverterausgaben, Logs,
+Archive und temporären Laufdaten zählen zusammen gegen diese Grenze.
+Die bisherigen Ziele von 10 GiB bzw. 2 GiB sind damit ersetzt; kein zusätzliches
+Hilfsdatenbudget ausserhalb der 200 MB. Keine automatische Ausnahme vom Ziel.
+
+Benutzerangabe zum Ausgangsbestand: **ca. 480 GByte**; die vollständige eigene
+Messung steht noch aus. Git und installierte Programme separat ausweisen.
+Zusätzliche Worktrees/Klone separat bilanzieren und entbehrliche Kopien abbauen;
+blosses Verschieben erzeugter Daten aus dem Projekt gilt nicht als Bereinigung.
+Keine Datenverluste; normales Konvertieren darf durch Hilfsdaten die Platte
 nicht fortlaufend füllen. Keine Erledigtmeldung allein aufgrund neuer Ignore-Regeln.
 
 Erste Teilmessung: `git count-objects -vH` meldet **2,01 GiB Packdateien** und
