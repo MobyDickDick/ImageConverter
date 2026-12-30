@@ -1,6 +1,7 @@
 # Verbindliche Aufgabenführung zur Konvertierung
 
-Stand: 30.12.2026. Alle folgenden Implementierungsaufgaben sind offen.
+Stand: 30.12.2026. Die Bestandsaufnahme KONS-00 ist dokumentiert;
+die folgenden Produkt- und Abnahmeaufgaben bleiben offen.
 Die vorliegende Konzeptarbeit liefert Bestandsaufnahme, Zielvertrag und diese
 Aufgaben; sie schliesst keine Produktprüfung ab.
 
@@ -14,9 +15,14 @@ Stabilisierung bleibt Voraussetzung für Produktänderungen.
 
 ### KONS-00 — Ausgangsstand stabilisieren und sichern (P0)
 
-- [ ] Vorhandene uncommittete Änderungen und letzte neue/rest-Ergebnisse erfassen;
+- [x] Vorhandene uncommittete Änderungen und letzte neue/rest-Ergebnisse erfassen;
   Phase-0-Restprüfungen und Blockaden konkret auflisten.
-- [ ] Bericht-ID, Softwarestand und Konfigurationsstände der Ausgangslage fixieren.
+- [x] Bericht-ID, Softwarestand und Konfigurationsstände der Ausgangslage fixieren.
+
+Ergebnis und konkrete Restprüfungen: [KONS-00-Bestandsaufnahme](kons00_stabilisierung_2026-12-30.md).
+Die wiederholten Gesamtläufe wurden nach Rückmeldung des Benutzers gestoppt.
+Keine neue vollständige Stabilitätsabnahme; zunächst vorhandene gültige Belege
+zuordnen und nur konkrete Lücken oder geänderte Bereiche nachprüfen.
 
 Abnahme: nachvollziehbarer Ausgangsstand, keine Gleichsetzung alter Pass-Einträge
 mit einer heutigen Gesamtabnahme. Anschluss: `phase_0_stabilisierung.md` und

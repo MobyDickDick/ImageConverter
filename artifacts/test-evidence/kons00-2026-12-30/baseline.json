@@ -1,0 +1,92 @@
+{
+  "captured_at": "2026-12-30T10:28:25.843082+00:00",
+  "commit": "46ae659fac8999debb493c9415b2f003ef36b42f",
+  "branch": "test",
+  "working_tree": [],
+  "runtime_fingerprint": "336752b4d915f95b288c2b45f5d0b2f88569cd54a8cd64006db188e3b4cd2252",
+  "catalog_report": {
+    "id": "f1367c263e444b58be70e09bd1995173"
+  },
+  "previous_reports": {
+    "new": {
+      "status": "passed",
+      "folder": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-100933-6ef61ec7\\new",
+      "fingerprint": "f0b4d9dd5ea0dcb2e7f28642e787a1f4d22fff9a5e2d97c917bcf5b820d03e99",
+      "fingerprint_after": "f0b4d9dd5ea0dcb2e7f28642e787a1f4d22fff9a5e2d97c917bcf5b820d03e99",
+      "counts": {
+        "passed": 1
+      },
+      "logging_errors": [],
+      "resumed_from": null,
+      "observed_counts": {
+        "passed": 1
+      },
+      "evidence_sha256": "b8062ddb866c680319e7c408fb23c13167a8644114d5414c69e08bd6b8b7ca5b"
+    },
+    "rest": {
+      "status": "running",
+      "folder": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-100940-8774fd70\\rest",
+      "fingerprint": "f0b4d9dd5ea0dcb2e7f28642e787a1f4d22fff9a5e2d97c917bcf5b820d03e99",
+      "fingerprint_after": null,
+      "counts": null,
+      "logging_errors": null,
+      "resumed_from": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-100821-b750-checkpoint-ddd97a\\rest",
+      "observed_counts": {
+        "passed": 1799,
+        "skipped": 29
+      },
+      "evidence_sha256": "e042957941f1ac5bec8c6606e32b7a21d36ba4736445f7960baadcb0bef976e5"
+    }
+  },
+  "test_plan": {
+    "new": [],
+    "exclude_files": [
+      "*plan_b*",
+      "*workbench*",
+      "*timeout*",
+      "*flame_disk*"
+    ],
+    "exclude_nodes": [
+      "*::test_*plan_b*",
+      "*::test_*workbench*",
+      "*GE0204_S-fit_flame_disk*"
+    ]
+  },
+  "selection_modules": {
+    "new": 0,
+    "rest": 495
+  },
+  "configuration_sha256": {
+    "tools/manual_test_plan.json": "18ccfec89553d1e7e68527d4cb606db69e105b29b29dd548b2edc6d98e9745b3",
+    "config/catalog_class_review_decisions.json": "1189db4a7b527a25f5b02745e1d2da1a28b77a58b043cb57d34c82646cf4f798",
+    "config/catalog_class_visual_review.json": "2368c6d4bf4f2c3afa33af00269c26472612a3266633bc9acec44bff6a80e119",
+    "config/catalog_conversion_collection.json": "cdd8e474af93d714e6b89d6942ec7fb6c96e82c82d2a6fd551a503e561002617",
+    "config/cleanup_remaining.json": "ee5246cb538a90c3fd14916fda405ba67dd52b6eba3a1651f7a999e45a022149",
+    "config/geometry_ir_profiles.json": "5a2dafd0b1f70e0d01b11d1943b318323f05ef948ca3b6aab198f781624e910e",
+    "config/global_converter_config_v1.json": "cfcd9786782a6e71d9f382d40c2faa3b373133dc41f748e094368afccbf67c15",
+    "config/gradient_scene_families.json": "8f70d94c9d2d9a396c51d69f57a3a7ab57dd2a236f58dbe99c6300431f0fbb01",
+    "config/mixed_gradient_scene_families.json": "512cb4bc0557dabf4777bf31c05885662b7bacda4af21346112eb2168528cd28",
+    "config/neural_real_regions.json": "ec00bf7bf7c5af2393b61c958c4508dccf28ffae944d6506d07e29dcbb9b4820",
+    "config/practical_benchmark_candidates.json": "babe38c3b2e05aa9180755cd1206ac6172c4bff6b406f05e30ef5895ddf4b2f0",
+    "config/preserved_test_seeds.json": "7e80f0733acaecc2dbec37503151379c7fb4bbe042e402dcf96283ee9cb7a081",
+    "config/real_composition_holdout_conversion_baseline.json": "1959618a80f85cfef70cbc55fd88b5442647c2f573330b38ca394010f6848a1b",
+    "config/real_composition_holdout_fallback_groups.json": "c9516bcdb0fc68bbc777070ceb3d9dd717a980851dfcdad91924a2e031297308",
+    "config/real_composition_holdout_families.json": "a488f99a1d169bc0b2faf8189bc4d7e0469da2a76354436b85b1a7f4ca92b3e4",
+    "config/real_scene_families.json": "b855e5e3ccf4f3542526e80cdd42cdc831c7cb92f6acd1b56744e3248a475d64",
+    "config/real_scene_transfer_families.json": "7a88c205b2e24fb02b157db8756adaff0d87371472d1f4a26e292837a0d80cfb",
+    "config/semantic_audit_targets.json": "b0c1d2f6268fb0dcc58fa382e634beef6bc19e799ab0cbd88d04cc5d01a33b2b",
+    "config/semantic_only_benchmark_v1.json": "c16dd628adb1922a48c5a4708a93628cfc66a50bcccaeaa38f5d739d235ec2b7",
+    "config/semantic_only_png_benchmark_v1.json": "01e3a167d2ab42784a5afcd61141fb19af453115d548405359b1f9c7cc2337a6",
+    "config/semantic_only_zg7_baseline_v1.json": "e5b07b977d5e4b4b0c1628466f090c02b09d8614fb12a4c998e4d13fc0667540",
+    "config/semantic_only_zg7_candidate_v1.json": "282ccc59d12a1e888c52348c82c27bf6c66e2c7900b225071491813b7fd8578f",
+    "config/semantic_only_zg7_plan_b_pilot_v1.json": "dd817a9cae06d72419c7a218044671c1bd24196936b8b0788cc11378457260fb",
+    "config/semantic_robustness_families.json": "98455ffab85ea7e58afb1857c7b8255cc3581a52291316be19bcf9d733cbfef1",
+    "config/semantic_robustness_final_formulations.json": "036eb2c66f92140065ffdd281bae3de30b40984ace7507e08856821ef37d643b",
+    "config/test_scene_replays.json": "aebbb3be83e1cc09c7a994e4089426c0179db3f569422da6d232e25e1b228b73"
+  },
+  "notes": [
+    "Previous rest report says running, but process lock was available; incomplete historical run, not a pass.",
+    "No new test functions in KONS-00 at baseline; existing regression tests are in rest.",
+    "No exclusions added."
+  ]
+}

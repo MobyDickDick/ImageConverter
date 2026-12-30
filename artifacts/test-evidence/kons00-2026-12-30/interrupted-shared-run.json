@@ -1,0 +1,29 @@
+{
+  "stage": "rest",
+  "status": "interrupted",
+  "fingerprint": "94391f4045d9ac53cc86b1eb4e66d99b8df91c33c7e77844dfe66e8fd5dbb80b",
+  "folder": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\manual-tests\\20261230-113039-217ee0ff\\rest",
+  "timeout_seconds": 300,
+  "excluded_policy": {
+    "new": [],
+    "exclude_files": [
+      "*plan_b*",
+      "*workbench*",
+      "*timeout*",
+      "*flame_disk*"
+    ],
+    "exclude_nodes": [
+      "tests/test_native_evaluation_protocol.py::test_late_completed_reply_is_discarded_and_its_process_tree_closed",
+      "tests/test_native_evaluation_protocol.py::test_bounded_evaluations_continue_with_other_regions_and_retain_normalized_frontier",
+      "*::test_*plan_b*",
+      "*::test_*workbench*",
+      "*GE0204_S-fit_flame_disk*"
+    ]
+  },
+  "interruption_reason": "Input XML, samples and output SVG files changed concurrently. This is not an acceptance of an unchanged source/data state.",
+  "counts": {
+    "passed": 4942,
+    "skipped": 51
+  },
+  "fingerprint_after": "19ed8480e15f180485c60538758b5a7549b572f08936fd7369a9b9099fbedca9"
+}
