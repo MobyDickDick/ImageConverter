@@ -1,0 +1,72 @@
+{
+  "stage": "rest",
+  "status": "passed",
+  "fingerprint": "3f85fea07f7d9020078d1355739a6e114183ad394e5262900e2292d44e327175",
+  "folder": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-ci-repairs\\.tmp\\manual-tests\\20261231-202909-ad9e9888\\rest",
+  "timeout_seconds": 300,
+  "excluded_policy": {
+    "new": [
+      "tests/test_ci_entry_regressions.py"
+    ],
+    "exclude_files": [
+      "*plan_b*",
+      "*workbench*",
+      "*timeout*",
+      "*flame_disk*"
+    ],
+    "exclude_nodes": [
+      "tests/test_native_evaluation_protocol.py::test_late_completed_reply_is_discarded_and_its_process_tree_closed",
+      "tests/test_native_evaluation_protocol.py::test_bounded_evaluations_continue_with_other_regions_and_retain_normalized_frontier",
+      "*::test_*plan_b*",
+      "*::test_*workbench*",
+      "*GE0204_S-fit_flame_disk*"
+    ],
+    "_affected_nodes": {
+      "tests/test_two_input_boundary.py": [
+        "tests/test_two_input_boundary.py::test_public_conversion_defaults_to_strict_even_inside_assisted_context",
+        "tests/test_two_input_boundary.py::test_regression_data_is_requested_only_for_explicit_regression_arguments"
+      ]
+    },
+    "_selection_reason": "Reviewed GitHub failure functions and direct regression dependencies; no full approval"
+  },
+  "results": [
+    {
+      "event": "finish",
+      "nodeid": "tests/test_two_input_boundary.py::test_public_conversion_defaults_to_strict_even_inside_assisted_context",
+      "status": "passed",
+      "seconds": 1.297,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-ci-repairs\\.tmp\\manual-tests\\20261231-202909-ad9e9888\\rest\\tests\\test_two_input_boundary\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-pm3lspcv\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_two_input_boundary.py::test_regression_data_is_requested_only_for_explicit_regression_arguments",
+      "status": "passed",
+      "seconds": 0.015,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-ci-repairs\\.tmp\\manual-tests\\20261231-202909-ad9e9888\\rest\\tests\\test_two_input_boundary\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-pm3lspcv\\artifacts",
+      "artifacts_retained": false
+    }
+  ],
+  "files": [
+    "tests/test_two_input_boundary.py"
+  ],
+  "scope": "affected_since_last_success",
+  "comparison_baseline": null,
+  "selection_reason": "Reviewed GitHub failure functions and direct regression dependencies; no full approval",
+  "full_requested": false,
+  "selected_test_functions": {
+    "tests/test_two_input_boundary.py": [
+      "tests/test_two_input_boundary.py::test_public_conversion_defaults_to_strict_even_inside_assisted_context",
+      "tests/test_two_input_boundary.py::test_regression_data_is_requested_only_for_explicit_regression_arguments"
+    ]
+  },
+  "fingerprint_after": "3f85fea07f7d9020078d1355739a6e114183ad394e5262900e2292d44e327175",
+  "logging_errors": [],
+  "counts": {
+    "passed": 2
+  }
+}

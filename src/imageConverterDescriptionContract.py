@@ -156,7 +156,7 @@ def description_contract(text, svg, *, original_text=None, references=(), source
     return result
 
 
-def cli_description_contract(row, *, filename, descriptions_path, svg_path, image, base_name_fn):
+def cli_description_contract(row, *, filename, descriptions_path, svg_path, image, base_name_fn, svg_text=None):
     """Only the explicitly supplied input table; no implicit catalogue lookup."""
     from src.iCCModules.imageCompositeConverterDescriptions import loadDescriptionMappingImpl
     from src.iCCModules.imageCompositeConverterSimilarity import resolve_similarity_description
@@ -167,7 +167,7 @@ def cli_description_contract(row, *, filename, descriptions_path, svg_path, imag
         stem = Path(filename).stem
         original = lookup.get(stem.casefold(), lookup.get(str(base_name_fn(stem)).casefold(), ''))
         resolved = resolve_similarity_description(original, mapping, base_name=base_name_fn)
-        contract = description_contract(resolved.text, Path(svg_path).read_text(encoding='utf-8'),
+        contract = description_contract(resolved.text, svg_text if svg_text is not None else Path(svg_path).read_text(encoding='utf-8'),
             original_text=original, references=resolved.references, source=str(descriptions_path), image=image)
     except (OSError, ValueError, SyntaxError, TypeError) as exc:
         contract = dict(schema='description_statement_register_v1', overall_approval=False,

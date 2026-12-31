@@ -1,0 +1,111 @@
+"""Bounded partial-overlap groups, checked on native silhouettes."""
+import re
+
+
+def overlap_claims(text, objects):
+    relations, covered = [], []
+    for clause in re.finditer(r'[^.;!]+', text):
+        words = clause[0].casefold()
+        subject = re.search(r'\b(?:die|alle|diese)\s+(?:inneren\s+)?(formen|rechtecke|kreise|dreiecke)\b', words)
+        if not (subject and
+                (re.search(r'\b(?:überlappen|überdecken)\s+(?:sich\s+)?teilweise\b', words) or
+                 re.search(r'\bteilweisen\s+überdeckungen\b', words))):
+            continue
+        enclosing = bool(re.search(r'\binneren\s+formen\b|\binnerhalb\s+des\s+(?:(?:äusseren|äußeren)\s+)?(?:kreises|rechtecks|quadrats)\b', words))
+        kind = {'rechtecke': 'rect', 'kreise': 'circle', 'dreiecke': 'triangle'}.get(subject[1])
+        members = [o['id'] for o in objects if o['kind'] in
+                   {'circle', 'ellipse', 'rect', 'square', 'rhombus', 'triangle'}
+                   and (enclosing or kind is None or o['kind'] == kind)]
+        if len(members) < 2:
+            continue
+        group = re.search(r'\b(zwei|drei|vier|[2-4])\s+getrennte\s+gruppen\b', words)
+        count = 1
+        if group:
+            count = int(group[1]) if group[1].isdigit() else {'zwei': 2, 'drei': 3, 'vier': 4}[group[1]]
+        relations.append(dict(kind='partial_overlap_group', objects=members,
+            inner=enclosing, groups=count,
+            evidence=[dict(start=clause.start(), end=clause.end(), text=clause[0])]))
+        covered.append((clause.start(), clause.end()))
+    pending = any(not any(a <= match.start() < b for a, b in covered)
+                  for match in re.finditer(r'\büberdeck\w*|\büberlapp\w*', text, re.I))
+    return relations, pending
+
+
+def silhouette(shape):
+    import cv2
+    import numpy as np
+    if not shape.get('paint_visible', True) or shape.get('fill_opacity', 1.) < .99:
+        raise ValueError('unsupported_overlap_paint')
+    fill = shape.get('paint', {}).get('fill', 'none').casefold()
+    if fill in {'none', 'transparent'}:
+        raise ValueError('unsupported_overlap_paint')
+    if fill.startswith('url('):
+        if not shape.get('fill_colors'):
+            raise ValueError('unsupported_overlap_paint')
+    else:
+        from PIL import ImageColor
+        if ImageColor.getcolor(fill, 'RGBA')[3] < 253:
+            raise ValueError('unsupported_overlap_paint')
+    if shape.get('_node') is not None and any(shape['_node'].get(k) for k in ('clip-path', 'mask', 'filter')):
+        raise ValueError('unsupported_overlap_effect')
+    angle = np.arange(256) * (2 * np.pi / 256)
+    if 'ellipse_axes' in shape:
+        points = np.column_stack((np.cos(angle), np.sin(angle))) @ shape['ellipse_axes'] + shape['center']
+    elif 'radius' in shape:
+        points = np.column_stack((np.cos(angle), np.sin(angle))) * shape['radius'] + shape['center']
+    else:
+        points = np.asarray(shape['points'])
+        node = shape.get('_node')
+        if node is not None and node.tag.rsplit('}', 1)[-1] == 'rect':
+            w, h = float(node.get('width')), float(node.get('height'))
+            rx = min(w / 2, float(node.get('rx', node.get('ry', '0'))))
+            ry = min(h / 2, float(node.get('ry', node.get('rx', '0'))))
+            if rx > 0 and ry > 0:
+                samples = []
+                for cx, cy, start in ((w-rx, h-ry, 0), (rx, h-ry, 90), (rx, ry, 180), (w-rx, ry, 270)):
+                    arc = np.deg2rad(np.linspace(start, start+90, 33))
+                    samples.extend(np.column_stack((cx+rx*np.cos(arc), cy+ry*np.sin(arc))))
+                local = np.asarray(samples)
+                points = points[0] + local[:, :1]/w*(points[1]-points[0]) + local[:, 1:]/h*(points[3]-points[0])
+    points = np.asarray(points, dtype=np.float32)
+    if len(points) < 3 or not cv2.isContourConvex(points):
+        raise ValueError('unsupported_overlap_silhouette')
+    return points
+
+
+def validate_overlap_group(shapes, relation):
+    import cv2
+    polygons = [silhouette(shape) for shape in shapes]
+    areas = [abs(cv2.contourArea(p)) for p in polygons]
+    def intersection(i, j):
+        return cv2.intersectConvexConvex(polygons[i], polygons[j])[0]
+    members = list(range(len(shapes)))
+    if relation['inner']:
+        enclosing = [i for i in members if all(i == j or
+            abs(intersection(i, j)-areas[j]) <= max(1e-5, areas[j]*1e-5) for j in members)]
+        if len(enclosing) != 1:
+            return False
+        members.remove(enclosing[0])
+    if len(members) < 2:
+        return False
+    edges = {i: set() for i in members}
+    for i in members:
+        for j in members:
+            if j <= i:
+                continue
+            area = intersection(i, j)
+            eps = max(1e-5, min(areas[i], areas[j])*1e-5)
+            if eps < area < min(areas[i], areas[j])-eps:
+                edges[i].add(j)
+                edges[j].add(i)
+    if any(not neighbours for neighbours in edges.values()):
+        return False
+    unseen, groups = set(members), 0
+    while unseen:
+        pending = [unseen.pop()]
+        groups += 1
+        while pending:
+            new = edges[pending.pop()] & unseen
+            unseen.difference_update(new)
+            pending.extend(new)
+    return groups == relation['groups']

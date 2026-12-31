@@ -33,6 +33,11 @@ def wait_until(predicate, timeout=5):
 
 @pytest.fixture
 def service(tmp_path, monkeypatch):
+    # This service test supplies its measured catalogue results in _refresh.
+    # Snapshot rendering is a separate integration boundary, not part of retry timing.
+    import src.imageConverterQualityStatus as export_status
+    monkeypatch.setattr(export_status, 'export_evidence', lambda *a, **kw:
+        dict(status='draft', description_contract=dict(overall_approval=False)))
     monkeypatch.setattr(gui, 'catalog_descriptions', lambda:{})
     jobs = gui.Jobs(tmp_path/'gui')
     root = tmp_path/'repo'

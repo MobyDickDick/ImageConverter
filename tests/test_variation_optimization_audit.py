@@ -202,6 +202,7 @@ def test_anonymous_original_through_real_gui_worker(tmp_path,monkeypatch):
         if result.get('geometric_draft'):
             assert result['quality']=='warning' and not result.get('description_error'),result
         else:
-            assert result['quality']=='passed',result
+            from tests.export_assertions import assert_measured_export
+            assert_measured_export(result)
     finally:
         jobs.close()

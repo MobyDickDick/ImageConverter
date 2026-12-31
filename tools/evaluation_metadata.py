@@ -106,6 +106,47 @@ def restore(studies, *, root=ROOT, registry=None):
     return count
 
 
+def ensure_file(path, *, root=ROOT):
+    """Restore one hash-pinned input on demand, never regenerate or overwrite it."""
+    root, folder, index_path = paths(root)
+    target = (root / path).resolve()
+    if target.is_file():
+        return target
+    if not target.is_relative_to(root / 'artifacts/evaluation') or not index_path.is_file():
+        raise FileNotFoundError(target)
+    relative = target.relative_to(root).as_posix()
+    index = json.loads(index_path.read_text(encoding='utf-8'))
+    study = next((entry for entry in index.values() if relative in entry['files']), None)
+    if study is None:
+        raise FileNotFoundError(target)
+    archive = folder / study['archive']
+    if archive.parent != folder:
+        raise ValueError('Invalid evidence archive')
+    with tarfile.open(archive, 'r:xz') as stream:
+        member = stream.getmember(relative)
+        if not member.isfile():
+            raise ValueError('Invalid evidence member')
+        data = stream.extractfile(member).read()
+    digest = study['files'][relative]['sha256']
+    if hashlib.sha256(data).hexdigest() != digest:
+        raise ValueError('Evidence hash mismatch: '+relative)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    # Exclusive create also preserves corrections made while the archive was read.
+    try:
+        with target.open('xb') as output:
+            output.write(data)
+    except FileExistsError:
+        return target
+    registry = os.environ.get('ICC_EVIDENCE_REGISTRY')
+    if registry:
+        registry = Path(registry)
+        owned = json.loads(registry.read_text(encoding='utf-8')) if registry.exists() else {}
+        owned[relative] = digest
+        registry.parent.mkdir(parents=True, exist_ok=True)
+        registry.write_text(json.dumps(owned), encoding='utf-8')
+    return target
+
+
 def release(registry, *, root=ROOT):
     root, _, index_path = paths(root)
     registry = Path(registry)

@@ -232,7 +232,7 @@ def test_cli_restarts_share_form_history_through_supervised_workers(tmp_path):
         log = tmp_path/(str(seed)+'.log')
         command = [sys.executable, '-u', '-m', 'src.imageCompositeConverter', str(inputs),
             '--descriptions-path', str(descriptions), '--output-dir', str(out),
-            '--start', 'sample', '--end', 'sample', '--execution-mode', 'semantic-only',
+            '--start', 'sample', '--end', 'sample', '--execution-mode', 'standard',
             '--search-seed', str(seed), '--search-min-seconds', '0',
             '--search-seconds', '20', '--search-max-seconds', '25',
             '--form-memory', str(history), '--fail-on-batch-failures', '--log-file', str(log)]

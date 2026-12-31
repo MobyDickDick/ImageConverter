@@ -2620,7 +2620,12 @@ def _writeAc08RegressionManifest(
 
 
 def _summarizePreviousGoodAc08Variants(reports_out_dir: str) -> dict[str, object]:
-    return imageCompositeConverterRemaining_helpers._summarizePreviousGoodAc08Variants(reports_out_dir)
+    _load_legacy_catalog_metadata()  # Explicit historical report, never conversion input.
+    previous = _syncRemainingRuntimeBindings()
+    try:
+        return imageCompositeConverterRemaining_helpers._summarizePreviousGoodAc08Variants(reports_out_dir)
+    finally:
+        _restoreRemainingRuntimeBindings(previous)
 
 
 def _writeAc08SuccessCriteriaReport(

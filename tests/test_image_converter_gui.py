@@ -731,6 +731,13 @@ def test_manual_export_recovers_best_rejected_journal_draft_once(jobs, job, monk
     assert not job['result'] and job['quality'] == 'unknown'
 
 
+def stub_export_approval(monkeypatch):
+    """Handoff transport tests use an already measured export, not a grammar fixture."""
+    import src.imageConverterQualityStatus as quality_status
+    monkeypatch.setattr(quality_status, 'export_evidence', lambda *a, **kw:
+        dict(status='passed', description_contract=dict(overall_approval=True)))
+
+
 def finished_svg(jobs, job, color='#225599'):
     from src.imageConverterSample import render_svg
     svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="32" height="24"><circle cx="16" cy="12" r="7" fill="{color}"/></svg>'
@@ -809,7 +816,8 @@ def test_picker_locations_are_separate_persistent_and_cancel_keeps_selection(job
     restored.close()
 
 
-def test_conversion_handoff_prepares_exact_svg_description_and_reuses_run(jobs, job):
+def test_conversion_handoff_prepares_exact_svg_description_and_reuses_run(jobs, job, monkeypatch):
+    stub_export_approval(monkeypatch)
     svg = finished_svg(jobs, job)
     workbench = gui.Workbench(jobs)
     report = workbench.from_job(job['id'])
@@ -827,7 +835,8 @@ def test_conversion_handoff_prepares_exact_svg_description_and_reuses_run(jobs, 
     assert error.value.status == 409
 
 
-def test_plan_b_handoff_uses_editor_description_instead_of_cached_task(jobs, job):
+def test_plan_b_handoff_uses_editor_description_instead_of_cached_task(jobs, job, monkeypatch):
+    stub_export_approval(monkeypatch)
     finished_svg(jobs, job)
     workbench = gui.Workbench(jobs)
     original = workbench.from_job(job['id'])
@@ -1012,6 +1021,7 @@ def test_cancel_stops_a_real_background_process(jobs, job):
 
 
 def test_routes_do_not_serve_arbitrary_files_or_cross_origin_requests(jobs, request, monkeypatch):
+    stub_export_approval(monkeypatch)
     from http.client import HTTPConnection
     import threading
 

@@ -1,0 +1,15 @@
+{
+  "tests/test_gui_vector_recovery.py": [
+    "tests/test_gui_vector_recovery.py::test_gui_stops_after_description_fit_even_with_remaining_time"
+  ],
+  "tests/test_svg_components.py": [
+    "tests/test_svg_components.py::test_real_motor_tube_conversion_passes_gui_worker_and_saved_svg_checks"
+  ],
+  "tests/test_image_composite_converter.py": [
+    "tests/test_image_composite_converter.py::test_convert_range_does_not_skip_variants_in_quality_passes",
+    "tests/test_image_composite_converter.py::test_convert_range_accepts_quality_pass_when_mean_delta2_improves",
+    "tests/test_image_composite_converter.py::test_convert_range_rejects_quality_pass_regression_and_keeps_previous_output",
+    "tests/test_image_composite_converter.py::test_summarize_previous_good_ac08_variants_detects_regressions",
+    "tests/test_image_composite_converter.py::test_ac08_semantic_anchor_variants_ac0812_only"
+  ]
+}

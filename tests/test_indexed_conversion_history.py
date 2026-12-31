@@ -187,7 +187,8 @@ def test_real_anonymous_worker_with_complete_user_description(tmp_path, monkeypa
             assert not result.get('description_error'), result
             assert not result.get('known_geometry_error'), result
         else:
-            assert result['quality'] == ('passed' if measured['passed'] else 'warning')
+            assert result['quality'] == ('passed' if measured['passed'] and
+                result['export_quality']['status'] == 'passed' else 'warning')
         (tmp_path/'result.json').write_text(json.dumps(result, indent=2), encoding='utf-8')
     finally:
         jobs.close()

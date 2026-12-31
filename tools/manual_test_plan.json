@@ -1,6 +1,6 @@
 {
   "new": [
-    "tests/test_failure_group_regressions.py"
+    "tests/test_ci_entry_regressions.py"
   ],
   "exclude_files": [
     "*plan_b*",

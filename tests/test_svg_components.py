@@ -200,7 +200,8 @@ def test_gui_starts_component_worker_with_current_svg_disabled(tmp_path, monkeyp
         started = manager.start(uploaded['id'], description, 'quick', use_current_svg=False)
         manager.threads[-1].join(timeout=30)
         result = manager.snapshot(started['id'])
-        assert result['status'] == 'done' and result['quality'] == 'passed', result
+        from tests.export_assertions import assert_measured_export
+        assert_measured_export(result)
         assert result['sample_report']['stop_reason'] == 'svg_components_composed'
         assert result['project_save']['status'] == 'saved'
     finally:
@@ -221,7 +222,8 @@ def test_real_motor_tube_conversion_passes_gui_worker_and_saved_svg_checks(tmp_p
         started = manager.start(uploaded['id'], description, 'quick', seed=42, use_current_svg=False)
         manager.threads[-1].join(timeout=60)
         result = manager.snapshot(started['id'])
-        assert result['status'] == 'done' and result['quality'] == 'passed', result
+        from tests.export_assertions import assert_measured_export
+        assert_measured_export(result)
         assert result['pixel_quality']['within_canvas']
         assert result['pixel_quality']['overlap_passed']
         assert result['sample_report']['components'][1]['placement'][2] > 2

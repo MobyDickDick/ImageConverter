@@ -288,7 +288,8 @@ def test_real_sample_run_follows_raster_and_next_attempt_reuses_saved_svg(manage
     started = manager.start(attached['id'],description,'quick')
     manager.threads[-1].join(60)
     result = manager.snapshot(started['id'])
-    assert result['status']=='done' and result['quality']=='passed',result
+    from tests.export_assertions import assert_measured_export
+    assert_measured_export(result)
     assert result['project_save']['status'] in {'unchanged', 'saved'}
     after_quality = gui.saved_svg_quality(manager.folder(result['id'])/'source.png',target)
     assert after_quality['passed'] and not gui.result_description_error(target, description)

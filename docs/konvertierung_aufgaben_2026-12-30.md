@@ -156,6 +156,11 @@ sperren die Freigabe; ihre allgemeine Konstruktion/Mutation/Endprüfung ist noch
 offen. Deshalb bleibt die Relations-Checkbox offen; KONS-03 ist noch nicht
 als vollständiges Paket abgeschlossen. Kein Gesamtlauf.
 
+CI-Ergänzung: teilweise Überlappungsgruppen werden jetzt mit nativen Silhouetten
+geprüft; offene Aussagen erhalten Entwürfe ohne Gesamtfreigabe. Allgemeine
+Farbsymmetrie und gerichtete Überdeckung bleiben offen. [Korrekturen und gezielte
+Prüfbelege](ci_korrekturen_2026-12-31.md).
+
 ### KONS-04 — Jede manuelle Vorlage weiterführen (P0; parallel zu KONS-03)
 
 - [ ] Alle vorhandenen manuellen Vorlagen inventarisieren, Herkunft/Revision sichern

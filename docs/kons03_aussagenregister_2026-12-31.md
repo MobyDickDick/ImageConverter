@@ -102,6 +102,12 @@ bereinigt. Fehlende Belege wurden als vorhandene kleine Datei ergänzt.
 
 ## Ansatzpunkte für eigene Anpassungen
 
+Ergänzung zur CI-Stabilisierung: teilweise Überlappungsgruppen werden jetzt in
+`imageCompositeConverterSurfaceRelations.py` kompiliert und an nativen Silhouetten
+geprüft. Offene Bedingungen erhalten einen Entwurf ohne Gesamtfreigabe.
+Gerichtete Überdeckung und allgemeine Farbsymmetrie bleiben offen.
+[Änderungen, Grenzen und gezielte Prüfbelege](ci_korrekturen_2026-12-31.md).
+
 - `src/imageConverterDescriptionContract.py`: sichtbare Wortzuordnung,
   Aussagenfelder und separate Mengenprüfung. Ein Wort nur dann freigeben, wenn
   auch seine Bedingung geprüft wird; eine Wortlistenergänzung allein ist kein

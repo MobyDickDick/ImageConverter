@@ -421,12 +421,17 @@ def description_scene(description, assertions, program=None):
                     relations.append(dict(relation,evidence=[dict(start=match.start(),end=match.end(),text=match[0])]))
     from src.iCCModules.imageCompositeConverterScopedFrames import parallel_frame_claims,unresolved_parallel
     frame_claims=parallel_frame_claims(description,objects)
+    from src.iCCModules.imageCompositeConverterSceneConstraints import _axis_scope_text
+    paint_scope_words = _axis_scope_text(description)
+    from src.iCCModules.imageCompositeConverterSurfaceRelations import overlap_claims
+    overlap, pending_overlap = overlap_claims(description, objects)
+    relations.extend(overlap)
     uncompiled = []
     for name, pattern in (('symmetry', r'\bsymmetr\w*|\bformsymmetrie\b|\bspiegelachse\w*'), ('parallel', r'\bparallel\w*'),
                           ('contact', r'\bberühr\w*|\bgemeinsam\w*\s+spitze'),
                           ('occlusion', r'\büberdeck\w*|\büberlapp\w*'),
                           ('paint_symmetry', r'\b(?:farbe|farbgebung)\b[^.;]*\bsymmetr\w*|\bfarbsymmetrie\b')):
-        pending=(bool(re.search(pattern, words)) if name in {'occlusion','paint_symmetry'} else
+        pending=(pending_overlap if name=='occlusion' else bool(re.search(pattern, paint_scope_words)) if name=='paint_symmetry' else
                  unresolved_symmetry(description,axes,relations) if name=='symmetry' else
                  unresolved_parallel(description,frame_claims) if name=='parallel' else unresolved_contact(description,relations))
         if pending and not (
@@ -905,8 +910,20 @@ def validate_scene_relations(svg, scene, tolerance=.01, *, compiled_only=False):
         return
     # Keep declared rectangles in relation matching. Only scenes without a
     # rectangular object may discard a colored canvas-sized backing.
+    if any(rel['kind'] == 'partial_overlap_group' for rel in relations):
+        from xml.etree import ElementTree as ET
+        from src.iCCModules.imageCompositeConverterSvgStyles import inline_simple_svg_styles
+        surface_nodes = list(ET.fromstring(inline_simple_svg_styles(svg)).iter())
+        if any(any(node.get(key) for key in ('clip-path', 'mask', 'filter')) or
+               re.search(r'(?:clip-path|mask|filter)\s*:', node.get('style', '')) for node in surface_nodes):
+            raise ValueError('unsupported_overlap_effect')
+        for node in surface_nodes:
+            if node.tag.rsplit('}', 1)[-1] == 'stop':
+                opacity = node.get('stop-opacity', '1')
+                if float(opacity.removesuffix('%')) / (100 if opacity.endswith('%') else 1) < .99:
+                    raise ValueError('unsupported_overlap_paint')
     shapes = native_scene_geometry(svg, ignore_canvas_background=not any(
-        obj['kind'] in {'rect', 'square'} for obj in scene['objects']))
+        obj['kind'] in {'rect', 'square'} for obj in scene['objects']), include_nodes=True)
     if scene.get('symmetry_axes'):
         from src.iCCModules.imageCompositeConverterSceneConstraints import validate_symmetry
         validate_symmetry(shapes,scene['symmetry_axes'],tolerance)
@@ -956,7 +973,15 @@ def validate_scene_relations(svg, scene, tolerance=.01, *, compiled_only=False):
         from src.iCCModules.imageCompositeConverterSceneConstraints import anchor as geometric_anchor
         return [geometric_anchor(shape,role)]
 
+    overlap_cache = {}
     def satisfied(rel, assigned):
+        if rel['kind'] == 'partial_overlap_group':
+            from src.iCCModules.imageCompositeConverterSurfaceRelations import validate_overlap_group
+            members = [shapes[assigned[key]] for key in rel['objects']]
+            identity = (tuple(sorted(s['physical'] for s in members)), rel['inner'], rel['groups'])
+            if identity not in overlap_cache:
+                overlap_cache[identity] = validate_overlap_group(members, rel)
+            return overlap_cache[identity]
         first, second = (shapes[assigned[key]] for key in rel['objects'])
         kind = rel['kind']
         if kind == 'axial':

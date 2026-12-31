@@ -86,6 +86,8 @@ def validate_manifest(manifest, root=ROOT, *, check_runtime=True):
                 x0, y0, x1, y1 = region['box']
                 if not 0 <= x0 < x1 <= 1 or not 0 <= y0 < y1 <= 1:
                     raise ValueError('Invalid frozen region')
+    from tools.evaluation_metadata import ensure_file
+    ensure_file(manifest['descriptions'], root=root)
     if sha(root/manifest['descriptions']) != manifest['descriptions_sha256']:
         raise ValueError('Changed frozen description table')
     if check_runtime:

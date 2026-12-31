@@ -150,6 +150,10 @@ def _checkpoint_row(app, spec, result, image):
                rgb_rmse_per_channel=math.sqrt(float(mean)/3.),
                params={'mode': result.get('source', 'validated_model')}, search_satisfactory=True,
                convergence='validated_checkpoint', diff_error_distribution_status='none')
+    from src.imageConverterDescriptionContract import cli_description_contract
+    cli_description_contract(row, filename=spec['filename'], descriptions_path=spec['csv_path'],
+        svg_path=None, svg_text=result['svg'], image=image[:, :, ::-1],
+        base_name_fn=app.getBaseNameFromFile)
     return row
 
 
@@ -516,7 +520,8 @@ class ImageDeadline:
             source_file_sha256=checked['source_file_hash'], source_pixels_sha256=checked.get('source'),
             strict_pixel_gate=checked['quality'], local_semantics_passed=True)
         self.best_row.update(svg_sha256=hashlib.sha256(target.read_bytes()).hexdigest(),
-                             source_file_sha256=checked['source_file_hash'], status='validated')
+                             source_file_sha256=checked['source_file_hash'],
+                             status='validated' if self.best_row.get('overall_approval') is True else 'draft')
 
     @staticmethod
     def _score(row):

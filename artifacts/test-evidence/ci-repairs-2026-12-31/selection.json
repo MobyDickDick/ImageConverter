@@ -1,0 +1,120 @@
+{
+  "tests/test_gui_vector_recovery.py": [
+    "tests/test_gui_vector_recovery.py::test_gui_stops_after_description_fit_even_with_remaining_time"
+  ],
+  "tests/test_form_strategy_memory.py": [
+    "tests/test_form_strategy_memory.py::test_cli_restarts_share_form_history_through_supervised_workers"
+  ],
+  "tests/test_conversion_deadline.py": [
+    "tests/test_conversion_deadline.py::test_production_cli_does_not_render_in_parent_reporting"
+  ],
+  "tests/test_indexed_conversion_history.py": [
+    "tests/test_indexed_conversion_history.py::test_real_anonymous_worker_with_complete_user_description"
+  ],
+  "tests/test_image_converter_gui.py": [
+    "tests/test_image_converter_gui.py::test_conversion_handoff_prepares_exact_svg_description_and_reuses_run",
+    "tests/test_image_converter_gui.py::test_plan_b_handoff_uses_editor_description_instead_of_cached_task",
+    "tests/test_image_converter_gui.py::test_routes_do_not_serve_arbitrary_files_or_cross_origin_requests"
+  ],
+  "tests/test_adaptive_catalogue.py": [
+    "tests/test_adaptive_catalogue.py::test_frozen_real_inputs_and_entire_visual_families_stay_separate",
+    "tests/test_adaptive_catalogue.py::test_live_catalogue_edits_do_not_change_frozen_study_input",
+    "tests/test_adaptive_catalogue.py::test_frozen_description_corruption_is_still_rejected"
+  ],
+  "tests/test_conversion_baseline.py": [
+    "tests/test_conversion_baseline.py::test_real_freeze_preserves_runtime_sources_whole_families_and_ap4",
+    "tests/test_conversion_baseline.py::test_historical_inputs_remain_verifiable_but_measurement_rejects_runtime_drift"
+  ],
+  "tests/test_storage_limits.py": [
+    "tests/test_storage_limits.py::test_historical_reports_are_restored_byte_for_byte_and_released_without_touching_inputs"
+  ],
+  "tests/test_general_scene_constraints.py": [
+    "tests/test_general_scene_constraints.py::test_paint_exception_does_not_turn_scene_symmetry_into_a_local_shape_claim"
+  ],
+  "tests/detailtests/test_test_impact_baseline.py": [
+    "tests/detailtests/test_test_impact_baseline.py::test_missing_corrupt_and_changed_environment_select_all"
+  ],
+  "tests/detailtests/test_pytest_timeouts.py": [
+    "tests/detailtests/test_pytest_timeouts.py::test_extended_profile_shards_cover_every_module_once"
+  ],
+  "tests/test_catalog_background_conversion.py": [
+    "tests/test_catalog_background_conversion.py::test_background_retry_links_same_input_for_visual_comparison",
+    "tests/test_catalog_background_conversion.py::test_defers_after_three_failures_then_resets_all_marks_and_repeats",
+    "tests/test_catalog_background_conversion.py::test_background_attempt_preserves_an_explicit_user_correction",
+    "tests/test_catalog_background_conversion.py::test_internal_color_comparison_does_not_abort_background_service",
+    "tests/test_catalog_background_conversion.py::test_gif_at_head_of_worklist_converts_and_other_images_continue",
+    "tests/test_catalog_background_conversion.py::test_invalid_reference_is_recorded_once_and_other_images_continue",
+    "tests/test_catalog_background_conversion.py::test_worker_description_mismatch_remains_retryable",
+    "tests/test_catalog_background_conversion.py::test_unrankable_status_is_excluded",
+    "tests/test_catalog_background_conversion.py::test_ranking_uses_worse_renderer_and_rejects_missing_or_nonfinite_metrics",
+    "tests/test_catalog_background_conversion.py::test_next_preview_obeys_deferrals_and_round_reset",
+    "tests/test_catalog_background_conversion.py::test_next_preview_explains_conditional_retry_while_current_attempt_runs",
+    "tests/test_catalog_background_conversion.py::test_existing_worklist_starts_without_any_catalog_measurement",
+    "tests/test_catalog_background_conversion.py::test_quality_index_is_reused_until_a_new_list_is_published",
+    "tests/test_catalog_background_conversion.py::test_resuming_validation_records_failure_once_before_selecting_next_image",
+    "tests/test_catalog_background_conversion.py::test_attempt_without_svg_never_triggers_catalog_measurement",
+    "tests/test_catalog_background_conversion.py::test_inspection_progress_and_log_are_visible_in_service_snapshot",
+    "tests/test_catalog_background_conversion.py::test_result_judges_the_new_svg_instead_of_an_older_passing_candidate",
+    "tests/test_catalog_background_conversion.py::test_last_result_is_visible_before_validation_and_survives_restart",
+    "tests/test_catalog_background_conversion.py::test_interrupted_validation_keeps_svg_without_claiming_success_or_failure",
+    "tests/test_catalog_background_conversion.py::test_stop_while_waiting_leaves_foreground_job_alone_and_allows_restart",
+    "tests/test_catalog_background_conversion.py::test_background_launches_while_workbench_is_busy",
+    "tests/test_catalog_background_conversion.py::test_stop_cancels_active_conversion_and_starts_no_next_image",
+    "tests/test_catalog_background_conversion.py::test_failure_stops_service_and_releases_catalog",
+    "tests/test_catalog_background_conversion.py::test_changed_source_is_never_converted",
+    "tests/test_catalog_background_conversion.py::test_invalid_profile_has_no_side_effects",
+    "tests/test_catalog_background_conversion.py::test_restarting_server_marks_service_interrupted",
+    "tests/test_catalog_background_conversion.py::test_deferred_marks_and_round_survive_stop_and_server_restart",
+    "tests/test_catalog_background_conversion.py::test_recomputes_best_failing_image_after_each_attempt",
+    "tests/test_catalog_background_conversion.py::test_background_candidates_require_both_renderers_before_catalog_admission",
+    "tests/test_catalog_background_conversion.py::test_real_reports_publish_fresh_background_candidate_and_new_pass",
+    "tests/test_catalog_background_conversion.py::test_stop_during_real_refresh_kills_child_and_preserves_last_report"
+  ],
+  "tests/test_description_statement_register.py": [
+    "tests/test_description_statement_register.py::test_register_keeps_source_text_objects_and_three_statuses",
+    "tests/test_description_statement_register.py::test_ambiguous_or_unknown_statements_block_approval_but_preserve_draft",
+    "tests/test_description_statement_register.py::test_independent_count_is_not_taken_from_compiler",
+    "tests/test_description_statement_register.py::test_missing_diagonal_blocks_approval_without_consulting_pixel_score",
+    "tests/test_description_statement_register.py::test_wrong_triangle_contact_is_not_accepted_as_a_pixel_match",
+    "tests/test_description_statement_register.py::test_form_symmetry_does_not_silently_prove_colour_symmetry",
+    "tests/test_description_statement_register.py::test_reference_derivation_and_pixel_colour_are_explicit",
+    "tests/test_description_statement_register.py::test_cli_uses_only_supplied_description_table_and_keeps_open_svg",
+    "tests/test_description_statement_register.py::test_pixel_passing_export_cannot_approve_an_open_statement",
+    "tests/test_description_statement_register.py::test_shared_relation_contract_survives_geometry_mutation_and_ranks_bad_contact_last",
+    "tests/test_description_statement_register.py::test_square_handle_and_shared_apex_are_checked_as_one_contact_assignment",
+    "tests/test_description_statement_register.py::test_uncompiled_overlap_is_visible_and_cannot_be_approved",
+    "tests/test_description_statement_register.py::test_xml_reference_resolution_precedes_geometry_and_exposes_cycles",
+    "tests/test_description_statement_register.py::test_unrecognized_curve_is_unchecked_not_a_proven_missing_object"
+  ],
+  "tests/test_failure_group_regressions.py": [
+    "tests/test_failure_group_regressions.py::test_complete_native_grammar_closes_existing_circle_line_statements",
+    "tests/test_failure_group_regressions.py::test_native_grammar_never_swallows_unhandled_additions",
+    "tests/test_failure_group_regressions.py::test_closed_native_proof_still_rejects_wrong_geometric_contacts",
+    "tests/test_failure_group_regressions.py::test_unspecified_plural_never_becomes_an_independent_count_of_one",
+    "tests/test_failure_group_regressions.py::test_windows_console_encoding_never_loses_unicode_log_or_conversion_result",
+    "tests/test_failure_group_regressions.py::test_geometry_only_native_contract_cannot_certify_colour_prose"
+  ],
+  "tests/test_partitioned_rhombus.py": [
+    "tests/test_partitioned_rhombus.py::test_real_gui_worker_converts_anonymous_upload_without_template"
+  ],
+  "tests/test_sample_alignment.py": [
+    "tests/test_sample_alignment.py::test_gui_sample_conversion_uses_the_whole_assembly"
+  ],
+  "tests/test_current_svg_reuse.py": [
+    "tests/test_current_svg_reuse.py::test_real_sample_run_follows_raster_and_next_attempt_reuses_saved_svg"
+  ],
+  "tests/test_svg_components.py": [
+    "tests/test_svg_components.py::test_gui_starts_component_worker_with_current_svg_disabled",
+    "tests/test_svg_components.py::test_real_motor_tube_conversion_passes_gui_worker_and_saved_svg_checks"
+  ],
+  "tests/test_sample_frame_inset.py": [
+    "tests/test_sample_frame_inset.py::test_gui_worker_corrects_a_frame_in_an_uploaded_sample"
+  ],
+  "tests/test_similarity_references.py": [
+    "tests/test_similarity_references.py::test_references_convert_through_real_gui_worker",
+    "tests/test_similarity_references.py::test_sample_gui_worker_receives_and_logs_resolved_references"
+  ],
+  "tests/test_variation_optimization_audit.py": [
+    "tests/test_variation_optimization_audit.py::test_anonymous_original_through_real_gui_worker"
+  ]
+}

@@ -72,6 +72,30 @@ class ModelSelection:
     def consider(self, model, candidate):
         if candidate.get('valid') is False:
             return ModelOutcome('exhausted', model, reason='model_rejected')
+        description_gaps = []
+        def validate_supported(content):
+            claims = self.assertions
+            try:
+                validate_svg_assertions(content, claims)
+                return
+            except DescriptionRejected as exc:
+                reason = str(exc)
+                prefix = 'primitive_relation:description_scene:'
+                if not reason.startswith(prefix):
+                    raise
+                gap = reason[len(prefix):]
+                if not gap.startswith(('uncompiled_relations:', 'unsupported_overlap_')):
+                    raise
+                partial = deepcopy(claims)
+                scene = partial['description_scene']
+                scene['uncompiled_relations'] = []
+                if gap.startswith('unsupported_overlap_'):
+                    # Remove only the unsupported surface condition. All other
+                    # object, paint, native-model and relation checks still run.
+                    scene['relations'] = [r for r in scene['relations'] if r['kind'] != 'partial_overlap_group']
+                validate_svg_assertions(content, partial)
+                if reason not in description_gaps:
+                    description_gaps.append(reason)
         try:
             svg = candidate['svg']
             root = ET.fromstring(svg)
@@ -81,11 +105,11 @@ class ModelSelection:
             rejected = pixel_copy_reason(root)
             if rejected:
                 raise ValueError(rejected)
-            validate_svg_assertions(svg, self.assertions)
+            validate_supported(svg)
             from src.iCCModules.imageCompositeConverterCanvas import contain_observed_svg
             h, w = self.image.shape[:2]
             svg = contain_observed_svg(svg, self.image)
-            validate_svg_assertions(svg, self.assertions)
+            validate_supported(svg)
             # Compare actual saved bytes against the source, never a model's
             # claimed error or its potentially masked/stale returned raster.
             with candidate_scope(self.scope, model):
@@ -100,13 +124,15 @@ class ModelSelection:
             return ModelOutcome('exhausted', model, reason='candidate_rejected:'+str(exc))
         full = self.scope == 'full_scene' and (
             self.session is None or self.session.is_reference(self.image))
-        passed = bool(full and quality['passed'])
+        passed = bool(full and quality['passed'] and not description_gaps)
         # A fitter's explicit failed model gate cannot be promoted by pixels.
         if candidate.get('model_passed') is False:
             return ModelOutcome('exhausted', model, reason='model_rejected')
         result = deepcopy(candidate)
         result.update(svg=svg, rendered=raster.copy(), selection_quality=quality,
                       model_state='passed' if passed else 'draft')
+        if description_gaps:
+            result['description_gaps'] = description_gaps
         result['selection_error'] = float(quality['normalized_mse'])
         result['error'] = (float(self.error_fn(self.image, raster)) if self.error_fn is not None
                            else result['selection_error'])
