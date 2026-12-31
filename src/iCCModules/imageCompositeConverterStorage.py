@@ -1,12 +1,12 @@
 """Small, explicit storage limits for generated converter data.
 
-User inputs and exports are never eviction candidates. At a full budget a new
+User inputs and exports are never eviction candidates. At a full result budget a new
 conversion is rejected; observers stop recording, while the current best SVG
 can still be delivered. Limits are decimal bytes, as in KONS-08.
 """
 from __future__ import annotations
 
-from functools import wraps
+from functools import lru_cache, wraps
 import gzip
 import json
 import os
@@ -15,8 +15,9 @@ import shutil
 import threading
 import time
 
-PROJECT_BYTES = 200_000_000
-OUTPUT_BYTES = 32_000_000
+PROJECT_BYTES = 100_000_000  # Aggregate generated results; retained compatibility name.
+OUTPUT_BYTES = 100_000_000
+TEMPORARY_BYTES = 100_000_000
 JOURNAL_BYTES = 256_000
 ATTEMPT_BYTES = 1_000_000
 FREE_BYTES = 64_000_000
@@ -24,6 +25,56 @@ ROOT = Path(__file__).resolve().parents[2]
 WORKING_RESERVE_BYTES = 20_000_000
 _lock = threading.RLock()
 _runtime = threading.local()
+
+
+def stored_size(path, stat):
+    """Count losslessly NTFS-compressed payload by its stored size on Windows."""
+    if os.name == 'nt' and getattr(stat, 'st_file_attributes', 0) & 0x800:
+        return _compressed_size(os.path.abspath(path), stat.st_size, stat.st_mtime_ns,
+                                stat.st_file_attributes)
+    return stat.st_size
+
+
+@lru_cache(maxsize=100000)
+def _compressed_size(path, size, modified, attributes):
+    """Unchanged compressed files need no repeated native size query."""
+    if os.name == 'nt':
+        import ctypes
+        from ctypes import wintypes
+        function = ctypes.windll.kernel32.GetCompressedFileSizeW
+        function.argtypes = [wintypes.LPCWSTR, ctypes.POINTER(wintypes.DWORD)]
+        function.restype = wintypes.DWORD
+        high = wintypes.DWORD()
+        low = function(path, ctypes.byref(high))
+        if low != 0xFFFFFFFF:
+            return min(size, (high.value << 32) | low)
+    return size
+
+
+def compress_results(root=ROOT):
+    """Use transparent NTFS compression: paths and uncompressed bytes stay intact.
+
+    Directories inherit compression for future results. Unsupported volumes are
+    left unchanged; capacity checks continue to enforce their actual size.
+    """
+    if os.name != 'nt':
+        return
+    import subprocess
+    root = Path(root).resolve()
+    for name in ('converted_images', 'gui', 'gui-free-search', 'evaluation',
+                 'test-evidence', 'catalog_inventory', 'preserved_gui'):
+        directory = root / 'artifacts' / name
+        if not directory.is_dir() or directory.is_symlink() or getattr(directory.lstat(), 'st_file_attributes', 0) & 0x400:
+            continue
+        # Never let COMPACT's recursive mode reach a linked external directory.
+        if any(p.is_symlink() or getattr(p.lstat(), 'st_file_attributes', 0) & 0x400 for p in directory.rglob('*')):
+            continue
+        try:
+            subprocess.run(['compact.exe', '/C', '/I', '/Q', f'/S:{directory}'],
+                           cwd=directory, stdout=subprocess.DEVNULL,
+                           stderr=subprocess.DEVNULL, timeout=30, check=False)
+        except (OSError, subprocess.TimeoutExpired):
+            continue
 
 
 def compact_report(value):
@@ -68,7 +119,7 @@ def read_json_document(path, default=None):
         return json.load(stream)
 
 
-def tree_bytes(root, *, project=False):
+def tree_bytes(root, *, project=False, generated=False):
     root = Path(root)
     total = 0
     if not root.exists():
@@ -82,14 +133,35 @@ def tree_bytes(root, *, project=False):
                     if entry.is_symlink():
                         continue
                     if entry.is_dir(follow_symlinks=False):
+                        if generated and (
+                            entry.name in {'.git', '.venv', 'venv', 'vendor', 'node_modules', '__pycache__'}
+                            or Path(entry.path).relative_to(root).as_posix() in {
+                                'src', 'tools', 'tests', 'web', 'docs', 'config', 'in',
+                                '.github', '.vscode', '.tmp', '.pytest_cache',
+                                'artifacts/images_to_convert', 'artifacts/samples',
+                                'artifacts/descriptions', 'artifacts/deleted_samples',
+                                'artifacts/regression_baseline', 'artifacts/preserved_checkouts',
+                            }
+                        ):
+                            continue
                         # Installed tools stay excluded in disposable nested
                         # checkouts too, not just in the main project root.
                         if project and entry.name in {'.git', '.venv', 'venv', 'vendor'}:
                             continue
                         stack.append(entry.path)
                     elif entry.is_file(follow_symlinks=False):
+                        if generated and (
+                            Path(entry.name).suffix.lower() in {'.py', '.js', '.cjs', '.ts', '.md', '.bat', '.cmd', '.pyc'}
+                            or entry.name in {'source.png', 'sample.svg', 'UPLOAD.png', 'description.csv', 'description.txt', 'preview-description.txt'}
+                            or (Path(entry.path).parent == ROOT / 'artifacts/preserved_gui'
+                                and entry.name in {'jobs.jsonl.gz', 'jobs.jsonl.xz', 'evaluation-inputs.zip'})
+                            or (Path(entry.path).parent == root and root == ROOT
+                                and Path(entry.name).suffix.lower() in {'.png', '.jpg', '.jpeg', '.bmp', '.gif', '.webp', '.tiff', '.svg'})
+                        ):
+                            continue
                         try:
-                            total += entry.stat(follow_symlinks=False).st_size
+                            stat = entry.stat(follow_symlinks=False)
+                            total += stored_size(entry.path, stat) if generated else stat.st_size
                         except FileNotFoundError:
                             pass
         except FileNotFoundError:
@@ -97,12 +169,12 @@ def tree_bytes(root, *, project=False):
     return total
 
 
-def ensure_capacity(directory, additional=0):
-    """Check current output bytes; periodically refresh other project data.
+def ensure_capacity(directory, additional=0, *, input_bytes=0):
+    """Check generated results or temporary data against independent budgets.
 
-    Scandir reuses Windows directory-entry metadata. Only the current output
-    changes on every write; rescanning all uploads/fixtures then would consume
-    the conversion budget itself. A new conversion always resets the snapshot.
+    Authored inputs, descriptions, code and installed dependencies are exempt.
+    Scandir reuses Windows metadata; other result folders are refreshed every
+    ten seconds. A new conversion always resets the snapshot.
     """
     directory = Path(directory).resolve()
     if directory.is_relative_to(ROOT):
@@ -113,23 +185,43 @@ def ensure_capacity(directory, additional=0):
         existing = existing.parent
     if shutil.disk_usage(existing).free < FREE_BYTES + additional:
         raise StorageLimitError('Zu wenig freier Speicher; Konvertierung sicher angehalten.')
-    output_size = tree_bytes(directory)
-    if output_size + additional > OUTPUT_BYTES:
-        raise StorageLimitError('Ausgabebudget (32 MB) erreicht. Ergebnisse sichern und Hilfsdaten bereinigen.')
+    additional = max(0, additional - input_bytes)
+    inside = directory.is_relative_to(ROOT)
+    temporary = inside and directory.is_relative_to(ROOT / '.tmp')
+    output_size = tree_bytes(directory, project=temporary, generated=inside and not temporary)
+    if not inside and output_size + additional > OUTPUT_BYTES:
+        raise StorageLimitError('Ausgabebudget (100 MB) erreicht. Ergebnisse sichern und Hilfsdaten bereinigen.')
     if not directory.is_relative_to(ROOT):
         return
     cache = getattr(_runtime, 'capacity_cache', None)
-    key = (ROOT, directory)
+    budget_root = ROOT / '.tmp' if temporary else ROOT
+    key = (ROOT, directory, temporary)
     if not cache or cache['key'] != key or time.monotonic() - cache['checked'] >= 10.:
-        cache = dict(key=key, other=max(0, tree_bytes(ROOT, project=True) - output_size), checked=time.monotonic())
+        cache = dict(key=key, other=max(0, tree_bytes(budget_root, project=temporary, generated=not temporary) - output_size), checked=time.monotonic())
+        if not temporary:
+            temporary_size = tree_bytes(ROOT / '.tmp', project=True)
+            if temporary_size > TEMPORARY_BYTES:
+                from src.imageConverterTemporary import clean_temporary
+                clean_temporary(ROOT, force=True)
+                if tree_bytes(ROOT / '.tmp', project=True) > TEMPORARY_BYTES:
+                    raise StorageLimitError('Temporärbudget (100 MB) erreicht. Aktive oder geschützte Temporärdaten bleiben erhalten.')
         _runtime.capacity_cache = cache
-    if cache['other'] + output_size + additional > PROJECT_BYTES:
+    limit = TEMPORARY_BYTES if temporary else PROJECT_BYTES
+    if cache['other'] + output_size + additional > limit:
         from src.imageConverterTemporary import clean_temporary
         clean_temporary(ROOT, force=True)
-        cache['other'] = max(0, tree_bytes(ROOT, project=True) - output_size)
+        output_size = tree_bytes(directory, project=temporary, generated=not temporary)
+        cache['other'] = max(0, tree_bytes(budget_root, project=temporary, generated=not temporary) - output_size)
         cache['checked'] = time.monotonic()
-        if cache['other'] + output_size + additional > PROJECT_BYTES:
-            raise StorageLimitError('Projektbudget (200 MB ohne Git/Programme) erreicht. Keine weitere Konvertierung gestartet.')
+        if not temporary and cache['other'] + output_size + additional > limit:
+            if time.monotonic() - getattr(_runtime, 'last_compression', float('-inf')) >= 60:
+                compress_results(ROOT)
+                _runtime.last_compression = time.monotonic()
+            output_size = tree_bytes(directory, generated=True)
+            cache['other'] = max(0, tree_bytes(ROOT, generated=True) - output_size)
+        if cache['other'] + output_size + additional > limit:
+            kind = 'Temporärbudget' if temporary else 'Resultatbudget'
+            raise StorageLimitError(f'{kind} (100 MB) erreicht. Ergebnisse sichern und Hilfsdaten bereinigen.')
 
 
 def append_bounded(path, text, *, limit=JOURNAL_BYTES, priority=False):

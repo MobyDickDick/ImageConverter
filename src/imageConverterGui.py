@@ -654,7 +654,8 @@ class Jobs:
         background.save(normalized, format="PNG")
         normalized_data = normalized.getvalue()
         with self.lock:
-            ensure_capacity(self.directory, additional=len(normalized_data) + 256_000)
+            ensure_capacity(self.directory, additional=len(normalized_data) + 256_000,
+                            input_bytes=len(normalized_data))
             source_sha256 = hashlib.sha256(
                 f'{background.width}x{background.height}:'.encode()+background.tobytes()).hexdigest()
             previous = next((job for job in sorted(self.jobs.values(), key=lambda j:j.get('description_saved_at', j.get('started', j['created'])), reverse=True)
@@ -981,7 +982,8 @@ class Jobs:
             # Reserve time for a useful visual draft if a strict model fails.
             reserve = min(10., PROFILES[job['profile']][1] / 4) if relaxed else 0.
             model_deadline = deadline - reserve
-            ensure_capacity(self.directory, additional=(folder / "source.png").stat().st_size)
+            source_bytes = (folder / "source.png").stat().st_size
+            ensure_capacity(self.directory, additional=source_bytes, input_bytes=source_bytes)
             input_dir.mkdir()
             shutil.copyfile(folder / "source.png", input_dir / "UPLOAD.png")
             descriptions = folder / "description.csv"
@@ -1250,7 +1252,7 @@ class Jobs:
                 raise RequestError("Bitte zuerst die laufende Konvertierung beenden.", 409)
             prepared = None
             if data is not None:
-                ensure_capacity(self.directory, additional=len(data) + 256_000)
+                ensure_capacity(self.directory, additional=len(data) + 256_000, input_bytes=len(data))
                 try:
                     prepared = prepare_sample(data, job["width"], job["height"])
                 except (ValueError, SyntaxError) as exc:

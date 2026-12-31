@@ -129,7 +129,7 @@ def test_upload_reserves_actual_normalized_png_before_creating_a_job(tmp_path, m
     with Image.open(io.BytesIO(data)) as source:
         source.convert('RGB').save(normalized, format='PNG')
     assert len(normalized.getvalue()) > len(data)
-    limit = 256_000 + (len(data) + len(normalized.getvalue())) // 2
+    limit = 255_999  # Metadata reservation still applies; the uploaded input is exempt.
     monkeypatch.setattr(storage, 'ROOT', tmp_path)
     monkeypatch.setattr(storage, 'OUTPUT_BYTES', limit)
     monkeypatch.setattr(storage, 'PROJECT_BYTES', limit)
@@ -177,10 +177,10 @@ def test_full_budget_rejects_new_work_without_deleting_user_files(tmp_path, monk
     monkeypatch.setattr(storage, 'ROOT', tmp_path)
     monkeypatch.setattr(storage, 'PROJECT_BYTES', 100)
     monkeypatch.setattr(storage, 'OUTPUT_BYTES', 100)
-    original = tmp_path / 'original.png'
+    original = tmp_path / 'result.bin'
     original.write_bytes(b'x' * 90)
     output = tmp_path / 'output'
-    with pytest.raises(storage.StorageLimitError, match='Projektbudget'):
+    with pytest.raises(storage.StorageLimitError, match='Resultatbudget'):
         storage.ensure_capacity(output, 11)
     assert original.read_bytes() == b'x' * 90 and not output.exists()
 
@@ -189,14 +189,14 @@ def test_current_output_growth_is_counted_between_project_snapshots(tmp_path, mo
     monkeypatch.setattr(storage, 'ROOT', tmp_path)
     monkeypatch.setattr(storage, 'PROJECT_BYTES', 100)
     monkeypatch.setattr(storage, 'OUTPUT_BYTES', 100)
-    (tmp_path / 'original.png').write_bytes(b'x' * 50)
+    (tmp_path / 'result.bin').write_bytes(b'x' * 50)
     output = tmp_path / 'output'
     output.mkdir()
     storage.ensure_capacity(output, 25)
     (output / 'generated.svg').write_bytes(b'y' * 30)
-    with pytest.raises(storage.StorageLimitError, match='Projektbudget'):
+    with pytest.raises(storage.StorageLimitError, match='Resultatbudget'):
         storage.ensure_capacity(output, 21)
-    assert (tmp_path / 'original.png').read_bytes() == b'x' * 50
+    assert (tmp_path / 'result.bin').read_bytes() == b'x' * 50
 
 
 def test_installed_dependencies_and_git_are_the_only_project_exclusions(tmp_path):
@@ -217,13 +217,14 @@ def test_nested_installed_programs_do_not_block_conversion_but_tmp_data_counts(t
         folder.mkdir(parents=True)
         (folder / 'installed-program').write_bytes(b'x' * 200)
     (checkout / 'report.json').write_bytes(b'x' * 20)
-    (tmp_path / 'original.png').write_bytes(b'x' * 50)
+    (tmp_path / 'result.bin').write_bytes(b'x' * 50)
     assert storage.tree_bytes(tmp_path, project=True) == 70
     output = tmp_path / 'output'
     storage.ensure_capacity(output, 25)
-    with pytest.raises(storage.StorageLimitError, match='Projektbudget'):
-        storage.ensure_capacity(output, 31)
-    assert (tmp_path / 'original.png').read_bytes() == b'x' * 50
+    storage.ensure_capacity(output, 31)  # Temporary files use their own budget.
+    with pytest.raises(storage.StorageLimitError, match='Resultatbudget'):
+        storage.ensure_capacity(output, 51)
+    assert (tmp_path / 'result.bin').read_bytes() == b'x' * 50
 
 
 def test_history_database_stops_at_its_size_limit_and_remains_readable(tmp_path):
@@ -418,3 +419,70 @@ def test_failed_rest_selection_never_claims_passed_or_excluded_cases(tmp_path):
     previous = {'results': [dict(nodeid=f'tests/test_a.py::{name}', status=status)
                             for name, status in [('good', 'passed'), ('bad', 'failed'), ('excluded', 'failed')]]}
     assert failed_selection(previous, ['tests/test_a.py'], plan) == {'tests/test_a.py': ['tests/test_a.py::bad']}
+
+
+def test_results_exclude_authored_material_and_use_separate_temporary_budget(tmp_path, monkeypatch):
+    monkeypatch.setattr(storage, 'ROOT', tmp_path)
+    monkeypatch.setattr(storage, 'PROJECT_BYTES', 100)
+    monkeypatch.setattr(storage, 'OUTPUT_BYTES', 100)
+    monkeypatch.setattr(storage, 'TEMPORARY_BYTES', 100)
+    for relative in ('src/code.py', 'docs/description.md', 'artifacts/images_to_convert/a.png',
+                     'artifacts/descriptions/a.csv', 'artifacts/samples/a.svg',
+                     'artifacts/gui/job/source.png', 'artifacts/gui/job/sample.svg'):
+        path = tmp_path / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b'x' * 1000)
+    temporary = tmp_path / '.tmp/work'
+    temporary.mkdir(parents=True)
+    (temporary / 'data.bin').write_bytes(b'x' * 90)
+    output = tmp_path / 'artifacts/gui/job'
+    storage.ensure_capacity(output, 90)
+    (output / 'result.svg').write_bytes(b'x' * 90)
+    remaining = 100 - storage.tree_bytes(tmp_path / '.tmp', project=True)
+    storage.ensure_capacity(temporary, remaining)
+    with pytest.raises(storage.StorageLimitError, match='Temporärbudget'):
+        storage.ensure_capacity(temporary, remaining + 1)
+    with pytest.raises(storage.StorageLimitError, match='budget'):
+        storage.ensure_capacity(output, 11)
+    (temporary / 'data.bin').write_bytes(b'x' * 101)
+    storage._runtime.capacity_cache = None
+    with pytest.raises(storage.StorageLimitError, match='Temporärbudget'):
+        storage.ensure_capacity(output)
+
+
+def test_result_budget_is_shared_across_jobs(tmp_path, monkeypatch):
+    monkeypatch.setattr(storage, 'ROOT', tmp_path)
+    monkeypatch.setattr(storage, 'PROJECT_BYTES', 100)
+    monkeypatch.setattr(storage, 'OUTPUT_BYTES', 100)
+    previous = tmp_path / 'artifacts/gui/old'
+    previous.mkdir(parents=True)
+    (previous / 'result.svg').write_bytes(b'x' * 90)
+    with pytest.raises(storage.StorageLimitError, match='Resultatbudget'):
+        storage.ensure_capacity(tmp_path / 'artifacts/gui/new', 11)
+    assert (previous / 'result.svg').read_bytes() == b'x' * 90
+
+
+def test_input_reservation_checks_free_disk_but_exempts_result_quota(tmp_path, monkeypatch):
+    monkeypatch.setattr(storage, 'ROOT', tmp_path)
+    monkeypatch.setattr(storage, 'PROJECT_BYTES', 100)
+    monkeypatch.setattr(storage, 'OUTPUT_BYTES', 100)
+    storage.ensure_capacity(tmp_path / 'output', 1000, input_bytes=1000)
+    monkeypatch.setattr(storage.shutil, 'disk_usage', lambda path: type('Usage', (), {'free': storage.FREE_BYTES + 999})())
+    with pytest.raises(storage.StorageLimitError, match='freier Speicher'):
+        storage.ensure_capacity(tmp_path / 'output', 1000, input_bytes=1000)
+
+
+def test_transparent_compression_preserves_result_bytes(tmp_path):
+    if storage.os.name != 'nt':
+        pytest.skip('NTFS compression requires Windows')
+    directory = tmp_path / 'artifacts/converted_images'
+    directory.mkdir(parents=True)
+    path = directory / 'result.svg'
+    original = b'<svg>' + b' repeated vector coordinates ' * 10000 + b'</svg>'
+    path.write_bytes(original)
+    storage.compress_results(tmp_path)
+    assert path.read_bytes() == original
+    size = storage.stored_size(path, path.stat())
+    if size == len(original):
+        pytest.skip('Transparent compression unavailable on this volume')
+    assert 0 < size < len(original)
