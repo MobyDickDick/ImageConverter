@@ -528,6 +528,35 @@ def _validate_explicit_counts(root, claims):
             raise DescriptionRejected(f"object_count:{assertion['kind']}:{assertion['count']}:{actual}")
 
 
+def validate_supported_svg_assertions(svg, assertions):
+    """Validate every translated condition; return explicit gaps for a draft.
+
+    This does not grant description approval. Inventory errors and broken known
+    geometry still raise, exactly as in the strict public validator.
+    """
+    from copy import deepcopy
+    claims, gaps = assertions, []
+    for _ in range(3):
+        try:
+            validate_svg_assertions(svg, claims)
+            return gaps
+        except DescriptionRejected as exc:
+            reason = str(exc)
+            prefix = 'primitive_relation:description_scene:'
+            if not reason.startswith(prefix):
+                raise
+            gap = reason[len(prefix):]
+            if not gap.startswith(('uncompiled_relations:', 'unsupported_overlap_')) or reason in gaps:
+                raise
+            claims = deepcopy(claims)
+            scene = claims['description_scene']
+            scene['uncompiled_relations'] = []
+            if gap.startswith('unsupported_overlap_'):
+                scene['relations'] = [r for r in scene['relations'] if r['kind'] != 'partial_overlap_group']
+            gaps.append(reason)
+    raise DescriptionRejected('unsupported_description_checks')
+
+
 def validate_svg_assertions(svg: str, assertions: dict | None) -> None:
     # A direct text prohibition remains actionable even when another relation
     # is unresolved or its objects are missing from a failed draft.

@@ -1,0 +1,9 @@
+{
+  "tests/test_image_converter_sample.py": [
+    "tests/test_image_converter_sample.py::test_matching_sample_never_gets_worse_and_reports_description_conflict",
+    "tests/test_image_converter_sample.py::test_sample_refinement_measurably_improves_pixels_and_preserves_input"
+  ],
+  "tests/test_native_evaluation_protocol.py": [
+    "tests/test_native_evaluation_protocol.py::test_normal_isolated_evaluation_matches_sample_renderer_and_closes_cleanly"
+  ]
+}

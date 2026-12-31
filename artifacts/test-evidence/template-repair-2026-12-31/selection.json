@@ -1,0 +1,49 @@
+{
+  "tests/test_simple_form_representation.py": [
+    "tests/test_simple_form_representation.py::test_quantities_and_negative_clauses_are_kept_separate",
+    "tests/test_simple_form_representation.py::test_declared_plus_minus_bars_are_parts_of_symbols_not_extra_full_lines",
+    "tests/test_simple_form_representation.py::test_continuous_polyline_is_not_misread_as_one_straight_object",
+    "tests/test_simple_form_representation.py::test_one_described_object_cannot_be_twenty_native_patches"
+  ],
+  "tests/test_description_scene.py": [
+    "tests/test_description_scene.py::test_composite_handles_obey_negation_and_additive_declarations",
+    "tests/test_description_scene.py::test_equivalent_references_do_not_declare_new_objects",
+    "tests/test_description_scene.py::test_conflicting_reference_counts_are_visible_and_block_full_acceptance",
+    "tests/test_description_scene.py::test_evidence_offsets_refer_to_original_case_sensitive_input",
+    "tests/test_description_scene.py::test_uncompiled_relations_remain_explicit_in_partial_general_programs"
+  ],
+  "tests/test_native_evaluation_protocol.py": [
+    "tests/test_native_evaluation_protocol.py::test_normal_isolated_evaluation_matches_sample_renderer_and_closes_cleanly",
+    "tests/test_native_evaluation_protocol.py::test_preparation_handshake_is_reused_without_resending_reference"
+  ],
+  "tests/test_native_template_refinement.py": [
+    "tests/test_native_template_refinement.py::test_reported_template_allows_construction_edits_through_existing_gates",
+    "tests/test_native_template_refinement.py::test_reported_template_is_scheduled_before_draft_without_catalogue_identity",
+    "tests/test_native_template_refinement.py::test_gradient_refinement_improves_rendered_pixels_without_rebuilding_scene"
+  ],
+  "tests/test_sample_preview_incumbent.py": [
+    "tests/test_sample_preview_incumbent.py::test_reported_editor_template_satisfies_its_inventory",
+    "tests/test_sample_preview_incumbent.py::test_preview_does_not_trade_away_the_supplied_pixel_baseline"
+  ],
+  "tests/test_gui_preview.py": [
+    "tests/test_gui_preview.py::test_sample_renderer_publishes_without_a_second_render",
+    "tests/test_gui_preview.py::test_publishes_only_improving_native_candidates",
+    "tests/test_gui_preview.py::test_better_contours_cannot_publish_an_unverified_inventory",
+    "tests/test_gui_preview.py::test_preview_before_a_description_is_not_a_complete_conversion_pass",
+    "tests/test_gui_preview.py::test_preview_validation_rechecks_changed_svg_and_assertions"
+  ],
+  "tests/test_image_converter_sample.py": [
+    "tests/test_image_converter_sample.py::test_sample_refinement_measurably_improves_pixels_and_preserves_input",
+    "tests/test_image_converter_sample.py::test_matching_sample_never_gets_worse_and_reports_description_conflict",
+    "tests/test_image_converter_sample.py::test_pixel_passing_deformed_sample_is_rejected_by_its_head_contract"
+  ],
+  "tests/test_search_portfolio.py": [
+    "tests/test_search_portfolio.py::test_joint_restart_escapes_coordinate_trap_and_has_a_shared_budget",
+    "tests/test_search_portfolio.py::test_only_validated_pixel_pass_updates_strategy_history",
+    "tests/test_search_portfolio.py::test_pending_proposals_are_saved_without_becoming_validated_memory"
+  ],
+  "tests/test_description_statement_register.py": [
+    "tests/test_description_statement_register.py::test_form_symmetry_does_not_silently_prove_colour_symmetry",
+    "tests/test_description_statement_register.py::test_pixel_passing_export_cannot_approve_an_open_statement"
+  ]
+}

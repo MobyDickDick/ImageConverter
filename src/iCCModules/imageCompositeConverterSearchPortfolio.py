@@ -16,6 +16,7 @@ from functools import wraps
 import hashlib
 import json
 import math
+import os
 from pathlib import Path
 import random
 import time
@@ -248,7 +249,17 @@ def progress(source, **values):
         return
     record = dict(source=source, **values)
     if config['mode'] == 'portfolio' and not values.get('event', '').startswith('candidate_'):
-        print('[Search] '+json.dumps(record, ensure_ascii=False, allow_nan=False), flush=True)
+        event = values.get('event', '')
+        terminal = event.endswith('_finished') or event == 'model_outcome'
+        now = time.monotonic()
+        previous = config.setdefault('console_progress_at', {})
+        verbose = os.environ.get('ICC_VERBOSE_SEARCH_LOG') == '1'
+        if verbose or terminal or now-previous.get(event, -math.inf) >= 5.:
+            previous[event] = now
+            visible = record if verbose else {key: value for key, value in record.items() if key in {
+                'source','event','model','state','reason','stop_reason','elapsed_seconds',
+                'evaluations','renderings','candidate_evaluations','best_error','selected_model'}}
+            print('[Search] '+json.dumps(visible, ensure_ascii=False, allow_nan=False), flush=True)
     if config['directory']:
         config['directory'].mkdir(parents=True, exist_ok=True)
         if not config.get('journal'):

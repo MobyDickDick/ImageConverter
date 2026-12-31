@@ -102,6 +102,15 @@ def mask_symbol_construction_lines(text):
     return ''.join(chars)
 
 
+def shared_line_nouns(text):
+    """Keep both quantities in 'two vertical and two horizontal strokes'."""
+    count = r'(?:'+ '|'.join(NUMBERS)+r'|[0-9]+)'
+    direction = r'(?:horizontal|vertikal|waagerecht|senkrecht)[enrms]*'
+    pattern = (r'\b(?P<first>(?P<number>'+count+r')\s+(?P<attributes>'+direction+r'))'
+               r'\s+und\s+'+count+r'\s+'+direction+r'\s+(?P<noun>linien|striche)\b')
+    return list(re.finditer(pattern, text, re.I))
+
+
 def mentions(description):
     """Offsets always refer to the supplied text, never a normalized copy."""
     text = str(description or '')
@@ -120,12 +129,24 @@ def mentions(description):
         number = (int(match['number']) if match['number'] and match['number'].isdigit()
                   else NUMBERS.get((match['number'] or '').casefold()))
         reference = bool(match['determiner'] or (match['number'] or '').casefold() in {'beide', 'beiden'})
+        if noun == 'griff' and number is None and not reference and re.search(r'\bmit\s*$', before, re.I):
+            number = 1
         from src.iCCModules.imageCompositeConverterDescriptionLanguage import normalize_description
         result.append(dict(kind=_kind(noun), noun=noun, count=number,
                            reference=reference, universal=(match['determiner'] or '').casefold() in {'alle','sämtliche'},
                            attributes=normalize_description(match['attributes'].strip().casefold()),
                            evidence=dict(start=match.start(), end=match.end(), text=text[match.start():match.end()])))
-    return result
+    for match in shared_line_nouns(words):
+        start, end = match.span('first')
+        if re.search(r'\b'+NEGATION+r'\s*$', words[:start], re.I):
+            continue
+        number = match['number'].casefold()
+        result.append(dict(kind='line', noun=match['noun'].casefold(),
+            count=int(number) if number.isdigit() else NUMBERS[number], reference=False, universal=False,
+            attributes=match['attributes'].casefold(),
+            evidence=dict(start=start, end=end, text=text[start:end],
+                          shared_noun=dict(start=match.start('noun'),end=match.end('noun'),text=match['noun']))))
+    return sorted(result, key=lambda claim: claim['evidence']['start'])
 
 
 def inventory_analysis(description, legacy_inventory):

@@ -202,15 +202,15 @@ class EvaluationContext:
         import fitz
         import numpy as np
         from src.iCCModules.imageCompositeConverterCanvas import contain_svg
-        from src.iCCModules.imageCompositeConverterDescriptionLanguage import validate_svg_assertions
+        from src.iCCModules.imageCompositeConverterDescriptionLanguage import validate_supported_svg_assertions
         from src.iCCModules.imageCompositeConverterDescriptionScene import validate_known_geometry
         from src.iCCModules.imageCompositeConverterRendering import render_svg_to_numpy_inprocess
         from src.iCCModules.imageCompositeConverterAdaptiveSearch import vector_candidate_quality
-        validate_svg_assertions(svg,self.assertions)
+        gaps = validate_supported_svg_assertions(svg,self.assertions)
         if self.topology.error(svg) or self.unresolved.error(svg):
             return dict(status='invalid')
         contained = contain_svg(svg,self.width,self.height)
-        validate_svg_assertions(contained,self.assertions)
+        gaps = list(dict.fromkeys(gaps+validate_supported_svg_assertions(contained,self.assertions)))
         validate_known_geometry(contained,self.assertions)
         if self.topology.error(contained) or self.unresolved.error(contained):
             return dict(status='invalid')
@@ -222,7 +222,7 @@ class EvaluationContext:
         quality = vector_candidate_quality(self.target,pixels,contained)
         error = float(np.square(self.target.astype(float)-pixels.astype(float)).mean()/255**2)
         loss = error+.1*self.lines.measure(pixels)['violation']
-        return dict(status='ok',svg=contained,quality=quality,loss=float(loss),
+        return dict(status='ok',svg=contained,quality=quality,loss=float(loss),description_gaps=gaps,
                     pixels=base64.b64encode(pixels.tobytes()).decode('ascii'))
 
 
