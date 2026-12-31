@@ -1,0 +1,45 @@
+============================= test session starts =============================
+platform win32 -- Python 3.10.11, pytest-8.4.2, pluggy-1.6.0 -- C:\Users\marku\myCloud\imageConverter\.tmp\function-impact-check\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\marku\myCloud\imageConverter\.tmp\function-impact-check
+configfile: pytest.ini
+collecting ... collected 39 items / 4 deselected / 35 selected
+
+tests/detailtests/test_manual_test_runner.py::test_selection_preserves_case_and_parameter_boundaries[tests/test_a.py::test_one[x]-tests/test_a.py::test_one-True] PASSED [  2%]
+tests/detailtests/test_manual_test_runner.py::test_selection_preserves_case_and_parameter_boundaries[tests/test_a.py::test_one_more-tests/test_a.py::test_one-False] PASSED [  5%]
+tests/detailtests/test_manual_test_runner.py::test_selection_preserves_case_and_parameter_boundaries[tests/test_a.py::Group::test_one-tests/test_a.py-True] PASSED [  8%]
+tests/detailtests/test_manual_test_runner.py::test_selection_preserves_case_and_parameter_boundaries[tests/test_ab.py::test_one-tests/test_a.py-False] PASSED [ 11%]
+tests/detailtests/test_manual_test_runner.py::test_rest_omits_whole_new_modules_and_retains_other_cases_of_partial_modules PASSED [ 14%]
+tests/detailtests/test_manual_test_runner.py::test_mixed_module_partitions_added_cases_without_repeating_legacy_cases PASSED [ 17%]
+tests/detailtests/test_manual_test_runner.py::test_rest_requires_a_completed_green_new_stage_with_matching_source[running] PASSED [ 20%]
+tests/detailtests/test_manual_test_runner.py::test_rest_requires_a_completed_green_new_stage_with_matching_source[failed] PASSED [ 22%]
+tests/detailtests/test_manual_test_runner.py::test_rest_requires_a_completed_green_new_stage_with_matching_source[interrupted] PASSED [ 25%]
+tests/detailtests/test_manual_test_runner.py::test_rest_requires_a_completed_green_new_stage_with_matching_source[passed] PASSED [ 28%]
+tests/detailtests/test_manual_test_runner.py::test_journal_reads_each_complete_record_once_and_preserves_utf8 PASSED [ 31%]
+tests/detailtests/test_manual_test_runner.py::test_manual_worker_has_no_old_short_limits_or_automatic_archive_refresh PASSED [ 34%]
+tests/detailtests/test_manual_test_runner.py::test_fingerprint_tracks_source_and_selection_while_ignoring_bytecode PASSED [ 37%]
+tests/detailtests/test_manual_test_runner.py::test_exclusions_are_explicit_without_hiding_geometry_tests PASSED [ 40%]
+tests/detailtests/test_manual_test_runner.py::test_final_report_shows_failures_skips_and_the_current_run_folder PASSED [ 42%]
+tests/detailtests/test_manual_test_runner.py::test_report_flag_keeps_stage_gate_and_exit_status PASSED [ 45%]
+tests/detailtests/test_manual_test_runner.py::test_failed_worker_keeps_generated_evidence_next_to_its_log PASSED [ 48%]
+tests/detailtests/test_manual_test_runner.py::test_stage_classifies_incomplete_separately_from_failed[statuses0-passed] PASSED [ 51%]
+tests/detailtests/test_manual_test_runner.py::test_stage_classifies_incomplete_separately_from_failed[statuses1-incomplete] PASSED [ 54%]
+tests/detailtests/test_manual_test_runner.py::test_stage_classifies_incomplete_separately_from_failed[statuses2-incomplete] PASSED [ 57%]
+tests/detailtests/test_manual_test_runner.py::test_stage_classifies_incomplete_separately_from_failed[statuses3-incomplete] PASSED [ 60%]
+tests/detailtests/test_manual_test_runner.py::test_stage_classifies_incomplete_separately_from_failed[statuses4-failed] PASSED [ 62%]
+tests/detailtests/test_manual_test_runner.py::test_stage_classifies_incomplete_separately_from_failed[statuses5-failed] PASSED [ 65%]
+tests/detailtests/test_manual_test_runner.py::test_atomic_json_retries_sharing_violation_with_a_private_temporary_file PASSED [ 68%]
+tests/detailtests/test_manual_test_runner.py::test_atomic_json_preserves_previous_history_on_permanent_denial PASSED [ 71%]
+tests/detailtests/test_manual_test_runner.py::test_history_retry_keeps_journal_results_and_unrelated_entries PASSED [ 74%]
+tests/detailtests/test_manual_test_runner.py::test_locked_history_does_not_abort_modules_or_invent_test_failures PASSED [ 77%]
+tests/detailtests/test_manual_test_runner.py::test_manual_stages_share_the_history_writer_lock[new] PASSED [ 80%]
+tests/detailtests/test_manual_test_runner.py::test_manual_stages_share_the_history_writer_lock[rest] PASSED [ 82%]
+tests/detailtests/test_manual_test_runner.py::test_empty_stage_success_is_limited_to_an_unchanged_empty_new_plan[empty_new-0-passed] PASSED [ 85%]
+tests/detailtests/test_manual_test_runner.py::test_empty_stage_success_is_limited_to_an_unchanged_empty_new_plan[empty_rest-3-incomplete] PASSED [ 88%]
+tests/detailtests/test_manual_test_runner.py::test_empty_stage_success_is_limited_to_an_unchanged_empty_new_plan[selected_module_without_results-3-incomplete] PASSED [ 91%]
+tests/detailtests/test_manual_test_runner.py::test_empty_stage_success_is_limited_to_an_unchanged_empty_new_plan[empty_new_with_source_change-1-failed] PASSED [ 94%]
+tests/detailtests/test_manual_test_runner.py::test_empty_new_stage_report_write_failure_cannot_release_rest[summary.json] PASSED [ 97%]
+tests/detailtests/test_manual_test_runner.py::test_empty_new_stage_report_write_failure_cannot_release_rest[latest-new.json] PASSED [100%]
+
+- generated xml file: C:\Users\marku\myCloud\imageConverter\.tmp\function-impact-check\.tmp\manual-tests\20261231-145908-ffafc6a4\rest\tests\detailtests\test_manual_test_runner\1\junit.xml -
+====================== 35 passed, 4 deselected in 2.75s =======================

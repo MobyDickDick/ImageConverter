@@ -1,0 +1,17 @@
+============================= test session starts =============================
+platform win32 -- Python 3.10.11, pytest-8.4.2, pluggy-1.6.0 -- C:\Users\marku\myCloud\imageConverter\.tmp\function-impact-check\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\marku\myCloud\imageConverter\.tmp\function-impact-check
+configfile: pytest.ini
+collecting ... collected 19 items / 12 deselected / 7 selected
+
+tests/detailtests/test_test_impact_baseline.py::test_runner_persists_only_successful_stable_rest[passed] PASSED [ 14%]
+tests/detailtests/test_test_impact_baseline.py::test_runner_persists_only_successful_stable_rest[bootstrap] PASSED [ 28%]
+tests/detailtests/test_test_impact_baseline.py::test_runner_persists_only_successful_stable_rest[failed] PASSED [ 42%]
+tests/detailtests/test_test_impact_baseline.py::test_runner_persists_only_successful_stable_rest[interrupted] PASSED [ 57%]
+tests/detailtests/test_test_impact_baseline.py::test_runner_persists_only_successful_stable_rest[retry] PASSED [ 71%]
+tests/detailtests/test_test_impact_baseline.py::test_runner_persists_only_successful_stable_rest[write_error] PASSED [ 85%]
+tests/detailtests/test_test_impact_baseline.py::test_runner_persists_only_successful_stable_rest[mutated] PASSED [100%]
+
+- generated xml file: C:\Users\marku\myCloud\imageConverter\.tmp\function-impact-check\.tmp\manual-tests\20261231-145908-ffafc6a4\rest\tests\detailtests\test_test_impact_baseline\1\junit.xml -
+====================== 7 passed, 12 deselected in 1.28s =======================

@@ -64,11 +64,13 @@ def stage_files(stage, plan, root=ROOT):
         return list(new), new
     files = [p.relative_to(root).as_posix() for p in sorted((root/'tests').rglob('test_*.py'))]
     if root == ROOT:
-        from tools.test_impact import select_tests
+        from tools.test_function_impact import select_test_functions
         if plan.get('_full'):
             reason = 'Vollauswahl ausdrücklich mit --full gewählt'
         else:
-            files, reason = select_tests(root, files, base_ref=plan.get('_base_ref'))
+            selected, reason = select_test_functions(root, files, base_ref=plan.get('_base_ref'))
+            plan['_affected_nodes'] = selected
+            files = list(selected)
         plan['_selection_reason'] = reason
         print('Testauswahl: '+reason, flush=True)
     return [p for p in files if not excluded_node(p, plan) and p not in new.get(p, [])], new
@@ -412,7 +414,8 @@ def run_stage(stage, plan, *, show_report=False, resume=False, failed_only=False
                   scope='previous_failures' if failed_only else 'affected_since_last_success',
                   comparison_baseline=baseline.get('report') if baseline else None,
                   selection_reason=plan.get('_selection_reason'),
-                  full_requested=bool(plan.get('_full')))
+                  full_requested=bool(plan.get('_full')),
+                  selected_test_functions=plan.get('_affected_nodes'))
     if failed_only:
         report['retry_of'] = previous_retry.get('folder')
         report['requested_nodes'] = retry
@@ -457,7 +460,8 @@ def run_stage(stage, plan, *, show_report=False, resume=False, failed_only=False
         for i, file in enumerate(files, 1):
             print(f'[{i}/{len(files)}] {file}', flush=True)
             try:
-                run_file(file, new[file] if stage == 'new' else retry.get(file, []),
+                run_file(file, new[file] if stage == 'new' else (retry.get(file, []) if failed_only
+                                  else plan.get('_affected_nodes', {}).get(file, [])),
                          new.get(file, []) if stage == 'rest' else [], plan, folder, record,
                          completed=[r['nodeid'] for r in report['results']
                                     if r['nodeid'].startswith(file+'::') and r['status'] != 'not_run'])
@@ -533,6 +537,8 @@ def main(argv=None):
             print('Testauswahl gesperrt: '+str(exc)+' Kein Gesamtlauf gestartet.')
             return 2
         print(json.dumps(selected, ensure_ascii=False, indent=2))
+        if '_affected_nodes' in plan:
+            print('Testfunktionen: '+json.dumps(plan['_affected_nodes'], ensure_ascii=False, indent=2))
         print('Ausschlüsse: '+json.dumps({k:v for k,v in plan.items() if k != 'new'}))
         return 0
     if args.stage == 'all':

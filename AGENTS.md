@@ -34,3 +34,8 @@
   grosser Auswahl die Zuordnung klären; keinen Gesamtlauf als Ersatz starten.
   `--full` nur nach ausdrücklichem Benutzerauftrag verwenden. Eine fehlende
   Hashbasis rechtfertigt keinen Gesamtlauf; Git-Vergleich mit `--base-ref` nutzen.
+
+- Die automatische Änderungszuordnung liefert einzelne Testfunktionen. Diese
+  Include-Selektoren beibehalten; nicht durch ganze Module ersetzen. Zugeordnete
+  Fixture-, Helfer- und Setup-Abhängigkeiten zählen ebenfalls. Parametrisierte
+  Varianten einer gewählten Funktion bleiben Teil ihrer Prüfung.

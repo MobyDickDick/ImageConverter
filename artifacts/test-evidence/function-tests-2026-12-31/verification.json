@@ -1,0 +1,760 @@
+{
+  "scope": "12 new cases plus 44 selected existing cases; per-function selection, not a full suite",
+  "base_commit": "c6092925783c65e340eb02bb48186ed720f2fdc0",
+  "tested_source_sha256": {
+    "tools/test_function_impact.py": "f223aecc5ccb5d0eaa503dae3523966f2ad48694b74b6dd74b5d59c2d2128948",
+    "tools/manual_test_runner.py": "5de6e4380df1669b327a2d2d36fd6d150406341ff4199c3dcbd3d98e73d79286",
+    "tests/detailtests/test_function_impact.py": "a3f6e7ad88ffd08dc37348ec7d99fae5ab0edd68436d351aeed6440b69589001",
+    "tools/manual_test_plan.json": "4a68359df05e64c47aff0d3ef4d7d7902e8b0b95b907741a2cb226c25029f4a7"
+  },
+  "new": {
+    "stage": "new",
+    "status": "passed",
+    "fingerprint": "5fcf7cd3a98b3307079d94ecd47a62b80c7e3d3dbf8727692f5945125c9ba9be",
+    "folder": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\function-impact-check\\.tmp\\manual-tests\\20261231-145824-775d09a8\\new",
+    "timeout_seconds": 300,
+    "excluded_policy": {
+      "new": [
+        "tests/detailtests/test_function_impact.py"
+      ],
+      "exclude_files": [
+        "*plan_b*",
+        "*workbench*",
+        "*timeout*",
+        "*flame_disk*"
+      ],
+      "exclude_nodes": [
+        "tests/test_native_evaluation_protocol.py::test_late_completed_reply_is_discarded_and_its_process_tree_closed",
+        "tests/test_native_evaluation_protocol.py::test_bounded_evaluations_continue_with_other_regions_and_retain_normalized_frontier",
+        "*::test_*plan_b*",
+        "*::test_*workbench*",
+        "*GE0204_S-fit_flame_disk*"
+      ]
+    },
+    "results": [
+      {
+        "event": "finish",
+        "nodeid": "tests/detailtests/test_function_impact.py::test_only_referencing_function_is_selected_in_mixed_module",
+        "status": "passed",
+        "seconds": 0.031,
+        "detail": "",
+        "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\function-impact-check\\.tmp\\manual-tests\\20261231-145824-775d09a8\\new\\tests\\detailtests\\test_function_impact\\1\\pytest.log",
+        "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-fmcck92a\\artifacts",
+        "artifacts_retained": false
+      },
+      {
+        "event": "finish",
+        "nodeid": "tests/detailtests/test_function_impact.py::test_transitive_helpers_are_resolved_per_function_across_modules",
+        "status": "passed",
+        "seconds": 0.031,
+        "detail": "",
+        "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\function-impact-check\\.tmp\\manual-tests\\20261231-145824-775d09a8\\new\\tests\\detailtests\\test_function_impact\\1\\pytest.log",
+        "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-fmcck92a\\artifacts",
+        "artifacts_retained": false
+      },
+      {
+        "event": "finish",
+        "nodeid": "tests/detailtests/test_function_impact.py::test_fixtures_include_dependencies_and_leave_unrelated_cases_out[argument]",
+        "status": "passed",
+        "seconds": 0.031,
+        "detail": "",
+        "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\function-impact-check\\.tmp\\manual-tests\\20261231-145824-775d09a8\\new\\tests\\detailtests\\test_function_impact\\1\\pytest.log",
+        "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-fmcck92a\\artifacts",
+        "artifacts_retained": false
+      },
+      {
+        "event": "finish",
+        "nodeid": "tests/detailtests/test_function_impact.py::test_fixtures_include_dependencies_and_leave_unrelated_cases_out[usefixtures]",
+        "status": "passed",
+        "seconds": 0.031,
+        "detail": "",
+        "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\function-impact-check\\.tmp\\manual-tests\\20261231-145824-775d09a8\\new\\tests\\detailtests\\test_function_impact\\1\\pytest.log",
+        "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-fmcck92a\\artifacts",
+        "artifacts_retained": false
+      },
+      {
+        "event": "finish",
+        "nodeid": "tests/detailtests/test_function_impact.py::test_fixtures_include_dependencies_and_leave_unrelated_cases_out[autouse]",
+        "status": "passed",
+        "seconds": 0.032,
+        "detail": "",
+        "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\function-impact-check\\.tmp\\manual-tests\\20261231-145824-775d09a8\\new\\tests\\detailtests\\test_function_impact\\1\\pytest.log",
+        "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-fmcck92a\\artifacts",
+        "artifacts_retained": false
+      },
+      {
+        "event": "finish",
+        "nodeid": "tests/detailtests/test_function_impact.py::test_class_setup_and_parameterized_function_keep_valid_selectors",
+        "status": "passed",
+        "seconds": 0.031,
+        "detail": "",
+        "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\function-impact-check\\.tmp\\manual-tests\\20261231-145824-775d09a8\\new\\tests\\detailtests\\test_function_impact\\1\\pytest.log",
+        "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-fmcck92a\\artifacts",
+        "artifacts_retained": false
+      },
+      {
+        "event": "finish",
+        "nodeid": "tests/detailtests/test_function_impact.py::test_imported_fixture_and_module_alias_are_resolved",
+        "status": "passed",
+        "seconds": 0.031,
+        "detail": "",
+        "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\function-impact-check\\.tmp\\manual-tests\\20261231-145824-775d09a8\\new\\tests\\detailtests\\test_function_impact\\1\\pytest.log",
+        "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-fmcck92a\\artifacts",
+        "artifacts_retained": false
+      },
+      {
+        "event": "finish",
+        "nodeid": "tests/detailtests/test_function_impact.py::test_implicit_hooks_and_imported_autouse_cover_every_affected_case[hook]",
+        "status": "passed",
+        "seconds": 0.031,
+        "detail": "",
+        "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\function-impact-check\\.tmp\\manual-tests\\20261231-145824-775d09a8\\new\\tests\\detailtests\\test_function_impact\\1\\pytest.log",
+        "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-fmcck92a\\artifacts",
+        "artifacts_retained": false
+      },
+      {
+        "event": "finish",
+        "nodeid": "tests/detailtests/test_function_impact.py::test_implicit_hooks_and_imported_autouse_cover_every_affected_case[imported_autouse]",
+        "status": "passed",
+        "seconds": 0.031,
+        "detail": "",
+        "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\function-impact-check\\.tmp\\manual-tests\\20261231-145824-775d09a8\\new\\tests\\detailtests\\test_function_impact\\1\\pytest.log",
+        "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-fmcck92a\\artifacts",
+        "artifacts_retained": false
+      },
+      {
+        "event": "finish",
+        "nodeid": "tests/detailtests/test_function_impact.py::test_actual_worker_executes_selected_parameters_and_not_failing_neighbor",
+        "status": "passed",
+        "seconds": 1.094,
+        "detail": "",
+        "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\function-impact-check\\.tmp\\manual-tests\\20261231-145824-775d09a8\\new\\tests\\detailtests\\test_function_impact\\1\\pytest.log",
+        "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-fmcck92a\\artifacts",
+        "artifacts_retained": false
+      },
+      {
+        "event": "finish",
+        "nodeid": "tests/detailtests/test_function_impact.py::test_runner_passes_exact_function_selection_to_existing_worker",
+        "status": "passed",
+        "seconds": 0.203,
+        "detail": "",
+        "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\function-impact-check\\.tmp\\manual-tests\\20261231-145824-775d09a8\\new\\tests\\detailtests\\test_function_impact\\1\\pytest.log",
+        "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-fmcck92a\\artifacts",
+        "artifacts_retained": false
+      },
+      {
+        "event": "finish",
+        "nodeid": "tests/detailtests/test_function_impact.py::test_collection_filter_excludes_unrelated_function_and_keeps_parameters",
+        "status": "passed",
+        "seconds": 0.031,
+        "detail": "",
+        "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\function-impact-check\\.tmp\\manual-tests\\20261231-145824-775d09a8\\new\\tests\\detailtests\\test_function_impact\\1\\pytest.log",
+        "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-fmcck92a\\artifacts",
+        "artifacts_retained": false
+      }
+    ],
+    "files": [
+      "tests/detailtests/test_function_impact.py"
+    ],
+    "scope": "affected_since_last_success",
+    "comparison_baseline": null,
+    "selection_reason": null,
+    "full_requested": false,
+    "selected_test_functions": null,
+    "fingerprint_after": "5fcf7cd3a98b3307079d94ecd47a62b80c7e3d3dbf8727692f5945125c9ba9be",
+    "logging_errors": [],
+    "counts": {
+      "passed": 12
+    }
+  },
+  "rest": {
+    "stage": "rest",
+    "status": "selected_passed",
+    "fingerprint": "5fcf7cd3a98b3307079d94ecd47a62b80c7e3d3dbf8727692f5945125c9ba9be",
+    "folder": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\function-impact-check\\.tmp\\manual-tests\\20261231-145908-ffafc6a4\\rest",
+    "timeout_seconds": 300,
+    "excluded_policy": {
+      "new": [
+        "tests/detailtests/test_function_impact.py"
+      ],
+      "exclude_files": [
+        "*plan_b*",
+        "*workbench*",
+        "*timeout*",
+        "*flame_disk*"
+      ],
+      "exclude_nodes": [
+        "tests/test_native_evaluation_protocol.py::test_late_completed_reply_is_discarded_and_its_process_tree_closed",
+        "tests/test_native_evaluation_protocol.py::test_bounded_evaluations_continue_with_other_regions_and_retain_normalized_frontier",
+        "*::test_*plan_b*",
+        "*::test_*workbench*",
+        "*GE0204_S-fit_flame_disk*"
+      ],
+      "_affected_nodes": {
+        "tests/detailtests/test_manual_test_runner.py": [
+          "tests/detailtests/test_manual_test_runner.py::test_selection_preserves_case_and_parameter_boundaries",
+          "tests/detailtests/test_manual_test_runner.py::test_rest_omits_whole_new_modules_and_retains_other_cases_of_partial_modules",
+          "tests/detailtests/test_manual_test_runner.py::test_mixed_module_partitions_added_cases_without_repeating_legacy_cases",
+          "tests/detailtests/test_manual_test_runner.py::test_rest_requires_a_completed_green_new_stage_with_matching_source",
+          "tests/detailtests/test_manual_test_runner.py::test_journal_reads_each_complete_record_once_and_preserves_utf8",
+          "tests/detailtests/test_manual_test_runner.py::test_manual_worker_has_no_old_short_limits_or_automatic_archive_refresh",
+          "tests/detailtests/test_manual_test_runner.py::test_fingerprint_tracks_source_and_selection_while_ignoring_bytecode",
+          "tests/detailtests/test_manual_test_runner.py::test_exclusions_are_explicit_without_hiding_geometry_tests",
+          "tests/detailtests/test_manual_test_runner.py::test_final_report_shows_failures_skips_and_the_current_run_folder",
+          "tests/detailtests/test_manual_test_runner.py::test_report_flag_keeps_stage_gate_and_exit_status",
+          "tests/detailtests/test_manual_test_runner.py::test_failed_worker_keeps_generated_evidence_next_to_its_log",
+          "tests/detailtests/test_manual_test_runner.py::test_stage_classifies_incomplete_separately_from_failed",
+          "tests/detailtests/test_manual_test_runner.py::test_atomic_json_retries_sharing_violation_with_a_private_temporary_file",
+          "tests/detailtests/test_manual_test_runner.py::test_atomic_json_preserves_previous_history_on_permanent_denial",
+          "tests/detailtests/test_manual_test_runner.py::test_history_retry_keeps_journal_results_and_unrelated_entries",
+          "tests/detailtests/test_manual_test_runner.py::test_locked_history_does_not_abort_modules_or_invent_test_failures",
+          "tests/detailtests/test_manual_test_runner.py::test_manual_stages_share_the_history_writer_lock",
+          "tests/detailtests/test_manual_test_runner.py::test_empty_stage_success_is_limited_to_an_unchanged_empty_new_plan",
+          "tests/detailtests/test_manual_test_runner.py::test_empty_new_stage_report_write_failure_cannot_release_rest"
+        ],
+        "tests/detailtests/test_test_impact.py": [
+          "tests/detailtests/test_test_impact.py::test_runner_blocks_unmapped_selection_before_starting_worker",
+          "tests/detailtests/test_test_impact.py::test_full_option_is_explicit_and_plan_never_starts_workers"
+        ],
+        "tests/detailtests/test_test_impact_baseline.py": [
+          "tests/detailtests/test_test_impact_baseline.py::test_runner_persists_only_successful_stable_rest"
+        ]
+      },
+      "_selection_reason": "explizite Änderungen; direkte/transitive Funktions- und Fixtureabhängigkeiten; ausgewählte Testfunktionen: 22"
+    },
+    "results": [
+      {
+        "event": "finish",
+        "nodeid": "tests/detailtests/test_manual_test_runner.py::test_selection_preserves_case_and_parameter_boundaries[tests/test_a.py::test_one[x]-tests/test_a.py::test_one-True]",
+        "status": "passed",
+        "seconds": 0.016,
+        "detail": "",
+        "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\function-impact-check\\.tmp\\manual-tests\\20261231-145908-ffafc6a4\\rest\\tests\\detailtests\\test_manual_test_runner\\1\\pytest.log",
+        "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-cd76zk6j\\artifacts",
+        "artifacts_retained": false
+      },
+      {
+        "event": "finish",
+        "nodeid": "tests/detailtests/test_manual_test_runner.py::test_selection_preserves_case_and_parameter_boundaries[tests/test_a.py::test_one_more-tests/test_a.py::test_one-False]",
+        "status": "passed",
+        "seconds": 0.015,
+        "detail": "",
+        "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\function-impact-check\\.tmp\\manual-tests\\20261231-145908-ffafc6a4\\rest\\tests\\detailtests\\test_manual_test_runner\\1\\pytest.log",
+        "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-cd76zk6j\\artifacts",
+        "artifacts_retained": false
+      },
+      {
+        "event": "finish",
+        "nodeid": "tests/detailtests/test_manual_test_runner.py::test_selection_preserves_case_and_parameter_boundaries[tests/test_a.py::Group::test_one-tests/test_a.py-True]",
+        "status": "passed",
+        "seconds": 0.016,
+        "detail": "",
+        "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\function-impact-check\\.tmp\\manual-tests\\20261231-145908-ffafc6a4\\rest\\tests\\detailtests\\test_manual_test_runner\\1\\pytest.log",
+        "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-cd76zk6j\\artifacts",
+        "artifacts_retained": false
+      },
+      {
+        "event": "finish",
+        "nodeid": "tests/detailtests/test_manual_test_runner.py::test_selection_preserves_case_and_parameter_boundaries[tests/test_ab.py::test_one-tests/test_a.py-False]",
+        "status": "passed",
+        "seconds": 0.015,
+        "detail": "",
+        "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\function-impact-check\\.tmp\\manual-tests\\20261231-145908-ffafc6a4\\rest\\tests\\detailtests\\test_manual_test_runner\\1\\pytest.log",
+        "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-cd76zk6j\\artifacts",
+        "artifacts_retained": false
+      },
+      {
+        "event": "finish",
+        "nodeid": "tests/detailtests/test_manual_test_runner.py::test_rest_omits_whole_new_modules_and_retains_other_cases_of_partial_modules",
+        "status": "passed",
+        "seconds": 0.032,
+        "detail": "",
+        "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\function-impact-check\\.tmp\\manual-tests\\20261231-145908-ffafc6a4\\rest\\tests\\detailtests\\test_manual_test_runner\\1\\pytest.log",
+        "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-cd76zk6j\\artifacts",
+        "artifacts_retained": false
+      },
+      {
+        "event": "finish",
+        "nodeid": "tests/detailtests/test_manual_test_runner.py::test_mixed_module_partitions_added_cases_without_repeating_legacy_cases",
+        "status": "passed",
+        "seconds": 0.0,
+        "detail": "",
+        "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\function-impact-check\\.tmp\\manual-tests\\20261231-145908-ffafc6a4\\rest\\tests\\detailtests\\test_manual_test_runner\\1\\pytest.log",
+        "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-cd76zk6j\\artifacts",
+        "artifacts_retained": false
+      },
+      {
+        "event": "finish",
+        "nodeid": "tests/detailtests/test_manual_test_runner.py::test_rest_requires_a_completed_green_new_stage_with_matching_source[running]",
+        "status": "passed",
+        "seconds": 0.015,
+        "detail": "",
+        "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\function-impact-check\\.tmp\\manual-tests\\20261231-145908-ffafc6a4\\rest\\tests\\detailtests\\test_manual_test_runner\\1\\pytest.log",
+        "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-cd76zk6j\\artifacts",
+        "artifacts_retained": false
+      },
+      {
+        "event": "finish",
+        "nodeid": "tests/detailtests/test_manual_test_runner.py::test_rest_requires_a_completed_green_new_stage_with_matching_source[failed]",
+        "status": "passed",
+        "seconds": 0.016,
+        "detail": "",
+        "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\function-impact-check\\.tmp\\manual-tests\\20261231-145908-ffafc6a4\\rest\\tests\\detailtests\\test_manual_test_runner\\1\\pytest.log",
+        "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-cd76zk6j\\artifacts",
+        "artifacts_retained": false
+      },
+      {
+        "event": "finish",
+        "nodeid": "tests/detailtests/test_manual_test_runner.py::test_rest_requires_a_completed_green_new_stage_with_matching_source[interrupted]",
+        "status": "passed",
+        "seconds": 0.0,
+        "detail": "",
+        "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\function-impact-check\\.tmp\\manual-tests\\20261231-145908-ffafc6a4\\rest\\tests\\detailtests\\test_manual_test_runner\\1\\pytest.log",
+        "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-cd76zk6j\\artifacts",
+        "artifacts_retained": false
+      },
+      {
+        "event": "finish",
+        "nodeid": "tests/detailtests/test_manual_test_runner.py::test_rest_requires_a_completed_green_new_stage_with_matching_source[passed]",
+        "status": "passed",
+        "seconds": 0.0,
+        "detail": "",
+        "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\function-impact-check\\.tmp\\manual-tests\\20261231-145908-ffafc6a4\\rest\\tests\\detailtests\\test_manual_test_runner\\1\\pytest.log",
+        "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-cd76zk6j\\artifacts",
+        "artifacts_retained": false
+      },
+      {
+        "event": "finish",
+        "nodeid": "tests/detailtests/test_manual_test_runner.py::test_journal_reads_each_complete_record_once_and_preserves_utf8",
+        "status": "passed",
+        "seconds": 0.015,
+        "detail": "",
+        "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\function-impact-check\\.tmp\\manual-tests\\20261231-145908-ffafc6a4\\rest\\tests\\detailtests\\test_manual_test_runner\\1\\pytest.log",
+        "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-cd76zk6j\\artifacts",
+        "artifacts_retained": false
+      },
+      {
+        "event": "finish",
+        "nodeid": "tests/detailtests/test_manual_test_runner.py::test_manual_worker_has_no_old_short_limits_or_automatic_archive_refresh",
+        "status": "passed",
+        "seconds": 0.0,
+        "detail": "",
+        "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\function-impact-check\\.tmp\\manual-tests\\20261231-145908-ffafc6a4\\rest\\tests\\detailtests\\test_manual_test_runner\\1\\pytest.log",
+        "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-cd76zk6j\\artifacts",
+        "artifacts_retained": false
+      },
+      {
+        "event": "finish",
+        "nodeid": "tests/detailtests/test_manual_test_runner.py::test_fingerprint_tracks_source_and_selection_while_ignoring_bytecode",
+        "status": "passed",
+        "seconds": 0.063,
+        "detail": "",
+        "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\function-impact-check\\.tmp\\manual-tests\\20261231-145908-ffafc6a4\\rest\\tests\\detailtests\\test_manual_test_runner\\1\\pytest.log",
+        "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-cd76zk6j\\artifacts",
+        "artifacts_retained": false
+      },
+      {
+        "event": "finish",
+        "nodeid": "tests/detailtests/test_manual_test_runner.py::test_exclusions_are_explicit_without_hiding_geometry_tests",
+        "status": "passed",
+        "seconds": 0.0,
+        "detail": "",
+        "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\function-impact-check\\.tmp\\manual-tests\\20261231-145908-ffafc6a4\\rest\\tests\\detailtests\\test_manual_test_runner\\1\\pytest.log",
+        "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-cd76zk6j\\artifacts",
+        "artifacts_retained": false
+      },
+      {
+        "event": "finish",
+        "nodeid": "tests/detailtests/test_manual_test_runner.py::test_final_report_shows_failures_skips_and_the_current_run_folder",
+        "status": "passed",
+        "seconds": 0.0,
+        "detail": "",
+        "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\function-impact-check\\.tmp\\manual-tests\\20261231-145908-ffafc6a4\\rest\\tests\\detailtests\\test_manual_test_runner\\1\\pytest.log",
+        "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-cd76zk6j\\artifacts",
+        "artifacts_retained": false
+      },
+      {
+        "event": "finish",
+        "nodeid": "tests/detailtests/test_manual_test_runner.py::test_report_flag_keeps_stage_gate_and_exit_status",
+        "status": "passed",
+        "seconds": 0.016,
+        "detail": "",
+        "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\function-impact-check\\.tmp\\manual-tests\\20261231-145908-ffafc6a4\\rest\\tests\\detailtests\\test_manual_test_runner\\1\\pytest.log",
+        "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-cd76zk6j\\artifacts",
+        "artifacts_retained": false
+      },
+      {
+        "event": "finish",
+        "nodeid": "tests/detailtests/test_manual_test_runner.py::test_failed_worker_keeps_generated_evidence_next_to_its_log",
+        "status": "passed",
+        "seconds": 0.063,
+        "detail": "",
+        "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\function-impact-check\\.tmp\\manual-tests\\20261231-145908-ffafc6a4\\rest\\tests\\detailtests\\test_manual_test_runner\\1\\pytest.log",
+        "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-cd76zk6j\\artifacts",
+        "artifacts_retained": false
+      },
+      {
+        "event": "finish",
+        "nodeid": "tests/detailtests/test_manual_test_runner.py::test_stage_classifies_incomplete_separately_from_failed[statuses0-passed]",
+        "status": "passed",
+        "seconds": 0.0,
+        "detail": "",
+        "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\function-impact-check\\.tmp\\manual-tests\\20261231-145908-ffafc6a4\\rest\\tests\\detailtests\\test_manual_test_runner\\1\\pytest.log",
+        "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-cd76zk6j\\artifacts",
+        "artifacts_retained": false
+      },
+      {
+        "event": "finish",
+        "nodeid": "tests/detailtests/test_manual_test_runner.py::test_stage_classifies_incomplete_separately_from_failed[statuses1-incomplete]",
+        "status": "passed",
+        "seconds": 0.015,
+        "detail": "",
+        "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\function-impact-check\\.tmp\\manual-tests\\20261231-145908-ffafc6a4\\rest\\tests\\detailtests\\test_manual_test_runner\\1\\pytest.log",
+        "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-cd76zk6j\\artifacts",
+        "artifacts_retained": false
+      },
+      {
+        "event": "finish",
+        "nodeid": "tests/detailtests/test_manual_test_runner.py::test_stage_classifies_incomplete_separately_from_failed[statuses2-incomplete]",
+        "status": "passed",
+        "seconds": 0.0,
+        "detail": "",
+        "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\function-impact-check\\.tmp\\manual-tests\\20261231-145908-ffafc6a4\\rest\\tests\\detailtests\\test_manual_test_runner\\1\\pytest.log",
+        "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-cd76zk6j\\artifacts",
+        "artifacts_retained": false
+      },
+      {
+        "event": "finish",
+        "nodeid": "tests/detailtests/test_manual_test_runner.py::test_stage_classifies_incomplete_separately_from_failed[statuses3-incomplete]",
+        "status": "passed",
+        "seconds": 0.0,
+        "detail": "",
+        "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\function-impact-check\\.tmp\\manual-tests\\20261231-145908-ffafc6a4\\rest\\tests\\detailtests\\test_manual_test_runner\\1\\pytest.log",
+        "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-cd76zk6j\\artifacts",
+        "artifacts_retained": false
+      },
+      {
+        "event": "finish",
+        "nodeid": "tests/detailtests/test_manual_test_runner.py::test_stage_classifies_incomplete_separately_from_failed[statuses4-failed]",
+        "status": "passed",
+        "seconds": 0.015,
+        "detail": "",
+        "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\function-impact-check\\.tmp\\manual-tests\\20261231-145908-ffafc6a4\\rest\\tests\\detailtests\\test_manual_test_runner\\1\\pytest.log",
+        "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-cd76zk6j\\artifacts",
+        "artifacts_retained": false
+      },
+      {
+        "event": "finish",
+        "nodeid": "tests/detailtests/test_manual_test_runner.py::test_stage_classifies_incomplete_separately_from_failed[statuses5-failed]",
+        "status": "passed",
+        "seconds": 0.016,
+        "detail": "",
+        "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\function-impact-check\\.tmp\\manual-tests\\20261231-145908-ffafc6a4\\rest\\tests\\detailtests\\test_manual_test_runner\\1\\pytest.log",
+        "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-cd76zk6j\\artifacts",
+        "artifacts_retained": false
+      },
+      {
+        "event": "finish",
+        "nodeid": "tests/detailtests/test_manual_test_runner.py::test_atomic_json_retries_sharing_violation_with_a_private_temporary_file",
+        "status": "passed",
+        "seconds": 0.016,
+        "detail": "",
+        "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\function-impact-check\\.tmp\\manual-tests\\20261231-145908-ffafc6a4\\rest\\tests\\detailtests\\test_manual_test_runner\\1\\pytest.log",
+        "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-cd76zk6j\\artifacts",
+        "artifacts_retained": false
+      },
+      {
+        "event": "finish",
+        "nodeid": "tests/detailtests/test_manual_test_runner.py::test_atomic_json_preserves_previous_history_on_permanent_denial",
+        "status": "passed",
+        "seconds": 0.016,
+        "detail": "",
+        "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\function-impact-check\\.tmp\\manual-tests\\20261231-145908-ffafc6a4\\rest\\tests\\detailtests\\test_manual_test_runner\\1\\pytest.log",
+        "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-cd76zk6j\\artifacts",
+        "artifacts_retained": false
+      },
+      {
+        "event": "finish",
+        "nodeid": "tests/detailtests/test_manual_test_runner.py::test_history_retry_keeps_journal_results_and_unrelated_entries",
+        "status": "passed",
+        "seconds": 0.078,
+        "detail": "",
+        "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\function-impact-check\\.tmp\\manual-tests\\20261231-145908-ffafc6a4\\rest\\tests\\detailtests\\test_manual_test_runner\\1\\pytest.log",
+        "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-cd76zk6j\\artifacts",
+        "artifacts_retained": false
+      },
+      {
+        "event": "finish",
+        "nodeid": "tests/detailtests/test_manual_test_runner.py::test_locked_history_does_not_abort_modules_or_invent_test_failures",
+        "status": "passed",
+        "seconds": 0.188,
+        "detail": "",
+        "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\function-impact-check\\.tmp\\manual-tests\\20261231-145908-ffafc6a4\\rest\\tests\\detailtests\\test_manual_test_runner\\1\\pytest.log",
+        "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-cd76zk6j\\artifacts",
+        "artifacts_retained": false
+      },
+      {
+        "event": "finish",
+        "nodeid": "tests/detailtests/test_manual_test_runner.py::test_manual_stages_share_the_history_writer_lock[new]",
+        "status": "passed",
+        "seconds": 0.0,
+        "detail": "",
+        "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\function-impact-check\\.tmp\\manual-tests\\20261231-145908-ffafc6a4\\rest\\tests\\detailtests\\test_manual_test_runner\\1\\pytest.log",
+        "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-cd76zk6j\\artifacts",
+        "artifacts_retained": false
+      },
+      {
+        "event": "finish",
+        "nodeid": "tests/detailtests/test_manual_test_runner.py::test_manual_stages_share_the_history_writer_lock[rest]",
+        "status": "passed",
+        "seconds": 0.0,
+        "detail": "",
+        "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\function-impact-check\\.tmp\\manual-tests\\20261231-145908-ffafc6a4\\rest\\tests\\detailtests\\test_manual_test_runner\\1\\pytest.log",
+        "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-cd76zk6j\\artifacts",
+        "artifacts_retained": false
+      },
+      {
+        "event": "finish",
+        "nodeid": "tests/detailtests/test_manual_test_runner.py::test_empty_stage_success_is_limited_to_an_unchanged_empty_new_plan[empty_new-0-passed]",
+        "status": "passed",
+        "seconds": 0.047,
+        "detail": "",
+        "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\function-impact-check\\.tmp\\manual-tests\\20261231-145908-ffafc6a4\\rest\\tests\\detailtests\\test_manual_test_runner\\1\\pytest.log",
+        "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-cd76zk6j\\artifacts",
+        "artifacts_retained": false
+      },
+      {
+        "event": "finish",
+        "nodeid": "tests/detailtests/test_manual_test_runner.py::test_empty_stage_success_is_limited_to_an_unchanged_empty_new_plan[empty_rest-3-incomplete]",
+        "status": "passed",
+        "seconds": 0.719,
+        "detail": "",
+        "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\function-impact-check\\.tmp\\manual-tests\\20261231-145908-ffafc6a4\\rest\\tests\\detailtests\\test_manual_test_runner\\1\\pytest.log",
+        "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-cd76zk6j\\artifacts",
+        "artifacts_retained": false
+      },
+      {
+        "event": "finish",
+        "nodeid": "tests/detailtests/test_manual_test_runner.py::test_empty_stage_success_is_limited_to_an_unchanged_empty_new_plan[selected_module_without_results-3-incomplete]",
+        "status": "passed",
+        "seconds": 0.109,
+        "detail": "",
+        "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\function-impact-check\\.tmp\\manual-tests\\20261231-145908-ffafc6a4\\rest\\tests\\detailtests\\test_manual_test_runner\\1\\pytest.log",
+        "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-cd76zk6j\\artifacts",
+        "artifacts_retained": false
+      },
+      {
+        "event": "finish",
+        "nodeid": "tests/detailtests/test_manual_test_runner.py::test_empty_stage_success_is_limited_to_an_unchanged_empty_new_plan[empty_new_with_source_change-1-failed]",
+        "status": "passed",
+        "seconds": 0.047,
+        "detail": "",
+        "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\function-impact-check\\.tmp\\manual-tests\\20261231-145908-ffafc6a4\\rest\\tests\\detailtests\\test_manual_test_runner\\1\\pytest.log",
+        "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-cd76zk6j\\artifacts",
+        "artifacts_retained": false
+      },
+      {
+        "event": "finish",
+        "nodeid": "tests/detailtests/test_manual_test_runner.py::test_empty_new_stage_report_write_failure_cannot_release_rest[summary.json]",
+        "status": "passed",
+        "seconds": 0.36,
+        "detail": "",
+        "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\function-impact-check\\.tmp\\manual-tests\\20261231-145908-ffafc6a4\\rest\\tests\\detailtests\\test_manual_test_runner\\1\\pytest.log",
+        "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-cd76zk6j\\artifacts",
+        "artifacts_retained": false
+      },
+      {
+        "event": "finish",
+        "nodeid": "tests/detailtests/test_manual_test_runner.py::test_empty_new_stage_report_write_failure_cannot_release_rest[latest-new.json]",
+        "status": "passed",
+        "seconds": 0.39,
+        "detail": "",
+        "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\function-impact-check\\.tmp\\manual-tests\\20261231-145908-ffafc6a4\\rest\\tests\\detailtests\\test_manual_test_runner\\1\\pytest.log",
+        "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-cd76zk6j\\artifacts",
+        "artifacts_retained": false
+      },
+      {
+        "event": "finish",
+        "nodeid": "tests/detailtests/test_test_impact.py::test_runner_blocks_unmapped_selection_before_starting_worker",
+        "status": "passed",
+        "seconds": 0.093,
+        "detail": "",
+        "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\function-impact-check\\.tmp\\manual-tests\\20261231-145908-ffafc6a4\\rest\\tests\\detailtests\\test_test_impact\\1\\pytest.log",
+        "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-om27tfsl\\artifacts",
+        "artifacts_retained": false
+      },
+      {
+        "event": "finish",
+        "nodeid": "tests/detailtests/test_test_impact.py::test_full_option_is_explicit_and_plan_never_starts_workers",
+        "status": "passed",
+        "seconds": 0.0,
+        "detail": "",
+        "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\function-impact-check\\.tmp\\manual-tests\\20261231-145908-ffafc6a4\\rest\\tests\\detailtests\\test_test_impact\\1\\pytest.log",
+        "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-om27tfsl\\artifacts",
+        "artifacts_retained": false
+      },
+      {
+        "event": "finish",
+        "nodeid": "tests/detailtests/test_test_impact_baseline.py::test_runner_persists_only_successful_stable_rest[passed]",
+        "status": "passed",
+        "seconds": 0.188,
+        "detail": "",
+        "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\function-impact-check\\.tmp\\manual-tests\\20261231-145908-ffafc6a4\\rest\\tests\\detailtests\\test_test_impact_baseline\\1\\pytest.log",
+        "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-9lbmq1vk\\artifacts",
+        "artifacts_retained": false
+      },
+      {
+        "event": "finish",
+        "nodeid": "tests/detailtests/test_test_impact_baseline.py::test_runner_persists_only_successful_stable_rest[bootstrap]",
+        "status": "passed",
+        "seconds": 0.172,
+        "detail": "",
+        "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\function-impact-check\\.tmp\\manual-tests\\20261231-145908-ffafc6a4\\rest\\tests\\detailtests\\test_test_impact_baseline\\1\\pytest.log",
+        "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-9lbmq1vk\\artifacts",
+        "artifacts_retained": false
+      },
+      {
+        "event": "finish",
+        "nodeid": "tests/detailtests/test_test_impact_baseline.py::test_runner_persists_only_successful_stable_rest[failed]",
+        "status": "passed",
+        "seconds": 0.125,
+        "detail": "",
+        "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\function-impact-check\\.tmp\\manual-tests\\20261231-145908-ffafc6a4\\rest\\tests\\detailtests\\test_test_impact_baseline\\1\\pytest.log",
+        "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-9lbmq1vk\\artifacts",
+        "artifacts_retained": false
+      },
+      {
+        "event": "finish",
+        "nodeid": "tests/detailtests/test_test_impact_baseline.py::test_runner_persists_only_successful_stable_rest[interrupted]",
+        "status": "passed",
+        "seconds": 0.093,
+        "detail": "",
+        "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\function-impact-check\\.tmp\\manual-tests\\20261231-145908-ffafc6a4\\rest\\tests\\detailtests\\test_test_impact_baseline\\1\\pytest.log",
+        "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-9lbmq1vk\\artifacts",
+        "artifacts_retained": false
+      },
+      {
+        "event": "finish",
+        "nodeid": "tests/detailtests/test_test_impact_baseline.py::test_runner_persists_only_successful_stable_rest[retry]",
+        "status": "passed",
+        "seconds": 0.11,
+        "detail": "",
+        "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\function-impact-check\\.tmp\\manual-tests\\20261231-145908-ffafc6a4\\rest\\tests\\detailtests\\test_test_impact_baseline\\1\\pytest.log",
+        "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-9lbmq1vk\\artifacts",
+        "artifacts_retained": false
+      },
+      {
+        "event": "finish",
+        "nodeid": "tests/detailtests/test_test_impact_baseline.py::test_runner_persists_only_successful_stable_rest[write_error]",
+        "status": "passed",
+        "seconds": 0.11,
+        "detail": "",
+        "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\function-impact-check\\.tmp\\manual-tests\\20261231-145908-ffafc6a4\\rest\\tests\\detailtests\\test_test_impact_baseline\\1\\pytest.log",
+        "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-9lbmq1vk\\artifacts",
+        "artifacts_retained": false
+      },
+      {
+        "event": "finish",
+        "nodeid": "tests/detailtests/test_test_impact_baseline.py::test_runner_persists_only_successful_stable_rest[mutated]",
+        "status": "passed",
+        "seconds": 0.14,
+        "detail": "",
+        "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.tmp\\function-impact-check\\.tmp\\manual-tests\\20261231-145908-ffafc6a4\\rest\\tests\\detailtests\\test_test_impact_baseline\\1\\pytest.log",
+        "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-9lbmq1vk\\artifacts",
+        "artifacts_retained": false
+      }
+    ],
+    "files": [
+      "tests/detailtests/test_manual_test_runner.py",
+      "tests/detailtests/test_test_impact.py",
+      "tests/detailtests/test_test_impact_baseline.py"
+    ],
+    "scope": "targeted_existing_functions",
+    "comparison_baseline": null,
+    "selection_reason": "explizite Änderungen; direkte/transitive Funktions- und Fixtureabhängigkeiten; ausgewählte Testfunktionen: 22",
+    "full_requested": false,
+    "selected_test_functions": {
+      "tests/detailtests/test_manual_test_runner.py": [
+        "tests/detailtests/test_manual_test_runner.py::test_selection_preserves_case_and_parameter_boundaries",
+        "tests/detailtests/test_manual_test_runner.py::test_rest_omits_whole_new_modules_and_retains_other_cases_of_partial_modules",
+        "tests/detailtests/test_manual_test_runner.py::test_mixed_module_partitions_added_cases_without_repeating_legacy_cases",
+        "tests/detailtests/test_manual_test_runner.py::test_rest_requires_a_completed_green_new_stage_with_matching_source",
+        "tests/detailtests/test_manual_test_runner.py::test_journal_reads_each_complete_record_once_and_preserves_utf8",
+        "tests/detailtests/test_manual_test_runner.py::test_manual_worker_has_no_old_short_limits_or_automatic_archive_refresh",
+        "tests/detailtests/test_manual_test_runner.py::test_fingerprint_tracks_source_and_selection_while_ignoring_bytecode",
+        "tests/detailtests/test_manual_test_runner.py::test_exclusions_are_explicit_without_hiding_geometry_tests",
+        "tests/detailtests/test_manual_test_runner.py::test_final_report_shows_failures_skips_and_the_current_run_folder",
+        "tests/detailtests/test_manual_test_runner.py::test_report_flag_keeps_stage_gate_and_exit_status",
+        "tests/detailtests/test_manual_test_runner.py::test_failed_worker_keeps_generated_evidence_next_to_its_log",
+        "tests/detailtests/test_manual_test_runner.py::test_stage_classifies_incomplete_separately_from_failed",
+        "tests/detailtests/test_manual_test_runner.py::test_atomic_json_retries_sharing_violation_with_a_private_temporary_file",
+        "tests/detailtests/test_manual_test_runner.py::test_atomic_json_preserves_previous_history_on_permanent_denial",
+        "tests/detailtests/test_manual_test_runner.py::test_history_retry_keeps_journal_results_and_unrelated_entries",
+        "tests/detailtests/test_manual_test_runner.py::test_locked_history_does_not_abort_modules_or_invent_test_failures",
+        "tests/detailtests/test_manual_test_runner.py::test_manual_stages_share_the_history_writer_lock",
+        "tests/detailtests/test_manual_test_runner.py::test_empty_stage_success_is_limited_to_an_unchanged_empty_new_plan",
+        "tests/detailtests/test_manual_test_runner.py::test_empty_new_stage_report_write_failure_cannot_release_rest"
+      ],
+      "tests/detailtests/test_test_impact.py": [
+        "tests/detailtests/test_test_impact.py::test_runner_blocks_unmapped_selection_before_starting_worker",
+        "tests/detailtests/test_test_impact.py::test_full_option_is_explicit_and_plan_never_starts_workers"
+      ],
+      "tests/detailtests/test_test_impact_baseline.py": [
+        "tests/detailtests/test_test_impact_baseline.py::test_runner_persists_only_successful_stable_rest"
+      ]
+    },
+    "requested_nodes": {
+      "tests/detailtests/test_manual_test_runner.py": [
+        "tests/detailtests/test_manual_test_runner.py::test_selection_preserves_case_and_parameter_boundaries",
+        "tests/detailtests/test_manual_test_runner.py::test_rest_omits_whole_new_modules_and_retains_other_cases_of_partial_modules",
+        "tests/detailtests/test_manual_test_runner.py::test_mixed_module_partitions_added_cases_without_repeating_legacy_cases",
+        "tests/detailtests/test_manual_test_runner.py::test_rest_requires_a_completed_green_new_stage_with_matching_source",
+        "tests/detailtests/test_manual_test_runner.py::test_journal_reads_each_complete_record_once_and_preserves_utf8",
+        "tests/detailtests/test_manual_test_runner.py::test_manual_worker_has_no_old_short_limits_or_automatic_archive_refresh",
+        "tests/detailtests/test_manual_test_runner.py::test_fingerprint_tracks_source_and_selection_while_ignoring_bytecode",
+        "tests/detailtests/test_manual_test_runner.py::test_exclusions_are_explicit_without_hiding_geometry_tests",
+        "tests/detailtests/test_manual_test_runner.py::test_final_report_shows_failures_skips_and_the_current_run_folder",
+        "tests/detailtests/test_manual_test_runner.py::test_report_flag_keeps_stage_gate_and_exit_status",
+        "tests/detailtests/test_manual_test_runner.py::test_failed_worker_keeps_generated_evidence_next_to_its_log",
+        "tests/detailtests/test_manual_test_runner.py::test_stage_classifies_incomplete_separately_from_failed",
+        "tests/detailtests/test_manual_test_runner.py::test_atomic_json_retries_sharing_violation_with_a_private_temporary_file",
+        "tests/detailtests/test_manual_test_runner.py::test_atomic_json_preserves_previous_history_on_permanent_denial",
+        "tests/detailtests/test_manual_test_runner.py::test_history_retry_keeps_journal_results_and_unrelated_entries",
+        "tests/detailtests/test_manual_test_runner.py::test_locked_history_does_not_abort_modules_or_invent_test_failures",
+        "tests/detailtests/test_manual_test_runner.py::test_manual_stages_share_the_history_writer_lock",
+        "tests/detailtests/test_manual_test_runner.py::test_empty_stage_success_is_limited_to_an_unchanged_empty_new_plan",
+        "tests/detailtests/test_manual_test_runner.py::test_empty_new_stage_report_write_failure_cannot_release_rest"
+      ],
+      "tests/detailtests/test_test_impact.py": [
+        "tests/detailtests/test_test_impact.py::test_runner_blocks_unmapped_selection_before_starting_worker",
+        "tests/detailtests/test_test_impact.py::test_full_option_is_explicit_and_plan_never_starts_workers"
+      ],
+      "tests/detailtests/test_test_impact_baseline.py": [
+        "tests/detailtests/test_test_impact_baseline.py::test_runner_persists_only_successful_stable_rest"
+      ]
+    },
+    "fingerprint_after": "5fcf7cd3a98b3307079d94ecd47a62b80c7e3d3dbf8727692f5945125c9ba9be",
+    "logging_errors": [],
+    "counts": {
+      "passed": 44
+    }
+  },
+  "retained_log_sha256": {
+    "artifacts/test-evidence/function-tests-2026-12-31/logs/new-test_function_impact.txt": "fa59c1eea783881001181e3e14541d68324bdd7c32eaec25df8418bbdea9cbf3",
+    "artifacts/test-evidence/function-tests-2026-12-31/logs/rest-test_manual_test_runner.txt": "282d0977c7304f3dfc2b3e1fd933c2e345536d09d55d8ff9c1b0aaa9bc73faa2",
+    "artifacts/test-evidence/function-tests-2026-12-31/logs/rest-test_test_impact.txt": "f12ebbb8a1419df5b6848ebd81df6b966c0a1dacce0130510271c501b24eac49",
+    "artifacts/test-evidence/function-tests-2026-12-31/logs/rest-test_test_impact_baseline.txt": "2002ceeed0e72ba91c9f0631c21f993fc3708df9231c29ad3fccdde6de92cce0"
+  },
+  "selection_validation": {
+    "selected_existing_cases": 44,
+    "available_in_three_modules": 63,
+    "omitted_existing_cases": 19,
+    "actual_worker_probe": "Only test_used[1] and test_used[2] executed; deliberately failing test_unrelated was deselected."
+  },
+  "limitations": [
+    "Static function/fixture graph, not a complete runtime proof for arbitrary dynamic Python.",
+    "Selected parametrized functions retain all parameter instances.",
+    "No full suite or catalogue run; pre-existing shared test run untouched.",
+    "One slow analysis attempt was stopped before starting test workers; indexed resolution then passed all checks."
+  ]
+}

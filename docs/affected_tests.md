@@ -2,8 +2,9 @@
 
 `run_tests_new.bat` prüft nur die neu angelegten Fälle des aktuellen Plans.
 Nach Grün prüft `run_tests_rest.bat` standardmässig nur betroffene bestehende
-**Testmodule**. Die Auswahl verfolgt direkte und transitive Abhängigkeiten
-zwischen `src`, `tools` und `tests`: absolute/relative Imports, literale
+**Testfunktionen**. Die Auswahl verfolgt direkte und transitive Abhängigkeiten
+zwischen `src`, `tools` und `tests`: lokale/importierte Funktionen, Testhelfer,
+Fixtures und absolute/relative Imports sowie literale
 Importlib-/Monkeypatch-Ziele und Python-Skriptaufrufe. Erkennbare Ressourcen-
 und Dateinamenverweise werden ebenfalls berücksichtigt. Kurze Modulnamen
 in gewöhnlichen Kommentaren gelten nicht als Import.
@@ -52,20 +53,43 @@ Berichte nennen den Auswahlgrund, Vergleichsbezug, Umfang und eine ausdrücklich
 Vollanforderung (`full_requested`). Ein grüner Änderungsbericht gibt nur diese
 Auswahl frei; er ersetzt keine Gesamtfreigabe oder Genehmigung für main.
 
-Die Zuordnung ist statisch und arbeitet auf **Modulebene**, nicht anhand eines
-beobachteten Aufrufprofils jeder einzelnen Testfunktion. Dadurch können innerhalb
-eines betroffenen Testmoduls zusätzliche Fälle laufen. Vollständig berechnete
-Importnamen, Plugins oder implizite Laufzeitkopplungen lassen sich nicht allgemein
-beweisen. Für solche Stellen müssen erkennbare Referenzen beziehungsweise
-Zuordnungsregeln ergänzt werden. Unzugeordnete geänderte Quellen werden gesperrt.
+Die Zuordnung ist statisch und liefert Selektoren wie
+`tests/test_mix.py::TestGroup::test_used`. Unabhängige Funktionen im selben
+Testmodul werden nicht mehr automatisch ausgeführt. Der vorhandene Worker
+bekommt diese Selektoren über seine Include-Auswahl; parametrische Varianten
+der ausgewählten Funktion bleiben erhalten. `plan` und `selected_test_functions`
+im Ergebnisbericht zeigen die konkrete Auswahl.
 
-## Prüfung dieser Änderung
+Abhängigkeiten laufen über Testhelfer, Quellfunktionen, Fixtureargumente,
+`usefixtures`, lokale/übergeordnete/importierte Fixtures und autouse-Fixtures.
+Erkennbare pytest-Hooks und Setup-/Teardown-Methoden werden berücksichtigt.
+Eine Änderung an einer Quellcodedatei markiert deren Symbole; Aufrufer werden
+transitiv rückwärts verfolgt. Eine geänderte Testdatei selbst wird weiterhin
+mit ihren eigenen Testfunktionen geprüft, damit geänderte Assertions zählen.
 
-Sechs neue Regressionen und 63 bestehende Fälle aus genau drei betroffenen
-Runner-/Auswahlmodulen sind bestanden. Keine Bildkampagne, kein Gesamtlauf.
-Der gemeinsame Restlauf eines anderen Chats wurde nicht verwendet oder verändert;
-verifiziert wurde in einer kleinen festen Quell-/Testkopie ohne Bildarchiv.
-Die zwei beim Umbau gefundenen Fehler (fehlende Mengensperre und ungesicherte
-Leerauswahl) wurden behoben; die anschliessenden echten Nachprüfungen sind grün.
+Vollständig berechnete Importnamen, dynamisch erzeugte Tests und implizite
+Laufzeitkopplungen lassen sich statisch nicht allgemein beweisen. Für solche
+Stellen müssen erkennbare Referenzen beziehungsweise Zuordnungsregeln ergänzt
+werden. Gibt es für eine geänderte Datei keine Testfunktionszuordnung, wird
+nicht einfach auf Modul- oder Gesamtläufe zurückgefallen. Die 25-Modul-Bremse
+bleibt zusätzlich wirksam, auch wenn pro Modul einzelne Funktionen gewählt sind.
 
-[Maschinenlesbare Nachweise](../artifacts/test-evidence/affected-tests-2026-12-31/verification.json).
+## Prüfung der Funktionsauswahl (31.12.2026)
+
+Zwölf neue Fälle prüfen unter anderem gemischte Module, transitive Testhelfer,
+Fixtures, autouse, pytest-Hooks, Klassen-Setup und parametrisierte Selektoren.
+Ein echter Worker startet ausschliesslich zwei Parameterfälle der ausgewählten
+Funktion; der absichtlich fehlschlagende Nachbartest wird nicht ausgeführt.
+Bestehende Nachprüfungen beschränken sich auf die von der neuen Analyse selbst
+zugeordneten Funktionen in drei Runner-/Auswahlmodulen. Kein Gesamtlauf.
+
+Die Prüfung nutzt eine feste kleine Quell-/Testkopie ohne Bildarchiv. Der bereits
+laufende gemeinsame Restlauf wurde weder verändert noch als Nachweis verwendet.
+
+[Nachweise der Funktionsauswahl](../artifacts/test-evidence/function-tests-2026-12-31/verification.json).
+[Vorherige Modulprüfung](../artifacts/test-evidence/affected-tests-2026-12-31/verification.json).
+
+Ergebnis: **12 neue und 44 bestehende Fälle bestanden**. Von den 63 vorhandenen
+Fällen der drei nachgeprüften Runner-/Auswahlmodule wurden 19 nicht zugeordnete
+Fälle ausgelassen. Source-Hashes und unveränderte Fingerprints binden die
+Nachweise an den übernommenen Stand.

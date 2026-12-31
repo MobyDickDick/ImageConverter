@@ -1,0 +1,12 @@
+============================= test session starts =============================
+platform win32 -- Python 3.10.11, pytest-8.4.2, pluggy-1.6.0 -- C:\Users\marku\myCloud\imageConverter\.tmp\function-impact-check\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\marku\myCloud\imageConverter\.tmp\function-impact-check
+configfile: pytest.ini
+collecting ... collected 11 items / 9 deselected / 2 selected
+
+tests/detailtests/test_test_impact.py::test_runner_blocks_unmapped_selection_before_starting_worker PASSED [ 50%]
+tests/detailtests/test_test_impact.py::test_full_option_is_explicit_and_plan_never_starts_workers PASSED [100%]
+
+- generated xml file: C:\Users\marku\myCloud\imageConverter\.tmp\function-impact-check\.tmp\manual-tests\20261231-145908-ffafc6a4\rest\tests\detailtests\test_test_impact\1\junit.xml -
+======================= 2 passed, 9 deselected in 0.39s =======================
