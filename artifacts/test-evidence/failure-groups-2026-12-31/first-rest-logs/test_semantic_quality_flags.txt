@@ -1,0 +1,12 @@
+============================= test session starts =============================
+platform win32 -- Python 3.10.11, pytest-8.4.2, pluggy-1.6.0 -- C:\Users\marku\myCloud\imageConverter\.verification-failures\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\marku\myCloud\imageConverter\.verification-failures
+configfile: pytest.ini
+collecting ... collected 5 items / 3 deselected / 2 selected
+
+tests/detailtests/test_semantic_quality_flags.py::test_write_ac08_weak_family_status_report_summarizes_ranked_outliers PASSED [ 50%]
+tests/detailtests/test_semantic_quality_flags.py::test_write_ac08_weak_family_status_report_skips_non_ac08_selection PASSED [100%]
+
+- generated xml file: C:\Users\marku\myCloud\imageConverter\.verification-failures\.tmp\manual-tests\20261231-173311-78e019ed\rest\tests\detailtests\test_semantic_quality_flags\1\junit.xml -
+======================= 2 passed, 3 deselected in 1.43s =======================

@@ -38,7 +38,8 @@ def test_original_description_and_anonymous_route_preserve_all_claims():
         assert actual == DESCRIPTION
     assertions = description_assertions(DESCRIPTION)
     assert assertions['objects'] == dict(circle=1, line=2)
-    assert assertions['symmetric_circle_lines'] == dict(axis='horizontal', light_lines=True, touches_rim=True)
+    assert assertions['symmetric_circle_lines'] == dict(axis='horizontal', light_lines=True, touches_rim=True,
+        paint_contract=dict(fill='roten', ink='weisse', rim='gray'))
     _, params = Reflection({'anonymous': DESCRIPTION}).parseDescription('anonymous', 'anonymous.jpg')
     assert params['contract_status'] == 'ok' and params['mode'] == 'non_composite'
     assert params['geometry_ir'] == [] and params['label'] == ''

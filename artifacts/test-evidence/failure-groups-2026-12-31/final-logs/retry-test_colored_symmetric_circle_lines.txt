@@ -1,0 +1,19 @@
+============================= test session starts =============================
+platform win32 -- Python 3.10.11, pytest-8.4.2, pluggy-1.6.0 -- C:\Users\marku\myCloud\imageConverter\.verification-failures\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\marku\myCloud\imageConverter\.verification-failures
+configfile: pytest.ini
+collecting ... collected 17 items / 8 deselected / 9 selected
+
+tests/test_colored_symmetric_circle_lines.py::test_original_description_and_anonymous_route_preserve_all_claims PASSED [ 11%]
+tests/test_colored_symmetric_circle_lines.py::test_independent_colored_sources_in_both_axes[48-roter-#b62a40-horizontal] PASSED [ 22%]
+tests/test_colored_symmetric_circle_lines.py::test_independent_colored_sources_in_both_axes[48-roter-#b62a40-vertical] PASSED [ 33%]
+tests/test_colored_symmetric_circle_lines.py::test_independent_colored_sources_in_both_axes[80-blauer-#295cb6-horizontal] PASSED [ 44%]
+tests/test_colored_symmetric_circle_lines.py::test_independent_colored_sources_in_both_axes[80-blauer-#295cb6-vertical] PASSED [ 55%]
+tests/test_colored_symmetric_circle_lines.py::test_real_worker_and_independent_renderer[quick-17-False] PASSED [ 66%]
+tests/test_colored_symmetric_circle_lines.py::test_real_worker_and_independent_renderer[quick-18-False] PASSED [ 77%]
+tests/test_colored_symmetric_circle_lines.py::test_real_worker_and_independent_renderer[normal-17-False] PASSED [ 88%]
+tests/test_colored_symmetric_circle_lines.py::test_real_worker_and_independent_renderer[quick-17-True] PASSED [100%]
+
+- generated xml file: C:\Users\marku\myCloud\imageConverter\.verification-failures\.tmp\manual-tests\20261231-174531-3ed025df\rest\tests\test_colored_symmetric_circle_lines\1\junit.xml -
+================= 9 passed, 8 deselected in 288.50s (0:04:48) =================

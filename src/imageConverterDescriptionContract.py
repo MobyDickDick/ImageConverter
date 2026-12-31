@@ -25,10 +25,14 @@ def independent_inventory(text, svg):
              'linie': 'line', 'linien': 'line', 'diagonale': 'diagonal', 'diagonalen': 'diagonal'}
     expected = Counter()
     # Only explicit introductions are counted. Definite references do not add objects.
-    pattern = r'(?:^|[.;!\n])\s*(ein|eine|einen|zwei|drei|vier|[1-4])\s+(?:(?:graue?|rote?|blaue?|schwarze?)\s+)?('+ '|'.join(nouns)+r')\b'
+    colour = r'(?:dunkelgrau|hellgrau|grau|rot|blau|grün|schwarz|weiss|weiß|gelb)(?:e[nrms]?|er|es|en|em)?'
+    pattern = r'(?:^|[.;!\n])\s*(?:(ein|eine|einen|zwei|drei|vier|[1-4])\s+)?(?:'+colour+r'\s+)?('+ '|'.join(nouns)+r')\b'
     for match in re.finditer(pattern, text, re.I):
-        number = match[1].casefold()
-        expected[nouns[match[2].casefold()]] += int(number) if number.isdigit() else numbers[number]
+        number = match[1].casefold() if match[1] else ''
+        noun = match[2].casefold()
+        if not number and noun.endswith(('e', 'en')):
+            continue  # An unspecified plural is not a count of one.
+        expected[nouns[noun]] += (int(number) if number.isdigit() else numbers[number]) if number else 1
     shapes = native_scene_geometry(svg, ignore_canvas_background=True, split_open_paths=True)
     from xml.etree import ElementTree as ET
     from src.iCCModules.imageCompositeConverterRepresentation import drawing_nodes, path_points
@@ -38,6 +42,21 @@ def independent_inventory(text, svg):
     return [dict(kind=kind, expected=count, observed=actual[kind],
                  status='unchecked' if unknown_encoding else 'passed' if count == actual[kind] else 'violated',
                  method='separate_explicit_text_count_vs_native_svg') for kind, count in expected.items()]
+
+
+def _closed_native_contract(text, svg):
+    from src.iCCModules.imageCompositeConverterSymmetricCircleLines import (
+        symmetric_circle_lines_spec, validate_symmetric_circle_lines,
+    )
+    spec = symmetric_circle_lines_spec(text)
+    if spec is None or not spec.get('paint_contract'):
+        return None  # A geometry-only validator cannot certify colour prose.
+    proof = dict(kind='symmetric_circle_lines', coverage='complete_text', conditions=spec, status='passed')
+    try:
+        validate_symmetric_circle_lines(svg, spec)
+    except (ValueError, SyntaxError, KeyError, TypeError) as exc:
+        proof.update(status='violated', error=str(exc))
+    return proof
 
 
 def description_contract(text, svg, *, original_text=None, references=(), source='inline', image=None):
@@ -65,6 +84,12 @@ def description_contract(text, svg, *, original_text=None, references=(), source
             validate_svg_assertions(svg, assertions)
         except (ValueError, SyntaxError, KeyError, TypeError) as exc:
             validation_error = str(exc)
+        native = _closed_native_contract(text, svg)
+        if native is not None:
+            result['native_contract'] = native
+            if native['status'] != 'passed':
+                validation_error = native.get('error', 'native_contract_violated')
+        closed_native = native is not None and native['status'] == 'passed'
         result['validation_error'] = validation_error
         # Each sentence retains its own offsets and references into the resolved
         # description. Original/donor texts are kept separately, never relabelled.
@@ -90,6 +115,10 @@ def description_contract(text, svg, *, original_text=None, references=(), source
                 e.get('start', -1) < match.end() and e.get('end', -1) > match.start() for e in r.get('evidence', []))]
             visible = re.sub(r'"[^"\n]*"|„[^“\n]*“', '', clause).casefold()
             unknown = sorted(set(re.findall(r'\b[^\W\d_]+\b', visible))-allowed)
+            if closed_native:
+                unknown = []  # Full-text grammar, not a permissive keyword match.
+                relations.append(dict(kind=native['kind'], conditions=deepcopy(native['conditions']),
+                                      objects=[o['id'] for o in scene['objects']], source='closed_native_contract'))
             ambiguous = bool(re.search(r'\b(?:oder|vielleicht|mehrere|einige)\b', visible))
             unsupported_relation = bool(re.search(r'berühr|beruehr|spitze|symmetr|überdeck|überlapp|diagonal|parallel|griff.+(?:nach|zur)', visible)) and not relations
             understood = bool(objects or relations) and not unknown and not ambiguous and not unsupported_relation

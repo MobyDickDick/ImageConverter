@@ -2641,6 +2641,7 @@ def _writeAc08WeakFamilyStatusReport(
     selected_variants: list[str],
     ranking_threshold: float = 18.0,
 ) -> None:
+    _load_legacy_catalog_metadata()  # Explicit diagnostic request, never an automatic input.
     return imageCompositeConverterRemaining_helpers._writeAc08WeakFamilyStatusReport(reports_out_dir, selected_variants=selected_variants, ranking_threshold=ranking_threshold)
 
 

@@ -1,0 +1,18 @@
+============================= test session starts =============================
+platform win32 -- Python 3.10.11, pytest-8.4.2, pluggy-1.6.0 -- C:\Users\marku\myCloud\imageConverter\.verification-failures\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\marku\myCloud\imageConverter\.verification-failures
+configfile: pytest.ini
+collecting ... collected 8 items
+
+tests/test_failure_group_regressions.py::test_complete_native_grammar_closes_existing_circle_line_statements PASSED [ 12%]
+tests/test_failure_group_regressions.py::test_native_grammar_never_swallows_unhandled_additions[ Ein zauberhaftes Bauteil.] PASSED [ 25%]
+tests/test_failure_group_regressions.py::test_native_grammar_never_swallows_unhandled_additions[ Zus\xe4tzlich ein Quadrat.] PASSED [ 37%]
+tests/test_failure_group_regressions.py::test_native_grammar_never_swallows_unhandled_additions[ Ohne Linien.] PASSED [ 50%]
+tests/test_failure_group_regressions.py::test_closed_native_proof_still_rejects_wrong_geometric_contacts[missing_line] PASSED [ 62%]
+tests/test_failure_group_regressions.py::test_closed_native_proof_still_rejects_wrong_geometric_contacts[wrong_axis] PASSED [ 75%]
+tests/test_failure_group_regressions.py::test_closed_native_proof_still_rejects_wrong_geometric_contacts[detached] PASSED [ 87%]
+tests/test_failure_group_regressions.py::test_unspecified_plural_never_becomes_an_independent_count_of_one PASSED [100%]
+
+- generated xml file: C:\Users\marku\myCloud\imageConverter\.verification-failures\.tmp\manual-tests\20261231-173154-b221ccd9\new\tests\test_failure_group_regressions\1\junit.xml -
+============================== 8 passed in 1.96s ==============================

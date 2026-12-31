@@ -1,0 +1,11 @@
+============================= test session starts =============================
+platform win32 -- Python 3.10.11, pytest-8.4.2, pluggy-1.6.0 -- C:\Users\marku\myCloud\imageConverter\.verification-failures\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\marku\myCloud\imageConverter\.verification-failures
+configfile: pytest.ini
+collecting ... collected 2 items / 1 deselected / 1 selected
+
+tests/test_ac0920_archive_runtime.py::test_small_q_disk_retains_export_renders_at_render_limit PASSED [100%]
+
+- generated xml file: C:\Users\marku\myCloud\imageConverter\.verification-failures\.tmp\manual-tests\20261231-174531-3ed025df\rest\tests\test_ac0920_archive_runtime\1\junit.xml -
+====================== 1 passed, 1 deselected in 23.79s =======================

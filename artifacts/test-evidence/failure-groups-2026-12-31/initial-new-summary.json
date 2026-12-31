@@ -1,0 +1,120 @@
+{
+  "stage": "new",
+  "status": "passed",
+  "fingerprint": "8255d974f64d6ae2d0ca90f84dc28050a6644888c96f7f2123f7fb83af1387c6",
+  "folder": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173154-b221ccd9\\new",
+  "timeout_seconds": 300,
+  "excluded_policy": {
+    "new": [
+      "tests/test_failure_group_regressions.py"
+    ],
+    "exclude_files": [
+      "*plan_b*",
+      "*workbench*",
+      "*timeout*",
+      "*flame_disk*"
+    ],
+    "exclude_nodes": [
+      "tests/test_native_evaluation_protocol.py::test_late_completed_reply_is_discarded_and_its_process_tree_closed",
+      "tests/test_native_evaluation_protocol.py::test_bounded_evaluations_continue_with_other_regions_and_retain_normalized_frontier",
+      "*::test_*plan_b*",
+      "*::test_*workbench*",
+      "*GE0204_S-fit_flame_disk*"
+    ]
+  },
+  "results": [
+    {
+      "event": "finish",
+      "nodeid": "tests/test_failure_group_regressions.py::test_complete_native_grammar_closes_existing_circle_line_statements",
+      "status": "passed",
+      "seconds": 0.375,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173154-b221ccd9\\new\\tests\\test_failure_group_regressions\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-wlqgchfq\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_failure_group_regressions.py::test_native_grammar_never_swallows_unhandled_additions[ Ein zauberhaftes Bauteil.]",
+      "status": "passed",
+      "seconds": 0.032,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173154-b221ccd9\\new\\tests\\test_failure_group_regressions\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-wlqgchfq\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_failure_group_regressions.py::test_native_grammar_never_swallows_unhandled_additions[ Zus\\xe4tzlich ein Quadrat.]",
+      "status": "passed",
+      "seconds": 0.031,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173154-b221ccd9\\new\\tests\\test_failure_group_regressions\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-wlqgchfq\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_failure_group_regressions.py::test_native_grammar_never_swallows_unhandled_additions[ Ohne Linien.]",
+      "status": "passed",
+      "seconds": 0.031,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173154-b221ccd9\\new\\tests\\test_failure_group_regressions\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-wlqgchfq\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_failure_group_regressions.py::test_closed_native_proof_still_rejects_wrong_geometric_contacts[missing_line]",
+      "status": "passed",
+      "seconds": 0.031,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173154-b221ccd9\\new\\tests\\test_failure_group_regressions\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-wlqgchfq\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_failure_group_regressions.py::test_closed_native_proof_still_rejects_wrong_geometric_contacts[wrong_axis]",
+      "status": "passed",
+      "seconds": 0.016,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173154-b221ccd9\\new\\tests\\test_failure_group_regressions\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-wlqgchfq\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_failure_group_regressions.py::test_closed_native_proof_still_rejects_wrong_geometric_contacts[detached]",
+      "status": "passed",
+      "seconds": 0.031,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173154-b221ccd9\\new\\tests\\test_failure_group_regressions\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-wlqgchfq\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_failure_group_regressions.py::test_unspecified_plural_never_becomes_an_independent_count_of_one",
+      "status": "passed",
+      "seconds": 0.016,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173154-b221ccd9\\new\\tests\\test_failure_group_regressions\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-wlqgchfq\\artifacts",
+      "artifacts_retained": false
+    }
+  ],
+  "files": [
+    "tests/test_failure_group_regressions.py"
+  ],
+  "scope": "affected_since_last_success",
+  "comparison_baseline": null,
+  "selection_reason": null,
+  "full_requested": false,
+  "selected_test_functions": null,
+  "fingerprint_after": "8255d974f64d6ae2d0ca90f84dc28050a6644888c96f7f2123f7fb83af1387c6",
+  "logging_errors": [],
+  "counts": {
+    "passed": 8
+  }
+}

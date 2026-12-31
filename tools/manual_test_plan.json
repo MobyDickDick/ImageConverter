@@ -1,9 +1,6 @@
 {
   "new": [
-    "tests/test_storage_limits.py::test_results_exclude_authored_material_and_use_separate_temporary_budget",
-    "tests/test_storage_limits.py::test_result_budget_is_shared_across_jobs",
-    "tests/test_storage_limits.py::test_input_reservation_checks_free_disk_but_exempts_result_quota",
-    "tests/test_storage_limits.py::test_transparent_compression_preserves_result_bytes"
+    "tests/test_failure_group_regressions.py"
   ],
   "exclude_files": [
     "*plan_b*",

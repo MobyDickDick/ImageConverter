@@ -445,7 +445,13 @@ class TeeTextIO(io.TextIOBase):
         for stream in self._streams:
             if getattr(stream, "closed", False):
                 continue
-            stream.write(s)
+            try:
+                stream.write(s)
+            except UnicodeEncodeError as exc:
+                # Windows consoles in spawned/-I workers can retain CP1252.
+                # Escape only that destination; keep the UTF-8 journal exact.
+                encoding = getattr(stream, 'encoding', None) or exc.encoding
+                stream.write(s.encode(encoding, errors='backslashreplace').decode(encoding))
         return len(s)
 
     def flush(self) -> None:

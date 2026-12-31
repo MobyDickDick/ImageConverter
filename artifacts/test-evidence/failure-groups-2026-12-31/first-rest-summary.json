@@ -1,0 +1,806 @@
+{
+  "stage": "rest",
+  "status": "failed",
+  "fingerprint": "8255d974f64d6ae2d0ca90f84dc28050a6644888c96f7f2123f7fb83af1387c6",
+  "folder": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173311-78e019ed\\rest",
+  "timeout_seconds": 300,
+  "excluded_policy": {
+    "new": [
+      "tests/test_failure_group_regressions.py"
+    ],
+    "exclude_files": [
+      "*plan_b*",
+      "*workbench*",
+      "*timeout*",
+      "*flame_disk*"
+    ],
+    "exclude_nodes": [
+      "tests/test_native_evaluation_protocol.py::test_late_completed_reply_is_discarded_and_its_process_tree_closed",
+      "tests/test_native_evaluation_protocol.py::test_bounded_evaluations_continue_with_other_regions_and_retain_normalized_frontier",
+      "*::test_*plan_b*",
+      "*::test_*workbench*",
+      "*GE0204_S-fit_flame_disk*"
+    ],
+    "_affected_nodes": {
+      "tests/test_conversion_regression_smoke.py": [
+        "tests/test_conversion_regression_smoke.py::test_ac0100_quality_uses_algorithmic_elementwise_fit"
+      ],
+      "tests/test_colored_symmetric_circle_lines.py": [
+        "tests/test_colored_symmetric_circle_lines.py::test_real_worker_and_independent_renderer",
+        "tests/test_colored_symmetric_circle_lines.py::test_extra_claims_are_not_silently_dropped",
+        "tests/test_colored_symmetric_circle_lines.py::test_invalid_geometry_is_rejected_even_in_drafts",
+        "tests/test_colored_symmetric_circle_lines.py::test_independent_colored_sources_in_both_axes"
+      ],
+      "tests/test_conversion_deadline.py": [
+        "tests/test_conversion_deadline.py::test_spawned_production_worker_blocks_and_reports_foreign_reference_svg"
+      ],
+      "tests/test_ac0920_archive_runtime.py": [
+        "tests/test_ac0920_archive_runtime.py::test_small_q_disk_retains_export_renders_at_render_limit"
+      ],
+      "tests/detailtests/test_semantic_quality_flags.py": [
+        "tests/detailtests/test_semantic_quality_flags.py::test_write_ac08_weak_family_status_report_summarizes_ranked_outliers",
+        "tests/detailtests/test_semantic_quality_flags.py::test_write_ac08_weak_family_status_report_skips_non_ac08_selection"
+      ],
+      "tests/test_description_statement_register.py": [
+        "tests/test_description_statement_register.py::test_register_keeps_source_text_objects_and_three_statuses",
+        "tests/test_description_statement_register.py::test_ambiguous_or_unknown_statements_block_approval_but_preserve_draft",
+        "tests/test_description_statement_register.py::test_independent_count_is_not_taken_from_compiler",
+        "tests/test_description_statement_register.py::test_missing_diagonal_blocks_approval_without_consulting_pixel_score",
+        "tests/test_description_statement_register.py::test_wrong_triangle_contact_is_not_accepted_as_a_pixel_match",
+        "tests/test_description_statement_register.py::test_form_symmetry_does_not_silently_prove_colour_symmetry",
+        "tests/test_description_statement_register.py::test_reference_derivation_and_pixel_colour_are_explicit",
+        "tests/test_description_statement_register.py::test_cli_uses_only_supplied_description_table_and_keeps_open_svg",
+        "tests/test_description_statement_register.py::test_pixel_passing_export_cannot_approve_an_open_statement",
+        "tests/test_description_statement_register.py::test_shared_relation_contract_survives_geometry_mutation_and_ranks_bad_contact_last",
+        "tests/test_description_statement_register.py::test_square_handle_and_shared_apex_are_checked_as_one_contact_assignment",
+        "tests/test_description_statement_register.py::test_uncompiled_overlap_is_visible_and_cannot_be_approved",
+        "tests/test_description_statement_register.py::test_xml_reference_resolution_precedes_geometry_and_exposes_cycles",
+        "tests/test_description_statement_register.py::test_unrecognized_curve_is_unchecked_not_a_proven_missing_object"
+      ],
+      "tests/detailtests/test_iteration_execution_context_helpers.py": [
+        "tests/detailtests/test_iteration_execution_context_helpers.py::test_build_run_prepared_iteration_and_finalize_kwargs_impl_maps_expected_keys",
+        "tests/detailtests/test_iteration_execution_context_helpers.py::test_build_prepared_mode_builder_kwargs_for_run_impl_maps_expected_keys",
+        "tests/detailtests/test_iteration_execution_context_helpers.py::test_run_prepared_iteration_and_finalize_for_run_impl_builds_kwargs_and_runs",
+        "tests/detailtests/test_iteration_execution_context_helpers.py::test_build_prepared_mode_builder_kwargs_for_run_pipeline_impl_delegates_in_sequence",
+        "tests/detailtests/test_iteration_execution_context_helpers.py::test_execute_run_iteration_pipeline_impl_delegates_build_then_run",
+        "tests/detailtests/test_iteration_execution_context_helpers.py::test_build_execute_run_iteration_pipeline_kwargs_impl_maps_expected_keys",
+        "tests/detailtests/test_iteration_execution_context_helpers.py::test_build_run_iteration_pipeline_for_run_locals_kwargs_impl_maps_expected_keys",
+        "tests/detailtests/test_iteration_execution_context_helpers.py::test_build_run_iteration_pipeline_for_run_locals_kwargs_for_run_impl_uses_run_defaults",
+        "tests/detailtests/test_iteration_execution_context_helpers.py::test_execute_run_iteration_pipeline_for_run_impl_delegates_to_execute_with_run_defaults",
+        "tests/detailtests/test_iteration_execution_context_helpers.py::test_run_iteration_pipeline_for_run_locals_impl_returns_none_without_dispatch",
+        "tests/detailtests/test_iteration_execution_context_helpers.py::test_run_iteration_pipeline_for_run_locals_impl_dispatches_with_same_arguments",
+        "tests/detailtests/test_iteration_execution_context_helpers.py::test_run_iteration_pipeline_for_run_impl_delegates_builder_then_runner",
+        "tests/detailtests/test_iteration_execution_context_helpers.py::test_build_run_iteration_pipeline_for_run_call_kwargs_impl_maps_expected_keys"
+      ],
+      "tests/test_clipped_rectangular_parent.py": [
+        "tests/test_clipped_rectangular_parent.py::test_a_sharp_parent_with_an_entirely_missing_side_is_unobservable",
+        "tests/test_clipped_rectangular_parent.py::test_constant_coverage_has_no_observed_canvas_boundary"
+      ]
+    },
+    "_selection_reason": "Reported failure functions, direct safety regressions and previously blocked collection witnesses; no whole-module fallback."
+  },
+  "results": [
+    {
+      "event": "finish",
+      "nodeid": "tests/test_conversion_regression_smoke.py::test_ac0100_quality_uses_algorithmic_elementwise_fit[AC0010]",
+      "status": "passed",
+      "seconds": 7.063,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173311-78e019ed\\rest\\tests\\test_conversion_regression_smoke\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-q16bcd9n\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_conversion_regression_smoke.py::test_ac0100_quality_uses_algorithmic_elementwise_fit[AC0100_L]",
+      "status": "passed",
+      "seconds": 31.609,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173311-78e019ed\\rest\\tests\\test_conversion_regression_smoke\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-q16bcd9n\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_conversion_regression_smoke.py::test_ac0100_quality_uses_algorithmic_elementwise_fit[AC0100_M]",
+      "status": "passed",
+      "seconds": 10.172,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173311-78e019ed\\rest\\tests\\test_conversion_regression_smoke\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-q16bcd9n\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_conversion_regression_smoke.py::test_ac0100_quality_uses_algorithmic_elementwise_fit[AC0100_S]",
+      "status": "passed",
+      "seconds": 9.641,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173311-78e019ed\\rest\\tests\\test_conversion_regression_smoke\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-q16bcd9n\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_colored_symmetric_circle_lines.py::test_extra_claims_are_not_silently_dropped[ Zus\\xe4tzlich ein Quadrat.]",
+      "status": "passed",
+      "seconds": 0.015,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173311-78e019ed\\rest\\tests\\test_colored_symmetric_circle_lines\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-bv1um0ug\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_colored_symmetric_circle_lines.py::test_extra_claims_are_not_silently_dropped[ Ohne Linien.]",
+      "status": "passed",
+      "seconds": 0.0,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173311-78e019ed\\rest\\tests\\test_colored_symmetric_circle_lines\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-bv1um0ug\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_colored_symmetric_circle_lines.py::test_extra_claims_are_not_silently_dropped[ Mit Beschriftung \"M\".]",
+      "status": "passed",
+      "seconds": 0.016,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173311-78e019ed\\rest\\tests\\test_colored_symmetric_circle_lines\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-bv1um0ug\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_colored_symmetric_circle_lines.py::test_independent_colored_sources_in_both_axes[48-roter-#b62a40-horizontal]",
+      "status": "passed",
+      "seconds": 7.922,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173311-78e019ed\\rest\\tests\\test_colored_symmetric_circle_lines\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-bv1um0ug\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_colored_symmetric_circle_lines.py::test_independent_colored_sources_in_both_axes[48-roter-#b62a40-vertical]",
+      "status": "passed",
+      "seconds": 6.312,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173311-78e019ed\\rest\\tests\\test_colored_symmetric_circle_lines\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-bv1um0ug\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_colored_symmetric_circle_lines.py::test_independent_colored_sources_in_both_axes[80-blauer-#295cb6-horizontal]",
+      "status": "passed",
+      "seconds": 11.297,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173311-78e019ed\\rest\\tests\\test_colored_symmetric_circle_lines\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-bv1um0ug\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_colored_symmetric_circle_lines.py::test_independent_colored_sources_in_both_axes[80-blauer-#295cb6-vertical]",
+      "status": "passed",
+      "seconds": 9.234,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173311-78e019ed\\rest\\tests\\test_colored_symmetric_circle_lines\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-bv1um0ug\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_colored_symmetric_circle_lines.py::test_invalid_geometry_is_rejected_even_in_drafts[detached]",
+      "status": "passed",
+      "seconds": 0.032,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173311-78e019ed\\rest\\tests\\test_colored_symmetric_circle_lines\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-bv1um0ug\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_colored_symmetric_circle_lines.py::test_invalid_geometry_is_rejected_even_in_drafts[wrong_axis]",
+      "status": "passed",
+      "seconds": 0.031,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173311-78e019ed\\rest\\tests\\test_colored_symmetric_circle_lines\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-bv1um0ug\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_colored_symmetric_circle_lines.py::test_invalid_geometry_is_rejected_even_in_drafts[missing]",
+      "status": "passed",
+      "seconds": 0.031,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173311-78e019ed\\rest\\tests\\test_colored_symmetric_circle_lines\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-bv1um0ug\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_colored_symmetric_circle_lines.py::test_invalid_geometry_is_rejected_even_in_drafts[ellipse]",
+      "status": "passed",
+      "seconds": 0.031,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173311-78e019ed\\rest\\tests\\test_colored_symmetric_circle_lines\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-bv1um0ug\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_colored_symmetric_circle_lines.py::test_real_worker_and_independent_renderer[quick-17-False]",
+      "status": "passed",
+      "seconds": 46.313,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173311-78e019ed\\rest\\tests\\test_colored_symmetric_circle_lines\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-bv1um0ug\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_colored_symmetric_circle_lines.py::test_real_worker_and_independent_renderer[quick-18-False]",
+      "status": "passed",
+      "seconds": 46.187,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173311-78e019ed\\rest\\tests\\test_colored_symmetric_circle_lines\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-bv1um0ug\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_colored_symmetric_circle_lines.py::test_real_worker_and_independent_renderer[normal-17-False]",
+      "status": "passed",
+      "seconds": 121.438,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173311-78e019ed\\rest\\tests\\test_colored_symmetric_circle_lines\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-bv1um0ug\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_colored_symmetric_circle_lines.py::test_real_worker_and_independent_renderer[quick-17-True]",
+      "status": "passed",
+      "seconds": 46.64,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173311-78e019ed\\rest\\tests\\test_colored_symmetric_circle_lines\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-bv1um0ug\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_conversion_deadline.py::test_spawned_production_worker_blocks_and_reports_foreign_reference_svg",
+      "status": "passed",
+      "seconds": 2.625,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173311-78e019ed\\rest\\tests\\test_conversion_deadline\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-_2fg0eif\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_ac0920_archive_runtime.py::test_small_q_disk_retains_export_renders_at_render_limit",
+      "status": "failed",
+      "seconds": 21.796,
+      "detail": "call: tests\\test_ac0920_archive_runtime.py:55: in test_small_q_disk_retains_export_renders_at_render_limit\n    _check_small_q_disk(tmp_path,request,budget=512)\ntests\\test_ac0920_archive_runtime.py:22: in _check_small_q_disk\n    assert report['case_count']==report['passed']==1,report\nE   AssertionError: {'case_count': 1, 'cases': [{'execution_mode': 'semantic-only', 'passed': False, 'reason': 'missing_svg', 'variant': 'AC0920_S'}], 'deferred_cases': [], 'deferred_count': 0, ...}\nE   assert 1 == 0",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173311-78e019ed\\rest\\tests\\test_ac0920_archive_runtime\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-ao6edog1\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/detailtests/test_semantic_quality_flags.py::test_write_ac08_weak_family_status_report_summarizes_ranked_outliers",
+      "status": "passed",
+      "seconds": 0.046,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173311-78e019ed\\rest\\tests\\detailtests\\test_semantic_quality_flags\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-bvqjo2kn\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/detailtests/test_semantic_quality_flags.py::test_write_ac08_weak_family_status_report_skips_non_ac08_selection",
+      "status": "passed",
+      "seconds": 0.016,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173311-78e019ed\\rest\\tests\\detailtests\\test_semantic_quality_flags\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-bvqjo2kn\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_description_statement_register.py::test_register_keeps_source_text_objects_and_three_statuses",
+      "status": "passed",
+      "seconds": 0.61,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173311-78e019ed\\rest\\tests\\test_description_statement_register\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-5e48ndkm\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_description_statement_register.py::test_ambiguous_or_unknown_statements_block_approval_but_preserve_draft[Zwei oder drei Kreise.]",
+      "status": "passed",
+      "seconds": 0.015,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173311-78e019ed\\rest\\tests\\test_description_statement_register\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-5e48ndkm\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_description_statement_register.py::test_ambiguous_or_unknown_statements_block_approval_but_preserve_draft[Ein zauberhafter Kreis.]",
+      "status": "passed",
+      "seconds": 0.016,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173311-78e019ed\\rest\\tests\\test_description_statement_register\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-5e48ndkm\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_description_statement_register.py::test_ambiguous_or_unknown_statements_block_approval_but_preserve_draft[Ein Kreis. Ein unbekanntes Bauteil.]",
+      "status": "passed",
+      "seconds": 0.015,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173311-78e019ed\\rest\\tests\\test_description_statement_register\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-5e48ndkm\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_description_statement_register.py::test_ambiguous_or_unknown_statements_block_approval_but_preserve_draft[Zwei Kreise. Die drei Kreise sind grau.]",
+      "status": "passed",
+      "seconds": 0.016,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173311-78e019ed\\rest\\tests\\test_description_statement_register\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-5e48ndkm\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_description_statement_register.py::test_independent_count_is_not_taken_from_compiler",
+      "status": "passed",
+      "seconds": 0.0,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173311-78e019ed\\rest\\tests\\test_description_statement_register\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-5e48ndkm\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_description_statement_register.py::test_missing_diagonal_blocks_approval_without_consulting_pixel_score",
+      "status": "passed",
+      "seconds": 0.032,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173311-78e019ed\\rest\\tests\\test_description_statement_register\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-5e48ndkm\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_description_statement_register.py::test_wrong_triangle_contact_is_not_accepted_as_a_pixel_match",
+      "status": "passed",
+      "seconds": 0.031,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173311-78e019ed\\rest\\tests\\test_description_statement_register\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-5e48ndkm\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_description_statement_register.py::test_form_symmetry_does_not_silently_prove_colour_symmetry",
+      "status": "passed",
+      "seconds": 0.031,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173311-78e019ed\\rest\\tests\\test_description_statement_register\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-5e48ndkm\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_description_statement_register.py::test_reference_derivation_and_pixel_colour_are_explicit",
+      "status": "passed",
+      "seconds": 0.015,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173311-78e019ed\\rest\\tests\\test_description_statement_register\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-5e48ndkm\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_description_statement_register.py::test_cli_uses_only_supplied_description_table_and_keeps_open_svg",
+      "status": "passed",
+      "seconds": 0.047,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173311-78e019ed\\rest\\tests\\test_description_statement_register\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-5e48ndkm\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_description_statement_register.py::test_pixel_passing_export_cannot_approve_an_open_statement",
+      "status": "passed",
+      "seconds": 0.063,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173311-78e019ed\\rest\\tests\\test_description_statement_register\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-5e48ndkm\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_description_statement_register.py::test_shared_relation_contract_survives_geometry_mutation_and_ranks_bad_contact_last",
+      "status": "passed",
+      "seconds": 0.172,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173311-78e019ed\\rest\\tests\\test_description_statement_register\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-5e48ndkm\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_description_statement_register.py::test_square_handle_and_shared_apex_are_checked_as_one_contact_assignment",
+      "status": "passed",
+      "seconds": 0.047,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173311-78e019ed\\rest\\tests\\test_description_statement_register\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-5e48ndkm\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_description_statement_register.py::test_uncompiled_overlap_is_visible_and_cannot_be_approved",
+      "status": "passed",
+      "seconds": 0.016,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173311-78e019ed\\rest\\tests\\test_description_statement_register\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-5e48ndkm\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_description_statement_register.py::test_xml_reference_resolution_precedes_geometry_and_exposes_cycles[False]",
+      "status": "passed",
+      "seconds": 0.016,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173311-78e019ed\\rest\\tests\\test_description_statement_register\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-5e48ndkm\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_description_statement_register.py::test_xml_reference_resolution_precedes_geometry_and_exposes_cycles[True]",
+      "status": "passed",
+      "seconds": 0.015,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173311-78e019ed\\rest\\tests\\test_description_statement_register\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-5e48ndkm\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_description_statement_register.py::test_unrecognized_curve_is_unchecked_not_a_proven_missing_object",
+      "status": "passed",
+      "seconds": 0.016,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173311-78e019ed\\rest\\tests\\test_description_statement_register\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-5e48ndkm\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/detailtests/test_iteration_execution_context_helpers.py::test_build_run_prepared_iteration_and_finalize_kwargs_impl_maps_expected_keys",
+      "status": "passed",
+      "seconds": 0.016,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173311-78e019ed\\rest\\tests\\detailtests\\test_iteration_execution_context_helpers\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-7bvgf0m8\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/detailtests/test_iteration_execution_context_helpers.py::test_build_prepared_mode_builder_kwargs_for_run_impl_maps_expected_keys",
+      "status": "passed",
+      "seconds": 0.0,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173311-78e019ed\\rest\\tests\\detailtests\\test_iteration_execution_context_helpers\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-7bvgf0m8\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/detailtests/test_iteration_execution_context_helpers.py::test_run_prepared_iteration_and_finalize_for_run_impl_builds_kwargs_and_runs",
+      "status": "passed",
+      "seconds": 0.015,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173311-78e019ed\\rest\\tests\\detailtests\\test_iteration_execution_context_helpers\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-7bvgf0m8\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/detailtests/test_iteration_execution_context_helpers.py::test_build_prepared_mode_builder_kwargs_for_run_pipeline_impl_delegates_in_sequence",
+      "status": "passed",
+      "seconds": 0.016,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173311-78e019ed\\rest\\tests\\detailtests\\test_iteration_execution_context_helpers\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-7bvgf0m8\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/detailtests/test_iteration_execution_context_helpers.py::test_execute_run_iteration_pipeline_impl_delegates_build_then_run",
+      "status": "passed",
+      "seconds": 0.0,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173311-78e019ed\\rest\\tests\\detailtests\\test_iteration_execution_context_helpers\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-7bvgf0m8\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/detailtests/test_iteration_execution_context_helpers.py::test_build_execute_run_iteration_pipeline_kwargs_impl_maps_expected_keys",
+      "status": "passed",
+      "seconds": 0.0,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173311-78e019ed\\rest\\tests\\detailtests\\test_iteration_execution_context_helpers\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-7bvgf0m8\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/detailtests/test_iteration_execution_context_helpers.py::test_build_run_iteration_pipeline_for_run_locals_kwargs_impl_maps_expected_keys",
+      "status": "passed",
+      "seconds": 0.0,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173311-78e019ed\\rest\\tests\\detailtests\\test_iteration_execution_context_helpers\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-7bvgf0m8\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/detailtests/test_iteration_execution_context_helpers.py::test_build_run_iteration_pipeline_for_run_locals_kwargs_for_run_impl_uses_run_defaults",
+      "status": "passed",
+      "seconds": 0.016,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173311-78e019ed\\rest\\tests\\detailtests\\test_iteration_execution_context_helpers\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-7bvgf0m8\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/detailtests/test_iteration_execution_context_helpers.py::test_execute_run_iteration_pipeline_for_run_impl_delegates_to_execute_with_run_defaults",
+      "status": "passed",
+      "seconds": 0.015,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173311-78e019ed\\rest\\tests\\detailtests\\test_iteration_execution_context_helpers\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-7bvgf0m8\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/detailtests/test_iteration_execution_context_helpers.py::test_run_iteration_pipeline_for_run_locals_impl_returns_none_without_dispatch",
+      "status": "passed",
+      "seconds": 0.0,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173311-78e019ed\\rest\\tests\\detailtests\\test_iteration_execution_context_helpers\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-7bvgf0m8\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/detailtests/test_iteration_execution_context_helpers.py::test_run_iteration_pipeline_for_run_locals_impl_dispatches_with_same_arguments",
+      "status": "passed",
+      "seconds": 0.016,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173311-78e019ed\\rest\\tests\\detailtests\\test_iteration_execution_context_helpers\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-7bvgf0m8\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/detailtests/test_iteration_execution_context_helpers.py::test_run_iteration_pipeline_for_run_impl_delegates_builder_then_runner",
+      "status": "passed",
+      "seconds": 0.016,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173311-78e019ed\\rest\\tests\\detailtests\\test_iteration_execution_context_helpers\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-7bvgf0m8\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/detailtests/test_iteration_execution_context_helpers.py::test_build_run_iteration_pipeline_for_run_call_kwargs_impl_maps_expected_keys",
+      "status": "passed",
+      "seconds": 0.0,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173311-78e019ed\\rest\\tests\\detailtests\\test_iteration_execution_context_helpers\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-7bvgf0m8\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_clipped_rectangular_parent.py::test_a_sharp_parent_with_an_entirely_missing_side_is_unobservable[0]",
+      "status": "passed",
+      "seconds": 4.765,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173311-78e019ed\\rest\\tests\\test_clipped_rectangular_parent\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-vd6o7l38\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_clipped_rectangular_parent.py::test_a_sharp_parent_with_an_entirely_missing_side_is_unobservable[1]",
+      "status": "passed",
+      "seconds": 5.031,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173311-78e019ed\\rest\\tests\\test_clipped_rectangular_parent\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-vd6o7l38\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_clipped_rectangular_parent.py::test_a_sharp_parent_with_an_entirely_missing_side_is_unobservable[2]",
+      "status": "passed",
+      "seconds": 5.844,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173311-78e019ed\\rest\\tests\\test_clipped_rectangular_parent\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-vd6o7l38\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_clipped_rectangular_parent.py::test_a_sharp_parent_with_an_entirely_missing_side_is_unobservable[3]",
+      "status": "passed",
+      "seconds": 5.422,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173311-78e019ed\\rest\\tests\\test_clipped_rectangular_parent\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-vd6o7l38\\artifacts",
+      "artifacts_retained": false
+    },
+    {
+      "event": "finish",
+      "nodeid": "tests/test_clipped_rectangular_parent.py::test_constant_coverage_has_no_observed_canvas_boundary",
+      "status": "passed",
+      "seconds": 0.0,
+      "detail": "",
+      "log": "C:\\Users\\marku\\myCloud\\imageConverter\\.verification-failures\\.tmp\\manual-tests\\20261231-173311-78e019ed\\rest\\tests\\test_clipped_rectangular_parent\\1\\pytest.log",
+      "artifacts": "C:\\Users\\marku\\AppData\\Local\\Temp\\imageconverter-manual-vd6o7l38\\artifacts",
+      "artifacts_retained": false
+    }
+  ],
+  "files": [
+    "tests/test_conversion_regression_smoke.py",
+    "tests/test_colored_symmetric_circle_lines.py",
+    "tests/test_conversion_deadline.py",
+    "tests/test_ac0920_archive_runtime.py",
+    "tests/detailtests/test_semantic_quality_flags.py",
+    "tests/test_description_statement_register.py",
+    "tests/detailtests/test_iteration_execution_context_helpers.py",
+    "tests/test_clipped_rectangular_parent.py"
+  ],
+  "scope": "reported_failure_functions_and_direct_regressions",
+  "comparison_baseline": null,
+  "selection_reason": "Reported failure functions, direct safety regressions and previously blocked collection witnesses; no whole-module fallback.",
+  "full_requested": false,
+  "selected_test_functions": {
+    "tests/test_conversion_regression_smoke.py": [
+      "tests/test_conversion_regression_smoke.py::test_ac0100_quality_uses_algorithmic_elementwise_fit"
+    ],
+    "tests/test_colored_symmetric_circle_lines.py": [
+      "tests/test_colored_symmetric_circle_lines.py::test_real_worker_and_independent_renderer",
+      "tests/test_colored_symmetric_circle_lines.py::test_extra_claims_are_not_silently_dropped",
+      "tests/test_colored_symmetric_circle_lines.py::test_invalid_geometry_is_rejected_even_in_drafts",
+      "tests/test_colored_symmetric_circle_lines.py::test_independent_colored_sources_in_both_axes"
+    ],
+    "tests/test_conversion_deadline.py": [
+      "tests/test_conversion_deadline.py::test_spawned_production_worker_blocks_and_reports_foreign_reference_svg"
+    ],
+    "tests/test_ac0920_archive_runtime.py": [
+      "tests/test_ac0920_archive_runtime.py::test_small_q_disk_retains_export_renders_at_render_limit"
+    ],
+    "tests/detailtests/test_semantic_quality_flags.py": [
+      "tests/detailtests/test_semantic_quality_flags.py::test_write_ac08_weak_family_status_report_summarizes_ranked_outliers",
+      "tests/detailtests/test_semantic_quality_flags.py::test_write_ac08_weak_family_status_report_skips_non_ac08_selection"
+    ],
+    "tests/test_description_statement_register.py": [
+      "tests/test_description_statement_register.py::test_register_keeps_source_text_objects_and_three_statuses",
+      "tests/test_description_statement_register.py::test_ambiguous_or_unknown_statements_block_approval_but_preserve_draft",
+      "tests/test_description_statement_register.py::test_independent_count_is_not_taken_from_compiler",
+      "tests/test_description_statement_register.py::test_missing_diagonal_blocks_approval_without_consulting_pixel_score",
+      "tests/test_description_statement_register.py::test_wrong_triangle_contact_is_not_accepted_as_a_pixel_match",
+      "tests/test_description_statement_register.py::test_form_symmetry_does_not_silently_prove_colour_symmetry",
+      "tests/test_description_statement_register.py::test_reference_derivation_and_pixel_colour_are_explicit",
+      "tests/test_description_statement_register.py::test_cli_uses_only_supplied_description_table_and_keeps_open_svg",
+      "tests/test_description_statement_register.py::test_pixel_passing_export_cannot_approve_an_open_statement",
+      "tests/test_description_statement_register.py::test_shared_relation_contract_survives_geometry_mutation_and_ranks_bad_contact_last",
+      "tests/test_description_statement_register.py::test_square_handle_and_shared_apex_are_checked_as_one_contact_assignment",
+      "tests/test_description_statement_register.py::test_uncompiled_overlap_is_visible_and_cannot_be_approved",
+      "tests/test_description_statement_register.py::test_xml_reference_resolution_precedes_geometry_and_exposes_cycles",
+      "tests/test_description_statement_register.py::test_unrecognized_curve_is_unchecked_not_a_proven_missing_object"
+    ],
+    "tests/detailtests/test_iteration_execution_context_helpers.py": [
+      "tests/detailtests/test_iteration_execution_context_helpers.py::test_build_run_prepared_iteration_and_finalize_kwargs_impl_maps_expected_keys",
+      "tests/detailtests/test_iteration_execution_context_helpers.py::test_build_prepared_mode_builder_kwargs_for_run_impl_maps_expected_keys",
+      "tests/detailtests/test_iteration_execution_context_helpers.py::test_run_prepared_iteration_and_finalize_for_run_impl_builds_kwargs_and_runs",
+      "tests/detailtests/test_iteration_execution_context_helpers.py::test_build_prepared_mode_builder_kwargs_for_run_pipeline_impl_delegates_in_sequence",
+      "tests/detailtests/test_iteration_execution_context_helpers.py::test_execute_run_iteration_pipeline_impl_delegates_build_then_run",
+      "tests/detailtests/test_iteration_execution_context_helpers.py::test_build_execute_run_iteration_pipeline_kwargs_impl_maps_expected_keys",
+      "tests/detailtests/test_iteration_execution_context_helpers.py::test_build_run_iteration_pipeline_for_run_locals_kwargs_impl_maps_expected_keys",
+      "tests/detailtests/test_iteration_execution_context_helpers.py::test_build_run_iteration_pipeline_for_run_locals_kwargs_for_run_impl_uses_run_defaults",
+      "tests/detailtests/test_iteration_execution_context_helpers.py::test_execute_run_iteration_pipeline_for_run_impl_delegates_to_execute_with_run_defaults",
+      "tests/detailtests/test_iteration_execution_context_helpers.py::test_run_iteration_pipeline_for_run_locals_impl_returns_none_without_dispatch",
+      "tests/detailtests/test_iteration_execution_context_helpers.py::test_run_iteration_pipeline_for_run_locals_impl_dispatches_with_same_arguments",
+      "tests/detailtests/test_iteration_execution_context_helpers.py::test_run_iteration_pipeline_for_run_impl_delegates_builder_then_runner",
+      "tests/detailtests/test_iteration_execution_context_helpers.py::test_build_run_iteration_pipeline_for_run_call_kwargs_impl_maps_expected_keys"
+    ],
+    "tests/test_clipped_rectangular_parent.py": [
+      "tests/test_clipped_rectangular_parent.py::test_a_sharp_parent_with_an_entirely_missing_side_is_unobservable",
+      "tests/test_clipped_rectangular_parent.py::test_constant_coverage_has_no_observed_canvas_boundary"
+    ]
+  },
+  "requested_nodes": {
+    "tests/test_conversion_regression_smoke.py": [
+      "tests/test_conversion_regression_smoke.py::test_ac0100_quality_uses_algorithmic_elementwise_fit"
+    ],
+    "tests/test_colored_symmetric_circle_lines.py": [
+      "tests/test_colored_symmetric_circle_lines.py::test_real_worker_and_independent_renderer",
+      "tests/test_colored_symmetric_circle_lines.py::test_extra_claims_are_not_silently_dropped",
+      "tests/test_colored_symmetric_circle_lines.py::test_invalid_geometry_is_rejected_even_in_drafts",
+      "tests/test_colored_symmetric_circle_lines.py::test_independent_colored_sources_in_both_axes"
+    ],
+    "tests/test_conversion_deadline.py": [
+      "tests/test_conversion_deadline.py::test_spawned_production_worker_blocks_and_reports_foreign_reference_svg"
+    ],
+    "tests/test_ac0920_archive_runtime.py": [
+      "tests/test_ac0920_archive_runtime.py::test_small_q_disk_retains_export_renders_at_render_limit"
+    ],
+    "tests/detailtests/test_semantic_quality_flags.py": [
+      "tests/detailtests/test_semantic_quality_flags.py::test_write_ac08_weak_family_status_report_summarizes_ranked_outliers",
+      "tests/detailtests/test_semantic_quality_flags.py::test_write_ac08_weak_family_status_report_skips_non_ac08_selection"
+    ],
+    "tests/test_description_statement_register.py": [
+      "tests/test_description_statement_register.py::test_register_keeps_source_text_objects_and_three_statuses",
+      "tests/test_description_statement_register.py::test_ambiguous_or_unknown_statements_block_approval_but_preserve_draft",
+      "tests/test_description_statement_register.py::test_independent_count_is_not_taken_from_compiler",
+      "tests/test_description_statement_register.py::test_missing_diagonal_blocks_approval_without_consulting_pixel_score",
+      "tests/test_description_statement_register.py::test_wrong_triangle_contact_is_not_accepted_as_a_pixel_match",
+      "tests/test_description_statement_register.py::test_form_symmetry_does_not_silently_prove_colour_symmetry",
+      "tests/test_description_statement_register.py::test_reference_derivation_and_pixel_colour_are_explicit",
+      "tests/test_description_statement_register.py::test_cli_uses_only_supplied_description_table_and_keeps_open_svg",
+      "tests/test_description_statement_register.py::test_pixel_passing_export_cannot_approve_an_open_statement",
+      "tests/test_description_statement_register.py::test_shared_relation_contract_survives_geometry_mutation_and_ranks_bad_contact_last",
+      "tests/test_description_statement_register.py::test_square_handle_and_shared_apex_are_checked_as_one_contact_assignment",
+      "tests/test_description_statement_register.py::test_uncompiled_overlap_is_visible_and_cannot_be_approved",
+      "tests/test_description_statement_register.py::test_xml_reference_resolution_precedes_geometry_and_exposes_cycles",
+      "tests/test_description_statement_register.py::test_unrecognized_curve_is_unchecked_not_a_proven_missing_object"
+    ],
+    "tests/detailtests/test_iteration_execution_context_helpers.py": [
+      "tests/detailtests/test_iteration_execution_context_helpers.py::test_build_run_prepared_iteration_and_finalize_kwargs_impl_maps_expected_keys",
+      "tests/detailtests/test_iteration_execution_context_helpers.py::test_build_prepared_mode_builder_kwargs_for_run_impl_maps_expected_keys",
+      "tests/detailtests/test_iteration_execution_context_helpers.py::test_run_prepared_iteration_and_finalize_for_run_impl_builds_kwargs_and_runs",
+      "tests/detailtests/test_iteration_execution_context_helpers.py::test_build_prepared_mode_builder_kwargs_for_run_pipeline_impl_delegates_in_sequence",
+      "tests/detailtests/test_iteration_execution_context_helpers.py::test_execute_run_iteration_pipeline_impl_delegates_build_then_run",
+      "tests/detailtests/test_iteration_execution_context_helpers.py::test_build_execute_run_iteration_pipeline_kwargs_impl_maps_expected_keys",
+      "tests/detailtests/test_iteration_execution_context_helpers.py::test_build_run_iteration_pipeline_for_run_locals_kwargs_impl_maps_expected_keys",
+      "tests/detailtests/test_iteration_execution_context_helpers.py::test_build_run_iteration_pipeline_for_run_locals_kwargs_for_run_impl_uses_run_defaults",
+      "tests/detailtests/test_iteration_execution_context_helpers.py::test_execute_run_iteration_pipeline_for_run_impl_delegates_to_execute_with_run_defaults",
+      "tests/detailtests/test_iteration_execution_context_helpers.py::test_run_iteration_pipeline_for_run_locals_impl_returns_none_without_dispatch",
+      "tests/detailtests/test_iteration_execution_context_helpers.py::test_run_iteration_pipeline_for_run_locals_impl_dispatches_with_same_arguments",
+      "tests/detailtests/test_iteration_execution_context_helpers.py::test_run_iteration_pipeline_for_run_impl_delegates_builder_then_runner",
+      "tests/detailtests/test_iteration_execution_context_helpers.py::test_build_run_iteration_pipeline_for_run_call_kwargs_impl_maps_expected_keys"
+    ],
+    "tests/test_clipped_rectangular_parent.py": [
+      "tests/test_clipped_rectangular_parent.py::test_a_sharp_parent_with_an_entirely_missing_side_is_unobservable",
+      "tests/test_clipped_rectangular_parent.py::test_constant_coverage_has_no_observed_canvas_boundary"
+    ]
+  },
+  "fingerprint_after": "8255d974f64d6ae2d0ca90f84dc28050a6644888c96f7f2123f7fb83af1387c6",
+  "logging_errors": [],
+  "counts": {
+    "passed": 58,
+    "failed": 1
+  }
+}

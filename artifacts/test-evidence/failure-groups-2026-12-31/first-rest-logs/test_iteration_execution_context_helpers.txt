@@ -1,0 +1,23 @@
+============================= test session starts =============================
+platform win32 -- Python 3.10.11, pytest-8.4.2, pluggy-1.6.0 -- C:\Users\marku\myCloud\imageConverter\.verification-failures\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\marku\myCloud\imageConverter\.verification-failures
+configfile: pytest.ini
+collecting ... collected 13 items
+
+tests/detailtests/test_iteration_execution_context_helpers.py::test_build_run_prepared_iteration_and_finalize_kwargs_impl_maps_expected_keys PASSED [  7%]
+tests/detailtests/test_iteration_execution_context_helpers.py::test_build_prepared_mode_builder_kwargs_for_run_impl_maps_expected_keys PASSED [ 15%]
+tests/detailtests/test_iteration_execution_context_helpers.py::test_run_prepared_iteration_and_finalize_for_run_impl_builds_kwargs_and_runs PASSED [ 23%]
+tests/detailtests/test_iteration_execution_context_helpers.py::test_build_prepared_mode_builder_kwargs_for_run_pipeline_impl_delegates_in_sequence PASSED [ 30%]
+tests/detailtests/test_iteration_execution_context_helpers.py::test_execute_run_iteration_pipeline_impl_delegates_build_then_run PASSED [ 38%]
+tests/detailtests/test_iteration_execution_context_helpers.py::test_build_execute_run_iteration_pipeline_kwargs_impl_maps_expected_keys PASSED [ 46%]
+tests/detailtests/test_iteration_execution_context_helpers.py::test_build_run_iteration_pipeline_for_run_locals_kwargs_impl_maps_expected_keys PASSED [ 53%]
+tests/detailtests/test_iteration_execution_context_helpers.py::test_build_run_iteration_pipeline_for_run_locals_kwargs_for_run_impl_uses_run_defaults PASSED [ 61%]
+tests/detailtests/test_iteration_execution_context_helpers.py::test_execute_run_iteration_pipeline_for_run_impl_delegates_to_execute_with_run_defaults PASSED [ 69%]
+tests/detailtests/test_iteration_execution_context_helpers.py::test_run_iteration_pipeline_for_run_locals_impl_returns_none_without_dispatch PASSED [ 76%]
+tests/detailtests/test_iteration_execution_context_helpers.py::test_run_iteration_pipeline_for_run_locals_impl_dispatches_with_same_arguments PASSED [ 84%]
+tests/detailtests/test_iteration_execution_context_helpers.py::test_run_iteration_pipeline_for_run_impl_delegates_builder_then_runner PASSED [ 92%]
+tests/detailtests/test_iteration_execution_context_helpers.py::test_build_run_iteration_pipeline_for_run_call_kwargs_impl_maps_expected_keys PASSED [100%]
+
+- generated xml file: C:\Users\marku\myCloud\imageConverter\.verification-failures\.tmp\manual-tests\20261231-173311-78e019ed\rest\tests\detailtests\test_iteration_execution_context_helpers\1\junit.xml -
+============================= 13 passed in 0.96s ==============================

@@ -1,0 +1,11 @@
+============================= test session starts =============================
+platform win32 -- Python 3.10.11, pytest-8.4.2, pluggy-1.6.0 -- C:\Users\marku\myCloud\imageConverter\.verification-failures\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\marku\myCloud\imageConverter\.verification-failures
+configfile: pytest.ini
+collecting ... collected 19 items / 18 deselected / 1 selected
+
+tests/test_conversion_deadline.py::test_spawned_production_worker_blocks_and_reports_foreign_reference_svg PASSED [100%]
+
+- generated xml file: C:\Users\marku\myCloud\imageConverter\.verification-failures\.tmp\manual-tests\20261231-173311-78e019ed\rest\tests\test_conversion_deadline\1\junit.xml -
+====================== 1 passed, 18 deselected in 3.26s =======================

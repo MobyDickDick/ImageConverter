@@ -794,3 +794,5 @@ Alle Markdown-Dokumente unter `docs/`, damit sie von `README.md` aus erreichbar 
 - [GE0204: Flammenfamilie und Restumfang (2026-10-18)](next_arbeitspaket_2026-10-18_ge0204_m.md)
 
 - [KONS-03: Aussagenregister und Freigabesicherung](kons03_aussagenregister_2026-12-31.md)
+
+- [Gemeldete Fehlergruppen und gezielte Nachprüfung vom 31.12.2026](fehlergruppen_2026-12-31.md)

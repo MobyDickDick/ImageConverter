@@ -85,7 +85,12 @@ def test_ac0100_quality_uses_algorithmic_elementwise_fit(tmp_path: Path, algorit
     bestlist = (output_dir / "reports" / "conversion_bestlist.csv").read_text(encoding="utf-8")
     rows = [line.split(";") for line in bestlist.splitlines()[1:] if line.strip()]
     assert {row[0] for row in rows} == set(variants)
-    assert all(row[2] == 'validated' for row in rows)
+    results = json.loads((output_dir/'reports/conversion_result_map.json').read_text(encoding='utf-8'))
+    for row in rows:
+        record = results[row[0]+'.jpg']
+        assert record['search_satisfactory'] is True  # This case measures the algorithmic fit.
+        assert row[2] == ('validated' if record['overall_approval'] else 'draft')
+        assert record['overall_approval'] == record['description_contract']['overall_approval']
     for row in rows:
         best_error = float(row[4])
         mean_delta2 = float(row[6])

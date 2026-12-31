@@ -47,7 +47,8 @@ def forbidden_reference_worker(connection, payload):
     path = Path(payload['spec']['folder_path'])/'forbidden.svg'
     def read_reference(*args, **kwargs):
         return path.read_text(encoding='utf-8')
-    app.Action.renderSvgToNumpy = staticmethod(read_reference)
+    from src.iCCModules import imageCompositeConverterConversionExecution as execution
+    execution.convertOneImpl = read_reference  # Attempt after the production audit hook is installed.
     conversion_worker(connection, payload)
 
 
