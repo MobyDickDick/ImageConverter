@@ -1,0 +1,17 @@
+{
+  "run": ".tmp/manual-tests/20261231-094457-9e58a700/rest",
+  "status": "running; source unchanged; no edits applied during this run",
+  "findings": [
+    {
+      "node": "tests/detailtests/test_semantic_quality_flags.py::test_write_ac08_weak_family_status_report_summarizes_ranked_outliers",
+      "cause": "Automatic conversion no longer loads legacy catalog metadata. The formatting test relies on those removed default registries.",
+      "correction": "Supply explicit test metadata to writeAc08WeakFamilyStatusReportImpl; retain all CSV, ranking and log-marker assertions. Do not re-enable automatic legacy metadata loading."
+    },
+    {
+      "node": "tests/test_ac0920_archive_runtime.py::test_small_q_disk_retains_export_renders_at_render_limit",
+      "cause": "All image/description/render-reserve checks pass. Journal reports a draft from non_composite_raster_labeled_disk rather than semantic_raster_labeled_disk.",
+      "correction": "Assert the current exact model name while retaining quality, finalization-reserve and passed/draft checks."
+    }
+  ],
+  "next_steps": "Let the complete rest run finish before source/test edits. Correct all observed failures, remove only handled history entries while idle, run the prescribed new stage and complete rest stage again. Measure headroom and push only test after verification."
+}

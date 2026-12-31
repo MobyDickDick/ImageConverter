@@ -10,7 +10,6 @@ from collections import Counter
 from datetime import datetime
 import fnmatch
 import hashlib
-from importlib import metadata
 import json
 import os
 from pathlib import Path
@@ -64,32 +63,23 @@ def stage_files(stage, plan, root=ROOT):
     if stage == 'new':
         return list(new), new
     files = [p.relative_to(root).as_posix() for p in sorted((root/'tests').rglob('test_*.py'))]
+    if root == ROOT:
+        from tools.test_impact import select_tests
+        files, reason = select_tests(root, files)
+        print('Testauswahl: '+reason, flush=True)
     return [p for p in files if not excluded_node(p, plan) and p not in new.get(p, [])], new
 
 
 def fingerprint(root=ROOT):
+    from tools.test_impact import source_files, environment_signature
     digest = hashlib.sha256()
-    files = []
-    for directory in ('src', 'tests', 'tools'):
-        files.extend(p for p in (root/directory).rglob('*') if p.is_file()
-                     and '__pycache__' not in p.parts and p.suffix not in {'.pyc', '.pyo'})
-    files.extend(root/name for name in ('run_tests.bat', 'startWebServer.cmd', 'pytest.ini',
-        'requirements-dev.txt', 'requirements.txt',
-        'artifacts/images_to_convert/Finale_Wurzelformen_V3.xml',
-        'artifacts/descriptions/Finale_Wurzelformen_V3.xml'))
-    for path in sorted(set(files)):
+    for path in source_files(root):
         if path.is_file():
             digest.update(path.relative_to(root).as_posix().encode('utf-8')+b'\0')
             with path.open('rb') as stream:
                 for block in iter(lambda: stream.read(1024*1024), b''):
                     digest.update(block)
-    digest.update(sys.executable.encode('utf-8')+sys.version.encode('utf-8'))
-    for name in ('pytest','numpy','opencv-python-headless','Pillow','PyMuPDF'):
-        try:
-            version = metadata.version(name)
-        except metadata.PackageNotFoundError:
-            version = 'missing'
-        digest.update((name+'='+version).encode('utf-8')+b'\0')
+    digest.update(json.dumps(environment_signature(), sort_keys=True).encode('utf-8'))
     return digest.hexdigest()
 
 
@@ -385,10 +375,13 @@ def failed_selection(previous, allowed_files, plan):
 
 
 def run_stage(stage, plan, *, show_report=False, resume=False, failed_only=False):
+    from tools.test_impact import BASELINE_NAME, baseline_candidate, capture_state, load_baseline
     stamp = datetime.now().strftime('%Y%m%d-%H%M%S')+'-'+uuid.uuid4().hex[:8]
     folder = OUTPUT/stamp/stage
     folder.mkdir(parents=True)
     current = fingerprint()
+    baseline = load_baseline(OUTPUT/BASELINE_NAME) if stage == 'rest' else None
+    state_before = capture_state(ROOT) if stage == 'rest' else None
     if stage == 'rest':
         latest = OUTPUT/'latest-new.json'
         if not latest.is_file() or not green_gate(json.loads(latest.read_text(encoding='utf-8')), current):
@@ -404,7 +397,8 @@ def run_stage(stage, plan, *, show_report=False, resume=False, failed_only=False
         files = [file for file in files if file in retry]
     report = dict(stage=stage, status='running', fingerprint=current, folder=str(folder),
                   timeout_seconds=SECONDS, excluded_policy=plan, results=[], files=files,
-                  scope='previous_failures' if failed_only else 'full')
+                  scope='previous_failures' if failed_only else 'affected_since_last_success',
+                  comparison_baseline=baseline.get('report') if baseline else None)
     if failed_only:
         report['retry_of'] = previous_retry.get('folder')
         report['requested_nodes'] = retry
@@ -456,7 +450,8 @@ def run_stage(stage, plan, *, show_report=False, resume=False, failed_only=False
             except (OSError, ValueError) as exc:
                 record(dict(nodeid=file, status='error', detail=str(exc)))
         empty_new = (stage=='new' and plan.get('new')==[] and not files and not report['results'])
-        report['status'] = 'passed' if empty_new else stage_status(report['results'])
+        empty_rest = stage == 'rest' and baseline is not None and not files and not report['results']
+        report['status'] = 'passed' if empty_new or empty_rest else stage_status(report['results'])
         if failed_only and (report['status'] == 'passed' or not files):
             report['status'] = 'selected_passed'
     except KeyboardInterrupt:
@@ -464,7 +459,8 @@ def run_stage(stage, plan, *, show_report=False, resume=False, failed_only=False
         print('Manueller Abbruch; weitere Tests werden nicht gestartet.')
     finally:
         report['fingerprint_after'] = fingerprint()
-        if report['fingerprint_after'] != current:
+        state_after = capture_state(ROOT) if stage == 'rest' else None
+        if report['fingerprint_after'] != current or state_before != state_after:
             report['status'] = 'failed'
             record(dict(nodeid='source_state', status='error', detail='Quellcode/Testplan während des Laufs verändert.'))
         journal.flush()
@@ -474,6 +470,16 @@ def run_stage(stage, plan, *, show_report=False, resume=False, failed_only=False
         report['counts'] = dict(Counter(r['status'] for r in report['results']))
         write_json(folder/'summary.json', report)
         write_json(latest, report)
+        if stage == 'rest' and report['status'] == 'passed' and not failed_only:
+            candidate = baseline_candidate(report, state_before, state_after)
+            if candidate is not None:
+                try:
+                    write_json(OUTPUT/BASELINE_NAME, candidate)
+                except OSError as exc:
+                    report['logging_errors'].append('Erfolgreiche Vergleichsbasis nicht gespeichert: '+str(exc))
+                    report['status'] = 'failed'
+                    write_json(folder/'summary.json', report)
+                    write_json(latest, report)
         from src.imageConverterTemporary import clean_temporary
         clean_temporary(ROOT, tests_locked=True, force=True)
         summary = (f'Stufe {stage}: {report["status"]}\n{report["counts"]}\nFehler: {failures}\n'

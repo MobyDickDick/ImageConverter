@@ -2318,7 +2318,7 @@
       <wurzelform />
       <beschreibung>Unzugeordnete Wurzelform aus der Serie btn_neutral. Das Symbol liegt derzeit nur als einzelnes, noch nicht fachlich klassifiziertes Bildobjekt vor. Dokumentiert ist die dokumentierte Variante (neutral). Bitte einer finalen Wurzelform-Kategorie zuordnen.</beschreibung>
       <bilder>
-        <bild>btn_neutral.jpg</bild>
+        <bild beschreibung="Rechteck mit grauem Rand, vertikaler Farbverlauf von weiss (oben) nach grau (unten). Farbtöne sind nicht reines weeiss und reines Grau. Stattessen müssen sie ausprobiert oder gemessen werden. Und es ist möglich, dass es mehr Zwischenfarben braucht (Farbverlauf mit mehreren Zwischenpunkten).&#10;&#10;Auch die Dicke und Farbe des Rands muss variiert werden." beschreibung_modus="ersetzen">btn_neutral.jpg</bild>
       </bilder>
     </entry>
     <entry kind="unzugeordnet" key="btn_sanitary">
@@ -3219,7 +3219,7 @@
         <bild>AC0532_1S_sia.jpg</bild>
         <bild beschreibung="Rechteck hochkant, graue Umrandung. Graue Diagonale von unten links nach oben Recht.&#10;&#10;Die Diagonale wird als Polygon ausgeführt und unten sowie oben horizontal abgeschnitten.&#10;&#10;&#10;In der Mitte ein dunkelgrauer Punkt. Farbverlauf Hintergrund: Dunkelrot, hellrot, dunkelrot." beschreibung_modus="ersetzen">AC0532_1_L.jpg</bild>
         <bild beschreibung="Rechteck hochkant, graue Umrandung. Graue Diagonale von unten links nach oben Recht.&#10;&#10;Die Diagonale wird als Polygon ausgeführt und unten sowie oben horizontal abgeschnitten.&#10;&#10;&#10;In der Mitte ein dunkelgrauer Punkt. Farbverlauf Hintergrund: Dunkelrot, hellrot, dunkelrot." beschreibung_modus="ersetzen">AC0532_1_M.jpg</bild>
-        <bild beschreibung="Rechteck hochkant, graue Umrandung. Graue Diagonale von unten links nach oben Recht.&#10;&#10;Die Diagonale wird als Polygon ausgeführt und unten sowie oben horizontal abgeschnitten.&#10;&#10;&#10;In der Mitte ein dunkelgrauer Punkt. Farbverlauf Hintergrund: Dunkelrot, hellrot, dunkelrot." beschreibung_modus="ersetzen">AC0532_1_S.jpg</bild>
+        <bild beschreibung="Rechteck hochkant, graue Umrandung. Graue Diagonale von unten links nach oben Recht.&#10;&#10;Die Diagonale wird als Polygon ausgeführt und unten sowie oben horizontal abgeschnitten.&#10;&#10;In der Mitte ein dunkelgrauer Punkt. Farbverlauf Hintergrund: Dunkelrot, hellrot, dunkelrot." beschreibung_modus="ersetzen">AC0532_1_S.jpg</bild>
         <bild>AC0532_2L_sia.jpg</bild>
         <bild>AC0532_2M_sia.jpg</bild>
         <bild>AC0532_2S_sia.jpg</bild>
@@ -4786,7 +4786,7 @@
       <bilder>
         <bild>GE0100_L.jpg</bild>
         <bild>GE0100_M.jpg</bild>
-        <bild>GE0100_S.jpg</bild>
+        <bild beschreibung="Leicht abgerundetes Rechteck mit grauem Rand. Die Füllung des Rechtecks besitzt einen vertikalen Farbverlauf. Oben am Rechteck ist die Füllung fast weiss, unten am Rechteck ist sie fast so grau wie der Rand des Rechtecks." beschreibung_modus="ersetzen">GE0100_S.jpg</bild>
       </bilder>
     </entry>
     <entry kind="wurzelform" key="GE0101">

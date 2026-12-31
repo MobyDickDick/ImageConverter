@@ -1,5 +1,7 @@
 {
   "new": [
+    "tests/detailtests/test_test_impact.py",
+    "tests/detailtests/test_test_impact_baseline.py",
     "tests/test_temporary_retention.py"
   ],
   "exclude_files": [
