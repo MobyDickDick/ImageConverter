@@ -1,0 +1,13 @@
+============================= test session starts =============================
+platform win32 -- Python 3.10.11, pytest-8.4.2, pluggy-1.6.0 -- C:\Users\marku\myCloud\imageConverter\.tmp\runner-fixes-check\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\marku\myCloud\imageConverter\.tmp\runner-fixes-check
+configfile: pytest.ini
+collecting ... collected 31 items / 28 deselected / 3 selected
+
+tests/test_storage_limits.py::test_parent_owned_workspace_is_released_for_success_and_failed_worker[False] PASSED [ 33%]
+tests/test_storage_limits.py::test_parent_owned_workspace_is_released_for_success_and_failed_worker[True] PASSED [ 66%]
+tests/test_storage_limits.py::test_retained_worker_diagnostics_have_a_total_budget PASSED [100%]
+
+- generated xml file: C:\Users\marku\myCloud\imageConverter\.tmp\runner-fixes-check\.tmp\manual-tests\20261231-092851-47adbeee\rest\tests\test_storage_limits\1\junit.xml -
+====================== 3 passed, 28 deselected in 0.80s =======================

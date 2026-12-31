@@ -1,0 +1,25 @@
+============================= test session starts =============================
+platform win32 -- Python 3.10.11, pytest-8.4.2, pluggy-1.6.0 -- C:\Users\marku\myCloud\imageConverter\.tmp\runner-fixes-check\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\marku\myCloud\imageConverter\.tmp\runner-fixes-check
+configfile: pytest.ini
+collecting ... collected 15 items
+
+tests/test_description_guided_conversion.py::test_pixel_copy_is_rejected_after_export_loses_its_job_metadata PASSED [  6%]
+tests/test_description_guided_conversion.py::test_legacy_pixel_copies_are_not_previewed_exported_or_reused PASSED [ 13%]
+tests/test_description_guided_conversion.py::test_old_pixel_copy_cannot_be_uploaded_as_a_sample PASSED [ 20%]
+tests/test_description_guided_conversion.py::test_disabled_free_search_rejects_unknown_description_before_start[Ein unbekanntes Bauteil.] PASSED [ 26%]
+tests/test_description_guided_conversion.py::test_disabled_free_search_rejects_unknown_description_before_start[Die Form ist wie AC9999.jpg.] PASSED [ 33%]
+tests/test_description_guided_conversion.py::test_description_mismatch_can_retain_an_actual_geometric_draft[default_namespace-normal] PASSED [ 40%]
+tests/test_description_guided_conversion.py::test_description_mismatch_can_retain_an_actual_geometric_draft[default_namespace-sample] PASSED [ 46%]
+tests/test_description_guided_conversion.py::test_description_mismatch_can_retain_an_actual_geometric_draft[default_namespace-preview] PASSED [ 53%]
+tests/test_description_guided_conversion.py::test_description_mismatch_can_retain_an_actual_geometric_draft[prefixed_namespace-normal] PASSED [ 60%]
+tests/test_description_guided_conversion.py::test_description_mismatch_can_retain_an_actual_geometric_draft[prefixed_namespace-sample] PASSED [ 66%]
+tests/test_description_guided_conversion.py::test_description_mismatch_can_retain_an_actual_geometric_draft[prefixed_namespace-preview] PASSED [ 73%]
+tests/test_description_guided_conversion.py::test_expired_search_does_not_overwrite_an_existing_vector PASSED [ 80%]
+tests/test_description_guided_conversion.py::test_reported_valve_has_circle_triangles_gradient_and_native_text[quick-False] PASSED [ 86%]
+tests/test_description_guided_conversion.py::test_reported_valve_has_circle_triangles_gradient_and_native_text[normal-False] PASSED [ 93%]
+tests/test_description_guided_conversion.py::test_reported_valve_has_circle_triangles_gradient_and_native_text[quick-True] PASSED [100%]
+
+- generated xml file: C:\Users\marku\myCloud\imageConverter\.tmp\runner-fixes-check\.tmp\manual-tests\20261231-092851-47adbeee\rest\tests\test_description_guided_conversion\1\junit.xml -
+======================== 15 passed in 92.49s (0:01:32) ========================

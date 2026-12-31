@@ -2,7 +2,10 @@
 from contextlib import contextmanager
 import json
 from pathlib import Path
-from tempfile import TemporaryDirectory
+from tempfile import mkdtemp
+import shutil
+import stat
+import time
 
 WORKSPACE_BYTES = 64_000_000
 DIAGNOSTIC_BYTES = 8_000_000
@@ -31,14 +34,23 @@ def capture_diagnostics(artifacts, attempt_dir):
             remaining -= len(data)
 
 
+def remove_readonly(function, path, error):
+    """Retry an owned read-only entry; preserve other cleanup failures."""
+    if not isinstance(error[1], PermissionError):
+        raise error[1]
+    Path(path).chmod(stat.S_IWRITE | stat.S_IREAD | stat.S_IEXEC)
+    function(path)
+
+
 @contextmanager
 def worker_workspace(attempt_dir, state):
     """The supervisor owns cleanup even if its worker fails or is terminated."""
     attempt_dir = Path(attempt_dir)
     attempt_dir.mkdir(parents=True, exist_ok=True)
-    workspace = TemporaryDirectory(prefix='imageconverter-manual-')
-    artifacts = Path(workspace.name) / 'artifacts'
+    workspace = Path(mkdtemp(prefix='imageconverter-manual-')).resolve()
+    artifacts = workspace / 'artifacts'
     removed = False
+    cleanup_error = None
     try:
         yield artifacts
     finally:
@@ -47,11 +59,27 @@ def worker_workspace(attempt_dir, state):
                 capture_diagnostics(artifacts, attempt_dir)
         finally:
             try:
-                workspace.cleanup()
-                removed = True
+                # Windows scanners/renderer handles can outlive worker exit briefly.
+                # Only this newly created parent-owned directory is disposable.
+                for attempt in range(5):
+                    try:
+                        shutil.rmtree(workspace, onerror=remove_readonly)
+                        removed = True
+                        cleanup_error = None
+                        break
+                    except FileNotFoundError:
+                        removed = True
+                        cleanup_error = None
+                        break
+                    except OSError as exc:
+                        cleanup_error = str(exc)
+                        if attempt < 4:
+                            time.sleep(.1 * (attempt + 1))
             finally:
                 (attempt_dir / 'test-data-retention.json').write_text(json.dumps({
                     'temporary_workspace': str(artifacts), 'artifacts_retained': not removed,
-                    'reason': 'Parent-owned temporary workspace released after worker exit, including failures/blocked workers.',
+                    'cleanup_error': cleanup_error,
+                    'reason': ('Parent-owned temporary workspace released after worker exit.' if removed
+                               else 'Cleanup blocked; workspace retained for later removal; test results unchanged.'),
                     'diagnostics': 'conversion-diagnostics.txt' if (attempt_dir / 'conversion-diagnostics.txt').exists() else None,
                 }, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')

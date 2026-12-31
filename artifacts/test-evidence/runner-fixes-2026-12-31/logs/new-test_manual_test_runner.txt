@@ -1,0 +1,13 @@
+============================= test session starts =============================
+platform win32 -- Python 3.10.11, pytest-8.4.2, pluggy-1.6.0 -- C:\Users\marku\myCloud\imageConverter\.tmp\runner-fixes-check\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\marku\myCloud\imageConverter\.tmp\runner-fixes-check
+configfile: pytest.ini
+collecting ... collected 39 items / 36 deselected / 3 selected
+
+tests/detailtests/test_manual_test_runner.py::test_workspace_cleanup_denial_does_not_replace_test_results[False] PASSED [ 33%]
+tests/detailtests/test_manual_test_runner.py::test_workspace_cleanup_denial_does_not_replace_test_results[True] PASSED [ 66%]
+tests/detailtests/test_manual_test_runner.py::test_workspace_cleanup_removes_readonly_owned_file PASSED [100%]
+
+- generated xml file: C:\Users\marku\myCloud\imageConverter\.tmp\runner-fixes-check\.tmp\manual-tests\20261231-092837-374af49d\new\tests\detailtests\test_manual_test_runner\1\junit.xml -
+====================== 3 passed, 36 deselected in 0.90s =======================
