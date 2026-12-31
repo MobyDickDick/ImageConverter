@@ -107,22 +107,29 @@ class HistoryIndex:
 
     def import_journal(self, source, path: Path, job_id):
         """Import only newly committed bytes; never expose an uncommitted tail."""
-        if self.saturated or not path.is_file():
+        from src.imageConverterPreview import journal_path, journal_stream
+        stored = journal_path(path)
+        if self.saturated or not stored.is_file():
             return 0
-        stat = path.stat()
+        stat = stored.stat()
+        size = stat.st_size
+        if stored.suffix == '.gz':
+            with stored.open('rb') as compressed:
+                compressed.seek(-4, 2)
+                size = int.from_bytes(compressed.read(4), 'little')
         inode = str(stat.st_ino)
         key = str(path.resolve())
         old = self.connection.execute(
             'SELECT offset, number, inode FROM imports WHERE path=?', (key,)).fetchone()
-        offset, number = old[:2] if old and old[2] == inode and old[0] <= stat.st_size else (0, 0)
+        offset, number = old[:2] if old and old[2] == inode and old[0] <= size else (0, 0)
         index = path.with_suffix('.idx')
         committed = index.stat().st_size // 8 if index.is_file() else None
-        if (committed is not None and number == committed) or (committed is None and offset == stat.st_size):
+        if (committed is not None and number == committed) or (committed is None and offset == size):
             return 0
         if committed is not None and number > committed:
             offset, number = 0, 0
         imported = 0
-        with self.connection, path.open('rb') as stream, (index.open('rb') if committed is not None else nullcontext()) as offsets:
+        with self.connection, journal_stream(path) as stream, (index.open('rb') if committed is not None else nullcontext()) as offsets:
             stream.seek(offset)
             if offsets is not None:
                 offsets.seek(number*8)

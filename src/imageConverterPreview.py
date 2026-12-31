@@ -57,6 +57,59 @@ def atomic_text(path: Path, text: str) -> None:
             time.sleep(.02 * 2**attempt)
 
 
+def journal_path(path):
+    compressed = path.with_suffix(path.suffix + '.gz')
+    return path if path.exists() or not compressed.exists() else compressed
+
+
+def journal_stream(path):
+    import gzip
+    stored = journal_path(path)
+    try:
+        return gzip.open(stored, 'rb') if stored.suffix == '.gz' else stored.open('rb')
+    except FileNotFoundError:
+        # A completed journal may have been atomically compacted meanwhile.
+        return gzip.open(path.with_suffix(path.suffix + '.gz'), 'rb')
+
+
+def compact_completed_journals(root):
+    """Losslessly compress closed attempt logs; preserve preview/history access."""
+    import gzip
+    root = Path(root).resolve()
+    base = root / 'artifacts/gui'
+    if not base.is_dir() or base.is_symlink():
+        return 0
+    saved = 0
+    for folder in base.iterdir():
+        if (not folder.is_dir() or folder.is_symlink() or len(folder.name) != 32
+                or any(c not in '0123456789abcdef' for c in folder.name)):
+            continue
+        source = folder / 'attempts.jsonl'
+        metadata = folder / 'job.json'
+        try:
+            if source.is_symlink() or metadata.is_symlink() or not source.is_file() or source.stat().st_size < 64_000:
+                continue
+            status = json.loads(metadata.read_text(encoding='utf-8')).get('status')
+            if status not in {'done', 'error', 'cancelled', 'interrupted'}:
+                continue
+            data = source.read_bytes()
+            packed = gzip.compress(data, mtime=0)
+            if len(packed) >= len(data):
+                continue
+            target = source.with_suffix(source.suffix + '.gz')
+            temporary = target.with_suffix('.gz.tmp')
+            temporary.write_bytes(packed)
+            if gzip.decompress(temporary.read_bytes()) != data or source.read_bytes() != data:
+                temporary.unlink(missing_ok=True)
+                continue
+            temporary.replace(target)
+            source.unlink()
+            saved += len(data) - len(packed)
+        except (OSError, ValueError):
+            continue
+    return saved
+
+
 class AttemptJournal:
     """Append-only SVG records with fixed-size offsets for bounded page reads.
 
@@ -94,6 +147,17 @@ class AttemptJournal:
         current = self.records.stat().st_size if self.records.exists() else 0
         if current + len(data) + (self.count + 1) * 8 > ATTEMPT_BYTES:
             return None
+        if not self.records.exists() and journal_path(self.records) != self.records:
+            with journal_stream(self.records) as stream:
+                previous = stream.read()
+            if len(previous) + len(data) + (self.count + 1) * 8 > ATTEMPT_BYTES:
+                return None
+            from src.iCCModules.imageCompositeConverterStorage import ensure_capacity
+            ensure_capacity(self.records.parent, len(previous))
+            temporary = self.records.with_suffix('.jsonl.tmp')
+            temporary.write_bytes(previous)
+            temporary.replace(self.records)
+            self.records.with_suffix('.jsonl.gz').unlink()
         def commit(stream,index):
             offset = stream.tell()
             stream.write(data)
@@ -123,7 +187,7 @@ class AttemptJournal:
     def read(self, number):
         if not 1 <= number <= self.count:
             raise IndexError(number)
-        with self.index.open('rb') as index, self.records.open('rb') as stream:
+        with self.index.open('rb') as index, journal_stream(self.records) as stream:
             index.seek((number - 1) * 8)
             stream.seek(int.from_bytes(index.read(8), 'little'))
             return dict(json.loads(stream.readline()), number=number)
@@ -146,7 +210,7 @@ class AttemptJournal:
         best_rank = (True, float('inf'))
         if not self.count:
             return None
-        with self.index.open('rb') as index, self.records.open('rb') as stream:
+        with self.index.open('rb') as index, journal_stream(self.records) as stream:
             for _ in range(self.count):
                 offset = index.read(8)
                 if len(offset) != 8:

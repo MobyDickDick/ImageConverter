@@ -1,0 +1,12 @@
+{
+  "project_bytes": 175970581,
+  "remaining_project_bytes": 24029419,
+  "project_limit_bytes": 200000000,
+  "targeted_tests_passed": 137,
+  "new_regressions": "tests/test_temporary_retention.py",
+  "formal_rest_acceptance": false,
+  "preserved_gui_objects": 8514,
+  "preserved_gui_objects_archive_bytes": 6520628,
+  "cleanup_scope": "disposable temporary data and regenerable caches; finished attempt logs compressed losslessly",
+  "protected_data": "original images, authored descriptions, manual templates and final SVGs are not automatic cleanup candidates"
+}

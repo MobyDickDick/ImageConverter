@@ -1,7 +1,6 @@
 {
   "new": [
-    "tests/detailtests/test_manual_test_runner.py::test_workspace_cleanup_denial_does_not_replace_test_results",
-    "tests/detailtests/test_manual_test_runner.py::test_workspace_cleanup_removes_readonly_owned_file"
+    "tests/test_temporary_retention.py"
   ],
   "exclude_files": [
     "*plan_b*",

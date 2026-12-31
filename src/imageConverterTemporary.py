@@ -38,15 +38,29 @@ def _safe_files(path, root):
         return None
     files = []
     if not path.is_dir():
-        return [path]
-    for base, dirs, names in os.walk(path, followlinks=False):
-        for name in [*dirs, *names]:
-            child = Path(base) / name
-            if child.is_symlink() or not child.resolve().is_relative_to(root):
-                return None
-        if '.git' in dirs or '.git' in names or '.keep' in names:
+        return [(path, path.stat())]
+    pending = [path]
+    while pending:
+        base = pending.pop()
+        if not base.resolve().is_relative_to(root):
             return None
-        files.extend(Path(base) / name for name in names)
+        with os.scandir(base) as entries:
+            for entry in entries:
+                if entry.name in {'.git', '.keep'} or entry.is_symlink():
+                    return None
+                stat = entry.stat(follow_symlinks=False)
+                tag = getattr(stat, 'st_reparse_tag', 0)
+                if tag == 0xA0000003 and entry.name in {'.venv', 'venv', 'vendor'}:
+                    # A verification copy may share installed programs through
+                    # a junction. Inventory the link itself, never its target.
+                    files.append((Path(entry.path), stat))
+                    continue
+                if tag & 0x20000000:
+                    return None  # Other name-surrogate links stay protected.
+                if entry.is_dir(follow_symlinks=False):
+                    pending.append(Path(entry.path))
+                elif entry.is_file(follow_symlinks=False):
+                    files.append((Path(entry.path), stat))
     return files
 
 
@@ -72,10 +86,14 @@ def clean_temporary(root, *, tests_locked=False, force=False, now=None):
     now = time.time() if now is None else now
 
     def remove(path, *, stale=False):
+        # Fresh unrelated work must not trigger a recursive walk through an
+        # installed environment; check age before inventorying its files.
+        if stale and path.stat().st_mtime > now - STALE_SECONDS:
+            return
         files = _safe_files(path, temporary)
         if files is None or path.name == '.keep':
             return
-        if stale and max([path.stat().st_mtime, *(p.stat().st_mtime for p in files)], default=now) > now - STALE_SECONDS:
+        if stale and max([path.stat().st_mtime, *(stat.st_mtime for _, stat in files)], default=now) > now - STALE_SECONDS:
             return
         # A workspace may explicitly lease itself across long silent computation.
         lease = None
@@ -84,9 +102,12 @@ def clean_temporary(root, *, tests_locked=False, force=False, now=None):
             if lease is None:
                 return
             lease.close()
-        size = sum(p.stat().st_size for p in files)
+        size = sum(stat.st_size for _, stat in files)
         try:
             if path.is_dir():
+                for child, stat in files:
+                    if getattr(stat, 'st_reparse_tag', 0) == 0xA0000003:
+                        os.rmdir(child)  # Remove only the installed-program link.
                 shutil.rmtree(path)
             else:
                 path.unlink()
@@ -94,6 +115,23 @@ def clean_temporary(root, *, tests_locked=False, force=False, now=None):
             return  # A live Windows handle or concurrent write defers cleanup.
         result['removed_bytes'] += size
         result['removed_paths'].append(path.relative_to(root).as_posix())
+
+    def completed_snapshot(path):
+        """A finished disposable verification copy need not wait a full day."""
+        pointer = path / '.tmp/manual-tests/latest-rest.json'
+        try:
+            report = json.loads(pointer.read_text(encoding='utf-8'))
+            if report.get('status') not in {'passed', 'failed', 'incomplete', 'selected_passed', 'interrupted'}:
+                return False
+            if not Path(report['folder']).resolve().is_relative_to(path.resolve()):
+                return False  # A copied pointer does not prove this copy finished.
+            lock = acquire_lock(pointer.parent / 'rest.lock')
+            if lock is None:
+                return False
+            lock.close()
+            return True
+        except (OSError, ValueError, KeyError, TypeError):
+            return False
 
     try:
         manual = temporary / 'manual-tests'
@@ -119,12 +157,44 @@ def clean_temporary(root, *, tests_locked=False, force=False, now=None):
                     if path.is_dir() and re.fullmatch(r'\d{8}-\d{6}-[0-9a-f]{8}', path.name) and path.name not in keep:
                         remove(path)
                     elif path.is_file() and path.name.endswith('.tmp'):
-                        # Interrupted atomic history/report writes have no owner
-                        # once we hold the same exclusive lock as the runner.
+                        # No atomic history write has an owner while we hold
+                        # the exclusive lock also used by the runner.
                         remove(path)
+            history_path = manual / 'cycle-history.json'
+            if history_path.is_file():
+                try:
+                    history = json.loads(history_path.read_text(encoding='utf-8'))
+                    compact = dict(history)
+                    for node, row in history.items():
+                        if row.get('status') in {'passed', 'xpassed'} and not row.get('problem'):
+                            compact[node] = {key: row[key] for key in (
+                                'nodeid', 'status', 'finished_at', 'attempts', 'seconds') if key in row}
+                    if compact != history:
+                        pending = history_path.with_suffix('.compact.tmp')
+                        pending.write_text(json.dumps(compact, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+                        before = history_path.stat().st_size
+                        pending.replace(history_path)
+                        result['removed_bytes'] += max(0, before - history_path.stat().st_size)
+                except (OSError, ValueError, AttributeError, TypeError):
+                    pass  # Preserve unreadable or unexpected history unchanged.
         for path in list(temporary.iterdir()):
             if path.name not in {'manual-tests', '.cleanup.lock'}:
-                remove(path, stale=True)
+                remove(path, stale=not (path.is_dir() and completed_snapshot(path)))
+        # Bytecode is regenerated by Python; never retain it at the expense of
+        # a user's conversion. Only directories containing cache files qualify.
+        for code in ('src', 'tests', 'tools'):
+            for cache in (root / code).rglob('__pycache__'):
+                if cache.is_symlink() or not cache.resolve().is_relative_to(root):
+                    continue
+                entries = list(cache.iterdir())
+                if all(p.is_file() and not p.is_symlink() and p.suffix in {'.pyc', '.pyo'} for p in entries):
+                    try:
+                        size = sum(p.stat().st_size for p in entries)
+                        shutil.rmtree(cache)
+                    except OSError:
+                        continue
+                    result['removed_bytes'] += size
+                    result['removed_paths'].append(cache.relative_to(root).as_posix())
         _last_cleanup[root] = tick
     except OSError:
         pass  # Cleanup is best effort; capacity checks still enforce real bytes.

@@ -265,6 +265,8 @@ class Jobs:
     def __init__(self, directory: Path):
         from src.imageConverterTemporary import clean_temporary
         clean_temporary(ROOT)
+        from src.imageConverterPreview import compact_completed_journals
+        compact_completed_journals(ROOT)
         self.directory = directory.resolve()
         self.directory.mkdir(parents=True, exist_ok=True)
         self.lock = threading.RLock()
@@ -848,7 +850,8 @@ class Jobs:
                 candidates.extend((previous_folder/name,'Bisheriges Ergebnis')
                                   for name in ('seed-best.svg','result.svg','sample.svg','live-preview.svg','geometric-draft.svg'))
                 journal = previous_folder/'attempts.jsonl'
-                if journal.is_file():
+                from src.imageConverterPreview import journal_path
+                if journal_path(journal).is_file():
                     histories.append((previous['id'],journal))
         best, seen, starts, options = None, set(), [], []
         measured = {}
@@ -1205,6 +1208,8 @@ class Jobs:
 
                 self.seed_retry.finished(job_id)
 
+            from src.imageConverterPreview import compact_completed_journals
+            compact_completed_journals(ROOT)
             if self.on_result is not None:
                 self.on_result(job_id)
 

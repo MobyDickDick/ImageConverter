@@ -156,3 +156,47 @@ entfernt. `.tmp` enthält entbehrliche Arbeitsdaten; eine Bereinigung setzt vora
 dass der zugehörige Prozess beendet ist. Quellen und Benutzeroriginale gehören
 nicht in temporäre Prüfkopien. Der neue Test ist grün; die vollständige
 Restprüfung wird auf dem korrigierten Stand neu gestartet.
+
+## Automatische Bereinigung und Arbeitsreserve (31.12.2026)
+
+Die Wartung läuft beim GUI-Start, vor lokalen Kapazitätsprüfungen (höchstens
+alle 60 Sekunden, bei Budgetdruck erneut) und nach manuellen Teststufen.
+
+- Alte abgeschlossene Testverzeichnisse werden entfernt. Die jeweils neuesten
+  Stufenberichte und alle ungelösten Fehlerwerte bleiben erhalten. Bei gesperrtem
+  `rest.lock` wird der gesamte manuelle Testbereich ausgelassen.
+- Verwaiste atomare Schreibdateien werden nur bei exklusiv freier Testsperre
+  entfernt. Erfolgreiche Historieneinträge behalten Status, Reihenfolge, Datum,
+  Versuchszahl und Dauer; überholte Arbeits-/Logpfade werden nicht endlos kopiert.
+  Fehler und deren Detailbelege bleiben unverändert.
+- Sonstige temporäre Daten werden nach 24 Stunden ohne Änderung bereinigt.
+  `.keep`, aktive `.active.lock`-Leases, Git-Arbeitskopien und fremde Links schützen
+  ein Verzeichnis. Fertige Prüfkopien mit eigenem abgeschlossenem Restbericht
+  werden nach Freigabe ihrer Testsperre direkt entfernt. Eine gemeinsam genutzte
+  Python-Installation wird dabei nur ausgehängt, niemals inhaltlich gelöscht.
+- Ausschliesslich regenerierbare `.pyc`/`.pyo`-Caches werden freigegeben.
+  Unerwartete Dateien in einem Cacheverzeichnis schützen dieses.
+- Grosse reine GUI-Katalogberichte werden verlustfrei als `manifest.json.gz`
+  gespeichert. Alte unkomprimierte Berichte bleiben lesbar; statische HTML-
+  Exporte ändern ihr Format nicht.
+- Abgeschlossene Versuchsjournale werden verlustfrei komprimiert. Blättern,
+  Bestresultate, Historienimport und eine erneute Fortsetzung bleiben möglich.
+  Laufende Aufträge werden dabei ausgelassen.
+
+Die bereits gesicherten 8.514 Original-/Vorlagenobjekte wurden nach vollständiger
+SHA-256-Prüfung unverändert in `artifacts/preserved_gui/objects.tar.xz` gepackt.
+Die explizite Wiederherstellung über `tools.reduce_repository_storage` liest
+beide Speicherformen. Diese Sicherung ist kein automatischer Löschkandidat.
+
+Gegenmessung: **178.451.975 Bytes**, damit **21.548.025 Bytes Arbeitsreserve**
+unter der unveränderten 200-MB-Grenze. Die echte GUI-Startreservierung von 1 MB
+besteht wieder. Weitere aktive Prüfungen können vorübergehend zusätzlichen
+Platz benötigen und bleiben geschützt. Der GUI-Server wurde mit der Wartung
+neu gestartet; Konfiguration und Auftragsliste sind erreichbar.
+
+Die abschliessenden **137** gezielten Speicher-/Vorschau-/Historien-/Katalog-
+und Runnerprüfungen sind grün. Die letzte Gegenmessung ergab
+**175.970.581 Bytes**, entsprechend **24.029.419 Bytes Reserve**. Der
+vorgeschriebene neue und anschliessende Restlauf werden mit dem gemeinsamen
+Quellstand geprüft; parallele Änderungen können deren Gesamtabnahme ungültig
+machen. Es wird keine vollständige Restabnahme aus einem Teiltest abgeleitet.
