@@ -116,6 +116,22 @@ function harness(respond = () => []) {
     }, context};
 }
 
+test('KONS-03 statement register is visible without a raster report and becomes stale after edits', () => {
+  const h = harness(); h.load();
+  h.element('description').value = ready.description;
+  h.context.job = {...ready, description_contract: {original_text:ready.description,
+    overall_approval:false, statements:[{text:'Ein Kreis.',understood:'yes',implemented:'unchecked',checked:'open',unknown_terms:[]}]}};
+  h.run('renderDescriptionCheck(job)');
+  const box = h.element('description-check');
+  assert.equal(box.hidden, false);
+  assert.match(box.children[0].textContent, /Verstanden → umgesetzt → geprüft/);
+  assert.match(box.children[1].textContent, /ja → ungeprüft → offen/);
+  h.element('description').value = 'Zwei Kreise.';
+  h.run('renderDescriptionCheck(job)');
+  assert.equal(box.children.length, 0);
+  assert.match(box.textContent, /keine aktuelle Prüfung/);
+});
+
 test('live drafts can be saved during a search without stopping it', async () => {
   const h = harness(() => ({saved:true, path:'chosen.svg'})); h.load();
   h.context.job = {...running, result:false, preview:true, preview_revision:'1',

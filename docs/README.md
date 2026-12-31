@@ -792,3 +792,5 @@ Alle Markdown-Dokumente unter `docs/`, damit sie von `README.md` aus erreichbar 
 - [Arbeitspaket – AC0704_1_L Quadrat mit rechtem Griff (2026-10-08)](next_arbeitspaket_2026-10-08_ac0704_1_l.md)
 
 - [GE0204: Flammenfamilie und Restumfang (2026-10-18)](next_arbeitspaket_2026-10-18_ge0204_m.md)
+
+- [KONS-03: Aussagenregister und Freigabesicherung](kons03_aussagenregister_2026-12-31.md)

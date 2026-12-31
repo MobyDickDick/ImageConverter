@@ -975,6 +975,9 @@ def convertOneImpl(
     else:
         row['search_satisfactory'] = bool(status == 'semantic_ok' and not replaced_svg)
     row['status'] = 'validated' if row['search_satisfactory'] else 'draft'
+    from src.imageConverterDescriptionContract import cli_description_contract
+    cli_description_contract(row, filename=filename, descriptions_path=csv_path, svg_path=svg_path,
+                             image=img[:, :, ::-1] if hasattr(img, '__array__') else None, base_name_fn=get_base_name_from_file_fn)
     if not isinstance(raw_render_telemetry, dict):
         raw_render_telemetry = {}
     row["optimization_render_telemetry"] = {
@@ -1041,6 +1044,7 @@ def convertOneImpl(
                 cv2_module.imwrite(os.path.join(png_out_dir, f"{base}.png"), png_rendered)
         except OSError:
             pass
+    print_fn(f"[DESCRIPTION] {filename}: verstanden → umgesetzt → geprüft: {row['description_contract']['state']}")
     return row, False
 
 

@@ -1,0 +1,17 @@
+============================= test session starts =============================
+platform win32 -- Python 3.10.11, pytest-8.4.2, pluggy-1.6.0 -- C:\Users\marku\myCloud\imageConverter\.verification-kons03\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\marku\myCloud\imageConverter\.verification-kons03
+configfile: pytest.ini
+collecting ... collected 12 items / 5 deselected / 7 selected
+
+tests/test_two_input_boundary.py::test_public_conversion_defaults_to_strict_even_inside_assisted_context PASSED [ 14%]
+tests/test_two_input_boundary.py::test_regression_data_is_requested_only_for_explicit_regression_arguments PASSED [ 28%]
+tests/test_two_input_boundary.py::test_strict_population_does_not_open_memory_lock_or_folder PASSED [ 42%]
+tests/test_two_input_boundary.py::test_gui_cold_default_and_explicit_template_have_different_input_modes[False] PASSED [ 57%]
+tests/test_two_input_boundary.py::test_gui_cold_default_and_explicit_template_have_different_input_modes[True] PASSED [ 71%]
+tests/test_two_input_boundary.py::test_strict_preview_ignores_foreign_history_and_saved_output PASSED [ 85%]
+tests/test_two_input_boundary.py::test_real_cli_is_filename_invariant_with_poisoned_saved_solutions PASSED [100%]
+
+- generated xml file: C:\Users\marku\myCloud\imageConverter\.verification-kons03\.tmp\manual-tests\20261231-155534-4a3d3355\rest\tests\test_two_input_boundary\1\junit.xml -
+====================== 7 passed, 5 deselected in 12.15s =======================

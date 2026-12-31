@@ -1,0 +1,44 @@
+============================= test session starts =============================
+platform win32 -- Python 3.10.11, pytest-8.4.2, pluggy-1.6.0 -- C:\Users\marku\myCloud\imageConverter\.verification-kons03\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\marku\myCloud\imageConverter\.verification-kons03
+configfile: pytest.ini
+collecting ... collected 74 items / 40 deselected / 34 selected
+
+tests/test_description_scene.py::test_conflicting_reference_counts_are_visible_and_block_full_acceptance[Kreise-circle] PASSED [  2%]
+tests/test_description_scene.py::test_conflicting_reference_counts_are_visible_and_block_full_acceptance[Quadrate-square] PASSED [  5%]
+tests/test_description_scene.py::test_conflicting_reference_counts_are_visible_and_block_full_acceptance[Dreiecke-triangle] PASSED [  8%]
+tests/test_description_scene.py::test_conflicting_reference_counts_are_visible_and_block_full_acceptance[Linien-line] PASSED [ 11%]
+tests/test_description_scene.py::test_uncompiled_relations_remain_explicit_in_partial_general_programs[Die Form ist bez\xfcglich einer schr\xe4gen Achse symmetrisch.] PASSED [ 14%]
+tests/test_description_scene.py::test_uncompiled_relations_remain_explicit_in_partial_general_programs[Die Linien sind parallel.] PASSED [ 17%]
+tests/test_description_scene.py::test_owned_diagonals_are_checked_without_runtime_ids_or_markers[-] PASSED [ 20%]
+tests/test_description_scene.py::test_owned_diagonals_are_checked_without_runtime_ids_or_markers[-translate(3 7) rotate(27) scale(1.2)] PASSED [ 23%]
+tests/test_description_scene.py::test_owned_diagonals_are_checked_without_runtime_ids_or_markers[detached-] PASSED [ 26%]
+tests/test_description_scene.py::test_owned_diagonals_are_checked_without_runtime_ids_or_markers[detached-translate(3 7) rotate(27) scale(1.2)] PASSED [ 29%]
+tests/test_description_scene.py::test_owned_diagonals_are_checked_without_runtime_ids_or_markers[duplicate-] PASSED [ 32%]
+tests/test_description_scene.py::test_owned_diagonals_are_checked_without_runtime_ids_or_markers[duplicate-translate(3 7) rotate(27) scale(1.2)] PASSED [ 35%]
+tests/test_description_scene.py::test_owned_diagonals_are_checked_without_runtime_ids_or_markers[extra-] PASSED [ 38%]
+tests/test_description_scene.py::test_owned_diagonals_are_checked_without_runtime_ids_or_markers[extra-translate(3 7) rotate(27) scale(1.2)] PASSED [ 41%]
+tests/test_description_scene.py::test_diagonal_endpoints_use_the_transformed_parent_corner_ink_not_a_fixed_pixel_gap[1-True-] PASSED [ 44%]
+tests/test_description_scene.py::test_diagonal_endpoints_use_the_transformed_parent_corner_ink_not_a_fixed_pixel_gap[1-True-translate(3 7) rotate(27) scale(1.2 .8)] PASSED [ 47%]
+tests/test_description_scene.py::test_diagonal_endpoints_use_the_transformed_parent_corner_ink_not_a_fixed_pixel_gap[3-False-] PASSED [ 50%]
+tests/test_description_scene.py::test_diagonal_endpoints_use_the_transformed_parent_corner_ink_not_a_fixed_pixel_gap[3-False-translate(3 7) rotate(27) scale(1.2 .8)] PASSED [ 52%]
+tests/test_description_scene.py::test_triangle_contact_uses_geometric_apices_and_injective_object_assignment[<polygon points="20,20 5,10 5,30"/><polygon points="20,20 35,30 35,10"/>] PASSED [ 55%]
+tests/test_description_scene.py::test_triangle_contact_uses_geometric_apices_and_injective_object_assignment[<path d="M 35 10 L 20 20 L 35 30 Z"/><polygon points="5,30 20,20 5,10"/>] PASSED [ 58%]
+tests/test_description_scene.py::test_search_diagonals_follow_the_parent_at_every_parameter_change PASSED [ 61%]
+tests/test_description_scene.py::test_model_selection_uses_the_same_contract_and_rejects_perfect_pixels_of_wrong_geometry PASSED [ 64%]
+tests/test_description_scene.py::test_a_handle_has_one_consistent_endpoint_assignment_for_all_relations[15] PASSED [ 67%]
+tests/test_description_scene.py::test_a_handle_has_one_consistent_endpoint_assignment_for_all_relations[25] PASSED [ 70%]
+tests/test_description_scene.py::test_generic_triangle_contacts_do_not_invent_equal_side_claims[] PASSED [ 73%]
+tests/test_description_scene.py::test_generic_triangle_contacts_do_not_invent_equal_side_claims[gleichschenklige ] PASSED [ 76%]
+tests/test_description_scene.py::test_generic_triangle_contacts_do_not_invent_equal_side_claims[gleichseitige ] PASSED [ 79%]
+tests/test_description_scene.py::test_explicit_equal_sides_are_checked_even_without_a_contact_relation PASSED [ 82%]
+tests/test_description_scene.py::test_an_explicit_equilateral_claim_survives_arbitrary_search_parameters PASSED [ 85%]
+tests/test_description_scene.py::test_different_triangle_attributes_bind_to_their_own_declared_instances PASSED [ 88%]
+tests/test_description_scene.py::test_triangle_contact_accepts_in_or_an_einem_punkt[in-2-Zwei] PASSED [ 91%]
+tests/test_description_scene.py::test_triangle_contact_accepts_in_or_an_einem_punkt[in-3-Drei] PASSED [ 94%]
+tests/test_description_scene.py::test_triangle_contact_accepts_in_or_an_einem_punkt[an-2-Zwei] PASSED [ 97%]
+tests/test_description_scene.py::test_triangle_contact_accepts_in_or_an_einem_punkt[an-3-Drei] PASSED [100%]
+
+- generated xml file: C:\Users\marku\myCloud\imageConverter\.verification-kons03\.tmp\manual-tests\20261231-155534-4a3d3355\rest\tests\test_description_scene\1\junit.xml -
+====================== 34 passed, 40 deselected in 1.59s ======================

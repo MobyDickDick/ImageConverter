@@ -1430,8 +1430,8 @@ def convertRange(
             "state": str(meta.get("state", "")),
             "active_filename": str(meta.get("filename", "")) if meta.get("state") == "started" else "",
             "input_count": len(files),
-            "validated_count": sum(row.get("search_satisfactory") is True for row in result_map.values()),
-            "draft_count": sum(row.get("search_satisfactory") is not True for row in result_map.values()),
+            "validated_count": sum(row.get("search_satisfactory") is True and row.get("overall_approval") is not False for row in result_map.values()),
+            "draft_count": sum(row.get("search_satisfactory") is not True or row.get("overall_approval") is False for row in result_map.values()),
         }
         _writeConversionBestlistMetrics(conversion_bestlist_path, conversion_bestlist_rows)
         _writeBatchFailureSummary(reports_out_dir, batch_failures)

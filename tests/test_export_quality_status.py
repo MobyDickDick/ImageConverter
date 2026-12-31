@@ -34,7 +34,7 @@ def test_evidence_binds_exact_bytes_and_keeps_semantic_acceptance_open(tmp_path,
     from tools import run_plan_b_variations as gates
     from tools import evaluate_svg_text_baseline as independent
     svg = tmp_path/'result.svg'
-    svg.write_bytes(b'<svg/>')
+    svg.write_bytes(b'<svg width="32" height="32"><circle cx="16" cy="16" r="8"/></svg>')
     monkeypatch.setattr(cv2, 'imread', lambda path: object())
     seen = []
 

@@ -140,19 +140,36 @@ function draftQuality(job) {
 }
 function renderDescriptionCheck(job) {
   const container = $("description-check"), report = job?.description_check;
+  const contract = job?.description_contract;
   container.replaceChildren();
-  if (!descriptionCheck) {
+  if (!descriptionCheck && !contract) {
     container.hidden = false;
     container.textContent = 'Für die Prüfung der Bildbeschreibungen bitte laufende Konvertierungen abschliessen, den Webserver neu starten und die Seite neu laden.';
     return;
   }
-  container.hidden = !report;
+  container.hidden = !report && !contract;
   if (container.hidden) return;
   container.className = 'description-check';
-  if (report.description !== $("description").value) {
+  const checkedText = contract?.original_text ?? report?.description;
+  if (checkedText !== $("description").value) {
     container.textContent = 'Beschreibung geändert. Für diesen Text liegt noch keine aktuelle Prüfung vor.';
     return;
   }
+  if (contract) {
+    const title = document.createElement('strong');
+    title.textContent = `Verstanden → umgesetzt → geprüft: ${contract.overall_approval ? 'im unterstützten Umfang geprüft' : 'offene Aussagen – Entwurf'}`;
+    container.append(title);
+    const labels = {yes: 'ja', open: 'offen', ambiguous: 'mehrdeutig', unchecked: 'ungeprüft', violated: 'verletzt', passed: 'bestanden'};
+    for (const statement of contract.statements || []) {
+      const line = document.createElement('p');
+      line.className = 'hint';
+      line.textContent = `${statement.text} · ${labels[statement.understood] || statement.understood} → ${labels[statement.implemented] || statement.implemented} → ${labels[statement.checked] || statement.checked}`;
+      if (statement.unknown_terms?.length) line.textContent += ` · Nicht zugeordnet: ${statement.unknown_terms.join(', ')}`;
+      if (statement.unsupported_relation) line.textContent += ' · Beziehung noch nicht umgesetzt';
+      container.append(line);
+    }
+  }
+  if (!report) return;
   container.classList.toggle('quality-warning', report.status === 'mismatch' || (report.wording_hints || []).length > 0);
   const message = document.createElement('strong'); message.textContent = report.message;
   container.append(message);

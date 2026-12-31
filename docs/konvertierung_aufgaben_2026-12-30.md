@@ -133,13 +133,13 @@ Auswahl benachbarter Varianten sind im Zwei-Eingaben-Modus ausdrücklich unzulä
 
 ### KONS-03 — Beschreibung bis zur Geometrie erklären (P0; nach KONS-01/02)
 
-- [ ] Aussagenregister mit Originaltext, Quellenbezug, Objekt, Relation und Status
+- [x] Aussagenregister mit Originaltext, Quellenbezug, Objekt, Relation und Status
   erstellen; XML-/Verweisauflösung davor nachvollziehbar abschliessen.
-- [ ] Mehrdeutige Anzahlen, unbekannte Begriffe und widersprüchliche Quellen
+- [x] Mehrdeutige Anzahlen, unbekannte Begriffe und widersprüchliche Quellen
   sichtbar behandeln; fehlende Farbe aus Pixeln schätzen.
 - [ ] Kontakte, Diagonalen, Symmetrie und Überdeckung als gemeinsame Relationen
   durch Start, Mutation, Rangfolge und Endprüfung führen.
-- [ ] GUI und CLI zeigen: verstanden → umgesetzt → geprüft; offene Aussagen
+- [x] GUI und CLI zeigen: verstanden → umgesetzt → geprüft; offene Aussagen
   sperren Gesamtfreigabe, erhalten aber bearbeitbare Entwürfe.
 
 Abnahme: Quadrat/Diagonalen/Griff/gemeinsame Dreiecksspitze sowie Form- gegenüber
@@ -147,6 +147,14 @@ Farbsymmetrie werden nachvollziehbar geprüft; ein absichtlich falscher Kontakt
 und eine fehlende Linie werden trotz gutem Gesamtpixelwert abgewiesen.
 Führt KATALOG-02, -03 und -04 zusammen. Unabhängige Prüfung verwendet nicht
 einfach die möglicherweise falschen Objektzahlen desselben Parsers als Wahrheit.
+
+Stand 31.12.2026: [Aussagenregister und Freigabesicherung](kons03_aussagenregister_2026-12-31.md)
+mit 18 neuen, 77 gezielt ausgewählten bestehenden und 3 Frontend-Fällen geprüft.
+Kontakte/Diagonalen/Griff und Formsymmetrie verwenden den gemeinsamen Vertrag.
+Überdeckung und Farbsymmetrie werden durchgängig als unkompiliert erhalten und
+sperren die Freigabe; ihre allgemeine Konstruktion/Mutation/Endprüfung ist noch
+offen. Deshalb bleibt die Relations-Checkbox offen; KONS-03 ist noch nicht
+als vollständiges Paket abgeschlossen. Kein Gesamtlauf.
 
 ### KONS-04 — Jede manuelle Vorlage weiterführen (P0; parallel zu KONS-03)
 

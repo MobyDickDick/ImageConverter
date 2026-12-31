@@ -423,8 +423,11 @@ def description_scene(description, assertions, program=None):
     frame_claims=parallel_frame_claims(description,objects)
     uncompiled = []
     for name, pattern in (('symmetry', r'\bsymmetr\w*|\bformsymmetrie\b|\bspiegelachse\w*'), ('parallel', r'\bparallel\w*'),
-                          ('contact', r'\bberühr\w*|\bgemeinsam\w*\s+spitze')):
-        pending=(unresolved_symmetry(description,axes,relations) if name=='symmetry' else
+                          ('contact', r'\bberühr\w*|\bgemeinsam\w*\s+spitze'),
+                          ('occlusion', r'\büberdeck\w*|\büberlapp\w*'),
+                          ('paint_symmetry', r'\b(?:farbe|farbgebung)\b[^.;]*\bsymmetr\w*|\bfarbsymmetrie\b')):
+        pending=(bool(re.search(pattern, words)) if name in {'occlusion','paint_symmetry'} else
+                 unresolved_symmetry(description,axes,relations) if name=='symmetry' else
                  unresolved_parallel(description,frame_claims) if name=='parallel' else unresolved_contact(description,relations))
         if pending and not (
                 name == 'symmetry' and assertions.get('symmetric_circle_lines') or

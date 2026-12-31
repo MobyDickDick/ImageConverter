@@ -399,23 +399,29 @@ class Jobs:
                 content = export.read_bytes()
                 digest = hashlib.sha256(content).hexdigest()
                 validation_description = job.get('description', '')
+                description_references = ()
                 try:
-                    validation_description = resolve_similarity_description(
-                        validation_description, catalog_descriptions()).text
+                    resolved_description = resolve_similarity_description(
+                        validation_description, catalog_descriptions())
+                    validation_description = resolved_description.text
+                    description_references = resolved_description.references
                 except SimilarityReferenceError:
                     pass  # Keep unresolved references subject to the ordinary failure gate.
                 key = (digest, hashlib.sha256((folder/'source.png').read_bytes()).hexdigest(),
-                       job.get('description', ''), validation_description)
+                       job.get('description', ''), validation_description,
+                       json.dumps(description_references, ensure_ascii=False, sort_keys=True))
                 if job['status'] == 'running':
                     evidence = dict(status='unverified', svg_sha256=digest,
                                     independent_semantic_status='unverified')
                 elif stored.get('_export_evidence_key') != key:
                     stored['_export_evidence'] = export_evidence(
-                        folder/'source.png', export, validation_description)
+                        folder/'source.png', export, validation_description,
+                        original_text=job.get('description', ''), references=description_references)
                     stored['_export_evidence_key'] = key
                     evidence = stored['_export_evidence']
                 else:
                     evidence = stored['_export_evidence']
+                job['description_contract'] = evidence.get('description_contract')
                 job['export_quality'] = evidence
                 job['export_sha256'] = digest
                 job['preview_sha256'] = (hashlib.sha256(preview.read_bytes()).hexdigest()

@@ -1,0 +1,20 @@
+============================= test session starts =============================
+platform win32 -- Python 3.10.11, pytest-8.4.2, pluggy-1.6.0 -- C:\Users\marku\myCloud\imageConverter\.verification-kons03\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\marku\myCloud\imageConverter\.verification-kons03
+configfile: pytest.ini
+collecting ... collected 10 items
+
+tests/test_export_quality_status.py::test_renderer_policy_is_shared_with_diagnostics[True-passed] PASSED [ 10%]
+tests/test_export_quality_status.py::test_renderer_policy_is_shared_with_diagnostics[False-failed] PASSED [ 20%]
+tests/test_export_quality_status.py::test_renderer_policy_is_shared_with_diagnostics[None-unverified] PASSED [ 30%]
+tests/test_export_quality_status.py::test_saved_renderer_conflicts_remain_failed[AC0100_L] PASSED [ 40%]
+tests/test_export_quality_status.py::test_saved_renderer_conflicts_remain_failed[AC0881_M] PASSED [ 50%]
+tests/test_export_quality_status.py::test_evidence_binds_exact_bytes_and_keeps_semantic_acceptance_open PASSED [ 60%]
+tests/test_export_quality_status.py::test_known_failure_is_not_hidden_by_missing_other_renderer PASSED [ 70%]
+tests/test_export_quality_status.py::test_export_snapshot_preserves_the_conversion_failure_message[passed] PASSED [ 80%]
+tests/test_export_quality_status.py::test_export_snapshot_preserves_the_conversion_failure_message[failed] PASSED [ 90%]
+tests/test_export_quality_status.py::test_export_snapshot_preserves_the_conversion_failure_message[unverified] PASSED [100%]
+
+- generated xml file: C:\Users\marku\myCloud\imageConverter\.verification-kons03\.tmp\manual-tests\20261231-155534-4a3d3355\rest\tests\test_export_quality_status\1\junit.xml -
+============================= 10 passed in 1.04s ==============================
