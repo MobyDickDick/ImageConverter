@@ -65,7 +65,11 @@ def stage_files(stage, plan, root=ROOT):
     files = [p.relative_to(root).as_posix() for p in sorted((root/'tests').rglob('test_*.py'))]
     if root == ROOT:
         from tools.test_impact import select_tests
-        files, reason = select_tests(root, files)
+        if plan.get('_full'):
+            reason = 'Vollauswahl ausdrücklich mit --full gewählt'
+        else:
+            files, reason = select_tests(root, files, base_ref=plan.get('_base_ref'))
+        plan['_selection_reason'] = reason
         print('Testauswahl: '+reason, flush=True)
     return [p for p in files if not excluded_node(p, plan) and p not in new.get(p, [])], new
 
@@ -387,7 +391,15 @@ def run_stage(stage, plan, *, show_report=False, resume=False, failed_only=False
         if not latest.is_file() or not green_gate(json.loads(latest.read_text(encoding='utf-8')), current):
             print('Stufe rest gesperrt: zuerst run_tests.bat new mit unverändertem Code grün abschliessen.')
             return 2
-    files, new = stage_files(stage, plan)
+    try:
+        files, new = stage_files(stage, plan)
+    except ValueError as exc:
+        report = dict(stage=stage, status='selection_blocked', scope='affected_since_last_success',
+                      folder=str(folder), results=[], counts={}, detail=str(exc), fingerprint=current)
+        write_json(folder/'summary.json', report)
+        write_json(OUTPUT/f'latest-{stage}.json', report)
+        print('Testauswahl gesperrt: '+str(exc)+' Kein Gesamtlauf gestartet.', flush=True)
+        return 2
     retry = {}
     previous_retry = None
     if failed_only:
@@ -398,7 +410,9 @@ def run_stage(stage, plan, *, show_report=False, resume=False, failed_only=False
     report = dict(stage=stage, status='running', fingerprint=current, folder=str(folder),
                   timeout_seconds=SECONDS, excluded_policy=plan, results=[], files=files,
                   scope='previous_failures' if failed_only else 'affected_since_last_success',
-                  comparison_baseline=baseline.get('report') if baseline else None)
+                  comparison_baseline=baseline.get('report') if baseline else None,
+                  selection_reason=plan.get('_selection_reason'),
+                  full_requested=bool(plan.get('_full')))
     if failed_only:
         report['retry_of'] = previous_retry.get('folder')
         report['requested_nodes'] = retry
@@ -450,7 +464,8 @@ def run_stage(stage, plan, *, show_report=False, resume=False, failed_only=False
             except (OSError, ValueError) as exc:
                 record(dict(nodeid=file, status='error', detail=str(exc)))
         empty_new = (stage=='new' and plan.get('new')==[] and not files and not report['results'])
-        empty_rest = stage == 'rest' and baseline is not None and not files and not report['results']
+        empty_rest = (stage == 'rest' and not failed_only and not files and not report['results']
+                      and (baseline is not None or bool(plan.get('_selection_reason'))))
         report['status'] = 'passed' if empty_new or empty_rest else stage_status(report['results'])
         if failed_only and (report['status'] == 'passed' or not files):
             report['status'] = 'selected_passed'
@@ -496,6 +511,8 @@ def main(argv=None):
     parser.add_argument('stage', choices=('new', 'rest', 'all', 'plan'), nargs='?', default='new')
     parser.add_argument('--report',action='store_true',help='Ausführlichen Abschlussbericht einschliesslich Skips anzeigen.')
     parser.add_argument('--failed-only', action='store_true', help='Nur vorherige Rest-Fehler nachprüfen; ausdrücklich keine vollständige Restabnahme.')
+    parser.add_argument('--full', action='store_true', help='Vollständige Restprüfung ausdrücklich anfordern; niemals automatischer Rückfall.')
+    parser.add_argument('--base-ref', help='Für die Änderungsprüfung ausdrücklich mit diesem Git-Commit vergleichen.')
     parser.add_argument('--resume', action='store_true', help='Unterbrochenen rest-Lauf bei gleichem Code fortsetzen.')
     args = parser.parse_args(argv)
     if args.failed_only and args.stage != 'rest':
@@ -505,13 +522,23 @@ def main(argv=None):
     except (ValueError, OSError) as exc:
         print('Ungültiger Testplan: '+str(exc))
         return 2
+    if args.full:
+        plan['_full'] = True
+    if args.base_ref:
+        plan['_base_ref'] = args.base_ref
     if args.stage == 'plan':
-        print(json.dumps({s:stage_files(s, plan)[0] for s in ('new','rest')}, ensure_ascii=False, indent=2))
+        try:
+            selected = {s:stage_files(s, plan)[0] for s in ('new','rest')}
+        except ValueError as exc:
+            print('Testauswahl gesperrt: '+str(exc)+' Kein Gesamtlauf gestartet.')
+            return 2
+        print(json.dumps(selected, ensure_ascii=False, indent=2))
         print('Ausschlüsse: '+json.dumps({k:v for k,v in plan.items() if k != 'new'}))
         return 0
     if args.stage == 'all':
-        result = main(['new', *(['--report'] if args.report else [])])
-        return result or main(['rest', *(['--report'] if args.report else [])])
+        options = [*(['--report'] if args.report else []), *(['--full'] if args.full else []), *(['--base-ref', args.base_ref] if args.base_ref else [])]
+        result = main(['new', *options])
+        return result or main(['rest', *options])
     if args.stage in {'new', 'rest'}:
         from tools.start_web_server import acquire_lock
         lock = acquire_lock(OUTPUT/'rest.lock')

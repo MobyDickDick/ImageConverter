@@ -34,13 +34,16 @@ def test_snapshot_detects_edits_additions_deletions_without_git(tmp_path):
 def test_missing_corrupt_and_changed_environment_select_all(tmp_path, monkeypatch):
     tests = ['tests/test_a.py', 'tests/test_b.py']
     write(tmp_path, tests[0], '')
-    assert impact.select_tests(tmp_path, tests)[0] == tests
+    with pytest.raises(impact.SelectionBlocked):
+        impact.select_tests(tmp_path, tests)
     path = save_baseline(tmp_path)
     path.write_text('{broken', encoding='utf-8')
-    assert impact.select_tests(tmp_path, tests)[0] == tests
+    with pytest.raises(impact.SelectionBlocked):
+        impact.select_tests(tmp_path, tests)
     save_baseline(tmp_path)
     monkeypatch.setattr(impact, 'environment_signature', lambda: {'python': 'different'})
-    assert impact.select_tests(tmp_path, tests)[0] == tests
+    with pytest.raises(impact.SelectionBlocked):
+        impact.select_tests(tmp_path, tests)
 
 
 def test_new_selectors_do_not_invalidate_baseline_but_exclusions_do(tmp_path):

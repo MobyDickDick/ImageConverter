@@ -1,0 +1,16 @@
+============================= test session starts =============================
+platform win32 -- Python 3.10.11, pytest-8.4.2, pluggy-1.6.0 -- C:\Users\marku\myCloud\imageConverter\.tmp\impact-check\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\marku\myCloud\imageConverter\.tmp\impact-check
+configfile: pytest.ini
+collecting ... collected 11 items / 5 deselected / 6 selected
+
+tests/detailtests/test_test_impact.py::test_relative_import_tools_script_and_resource_dependencies PASSED [ 16%]
+tests/detailtests/test_test_impact.py::test_short_names_in_comments_do_not_select_unrelated_modules PASSED [ 33%]
+tests/detailtests/test_test_impact.py::test_large_transitive_selection_requires_explicit_full_request PASSED [ 50%]
+tests/detailtests/test_test_impact.py::test_missing_snapshot_uses_git_working_changes_without_full_run PASSED [ 66%]
+tests/detailtests/test_test_impact.py::test_runner_blocks_unmapped_selection_before_starting_worker PASSED [ 83%]
+tests/detailtests/test_test_impact.py::test_full_option_is_explicit_and_plan_never_starts_workers PASSED [100%]
+
+- generated xml file: C:\Users\marku\myCloud\imageConverter\.tmp\impact-check\.tmp\manual-tests\20261231-144914-dfa03f6d\new\tests\detailtests\test_test_impact\1\junit.xml -
+======================= 6 passed, 5 deselected in 1.07s =======================

@@ -7,9 +7,12 @@ from importlib import metadata
 import json
 from pathlib import Path
 import sys
+import subprocess
+import re
 
 BASELINE_NAME = 'last-successful-state.json'
 STATE_VERSION = 1
+MAX_AUTOMATIC_MODULES = 25
 
 
 def source_files(root):
@@ -90,47 +93,102 @@ def baseline_candidate(report, before, after):
                 fingerprint=report['fingerprint_after'])
 
 
-def select_tests(root, tests, changes=None):
-    """Return selected files and an auditable reason, falling back on uncertainty."""
-    root = Path(root)
-    try:
-        changes = changed_files(root) if changes is None else set(changes)
-    except (OSError, ValueError, KeyError) as exc:
-        return tests, 'Vollauswahl: '+str(exc)
-    relevant = set()
-    for path in sorted(changes):
-        if path.startswith('docs/') or path == 'AGENTS.md' or path.endswith('.md'):
-            continue
-        if (path.startswith(('src/', 'tests/')) and path.endswith('.py')
-                and Path(path).name not in {'conftest.py', '__init__.py'}):
-            relevant.add(path)
-        else:
-            return tests, 'Vollauswahl: gemeinsame Infrastruktur/Daten geändert: '+path
-    if not relevant:
-        return [], 'Keine testrelevanten Änderungen seit der letzten erfolgreichen Prüfung'
+class SelectionBlocked(ValueError):
+    """No trustworthy bounded selection; never silently start the entire suite."""
 
-    sources = list((root/'src').rglob('*.py')) + list((root/'tests').rglob('*.py'))
+
+def git_changes(root, ref='HEAD'):
+    """First use compares the actual working tree with an explicit Git commit."""
+    try:
+        commit = subprocess.check_output(['git', 'rev-parse', '--verify', ref+'^{commit}'],
+                                         cwd=root, stderr=subprocess.PIPE, text=True).strip()
+        changed = subprocess.check_output(['git', 'diff', '--name-only', '-z', commit, '--'], cwd=root)
+        added = subprocess.check_output(['git', 'ls-files', '--others', '--exclude-standard', '-z'], cwd=root)
+    except (OSError, subprocess.CalledProcessError) as exc:
+        raise SelectionBlocked('Keine Vergleichsbasis verfügbar; Git-Referenz oder gespeicherte Basis erforderlich.') from exc
+    return {p.decode('utf-8') for p in (changed+added).split(b'\0') if p}, commit
+
+
+def selection_changes(root, base_ref=None):
+    path = Path(root)/'.tmp/manual-tests'/BASELINE_NAME
+    if base_ref is not None or not path.exists():
+        changed, commit = git_changes(root, base_ref or 'HEAD')
+        return changed, 'Git '+commit+' (Änderungsprüfung; keine Gesamtfreigabe)'
+    try:
+        return changed_files(root, path), 'letzte erfolgreiche Änderungsprüfung'
+    except (OSError, ValueError, KeyError) as exc:
+        raise SelectionBlocked(str(exc)) from exc
+
+
+def select_tests(root, tests, changes=None, *, base_ref=None):
+    """Trace reverse imports and explicit resource references, never expand on error."""
+    root = Path(root)
+    reason = 'explizite Änderungen'
+    if changes is None:
+        changes, reason = selection_changes(root, base_ref)
+    changes = set(changes)
+    relevant = {p for p in changes if not (p.startswith('docs/') or p == 'AGENTS.md' or p.endswith('.md'))}
+    # Generated results do not change the source/test dependency graph.
+    relevant = {p for p in relevant if p.startswith(('src/', 'tests/', 'tools/', 'config/',
+        'web/', 'artifacts/descriptions/', 'artifacts/images_to_convert/', 'artifacts/samples/'))
+        or Path(p).suffix in {'.bat', '.cmd', '.ini', '.toml', '.cfg'} or Path(p).name.startswith('requirements')}
+    if not relevant:
+        return [], 'Keine testrelevanten Änderungen; '+reason
+    if any(Path(p).name == 'conftest.py' or p in {'pytest.ini', 'requirements-dev.txt', 'requirements.txt'} for p in relevant):
+        raise SelectionBlocked('Gemeinsame Testumgebung geändert; Umfang ausdrücklich mit --full wählen.')
+    sources = [p for directory in ('src', 'tests', 'tools') for p in (root/directory).rglob('*.py')]
     modules = {p.relative_to(root).as_posix(): p for p in sources}
-    # Include deleted modules so their former importers remain discoverable.
-    names = {p: {p[:-3].replace('/', '.'), Path(p).stem} for p in set(modules) | relevant}
+    names = {}
+    for path in set(modules) | relevant:
+        if path.endswith('.py'):
+            name = path[:-3].replace('/', '.')
+            names[path] = name.removesuffix('.__init__')
     dependencies = {}
+    by_name = {name: path for path, name in names.items()}
+    by_literal = {}
+    for path in set(modules) | relevant:
+        for literal in (path, Path(path).name, Path(path).stem):
+            by_literal.setdefault(literal, set()).add(path)
+    resources = relevant - set(names)
     try:
         for path, source in modules.items():
             text = source.read_text(encoding='utf-8-sig')
             tree = ast.parse(text)
-            imports = set()
+            imports, strings = set(), set()
+            package = names[path].split('.') if path.endswith('/__init__.py') else names[path].split('.')[:-1]
             for node in ast.walk(tree):
                 if isinstance(node, ast.Import):
                     imports.update(alias.name for alias in node.names)
                 elif isinstance(node, ast.ImportFrom):
                     prefix = node.module or ''
+                    if node.level:
+                        prefix = '.'.join(package[:len(package)-node.level+1] + ([prefix] if prefix else []))
                     imports.add(prefix)
                     imports.update(prefix+'.'+alias.name for alias in node.names)
-            # Text references also cover common importlib, monkeypatch and script paths.
-            dependencies[path] = {other for other, aliases in names.items()
-                if other != path and any(alias in imports or alias in text for alias in aliases)}
-    except (OSError, UnicodeError, SyntaxError):
-        return tests, 'Vollauswahl: Abhängigkeiten nicht vollständig lesbar'
+                elif isinstance(node, ast.Constant) and isinstance(node.value, str):
+                    strings.add(node.value.replace('\\', '/'))
+            deps = set()
+            for name in imports:
+                if name in by_name:
+                    deps.add(by_name[name])
+                for package_path, package_name in names.items():
+                    if package_path.endswith('/__init__.py') and name.startswith(package_name+'.'):
+                        deps.add(package_path)
+            for value in strings:
+                deps.update(by_literal.get(value, ()))
+                for token in re.findall(r'(?:src|tools|tests)[./][A-Za-z0-9_./]+', value):
+                    deps.update(by_literal.get(token, ()))
+                    name = token.replace('/', '.').removesuffix('.py')
+                    while '.' in name:
+                        if name in by_name:
+                            deps.add(by_name[name])
+                            break
+                        name = name.rsplit('.', 1)[0]
+            deps.update(other for other in resources if Path(other).name in text)
+            deps.discard(path)
+            dependencies[path] = deps
+    except (OSError, UnicodeError, SyntaxError) as exc:
+        raise SelectionBlocked('Abhängigkeiten nicht vollständig lesbar: '+str(exc)) from exc
     def dependents(seeds):
         affected = set(seeds)
         while True:
@@ -138,9 +196,13 @@ def select_tests(root, tests, changes=None):
             if not added:
                 return affected
             affected.update(added)
+    for path in relevant:
+        if path.startswith('tests/') and path.endswith('.py') and Path(path).name != 'conftest.py':
+            continue
+        if not set(tests) & dependents({path}):
+            raise SelectionBlocked('Keine Testzuordnung für '+path+'; Referenz ergänzen oder --full ausdrücklich wählen.')
     affected = dependents(relevant)
-    # A changed source without any test connection must never silently disappear.
-    if any(path.startswith('src/') and not set(tests) & dependents({path})
-           for path in relevant):
-        return tests, 'Vollauswahl: geänderter Quellcode ohne zuordenbare Tests'
-    return [test for test in tests if test in affected], 'Import-/Textabhängigkeiten seit der letzten erfolgreichen Prüfung'
+    selected = [test for test in tests if test in affected]
+    if len(selected) > MAX_AUTOMATIC_MODULES:
+        raise SelectionBlocked(f'{len(selected)} betroffene Testmodule überschreiten die automatische Grenze von {MAX_AUTOMATIC_MODULES}; kein Gesamtlauf gestartet.')
+    return selected, reason+'; geändert: '+', '.join(sorted(relevant))+'; direkte/transitive Tests: '+str(len(selected))

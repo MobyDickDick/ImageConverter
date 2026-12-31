@@ -28,3 +28,9 @@
   `.tmp/manual-tests/cycle-history.json`). Andere Fehlereinträge beibehalten.
   Nicht während eines aktiven Testlaufs bereinigen und die entfernten Einträge
   nicht als bestandene Tests markieren. Die erneute Testprüfung bleibt ausstehend.
+
+- Restprüfungen standardmässig nur über die direkte/transitive Änderungszuordnung
+  ausführen. Vorab `run_tests.bat plan` ansehen. Bei `selection_blocked` oder zu
+  grosser Auswahl die Zuordnung klären; keinen Gesamtlauf als Ersatz starten.
+  `--full` nur nach ausdrücklichem Benutzerauftrag verwenden. Eine fehlende
+  Hashbasis rechtfertigt keinen Gesamtlauf; Git-Vergleich mit `--base-ref` nutzen.

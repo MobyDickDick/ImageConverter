@@ -1,8 +1,11 @@
 {
   "new": [
-    "tests/detailtests/test_test_impact.py",
-    "tests/detailtests/test_test_impact_baseline.py",
-    "tests/test_temporary_retention.py"
+    "tests/detailtests/test_test_impact.py::test_relative_import_tools_script_and_resource_dependencies",
+    "tests/detailtests/test_test_impact.py::test_short_names_in_comments_do_not_select_unrelated_modules",
+    "tests/detailtests/test_test_impact.py::test_large_transitive_selection_requires_explicit_full_request",
+    "tests/detailtests/test_test_impact.py::test_missing_snapshot_uses_git_working_changes_without_full_run",
+    "tests/detailtests/test_test_impact.py::test_runner_blocks_unmapped_selection_before_starting_worker",
+    "tests/detailtests/test_test_impact.py::test_full_option_is_explicit_and_plan_never_starts_workers"
   ],
   "exclude_files": [
     "*plan_b*",

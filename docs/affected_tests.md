@@ -1,38 +1,71 @@
 # Änderungsbezogene Testauswahl
 
-`run_tests_new.bat` prüft ausschliesslich die im aktuellen Plan neu angelegten
-Testfälle. Nach Grün führt `run_tests_rest.bat` die betroffenen bestehenden
-Testmodule aus. `run_tests.bat plan` zeigt die Auswahl und ihren Grund.
+`run_tests_new.bat` prüft nur die neu angelegten Fälle des aktuellen Plans.
+Nach Grün prüft `run_tests_rest.bat` standardmässig nur betroffene bestehende
+**Testmodule**. Die Auswahl verfolgt direkte und transitive Abhängigkeiten
+zwischen `src`, `tools` und `tests`: absolute/relative Imports, literale
+Importlib-/Monkeypatch-Ziele und Python-Skriptaufrufe. Erkennbare Ressourcen-
+und Dateinamenverweise werden ebenfalls berücksichtigt. Kurze Modulnamen
+in gewöhnlichen Kommentaren gelten nicht als Import.
 
-Verglichen wird mit den Datei-Inhalten des letzten erfolgreich geprüften
-Stands, gespeichert in `.tmp/manual-tests/last-successful-state.json`.
-Commits und Branches beeinflussen den Vergleich nicht. Auch neue, gelöschte
-und uncommittete Dateien werden erkannt. Die Basis wird nach einer grünen
-Restprüfung mit unverändertem Quellstand atomar aktualisiert. Fehlgeschlagene,
-blockierte, abgebrochene und reine Fehlernachprüfungen verändern sie nicht.
-Ein grüner `new`-Lauf allein verändert sie ebenfalls nicht.
+## Aufrufe
 
-Python-Imports werden transitiv verfolgt. Zusätzlich werden Modulnamen im Text
-berücksichtigt, etwa für Importlib oder Monkeypatches. Geänderte Testdateien
-werden direkt ausgewählt. Dokumentation löst keine Produkttests aus.
+- `run_tests.bat plan`: zeigt Auswahl und Grund, startet keine Tests.
+- `run_tests_new.bat`, danach `run_tests_rest.bat`: normaler Ablauf.
+- `run_tests.bat plan --base-ref HEAD~1`: Auswahl seit dem letzten Commit ansehen.
+- `run_tests_rest.bat --base-ref HEAD~1`: denselben Vergleich ausdrücklich prüfen.
+- `run_tests_rest.bat --full`: vollständigen Restumfang ausdrücklich anfordern.
+  Dies ist kein automatischer Ersatz für eine unklare Auswahl und benötigt
+  einen entsprechenden Benutzerauftrag.
 
-Änderungen an gemeinsamen Daten, Konfiguration, Abhängigkeiten, Testwerkzeugen,
-conftest oder Paketinitialisierung führen vorsichtshalber zur Vollauswahl.
-Dasselbe gilt bei fehlender oder beschädigter Basis, geänderter Testumgebung,
-Syntaxfehlern und Quellmodulen ohne
-erkennbare Testverbindung. Bestehende Ausschlüsse bleiben wirksam.
+Fehlt eine gespeicherte Basis, wird mit Git `HEAD` verglichen: uncommittete,
+neue und gelöschte Dateien zählen. Dafür ist **kein anfänglicher Gesamtlauf**
+erforderlich. Bereits committete Änderungen werden mit `--base-ref` gegen
+ihren Vorgänger verglichen. Git ist hier eine Änderungsbasis, keine Behauptung,
+dass der übrige Stand grün sei.
 
-Diese statische Zuordnung ist kein Nachweis vollständiger Laufzeitabdeckung:
-berechnete Importnamen und implizite Laufzeitkopplungen sind nicht immer
-erkennbar. Neue solche Kopplungen brauchen explizite Testverweise oder eine
-Erweiterung der Auswahlregeln. Die Ergebnisdatei kennzeichnet den Umfang als
-`affected_since_last_success`; Grün gilt für diese Auswahl.
+Nach einer erfolgreichen stabilen Änderungsprüfung speichert der Runner die
+Dateihashes unter `.tmp/manual-tests/last-successful-state.json`. Folgende
+Aufrufe vergleichen damit unabhängig von zwischenzeitlichen Commits.
+Fehlgeschlagene, blockierte, unterbrochene und reine Fehlernachprüfungen
+verschieben diese Basis nicht. Ein grüner new-Lauf allein ebenfalls nicht.
+Die bestehende Basis erfasst Quell-/Test-/Tooldateien, Startskripte,
+Projekt-Rootkonfiguration, Requirements und Eingabebestände unter artifacts.
+Generierte Berichte und Bytecode zählen nicht. Die Liste neuer Tests wird beim
+Basisvergleich normalisiert; Ausschlussänderungen bleiben testrelevant.
 
-Die erste Basis benötigt einmalig eine vollständige grüne Prüfung. Alte
-Berichte enthalten keine Datei-Inhalte und werden daher nicht nachträglich
-zur Basis erklärt. Danach können isolierte Moduländerungen den kleineren
-Umfang nutzen. Die Basis umfasst `src`, `tests`, `tools`, Startskripte,
-Projektkonfiguration, Requirements sowie Beschreibungen, Konvertierungseingaben
-und Samples unter `artifacts`. Generierte Testberichte und Bytecode zählen
-nicht dazu. Änderungen der Liste neuer Tests erzwingen keine Vollauswahl;
-Änderungen an Ausschlüssen dagegen schon.
+## Schutz vor überraschenden Gesamtläufen
+
+- Keine automatische Vollauswahl mehr: fehlende/beschädigte Zuordnung,
+  Syntaxfehler, veränderte Testumgebung oder nicht zuordenbarer Quellcode
+  führen zu `selection_blocked` und Exitcode 2; es startet kein Worker.
+- Eine fehlende Hashbasis nutzt den beschriebenen Git-Vergleich. Ohne beides
+  bleibt die Auswahl gesperrt.
+- Gemeinsame Testkonfiguration wie conftest/Requirements wird nicht heimlich
+  durch die gesamte Suite geprüft. Ihr Umfang muss ausdrücklich gewählt werden.
+- Mehr als 25 betroffene Module sperren die automatische Ausführung ebenfalls.
+  Die Grenze steht als `MAX_AUTOMATIC_MODULES` in `tools/test_impact.py`.
+- Fünf Minuten pro Test, die gemeinsame Laufsperre und new-vor-rest bleiben.
+  Bestehende Tests, auch angepasste, gehören zu rest.
+
+Berichte nennen den Auswahlgrund, Vergleichsbezug, Umfang und eine ausdrückliche
+Vollanforderung (`full_requested`). Ein grüner Änderungsbericht gibt nur diese
+Auswahl frei; er ersetzt keine Gesamtfreigabe oder Genehmigung für main.
+
+Die Zuordnung ist statisch und arbeitet auf **Modulebene**, nicht anhand eines
+beobachteten Aufrufprofils jeder einzelnen Testfunktion. Dadurch können innerhalb
+eines betroffenen Testmoduls zusätzliche Fälle laufen. Vollständig berechnete
+Importnamen, Plugins oder implizite Laufzeitkopplungen lassen sich nicht allgemein
+beweisen. Für solche Stellen müssen erkennbare Referenzen beziehungsweise
+Zuordnungsregeln ergänzt werden. Unzugeordnete geänderte Quellen werden gesperrt.
+
+## Prüfung dieser Änderung
+
+Sechs neue Regressionen und 63 bestehende Fälle aus genau drei betroffenen
+Runner-/Auswahlmodulen sind bestanden. Keine Bildkampagne, kein Gesamtlauf.
+Der gemeinsame Restlauf eines anderen Chats wurde nicht verwendet oder verändert;
+verifiziert wurde in einer kleinen festen Quell-/Testkopie ohne Bildarchiv.
+Die zwei beim Umbau gefundenen Fehler (fehlende Mengensperre und ungesicherte
+Leerauswahl) wurden behoben; die anschliessenden echten Nachprüfungen sind grün.
+
+[Maschinenlesbare Nachweise](../artifacts/test-evidence/affected-tests-2026-12-31/verification.json).

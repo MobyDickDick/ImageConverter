@@ -1,0 +1,15 @@
+============================= test session starts =============================
+platform win32 -- Python 3.10.11, pytest-8.4.2, pluggy-1.6.0 -- C:\Users\marku\myCloud\imageConverter\.tmp\impact-check\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\marku\myCloud\imageConverter\.tmp\impact-check
+configfile: pytest.ini
+collecting ... collected 11 items / 6 deselected / 5 selected
+
+tests/detailtests/test_test_impact.py::test_transitive_imports_and_unrelated_tests PASSED [ 20%]
+tests/detailtests/test_test_impact.py::test_deleted_module_and_dynamic_text_reference PASSED [ 40%]
+tests/detailtests/test_test_impact.py::test_infrastructure_unknown_sources_and_parse_errors_fall_back PASSED [ 60%]
+tests/detailtests/test_test_impact.py::test_changed_test_and_documentation_only PASSED [ 80%]
+tests/detailtests/test_test_impact.py::test_each_changed_source_needs_coverage PASSED [100%]
+
+- generated xml file: C:\Users\marku\myCloud\imageConverter\.tmp\impact-check\.tmp\manual-tests\20261231-144924-dc301c6a\rest\tests\detailtests\test_test_impact\1\junit.xml -
+======================= 5 passed, 6 deselected in 0.85s =======================

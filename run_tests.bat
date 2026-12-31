@@ -6,6 +6,8 @@ set "INSTALL_DEPS=0"
 set "SHOW_REPORT=0"
 set "REPORT_ARG="
 set "RETRY_ARG="
+set "IMPACT_ARG="
+set "BASE_REF_ARG="
 set "RESULT_CODE=0"
 set "PYTHON_BIN=.venv\Scripts\python.exe"
 
@@ -16,6 +18,18 @@ if /I "%~1"=="-h" goto :help
 if /I "%~1"=="--report" (
   set "SHOW_REPORT=1"
   set "REPORT_ARG=--report"
+  shift
+  goto :parse
+)
+if /I "%~1"=="--full" (
+  set "IMPACT_ARG=--full"
+  shift
+  goto :parse
+)
+if /I "%~1"=="--base-ref" (
+  if "%~2"=="" goto :failed
+  set BASE_REF_ARG=--base-ref "%~2"
+  shift
   shift
   goto :parse
 )
@@ -77,7 +91,7 @@ if not exist "%PYTHON_BIN%" (
 echo.
 echo ImageConverter: manuelle Teststufe %STAGE%
 echo Keine erweiterten Plan-B-/Archivlaeufe. Je Test maximal fuenf Minuten.
-"%PYTHON_BIN%" -m tools.manual_test_runner %STAGE% %REPORT_ARG% %RETRY_ARG%
+"%PYTHON_BIN%" -m tools.manual_test_runner %STAGE% %REPORT_ARG% %RETRY_ARG% %IMPACT_ARG% %BASE_REF_ARG%
 set "RESULT_CODE=%ERRORLEVEL%"
 goto :finish
 
@@ -94,7 +108,7 @@ exit /b %RESULT_CODE%
 echo Verwendung: run_tests.bat [--install] [--report] [new^|rest^|all^|plan]
 echo.
 echo   new   Ausschliesslich neu hinzugefuegte Testfaelle ^(Standard^).
-echo   rest  Uebrige Tests; nur nach gruener Stufe new bei gleichem Code.
+echo   rest  Nur direkt/indirekt betroffene Tests nach gruener Stufe new.
 echo   all   new und nur bei Erfolg anschliessend rest.
 echo   plan  Auswahl und Ausschluesse anzeigen; keine Tests starten.
 echo.
@@ -104,5 +118,6 @@ echo   --report      Abschlussbericht mit Fehlern und Skips zeigen; Fenster offe
 echo                 Beispiel: run_tests.bat new --report
 echo.
 echo Protokolle: .tmp\manual-tests\ und latest-new.json / latest-rest.json
-echo Der finale Commit wird vom Benutzer nach Pruefung erstellt.
+echo   --full        Vollstaendigen Restlauf ausdruecklich anfordern.
+echo   --base-ref REF Mit einem bestimmten Git-Commit vergleichen.
 exit /b 0
