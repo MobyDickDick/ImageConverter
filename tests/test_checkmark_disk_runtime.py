@@ -68,6 +68,34 @@ def test_runtime_filename_invariance(monkeypatch):
     np.testing.assert_array_equal(a, b)
 
 
+def test_two_input_runtime_selects_the_described_checkmark_model(monkeypatch):
+    from src.iCCModules.imageCompositeConverterSearchPortfolio import search_configuration
+    _, image = synthetic()
+    with search_configuration(two_input_only=True, seed=0, budget=4096, seconds=30, max_seconds=30):
+        svg, raster = convert(image, 'independent_checkmark', monkeypatch)
+    assert checkmark_disk_semantics(svg) == 1.
+    assert normalized_mse(image, raster)[1] < .006
+    assert '<image' not in svg
+
+
+@pytest.mark.parametrize('fault', ['none', 'smaller', 'transformed', 'object_space', 'duplicate', 'css'])
+def test_semantics_distinguishes_exact_viewport_crop_from_hidden_geometry(fault):
+    from xml.etree import ElementTree as ET
+    _, image = synthetic()
+    svg = geometry.renderGeometryIrToSvgImpl(60, 60, fit(image)['geometry_ir'])
+    root = ET.fromstring(svg)
+    root.set('clip-path', 'url(#viewport)')
+    definitions = ET.SubElement(root, 'defs')
+    clip = ET.SubElement(definitions, 'clipPath', id='viewport')
+    rect = ET.SubElement(clip, 'rect', x='0', y='0', width='60', height='60')
+    if fault == 'smaller': rect.set('width', '30')
+    if fault == 'transformed': rect.set('transform', 'translate(1 0)')
+    if fault == 'object_space': clip.set('clipPathUnits', 'objectBoundingBox')
+    if fault == 'duplicate': definitions.append(copy.deepcopy(clip))
+    if fault == 'css': root.set('style', 'clip-path:inset(10%)')
+    assert checkmark_disk_semantics(ET.tostring(root, encoding='unicode')) == float(fault == 'none')
+
+
 def synthetic(scale=1, shift=0, color='#188c35', mark=True, disk=True):
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{60*scale}" height="{60*scale}">'
            '<defs><radialGradient id="disk"><stop offset="0%" stop-color="#dddddd"/>'

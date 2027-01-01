@@ -55,6 +55,34 @@ def test_known_failure_is_not_hidden_by_missing_other_renderer():
     assert renderer_status(dict(mupdf=dict(satisfactory=False))) == 'failed'
 
 
+def test_pixel_pass_cannot_clear_an_unapproved_description_warning(tmp_path, monkeypatch):
+    import io
+    from PIL import Image
+    from src import imageConverterGui as gui
+    from src import imageConverterQualityStatus as quality
+    monkeypatch.setattr(gui, 'catalog_descriptions', lambda: {})
+    monkeypatch.setattr(quality, 'export_evidence', lambda *a, **k: dict(
+        status='draft', pixel_status='passed', description_contract=dict(overall_approval=False),
+        renderers=dict(mupdf=dict(satisfactory=True), librsvg=dict(satisfactory=True)),
+        independent_semantic_status='unverified'))
+    jobs = gui.Jobs(tmp_path/'jobs')
+    jobs.project_directory = tmp_path/'project'
+    try:
+        source = io.BytesIO()
+        Image.new('RGB', (16, 16), 'white').save(source, format='PNG')
+        uploaded = jobs.upload('neutral.png', source.getvalue())
+        jobs.jobs[uploaded['id']].update(status='done', result=True, quality='passed', description='Ein Kreis.')
+        (jobs.folder(uploaded['id'])/'result.svg').write_text(
+            '<svg width="16" height="16"><circle cx="8" cy="8" r="5"/></svg>', encoding='utf-8')
+        snapshot = jobs.snapshot(uploaded['id'])
+        assert snapshot['export_quality']['pixel_status'] == 'passed'
+        assert snapshot['description_contract']['overall_approval'] is False
+        assert snapshot['quality'] == 'warning' and snapshot['export_draft']
+        assert snapshot['export_available']
+    finally:
+        jobs.close()
+
+
 @pytest.mark.parametrize('export_status', ['passed','failed','unverified'])
 def test_export_snapshot_preserves_the_conversion_failure_message(tmp_path,monkeypatch,export_status):
     import io

@@ -1488,6 +1488,20 @@ def runNonCompositeIterationImpl(
         # It still passes the ordinary description and full-image pixel gates.
         preferred_fitters.append((fit_circle_triangle, 'description_circle_triangle_outline'
                                   if outline_ir[1].get('fill') == 'none' else 'description_circle_triangle'))
+    if ([e.get('kind') for e in outline_ir] == ['ColorPatch', 'CircleBackground', 'PolygonPath', 'PolygonPath']
+            and [e.get('role') for e in outline_ir] == [None, 'checkmark_disk', 'checkmark_shadow', 'checkmark']):
+        def fit_described_checkmark(width, height, *, description, image, render_fn, error_fn):
+            fitted = fit_checkmark_disk(
+                outline_ir, image=image,
+                render_fn=lambda candidate: render_fn(
+                    geometry_ir_helpers.renderGeometryIrToSvgImpl(width, height, candidate), width, height),
+                error_fn=lambda raster: error_fn(image, raster),
+            )
+            if fitted is None:
+                return None
+            return dict(fitted, svg=geometry_ir_helpers.renderGeometryIrToSvgImpl(
+                width, height, fitted['geometry_ir']), error=fitted['final_error'])
+        preferred_fitters.append((fit_described_checkmark, 'description_checkmark_disk'))
     for supported, fitter, name in (
         (partitioned_rhombus_spec(description), fit_partitioned_rhombus, 'description_partitioned_rhombus'),
         (symmetric_circle_lines_spec(description), fit_symmetric_circle_lines, 'description_symmetric_circle_lines'),
@@ -1621,8 +1635,9 @@ def runNonCompositeIterationImpl(
                 # The selection's improvement callback has already saved the
                 # exact winning bytes, including its final rendering.
                 validation_lines = [f"status={status}", "model_state="+selected.state]
-                if status == 'description_circle_triangle':
-                    params['pump_registration'] = {
+                if status in {'description_circle_triangle', 'description_checkmark_disk'}:
+                    registration = 'pump_registration' if status == 'description_circle_triangle' else 'checkmark_disk_registration'
+                    params[registration] = {
                         key: value for key, value in fitted.items()
                         if key not in {'geometry_ir', 'svg', 'rendered'}
                     }

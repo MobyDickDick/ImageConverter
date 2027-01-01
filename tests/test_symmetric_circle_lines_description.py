@@ -145,7 +145,10 @@ def test_real_worker_with_neutral_filename_creates_an_honestly_rated_svg(tmp_pat
             assert result['quality'] == 'warning'
             assert not result.get('description_error'), result
         else:
-            assert result['quality'] == ('passed' if measured['passed'] else 'warning')
+            # A pixel pass alone is not a complete export approval: both
+            # renderer evidence and the description contract remain required.
+            approved = measured['passed'] and result['export_quality']['status'] == 'passed'
+            assert result['quality'] == ('passed' if approved else 'warning')
         assert measured['within_canvas']
     finally:
         jobs.close()
