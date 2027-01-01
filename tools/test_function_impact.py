@@ -48,6 +48,13 @@ def select_test_functions(root, tests, changes=None, *, base_ref=None):
                         result['*'] = prefix
                     else:
                         result[alias.asname or alias.name] = prefix+'.'+alias.name
+            elif (isinstance(node, ast.Assign) and isinstance(node.value, ast.Call)
+                  and isinstance(node.value.func, ast.Attribute) and node.value.func.attr == 'deferred_module'
+                  and len(node.value.args) == 1 and isinstance(node.value.args[0], ast.Constant)
+                  and isinstance(node.value.args[0].value, str)):
+                for target in node.targets:
+                    if isinstance(target, ast.Name):
+                        result[target.id] = node.value.args[0].value
         return result
 
     try:
@@ -142,9 +149,17 @@ def select_test_functions(root, tests, changes=None, *, base_ref=None):
                     # Attribute roots are handled above; a bare module import alone
                     # does not make every function in this test file dependent.
                     parent = parents.get(id(child))
+                    if (isinstance(child.ctx, ast.Store) and isinstance(parent, ast.Assign)
+                            and isinstance(parent.value, ast.Call) and isinstance(parent.value.func, ast.Attribute)
+                            and parent.value.func.attr == 'deferred_module'):
+                        continue
                     if not (isinstance(parent, ast.Attribute) and parent.value is child):
                         deps.update(resolve(child.id, path, bindings, owner))
                 elif isinstance(child, ast.Constant) and isinstance(child.value, str):
+                    parent = parents.get(id(child))
+                    if (isinstance(parent, ast.Call) and isinstance(parent.func, ast.Attribute)
+                            and parent.func.attr == 'deferred_module'):
+                        continue  # Merely naming a deferred module does not load it.
                     text = child.value.replace('\\', '/')
                     for token in re.findall(r'(?:src|tools|tests)[./][A-Za-z0-9_./]+', text):
                         deps.update(resolve(token.replace('/', '.').removesuffix('.py'), path, bindings, owner))

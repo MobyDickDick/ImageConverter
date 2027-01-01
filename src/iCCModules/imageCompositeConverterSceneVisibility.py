@@ -205,6 +205,44 @@ def compatible(scene, contract):
     return overlaps > 0 and observed_nested == nested and (not contract.get('separate_instance') or overlaps == 1)
 
 
+def observed_painter_order(pixels, scene, constraints):
+    """Check the same observed overlap pixels, restricted to each pair's ROI."""
+    if not compatible(scene, constraints):
+        return False
+    height, width = pixels.shape[:2]
+    boxes = []
+    for c in scene:
+        x, y, w, h, _ = c['geometry']
+        boxes.append((x, y+(h-w)/2, x+w, y+(h+w)/2) if c['kind'] == 'circle'
+                     else (x, y, x+w, y+h))
+    for i, j in itertools.combinations(range(len(scene)), 2):
+        a, b = scene[i]['geometry'], scene[j]['geometry']
+        first, second = boxes[i], boxes[j]
+        left = max(0, int(np.floor(max(first[0], second[0]))))
+        top = max(0, int(np.floor(max(first[1], second[1]))))
+        right = min(width, int(np.ceil(min(first[2], second[2]))))
+        bottom = min(height, int(np.ceil(min(first[3], second[3]))))
+        if right <= left or bottom <= top:
+            continue
+        yy, xx = np.indices((bottom-top, right-left), dtype=float)
+        xx += left+.5
+        yy += top+.5
+        def distance(c):
+            x, y, w, h, _ = c['geometry']
+            return (np.hypot(xx-x-w/2, yy-y-h/2)-w/2 if c['kind'] == 'circle' else
+                    np.maximum(abs(xx-x-w/2)-w/2, abs(yy-y-h/2)-h/2))
+        lens = ((distance(scene[i]) < -a[4]/2-2) &
+                (distance(scene[j]) < -b[4]/2-2))
+        for later in scene[j+1:]:
+            lens &= ~(distance(later) < later['geometry'][4]/2+2)
+        if not lens.any():
+            continue
+        if (lens.sum() < 8 or np.mean(np.max(abs(
+                pixels[top:bottom, left:right][lens].astype(float)-scene[j]['fill']), axis=1) <= 24) < .85):
+            return False
+    return True
+
+
 def fit_visibility_scene(width, height, *, description, image, render_fn, error_fn):
     from src.iCCModules.imageCompositeConverterLayeredScene import fit_scene_groups
     from src.iCCModules.imageCompositeConverterSceneFusion import fuse_candidates
@@ -218,30 +256,7 @@ def fit_visibility_scene(width, height, *, description, image, render_fn, error_
     if np.max(abs(border.astype(float)-255)) > 3:
         return None
     groups = outlined_candidates(pixels) if contract['outlined'] else fuse_candidates(pixels)
-    yy, xx = np.indices((height, width), dtype=float)
-
-    def observed_order(scene, constraints):
-        if not compatible(scene, constraints):
-            return False
-        cores, envelopes = [], []
-        for c in scene:
-            x, y, w, h, sw = c['geometry']
-            distance = (np.hypot(xx+.5-x-w/2, yy+.5-y-h/2)-w/2 if c['kind'] == 'circle' else
-                        np.maximum(abs(xx+.5-x-w/2)-w/2, abs(yy+.5-y-h/2)-h/2))
-            cores.append(distance < -sw/2-2)
-            envelopes.append(distance < sw/2+2)
-        # A painter-order claim needs observed shared interior support. A good
-        # whole-object score alone could tolerate an incorrectly painted lens.
-        for i, j in itertools.combinations(range(len(scene)), 2):
-            lens = cores[i] & cores[j]
-            for later in range(j+1, len(scene)):
-                lens &= ~envelopes[later]
-            if not lens.any():
-                continue
-            if lens.sum() < 8 or np.mean(np.max(abs(pixels[lens].astype(float)-scene[j]['fill']), axis=1) <= 24) < .85:
-                return False
-        return True
-
     return fit_scene_groups(width, height, image=pixels, groups=groups, contract=contract,
-        render_fn=render_fn, error_fn=error_fn, compatible_fn=observed_order, all_orders=True,
+        render_fn=render_fn, error_fn=error_fn,
+        compatible_fn=lambda scene, constraints: observed_painter_order(pixels, scene, constraints), all_orders=True,
         source='primitive_visibility_scene_v1')

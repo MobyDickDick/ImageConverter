@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import re
 import math
+from copy import deepcopy
+from functools import lru_cache
 from xml.etree import ElementTree as ET
 
 
@@ -177,6 +179,20 @@ def arrow_side_colors(description: str, side: str) -> set[str]:
 
 
 def description_assertions(description: str) -> dict:
+    """Compile text once; every caller owns an independently mutable contract."""
+    text = str(description or '')
+    if len(text) > 65536:
+        return _compile_description_assertions(text)
+    return deepcopy(_cached_description_assertions(text))
+
+
+@lru_cache(maxsize=64)
+def _cached_description_assertions(description):
+    # Text only, process-local: no pixels, fitted geometry or catalog state.
+    return _compile_description_assertions(description)
+
+
+def _compile_description_assertions(description):
     from src.iCCModules.imageCompositeConverterSvgComponents import parse_components
     if parse_components(description):
         # An explicit SVG list names the complete inventory directly. Geometry

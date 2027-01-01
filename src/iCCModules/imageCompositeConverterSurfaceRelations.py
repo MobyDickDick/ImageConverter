@@ -30,6 +30,12 @@ def overlap_claims(text, objects):
             evidence=[dict(start=clause.start(), end=clause.end(), text=clause[0])]))
         if numbered:
             relations[-1]['isolated'] = int(numbered[2])
+        if not enclosing and not numbered:
+            from src.iCCModules.imageCompositeConverterDescriptionLanguage import normalize_description
+            from src.iCCModules.imageCompositeConverterSceneVisibility import visibility_contract
+            visibility = visibility_contract(normalize_description(text))
+            if visibility and visibility['relations']:
+                relations[-1]['visibility'] = visibility
         isolated = re.search(r'\b(?:eine|1)\s+form\s+liegt\s+getrennt\b', text, re.I)
         if kind is None and not enclosing and isolated:
             relations[-1]['isolated'] = 1
@@ -85,6 +91,8 @@ def silhouette(shape):
 def validate_overlap_group(shapes, relation):
     import cv2
     polygons = [silhouette(shape) for shape in shapes]
+    if relation.get('visibility'):
+        return validate_named_visibility(shapes, polygons, relation['visibility'])
     areas = [abs(cv2.contourArea(p)) for p in polygons]
     def intersection(i, j):
         return cv2.intersectConvexConvex(polygons[i], polygons[j])[0]
@@ -123,3 +131,28 @@ def validate_overlap_group(shapes, relation):
             unseen.difference_update(new)
             pending.extend(new)
     return groups == relation['groups']
+
+
+def validate_named_visibility(shapes, polygons, contract):
+    """Rebuild typed objects from exported geometry, never producer IDs or fits."""
+    import numpy as np
+    from PIL import ImageColor
+    from src.iCCModules.imageCompositeConverterSceneVisibility import compatible
+    scene = []
+    for shape, polygon in sorted(zip(shapes, polygons), key=lambda pair: pair[0]['physical']):
+        if 'circle' in shape['kinds']:
+            kind = 'circle'
+        elif shape['kinds'] & {'rect', 'square'}:
+            kind = 'rectangle'
+        else:
+            return False
+        fill = shape['paint'].get('fill', 'none')
+        if fill.startswith('url('):
+            return False  # The bounded named-visibility grammar has flat fills.
+        low, high = polygon.min(axis=0), polygon.max(axis=0)
+        stroke = shape['paint'].get('stroke', 'none').casefold()
+        width = (float(np.sqrt(np.trace(shape['stroke_tensor'])/2))
+                 if stroke not in {'none', 'transparent'} and shape['stroke_opacity'] >= .99 else 0.)
+        rgb = ImageColor.getcolor(fill, 'RGB')
+        scene.append(dict(kind=kind, geometry=[*low, *(high-low), width], fill=rgb[::-1]))
+    return compatible(scene, contract)

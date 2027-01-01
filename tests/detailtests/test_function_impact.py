@@ -27,6 +27,17 @@ def test_transitive_helpers_are_resolved_per_function_across_modules(tmp_path):
     assert selected == {'tests/test_mix.py': ['tests/test_mix.py::test_used']}
 
 
+def test_deferred_route_imports_keep_transitive_function_selection(tmp_path):
+    write(tmp_path, 'src/core.py', 'def work(): pass')
+    write(tmp_path, 'src/adapter.py',
+          "from src import dependencies\ncore = dependencies.deferred_module('src.core')\n"
+          'def related(): core.work()\ndef unrelated(): return 1')
+    write(tmp_path, 'tests/test_mix.py',
+          'from src.adapter import related, unrelated\ndef test_used(): related()\ndef test_other(): unrelated()')
+    selected, _ = select_test_functions(tmp_path, ['tests/test_mix.py'], {'src/core.py'})
+    assert selected == {'tests/test_mix.py': ['tests/test_mix.py::test_used']}
+
+
 @pytest.mark.parametrize('mode', ['argument', 'usefixtures', 'autouse'])
 def test_fixtures_include_dependencies_and_leave_unrelated_cases_out(tmp_path, mode):
     write(tmp_path, 'src/core.py', 'def work(): pass')

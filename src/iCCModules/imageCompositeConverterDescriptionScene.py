@@ -1014,7 +1014,8 @@ def validate_scene_relations(svg, scene, tolerance=.01, *, compiled_only=False):
         if rel['kind'] == 'partial_overlap_group':
             from src.iCCModules.imageCompositeConverterSurfaceRelations import validate_overlap_group
             members = [shapes[assigned[key]] for key in rel['objects']]
-            identity = (tuple(sorted(s['physical'] for s in members)), rel['inner'], rel['groups'], rel.get('isolated', 0))
+            identity = (tuple(sorted(s['physical'] for s in members)), rel['inner'], rel['groups'], rel.get('isolated', 0),
+                        tuple(tuple(r) for r in rel.get('visibility', {}).get('relations', ())))
             if identity not in overlap_cache:
                 overlap_cache[identity] = validate_overlap_group(members, rel)
             return overlap_cache[identity]

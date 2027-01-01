@@ -34,3 +34,7 @@ Lokale Rohbelege liegen in `.tmp/ci-green-review/`: GitHub-Ursachen, frühere Fe
 Die später abgeschlossene rote Matrix-Partition 7/8 enthält dieselben fünf Dreiecks-/Beschriftungsfehler wie der allgemeine Regressionsjob. Sie sind bereits im vorherigen Commit `49e7481aa` korrigiert und lokal geprüft; dafür wurde keine weitere Matrix gestartet. Auch die früheren Archivprofil-, Import-, Formhistorien- und Baseline-Ursachen bleiben durch den [vorherigen Prüfbericht](github_checks_test_2027-01-01.md) dokumentiert. Die [Windows-Katalogkorrektur](windows_catalog_background_tests_2027-01-01.md) ist im gepushten Commit enthalten.
 
 Der abschließende Hashvergleich bestätigt die identischen geprüften Produkt-, Test- und Eingabedateien. Die gezielte Auswahl schreibt keine Gesamt-Testbasis fort. Bei freier Testsperre gab es im Arbeitsverzeichnis keine zugehörigen Fehlereinträge zu entfernen; der unbehobene Windows-Fünf-Sekunden-Befund wurde nicht als bestanden markiert.
+
+## Nachtrag: offene Einzelfehler gezielt korrigiert
+
+Die fünf oben genannten Konvertierungsfälle bestehen jetzt einzeln mit dem ursprünglichen Fünf-Sekunden-Budget. Kaltstart, benannte Enthaltenseins-/Tiefenbeziehungen und die Fallback-Zustandsauswertung sind korrigiert. 29 neue und 72 bestehende Fälle sind grün; acht gespeicherte Fallback-Datensätze wurden unabhängig nachgeprüft. Details und Grenzen stehen im [Folgebericht](offene_ci_fehler_2027-01-01.md). Die Remote-Abnahme bleibt ausstehend; es wurde kein Gesamtlauf gestartet.

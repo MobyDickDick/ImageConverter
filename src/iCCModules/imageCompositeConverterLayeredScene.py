@@ -211,6 +211,9 @@ def fit_scene_groups(width, height, *, contract, groups, image, render_fn, error
         # create an exponential unbudgeted scene queue.
         scenes = list(itertools.islice(scenes, 64))
         scenes = [order for scene in scenes for order in itertools.permutations(scene)]
+        # Ranking cannot rescue an order already forbidden by the same native
+        # constraints checked before registration. Avoid full raster work for it.
+        scenes = [scene for scene in scenes if compatible_fn(scene, contract)]
         # Cheap analytic color raster ranking reserves the image budget for
         # plausible painter orders. Final decisions use the real SVG renderer.
         yy, xx = np.indices((height, width), dtype=float)
@@ -270,7 +273,12 @@ def fit_scene_groups(width, height, *, contract, groups, image, render_fn, error
                     shapes.append(f'<circle cx="{x:.4f}" cy="{y:.4f}" r="{w/2:.4f}" {style}/>')
                 else:
                     shapes.append(f'<rect x="{x:.4f}" y="{y:.4f}" width="{w:.4f}" height="{h:.4f}" {style}/>')
-            return f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}"><rect width="{width}" height="{height}" fill="#ffffff"/>' + ''.join(shapes) + '</svg>'
+            svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}"><rect width="{width}" height="{height}" fill="#ffffff"/>' + ''.join(shapes) + '</svg>'
+            # valid() has already bounded every stroke inside this viewport.
+            # Express that exact boundary so render/checkpoint adapters can use
+            # the existing native proof instead of rendering expanded bounds.
+            from src.iCCModules.imageCompositeConverterCanvas import observed_viewport_crop
+            return observed_viewport_crop(svg, width, height)
 
         def valid(p):
             adjusted = []
@@ -328,6 +336,7 @@ def fit_scene_groups(width, height, *, contract, groups, image, render_fn, error
         fitted = _register(parameters, 5*n, build, valid, pixels, render_fn, error_fn,
                            source, loss_fn=loss, preserve_initial_error=True,
                            reconsider_after=0, eager_satisfactory=True,
+                           geometry_first=True,
                            refinement_steps=(.5, .25, .125, .0625),
                            satisfactory_fn=local_pass, early_stop_fn=precise,
                            initial_candidates=contour_seeds)

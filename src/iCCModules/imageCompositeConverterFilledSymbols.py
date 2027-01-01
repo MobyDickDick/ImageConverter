@@ -16,7 +16,8 @@ def _register(parameters, geometry_count, build, valid, image, render_fn, error_
               *, preserve_initial_error=False, loss_fn=None, initial_error_bound=None, satisfactory_fn=None,
               refinement_steps=(1., .5, .25, .125), allow_portfolio=True, reconsider_after=None,
               max_evaluations=None, initial_candidates=(), eager_satisfactory=False, early_stop_fn=None,
-              coordinate_sweeps=2, seeded_order=True, avoid_candidate=None, stall_seconds=None, finalization_renders=0):
+              coordinate_sweeps=2, seeded_order=True, avoid_candidate=None, stall_seconds=None, finalization_renders=0,
+              geometry_first=False):
     return drain(_register_steps(parameters, geometry_count, build, valid, image, render_fn, error_fn, source,
         preserve_initial_error=preserve_initial_error, loss_fn=loss_fn,
         initial_error_bound=initial_error_bound, satisfactory_fn=satisfactory_fn,
@@ -24,6 +25,7 @@ def _register(parameters, geometry_count, build, valid, image, render_fn, error_
         max_evaluations=max_evaluations, initial_candidates=initial_candidates,
         eager_satisfactory=eager_satisfactory, early_stop_fn=early_stop_fn,
         coordinate_sweeps=coordinate_sweeps, seeded_order=seeded_order, avoid_candidate=avoid_candidate,
+        geometry_first=geometry_first,
         stall_seconds=stall_seconds, finalization_renders=finalization_renders))
 
 
@@ -32,7 +34,8 @@ def _register_steps(parameters, geometry_count, build, valid, image, render_fn, 
               refinement_steps=(1., .5, .25, .125), initial_candidates=(), eager_satisfactory=False,
               allow_portfolio=True, reconsider_after=None, max_evaluations=None,
               on_candidate=None, early_stop_fn=None,standalone_satisfactory=False,
-              coordinate_sweeps=2, seeded_order=True, avoid_candidate=None, stall_seconds=None, finalization_renders=0):
+              coordinate_sweeps=2, seeded_order=True, avoid_candidate=None, stall_seconds=None, finalization_renders=0,
+              geometry_first=False):
     """Bounded coordinate descent; optionally retain the best admissible iterate.
 
     A custom search loss does not override the caller's initial error bound.
@@ -214,6 +217,10 @@ def _register_steps(parameters, geometry_count, build, valid, image, render_fn, 
     if rng is not None and seeded_order:
         rng.shuffle(coordinate_order)
         rng.shuffle(signs)
+    if geometry_first:
+        # Analytic scenes already measure paint from the source. Refine their
+        # uncertain boundaries first, preserving the seeded order within groups.
+        coordinate_order.sort(key=lambda index: index >= geometry_count)
     satisfactory_cache = {}
     checkpoint_cache = {}
     semantic_incumbent = None
@@ -278,14 +285,19 @@ def _register_steps(parameters, geometry_count, build, valid, image, render_fn, 
     if satisfactory(parameters,best):
         stop_reason = 'satisfactory'
     yield best[0] if best[1] <= initial_error+1e-9 else None
-    for step in refinement_steps:
+    coordinate_groups = ([
+        [index for index in coordinate_order if index < geometry_count],
+        [index for index in coordinate_order if index >= geometry_count],
+    ] if geometry_first else [coordinate_order])
+    for step, active_coordinates in ((step, group) for group in coordinate_groups
+                                     if group for step in refinement_steps):
         if stop_reason:
             break
         for _ in range(coordinate_sweeps):
             if stop_reason:
                 break
             improved = False
-            for index in coordinate_order:
+            for index in active_coordinates:
                 if stop_reason:
                     break
                 for sign in signs:
