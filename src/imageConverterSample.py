@@ -516,7 +516,10 @@ def _refine(source: Path, sample: Path, output: Path, description: str, seconds:
         # Description-only conversion has no second raster reconstruction.
         # Alignment uses the original image deadline, including initial work.
         alignment_share = .25 if baseline_usable and baseline_error else .75
-        alignment_deadline = time.monotonic()+max(0., hard_deadline-time.monotonic())*alignment_share
+        alignment_allowance = max(0., hard_deadline-time.monotonic())*alignment_share
+        if baseline_usable and baseline_error:
+            alignment_allowance = min(5., alignment_allowance)
+        alignment_deadline = time.monotonic()+alignment_allowance
         fitted = align_sample(root, target, render_svg, deadline=alignment_deadline, initial=rendered,
                               assertions=assertions,seed=effective_seed)
         final_svg, rendered, best_mse = fitted['svg'], fitted['rendered'], fitted['error']

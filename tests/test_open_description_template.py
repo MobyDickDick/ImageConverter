@@ -118,3 +118,30 @@ def test_supplied_near_finished_template_produces_viewable_attempts_without_reco
             preview._publisher.close()
             preview._publisher = None
             preview._configuration = None
+
+
+def test_alignment_evaluates_variants_with_uncompiled_contact():
+    import time
+    import xml.etree.ElementTree as ET
+    import numpy as np
+    from PIL import Image
+    from src.imageConverterSample import render_svg
+    from src.iCCModules.imageCompositeConverterSampleAlignment import align_sample
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions, validate_svg_assertions
+    target = np.asarray(Image.open(FIXTURE/'source.png').convert('RGB'))
+    assertions = description_assertions(DESCRIPTION)
+    with pytest.raises(ValueError, match='uncompiled_relations'):
+        validate_svg_assertions(SVG, assertions)
+    result = align_sample(ET.fromstring(SVG),target,render_svg,deadline=time.monotonic()+3.,
+                          initial=render_svg(SVG,40,20),assertions=assertions,seed=101)
+    assert result['evaluations'] > 0, result
+    assert result['error'] < float('inf'), result
+    with pytest.raises(ValueError, match='uncompiled_relations'):
+        validate_svg_assertions(result['svg'], assertions)
+
+
+def test_medium_supplied_template_has_reviewable_variants(tmp_path,monkeypatch,request):
+    fixture = Path(__file__).parent/'fixtures/open_description_medium_template'
+    monkeypatch.setitem(globals(),'FIXTURE',fixture)
+    monkeypatch.setitem(globals(),'DESCRIPTION',(fixture/'description.txt').read_text(encoding='utf-8'))
+    test_supplied_near_finished_template_produces_viewable_attempts_without_reconstruction(tmp_path,monkeypatch,request)

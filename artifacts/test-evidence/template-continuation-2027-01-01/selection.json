@@ -1,0 +1,13 @@
+{
+  "tests/test_sample_alignment.py": [
+    "tests/test_sample_alignment.py::test_small_mark_color_follows_raster_in_either_direction",
+    "tests/test_sample_alignment.py::test_whole_assembly_fit_handles_scale_position_and_jpeg"
+  ],
+  "tests/test_image_converter_sample.py": [
+    "tests/test_image_converter_sample.py::test_sample_refinement_measurably_improves_pixels_and_preserves_input",
+    "tests/test_image_converter_sample.py::test_matching_sample_never_gets_worse_and_reports_description_conflict"
+  ],
+  "tests/test_open_description_template.py": [
+    "tests/test_open_description_template.py::test_supplied_near_finished_template_produces_viewable_attempts_without_reconstruction"
+  ]
+}

@@ -1,6 +1,7 @@
 {
   "new": [
-    "tests/test_open_description_template.py"
+    "tests/test_open_description_template.py::test_alignment_evaluates_variants_with_uncompiled_contact",
+    "tests/test_open_description_template.py::test_medium_supplied_template_has_reviewable_variants"
   ],
   "exclude_files": [
     "*plan_b*",
