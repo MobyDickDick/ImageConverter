@@ -143,6 +143,37 @@ class CatalogQuality:
         if current.get('svg_sha256')==record.get('svg_sha256') and current.get('approved_at')==approval.get('approved_at'):
             path.unlink(missing_ok=True)
 
+    def single_approval_recorded(self, filename, approval):
+        """Recognize a durable reconciliation without rendering or rebuilding rows."""
+        with self.lock:
+            record = self.manual_acceptances.get(filename)
+            if not record:
+                return False
+            single = record.get('single_approval') or {}
+            if any(single.get(key) != approval.get(key) for key in
+                   ('source_sha256', 'svg_sha256', 'approved_at')):
+                return False
+            try:
+                cached = self.manual_candidates.get(record['svg_sha256']+':'+filename)
+                if (not cached or cached.get('image_sha256') != record['image_sha256']
+                        or cached.get('svg_sha256') != record['svg_sha256']
+                        or cached.get('candidate') != record['svg']
+                        or not isinstance(cached.get('measurement'), dict)):
+                    return False
+                pointer = (self.root/single['pointer']).resolve()
+                digest = approval['svg_sha256']
+                if (not pointer.is_relative_to(self.root) or not isinstance(digest, str)
+                        or len(digest) != 64 or any(c not in '0123456789abcdef' for c in digest)):
+                    return False
+                approved_svg = pointer.parent/(digest+'.svg')
+                # Check the archived single-view SVG as well as the catalogue
+                # copy. No persisted queue flag can replace these byte checks.
+                return (hashlib.sha256(approved_svg.read_bytes()).hexdigest() == digest
+                        and self._acceptance_matches(dict(image_sha256=record['image_sha256']),
+                            dict(svg_sha256=record['svg_sha256']), record))
+            except (OSError, ValueError, KeyError, TypeError):
+                return False
+
     def clear_single_approval(self, filename, svg_sha256):
         with self.lock:
             key=next((name for name in self.manual_acceptances if name.casefold()==filename.casefold()),None)
