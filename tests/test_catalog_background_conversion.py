@@ -1,6 +1,7 @@
 """Best failing image selection, sequential retries, cancellation and admission."""
 import copy
 import hashlib
+import json
 from pathlib import Path
 import threading
 import time
@@ -29,6 +30,28 @@ def wait_until(predicate, timeout=5):
             return
         time.sleep(.02)
     assert predicate()
+
+
+def wait_for_service(manager, *, on_progress=None):
+    """Wait for persisted completion; only completed attempts renew the window."""
+    thread = manager.thread
+    assert thread is not None, 'The background service was not started'
+    last_completed = 0
+    last_progress = time.monotonic()
+    while True:
+        thread.join(.05)
+        # A snapshot may render previews or read logs. It is not the progress
+        # signal and must not compete with Windows persistence on every poll.
+        with manager.lock:
+            completed = manager.state['completed']
+        if completed > last_completed:
+            last_completed, last_progress = completed, time.monotonic()
+            if on_progress is not None:
+                on_progress(completed)
+        if not thread.is_alive():
+            return manager.snapshot()
+        if time.monotonic()-last_progress >= 30:
+            pytest.fail(f'Background service: 30 seconds without a completed attempt: {manager.snapshot()}')
 
 
 @pytest.fixture
@@ -99,7 +122,7 @@ def test_defers_after_three_failures_then_resets_all_marks_and_repeats(service, 
         return launch(item)
     monkeypatch.setattr(manager, '_launch', record)
     manager.start()
-    manager.thread.join(5)
+    wait_for_service(manager)
     result = manager.snapshot()
     assert result['status'] == 'done', result
     assert [r['filename'] for r in result['history']] == ['AA0011.jpg',*['AA0012.jpg']*3,
@@ -117,7 +140,7 @@ def test_defers_after_three_failures_then_resets_all_marks_and_repeats(service, 
     assert len(list((manager.catalog.root/'artifacts/converted_images/catalog_background_svgs').rglob('*.svg'))) == 9
     assert manager.catalog.conversion_owner is None
     # Once every measurable failure passes, restart must not convert it again.
-    manager.start('quick'); manager.thread.join(5)
+    manager.start('quick'); wait_for_service(manager)
     assert manager.snapshot()['history'] == []
 
 
@@ -143,7 +166,7 @@ def test_internal_color_comparison_does_not_abort_background_service(service):
         'Die Diagonalen haben dieselbe Farbe wie der Quadratrand.'
     )
     manager.start()
-    manager.thread.join(5)
+    wait_for_service(manager)
     result = manager.snapshot()
     assert result['status'] == 'done', result
     assert result['completed'] == 9
@@ -160,7 +183,7 @@ def test_gif_at_head_of_worklist_converts_and_other_images_continue(service):
                 image_sha256=hashlib.sha256(path.read_bytes()).hexdigest())
     assert manager.snapshot()['next']['filename'] == 'AA0011.gif'
     manager.start()
-    manager.thread.join(5)
+    wait_for_service(manager)
     result = manager.snapshot()
     assert result['status'] == 'done', result
     assert result['completed'] == 9
@@ -175,23 +198,12 @@ def test_invalid_reference_is_recorded_once_and_other_images_continue(service, r
     manager, rows, _ = service
     observed_progress = 0
 
-    def wait_for_attempts():
-        # Windows persistence can outlast a fixed five-second join. Only
-        # completed attempts renew this window; status/log churn is no progress.
+    def record_progress(completed):
         nonlocal observed_progress
-        last_completed = 0
-        last_progress = time.monotonic()
-        while True:
-            manager.thread.join(.05)
-            result = manager.snapshot()
-            completed = result['completed']
-            if completed > last_completed:
-                observed_progress += 1
-                last_completed, last_progress = completed, time.monotonic()
-            if not manager.thread.is_alive():
-                return result
-            if time.monotonic()-last_progress >= 30:
-                pytest.fail(f'Background reference check: 30 seconds without a completed attempt: {result}')
+        observed_progress += 1
+
+    def wait_for_attempts():
+        return wait_for_service(manager, on_progress=record_progress)
     rows[1]['description'] = 'Form ähnlich wie MISSING.'
     manager.start()
     result = wait_for_attempts()
@@ -233,7 +245,7 @@ def test_worker_description_mismatch_remains_retryable(service, monkeypatch):
             manager.jobs.save(job)
     monkeypatch.setattr(manager.jobs, 'run', mismatch)
     manager.start()
-    manager.thread.join(5)
+    wait_for_service(manager)
     result = manager.snapshot()
     assert result['status'] == 'done', result
     assert result['completed'] == 9
@@ -318,7 +330,7 @@ def test_resuming_validation_records_failure_once_before_selecting_next_image(se
             return False
         return refresh()
     monkeypatch.setattr(manager, '_refresh', interrupt)
-    manager.start(); manager.thread.join(5)
+    manager.start(); wait_for_service(manager)
     assert manager.snapshot()['last_attempt']['accounted'] is False
     restored = CatalogConversion(manager.catalog, manager.jobs, manager.workbench)
     attempts = []
@@ -332,13 +344,13 @@ def test_resuming_validation_records_failure_once_before_selecting_next_image(se
     monkeypatch.setattr(restored, '_refresh', lambda:True)
     monkeypatch.setattr(restored, '_launch', select)
     try:
-        restored.start(); restored.thread.join(5)
+        restored.start(); wait_for_service(restored)
         snapshot = restored.snapshot()
         assert attempts == [('AA0011.jpg', 2)]
         assert snapshot['completed'] == snapshot['failed'] == 1
         assert snapshot['failure_counts'] == {'aa0011.jpg':1}
         assert snapshot['last_attempt']['accounted'] is True
-        restored.start(); restored.thread.join(5)
+        restored.start(); wait_for_service(restored)
         assert restored.snapshot()['completed'] == 0
         assert restored.snapshot()['failure_counts'] == {'aa0011.jpg':1}
     finally:
@@ -358,7 +370,7 @@ def test_attempt_without_svg_never_triggers_catalog_measurement(service, monkeyp
             return None
         return launch(item)
     monkeypatch.setattr(manager, '_launch', stop_after_three)
-    manager.start(); manager.thread.join(5)
+    manager.start(); wait_for_service(manager)
     assert manager.snapshot()['status'] == 'stopped'
     assert manager.snapshot()['completed'] == manager.snapshot()['failed'] == 3
     assert len(refreshes) == 1  # Initial worklist load only.
@@ -402,7 +414,7 @@ def test_last_result_is_visible_before_validation_and_survives_restart(service, 
             captured.append(manager.snapshot()['last_attempt'])
         return refresh()
     monkeypatch.setattr(manager,'_refresh',inspect)
-    manager.start();manager.thread.join(5)
+    manager.start();wait_for_service(manager)
     assert captured[0]['result'] is True
     assert captured[0]['passed'] is None and captured[0]['checking']
     last = manager.snapshot()['last_attempt']
@@ -410,7 +422,7 @@ def test_last_result_is_visible_before_validation_and_survives_restart(service, 
     assert last['filename'] == 'AA0010.jpg'
     restored = CatalogConversion(manager.catalog,manager.jobs,manager.workbench)
     assert restored.snapshot()['last_attempt'] == last
-    manager.start();manager.thread.join(5)
+    manager.start();wait_for_service(manager)
     assert manager.snapshot()['last_attempt'] == last
 
 
@@ -423,7 +435,7 @@ def test_interrupted_validation_keeps_svg_without_claiming_success_or_failure(se
             return False
         return refresh()
     monkeypatch.setattr(manager,'_refresh',interrupt)
-    manager.start();manager.thread.join(5)
+    manager.start();wait_for_service(manager)
     last = manager.snapshot()['last_attempt']
     assert last['result'] and last['passed'] is None and not last['checking']
     assert 'unterbrochen' in last['message']
@@ -439,13 +451,13 @@ def test_stop_while_waiting_leaves_foreground_job_alone_and_allows_restart(servi
     wait_until(lambda: manager.snapshot().get('phase') == 'waiting')
     with pytest.raises(CatalogError, match='bereits'):
         manager.start()
-    manager.cancel(); manager.thread.join(5)
+    manager.cancel(); wait_for_service(manager)
     assert manager.snapshot()['status'] == 'stopped'
     assert manager.jobs.jobs[foreground['id']]['status'] == 'running'
     assert manager.jobs.jobs[background['id']]['status'] == 'running'
     assert manager.snapshot()['completed'] == 0
     manager.jobs.jobs[background['id']]['status'] = 'ready'
-    manager.start(); manager.thread.join(5)
+    manager.start(); wait_for_service(manager)
     assert manager.snapshot()['completed'] == 9, manager.snapshot().get('message')
     assert manager.jobs.jobs[foreground['id']]['status'] == 'running'
 
@@ -453,7 +465,7 @@ def test_stop_while_waiting_leaves_foreground_job_alone_and_allows_restart(servi
 def test_background_launches_while_workbench_is_busy(service, monkeypatch):
     manager, _, _ = service
     monkeypatch.setattr(manager.workbench, 'busy', lambda:True)
-    manager.start(); manager.thread.join(5)
+    manager.start(); wait_for_service(manager)
     assert manager.snapshot()['completed'] == 9, manager.snapshot().get('message')
 
 
@@ -468,7 +480,7 @@ def test_stop_cancels_active_conversion_and_starts_no_next_image(service, monkey
     manager.start()
     assert entered.wait(3)
     wait_until(lambda: manager.snapshot().get('job_id'))
-    manager.cancel(); manager.thread.join(5)
+    manager.cancel(); wait_for_service(manager)
     snapshot = manager.snapshot()
     assert snapshot['status'] == 'stopped', snapshot
     assert snapshot['job']['status'] == 'cancelled'
@@ -480,7 +492,7 @@ def test_stop_cancels_active_conversion_and_starts_no_next_image(service, monkey
 def test_failure_stops_service_and_releases_catalog(service, monkeypatch):
     manager, _, _ = service
     monkeypatch.setattr(manager, '_refresh', lambda: (_ for _ in ()).throw(RuntimeError('test refresh failed')))
-    manager.start(); manager.thread.join(5)
+    manager.start(); wait_for_service(manager)
     assert manager.snapshot()['status'] == 'error'
     assert 'test refresh failed' in manager.snapshot()['message']
     assert manager.catalog.conversion_owner is None
@@ -489,7 +501,7 @@ def test_failure_stops_service_and_releases_catalog(service, monkeypatch):
 def test_changed_source_is_never_converted(service):
     manager, rows, _ = service
     (manager.catalog.root/rows[1]['image']).write_bytes(b'changed')
-    manager.start(); manager.thread.join(5)
+    manager.start(); wait_for_service(manager)
     assert manager.snapshot()['status'] == 'error'
     assert not manager.jobs.jobs
 
@@ -519,7 +531,7 @@ def test_deferred_marks_and_round_survive_stop_and_server_restart(service, monke
             return None
         return launch(item)
     monkeypatch.setattr(manager, '_launch', stop_after_deferral)
-    manager.start(); manager.thread.join(5)
+    manager.start(); wait_for_service(manager)
     snapshot = manager.snapshot()
     assert snapshot['status'] == 'stopped', snapshot
     assert snapshot['failure_counts'] == {'aa0012.jpg':3}
@@ -531,7 +543,7 @@ def test_deferred_marks_and_round_survive_stop_and_server_restart(service, monke
         return not restored.stop.is_set()
     monkeypatch.setattr(restored, '_refresh', refresh_restored)
     try:
-        restored.start(); restored.thread.join(5)
+        restored.start(); wait_for_service(restored)
         snapshot = restored.snapshot()
         assert snapshot['status'] == 'done', snapshot
         assert [item['filename'] for item in snapshot['history']] == [*['AA0010.jpg']*3,'AA0012.jpg','AA0010.jpg']
@@ -551,7 +563,7 @@ def test_recomputes_best_failing_image_after_each_attempt(service, monkeypatch):
             rows[2]['selected']['measurement'] = quality(False, .05)
         return result
     monkeypatch.setattr(manager, '_refresh', rerank)
-    manager.start(); manager.thread.join(5)
+    manager.start(); wait_for_service(manager)
     snapshot = manager.snapshot()
     assert snapshot['status'] == 'done', snapshot.get('message')
     assert [item['filename'] for item in snapshot['history'][:5]] == ['AA0011.jpg','AA0012.jpg',*['AA0010.jpg']*3]
@@ -646,3 +658,24 @@ time.sleep(60)
         assert not (folder/'finished').exists()
     finally:
         manager.close(); jobs.close()
+
+
+def test_completion_wait_returns_persisted_final_state_and_released_catalog(service, monkeypatch):
+    manager, _, _ = service
+    final_saved = threading.Event()
+    save = manager._save
+    def observe_save():
+        save()
+        if manager.state.get('status') == 'done' and 'finished' in manager.state:
+            final_saved.set()
+    monkeypatch.setattr(manager, '_save', observe_save)
+    completed = []
+    manager.start()
+    result = wait_for_service(manager, on_progress=completed.append)
+    persisted = json.loads((manager.directory/'state.json').read_text(encoding='utf-8'))
+    assert final_saved.is_set() and not manager.thread.is_alive()
+    assert manager.catalog.conversion_owner is None
+    assert result['status'] == persisted['status'] == 'done'
+    assert result['completed'] == persisted['completed'] == 9
+    assert result['history'] == persisted['history']
+    assert completed == sorted(set(completed)) and completed[-1] == 9

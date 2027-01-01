@@ -1,6 +1,6 @@
 {
   "new": [
-    "tests/test_handle_definition_inventory.py"
+    "tests/test_catalog_background_conversion.py::test_completion_wait_returns_persisted_final_state_and_released_catalog"
   ],
   "exclude_files": [
     "*plan_b*",

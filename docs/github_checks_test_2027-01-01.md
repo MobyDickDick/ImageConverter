@@ -27,3 +27,7 @@ Die zwei gespeicherten Fehlerfälle des [fused-Checks](https://github.com/MobyDi
 Weitere vorhandene rote Checks, unter anderem Windows-Katalog-Hintergrundtests, Shared-Search-Zähler, fehlende Component-Value-Belege und unterschiedliche unabhängige SVG-Akzeptanzfälle, sind mit diesem Commit nicht vollständig erledigt. Historische bzw. noch laufende GitHub-Jobs werden durch einen lokalen Fix nicht grün. Eine erneute gezielte Remote-Prüfung der korrigierten Ursachen steht aus. Es wurde weder eine CI-Matrix noch ein Gesamttest erneut gestartet; der Commit behält `[skip ci]`.
 
 Lokale Rohbelege und Auswahl: `.tmp/github-check-review/` (`final-new.json`, `final-rest.json`, `verified-code.json`, `workflow-validation.json`, `github-status.json` und gespeicherte CI-Artefakte). Diese Laufdaten werden nicht in Git aufgenommen.
+
+## Nachtrag: Windows-Katalog-Hintergrundtests
+
+Die zuvor offenen acht Windows-Hintergrundfehler sind lokal gezielt korrigiert und geprüft: eine neue Regression und 16 betroffene Bestandsfunktionen sind grün. Ursache, Auswahl und Belege stehen im [separaten Prüfbericht](windows_catalog_background_tests_2027-01-01.md). Die übrigen oben genannten offenen Punkte und historischen Remote-Ergebnisse bleiben davon unberührt.
