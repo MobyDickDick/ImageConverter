@@ -1,0 +1,15 @@
+{
+  "tests/test_sample_alignment.py": [
+    "tests/test_sample_alignment.py::test_gui_sample_conversion_uses_the_whole_assembly"
+  ],
+  "tests/test_current_svg_reuse.py": [
+    "tests/test_current_svg_reuse.py::test_better_history_is_used_even_when_a_current_project_svg_exists",
+    "tests/test_current_svg_reuse.py::test_explicit_template_is_used_despite_disabled_automatic_reuse"
+  ],
+  "tests/test_storage_limits.py": [
+    "tests/test_storage_limits.py::test_result_budget_is_shared_across_jobs",
+    "tests/test_storage_limits.py::test_full_budget_rejects_new_work_without_deleting_user_files",
+    "tests/test_storage_limits.py::test_results_exclude_authored_material_and_use_separate_temporary_budget",
+    "tests/test_storage_limits.py::test_input_reservation_checks_free_disk_but_exempts_result_quota"
+  ]
+}

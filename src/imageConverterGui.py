@@ -894,7 +894,7 @@ class Jobs:
             rank = (bool(error),not quality['passed'],vector_comparison_score(quality))
             snapshot = starts_folder/(identity+'.svg')
             if identity not in stored_starts:
-                ensure_capacity(self.directory, additional=len(data) + 512)
+                ensure_capacity(folder, additional=len(data) + 512)
                 snapshot.write_bytes(data)
                 stored_starts.add(identity)
                 starts.append(dict(file=snapshot.name, origin=origin, name=path.name,
@@ -983,7 +983,7 @@ class Jobs:
             reserve = min(10., PROFILES[job['profile']][1] / 4) if relaxed else 0.
             model_deadline = deadline - reserve
             source_bytes = (folder / "source.png").stat().st_size
-            ensure_capacity(self.directory, additional=source_bytes, input_bytes=source_bytes)
+            ensure_capacity(folder, additional=source_bytes, input_bytes=source_bytes)
             input_dir.mkdir()
             shutil.copyfile(folder / "source.png", input_dir / "UPLOAD.png")
             descriptions = folder / "description.csv"
@@ -1089,7 +1089,7 @@ class Jobs:
                 command = geometric_search_command(folder,job,deadline)
             environment = os.environ.copy()
             environment.update(PYTHONUNBUFFERED="1", PYTHONIOENCODING="utf-8",
-                               ICC_STORAGE_OUTPUT_ROOT=str(self.directory),
+                               ICC_STORAGE_OUTPUT_ROOT=str(folder),
                                ICC_MAX_QUALITY_PASSES="0", ICC_CONVERSION_TIMEOUT_SEC=str(maximum),
                                ICC_GUI_USE_STARTS=str(int(job.get('use_current_svg',False) and not job.get('sample_disabled'))),
                                ICC_TWO_INPUT_ONLY=str(int(job.get('conversion_inputs') == 'image_description')))
@@ -1134,7 +1134,7 @@ class Jobs:
                     self.processes[job_id] = process
                 try:
                     # Cancellation terminates the process tree and releases this wait.
-                    wait_with_storage_budget(process, timeout=max(.01, (deadline if image_draft_only else model_deadline)-time.monotonic()), directory=self.directory)
+                    wait_with_storage_budget(process, timeout=max(.01, (deadline if image_draft_only else model_deadline)-time.monotonic()), directory=folder)
                 except subprocess.TimeoutExpired:
                     with self.lock:
                         stop_process_tree(process)
@@ -1163,7 +1163,7 @@ class Jobs:
                                                    stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, **options)
                     self.processes[job_id] = process
                 try:
-                    wait_with_storage_budget(process, timeout=max(.01, deadline-time.monotonic()), directory=self.directory)
+                    wait_with_storage_budget(process, timeout=max(.01, deadline-time.monotonic()), directory=folder)
                 except subprocess.TimeoutExpired:
                     stop_process_tree(process)
             if relaxed:

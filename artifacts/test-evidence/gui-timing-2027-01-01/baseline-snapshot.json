@@ -1,0 +1,1820 @@
+{
+  "id": "3823f2d21c044e85a1bda4457bc21a53",
+  "name": "Vorlagenpruefung_M.png",
+  "width": 60,
+  "height": 30,
+  "description": "Links: Quadratische Klappe mit Griff nach rechts. Die Füllung des Quadrats ist hellgrau. In der Klappe ist um 90° gedreht ein dunkelgraues Hysteresesymbol abgebildet: Zwei vertikale und zwei horizontale Striche. Der Griff der quadratischen Klappe berührt einen kleinen Kreis. Hinter dem Kreis ist eine Diagonale von oben rechts nach unten links gezeichnet.",
+  "status": "done",
+  "created": 1798792190.9425323,
+  "message": "SVG verfügbar. Exportprüfung: failed. Vollständige fachliche Abnahme: ungeprüft.",
+  "result": true,
+  "quality": "warning",
+  "profile": "normal",
+  "elapsed": 145.5,
+  "source_sha256": "f76d2f0886fef354f5b1d48caf3dbe1b5d3bc2ab4bd0237890729a7f070bb92e",
+  "description_origin": "user",
+  "description_check": {
+    "version": "raster_description_check_v1",
+    "description": "Links: Quadratische Klappe mit Griff nach rechts. Die Füllung des Quadrats ist hellgrau. In der Klappe ist um 90° gedreht ein dunkelgraues Hysteresesymbol abgebildet: Zwei vertikale und zwei horizontale Striche. Der Griff der quadratischen Klappe berührt einen kleinen Kreis. Hinter dem Kreis ist eine Diagonale von oben rechts nach unten links gezeichnet.",
+    "image_sha256": "f76d2f0886fef354f5b1d48caf3dbe1b5d3bc2ab4bd0237890729a7f070bb92e",
+    "status": "unknown",
+    "checks": [],
+    "observations": null,
+    "wording_hints": [],
+    "limitations": "Geprüft werden einzelne deutsche Angaben zu einfachen Grundformen, Flächenfarbe, Rand und Hintergrund. Freitext, Schriftinhalt, Anordnung und komplexe Motive sind nicht vollständig prüfbar. Keine Konvertierungsfreigabe.",
+    "message": "Nicht sicher prüfbar: Das Motiv liegt ausserhalb der lokalen Grundformerkennung."
+  },
+  "search_seed": "101",
+  "sample": true,
+  "sample_name": "provided.svg",
+  "sample_explicit": true,
+  "sample_pending": false,
+  "sample_disabled": false,
+  "use_current_svg": true,
+  "sample_origin": "Geladene Vorlage",
+  "catalog_background": false,
+  "description_resolution_error": "",
+  "started": 1798792226.874605,
+  "conversion_inputs": "explicit_template",
+  "description_saved_at": 1798792226.8846054,
+  "description_save": {
+    "scope": "image",
+    "message": "Beschreibung für dieses Bild gespeichert."
+  },
+  "conversion_policy": "description_guided_v1",
+  "starting_svg_count": 3,
+  "worker_description": "Links: Quadratische Klappe mit Griff nach rechts. Die Füllung des Quadrats ist hellgrau. In der Klappe ist um 90° gedreht ein dunkelgraues Hysteresesymbol abgebildet: Zwei vertikale und zwei horizontale Striche. Der Griff der quadratischen Klappe berührt einen kleinen Kreis. Hinter dem Kreis ist eine Diagonale von oben rechts nach unten links gezeichnet.",
+  "worker_description_sha256": "ed8fb68a5bfe764db77e067a793bb779d1dbe7ce0f1378c97028220700d9cd16",
+  "pixel_quality": {
+    "normalized_mse": 0.002866897499188781,
+    "foreground_mse": 0.018568171188235283,
+    "foreground_iou": 0.7829457364341085,
+    "foreground_iou_binary": 0.7829457364341085,
+    "edge_alignment": 0.7904783487319946,
+    "passed": false,
+    "regional_geometry": {
+      "supported": true,
+      "passed": true,
+      "loss": 0.01855841465294361,
+      "objects": [
+        {
+          "index": 0,
+          "kinds": [
+            "diagonal",
+            "line"
+          ],
+          "bounds": [
+            [
+              18.48932797379351,
+              15.353463843860442
+            ],
+            [
+              28.87074680494579,
+              15.353463843860442
+            ]
+          ],
+          "loss": 0.0,
+          "visible_samples": 25,
+          "passed": true
+        },
+        {
+          "index": 1,
+          "kinds": [
+            "rect",
+            "rhombus",
+            "square"
+          ],
+          "bounds": [
+            [
+              3.898685075017399,
+              8.130021523590845
+            ],
+            [
+              18.345571521417398,
+              22.57690796999085
+            ]
+          ],
+          "loss": 0.0,
+          "visible_samples": 83,
+          "passed": true
+        },
+        {
+          "index": 2,
+          "kinds": [
+            "diagonal",
+            "line"
+          ],
+          "bounds": [
+            [
+              15.287029318223682,
+              13.804811792630536
+            ],
+            [
+              15.287029318223682,
+              19.273769144094743
+            ]
+          ],
+          "loss": 0.0,
+          "visible_samples": 25,
+          "passed": true
+        },
+        {
+          "index": 3,
+          "kinds": [
+            "diagonal",
+            "line"
+          ],
+          "bounds": [
+            [
+              6.974916587734333,
+              13.78623129079966
+            ],
+            [
+              15.261192867675101,
+              13.78623129079966
+            ]
+          ],
+          "loss": 0.0,
+          "visible_samples": 25,
+          "passed": true
+        },
+        {
+          "index": 4,
+          "kinds": [
+            "diagonal",
+            "line"
+          ],
+          "bounds": [
+            [
+              6.957228181141522,
+              16.649331499494465
+            ],
+            [
+              15.037339265118538,
+              16.649331499494465
+            ]
+          ],
+          "loss": 0.0,
+          "visible_samples": 25,
+          "passed": true
+        },
+        {
+          "index": 5,
+          "kinds": [
+            "diagonal",
+            "line"
+          ],
+          "bounds": [
+            [
+              6.961578499822695,
+              11.43316034948695
+            ],
+            [
+              6.961578499822695,
+              16.652402365794728
+            ]
+          ],
+          "loss": 0.0,
+          "visible_samples": 25,
+          "passed": true
+        },
+        {
+          "index": 6,
+          "kinds": [
+            "diagonal",
+            "line"
+          ],
+          "bounds": [
+            [
+              20.873776649537398,
+              6.685331976020443
+            ],
+            [
+              38.210040385217404,
+              24.02159480877004
+            ]
+          ],
+          "loss": 0.01855841465294361,
+          "visible_samples": 25,
+          "passed": true
+        },
+        {
+          "index": 7,
+          "kinds": [
+            "rect"
+          ],
+          "bounds": [
+            [
+              3.3986850750314908,
+              7.880021523643034
+            ],
+            [
+              18.84557152140331,
+              22.326907970043038
+            ]
+          ],
+          "loss": 0.0,
+          "visible_samples": 85,
+          "passed": true
+        },
+        {
+          "index": 8,
+          "kinds": [
+            "circle"
+          ],
+          "bounds": [
+            [
+              26.810224521101038,
+              12.98294929995287
+            ],
+            [
+              31.551248191333773,
+              17.723972970185606
+            ]
+          ],
+          "loss": 0.0,
+          "visible_samples": 64,
+          "passed": true
+        }
+      ]
+    },
+    "line_structure": {
+      "supported": true,
+      "loss": 0.2693659453099978,
+      "violation": 0.0,
+      "uncertain_segments": 1,
+      "passed": true,
+      "lines": [
+        {
+          "points": [
+            [
+              2.5854055881500244,
+              6.409708499908447
+            ],
+            [
+              18.210693359375,
+              6.421605587005615
+            ]
+          ],
+          "loss": 0.23823110916315546,
+          "reliable": true
+        },
+        {
+          "points": [
+            [
+              17.82101821899414,
+              22.49591064453125
+            ],
+            [
+              2.19606614112854,
+              22.46851921081543
+            ]
+          ],
+          "loss": 0.19267637334715626,
+          "reliable": true
+        },
+        {
+          "points": [
+            [
+              3.4737656116485596,
+              7.663280487060547
+            ],
+            [
+              3.5740652084350586,
+              21.33441925048828
+            ]
+          ],
+          "loss": 0.3378016136542938,
+          "reliable": true
+        },
+        {
+          "points": [
+            [
+              15.866090774536133,
+              8.241314888000488
+            ],
+            [
+              4.5380072593688965,
+              8.219813346862793
+            ]
+          ],
+          "loss": 0.15875250461195511,
+          "reliable": true
+        },
+        {
+          "points": [
+            [
+              16.58424949645996,
+              20.164958953857422
+            ],
+            [
+              16.426088333129883,
+              8.839041709899902
+            ]
+          ],
+          "loss": 0.18305596514284214,
+          "reliable": true
+        },
+        {
+          "points": [
+            [
+              4.531624794006348,
+              20.63772201538086
+            ],
+            [
+              15.481760025024414,
+              20.731956481933594
+            ]
+          ],
+          "loss": 0.12513807262455484,
+          "reliable": true
+        },
+        {
+          "points": [
+            [
+              20.004749298095703,
+              22.74690818786621
+            ],
+            [
+              27.358753204345703,
+              15.632354736328125
+            ]
+          ],
+          "loss": 0.14969208562556582,
+          "reliable": true
+        },
+        {
+          "points": [
+            [
+              39.29486083984375,
+              6.070036888122559
+            ],
+            [
+              32.0620231628418,
+              12.931110382080078
+            ]
+          ],
+          "loss": 0.029161324426109442,
+          "reliable": true
+        },
+        {
+          "points": [
+            [
+              30.83479118347168,
+              12.08515453338623
+            ],
+            [
+              37.861778259277344,
+              5.048584938049316
+            ]
+          ],
+          "loss": 0.034217106507468335,
+          "reliable": true
+        },
+        {
+          "points": [
+            [
+              27.92019271850586,
+              16.976810455322266
+            ],
+            [
+              21.3321590423584,
+              23.68284797668457
+            ]
+          ],
+          "loss": 0.023578806224669055,
+          "reliable": true
+        },
+        {
+          "points": [
+            [
+              5.711418628692627,
+              12.393278121948242
+            ],
+            [
+              14.699104309082031,
+              12.289582252502441
+            ]
+          ],
+          "loss": 0.3508616930260895,
+          "reliable": true
+        },
+        {
+          "points": [
+            [
+              14.304125785827637,
+              16.574769973754883
+            ],
+            [
+              5.317293643951416,
+              16.643325805664062
+            ]
+          ],
+          "loss": 0.2739380295603227,
+          "reliable": true
+        },
+        {
+          "points": [
+            [
+              14.30484676361084,
+              13.622194290161133
+            ],
+            [
+              5.710886001586914,
+              13.617490768432617
+            ]
+          ],
+          "loss": 0.2684436463287119,
+          "reliable": true
+        },
+        {
+          "points": [
+            [
+              5.711916923522949,
+              15.317682266235352
+            ],
+            [
+              14.305513381958008,
+              15.281364440917969
+            ]
+          ],
+          "loss": 0.23577306469013484,
+          "reliable": true
+        },
+        {
+          "points": [
+            [
+              26.022808074951172,
+              15.543338775634766
+            ],
+            [
+              17.429819107055664,
+              15.462453842163086
+            ]
+          ],
+          "loss": 0.02941073688279508,
+          "reliable": true
+        },
+        {
+          "points": [
+            [
+              18.230592727661133,
+              6.869349479675293
+            ],
+            [
+              18.119657516479492,
+              13.14500904083252
+            ]
+          ],
+          "loss": 0.29131135468128827,
+          "reliable": true
+        },
+        {
+          "points": [
+            [
+              19.378541946411133,
+              13.701406478881836
+            ],
+            [
+              25.63698959350586,
+              13.74841022491455
+            ]
+          ],
+          "loss": 0.016069226413398103,
+          "reliable": true
+        },
+        {
+          "points": [
+            [
+              18.134641647338867,
+              16.250749588012695
+            ],
+            [
+              18.19348907470703,
+              22.12518882751465
+            ]
+          ],
+          "loss": 0.28491889430675515,
+          "reliable": true
+        },
+        {
+          "points": [
+            [
+              15.089028358459473,
+              12.75188159942627
+            ],
+            [
+              15.235513687133789,
+              18.60759162902832
+            ]
+          ],
+          "loss": 0.2968582038937107,
+          "reliable": true
+        },
+        {
+          "points": [
+            [
+              4.897210597991943,
+              15.89207649230957
+            ],
+            [
+              4.728993892669678,
+              10.39262866973877
+            ]
+          ],
+          "loss": 0.1687609289733228,
+          "reliable": true
+        },
+        {
+          "points": [
+            [
+              25.81273078918457,
+              14.086727142333984
+            ],
+            [
+              28.78106117248535,
+              11.217185020446777
+            ]
+          ],
+          "loss": 0.2572558803106317,
+          "reliable": true
+        },
+        {
+          "points": [
+            [
+              30.73675537109375,
+              17.559520721435547
+            ],
+            [
+              27.601198196411133,
+              17.435243606567383
+            ]
+          ],
+          "loss": 0.187237726671002,
+          "reliable": true
+        },
+        {
+          "points": [
+            [
+              32.65776062011719,
+              15.475922584533691
+            ],
+            [
+              30.911273956298828,
+              17.247684478759766
+            ]
+          ],
+          "loss": 0.15168054453045016,
+          "reliable": false
+        }
+      ]
+    },
+    "representation_penalty": 0.00054,
+    "representation_complexity": {
+      "elements": 9,
+      "coordinates": 30,
+      "penalty": 0.00054
+    },
+    "within_canvas": true,
+    "observed_foreground_pixels": 242,
+    "output_foreground_pixels": 218
+  },
+  "relation_check": {
+    "scope": "compiled_scene_relations_only",
+    "source_sha256": "ed8fb68a5bfe764db77e067a793bb779d1dbe7ce0f1378c97028220700d9cd16",
+    "svg_sha256": "178296ac67fac2bc0892ed3cbda7893422a1874122a5e473a3920029eeb372b1",
+    "conditions": {
+      "relations": [],
+      "symmetry_axes": [],
+      "native_relations": []
+    },
+    "ambiguities": [
+      {
+        "code": "unresolved_diagonal_ownership",
+        "evidence": [
+          [
+            {
+              "start": 297,
+              "end": 311,
+              "text": "eine Diagonale"
+            }
+          ]
+        ]
+      }
+    ],
+    "unsupported": [
+      {
+        "code": "uncompiled_relation",
+        "kind": "contact"
+      }
+    ],
+    "translation_status": "ambiguous",
+    "geometry_status": "passed",
+    "geometry_error": "",
+    "complete_semantic_certification": false
+  },
+  "known_geometry_error": "",
+  "description_error": "primitive_relation:description_scene:uncompiled_relations:contact",
+  "description_validation_version": 26,
+  "sample_report": {
+    "result": true,
+    "search_seed": "101",
+    "search_budget_seconds": 103.71899999999732,
+    "line_detection": {
+      "detected_segments": 23,
+      "unresolved_template_lines": []
+    },
+    "initial_mse": 0.007293775677680969,
+    "initial_quality": {
+      "normalized_mse": 0.007293776609003544,
+      "foreground_mse": 0.03989606350660324,
+      "foreground_iou": 0.5294117647058824,
+      "foreground_iou_binary": 0.5294117647058824,
+      "edge_alignment": 0.6065611839294434,
+      "passed": false
+    },
+    "final_mse": 0.0029001836900337478,
+    "final_quality": {
+      "normalized_mse": 0.002900183666497469,
+      "foreground_mse": 0.018613176420331,
+      "foreground_iou": 0.7739463601532567,
+      "foreground_iou_binary": 0.7739463601532567,
+      "edge_alignment": 0.7845430970191956,
+      "passed": false,
+      "regional_geometry": {
+        "supported": true,
+        "passed": true,
+        "loss": 0.01855841465294361,
+        "objects": [
+          {
+            "index": 0,
+            "kinds": [
+              "diagonal",
+              "line"
+            ],
+            "bounds": [
+              [
+                18.48932797379351,
+                15.353463843860442
+              ],
+              [
+                28.87074680494579,
+                15.353463843860442
+              ]
+            ],
+            "loss": 0.0,
+            "visible_samples": 25,
+            "passed": true
+          },
+          {
+            "index": 1,
+            "kinds": [
+              "rect",
+              "rhombus",
+              "square"
+            ],
+            "bounds": [
+              [
+                3.898685075017399,
+                8.130021523590845
+              ],
+              [
+                18.345571521417398,
+                22.57690796999085
+              ]
+            ],
+            "loss": 0.0,
+            "visible_samples": 83,
+            "passed": true
+          },
+          {
+            "index": 2,
+            "kinds": [
+              "diagonal",
+              "line"
+            ],
+            "bounds": [
+              [
+                15.287029318223682,
+                13.804811792630536
+              ],
+              [
+                15.287029318223682,
+                19.273769144094743
+              ]
+            ],
+            "loss": 0.0,
+            "visible_samples": 25,
+            "passed": true
+          },
+          {
+            "index": 3,
+            "kinds": [
+              "diagonal",
+              "line"
+            ],
+            "bounds": [
+              [
+                6.974916587734333,
+                13.78623129079966
+              ],
+              [
+                15.261192867675101,
+                13.78623129079966
+              ]
+            ],
+            "loss": 0.0,
+            "visible_samples": 25,
+            "passed": true
+          },
+          {
+            "index": 4,
+            "kinds": [
+              "diagonal",
+              "line"
+            ],
+            "bounds": [
+              [
+                6.957228181141522,
+                16.649331499494465
+              ],
+              [
+                15.037339265118538,
+                16.649331499494465
+              ]
+            ],
+            "loss": 0.0,
+            "visible_samples": 25,
+            "passed": true
+          },
+          {
+            "index": 5,
+            "kinds": [
+              "diagonal",
+              "line"
+            ],
+            "bounds": [
+              [
+                6.961578499822695,
+                11.43316034948695
+              ],
+              [
+                6.961578499822695,
+                16.652402365794728
+              ]
+            ],
+            "loss": 0.0,
+            "visible_samples": 25,
+            "passed": true
+          },
+          {
+            "index": 6,
+            "kinds": [
+              "diagonal",
+              "line"
+            ],
+            "bounds": [
+              [
+                20.873776649537398,
+                6.685331976020443
+              ],
+              [
+                38.210040385217404,
+                24.02159480877004
+              ]
+            ],
+            "loss": 0.01855841465294361,
+            "visible_samples": 25,
+            "passed": true
+          },
+          {
+            "index": 7,
+            "kinds": [
+              "rect"
+            ],
+            "bounds": [
+              [
+                3.3986850750314908,
+                7.880021523643034
+              ],
+              [
+                18.84557152140331,
+                22.326907970043038
+              ]
+            ],
+            "loss": 0.0,
+            "visible_samples": 85,
+            "passed": true
+          },
+          {
+            "index": 8,
+            "kinds": [
+              "circle"
+            ],
+            "bounds": [
+              [
+                26.6525312280974,
+                12.825256006949235
+              ],
+              [
+                31.708941484337398,
+                17.881666263189235
+              ]
+            ],
+            "loss": 0.0,
+            "visible_samples": 64,
+            "passed": true
+          }
+        ]
+      },
+      "line_structure": {
+        "supported": true,
+        "loss": 0.26942685123889276,
+        "violation": 0.0,
+        "uncertain_segments": 1,
+        "passed": true,
+        "lines": [
+          {
+            "points": [
+              [
+                2.5854055881500244,
+                6.409708499908447
+              ],
+              [
+                18.210693359375,
+                6.421605587005615
+              ]
+            ],
+            "loss": 0.23823110916315546,
+            "reliable": true
+          },
+          {
+            "points": [
+              [
+                17.82101821899414,
+                22.49591064453125
+              ],
+              [
+                2.19606614112854,
+                22.46851921081543
+              ]
+            ],
+            "loss": 0.19267637334715626,
+            "reliable": true
+          },
+          {
+            "points": [
+              [
+                3.4737656116485596,
+                7.663280487060547
+              ],
+              [
+                3.5740652084350586,
+                21.33441925048828
+              ]
+            ],
+            "loss": 0.3378016136542938,
+            "reliable": true
+          },
+          {
+            "points": [
+              [
+                15.866090774536133,
+                8.241314888000488
+              ],
+              [
+                4.5380072593688965,
+                8.219813346862793
+              ]
+            ],
+            "loss": 0.15875250461195511,
+            "reliable": true
+          },
+          {
+            "points": [
+              [
+                16.58424949645996,
+                20.164958953857422
+              ],
+              [
+                16.426088333129883,
+                8.839041709899902
+              ]
+            ],
+            "loss": 0.18305596514284214,
+            "reliable": true
+          },
+          {
+            "points": [
+              [
+                4.531624794006348,
+                20.63772201538086
+              ],
+              [
+                15.481760025024414,
+                20.731956481933594
+              ]
+            ],
+            "loss": 0.12513807262455484,
+            "reliable": true
+          },
+          {
+            "points": [
+              [
+                20.004749298095703,
+                22.74690818786621
+              ],
+              [
+                27.358753204345703,
+                15.632354736328125
+              ]
+            ],
+            "loss": 0.28302472888827757,
+            "reliable": true
+          },
+          {
+            "points": [
+              [
+                39.29486083984375,
+                6.070036888122559
+              ],
+              [
+                32.0620231628418,
+                12.931110382080078
+              ]
+            ],
+            "loss": 0.029161324426109442,
+            "reliable": true
+          },
+          {
+            "points": [
+              [
+                30.83479118347168,
+                12.08515453338623
+              ],
+              [
+                37.861778259277344,
+                5.048584938049316
+              ]
+            ],
+            "loss": 0.034217106507468335,
+            "reliable": true
+          },
+          {
+            "points": [
+              [
+                27.92019271850586,
+                16.976810455322266
+              ],
+              [
+                21.3321590423584,
+                23.68284797668457
+              ]
+            ],
+            "loss": 0.023578806224669055,
+            "reliable": true
+          },
+          {
+            "points": [
+              [
+                5.711418628692627,
+                12.393278121948242
+              ],
+              [
+                14.699104309082031,
+                12.289582252502441
+              ]
+            ],
+            "loss": 0.3508616930260895,
+            "reliable": true
+          },
+          {
+            "points": [
+              [
+                14.304125785827637,
+                16.574769973754883
+              ],
+              [
+                5.317293643951416,
+                16.643325805664062
+              ]
+            ],
+            "loss": 0.2739380295603227,
+            "reliable": true
+          },
+          {
+            "points": [
+              [
+                14.30484676361084,
+                13.622194290161133
+              ],
+              [
+                5.710886001586914,
+                13.617490768432617
+              ]
+            ],
+            "loss": 0.2684436463287119,
+            "reliable": true
+          },
+          {
+            "points": [
+              [
+                5.711916923522949,
+                15.317682266235352
+              ],
+              [
+                14.305513381958008,
+                15.281364440917969
+              ]
+            ],
+            "loss": 0.23577306469013484,
+            "reliable": true
+          },
+          {
+            "points": [
+              [
+                26.022808074951172,
+                15.543338775634766
+              ],
+              [
+                17.429819107055664,
+                15.462453842163086
+              ]
+            ],
+            "loss": 0.02941073688279508,
+            "reliable": true
+          },
+          {
+            "points": [
+              [
+                18.230592727661133,
+                6.869349479675293
+              ],
+              [
+                18.119657516479492,
+                13.14500904083252
+              ]
+            ],
+            "loss": 0.29131135468128827,
+            "reliable": true
+          },
+          {
+            "points": [
+              [
+                19.378541946411133,
+                13.701406478881836
+              ],
+              [
+                25.63698959350586,
+                13.74841022491455
+              ]
+            ],
+            "loss": 0.016069226413398103,
+            "reliable": true
+          },
+          {
+            "points": [
+              [
+                18.134641647338867,
+                16.250749588012695
+              ],
+              [
+                18.19348907470703,
+                22.12518882751465
+              ]
+            ],
+            "loss": 0.28491889430675515,
+            "reliable": true
+          },
+          {
+            "points": [
+              [
+                15.089028358459473,
+                12.75188159942627
+              ],
+              [
+                15.235513687133789,
+                18.60759162902832
+              ]
+            ],
+            "loss": 0.2968582038937107,
+            "reliable": true
+          },
+          {
+            "points": [
+              [
+                4.897210597991943,
+                15.89207649230957
+              ],
+              [
+                4.728993892669678,
+                10.39262866973877
+              ]
+            ],
+            "loss": 0.1687609289733228,
+            "reliable": true
+          },
+          {
+            "points": [
+              [
+                25.81273078918457,
+                14.086727142333984
+              ],
+              [
+                28.78106117248535,
+                11.217185020446777
+              ]
+            ],
+            "loss": 0.17254403099878185,
+            "reliable": true
+          },
+          {
+            "points": [
+              [
+                30.73675537109375,
+                17.559520721435547
+              ],
+              [
+                27.601198196411133,
+                17.435243606567383
+              ]
+            ],
+            "loss": 0.14129679359151937,
+            "reliable": true
+          },
+          {
+            "points": [
+              [
+                32.65776062011719,
+                15.475922584533691
+              ],
+              [
+                30.911273956298828,
+                17.247684478759766
+              ]
+            ],
+            "loss": 0.06426798618758518,
+            "reliable": false
+          }
+        ]
+      },
+      "representation_penalty": 0.00054,
+      "representation_complexity": {
+        "elements": 9,
+        "coordinates": 30,
+        "penalty": 0.00054
+      }
+    },
+    "improved": true,
+    "evaluations": 42,
+    "accepted": 5,
+    "description_error": "primitive_relation:description_scene:uncompiled_relations:contact",
+    "stop_reason": "interrupted",
+    "alignment": {
+      "translate_x": -1.3250915750915766,
+      "translate_y": 0.45146520146520075,
+      "scale_x": 0.9029304029304028,
+      "scale_y": 0.9029304029304028,
+      "rotation_degrees": 0.0,
+      "mirrored": false,
+      "mirror_axis": null
+    },
+    "continuation": {
+      "elapsed_seconds": 62.906,
+      "limit_seconds": 103.71899999999732,
+      "minimum_seconds": 0.0,
+      "max_seconds": 103.71899999999732,
+      "time_extensions": 0,
+      "candidate_evaluations": 61,
+      "model_evaluations": 0,
+      "render_cache_hits": 1,
+      "renderings": 61,
+      "render_budget": 1000000,
+      "render_failures": 1,
+      "global_stop_reason": null,
+      "full_scene_validations": 0,
+      "search_seed": "101",
+      "render_sequence_sha256": "43a84ae2f9fa1234a15eb0bca33eb97487c587934e0bdf2e6953973ac07f9f0a"
+    },
+    "template_refinement": {
+      "proposals": 33,
+      "accepted": 3,
+      "operators": {
+        "frame_width": 5,
+        "frame_inset_x": 6,
+        "frame_inset_y": 6,
+        "frame_shift_x": 6,
+        "frame_shift_y": 6,
+        "frame_paint": 4
+      },
+      "families": {
+        "frame": {
+          "attempts": 34,
+          "proposals": 33,
+          "accepted": 3,
+          "invalid": 2,
+          "timeouts": 8,
+          "errors": 0,
+          "elapsed_seconds": 36.90600000000268,
+          "allocated_seconds": 36.653630955697736
+        }
+      },
+      "startup": {
+        "allocated_seconds": 10.0,
+        "elapsed_seconds": 0.9529999999940628,
+        "starts": 1,
+        "status": "ready",
+        "released_seconds": 9.047000000005937
+      },
+      "phase": "open_description_template_first"
+    },
+    "passed": false
+  },
+  "retained_preview": true,
+  "geometric_draft": false,
+  "general_search_reference_passed": false,
+  "search_stop_reason": "time_limit",
+  "project_save": {
+    "status": "skipped",
+    "message": "Keine Projektablage: Beschreibungsprüfung nicht bestanden."
+  },
+  "manual_approval": {
+    "source_sha256": "6d4c8d23e2074b8e0ad8faf4536d890fda0b1dd7815a442d297f35f91dc198d9",
+    "svg_sha256": "a846cc504b2f4c4865b47065aa6cc2f645cb9e38185b3568fdc247beef92669a",
+    "kind": "result",
+    "filename": "AC0532_M_sia.jpg",
+    "description": "Links: Quadratische Klappe mit Griff nach rechts. Die Füllung des Quadrats ist hellgrau. In der Klappe ist um 90° gedreht ein dunkelgraues Hysteresesymbol abgebildet: Zwei vertikale und zwei horizontale Striche. Der Griff der quadratischen Klappe berührt einen kleinen Kreis. Hinter dem Kreis ist eine Diagonale von oben rechts nach unten links gezeichnet.",
+    "job_id": "5e6bd5f238914174bd598e93321db0af",
+    "approved_at": 1798756402.4215631,
+    "verdict": "user_approved"
+  },
+  "sample_revision": "a846cc504b2f4c4865b47065aa6cc2f645cb9e38185b3568fdc247beef92669a",
+  "preview_revision": 1798792216565655400,
+  "preview": true,
+  "export_available": true,
+  "export_start": false,
+  "export_draft": true,
+  "export_revision": 1798792368478438900,
+  "description_contract": {
+    "schema": "description_statement_register_v1",
+    "original_text": "Links: Quadratische Klappe mit Griff nach rechts. Die Füllung des Quadrats ist hellgrau. In der Klappe ist um 90° gedreht ein dunkelgraues Hysteresesymbol abgebildet: Zwei vertikale und zwei horizontale Striche. Der Griff der quadratischen Klappe berührt einen kleinen Kreis. Hinter dem Kreis ist eine Diagonale von oben rechts nach unten links gezeichnet.",
+    "effective_text": "Links: Quadratische Klappe mit Griff nach rechts. Die Füllung des Quadrats ist hellgrau. In der Klappe ist um 90° gedreht ein dunkelgraues Hysteresesymbol abgebildet: Zwei vertikale und zwei horizontale Striche. Der Griff der quadratischen Klappe berührt einen kleinen Kreis. Hinter dem Kreis ist eine Diagonale von oben rechts nach unten links gezeichnet.",
+    "source": "description_argument",
+    "original_sha256": "ed8fb68a5bfe764db77e067a793bb779d1dbe7ce0f1378c97028220700d9cd16",
+    "effective_sha256": "ed8fb68a5bfe764db77e067a793bb779d1dbe7ce0f1378c97028220700d9cd16",
+    "svg_sha256": "09f0dc19ebac139b25fea0ed58395e40d2488fdb9af2a96bad480eb8df7579a1",
+    "references": [],
+    "statements": [
+      {
+        "id": "statement-1",
+        "text": "Links: Quadratische Klappe mit Griff nach rechts.",
+        "original_text": "Links: Quadratische Klappe mit Griff nach rechts.",
+        "derivation": "verbatim",
+        "source": {
+          "kind": "resolved_description",
+          "document": "description_argument",
+          "start": 0,
+          "end": 49,
+          "sha256": "ed8fb68a5bfe764db77e067a793bb779d1dbe7ce0f1378c97028220700d9cd16"
+        },
+        "objects": [
+          "line_0",
+          "line_1",
+          "line_2",
+          "line_3",
+          "line_4"
+        ],
+        "relations": [],
+        "unknown_terms": [
+          "klappe",
+          "quadratische"
+        ],
+        "unsupported_relation": true,
+        "understood": "open",
+        "implemented": "unchecked",
+        "checked": "open"
+      },
+      {
+        "id": "statement-2",
+        "text": "Die Füllung des Quadrats ist hellgrau.",
+        "original_text": "Die Füllung des Quadrats ist hellgrau.",
+        "derivation": "verbatim",
+        "source": {
+          "kind": "resolved_description",
+          "document": "description_argument",
+          "start": 49,
+          "end": 88,
+          "sha256": "ed8fb68a5bfe764db77e067a793bb779d1dbe7ce0f1378c97028220700d9cd16"
+        },
+        "objects": [
+          "square_0"
+        ],
+        "relations": [],
+        "unknown_terms": [
+          "füllung",
+          "hellgrau",
+          "quadrats"
+        ],
+        "unsupported_relation": false,
+        "understood": "open",
+        "implemented": "unchecked",
+        "checked": "open"
+      },
+      {
+        "id": "statement-3",
+        "text": "In der Klappe ist um 90° gedreht ein dunkelgraues Hysteresesymbol abgebildet: Zwei vertikale und zwei horizontale Striche.",
+        "original_text": "In der Klappe ist um 90° gedreht ein dunkelgraues Hysteresesymbol abgebildet: Zwei vertikale und zwei horizontale Striche.",
+        "derivation": "verbatim",
+        "source": {
+          "kind": "resolved_description",
+          "document": "description_argument",
+          "start": 88,
+          "end": 211,
+          "sha256": "ed8fb68a5bfe764db77e067a793bb779d1dbe7ce0f1378c97028220700d9cd16"
+        },
+        "objects": [
+          "line_0",
+          "line_1",
+          "line_2",
+          "line_3",
+          "line_4"
+        ],
+        "relations": [],
+        "unknown_terms": [
+          "abgebildet",
+          "dunkelgraues",
+          "gedreht",
+          "horizontale",
+          "hysteresesymbol",
+          "klappe",
+          "striche",
+          "um",
+          "vertikale"
+        ],
+        "unsupported_relation": false,
+        "understood": "open",
+        "implemented": "unchecked",
+        "checked": "open"
+      },
+      {
+        "id": "statement-4",
+        "text": "Der Griff der quadratischen Klappe berührt einen kleinen Kreis.",
+        "original_text": "Der Griff der quadratischen Klappe berührt einen kleinen Kreis.",
+        "derivation": "verbatim",
+        "source": {
+          "kind": "resolved_description",
+          "document": "description_argument",
+          "start": 211,
+          "end": 275,
+          "sha256": "ed8fb68a5bfe764db77e067a793bb779d1dbe7ce0f1378c97028220700d9cd16"
+        },
+        "objects": [
+          "line_0",
+          "line_1",
+          "line_2",
+          "line_3",
+          "line_4",
+          "circle_0"
+        ],
+        "relations": [],
+        "unknown_terms": [
+          "berührt",
+          "klappe",
+          "kleinen",
+          "quadratischen"
+        ],
+        "unsupported_relation": true,
+        "understood": "open",
+        "implemented": "unchecked",
+        "checked": "open"
+      },
+      {
+        "id": "statement-5",
+        "text": "Hinter dem Kreis ist eine Diagonale von oben rechts nach unten links gezeichnet.",
+        "original_text": "Hinter dem Kreis ist eine Diagonale von oben rechts nach unten links gezeichnet.",
+        "derivation": "verbatim",
+        "source": {
+          "kind": "resolved_description",
+          "document": "description_argument",
+          "start": 275,
+          "end": 356,
+          "sha256": "ed8fb68a5bfe764db77e067a793bb779d1dbe7ce0f1378c97028220700d9cd16"
+        },
+        "objects": [
+          "circle_0",
+          "diagonal_0"
+        ],
+        "relations": [],
+        "unknown_terms": [
+          "gezeichnet",
+          "hinter"
+        ],
+        "unsupported_relation": true,
+        "understood": "open",
+        "implemented": "unchecked",
+        "checked": "open"
+      }
+    ],
+    "overall_approval": false,
+    "draft_preserved": true,
+    "scope": "bounded statements; independent inventory is a separate narrow check",
+    "relation_check": {
+      "scope": "compiled_scene_relations_only",
+      "source_sha256": "ed8fb68a5bfe764db77e067a793bb779d1dbe7ce0f1378c97028220700d9cd16",
+      "svg_sha256": "09f0dc19ebac139b25fea0ed58395e40d2488fdb9af2a96bad480eb8df7579a1",
+      "conditions": {
+        "relations": [],
+        "symmetry_axes": [],
+        "native_relations": []
+      },
+      "ambiguities": [
+        {
+          "code": "unresolved_diagonal_ownership",
+          "evidence": [
+            [
+              {
+                "start": 297,
+                "end": 311,
+                "text": "eine Diagonale"
+              }
+            ]
+          ]
+        }
+      ],
+      "unsupported": [
+        {
+          "code": "uncompiled_relation",
+          "kind": "contact"
+        }
+      ],
+      "translation_status": "ambiguous",
+      "geometry_status": "passed",
+      "geometry_error": "",
+      "complete_semantic_certification": false
+    },
+    "independent_inventory": [],
+    "search_contract": {
+      "source_sha256": "ed8fb68a5bfe764db77e067a793bb779d1dbe7ce0f1378c97028220700d9cd16",
+      "relations": [],
+      "uncompiled_relations": [
+        "contact"
+      ],
+      "symmetry_axes": [],
+      "native_relations": [],
+      "lifecycle": [
+        "initialization",
+        "mutation",
+        "ranking",
+        "final_check"
+      ],
+      "implementation": "shared description_scene / scene_search_program"
+    },
+    "validation_error": "primitive_relation:description_scene:uncompiled_relations:contact",
+    "issues": [
+      {
+        "code": "unresolved_diagonal_ownership",
+        "evidence": [
+          [
+            {
+              "start": 297,
+              "end": 311,
+              "text": "eine Diagonale"
+            }
+          ]
+        ]
+      }
+    ],
+    "uncompiled_relations": [
+      "contact"
+    ],
+    "inferred_paint": {
+      "source": "input_pixels",
+      "rgb": [
+        176,
+        176,
+        176
+      ],
+      "method": "foreground_median; no text colour invented"
+    },
+    "state": "needs_review"
+  },
+  "export_quality": {
+    "description_contract": {
+      "schema": "description_statement_register_v1",
+      "original_text": "Links: Quadratische Klappe mit Griff nach rechts. Die Füllung des Quadrats ist hellgrau. In der Klappe ist um 90° gedreht ein dunkelgraues Hysteresesymbol abgebildet: Zwei vertikale und zwei horizontale Striche. Der Griff der quadratischen Klappe berührt einen kleinen Kreis. Hinter dem Kreis ist eine Diagonale von oben rechts nach unten links gezeichnet.",
+      "effective_text": "Links: Quadratische Klappe mit Griff nach rechts. Die Füllung des Quadrats ist hellgrau. In der Klappe ist um 90° gedreht ein dunkelgraues Hysteresesymbol abgebildet: Zwei vertikale und zwei horizontale Striche. Der Griff der quadratischen Klappe berührt einen kleinen Kreis. Hinter dem Kreis ist eine Diagonale von oben rechts nach unten links gezeichnet.",
+      "source": "description_argument",
+      "original_sha256": "ed8fb68a5bfe764db77e067a793bb779d1dbe7ce0f1378c97028220700d9cd16",
+      "effective_sha256": "ed8fb68a5bfe764db77e067a793bb779d1dbe7ce0f1378c97028220700d9cd16",
+      "svg_sha256": "09f0dc19ebac139b25fea0ed58395e40d2488fdb9af2a96bad480eb8df7579a1",
+      "references": [],
+      "statements": [
+        {
+          "id": "statement-1",
+          "text": "Links: Quadratische Klappe mit Griff nach rechts.",
+          "original_text": "Links: Quadratische Klappe mit Griff nach rechts.",
+          "derivation": "verbatim",
+          "source": {
+            "kind": "resolved_description",
+            "document": "description_argument",
+            "start": 0,
+            "end": 49,
+            "sha256": "ed8fb68a5bfe764db77e067a793bb779d1dbe7ce0f1378c97028220700d9cd16"
+          },
+          "objects": [
+            "line_0",
+            "line_1",
+            "line_2",
+            "line_3",
+            "line_4"
+          ],
+          "relations": [],
+          "unknown_terms": [
+            "klappe",
+            "quadratische"
+          ],
+          "unsupported_relation": true,
+          "understood": "open",
+          "implemented": "unchecked",
+          "checked": "open"
+        },
+        {
+          "id": "statement-2",
+          "text": "Die Füllung des Quadrats ist hellgrau.",
+          "original_text": "Die Füllung des Quadrats ist hellgrau.",
+          "derivation": "verbatim",
+          "source": {
+            "kind": "resolved_description",
+            "document": "description_argument",
+            "start": 49,
+            "end": 88,
+            "sha256": "ed8fb68a5bfe764db77e067a793bb779d1dbe7ce0f1378c97028220700d9cd16"
+          },
+          "objects": [
+            "square_0"
+          ],
+          "relations": [],
+          "unknown_terms": [
+            "füllung",
+            "hellgrau",
+            "quadrats"
+          ],
+          "unsupported_relation": false,
+          "understood": "open",
+          "implemented": "unchecked",
+          "checked": "open"
+        },
+        {
+          "id": "statement-3",
+          "text": "In der Klappe ist um 90° gedreht ein dunkelgraues Hysteresesymbol abgebildet: Zwei vertikale und zwei horizontale Striche.",
+          "original_text": "In der Klappe ist um 90° gedreht ein dunkelgraues Hysteresesymbol abgebildet: Zwei vertikale und zwei horizontale Striche.",
+          "derivation": "verbatim",
+          "source": {
+            "kind": "resolved_description",
+            "document": "description_argument",
+            "start": 88,
+            "end": 211,
+            "sha256": "ed8fb68a5bfe764db77e067a793bb779d1dbe7ce0f1378c97028220700d9cd16"
+          },
+          "objects": [
+            "line_0",
+            "line_1",
+            "line_2",
+            "line_3",
+            "line_4"
+          ],
+          "relations": [],
+          "unknown_terms": [
+            "abgebildet",
+            "dunkelgraues",
+            "gedreht",
+            "horizontale",
+            "hysteresesymbol",
+            "klappe",
+            "striche",
+            "um",
+            "vertikale"
+          ],
+          "unsupported_relation": false,
+          "understood": "open",
+          "implemented": "unchecked",
+          "checked": "open"
+        },
+        {
+          "id": "statement-4",
+          "text": "Der Griff der quadratischen Klappe berührt einen kleinen Kreis.",
+          "original_text": "Der Griff der quadratischen Klappe berührt einen kleinen Kreis.",
+          "derivation": "verbatim",
+          "source": {
+            "kind": "resolved_description",
+            "document": "description_argument",
+            "start": 211,
+            "end": 275,
+            "sha256": "ed8fb68a5bfe764db77e067a793bb779d1dbe7ce0f1378c97028220700d9cd16"
+          },
+          "objects": [
+            "line_0",
+            "line_1",
+            "line_2",
+            "line_3",
+            "line_4",
+            "circle_0"
+          ],
+          "relations": [],
+          "unknown_terms": [
+            "berührt",
+            "klappe",
+            "kleinen",
+            "quadratischen"
+          ],
+          "unsupported_relation": true,
+          "understood": "open",
+          "implemented": "unchecked",
+          "checked": "open"
+        },
+        {
+          "id": "statement-5",
+          "text": "Hinter dem Kreis ist eine Diagonale von oben rechts nach unten links gezeichnet.",
+          "original_text": "Hinter dem Kreis ist eine Diagonale von oben rechts nach unten links gezeichnet.",
+          "derivation": "verbatim",
+          "source": {
+            "kind": "resolved_description",
+            "document": "description_argument",
+            "start": 275,
+            "end": 356,
+            "sha256": "ed8fb68a5bfe764db77e067a793bb779d1dbe7ce0f1378c97028220700d9cd16"
+          },
+          "objects": [
+            "circle_0",
+            "diagonal_0"
+          ],
+          "relations": [],
+          "unknown_terms": [
+            "gezeichnet",
+            "hinter"
+          ],
+          "unsupported_relation": true,
+          "understood": "open",
+          "implemented": "unchecked",
+          "checked": "open"
+        }
+      ],
+      "overall_approval": false,
+      "draft_preserved": true,
+      "scope": "bounded statements; independent inventory is a separate narrow check",
+      "relation_check": {
+        "scope": "compiled_scene_relations_only",
+        "source_sha256": "ed8fb68a5bfe764db77e067a793bb779d1dbe7ce0f1378c97028220700d9cd16",
+        "svg_sha256": "09f0dc19ebac139b25fea0ed58395e40d2488fdb9af2a96bad480eb8df7579a1",
+        "conditions": {
+          "relations": [],
+          "symmetry_axes": [],
+          "native_relations": []
+        },
+        "ambiguities": [
+          {
+            "code": "unresolved_diagonal_ownership",
+            "evidence": [
+              [
+                {
+                  "start": 297,
+                  "end": 311,
+                  "text": "eine Diagonale"
+                }
+              ]
+            ]
+          }
+        ],
+        "unsupported": [
+          {
+            "code": "uncompiled_relation",
+            "kind": "contact"
+          }
+        ],
+        "translation_status": "ambiguous",
+        "geometry_status": "passed",
+        "geometry_error": "",
+        "complete_semantic_certification": false
+      },
+      "independent_inventory": [],
+      "search_contract": {
+        "source_sha256": "ed8fb68a5bfe764db77e067a793bb779d1dbe7ce0f1378c97028220700d9cd16",
+        "relations": [],
+        "uncompiled_relations": [
+          "contact"
+        ],
+        "symmetry_axes": [],
+        "native_relations": [],
+        "lifecycle": [
+          "initialization",
+          "mutation",
+          "ranking",
+          "final_check"
+        ],
+        "implementation": "shared description_scene / scene_search_program"
+      },
+      "validation_error": "primitive_relation:description_scene:uncompiled_relations:contact",
+      "issues": [
+        {
+          "code": "unresolved_diagonal_ownership",
+          "evidence": [
+            [
+              {
+                "start": 297,
+                "end": 311,
+                "text": "eine Diagonale"
+              }
+            ]
+          ]
+        }
+      ],
+      "uncompiled_relations": [
+        "contact"
+      ],
+      "inferred_paint": {
+        "source": "input_pixels",
+        "rgb": [
+          176,
+          176,
+          176
+        ],
+        "method": "foreground_median; no text colour invented"
+      },
+      "state": "needs_review"
+    },
+    "pixel_status": "failed",
+    "svg_sha256": "09f0dc19ebac139b25fea0ed58395e40d2488fdb9af2a96bad480eb8df7579a1",
+    "renderers": {
+      "mupdf": {
+        "satisfactory": false,
+        "failures": [
+          "foreground_iou_outside_limit",
+          "description_mismatch"
+        ],
+        "metrics": {
+          "normalized_mse": 0.002866897499188781,
+          "foreground_mse": 0.018568171188235283,
+          "edge_alignment": 0.7904783487319946,
+          "foreground_iou": 0.7829457364341085,
+          "foreground_iou_binary": 0.7829457364341085
+        },
+        "limits": {
+          "max_normalized_mse": 0.01,
+          "max_foreground_mse": 0.04,
+          "min_edge_alignment": 0.72,
+          "min_foreground_iou": 0.85,
+          "max_svg_elements": 80,
+          "max_path_commands": 160
+        },
+        "complexity": {
+          "parse_error": null,
+          "embedded_raster_count": 0,
+          "vector_element_count": 9,
+          "path_count": 6,
+          "path_command_count": 11,
+          "path_complexity_ratio": 1.2222
+        },
+        "description_error": "primitive_relation:description_scene:uncompiled_relations:contact"
+      },
+      "librsvg": {
+        "satisfactory": false,
+        "failures": [
+          "foreground_iou_outside_limit",
+          "description_mismatch"
+        ],
+        "metrics": {
+          "normalized_mse": 0.002958665369078517,
+          "foreground_mse": 0.01911328174173832,
+          "edge_alignment": 0.7867981791496277,
+          "foreground_iou": 0.7790697674418605,
+          "foreground_iou_binary": 0.7790697674418605
+        },
+        "limits": {
+          "max_normalized_mse": 0.01,
+          "max_foreground_mse": 0.04,
+          "min_edge_alignment": 0.72,
+          "min_foreground_iou": 0.85,
+          "max_svg_elements": 80,
+          "max_path_commands": 160
+        },
+        "complexity": {
+          "parse_error": null,
+          "embedded_raster_count": 0,
+          "vector_element_count": 9,
+          "path_count": 6,
+          "path_command_count": 11,
+          "path_complexity_ratio": 1.2222
+        },
+        "description_error": "primitive_relation:description_scene:uncompiled_relations:contact"
+      }
+    },
+    "status": "failed",
+    "runtime_description_scope": "supported assertions only",
+    "independent_semantic_status": "unverified"
+  },
+  "export_sha256": "09f0dc19ebac139b25fea0ed58395e40d2488fdb9af2a96bad480eb8df7579a1",
+  "preview_sha256": "a846cc504b2f4c4865b47065aa6cc2f645cb9e38185b3568fdc247beef92669a",
+  "attempt_count": 66,
+  "log": "Sample geladen: mittlerer Pixelfehler=0.00729378\r\nSample gemeinsam ausgerichtet: Prüfungen=12, Pixelfehler=0.00373391\r\n[Search] {\"source\": \"C:\\\\Users\\\\marku\\\\myCloud\\\\imageConverter\\\\artifacts\\\\gui\\\\3823f2d21c044e85a1bda4457bc21a53\\\\source.png\", \"event\": \"model_outcome\", \"model\": \"primitive_assembly\", \"state\": \"unsupported\", \"reason\": \"no_candidate\"}\r\n[Search] {\"source\": \"C:\\\\Users\\\\marku\\\\myCloud\\\\imageConverter\\\\artifacts\\\\gui\\\\3823f2d21c044e85a1bda4457bc21a53\\\\source.png\", \"event\": \"model_outcome\", \"model\": \"non_composite_raster_dot_panel\", \"state\": \"unsupported\", \"reason\": \"no_candidate\"}\r\n[Search] {\"source\": \"C:\\\\Users\\\\marku\\\\myCloud\\\\imageConverter\\\\artifacts\\\\gui\\\\3823f2d21c044e85a1bda4457bc21a53\\\\source.png\", \"event\": \"model_outcome\", \"model\": \"non_composite_raster_piecewise_scene\", \"state\": \"unsupported\", \"reason\": \"no_candidate\"}\r\n[Search] {\"source\": \"C:\\\\Users\\\\marku\\\\myCloud\\\\imageConverter\\\\artifacts\\\\gui\\\\3823f2d21c044e85a1bda4457bc21a53\\\\source.png\", \"event\": \"model_outcome\", \"model\": \"non_composite_raster_inset_panel\", \"state\": \"unsupported\", \"reason\": \"no_candidate\"}\r\n[Search] {\"source\": \"C:\\\\Users\\\\marku\\\\myCloud\\\\imageConverter\\\\artifacts\\\\gui\\\\3823f2d21c044e85a1bda4457bc21a53\\\\source.png\", \"event\": \"model_outcome\", \"model\": \"non_composite_raster_gradient_tube\", \"state\": \"unsupported\", \"reason\": \"description_not_supported\"}\r\n[Search] {\"source\": \"C:\\\\Users\\\\marku\\\\myCloud\\\\imageConverter\\\\artifacts\\\\gui\\\\3823f2d21c044e85a1bda4457bc21a53\\\\source.png\", \"event\": \"model_outcome\", \"model\": \"non_composite_raster_spray_panel\", \"state\": \"unsupported\", \"reason\": \"description_not_supported\"}\r\n[Search] {\"source\": \"C:\\\\Users\\\\marku\\\\myCloud\\\\imageConverter\\\\artifacts\\\\gui\\\\3823f2d21c044e85a1bda4457bc21a53\\\\source.png\", \"event\": \"model_outcome\", \"model\": \"non_composite_raster_hollow_cross_panel\", \"state\": \"unsupported\", \"reason\": \"no_candidate\"}\r\n[Search] {\"source\": \"C:\\\\Users\\\\marku\\\\myCloud\\\\imageConverter\\\\artifacts\\\\gui\\\\3823f2d21c044e85a1bda4457bc21a53\\\\source.png\", \"event\": \"model_outcome\", \"model\": \"non_composite_raster_crossed_gradient_panel\", \"state\": \"unsupported\", \"reason\": \"no_candidate\"}\r\n[Search] {\"source\": \"C:\\\\Users\\\\marku\\\\myCloud\\\\imageConverter\\\\artifacts\\\\gui\\\\3823f2d21c044e85a1bda4457bc21a53\\\\source.png\", \"event\": \"model_outcome\", \"model\": \"non_composite_raster_diagonal_cross_panel\", \"state\": \"unsupported\", \"reason\": \"no_candidate\"}\r\n[Search] {\"source\": \"C:\\\\Users\\\\marku\\\\myCloud\\\\imageConverter\\\\artifacts\\\\gui\\\\3823f2d21c044e85a1bda4457bc21a53\\\\source.png\", \"event\": \"model_outcome\", \"model\": \"non_composite_raster_heat_panel\", \"state\": \"unsupported\", \"reason\": \"no_candidate\"}\r\n[Search] {\"source\": \"C:\\\\Users\\\\marku\\\\myCloud\\\\imageConverter\\\\artifacts\\\\gui\\\\3823f2d21c044e85a1bda4457bc21a53\\\\source.png\", \"event\": \"model_outcome\", \"model\": \"non_composite_raster_paired_line_panel\", \"state\": \"unsupported\", \"reason\": \"no_candidate\"}\r\n[Search] {\"source\": \"C:\\\\Users\\\\marku\\\\myCloud\\\\imageConverter\\\\artifacts\\\\gui\\\\3823f2d21c044e85a1bda4457bc21a53\\\\source.png\", \"event\": \"model_outcome\", \"model\": \"non_composite_raster_ruled_panel\", \"state\": \"unsupported\", \"reason\": \"no_candidate\"}\r\n[Search] {\"source\": \"C:\\\\Users\\\\marku\\\\myCloud\\\\imageConverter\\\\artifacts\\\\gui\\\\3823f2d21c044e85a1bda4457bc21a53\\\\source.png\", \"event\": \"model_outcome\", \"model\": \"non_composite_raster_framed_panel\", \"state\": \"unsupported\", \"reason\": \"no_candidate\"}\r\n[Search] {\"source\": \"C:\\\\Users\\\\marku\\\\myCloud\\\\imageConverter\\\\artifacts\\\\gui\\\\3823f2d21c044e85a1bda4457bc21a53\\\\source.png\", \"event\": \"model_outcome\", \"model\": \"non_composite_raster_axial_panel\", \"state\": \"unsupported\", \"reason\": \"no_candidate\"}\r\n[Search] {\"source\": \"C:\\\\Users\\\\marku\\\\myCloud\\\\imageConverter\\\\artifacts\\\\gui\\\\3823f2d21c044e85a1bda4457bc21a53\\\\source.png\", \"event\": \"model_outcome\", \"model\": \"non_composite_raster_short_label_disk\", \"state\": \"unsupported\", \"reason\": \"no_candidate\"}\r\n[Search] {\"source\": \"C:\\\\Users\\\\marku\\\\myCloud\\\\imageConverter\\\\artifacts\\\\gui\\\\3823f2d21c044e85a1bda4457bc21a53\\\\source.png\", \"event\": \"model_outcome\", \"model\": \"non_composite_raster_labeled_disk\", \"state\": \"unsupported\", \"reason\": \"no_candidate\"}\r\n[Search] {\"source\": \"C:\\\\Users\\\\marku\\\\myCloud\\\\imageConverter\\\\artifacts\\\\gui\\\\3823f2d21c044e85a1bda4457bc21a53\\\\source.png\", \"event\": \"model_outcome\", \"model\": \"non_composite_raster_primitive_scene\", \"state\": \"unsupported\", \"reason\": \"no_candidate\"}\r\n[Search] {\"source\": \"C:\\\\Users\\\\marku\\\\myCloud\\\\imageConverter\\\\artifacts\\\\gui\\\\3823f2d21c044e85a1bda4457bc21a53\\\\source.png\", \"event\": \"model_outcome\", \"model\": \"non_composite_raster_plain_disk\", \"state\": \"unsupported\", \"reason\": \"no_candidate\"}\r\n[Search] {\"source\": \"C:\\\\Users\\\\marku\\\\myCloud\\\\imageConverter\\\\artifacts\\\\gui\\\\3823f2d21c044e85a1bda4457bc21a53\\\\source.png\", \"event\": \"model_outcome\", \"model\": \"non_composite_raster_stem_disk\", \"state\": \"unsupported\", \"reason\": \"no_candidate\"}\r\n[Search] {\"source\": \"C:\\\\Users\\\\marku\\\\myCloud\\\\imageConverter\\\\artifacts\\\\gui\\\\3823f2d21c044e85a1bda4457bc21a53\\\\source.png\", \"event\": \"model_outcome\", \"model\": \"non_composite_raster_circle_linework\", \"state\": \"unsupported\", \"reason\": \"no_candidate\"}\r\n[Search] {\"source\": \"C:\\\\Users\\\\marku\\\\myCloud\\\\imageConverter\\\\artifacts\\\\gui\\\\3823f2d21c044e85a1bda4457bc21a53\\\\source.png\", \"event\": \"model_outcome\", \"model\": \"non_composite_raster_arc_shaft\", \"state\": \"unsupported\", \"reason\": \"no_candidate\"}\r\n[Search] {\"source\": \"C:\\\\Users\\\\marku\\\\myCloud\\\\imageConverter\\\\artifacts\\\\gui\\\\3823f2d21c044e85a1bda4457bc21a53\\\\source.png\", \"event\": \"model_outcome\", \"model\": \"non_composite_raster_gradient_junction\", \"state\": \"unsupported\", \"reason\": \"no_candidate\"}\r\n[Search] {\"source\": \"C:\\\\Users\\\\marku\\\\myCloud\\\\imageConverter\\\\artifacts\\\\gui\\\\3823f2d21c044e85a1bda4457bc21a53\\\\source.png\", \"event\": \"model_outcome\", \"model\": \"non_composite_raster_disk_bar\", \"state\": \"unsupported\", \"reason\": \"no_candidate\"}\r\n[Search] {\"source\": \"C:\\\\Users\\\\marku\\\\myCloud\\\\imageConverter\\\\artifacts\\\\gui\\\\3823f2d21c044e85a1bda4457bc21a53\\\\source.png\", \"event\": \"model_outcome\", \"model\": \"non_composite_raster_disk_arrow\", \"state\": \"unsupported\", \"reason\": \"no_candidate\"}\r\n[Search] {\"source\": \"C:\\\\Users\\\\marku\\\\myCloud\\\\imageConverter\\\\artifacts\\\\gui\\\\3823f2d21c044e85a1bda4457bc21a53\\\\source.png\", \"event\": \"model_outcome\", \"model\": \"non_composite_raster_cross_panel_disk\", \"state\": \"unsupported\", \"reason\": \"no_candidate\"}\r\n[Search] {\"source\": \"C:\\\\Users\\\\marku\\\\myCloud\\\\imageConverter\\\\artifacts\\\\gui\\\\3823f2d21c044e85a1bda4457bc21a53\\\\source.png\", \"event\": \"model_outcome\", \"model\": \"non_composite_raster_flame_disk\", \"state\": \"unsupported\", \"reason\": \"no_candidate\"}\r\n[Search] {\"source\": \"C:\\\\Users\\\\marku\\\\myCloud\\\\imageConverter\\\\artifacts\\\\gui\\\\3823f2d21c044e85a1bda4457bc21a53\\\\source.png\", \"event\": \"model_outcome\", \"model\": \"non_composite_raster_spiral_disk\", \"state\": \"unsupported\", \"reason\": \"no_candidate\"}\r\n[Search] {\"source\": \"C:\\\\Users\\\\marku\\\\myCloud\\\\imageConverter\\\\artifacts\\\\gui\\\\3823f2d21c044e85a1bda4457bc21a53\\\\source.png\", \"event\": \"model_outcome\", \"model\": \"non_composite_raster_striped_panel_disk\", \"state\": \"unsupported\", \"reason\": \"no_candidate\"}\r\n[Search] {\"source\": \"C:\\\\Users\\\\marku\\\\myCloud\\\\imageConverter\\\\artifacts\\\\gui\\\\3823f2d21c044e85a1bda4457bc21a53\\\\source.png\", \"event\": \"model_outcome\", \"model\": \"non_composite_raster_house_disk\", \"state\": \"unsupported\", \"reason\": \"no_candidate\"}\r\n[Search] {\"source\": \"C:\\\\Users\\\\marku\\\\myCloud\\\\imageConverter\\\\artifacts\\\\gui\\\\3823f2d21c044e85a1bda4457bc21a53\\\\source.png\", \"event\": \"model_outcome\", \"model\": \"non_composite_raster_diagonal_cross_disk\", \"state\": \"unsupported\", \"reason\": \"no_candidate\"}\r\n[Search] {\"source\": \"C:\\\\Users\\\\marku\\\\myCloud\\\\imageConverter\\\\artifacts\\\\gui\\\\3823f2d21c044e85a1bda4457bc21a53\\\\source.png\", \"event\": \"model_outcome\", \"model\": \"non_composite_raster_warning_disk\", \"state\": \"unsupported\", \"reason\": \"no_candidate\"}\r\n[Search] {\"source\": \"C:\\\\Users\\\\marku\\\\myCloud\\\\imageConverter\\\\artifacts\\\\gui\\\\3823f2d21c044e85a1bda4457bc21a53\\\\source.png\", \"event\": \"model_outcome\", \"model\": \"non_composite_raster_solid_arrow\", \"state\": \"unsupported\", \"reason\": \"no_candidate\"}\r\n[Search] {\"source\": \"C:\\\\Users\\\\marku\\\\myCloud\\\\imageConverter\\\\artifacts\\\\gui\\\\3823f2d21c044e85a1bda4457bc21a53\\\\source.png\", \"event\": \"model_outcome\", \"model\": \"non_composite_raster_alarm_bell\", \"state\": \"unsupported\", \"reason\": \"no_candidate\"}\r\n[Search] {\"source\": \"C:\\\\Users\\\\marku\\\\myCloud\\\\imageConverter\\\\artifacts\\\\gui\\\\3823f2d21c044e85a1bda4457bc21a53\\\\source.png\", \"event\": \"model_outcome\", \"model\": \"non_composite_raster_zigzag_panel\", \"state\": \"unsupported\", \"reason\": \"description_not_supported\"}\r\n[Search] {\"source\": \"C:\\\\Users\\\\marku\\\\myCloud\\\\imageConverter\\\\artifacts\\\\gui\\\\3823f2d21c044e85a1bda4457bc21a53\\\\source.png\", \"event\": \"model_outcome\", \"model\": \"non_composite_raster_checkbox_checkmark\", \"state\": \"unsupported\", \"reason\": \"description_not_supported\"}\r\n[Search] {\"source\": \"C:\\\\Users\\\\marku\\\\myCloud\\\\imageConverter\\\\artifacts\\\\gui\\\\3823f2d21c044e85a1bda4457bc21a53\\\\source.png\", \"event\": \"model_outcome\", \"model\": \"non_composite_raster_three_way_valve\", \"state\": \"unsupported\", \"reason\": \"description_not_supported\"}\r\n[Search] {\"source\": \"C:\\\\Users\\\\marku\\\\myCloud\\\\imageConverter\\\\artifacts\\\\gui\\\\3823f2d21c044e85a1bda4457bc21a53\\\\source.png\", \"event\": \"model_outcome\", \"model\": \"non_composite_raster_motor_valve\", \"state\": \"unsupported\", \"reason\": \"no_candidate\"}\r\n[Search] {\"source\": \"C:\\\\Users\\\\marku\\\\myCloud\\\\imageConverter\\\\artifacts\\\\gui\\\\3823f2d21c044e85a1bda4457bc21a53\\\\source.png\", \"event\": \"model_outcome\", \"model\": \"non_composite_raster_chevron_panel\", \"state\": \"unsupported\", \"reason\": \"description_not_supported\"}\r\n[Search] {\"source\": \"C:\\\\Users\\\\marku\\\\myCloud\\\\imageConverter\\\\artifacts\\\\gui\\\\3823f2d21c044e85a1bda4457bc21a53\\\\source.png\", \"event\": \"model_outcome\", \"model\": \"non_composite_raster_gradient_arrow\", \"state\": \"unsupported\", \"reason\": \"description_not_supported\"}\r\n[Search] {\"source\": \"C:\\\\Users\\\\marku\\\\myCloud\\\\imageConverter\\\\artifacts\\\\gui\\\\3823f2d21c044e85a1bda4457bc21a53\\\\source.png\", \"event\": \"model_outcome\", \"model\": \"non_composite_raster_step_diagram\", \"state\": \"unsupported\", \"reason\": \"description_not_supported\"}\r\n[Search] {\"source\": \"C:\\\\Users\\\\marku\\\\myCloud\\\\imageConverter\\\\artifacts\\\\gui\\\\3823f2d21c044e85a1bda4457bc21a53\\\\source.png\", \"event\": \"model_outcome\", \"model\": \"non_composite_raster_sine_diagram\", \"state\": \"unsupported\", \"reason\": \"description_not_supported\"}\r\n[Search] {\"source\": \"C:\\\\Users\\\\marku\\\\myCloud\\\\imageConverter\\\\artifacts\\\\gui\\\\3823f2d21c044e85a1bda4457bc21a53\\\\source.png\", \"event\": \"model_outcome\", \"model\": \"non_composite_raster_radial_disk\", \"state\": \"unsupported\", \"reason\": \"description_not_supported\"}\r\nZeitlimit erreicht; besten vorhandenen Vektorentwurf sichern.\n",
+  "inventory_feedback": ""
+}

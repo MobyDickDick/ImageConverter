@@ -1,0 +1,22 @@
+{
+  "job_id": "3823f2d21c044e85a1bda4457bc21a53",
+  "api_timings": [
+    {
+      "endpoint": "/api/config",
+      "seconds": 35.84399999999732
+    },
+    {
+      "endpoint": "/api/upload?name=Vorlagenpruefung_M.png",
+      "seconds": 10.328000000008615
+    },
+    {
+      "endpoint": "/api/jobs/3823f2d21c044e85a1bda4457bc21a53/sample?name=provided.svg",
+      "seconds": 25.202999999994063
+    },
+    {
+      "endpoint": "/api/jobs/3823f2d21c044e85a1bda4457bc21a53/start",
+      "seconds": 12.360000000000582
+    }
+  ],
+  "source_revision": "051c27351aacbced6545c6f00220befb10e9b5761f335410f949864a8d604b97"
+}
