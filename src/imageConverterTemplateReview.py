@@ -66,5 +66,12 @@ def review_template(source, sample, output, description):
         message='Vorlage besteht Bildvergleich und Beschreibungsprüfung.' if passed else
             'Prüfung unvollständig: unabhängiger Renderer fehlt.' if other is None else
             'Vorlage noch nicht in Ordnung: Bildvergleich oder Beschreibungsprüfung offen.')
+    from src.imageConverterDescriptionCheck import check_description
+    description_check = check_description(Image.fromarray(target), description)
+    report['description_check'] = description_check
+    if description_check['status'] == 'mismatch':
+        report['message'] = description_check['message'] + ' Bitte die Beschreibung prüfen und korrigieren.'
+        report['passed'] = False
+        report['status'] = 'needs_work'
     atomic_json(output/'report.json',report)
     return report

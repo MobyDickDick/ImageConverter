@@ -106,6 +106,49 @@ def _primary_outline(image):
                 background_rgb=background.tolist())
 
 
+def _arrow_color_checks(image, description):
+    """Compare explicit side colors with two separated elongated raster regions.
+
+    Only color and side are observed, never head geometry or a complete arrow.
+    Ambiguous, cropped-together or weak color evidence remains unverified.
+    """
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import description_assertions
+    try:
+        claims = description_assertions(description).get('arrow_heads', [])
+    except ValueError:
+        return []
+    if len(claims) != 2 or any(c.get('color') not in {'red', 'blue'} for c in claims):
+        return []
+    pixels = np.asarray(image.convert('RGB'), dtype=np.float32)
+    h, w = pixels.shape[:2]
+    if min(h, w) < 12 or max(h, w) > 2048:
+        return []
+    r, g, b = pixels.transpose(2, 0, 1)
+    regions = []
+    for color, mask in [('red', (r > g+30) & (r > b+30)),
+                        ('blue', (b > r+30) & (b > g+15))]:
+        count, _, stats, _ = cv2.connectedComponentsWithStats(mask.astype('uint8'))
+        if count < 2:
+            return []
+        x, y, width, height, area = stats[1+int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))]
+        if area < 8 or area < .8*np.count_nonzero(mask) or height < h*.5 or width > w*.45:
+            return []
+        regions.append((x, x+width, color))
+    regions.sort()
+    if regions[0][1] >= regions[1][0]:
+        return []
+    names = {'red': 'Rot', 'blue': 'Blau'}
+    checks = []
+    for claim in claims:
+        side = 'links' if claim['side'] == 'left' else 'rechts'
+        actual = regions[0 if claim['side'] == 'left' else 1][2]
+        checks.append(dict(field='Farbe '+side, claimed=names[claim['color']], observed=names[actual],
+                           status='agrees' if claim['color'] == actual else 'mismatch',
+                           message=f'{side.capitalize()}: Beschreibung verlangt {names[claim["color"]]}, '
+                                   f'das Bild zeigt {names[actual]}.'))
+    return checks
+
+
 def check_description(image, description):
     result = dict(version=VERSION, description=description, image_sha256=pixel_digest(image),
                   status='unknown', checks=[], observations=None, wording_hints=wording_hints(description),
@@ -114,6 +157,13 @@ def check_description(image, description):
                   'komplexe Motive sind nicht vollständig prüfbar. Keine Konvertierungsfreigabe.')
     if not description.strip():
         return dict(result, status='missing', message='Keine Beschreibung zum Prüfen vorhanden.')
+    arrow_checks = _arrow_color_checks(image, description)
+    if arrow_checks:
+        mismatch = any(c['status'] == 'mismatch' for c in arrow_checks)
+        return dict(result, checks=arrow_checks, status='mismatch' if mismatch else 'partial',
+                    message=('Widerspruch zwischen Bild und Beschreibung: ' if mismatch else
+                             'Die seitlichen Farbangaben stimmen überein. Keine vollständige Freigabe. ')
+                            + ' '.join(c['message'] for c in arrow_checks))
     observed = plain_shape(image) or _primary_outline(image)
     if observed is None:
         return dict(result, message='Nicht sicher prüfbar: Das Motiv liegt ausserhalb der lokalen Grundformerkennung.')

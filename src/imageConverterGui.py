@@ -444,6 +444,10 @@ class Jobs:
                 if job.get('quality') == 'passed':
                     job['quality'] = 'warning'
                     job['message'] = 'Keine SVG-Ausgabe verfügbar. Exportprüfung: no_export.'
+            if job.get('description_conflict'):
+                job['message'] = job['description_check']['message']+' Bitte die Beschreibung korrigieren. '
+                if job.get('retained_start'):
+                    job['message'] += 'Die Vorlage bleibt als ungeprüfter Entwurf erhalten.'
             job.pop('_export_evidence_key', None)
             job.pop('_export_evidence', None)
             from src.imageConverterPreview import AttemptJournal
@@ -479,8 +483,7 @@ class Jobs:
                 valid_reference = True
             except (OSError,ValueError,SyntaxError):
                 pass
-        protected = bool(valid_reference and sample_reference_active(job) and reference.is_file()
-                         and (explicit_sample_selected(job) or not result_inventory_error(reference,job.get('description',''))))
+        protected = bool(valid_reference and sample_reference_active(job) and reference.is_file())
         for candidate in (folder/'live-preview.svg', folder/'recovery.svg'):
             try:
                 prepare_sample(candidate.read_bytes(),job['width'],job['height'])
@@ -536,8 +539,7 @@ class Jobs:
         reference=folder/'sample.svg'
         reference_quality=None
         valid_reference=False
-        if (sample_reference_active(job) and reference.is_file()
-            and not result_known_geometry_error(reference,job.get('description',''))):
+        if sample_reference_active(job) and reference.is_file():
             try:
                 prepare_sample(reference.read_bytes(),job['width'],job['height'])
                 valid_reference=True
@@ -976,6 +978,24 @@ class Jobs:
         process = None
         deadline = time.monotonic() + PROFILES[job['profile']][1]
         try:
+            self._check_description(job)
+            conflict = job['description_check']
+            if (conflict['status'] == 'mismatch'
+                    and any(c['field'] in {'Farbe links', 'Farbe rechts'} for c in conflict['checks'])):
+                from src.imageConverterSample import prepare_sample
+                reference = folder/'sample.svg'
+                kept = False
+                if sample_reference_active(job) and reference.is_file():
+                    prepare_sample(reference.read_bytes(), job['width'], job['height'])
+                    shutil.copyfile(reference, folder/'result.svg')
+                    kept = True
+                job.update(status='done' if kept else 'error', result=kept, quality='warning',
+                           retained_start=kept, description_conflict=True,
+                           description_error=result_description_error(reference,job['description']) if kept else '',
+                           message=conflict['message']+' Bitte die Beschreibung korrigieren. '
+                                   + ('Die Vorlage bleibt als ungeprüfter Entwurf erhalten.' if kept else
+                                      'Die Konvertierung wurde vor der Suche angehalten.'))
+                return
             input_dir = folder / "input"
             relaxed = not job.get('catalog_background')
             job['conversion_policy'] = 'description_guided_v1' if relaxed else 'description_only_v1'
@@ -1540,9 +1560,7 @@ def retain_best_preview(folder: Path, job: dict) -> None:
     # contract finds an unresolved relation. Keep that failure visible; it is
     # not permission to replace the start with a visibly worse construction.
     reference_eligible = bool(reference_quality
-                              and not result_known_geometry_error(reference,job.get('description',''))
-                              and (relaxed or not reference_error)
-                              and (explicit_sample_selected(job) or not result_inventory_error(reference,job.get('description',''))))
+                              and (relaxed or not reference_error))
     from src.iCCModules.imageCompositeConverterAdaptiveSearch import vector_quality_improves
     reference_independent, reference_target = None, None
     if reference_eligible:
@@ -1710,8 +1728,7 @@ def collect_sample_result(folder: Path, job: dict, returncode: int) -> None:
                    message=report.get('message') or 'Kein passendes SVG aus der Beschreibung erzeugt. Details stehen im Protokoll.')
         return
     reference = folder/'sample.svg'
-    if (sample_reference_active(job) and reference.is_file()
-            and not result_known_geometry_error(reference,job.get('description',''))):
+    if sample_reference_active(job) and reference.is_file():
         from src.imageConverterTemplateTopology import TemplateTopology
         error = template_structure_error(folder/'source.png',reference,result,job['width'],job['height'])
         if error:
@@ -1922,8 +1939,7 @@ def collect_geometric_draft(folder: Path, job: dict) -> None:
                        message='Entwurf mit zusätzlichen, nicht beschriebenen Formen verworfen. Bitte die Beschreibung mit dem Original vergleichen.')
         return
     reference = folder/'sample.svg'
-    if (sample_reference_active(job) and reference.is_file()
-            and not result_known_geometry_error(reference,job.get('description',''))):
+    if sample_reference_active(job) and reference.is_file():
         from src.imageConverterTemplateTopology import TemplateTopology
         topology_error = template_structure_error(folder/'source.png',reference,candidate,job['width'],job['height'])
         if topology_error:
