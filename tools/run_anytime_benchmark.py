@@ -90,20 +90,29 @@ def summarize(records):
     return dict(curves=groups, paired=comparisons)
 
 
+def frozen_source(suite, index):
+    """Read only the three preserved inputs, without historical run outputs."""
+    directory = ROOT/'tests/fixtures/component_value_sources'
+    cases = json.loads((directory/'manifest.json').read_text(encoding='utf-8'))
+    case = next(c for c in cases if c['suite'] == suite and c['index'] == index)
+    path = directory/case['file']
+    if digest(path) != case['input_sha256']:
+        raise ValueError('Frozen comparison input changed: '+case['file'])
+    return case, path
+
+
 def prepare_cases(output):
     import cv2
     from tools.run_plan_b_variations import render
     from tools.evaluate_primitive_scene import make_cases, rotate_cases
     sources = output/'sources'
     sources.mkdir()
-    prior = ROOT/'artifacts/evaluation/scheduler_search_v1'
-    previous = json.loads((prior/'report.json').read_text(encoding='utf-8'))['cases']
     cases = []
     # Real JPEGs with two independent topologies, three sizes/palettes across the suite.
     for index in (1, 4):
-        case = previous[index]
+        case, source = frozen_source('scheduler_search_v1', index)
         path = sources/f'case_{len(cases):02d}.jpg'
-        shutil.copyfile(prior/case['image'], path)
+        shutil.copyfile(source, path)
         cases.append(dict(case_id=path.stem, image=path.relative_to(output).as_posix(),
             kind=case['kind'], label=case.get('label'), description=case['description'],
             split='known', family=case['kind'], provenance='scheduler_search_v1/'+case['case_id']))

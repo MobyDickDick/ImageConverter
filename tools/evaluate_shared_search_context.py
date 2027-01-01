@@ -25,7 +25,12 @@ def journal(path):
     renders = [e for e in events if e.get('event') == 'candidate_rendered']
     for event in finished:
         actual = [r for r in renders if r['source'] == event['source']]
-        assert len(actual) == event['renderings'] <= event['render_budget']
+        omitted = event.get('journal_renderings_omitted', 0)
+        assert type(omitted) is int and omitted >= 0
+        assert len(actual) + omitted == event['renderings'] <= event['render_budget']
+        numbers = [r['rendering'] for r in actual]
+        assert numbers == sorted(set(numbers))
+        assert all(1 <= n <= event['renderings'] for n in numbers)
         assert event['search_seed'] == str(SEED)
     assert finished and renders
     return [dict(source=e['source'], renderings=e['renderings'], render_budget=e['render_budget'],

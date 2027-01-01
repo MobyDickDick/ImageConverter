@@ -265,6 +265,9 @@ def progress(source, **values):
         if not config.get('journal'):
             from src.iCCModules.imageCompositeConverterStorage import bounded_journal, JOURNAL_BYTES
             config['journal'] = bounded_journal(config['directory']/'progress.jsonl', reserve=JOURNAL_BYTES // 2)
+        omitted = config.setdefault('omitted_renderings', {})
+        if values.get('event') == 'image_search_context_finished':
+            record['journal_renderings_omitted'] = omitted.get(source, 0)
         text = json.dumps(record, ensure_ascii=False, allow_nan=False)+'\n'
         if values.get('event') in {'image_search_finished', 'image_search_context_finished'}:
             config['journal'].write_final(text)
@@ -272,7 +275,9 @@ def progress(source, **values):
               values.get('event') == 'model_outcome' and values.get('state') in {'passed', 'draft'}):
             config['journal'].write_important(text)
         else:
-            config['journal'].write(text)
+            retained = config['journal'].write_record(text)
+            if not retained and values.get('event') == 'candidate_rendered':
+                omitted[source] = omitted.get(source, 0) + 1
 
 
 def _read_memory(directory):

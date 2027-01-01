@@ -942,7 +942,14 @@ def validate_scene_relations(svg, scene, tolerance=.01, *, compiled_only=False):
     if any(rel['kind'] == 'partial_overlap_group' for rel in relations):
         from xml.etree import ElementTree as ET
         from src.iCCModules.imageCompositeConverterSvgStyles import inline_simple_svg_styles
-        surface_nodes = list(ET.fromstring(inline_simple_svg_styles(svg)).iter())
+        from src.iCCModules.imageCompositeConverterCanvas import without_redundant_viewport_crop
+        # Publication may spell out the intrinsic viewport crop. It changes
+        # no native silhouette; arbitrary clips, masks and filters still fail.
+        surface_svg = inline_simple_svg_styles(svg)
+        surface_root = ET.fromstring(surface_svg)
+        if not any(node.tag.rsplit('}', 1)[-1] == 'style' for node in surface_root.iter()):
+            surface_root = ET.fromstring(without_redundant_viewport_crop(surface_svg))
+        surface_nodes = list(surface_root.iter())
         if any(any(node.get(key) for key in ('clip-path', 'mask', 'filter')) or
                re.search(r'(?:clip-path|mask|filter)\s*:', node.get('style', '')) for node in surface_nodes):
             raise ValueError('unsupported_overlap_effect')

@@ -7,9 +7,10 @@ def overlap_claims(text, objects):
     for clause in re.finditer(r'[^.;!]+', text):
         words = clause[0].casefold()
         subject = re.search(r'\b(?:die|alle|diese)\s+(?:inneren\s+)?(formen|rechtecke|kreise|dreiecke)\b', words)
+        numbered = re.search(r'\bbilden\s+([1-4])\s+überdeckungsgruppen?\s+sowie\s+([0-4])\s+einzelne\s+form(?:en)?\b', words)
         if not (subject and
                 (re.search(r'\b(?:überlappen|überdecken)\s+(?:sich\s+)?teilweise\b', words) or
-                 re.search(r'\bteilweisen\s+überdeckungen\b', words))):
+                 re.search(r'\bteilweisen\s+überdeckungen\b', words) or numbered)):
             continue
         enclosing = bool(re.search(r'\binneren\s+formen\b|\binnerhalb\s+des\s+(?:(?:äusseren|äußeren)\s+)?(?:kreises|rechtecks|quadrats)\b', words))
         kind = {'rechtecke': 'rect', 'kreise': 'circle', 'dreiecke': 'triangle'}.get(subject[1])
@@ -22,9 +23,13 @@ def overlap_claims(text, objects):
         count = 1
         if group:
             count = int(group[1]) if group[1].isdigit() else {'zwei': 2, 'drei': 3, 'vier': 4}[group[1]]
+        if numbered:
+            count = int(numbered[1])
         relations.append(dict(kind='partial_overlap_group', objects=members,
             inner=enclosing, groups=count,
             evidence=[dict(start=clause.start(), end=clause.end(), text=clause[0])]))
+        if numbered:
+            relations[-1]['isolated'] = int(numbered[2])
         isolated = re.search(r'\b(?:eine|1)\s+form\s+liegt\s+getrennt\b', text, re.I)
         if kind is None and not enclosing and isolated:
             relations[-1]['isolated'] = 1

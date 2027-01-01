@@ -255,6 +255,10 @@ class BoundedTextLog:
         append_bounded(self.path, text, limit=self.limit - self.reserve)
         return len(text)
 
+    def write_record(self, text):
+        """Return whether a whole diagnostic record was retained."""
+        return append_bounded(self.path, text, limit=self.limit - self.reserve)
+
     def write_important(self, text):
         append_bounded(self.path, text, limit=self.limit)
         return len(text)
