@@ -70,9 +70,17 @@ def mask_handle_line_appositions(text):
                r'(?:(?:eine|als)\s+)?(?:(?:(?:dunkel|hell)?(?:grau|rot|blau|grün|gelb)|'
                r'schwarz|weiss|weiß|gerad|dünn|breit|senkrecht|waagerecht|horizontal|vertikal)[enrms]*\s+){0,4}'
                r'(?P<line>linie)\s+'
-               r'(?:hinter|vor)\s+(?:dem|den)\s+kreis\s*\)')
+               r'(?:(?:hinter|vor)\s+(?:dem|den)\s+kreis|nach\s+(?:oben|unten|links|rechts))\s*\)')
     for match in re.finditer(pattern, text, re.I):
         start, end = match.span('line')
+        chars[start:end] = ' '*(end-start)
+    # An explicit component definition names the already introduced handle,
+    # rather than declaring a second stroke of the same composite.
+    definition = (r'\bkelle\b[^.;!?()]{0,80}\bmit\s+(?P<handle>griff)\b'
+                  r'[^.;!?()]{0,80}\.\s*(?:die|diese)\s+kelle\s+besteht\s+aus\s+'
+                  r'(?:einem|einen|ein)\s+kreis\s+und\s+(?:einer|eine)\s+linie\b')
+    for match in re.finditer(definition, text, re.I):
+        start, end = match.span('handle')
         chars[start:end] = ' '*(end-start)
     return ''.join(chars)
 
@@ -999,7 +1007,7 @@ def validate_scene_relations(svg, scene, tolerance=.01, *, compiled_only=False):
         if rel['kind'] == 'partial_overlap_group':
             from src.iCCModules.imageCompositeConverterSurfaceRelations import validate_overlap_group
             members = [shapes[assigned[key]] for key in rel['objects']]
-            identity = (tuple(sorted(s['physical'] for s in members)), rel['inner'], rel['groups'])
+            identity = (tuple(sorted(s['physical'] for s in members)), rel['inner'], rel['groups'], rel.get('isolated', 0))
             if identity not in overlap_cache:
                 overlap_cache[identity] = validate_overlap_group(members, rel)
             return overlap_cache[identity]

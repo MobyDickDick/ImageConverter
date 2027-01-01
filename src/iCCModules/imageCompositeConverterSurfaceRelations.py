@@ -25,6 +25,10 @@ def overlap_claims(text, objects):
         relations.append(dict(kind='partial_overlap_group', objects=members,
             inner=enclosing, groups=count,
             evidence=[dict(start=clause.start(), end=clause.end(), text=clause[0])]))
+        isolated = re.search(r'\b(?:eine|1)\s+form\s+liegt\s+getrennt\b', text, re.I)
+        if kind is None and not enclosing and isolated:
+            relations[-1]['isolated'] = 1
+            relations[-1]['evidence'].append(dict(start=isolated.start(), end=isolated.end(), text=isolated[0]))
         covered.append((clause.start(), clause.end()))
     pending = any(not any(a <= match.start() < b for a, b in covered)
                   for match in re.finditer(r'\büberdeck\w*|\büberlapp\w*', text, re.I))
@@ -98,9 +102,14 @@ def validate_overlap_group(shapes, relation):
             if eps < area < min(areas[i], areas[j])-eps:
                 edges[i].add(j)
                 edges[j].add(i)
-    if any(not neighbours for neighbours in edges.values()):
+    isolated = {i for i in members if not edges[i]}
+    if len(isolated) != relation.get('isolated', 0):
         return False
-    unseen, groups = set(members), 0
+    # An isolated object must be disjoint, not fully contained in another.
+    if any(intersection(i,j) > max(1e-5,min(areas[i],areas[j])*1e-5)
+           for i in isolated for j in members if i != j):
+        return False
+    unseen, groups = set(members)-isolated, 0
     while unseen:
         pending = [unseen.pop()]
         groups += 1

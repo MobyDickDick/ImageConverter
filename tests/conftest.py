@@ -13,6 +13,10 @@ import pytest
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
+# Preserve the existing bare test-helper imports when tests is a regular package.
+TEST_ROOT = Path(__file__).resolve().parent
+if str(TEST_ROOT) not in sys.path:
+    sys.path.insert(0, str(TEST_ROOT))
 
 if importlib.util.find_spec("numpy") is None:
     py_tag = f"py{sys.version_info.major}{sys.version_info.minor}"

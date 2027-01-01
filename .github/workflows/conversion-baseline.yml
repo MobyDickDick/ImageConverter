@@ -44,6 +44,18 @@ jobs:
       - run: python -m pip install -r requirements-dev.txt
       - name: Require frozen sources, sealed reserves and fail-closed independent controls
         run: python -m pytest -q -rA tests/test_conversion_baseline.py --junitxml=ci-evidence/protocol.xml
+      - name: Restore the exact pre-development runtime declared by the frozen manifest
+        shell: python
+        run: |
+          import json, os, re, subprocess
+          from pathlib import Path
+          assert os.environ.get('GITHUB_ACTIONS') == 'true'
+          manifest = json.loads(Path('artifacts/evaluation/conversion_baseline_v1/manifest.json').read_text(encoding='utf-8'))
+          revision = manifest['revision']
+          assert re.fullmatch('[0-9a-f]{40}', revision)
+          subprocess.run(['git', 'fetch', '--no-tags', '--depth=1', 'origin', revision], check=True)
+          subprocess.run(['git', 'restore', '--source', revision, '--worktree', '--', 'src'], check=True)
+          # Keep the current measurement harness and its frozen-byte guard.
       - name: Measure native GUI and CLI paths without any Runtime changes
         run: python -m tools.evaluate_conversion_baseline --shard ${{ matrix.shard }} --output ci-evidence/measurement
       - uses: actions/upload-artifact@v4

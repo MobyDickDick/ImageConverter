@@ -47,15 +47,17 @@ def test_archive_contains_complete_immutable_pairs():
     assert descriptions=={case['variant']:case['description'] for case in index['cases']}
 
 
-def test_extended_profile_enables_complete_archive_reconversion(monkeypatch):
+def test_extended_profile_uses_frozen_archive_without_implicit_reconversion(monkeypatch):
     import sys
     from tools import run_pytest_profile
     calls=[]
     monkeypatch.setattr(sys,'argv',['profile','extended','tests/test_satisfactory_archive.py'])
     monkeypatch.setattr(run_pytest_profile.subprocess,'call',lambda cmd,env:calls.append((cmd,env)) or 0)
     assert run_pytest_profile.main()==0
-    assert calls[0][0][-1]=='tools.refresh_satisfactory_archive'
-    assert calls[-1][1]['RECHECK_SATISFACTORY_ARCHIVE']=='1'
+    assert len(calls)==1
+    assert calls[0][0][1:3]==['-m','pytest']
+    assert calls[0][0][-1]=='tests/test_satisfactory_archive.py'
+    assert calls[0][1].get('RECHECK_SATISFACTORY_ARCHIVE')==__import__('os').environ.get('RECHECK_SATISFACTORY_ARCHIVE')
 
 
 @pytest.mark.parametrize('accepted',[False,True])

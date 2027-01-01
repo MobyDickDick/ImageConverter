@@ -49,13 +49,21 @@ jobs:
           tests/test_registration_work_quantum.py tests/test_construction_reconsideration.py
           tests/test_adaptive_conversion_search.py
           tests/test_conversion_search_scheduler.py --junitxml=ci-evidence/protocol.xml
-      - uses: actions/checkout@v4
-        with:
-          ref: de007f5a29e0d4e8dc29bd74609bb6606f7289fc
-          path: .tmp/ap4-baseline
+      - name: Prepare immutable comparison worktree outside converter temporary storage
+        shell: python
+        run: |
+          import os, subprocess
+          from pathlib import Path
+          workspace = Path.cwd().resolve()
+          temporary = Path(os.environ['RUNNER_TEMP']).resolve()
+          destination = temporary / 'imageconverter-ap4-baseline'
+          assert not temporary.is_relative_to(workspace) and not destination.exists()
+          revision = 'de007f5a29e0d4e8dc29bd74609bb6606f7289fc'
+          subprocess.run(['git', 'fetch', '--no-tags', '--depth=1', 'origin', revision], check=True)
+          subprocess.run(['git', 'worktree', 'add', '--detach', str(destination), revision], check=True)
       - name: Compare real CLI, identical budgets, both renderers and three counterbalanced repetitions
         run: >-
-          python -m tools.evaluate_adaptive_catalogue --baseline .tmp/ap4-baseline
+          python -m tools.evaluate_adaptive_catalogue --baseline "${{ runner.temp }}/imageconverter-ap4-baseline"
           --shard ${{ matrix.shard }} --output ci-evidence/catalogue
       - uses: actions/upload-artifact@v4
         if: always()
