@@ -413,6 +413,12 @@ def refine(source: Path, sample: Path, output: Path, description: str, seconds: 
         return report
 
 
+def _sample_result_rank(quality, description_error=''):
+    from src.iCCModules.imageCompositeConverterAdaptiveSearch import preferred_quality, vector_quality_score
+    return (bool(description_error), not quality['passed'], not preferred_quality(quality),
+            vector_quality_score(quality))
+
+
 def _refine(source: Path, sample: Path, output: Path, description: str, seconds: float, *, seed=None, deadline=None) -> dict:
     started = time.monotonic()
     hard_deadline = started+seconds
@@ -439,6 +445,7 @@ def _refine(source: Path, sample: Path, output: Path, description: str, seconds:
     current_search().bind_reference(target)
     height, width = target.shape[:2]
     root = ET.fromstring(prepare_sample(sample.read_bytes(), width, height))
+    uploaded_start = ET.tostring(root, encoding='unicode')
     prepared = contain_svg(ET.tostring(root, encoding="unicode"), width, height)
     root = ET.fromstring(prepared)
     assertions = description_assertions(description)
@@ -559,7 +566,7 @@ def _refine(source: Path, sample: Path, output: Path, description: str, seconds:
     output.parent.mkdir(parents=True, exist_ok=True)
     def ordering(candidate_svg, pixels, error):
         measured = vector_candidate_quality(target, pixels, candidate_svg)
-        return (bool(error), not measured['passed'], vector_quality_score(measured)), measured
+        return _sample_result_rank(measured, error), measured
     initial_vector_quality = vector_candidate_quality(target, initial_rendered, prepared)
     initial_order, measured = ordering(final_svg, rendered, description_error)
     deliverable = dict(svg=final_svg, rendered=rendered, error=description_error, quality=measured, rank=initial_order)
@@ -604,7 +611,7 @@ def _refine(source: Path, sample: Path, output: Path, description: str, seconds:
             else:
                 measured = isolated_quality
                 error = deliverable['error'] if isolated_description_error is None else isolated_description_error
-                rank = (bool(error),not measured['passed'],vector_quality_score(measured))
+                rank = _sample_result_rank(measured, error)
             from src.iCCModules.imageCompositeConverterAdaptiveSearch import _preserves_supported_lines
             if not _preserves_supported_lines(measured,deliverable['quality']):
                 return
@@ -638,6 +645,62 @@ def _refine(source: Path, sample: Path, output: Path, description: str, seconds:
         store_deliverable()
         atomic_json(output.with_suffix('.json'), progress)
     save_checkpoint()
+    local_template_refinement = dict(proposals=0, accepted=0)
+    if (deliverable['quality']['passed'] and not deliverable['error']
+            and not preferred_quality(deliverable['quality'])
+            and time.monotonic() < hard_deadline and not current_search().reason()):
+        from src.imageConverterSampleLocal import fit_local_template, fit_fill_gradients
+        from src.iCCModules.imageCompositeConverterDescriptionScene import validate_known_geometry
+        from types import SimpleNamespace
+        local_until = time.monotonic()+max(0.,hard_deadline-time.monotonic())*.8
+        exploration_error = float('inf')
+        exploration_svg = deliverable['svg']
+
+        def consider_native_parts(candidate_svg):
+            nonlocal exploration_error, exploration_svg, evaluations
+            if time.monotonic() >= local_until or current_search().reason():
+                return None
+            try:
+                # Score/export the same bounded bytes. Cheap pixel rejection
+                # precedes semantic work only for proposals that cannot become
+                # the search incumbent or a deliverable.
+                bounded = contain_svg(candidate_svg, width, height)
+                pixels = render_svg(bounded, width, height)
+                if pixels is None:
+                    return None
+                if time.monotonic() >= local_until or current_search().reason():
+                    return None
+                evaluations += 1
+                error = float(np.square(target.astype(float)-pixels.astype(float)).mean()/255**2)
+                if error >= exploration_error-1e-12:
+                    return error
+                validate_svg_assertions(bounded, assertions)
+                validate_known_geometry(bounded, assertions)
+                if topology.error(bounded) or unresolved_lines.error(bounded):
+                    return None
+                exploration_error = error
+                exploration_svg = bounded
+                current_search().measured(bounded,error,source='template_native_local',scope='full_scene',valid=True)
+                save_checkpoint(dict(svg=bounded,rendered=pixels))
+                return error
+            except (ValueError, np.linalg.LinAlgError):
+                return None
+
+        local_session = SimpleNamespace(reason=lambda: current_search().reason() or
+            ('quality_target_reached' if preferred_quality(deliverable['quality']) else None))
+        geometry_until = time.monotonic()+max(0.,local_until-time.monotonic())*.8
+        # The original donor remains a genuine search start. Global alignment
+        # jointly optimizes paint and pose; its incumbent can be a poor basin
+        # for local shape fitting even when its aggregate contour score wins.
+        local_start = (constrain_stroke_width(uploaded_start, assertions)
+                       if not initial_description_error else deliverable['svg'])
+        local_template_refinement = fit_local_template(local_start,width,height,
+            consider_native_parts,deadline=geometry_until,session=local_session)
+        local_template_refinement['paint'] = fit_fill_gradients(exploration_svg,target,render_svg,
+            consider_native_parts,deadline=local_until,session=local_session)
+        local_template_refinement['frontier_mse'] = exploration_error
+        accepted += local_template_refinement['accepted']
+
     def refine_construction(until,phase):
         nonlocal template_refinement,accepted,evaluations
         import base64
@@ -860,6 +923,7 @@ def _refine(source: Path, sample: Path, output: Path, description: str, seconds:
                                'sample_alignment_accepted' if quality and quality['passed'] else 'search_complete'),
                   continuation=continuation, template_models=chooser.report(), selected_template_model=native_model, alignment=alignment,
                   template_refinement=template_refinement,
+                  local_template_refinement=local_template_refinement,
                   alignment_search=alignment_search,
                   search_goal_reached=bool(preferred_quality(quality) and not description_error),
                   passed=bool(quality and quality["passed"] and not description_error),

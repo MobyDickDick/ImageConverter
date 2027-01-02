@@ -6,7 +6,8 @@ from xml.etree import ElementTree as ET
 import numpy as np
 
 
-def fit_translations(svg, width, height, consider, *, deadline, session):
+def _placement_scene(svg, width, height, *, deadline=None):
+    """Native parts and their display-space connections, independent of IDs."""
     from src.iCCModules.imageCompositeConverterDescriptionScene import native_scene_geometry
     from src.iCCModules.imageCompositeConverterCanvas import _dimensions, _mapping
     from src.iCCModules.imageCompositeConverterArrowAssertions import _compose, _transform
@@ -18,6 +19,7 @@ def fit_translations(svg, width, height, consider, *, deadline, session):
     indices = {id(node): i for i, node in enumerate(nodes)}
     matrices = {}
     full_matrices = {}
+    parents = {}
     cw, ch, view = _dimensions(root, width, height)
     sx, sy, ox, oy = _mapping(root, cw, ch, view)
 
@@ -25,6 +27,7 @@ def fit_translations(svg, width, height, consider, *, deadline, session):
         full = _compose(parent, _transform(node.get('transform', '')))
         a, b, c, d, _, _ = parent
         matrices[indices[id(node)]] = np.array([[a, c], [b, d]])
+        parents[indices[id(node)]] = np.array([[a, c, parent[4]], [b, d, parent[5]], [0., 0., 1.]])
         a, b, c, d, _, _ = full
         full_matrices[indices[id(node)]] = np.array([[a, c], [b, d]])
         for child in node:
@@ -48,6 +51,8 @@ def fit_translations(svg, width, height, consider, *, deadline, session):
         records.append((index, shape, points))
     groups = []
     for index, shape, points in records:
+        if deadline is not None and time.monotonic() >= deadline:
+            return None
         group = [index]
         if 'line' not in shape['kinds']:
             # A crossed panel must move with its contained diagonals. External
@@ -56,6 +61,8 @@ def fit_translations(svg, width, height, consider, *, deadline, session):
             rim = .5*np.sqrt(max(0., np.linalg.eigvalsh(shape.get('stroke_tensor', np.zeros((2, 2)))).max()))
             edges = np.asarray(_segments(shape))
             for j, other, p in records:
+                if deadline is not None and time.monotonic() >= deadline:
+                    return None
                 if j == index or 'line' not in other['kinds']:
                     continue
                 if not (np.all(p >= lo-rim-1e-6) and np.all(p <= hi+rim+1e-6)):
@@ -86,6 +93,15 @@ def fit_translations(svg, width, height, consider, *, deadline, session):
             groups.append((group, attachments))
     for node in nodes:
         node.attrib.pop('data-placement-index', None)
+    return root, records, groups, parents, matrices, full_matrices
+
+
+def fit_translations(svg, width, height, consider, *, deadline, session):
+    from src.iCCModules.imageCompositeConverterRepresentation import path_points
+    scene = _placement_scene(svg, width, height, deadline=deadline)
+    if scene is None:
+        return
+    root, records, groups, parents, matrices, full_matrices = scene
     best = consider(ET.tostring(root, encoding='unicode'))
     if best is None:
         return
