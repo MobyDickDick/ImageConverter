@@ -755,10 +755,10 @@ def _refine(source: Path, sample: Path, output: Path, description: str, seconds:
                     and not deliverable['error']):
                 native_model = name
                 break
-    # A successfully aligned whole assembly already explains the image.
-    # Local vertex edits would change the donor geometry merely because a
-    # faster machine has search time left after finding the valid pose.
-    aligned_assembly_passed = bool(alignment and deliverable['quality']['passed']
+    # Minimum acceptance still permits visible local offsets. Reserve the
+    # geometry-preserving fast path for assemblies meeting the search goal;
+    # otherwise use the remaining budget under the existing topology gates.
+    aligned_assembly_passed = bool(alignment and preferred_quality(deliverable['quality'])
                                   and not deliverable['error'])
     if native_model is None and not aligned_assembly_passed:
         # A whole-assembly pose cannot correct a template's local vertex positions
@@ -766,7 +766,7 @@ def _refine(source: Path, sample: Path, output: Path, description: str, seconds:
         local_deadline = time.monotonic()+max(0., hard_deadline-time.monotonic())*.85
         frontier_svg = deliverable['svg']
         frontier_mse = float(deliverable['quality']['normalized_mse'])
-        frontier_loss = frontier_mse + .1*line_reference.measure(deliverable['rendered'])['violation']
+        frontier_loss = vector_quality_score(deliverable['quality'])
         def consider_local(candidate_svg):
             nonlocal frontier_svg, frontier_mse, frontier_loss, accepted
             try:
@@ -777,7 +777,7 @@ def _refine(source: Path, sample: Path, output: Path, description: str, seconds:
                 if candidate_pixels is None:
                     return 1000.
                 error = float(np.square(target.astype(float)-candidate_pixels.astype(float)).mean()/255**2)
-                loss = error + .1*line_reference.measure(candidate_pixels)['violation']
+                loss = vector_quality_score(vector_candidate_quality(target, candidate_pixels, candidate_svg))
                 current_search().measured(candidate_svg, error, source='template_local', scope='full_scene', valid=True)
                 if loss < frontier_loss-1e-10:
                     frontier_svg, frontier_mse, frontier_loss = candidate_svg, error, loss
@@ -786,6 +786,10 @@ def _refine(source: Path, sample: Path, output: Path, description: str, seconds:
                 return loss
             except ValueError:
                 return 1000.
+        from src.imageConverterSampleTranslation import fit_translations
+        placement_deadline = time.monotonic()+max(0.,local_deadline-time.monotonic())*.35
+        fit_translations(frontier_svg, width, height, consider_local,
+                         deadline=placement_deadline, session=current_search())
         from src.iCCModules.imageCompositeConverterLineEvidence import fit_native_lines
         line_deadline = time.monotonic()+max(0.,local_deadline-time.monotonic())*.25
         fit_native_lines(frontier_svg, consider_local, deadline=line_deadline, session=current_search())
