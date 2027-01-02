@@ -725,6 +725,24 @@ class Jobs:
             self._persist_description(job)
             return self.snapshot(job['id'])
 
+    def clean_auxiliary_data(self):
+        """Run the safe retention policy without racing local conversions."""
+        from src.imageConverterTemporary import clean_temporary
+        from src.imageConverterPreview import compact_completed_journals
+        from src.iCCModules import imageCompositeConverterStorage as storage
+        with self.lock:
+            if self.busy():
+                raise RequestError('Bitte zuerst laufende Konvertierungen stoppen.', 409)
+            before = storage.tree_bytes(ROOT, generated=True)
+            result = clean_temporary(ROOT, force=True)
+            compact_completed_journals(ROOT)
+            storage.compress_results(ROOT)
+            after = storage.tree_bytes(ROOT, generated=True)
+            result.update(result_bytes=after,
+                          result_budget_full=after >= storage.PROJECT_BYTES,
+                          saved_bytes=result['removed_bytes'] + max(0, before - after))
+            return result
+
     def busy(self, *, background: bool = False, retry_root=None) -> bool:
         """Reserve one slot per lane, including workers still cleaning up."""
         with self.lock:
@@ -2572,6 +2590,10 @@ class Handler(BaseHTTPRequestHandler):
                     finally:
                         self.server.shutdown_response_sent.set()
                     return
+                if path == '/api/storage/cleanup':
+                    if self.server.workbench.busy() or self.server.catalog_conversion.snapshot()['status'] in {'running', 'stopping'}:
+                        raise RequestError('Bitte zuerst laufende Hintergrundaufgaben stoppen.', 409)
+                    return self.json(jobs.clean_auxiliary_data())
                 if path == "/api/upload":
                     return self.json(jobs.upload(name, data), 201)
                 if path == '/api/pick':

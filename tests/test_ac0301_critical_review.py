@@ -53,11 +53,12 @@ def test_named_white_outline_cannot_be_made_effectively_invisible(opacity,width)
 
 
 @pytest.mark.parametrize('collector',['sample','geometric'])
-def test_gui_does_not_restore_an_invalid_sample_over_the_repaired_result(tmp_path,monkeypatch,collector):
+def test_gui_keeps_active_template_floor_when_its_description_is_open(tmp_path,monkeypatch,collector):
     from src import imageConverterGui as gui
     from src import imageConverterTemplateTopology as topology
     program,values=model()
     valid=program_svg(program,values,100,100)
+    validate_svg_assertions(valid,description_assertions(DESCRIPTION))
     (tmp_path/'sample.svg').write_text(BAD,encoding='utf-8')
     job=dict(width=100,height=100,description=DESCRIPTION,sample='previous.svg',sample_explicit=True,
              result=False,conversion_policy='description_guided_v1')
@@ -65,21 +66,34 @@ def test_gui_does_not_restore_an_invalid_sample_over_the_repaired_result(tmp_pat
     quality=dict(passed=False,observed_foreground_pixels=100,output_foreground_pixels=100,
                  normalized_mse=.1,foreground_mse=.1,foreground_iou=.8,edge_alignment=.8)
     monkeypatch.setattr(gui,'saved_svg_quality',lambda *args:dict(quality))
-    class InvalidReferenceMustNotSetFloor:
-        def __init__(self,*args,**kwargs):
-            pytest.fail('invalid sample used as topology floor')
-    monkeypatch.setattr(topology,'TemplateTopology',InvalidReferenceMustNotSetFloor)
+    checks = []
+    class ActiveReferenceFloor:
+        def __init__(self,original,width,height):
+            assert '50,60 45,45 55,45' in original
+            assert (width,height)==(100,100)
+        def error(self,changed):
+            checks.append(changed)
+            return 'changed_active_template'
+    monkeypatch.setattr(topology,'TemplateTopology',ActiveReferenceFloor)
     if collector=='sample':
         output=tmp_path/'output/refined.svg'
         output.parent.mkdir()
         output.write_text(valid,encoding='utf-8')
         output.with_suffix('.json').write_text(json.dumps(dict(result=True,passed=False,improved=True)),encoding='utf-8')
         gui.collect_sample_result(tmp_path,job,0)
+        # The delivered copy gains canvas containment and XML formatting;
+        # its primitive geometry and paint must still match the active sample.
+        retained=ET.parse(output).getroot()
+        original=ET.fromstring(BAD)
+        assert [(n.tag,n.attrib) for n in retained]==[(n.tag,n.attrib) for n in original]
+        assert job['sample_report']['rejected_template_topology']=='changed_active_template'
+        assert not job['sample_report']['passed']
     else:
         (tmp_path/'geometric-draft.svg').write_text(valid,encoding='utf-8')
         gui.collect_geometric_draft(tmp_path,job)
-    assert job['result']
-    validate_svg_assertions((tmp_path/'result.svg').read_text(encoding='utf-8'),description_assertions(DESCRIPTION))
+        assert job['rejected_template_topology']=='changed_active_template'
+    assert checks and job.get('quality')!='passed'
+    assert not (tmp_path/'result.svg').exists()
     assert (tmp_path/'sample.svg').read_text(encoding='utf-8')==BAD
 
 

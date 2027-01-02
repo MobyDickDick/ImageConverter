@@ -1,6 +1,36 @@
 {
   "new": [
-    "tests/test_ci_failure_regressions.py"
+    "tests/test_arrow_pair_runtime.py::test_possessive_tip_wording_fits_both_colored_arrows_without_template",
+    "tests/test_search_portfolio.py::test_full_journal_keeps_native_registration_evidence",
+    "tests/test_storage_limits.py::test_working_storage_defaults_allow_ten_gb_results_and_one_gb_temporary",
+    "tests/test_storage_limits.py::test_external_budget_error_reports_effective_limit",
+    "tests/test_gui_storage_cleanup.py::test_cleanup_preserves_results_and_reports_full_budget",
+    "tests/test_gui_storage_cleanup.py::test_cleanup_refuses_running_conversion",
+    "tests/detailtests/test_function_impact.py::test_directory_readers_cover_added_and_deleted_resources_per_function",
+    "tests/detailtests/test_function_impact.py::test_imports_do_not_execute_main_but_script_references_keep_cli_dependencies",
+    "tests/detailtests/test_function_impact.py::test_main_guard_else_branch_remains_an_import_dependency",
+    "tests/detailtests/test_function_impact.py::test_qualified_attribute_roots_do_not_expand_to_whole_module",
+    "tests/detailtests/test_function_impact.py::test_blocked_plan_exports_function_candidates_without_lifting_limit",
+    "tests/detailtests/test_function_impact.py::test_large_function_selection_stays_blocked_without_override",
+    "tests/detailtests/test_function_impact.py::test_only_changed_definition_seeds_its_own_callers",
+    "tests/detailtests/test_function_impact.py::test_literal_constant_change_does_not_mark_every_module_function",
+    "tests/detailtests/test_function_impact.py::test_assertion_edit_only_selects_changed_test_function",
+    "tests/detailtests/test_function_impact.py::test_docstring_only_edit_does_not_change_executable_symbol_scope",
+    "tests/detailtests/test_function_impact.py::test_saved_symbol_basis_retains_transitive_fixture_dependencies",
+    "tests/detailtests/test_test_impact_baseline.py::test_git_comparison_ignores_new_selectors_but_keeps_policy_edits",
+    "tests/test_changed_input_assets.py::test_edited_svg_inputs_are_structurally_readable",
+    "tests/test_changed_input_assets.py::test_edited_description_overrides_remain_consistent_between_catalog_sources",
+    "tests/test_gui_storage_cleanup.py::test_cleanup_http_endpoint_checks_all_active_lanes",
+    "tests/detailtests/test_function_impact.py::test_cross_language_resource_edges_reach_the_real_script_wrapper",
+    "tests/detailtests/test_function_impact.py::test_exact_contract_stops_consumer_expansion_but_not_changed_fixtures",
+    "tests/detailtests/test_function_impact.py::test_contract_rejects_drift_unrelated_tests_and_uncovered_definitions",
+    "tests/detailtests/test_function_impact.py::test_git_definition_basis_uses_the_actual_prechange_functions",
+    "tests/detailtests/test_function_impact.py::test_deleted_definition_still_selects_its_surviving_callers",
+    "tests/detailtests/test_function_impact.py::test_runner_rejects_malformed_contract_policy",
+    "tests/detailtests/test_function_impact.py::test_class_body_execution_change_is_not_hidden_by_method_precision",
+    "tests/detailtests/test_manual_test_runner.py::test_exact_rest_mapping_omits_fully_new_modules_and_retains_old_neighbors",
+    "tests/detailtests/test_test_impact_baseline.py::test_corrupt_definition_basis_cannot_be_used_for_narrow_selection",
+    "tests/detailtests/test_function_impact.py::test_selection_policy_edit_checks_runner_contracts_not_product_consumers"
   ],
   "exclude_files": [
     "*plan_b*",
@@ -14,5 +44,726 @@
     "*::test_*plan_b*",
     "*::test_*workbench*",
     "*GE0204_S-fit_flame_disk*"
+  ],
+  "rest_contracts": [
+    {
+      "path": "artifacts/descriptions/Finale_Wurzelformen_V3.xml",
+      "signatures": {
+        "<resource>": {
+          "before": "31e66be9449d1b800e06bf9a9b2888868bd21de3f1f7420875e082e0923e8b62",
+          "after": "bc179d90e41497f3a0821889ca4f66a8767272c5ab81bd02c53d707059ce5421"
+        }
+      },
+      "include": [
+        "tests/test_changed_input_assets.py::test_edited_description_overrides_remain_consistent_between_catalog_sources"
+      ],
+      "reason": "Nur individuelle Bildbeschreibungen geaendert. XML-Struktur, die konkreten Override-Eintraege beider Quellen sowie Katalogprioritaeten/Aliasauflosung werden geprueft; keine Neupruefung des gesamten Bildbestands."
+    },
+    {
+      "path": "artifacts/images_to_convert/Finale_Wurzelformen_V3.xml",
+      "signatures": {
+        "<resource>": {
+          "before": "68ce4a660cca40061cedacc477aa73d647aa8307b318dc4236c83ec8d2c94cf6",
+          "after": "63cbcf595deb34f3db7ed30aad5dc0410f2d51a95373e8a62eb8b5d90e64cc02"
+        }
+      },
+      "include": [
+        "tests/test_changed_input_assets.py::test_edited_description_overrides_remain_consistent_between_catalog_sources"
+      ],
+      "reason": "Nur individuelle Bildbeschreibungen geaendert. XML-Struktur, die konkreten Override-Eintraege beider Quellen sowie Katalogprioritaeten/Aliasauflosung werden geprueft; keine Neupruefung des gesamten Bildbestands."
+    },
+    {
+      "path": "artifacts/samples/AC0050_S.svg",
+      "signatures": {
+        "<resource>": {
+          "before": "72c532dcce29ebe7a1587e225ab67478669e342bbf91a1f18de3c1033d4ed94e",
+          "after": "aa7241057b9b9b1b19b6f4cb85c26efba1df46a43962b5cd36f5f4e5b41d50e6"
+        }
+      },
+      "include": [
+        "tests/test_changed_input_assets.py::test_edited_svg_inputs_are_structurally_readable"
+      ],
+      "reason": "Geaenderte manuelle SVG-Eingabe bzw. gezielte Entfernung. Die konkreten Dateien werden strukturell geprueft; kein Renderer oder Nachzeichner wurde geaendert, daher keine Neukonvertierung anderer Symbole."
+    },
+    {
+      "path": "artifacts/samples/AC0080_S.svg",
+      "signatures": {
+        "<resource>": {
+          "before": null,
+          "after": "a26a2113e0a0e46fc780655137e3e2aeb3aca6dd1bde0f0967c8c571ed3eb417"
+        }
+      },
+      "include": [
+        "tests/test_changed_input_assets.py::test_edited_svg_inputs_are_structurally_readable"
+      ],
+      "reason": "Geaenderte manuelle SVG-Eingabe bzw. gezielte Entfernung. Die konkreten Dateien werden strukturell geprueft; kein Renderer oder Nachzeichner wurde geaendert, daher keine Neukonvertierung anderer Symbole."
+    },
+    {
+      "path": "artifacts/samples/AC0203_M_sia.svg",
+      "signatures": {
+        "<resource>": {
+          "before": null,
+          "after": "b5bcd0a2ab649cda93902ea0f6c1192013076aaa5a83c810ef325127efbba037"
+        }
+      },
+      "include": [
+        "tests/test_changed_input_assets.py::test_edited_svg_inputs_are_structurally_readable"
+      ],
+      "reason": "Geaenderte manuelle SVG-Eingabe bzw. gezielte Entfernung. Die konkreten Dateien werden strukturell geprueft; kein Renderer oder Nachzeichner wurde geaendert, daher keine Neukonvertierung anderer Symbole."
+    },
+    {
+      "path": "artifacts/samples/AC0221_M_sia.svg",
+      "signatures": {
+        "<resource>": {
+          "before": "6a7ad534061164e84311aa69c176b30b53d37d8700e62db291f88c515e40517a",
+          "after": "a521b1cbbdfd688369c0bb693293ca2474dd30dfc2db02c0d7c3bd25734035cd"
+        }
+      },
+      "include": [
+        "tests/test_changed_input_assets.py::test_edited_svg_inputs_are_structurally_readable"
+      ],
+      "reason": "Geaenderte manuelle SVG-Eingabe bzw. gezielte Entfernung. Die konkreten Dateien werden strukturell geprueft; kein Renderer oder Nachzeichner wurde geaendert, daher keine Neukonvertierung anderer Symbole."
+    },
+    {
+      "path": "artifacts/samples/AC0221_S_sia.svg",
+      "signatures": {
+        "<resource>": {
+          "before": "adf90e5b91cd3cf2dc886ad495fa0ed81dfbaf9f419c66bc9da1d56949d34541",
+          "after": "55d287a8a5fcbf0be4b765369769637b23e466546fe24b698ca0adf18705e952"
+        }
+      },
+      "include": [
+        "tests/test_changed_input_assets.py::test_edited_svg_inputs_are_structurally_readable"
+      ],
+      "reason": "Geaenderte manuelle SVG-Eingabe bzw. gezielte Entfernung. Die konkreten Dateien werden strukturell geprueft; kein Renderer oder Nachzeichner wurde geaendert, daher keine Neukonvertierung anderer Symbole."
+    },
+    {
+      "path": "artifacts/samples/AC0241_S.svg",
+      "signatures": {
+        "<resource>": {
+          "before": "a3f3137f2da2673d2e74760758f232e0f92f974e6af1c263d15723dabf2ea035",
+          "after": "919bbc53faa59ab151b9e3715923b3e1c91eb07ccaa938e21432b3ed1d46c06a"
+        }
+      },
+      "include": [
+        "tests/test_changed_input_assets.py::test_edited_svg_inputs_are_structurally_readable"
+      ],
+      "reason": "Geaenderte manuelle SVG-Eingabe bzw. gezielte Entfernung. Die konkreten Dateien werden strukturell geprueft; kein Renderer oder Nachzeichner wurde geaendert, daher keine Neukonvertierung anderer Symbole."
+    },
+    {
+      "path": "artifacts/samples/AC0511_laeuft.svg",
+      "signatures": {
+        "<resource>": {
+          "before": "3b19de6f3286a94ad2f26231cad614e9149f8bc493256c35853c471673cd7fc3",
+          "after": null
+        }
+      },
+      "include": [
+        "tests/test_changed_input_assets.py::test_edited_svg_inputs_are_structurally_readable"
+      ],
+      "reason": "Geaenderte manuelle SVG-Eingabe bzw. gezielte Entfernung. Die konkreten Dateien werden strukturell geprueft; kein Renderer oder Nachzeichner wurde geaendert, daher keine Neukonvertierung anderer Symbole."
+    },
+    {
+      "path": "artifacts/samples/AC0511_offen.svg",
+      "signatures": {
+        "<resource>": {
+          "before": "24e6a94c8df8b788ed8334bc2fb28483d39871c400146f8cdc9ed3440a68aa87",
+          "after": null
+        }
+      },
+      "include": [
+        "tests/test_changed_input_assets.py::test_edited_svg_inputs_are_structurally_readable"
+      ],
+      "reason": "Geaenderte manuelle SVG-Eingabe bzw. gezielte Entfernung. Die konkreten Dateien werden strukturell geprueft; kein Renderer oder Nachzeichner wurde geaendert, daher keine Neukonvertierung anderer Symbole."
+    },
+    {
+      "path": "artifacts/samples/AC0511_zu.svg",
+      "signatures": {
+        "<resource>": {
+          "before": "c7af89a8f03d515be3d59ed6e21f0b65824ec54704412002e5ed661efd0572f9",
+          "after": null
+        }
+      },
+      "include": [
+        "tests/test_changed_input_assets.py::test_edited_svg_inputs_are_structurally_readable"
+      ],
+      "reason": "Geaenderte manuelle SVG-Eingabe bzw. gezielte Entfernung. Die konkreten Dateien werden strukturell geprueft; kein Renderer oder Nachzeichner wurde geaendert, daher keine Neukonvertierung anderer Symbole."
+    },
+    {
+      "path": "artifacts/samples/AC0531_M.svg",
+      "signatures": {
+        "<resource>": {
+          "before": null,
+          "after": "522c05d15bf84a388d7db73e4e5636a2357855e6007775c3c1c9df9aefc78bd8"
+        }
+      },
+      "include": [
+        "tests/test_changed_input_assets.py::test_edited_svg_inputs_are_structurally_readable"
+      ],
+      "reason": "Geaenderte manuelle SVG-Eingabe bzw. gezielte Entfernung. Die konkreten Dateien werden strukturell geprueft; kein Renderer oder Nachzeichner wurde geaendert, daher keine Neukonvertierung anderer Symbole."
+    },
+    {
+      "path": "artifacts/samples/AC0532_1L_sia.svg",
+      "signatures": {
+        "<resource>": {
+          "before": "e74eb4063f6ade8c2cc315629632f341a3afd15a1e216d0182e05c868c55b608",
+          "after": "19191ec46b2cc94d09a78748006e99668a30ac45eb14f59f72db8189c6d2e49e"
+        }
+      },
+      "include": [
+        "tests/test_changed_input_assets.py::test_edited_svg_inputs_are_structurally_readable"
+      ],
+      "reason": "Geaenderte manuelle SVG-Eingabe bzw. gezielte Entfernung. Die konkreten Dateien werden strukturell geprueft; kein Renderer oder Nachzeichner wurde geaendert, daher keine Neukonvertierung anderer Symbole."
+    },
+    {
+      "path": "artifacts/samples/AC0532_L.svg",
+      "signatures": {
+        "<resource>": {
+          "before": null,
+          "after": "522c05d15bf84a388d7db73e4e5636a2357855e6007775c3c1c9df9aefc78bd8"
+        }
+      },
+      "include": [
+        "tests/test_changed_input_assets.py::test_edited_svg_inputs_are_structurally_readable"
+      ],
+      "reason": "Geaenderte manuelle SVG-Eingabe bzw. gezielte Entfernung. Die konkreten Dateien werden strukturell geprueft; kein Renderer oder Nachzeichner wurde geaendert, daher keine Neukonvertierung anderer Symbole."
+    },
+    {
+      "path": "artifacts/samples/AC0532_M.svg",
+      "signatures": {
+        "<resource>": {
+          "before": null,
+          "after": "5b7565853623b57e9009fc9d983f656755a1999beeea4cc809e13dfac8eb1f9e"
+        }
+      },
+      "include": [
+        "tests/test_changed_input_assets.py::test_edited_svg_inputs_are_structurally_readable"
+      ],
+      "reason": "Geaenderte manuelle SVG-Eingabe bzw. gezielte Entfernung. Die konkreten Dateien werden strukturell geprueft; kein Renderer oder Nachzeichner wurde geaendert, daher keine Neukonvertierung anderer Symbole."
+    },
+    {
+      "path": "artifacts/samples/AC0532_S.svg",
+      "signatures": {
+        "<resource>": {
+          "before": null,
+          "after": "fa3130c808b1833972a899e2d597936c1951fc1933cf8f4d4b336bb93bdd189c"
+        }
+      },
+      "include": [
+        "tests/test_changed_input_assets.py::test_edited_svg_inputs_are_structurally_readable"
+      ],
+      "reason": "Geaenderte manuelle SVG-Eingabe bzw. gezielte Entfernung. Die konkreten Dateien werden strukturell geprueft; kein Renderer oder Nachzeichner wurde geaendert, daher keine Neukonvertierung anderer Symbole."
+    },
+    {
+      "path": "artifacts/samples/AC0532_S_sia.svg",
+      "signatures": {
+        "<resource>": {
+          "before": null,
+          "after": "77ab43d763b6bc3b58950076f14c3fc89f64a9e7a28809fa8620423cd61be590"
+        }
+      },
+      "include": [
+        "tests/test_changed_input_assets.py::test_edited_svg_inputs_are_structurally_readable"
+      ],
+      "reason": "Geaenderte manuelle SVG-Eingabe bzw. gezielte Entfernung. Die konkreten Dateien werden strukturell geprueft; kein Renderer oder Nachzeichner wurde geaendert, daher keine Neukonvertierung anderer Symbole."
+    },
+    {
+      "path": "src/iCCModules/imageCompositeConverterDescriptionLanguage.py",
+      "signatures": {
+        "normalize_description": {
+          "before": "0a31d87c60299bc052f668c214e007b307331211aa7795f8c44c1e5550602eb3",
+          "after": "527531e99b01444791163c7ab34818954a8c910561a3de22367983cf5713da7c"
+        }
+      },
+      "include": [
+        "tests/test_arrow_pair_runtime.py::test_bottom_arrow_user_wording_reaches_native_fit",
+        "tests/test_arrow_pair_runtime.py::test_dual_arrow_runtime_binds_only_its_own_full_source",
+        "tests/test_arrow_pair_runtime.py::test_possessive_tip_wording_fits_both_colored_arrows_without_template",
+        "tests/test_description_language.py::test_a_central_dot_declares_one_native_circle",
+        "tests/test_description_language.py::test_a_native_two_leg_checkmark_and_its_coincident_contour_are_one_object",
+        "tests/test_description_language.py::test_absence_in_one_image_does_not_leak_into_another_search",
+        "tests/test_description_language.py::test_absence_is_canonical_without_turning_into_present_label",
+        "tests/test_description_language.py::test_adjacent_positioned_glyphs_form_one_label_without_accepting_distant_text",
+        "tests/test_description_language.py::test_arrow_subject_and_plural_typo_preserve_quotes_and_negation",
+        "tests/test_description_language.py::test_attached_disk_arrow_components_do_not_become_separate_objects",
+        "tests/test_description_language.py::test_bar_color_quotes_are_ignored_and_conflicts_rejected",
+        "tests/test_description_language.py::test_blue_horizontal_bar_color_is_checked_in_both_word_orders",
+        "tests/test_description_language.py::test_common_minus_and_axis_spellings_preserve_labels_and_negation",
+        "tests/test_description_language.py::test_composite_shape_words_declare_the_native_objects_and_reject_extras",
+        "tests/test_description_language.py::test_compound_valve_and_step_diagram_declare_every_native_component",
+        "tests/test_description_language.py::test_count_violation_cannot_be_saved_as_deadline_checkpoint",
+        "tests/test_description_language.py::test_crossbar_declarations_are_not_lost_when_a_previous_line_pair_is_referenced",
+        "tests/test_description_language.py::test_described_arrow_heads_cannot_be_replaced_by_other_primitives",
+        "tests/test_description_language.py::test_described_heads_require_shape_separation_and_displayed_direction",
+        "tests/test_description_language.py::test_described_label_is_checked_as_content_not_only_as_an_element_count",
+        "tests/test_description_language.py::test_described_red_horizontal_bar_requires_color_and_exact_direction",
+        "tests/test_description_language.py::test_diagonal_gradient_does_not_declare_a_diagonal_stroke",
+        "tests/test_description_language.py::test_direct_artifact_writer_rejects_counts_before_persisting",
+        "tests/test_description_language.py::test_directed_triangles_do_not_imply_unmentioned_arrow_shafts",
+        "tests/test_description_language.py::test_disk_and_quoted_capital_letter_are_both_declared_objects",
+        "tests/test_description_language.py::test_explicit_contradictions_and_unknown_referents_are_rejected",
+        "tests/test_description_language.py::test_explicit_spray_group_count_expands_all_parts_without_erasing_additions",
+        "tests/test_description_language.py::test_genitive_circle_reference_declares_the_head_without_adding_another_head",
+        "tests/test_description_language.py::test_gradient_synonyms_preserve_label_bytes_and_absence",
+        "tests/test_description_language.py::test_head_direction_typos_preserve_quoted_labels_and_polarity",
+        "tests/test_description_language.py::test_independent_paints_on_the_same_tube_field_do_not_add_an_object",
+        "tests/test_description_language.py::test_index_notation_requires_a_smaller_raised_native_index",
+        "tests/test_description_language.py::test_inflected_arc_nouns_keep_the_native_curve",
+        "tests/test_description_language.py::test_misspelled_background_preserves_triangle_fill_negation_and_quoted_label",
+        "tests/test_description_language.py::test_named_native_curves_and_round_points_survive_complete_inventory_checks",
+        "tests/test_description_language.py::test_named_sine_axes_and_curve_declare_their_native_parts",
+        "tests/test_description_language.py::test_native_count_excludes_definitions_and_rejects_missing_instances",
+        "tests/test_description_language.py::test_native_path_subsegments_count_as_the_described_plus_symbol_only",
+        "tests/test_description_language.py::test_nested_rectangular_fields_declare_both_regions",
+        "tests/test_description_language.py::test_nested_reflected_sample_heads_are_checked_after_their_transforms",
+        "tests/test_description_language.py::test_no_text_contract_is_checked_on_actual_svg",
+        "tests/test_description_language.py::test_orientation_belongs_to_the_gradient_not_another_bar",
+        "tests/test_description_language.py::test_positive_additions_are_not_hidden_by_another_negative_clause",
+        "tests/test_description_language.py::test_prose_does_not_authorize_undescribed_classes",
+        "tests/test_description_language.py::test_pump_description_counts_both_primitives_despite_adjectives",
+        "tests/test_description_language.py::test_quoted_geometry_is_not_an_object_count_assertion",
+        "tests/test_description_language.py::test_quoted_interior_writing_is_a_required_case_sensitive_label",
+        "tests/test_description_language.py::test_quoted_labels_are_never_normalized",
+        "tests/test_description_language.py::test_rectangular_field_and_its_two_chevron_legs_are_a_complete_inventory",
+        "tests/test_description_language.py::test_reference_inheritance_keeps_the_head_when_adding_a_scripted_label",
+        "tests/test_description_language.py::test_reference_inheritance_retains_the_callers_explicit_counts",
+        "tests/test_description_language.py::test_reflection_retains_original_text_but_normalizes_dispatch_vocabulary",
+        "tests/test_description_language.py::test_removing_legacy_inventory_does_not_disable_the_complete_scene_contract",
+        "tests/test_description_language.py::test_shared_negation_does_not_declare_additional_objects",
+        "tests/test_description_language.py::test_spitz_and_gegen_direction_wording_preserves_quotes_and_negation",
+        "tests/test_description_language.py::test_square_handle_replacement_does_not_add_the_replaced_circle",
+        "tests/test_description_language.py::test_svg_reference_cannot_hide_undescribed_shapes",
+        "tests/test_description_language.py::test_triangle_count_is_enforced_before_a_pixel_perfect_checkpoint",
+        "tests/test_description_language.py::test_triangle_subject_directions_preserve_quotes_and_negation",
+        "tests/test_description_language.py::test_unquantified_nouns_do_not_reintroduce_negated_shapes",
+        "tests/test_description_language.py::test_unresolved_inventory_cannot_certify_any_drawing",
+        "tests/test_description_language.py::test_waagrecht_variant_preserves_endings_and_quoted_labels",
+        "tests/test_description_language.py::test_warning_components_include_an_unquantified_rounded_stroke",
+        "tests/test_description_language.py::test_window_cross_counts_both_bars_when_adjectives_share_the_noun",
+        "tests/test_description_language.py::test_workbench_minus_typo_preserves_negation_and_quoted_labels",
+        "tests/test_description_language.py::test_zigzag_panel_inventory_preserves_both_rectangles_and_the_continuous_curve",
+        "tests/test_triangle_reference_binding.py::test_ambiguous_side_references_remain_unresolved",
+        "tests/test_triangle_reference_binding.py::test_conflicting_directions_for_the_same_named_triangle_remain_an_error",
+        "tests/test_triangle_reference_binding.py::test_count_summary_keeps_named_triangle_direction_bindings",
+        "tests/test_triangle_reference_binding.py::test_postnominal_sides_bind_heads_without_consuming_the_crossbar",
+        "tests/test_triangle_reference_binding.py::test_quoted_side_claims_cannot_resolve_a_pair",
+        "tests/test_triangle_reference_binding.py::test_section_sides_bind_individual_occurrences_of_the_same_kind",
+        "tests/test_triangle_reference_binding.py::test_side_bound_directions_validate_saved_geometry_and_reject_swapped_heads",
+        "tests/test_triangle_reference_binding.py::test_side_reference_preserves_reversed_individual_declarations",
+        "tests/test_triangle_reference_binding.py::test_side_references_bind_complementary_pair_independently_of_reference_order",
+        "tests/test_triangle_reference_binding.py::test_unpunctuated_head_positions_do_not_assign_both_shafts_to_the_left"
+      ],
+      "reason": "Additive Regel fuer die possessive Pfeilformulierung. Bestehende Ersetzungen und Signatur bleiben unveraendert. Sprach-/Polaritaetsvertrag, Seitenbindung und Pfeil-Dispatch/Fit am Raster pruefen die Aenderung; die Pixelmodelle anderer Symbole sind unveraendert."
+    },
+    {
+      "path": "src/iCCModules/imageCompositeConverterSearchPortfolio.py",
+      "signatures": {
+        "progress": {
+          "before": "6e84fb323de5da355485111fee60124b769eebe4cbdedc46454ad0d9aed2f403",
+          "after": "69f81f6d48abd3ad19f0b0e844601ead3c7d9b3e9db839cec16d7d7740adea0c"
+        }
+      },
+      "include": [
+        "tests/test_open_description_template.py::test_search_console_is_bounded_while_terminal_evidence_is_retained",
+        "tests/test_search_portfolio.py::test_custom_loss_cannot_accept_worse_caller_error",
+        "tests/test_search_portfolio.py::test_full_journal_keeps_native_registration_evidence",
+        "tests/test_search_portfolio.py::test_joint_restart_escapes_coordinate_trap_and_has_a_shared_budget",
+        "tests/test_search_portfolio.py::test_pending_proposals_are_saved_without_becoming_validated_memory",
+        "tests/test_search_portfolio.py::test_seeds_reproduce_search_and_change_paths",
+        "tests/test_search_portfolio.py::test_semantic_only_does_not_read_strategy_history"
+      ],
+      "reason": "Ein Registrierungsereignis wird im reservierten Journalbereich gehalten. Suchstrategie, Renderer und Modelle bleiben unveraendert. Journal-, Konsolen- und Portfolio-Vertraege pruefen die Aenderung."
+    },
+    {
+      "path": "src/iCCModules/imageCompositeConverterStorage.py",
+      "signatures": {
+        "OUTPUT_BYTES": {
+          "before": "43d91d07f6da78733973ca81ba85b0ef49e042e3d3641ccb9b569ed925ce3ba5",
+          "after": "e08fb9492bc33d4891f236e5f6fa99b491aa21821985f08b390eeca3ba56c6ae"
+        },
+        "PROJECT_BYTES": {
+          "before": "2f611431d28e01d340bc0da550a8c089e04469ec413ab136a92732b15e2edbc7",
+          "after": "e53284a684665e931e6d9d678d80398f2f656f7d900a3e340b94c3ab96e1fdcc"
+        },
+        "TEMPORARY_BYTES": {
+          "before": "79d1bb3ccf9cb65714a996a62be594103557dbb69e419f4875a6b1e11d77679b",
+          "after": "a2ee2faa08c2596c23d46ae06d88342960a8aa552fd90ebc7e6b6dcba79f348c"
+        },
+        "ensure_capacity": {
+          "before": "309d77fa495773899224b06c3cda65cf6038288ed4583499c591599508f9cfa9",
+          "after": "aa06f7279c6113f5a96a0e5cabf3e1fa204f8719ba18239b9280b691088cf6bf"
+        }
+      },
+      "include": [
+        "tests/test_gui_storage_cleanup.py::test_cleanup_http_endpoint_checks_all_active_lanes",
+        "tests/test_gui_storage_cleanup.py::test_cleanup_preserves_results_and_reports_full_budget",
+        "tests/test_gui_storage_cleanup.py::test_cleanup_refuses_running_conversion",
+        "tests/test_gui_storage_scope.py::test_repeated_start_snapshots_do_not_rescan_all_gui_results",
+        "tests/test_gui_storage_scope.py::test_worker_and_supervisor_share_the_active_job_storage_scope",
+        "tests/test_storage_limits.py::test_archive_retains_only_latest_revision_and_its_reachable_evidence",
+        "tests/test_storage_limits.py::test_archived_job_can_be_restored_with_unchanged_template_without_restarting",
+        "tests/test_storage_limits.py::test_attempt_budget_preserves_committed_offsets_and_readable_records",
+        "tests/test_storage_limits.py::test_batch_storage_context_is_released_on_every_exit",
+        "tests/test_storage_limits.py::test_completed_run_retention_keeps_previous_and_partial_runs",
+        "tests/test_storage_limits.py::test_current_output_growth_is_counted_between_project_snapshots",
+        "tests/test_storage_limits.py::test_external_budget_error_reports_effective_limit",
+        "tests/test_storage_limits.py::test_full_budget_rejects_new_work_without_deleting_user_files",
+        "tests/test_storage_limits.py::test_input_reservation_checks_free_disk_but_exempts_result_quota",
+        "tests/test_storage_limits.py::test_interrupted_cleanup_refuses_a_changed_manual_template",
+        "tests/test_storage_limits.py::test_nested_installed_programs_do_not_block_conversion_but_tmp_data_counts",
+        "tests/test_storage_limits.py::test_ordinary_iteration_emits_vector_without_raster_diagnostics",
+        "tests/test_storage_limits.py::test_persisted_reports_bound_generated_timelines_and_keep_authored_inputs",
+        "tests/test_storage_limits.py::test_result_budget_is_shared_across_jobs",
+        "tests/test_storage_limits.py::test_results_exclude_authored_material_and_use_separate_temporary_budget",
+        "tests/test_storage_limits.py::test_search_journal_reserves_space_for_registration_and_model_outcomes",
+        "tests/test_storage_limits.py::test_upload_reserves_actual_normalized_png_before_creating_a_job",
+        "tests/test_storage_limits.py::test_worker_description_table_keeps_transitive_references_without_catalog_copies",
+        "tests/test_storage_limits.py::test_worker_handoff_checks_serialized_size_before_writing_partial_files",
+        "tests/test_storage_limits.py::test_working_storage_defaults_allow_ten_gb_results_and_one_gb_temporary",
+        "tests/test_temporary_retention.py::test_capacity_recovers_from_disposable_tmp_without_raising_budget"
+      ],
+      "reason": "Nur hoehere Budgetkonstanten und aus den Grenzwerten berechnete Fehlermeldungen. Die Quotenentscheidungen bleiben gleich. Budget-, Schutz-, GUI-Speicherbereichs- und Wiedergewinnungstests decken diese Schnittstelle ab, ohne Bildmodelle neu anzupassen."
+    },
+    {
+      "path": "src/imageConverterGui.py",
+      "signatures": {
+        "Handler.handle_request": {
+          "before": "6751adcfbd31d1ece9e14d6e2122947869e25ba59532c5eecf5b6087d5adb528",
+          "after": "25eea0092b8f54e00b335d3cdf381a073b2b15c9760c536320700e06d6b5229f"
+        },
+        "Jobs.clean_auxiliary_data": {
+          "before": null,
+          "after": "e5783c912e5d017556840196f4c7435435c714f20d7c100e31cc076247917043"
+        }
+      },
+      "include": [
+        "tests/test_gui_storage_cleanup.py::test_cleanup_http_endpoint_checks_all_active_lanes",
+        "tests/test_gui_storage_cleanup.py::test_cleanup_preserves_results_and_reports_full_budget",
+        "tests/test_gui_storage_cleanup.py::test_cleanup_refuses_running_conversion",
+        "tests/test_gui_storage_scope.py::test_repeated_start_snapshots_do_not_rescan_all_gui_results",
+        "tests/test_gui_storage_scope.py::test_worker_and_supervisor_share_the_active_job_storage_scope",
+        "tests/test_image_converter_gui.py::test_routes_do_not_serve_arbitrary_files_or_cross_origin_requests"
+      ],
+      "reason": "Zusaetzlicher Bereinigungsendpunkt und Methode. HTTP-Erfolg, alle aktiven Spuren, Eingaben-/Ergebnisschutz, Speicherbereich und bestehende Routensicherheit werden direkt geprueft; Konvertierungsalgorithmen wurden nicht geaendert."
+    },
+    {
+      "path": "tests/gui_app.test.cjs",
+      "signatures": {
+        "<resource>": {
+          "before": "7d517079c0d5ac475d979f1b4055f2b9a1651f847512690d4a763fbb528a00d0",
+          "after": "449b0e3d259f89698c598180f954d4ef8fc055ac81095c9d8ac0b5ac580e06c0"
+        }
+      },
+      "include": [
+        "tests/test_gui_app_browser.py::test_gui_cancellation_and_seed_controls"
+      ],
+      "reason": "Neuer Bereinigungsknopf und Rueckmeldung im Browser. Der echte Browsercode wird mit DOM/HTTP-Stubs einschliesslich dieser Interaktion und der HTML-Elemente geprueft; keine Bildmodell-Aenderung."
+    },
+    {
+      "path": "tools/manual_test_runner.py",
+      "signatures": {
+        "load_plan": {
+          "before": "b581aa8d19d47a3494b68059eb43ce35c44e4be42ad2747e8e4a67a5c4db1209",
+          "after": "e3541acf53dba1d4a49a65c3a5e75686214bde40a61b23c3223cdde006fa4bf0"
+        },
+        "main": {
+          "before": "1a1376274e296c48eb1b3ea42aa31d77be01f715ad75fb2933500b1cc6dd9054",
+          "after": "ba4f3586152f5f5c18075124eecd1f5c53465f12d8599f6c1f318fdbdeb827c0"
+        },
+        "stage_files": {
+          "before": "70855b6692fe473079d7a6b58e5c81b116965fe79f1fe9fa02154ed5e89a6bcb",
+          "after": "37db89787f01cfeebab7294cf61111622946e70af39cab527327989a1a89456b"
+        }
+      },
+      "include": [
+        "tests/detailtests/test_function_impact.py::test_actual_worker_executes_selected_parameters_and_not_failing_neighbor",
+        "tests/detailtests/test_function_impact.py::test_assertion_edit_only_selects_changed_test_function",
+        "tests/detailtests/test_function_impact.py::test_blocked_plan_exports_function_candidates_without_lifting_limit",
+        "tests/detailtests/test_function_impact.py::test_class_body_execution_change_is_not_hidden_by_method_precision",
+        "tests/detailtests/test_function_impact.py::test_class_setup_and_parameterized_function_keep_valid_selectors",
+        "tests/detailtests/test_function_impact.py::test_contract_rejects_drift_unrelated_tests_and_uncovered_definitions",
+        "tests/detailtests/test_function_impact.py::test_cross_language_resource_edges_reach_the_real_script_wrapper",
+        "tests/detailtests/test_function_impact.py::test_deferred_route_imports_keep_transitive_function_selection",
+        "tests/detailtests/test_function_impact.py::test_deleted_definition_still_selects_its_surviving_callers",
+        "tests/detailtests/test_function_impact.py::test_directory_readers_cover_added_and_deleted_resources_per_function",
+        "tests/detailtests/test_function_impact.py::test_docstring_only_edit_does_not_change_executable_symbol_scope",
+        "tests/detailtests/test_function_impact.py::test_exact_contract_stops_consumer_expansion_but_not_changed_fixtures",
+        "tests/detailtests/test_function_impact.py::test_fixtures_include_dependencies_and_leave_unrelated_cases_out",
+        "tests/detailtests/test_function_impact.py::test_git_definition_basis_uses_the_actual_prechange_functions",
+        "tests/detailtests/test_function_impact.py::test_implicit_hooks_and_imported_autouse_cover_every_affected_case",
+        "tests/detailtests/test_function_impact.py::test_imported_fixture_and_module_alias_are_resolved",
+        "tests/detailtests/test_function_impact.py::test_imports_do_not_execute_main_but_script_references_keep_cli_dependencies",
+        "tests/detailtests/test_function_impact.py::test_large_function_selection_stays_blocked_without_override",
+        "tests/detailtests/test_function_impact.py::test_literal_constant_change_does_not_mark_every_module_function",
+        "tests/detailtests/test_function_impact.py::test_main_guard_else_branch_remains_an_import_dependency",
+        "tests/detailtests/test_function_impact.py::test_only_changed_definition_seeds_its_own_callers",
+        "tests/detailtests/test_function_impact.py::test_only_referencing_function_is_selected_in_mixed_module",
+        "tests/detailtests/test_function_impact.py::test_qualified_attribute_roots_do_not_expand_to_whole_module",
+        "tests/detailtests/test_function_impact.py::test_runner_passes_exact_function_selection_to_existing_worker",
+        "tests/detailtests/test_function_impact.py::test_runner_rejects_malformed_contract_policy",
+        "tests/detailtests/test_function_impact.py::test_saved_symbol_basis_retains_transitive_fixture_dependencies",
+        "tests/detailtests/test_function_impact.py::test_selection_policy_edit_checks_runner_contracts_not_product_consumers",
+        "tests/detailtests/test_function_impact.py::test_transitive_helpers_are_resolved_per_function_across_modules",
+        "tests/detailtests/test_manual_test_runner.py::test_empty_new_stage_report_write_failure_cannot_release_rest",
+        "tests/detailtests/test_manual_test_runner.py::test_empty_stage_success_is_limited_to_an_unchanged_empty_new_plan",
+        "tests/detailtests/test_manual_test_runner.py::test_exact_rest_mapping_omits_fully_new_modules_and_retains_old_neighbors",
+        "tests/detailtests/test_manual_test_runner.py::test_history_retry_keeps_journal_results_and_unrelated_entries",
+        "tests/detailtests/test_manual_test_runner.py::test_locked_history_does_not_abort_modules_or_invent_test_failures",
+        "tests/detailtests/test_manual_test_runner.py::test_manual_stages_share_the_history_writer_lock",
+        "tests/detailtests/test_manual_test_runner.py::test_mixed_module_partitions_added_cases_without_repeating_legacy_cases",
+        "tests/detailtests/test_manual_test_runner.py::test_report_flag_keeps_stage_gate_and_exit_status",
+        "tests/detailtests/test_manual_test_runner.py::test_rest_omits_whole_new_modules_and_retains_other_cases_of_partial_modules",
+        "tests/detailtests/test_test_impact.py::test_full_option_is_explicit_and_plan_never_starts_workers",
+        "tests/detailtests/test_test_impact.py::test_runner_blocks_unmapped_selection_before_starting_worker",
+        "tests/detailtests/test_test_impact_baseline.py::test_corrupt_definition_basis_cannot_be_used_for_narrow_selection",
+        "tests/detailtests/test_test_impact_baseline.py::test_runner_persists_only_successful_stable_rest"
+      ],
+      "reason": "Testinfrastruktur: Definitions-/Konstantenvergleich, genaue Selektoren, transitive Fixture-/Helfer-/Setup-Abhaengigkeiten, Git-/Hashbasis, geschuetzte Pruefvertraege und Stufengate werden durch ihre eigenen Vertrags- und Worker-Integrationstests geprueft. Kein Produktmodell wurde dadurch veraendert."
+    },
+    {
+      "path": "tools/test_changed_symbols.py",
+      "signatures": {
+        "<init>": {
+          "before": null,
+          "after": "930a0055dabe006c59b3aedfc26665ba2cca9d55c6e4db7d9ff1b153564cfe27"
+        },
+        "changed_names": {
+          "before": null,
+          "after": "ea8cd091dbee4342d415f9f0b09ea204181f696f53cd0943584d022890cc5a11"
+        },
+        "current_signatures": {
+          "before": null,
+          "after": "f0b349fb0dd8f1795024c8c800f29a4801aee6132e57f916a4f1e2f72816ba50"
+        },
+        "git_content": {
+          "before": null,
+          "after": "bf400c6f2f0bf32cbad7f4fdef299cd99c5d1b327995d68d8bb2018b9066e027"
+        },
+        "git_signatures": {
+          "before": null,
+          "after": "df0646eaaae0a8d1b0ae337473e3850195fddc92f43e1f1ba765432706cfcb65"
+        },
+        "literal_assignment": {
+          "before": null,
+          "after": "bdf522949f5e979d30ef8f01084e46e7e827d95852dea39c6fab45662c988a37"
+        },
+        "source_signatures": {
+          "before": null,
+          "after": "306dab0ef334e771f64a02537a238bb2efbc6c75c9f3c9a1c6eabb7ca64838f2"
+        }
+      },
+      "include": [
+        "tests/detailtests/test_function_impact.py::test_actual_worker_executes_selected_parameters_and_not_failing_neighbor",
+        "tests/detailtests/test_function_impact.py::test_assertion_edit_only_selects_changed_test_function",
+        "tests/detailtests/test_function_impact.py::test_blocked_plan_exports_function_candidates_without_lifting_limit",
+        "tests/detailtests/test_function_impact.py::test_class_body_execution_change_is_not_hidden_by_method_precision",
+        "tests/detailtests/test_function_impact.py::test_class_setup_and_parameterized_function_keep_valid_selectors",
+        "tests/detailtests/test_function_impact.py::test_contract_rejects_drift_unrelated_tests_and_uncovered_definitions",
+        "tests/detailtests/test_function_impact.py::test_cross_language_resource_edges_reach_the_real_script_wrapper",
+        "tests/detailtests/test_function_impact.py::test_deferred_route_imports_keep_transitive_function_selection",
+        "tests/detailtests/test_function_impact.py::test_deleted_definition_still_selects_its_surviving_callers",
+        "tests/detailtests/test_function_impact.py::test_directory_readers_cover_added_and_deleted_resources_per_function",
+        "tests/detailtests/test_function_impact.py::test_docstring_only_edit_does_not_change_executable_symbol_scope",
+        "tests/detailtests/test_function_impact.py::test_exact_contract_stops_consumer_expansion_but_not_changed_fixtures",
+        "tests/detailtests/test_function_impact.py::test_fixtures_include_dependencies_and_leave_unrelated_cases_out",
+        "tests/detailtests/test_function_impact.py::test_git_definition_basis_uses_the_actual_prechange_functions",
+        "tests/detailtests/test_function_impact.py::test_implicit_hooks_and_imported_autouse_cover_every_affected_case",
+        "tests/detailtests/test_function_impact.py::test_imported_fixture_and_module_alias_are_resolved",
+        "tests/detailtests/test_function_impact.py::test_imports_do_not_execute_main_but_script_references_keep_cli_dependencies",
+        "tests/detailtests/test_function_impact.py::test_large_function_selection_stays_blocked_without_override",
+        "tests/detailtests/test_function_impact.py::test_literal_constant_change_does_not_mark_every_module_function",
+        "tests/detailtests/test_function_impact.py::test_main_guard_else_branch_remains_an_import_dependency",
+        "tests/detailtests/test_function_impact.py::test_only_changed_definition_seeds_its_own_callers",
+        "tests/detailtests/test_function_impact.py::test_only_referencing_function_is_selected_in_mixed_module",
+        "tests/detailtests/test_function_impact.py::test_qualified_attribute_roots_do_not_expand_to_whole_module",
+        "tests/detailtests/test_function_impact.py::test_runner_passes_exact_function_selection_to_existing_worker",
+        "tests/detailtests/test_function_impact.py::test_saved_symbol_basis_retains_transitive_fixture_dependencies",
+        "tests/detailtests/test_function_impact.py::test_selection_policy_edit_checks_runner_contracts_not_product_consumers",
+        "tests/detailtests/test_function_impact.py::test_transitive_helpers_are_resolved_per_function_across_modules",
+        "tests/detailtests/test_manual_test_runner.py::test_empty_new_stage_report_write_failure_cannot_release_rest",
+        "tests/detailtests/test_manual_test_runner.py::test_empty_stage_success_is_limited_to_an_unchanged_empty_new_plan",
+        "tests/detailtests/test_manual_test_runner.py::test_exact_rest_mapping_omits_fully_new_modules_and_retains_old_neighbors",
+        "tests/detailtests/test_manual_test_runner.py::test_history_retry_keeps_journal_results_and_unrelated_entries",
+        "tests/detailtests/test_manual_test_runner.py::test_locked_history_does_not_abort_modules_or_invent_test_failures",
+        "tests/detailtests/test_manual_test_runner.py::test_manual_stages_share_the_history_writer_lock",
+        "tests/detailtests/test_manual_test_runner.py::test_mixed_module_partitions_added_cases_without_repeating_legacy_cases",
+        "tests/detailtests/test_manual_test_runner.py::test_report_flag_keeps_stage_gate_and_exit_status",
+        "tests/detailtests/test_manual_test_runner.py::test_rest_omits_whole_new_modules_and_retains_other_cases_of_partial_modules",
+        "tests/detailtests/test_test_impact.py::test_changed_test_and_documentation_only",
+        "tests/detailtests/test_test_impact.py::test_deleted_module_and_dynamic_text_reference",
+        "tests/detailtests/test_test_impact.py::test_each_changed_source_needs_coverage",
+        "tests/detailtests/test_test_impact.py::test_full_option_is_explicit_and_plan_never_starts_workers",
+        "tests/detailtests/test_test_impact.py::test_infrastructure_unknown_sources_and_parse_errors_fall_back",
+        "tests/detailtests/test_test_impact.py::test_large_transitive_selection_requires_explicit_full_request",
+        "tests/detailtests/test_test_impact.py::test_missing_snapshot_uses_git_working_changes_without_full_run",
+        "tests/detailtests/test_test_impact.py::test_relative_import_tools_script_and_resource_dependencies",
+        "tests/detailtests/test_test_impact.py::test_runner_blocks_unmapped_selection_before_starting_worker",
+        "tests/detailtests/test_test_impact.py::test_short_names_in_comments_do_not_select_unrelated_modules",
+        "tests/detailtests/test_test_impact.py::test_transitive_imports_and_unrelated_tests",
+        "tests/detailtests/test_test_impact_baseline.py::test_corrupt_definition_basis_cannot_be_used_for_narrow_selection",
+        "tests/detailtests/test_test_impact_baseline.py::test_missing_corrupt_and_changed_environment_select_all",
+        "tests/detailtests/test_test_impact_baseline.py::test_new_selectors_do_not_invalidate_baseline_but_exclusions_do",
+        "tests/detailtests/test_test_impact_baseline.py::test_only_affected_tests_run_after_a_successful_snapshot",
+        "tests/detailtests/test_test_impact_baseline.py::test_runner_persists_only_successful_stable_rest",
+        "tests/detailtests/test_test_impact_baseline.py::test_snapshot_detects_edits_additions_deletions_without_git"
+      ],
+      "reason": "Testinfrastruktur: Definitions-/Konstantenvergleich, genaue Selektoren, transitive Fixture-/Helfer-/Setup-Abhaengigkeiten, Git-/Hashbasis, geschuetzte Pruefvertraege und Stufengate werden durch ihre eigenen Vertrags- und Worker-Integrationstests geprueft. Kein Produktmodell wurde dadurch veraendert."
+    },
+    {
+      "path": "tools/test_function_impact.py",
+      "signatures": {
+        "<init>": {
+          "before": "924775b4667d97a0dd16265c663ffdfbc04f9e4e87a9ba5b5f8b2a333761c6bf",
+          "after": "4c30a9060ef6424445d48742d2c5544c123d98c404771c8c9fc9ca441d1dcd89"
+        },
+        "select_test_functions": {
+          "before": "72c27eee9b993063873af8fcb263905aae6e7ef65da879c09f3706b3d8b75cda",
+          "after": "dfe8f7c9a9d9f71e40f3f6b8eebe2bca5b231dcb65d96ac156116b4693a1bc66"
+        }
+      },
+      "include": [
+        "tests/detailtests/test_function_impact.py::test_actual_worker_executes_selected_parameters_and_not_failing_neighbor",
+        "tests/detailtests/test_function_impact.py::test_assertion_edit_only_selects_changed_test_function",
+        "tests/detailtests/test_function_impact.py::test_blocked_plan_exports_function_candidates_without_lifting_limit",
+        "tests/detailtests/test_function_impact.py::test_class_body_execution_change_is_not_hidden_by_method_precision",
+        "tests/detailtests/test_function_impact.py::test_class_setup_and_parameterized_function_keep_valid_selectors",
+        "tests/detailtests/test_function_impact.py::test_contract_rejects_drift_unrelated_tests_and_uncovered_definitions",
+        "tests/detailtests/test_function_impact.py::test_cross_language_resource_edges_reach_the_real_script_wrapper",
+        "tests/detailtests/test_function_impact.py::test_deferred_route_imports_keep_transitive_function_selection",
+        "tests/detailtests/test_function_impact.py::test_deleted_definition_still_selects_its_surviving_callers",
+        "tests/detailtests/test_function_impact.py::test_directory_readers_cover_added_and_deleted_resources_per_function",
+        "tests/detailtests/test_function_impact.py::test_docstring_only_edit_does_not_change_executable_symbol_scope",
+        "tests/detailtests/test_function_impact.py::test_exact_contract_stops_consumer_expansion_but_not_changed_fixtures",
+        "tests/detailtests/test_function_impact.py::test_fixtures_include_dependencies_and_leave_unrelated_cases_out",
+        "tests/detailtests/test_function_impact.py::test_git_definition_basis_uses_the_actual_prechange_functions",
+        "tests/detailtests/test_function_impact.py::test_implicit_hooks_and_imported_autouse_cover_every_affected_case",
+        "tests/detailtests/test_function_impact.py::test_imported_fixture_and_module_alias_are_resolved",
+        "tests/detailtests/test_function_impact.py::test_imports_do_not_execute_main_but_script_references_keep_cli_dependencies",
+        "tests/detailtests/test_function_impact.py::test_large_function_selection_stays_blocked_without_override",
+        "tests/detailtests/test_function_impact.py::test_literal_constant_change_does_not_mark_every_module_function",
+        "tests/detailtests/test_function_impact.py::test_main_guard_else_branch_remains_an_import_dependency",
+        "tests/detailtests/test_function_impact.py::test_only_changed_definition_seeds_its_own_callers",
+        "tests/detailtests/test_function_impact.py::test_only_referencing_function_is_selected_in_mixed_module",
+        "tests/detailtests/test_function_impact.py::test_qualified_attribute_roots_do_not_expand_to_whole_module",
+        "tests/detailtests/test_function_impact.py::test_runner_passes_exact_function_selection_to_existing_worker",
+        "tests/detailtests/test_function_impact.py::test_saved_symbol_basis_retains_transitive_fixture_dependencies",
+        "tests/detailtests/test_function_impact.py::test_selection_policy_edit_checks_runner_contracts_not_product_consumers",
+        "tests/detailtests/test_function_impact.py::test_transitive_helpers_are_resolved_per_function_across_modules",
+        "tests/detailtests/test_manual_test_runner.py::test_empty_new_stage_report_write_failure_cannot_release_rest",
+        "tests/detailtests/test_manual_test_runner.py::test_empty_stage_success_is_limited_to_an_unchanged_empty_new_plan",
+        "tests/detailtests/test_manual_test_runner.py::test_exact_rest_mapping_omits_fully_new_modules_and_retains_old_neighbors",
+        "tests/detailtests/test_manual_test_runner.py::test_history_retry_keeps_journal_results_and_unrelated_entries",
+        "tests/detailtests/test_manual_test_runner.py::test_locked_history_does_not_abort_modules_or_invent_test_failures",
+        "tests/detailtests/test_manual_test_runner.py::test_manual_stages_share_the_history_writer_lock",
+        "tests/detailtests/test_manual_test_runner.py::test_mixed_module_partitions_added_cases_without_repeating_legacy_cases",
+        "tests/detailtests/test_manual_test_runner.py::test_report_flag_keeps_stage_gate_and_exit_status",
+        "tests/detailtests/test_manual_test_runner.py::test_rest_omits_whole_new_modules_and_retains_other_cases_of_partial_modules",
+        "tests/detailtests/test_test_impact.py::test_full_option_is_explicit_and_plan_never_starts_workers",
+        "tests/detailtests/test_test_impact.py::test_runner_blocks_unmapped_selection_before_starting_worker",
+        "tests/detailtests/test_test_impact_baseline.py::test_corrupt_definition_basis_cannot_be_used_for_narrow_selection",
+        "tests/detailtests/test_test_impact_baseline.py::test_runner_persists_only_successful_stable_rest"
+      ],
+      "reason": "Testinfrastruktur: Definitions-/Konstantenvergleich, genaue Selektoren, transitive Fixture-/Helfer-/Setup-Abhaengigkeiten, Git-/Hashbasis, geschuetzte Pruefvertraege und Stufengate werden durch ihre eigenen Vertrags- und Worker-Integrationstests geprueft. Kein Produktmodell wurde dadurch veraendert."
+    },
+    {
+      "path": "tools/test_impact.py",
+      "signatures": {
+        "capture_state": {
+          "before": "55a0f834d3adb8349d4a23ff6b01e51879ba6e804aad6644bc13dacdf0013244",
+          "after": "4c73b76e198ee7333ae4268cba3f24b73ba4a195d58b1cfcc316398e6f744a8a"
+        },
+        "git_changes": {
+          "before": "e901f61102db62fc3f1241174b9226f543f50ee644a22e50124d68720d58bab1",
+          "after": "f2a37e7a4d0358eb15d4aebd40957ffe80e3f2e2d5a6ce277fbae57afe49d907"
+        },
+        "load_baseline": {
+          "before": "ce905ef95080a6aa650f66e820bb9261e4eeaf6366691f0821702a1302c2445c",
+          "after": "583c09efa7cb4ffe2bf55b1fad45b103f8e8aabb019775ddf2027b09465e6bfb"
+        }
+      },
+      "include": [
+        "tests/detailtests/test_function_impact.py::test_actual_worker_executes_selected_parameters_and_not_failing_neighbor",
+        "tests/detailtests/test_function_impact.py::test_assertion_edit_only_selects_changed_test_function",
+        "tests/detailtests/test_function_impact.py::test_blocked_plan_exports_function_candidates_without_lifting_limit",
+        "tests/detailtests/test_function_impact.py::test_class_body_execution_change_is_not_hidden_by_method_precision",
+        "tests/detailtests/test_function_impact.py::test_class_setup_and_parameterized_function_keep_valid_selectors",
+        "tests/detailtests/test_function_impact.py::test_contract_rejects_drift_unrelated_tests_and_uncovered_definitions",
+        "tests/detailtests/test_function_impact.py::test_cross_language_resource_edges_reach_the_real_script_wrapper",
+        "tests/detailtests/test_function_impact.py::test_deferred_route_imports_keep_transitive_function_selection",
+        "tests/detailtests/test_function_impact.py::test_deleted_definition_still_selects_its_surviving_callers",
+        "tests/detailtests/test_function_impact.py::test_directory_readers_cover_added_and_deleted_resources_per_function",
+        "tests/detailtests/test_function_impact.py::test_docstring_only_edit_does_not_change_executable_symbol_scope",
+        "tests/detailtests/test_function_impact.py::test_exact_contract_stops_consumer_expansion_but_not_changed_fixtures",
+        "tests/detailtests/test_function_impact.py::test_fixtures_include_dependencies_and_leave_unrelated_cases_out",
+        "tests/detailtests/test_function_impact.py::test_git_definition_basis_uses_the_actual_prechange_functions",
+        "tests/detailtests/test_function_impact.py::test_implicit_hooks_and_imported_autouse_cover_every_affected_case",
+        "tests/detailtests/test_function_impact.py::test_imported_fixture_and_module_alias_are_resolved",
+        "tests/detailtests/test_function_impact.py::test_imports_do_not_execute_main_but_script_references_keep_cli_dependencies",
+        "tests/detailtests/test_function_impact.py::test_large_function_selection_stays_blocked_without_override",
+        "tests/detailtests/test_function_impact.py::test_literal_constant_change_does_not_mark_every_module_function",
+        "tests/detailtests/test_function_impact.py::test_main_guard_else_branch_remains_an_import_dependency",
+        "tests/detailtests/test_function_impact.py::test_only_changed_definition_seeds_its_own_callers",
+        "tests/detailtests/test_function_impact.py::test_only_referencing_function_is_selected_in_mixed_module",
+        "tests/detailtests/test_function_impact.py::test_qualified_attribute_roots_do_not_expand_to_whole_module",
+        "tests/detailtests/test_function_impact.py::test_runner_passes_exact_function_selection_to_existing_worker",
+        "tests/detailtests/test_function_impact.py::test_saved_symbol_basis_retains_transitive_fixture_dependencies",
+        "tests/detailtests/test_function_impact.py::test_selection_policy_edit_checks_runner_contracts_not_product_consumers",
+        "tests/detailtests/test_function_impact.py::test_transitive_helpers_are_resolved_per_function_across_modules",
+        "tests/detailtests/test_manual_test_runner.py::test_empty_new_stage_report_write_failure_cannot_release_rest",
+        "tests/detailtests/test_manual_test_runner.py::test_empty_stage_success_is_limited_to_an_unchanged_empty_new_plan",
+        "tests/detailtests/test_manual_test_runner.py::test_exact_rest_mapping_omits_fully_new_modules_and_retains_old_neighbors",
+        "tests/detailtests/test_manual_test_runner.py::test_history_retry_keeps_journal_results_and_unrelated_entries",
+        "tests/detailtests/test_manual_test_runner.py::test_locked_history_does_not_abort_modules_or_invent_test_failures",
+        "tests/detailtests/test_manual_test_runner.py::test_manual_stages_share_the_history_writer_lock",
+        "tests/detailtests/test_manual_test_runner.py::test_mixed_module_partitions_added_cases_without_repeating_legacy_cases",
+        "tests/detailtests/test_manual_test_runner.py::test_report_flag_keeps_stage_gate_and_exit_status",
+        "tests/detailtests/test_manual_test_runner.py::test_rest_omits_whole_new_modules_and_retains_other_cases_of_partial_modules",
+        "tests/detailtests/test_test_impact.py::test_changed_test_and_documentation_only",
+        "tests/detailtests/test_test_impact.py::test_deleted_module_and_dynamic_text_reference",
+        "tests/detailtests/test_test_impact.py::test_each_changed_source_needs_coverage",
+        "tests/detailtests/test_test_impact.py::test_full_option_is_explicit_and_plan_never_starts_workers",
+        "tests/detailtests/test_test_impact.py::test_infrastructure_unknown_sources_and_parse_errors_fall_back",
+        "tests/detailtests/test_test_impact.py::test_large_transitive_selection_requires_explicit_full_request",
+        "tests/detailtests/test_test_impact.py::test_missing_snapshot_uses_git_working_changes_without_full_run",
+        "tests/detailtests/test_test_impact.py::test_relative_import_tools_script_and_resource_dependencies",
+        "tests/detailtests/test_test_impact.py::test_runner_blocks_unmapped_selection_before_starting_worker",
+        "tests/detailtests/test_test_impact.py::test_short_names_in_comments_do_not_select_unrelated_modules",
+        "tests/detailtests/test_test_impact.py::test_transitive_imports_and_unrelated_tests",
+        "tests/detailtests/test_test_impact_baseline.py::test_corrupt_definition_basis_cannot_be_used_for_narrow_selection",
+        "tests/detailtests/test_test_impact_baseline.py::test_git_comparison_ignores_new_selectors_but_keeps_policy_edits",
+        "tests/detailtests/test_test_impact_baseline.py::test_missing_corrupt_and_changed_environment_select_all",
+        "tests/detailtests/test_test_impact_baseline.py::test_new_selectors_do_not_invalidate_baseline_but_exclusions_do",
+        "tests/detailtests/test_test_impact_baseline.py::test_only_affected_tests_run_after_a_successful_snapshot",
+        "tests/detailtests/test_test_impact_baseline.py::test_runner_persists_only_successful_stable_rest",
+        "tests/detailtests/test_test_impact_baseline.py::test_snapshot_detects_edits_additions_deletions_without_git"
+      ],
+      "reason": "Testinfrastruktur: Definitions-/Konstantenvergleich, genaue Selektoren, transitive Fixture-/Helfer-/Setup-Abhaengigkeiten, Git-/Hashbasis, geschuetzte Pruefvertraege und Stufengate werden durch ihre eigenen Vertrags- und Worker-Integrationstests geprueft. Kein Produktmodell wurde dadurch veraendert."
+    },
+    {
+      "path": "web/app.js",
+      "signatures": {
+        "<resource>": {
+          "before": "4fd0c8bde4527713c5c9c180fd0ed540e74adaffbcf0875b7d57fa50184e91b2",
+          "after": "178458f8f9c27d5c73c7ed6ee90e693141628252adc70c37e42a80fcad3ee615"
+        }
+      },
+      "include": [
+        "tests/test_gui_app_browser.py::test_gui_cancellation_and_seed_controls"
+      ],
+      "reason": "Neuer Bereinigungsknopf und Rueckmeldung im Browser. Der echte Browsercode wird mit DOM/HTTP-Stubs einschliesslich dieser Interaktion und der HTML-Elemente geprueft; keine Bildmodell-Aenderung."
+    },
+    {
+      "path": "web/index.html",
+      "signatures": {
+        "<resource>": {
+          "before": "39db9e4ec478ebb16e4bb8f40cbc0ef015c3658a075ecd7caa26cfc02d4334f8",
+          "after": "e063e8cf927f9ebbd12dc41a3b0e56e20c1a8d7eec71837d7e73a5cda2189470"
+        }
+      },
+      "include": [
+        "tests/test_gui_app_browser.py::test_gui_cancellation_and_seed_controls"
+      ],
+      "reason": "Neuer Bereinigungsknopf und Rueckmeldung im Browser. Der echte Browsercode wird mit DOM/HTTP-Stubs einschliesslich dieser Interaktion und der HTML-Elemente geprueft; keine Bildmodell-Aenderung."
+    }
   ]
 }

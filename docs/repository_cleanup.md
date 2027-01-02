@@ -106,8 +106,10 @@ Testtemp-Verzeichnis im Projekt bestanden die Tests.
 
 ## Speicherbudgets ab 31. Dezember 2026
 
-Die Konvertierung verwendet getrennte Grenzen von je 100.000.000 Bytes für
-Resultate und für `.tmp`. Temporäre Daten vermindern das Resultatbudget nicht.
+Ab 1. Januar 2027 verwendet die Konvertierung getrennte Grenzen von
+10.000.000.000 Bytes (10 GB) für Resultate und externe Ausgabeordner sowie
+1.000.000.000 Bytes (1 GB) für `.tmp`. Dies ersetzt die bisherige Grenze von
+zusammen 200 MB und das ursprüngliche KONS-08-Ziel. Temporäre Daten vermindern das Resultatbudget nicht.
 Eingaben unter `in`, `artifacts/images_to_convert`, `artifacts/samples` und
 `artifacts/descriptions`, Referenzdaten, Quellcode, Dokumentation, Git und
 installierte Programme sind ausgenommen. Bei GUI-Aufträgen zählen `source.png`,

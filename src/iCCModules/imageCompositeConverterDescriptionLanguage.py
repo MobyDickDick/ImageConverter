@@ -97,6 +97,9 @@ def normalize_description(description: str, *, orientations: bool = False) -> st
         part = re.sub(r'\brunde[nrms]?\s+((?:(?:(?:hell|dunkel)?(?:grau|blau|rot|grün|gelb|weiß|weiss|orange|violett)|einfarbig|gefüllt)[enrms]?\s+)+)scheibe\b',
                       r'\1Kreisscheibe', part, flags=re.IGNORECASE)
         replacements = (
+            # Resolve the possessive subject before canonical head directions.
+            (r'\b(?:die\s+)?spitze\s+des\s+(link|recht)en\s+dreiecks\s+(?:geht|zeigt)\s+nach\s+(oben|unten)\b',
+             r'das \1e Dreieck mit Spitze nach \2'),
             # Common triangle spellings and a head-direction synonym. Keep
             # quoted labels untouched, just like the rest of this vocabulary.
             (r'\b(?:dreick|dreiek)(e)?\b', r'Dreieck\1'),

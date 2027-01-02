@@ -11,12 +11,50 @@ def write(root, path, text):
     target.write_text(text, encoding='utf-8')
 
 
+def test_git_comparison_ignores_new_selectors_but_keeps_policy_edits(tmp_path, monkeypatch):
+    old=dict(new=['tests/test_old.py'], exclude_files=[], exclude_nodes=[])
+    current=dict(old,new=['tests/test_added.py::test_added'])
+    write(tmp_path,'tools/manual_test_plan.json',json.dumps(current))
+    def output(args, **kwargs):
+        if args[1]=='rev-parse': return 'a'*40
+        if args[1]=='diff': return b'tools/manual_test_plan.json\0'
+        if args[1]=='ls-files': return b''
+        if args[1]=='show': return json.dumps(old).encode()
+        pytest.fail('Unexpected Git command: '+str(args))
+    monkeypatch.setattr(impact.subprocess,'check_output',output)
+    assert impact.git_changes(tmp_path)[0]==set()
+    current['exclude_nodes']=['tests/test_added.py::test_added']
+    write(tmp_path,'tools/manual_test_plan.json',json.dumps(current))
+    assert impact.git_changes(tmp_path)[0]=={'tools/manual_test_plan.json'}
+    current['exclude_nodes']=[]
+    current['rest_contracts']=[dict(path='src/core.py',signatures={},include=[],reason='fixture')]
+    write(tmp_path,'tools/manual_test_plan.json',json.dumps(current))
+    assert impact.git_changes(tmp_path)[0]=={'tools/manual_test_plan.json'}
+
+
 def save_baseline(root):
     path = root/'.tmp/manual-tests'/impact.BASELINE_NAME
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(dict(status='passed', state=impact.capture_state(root),
                                    report='successful-run')), encoding='utf-8')
     return path
+
+
+@pytest.mark.parametrize('members',['invalid',{'work':'not-a-signature'},None])
+def test_corrupt_definition_basis_cannot_be_used_for_narrow_selection(tmp_path,members):
+    from tools.test_function_impact import select_test_functions
+    write(tmp_path,'src/core.py','def work(): return 1')
+    write(tmp_path,'tests/test_core.py','from src.core import work\ndef test_work(): work()')
+    path=save_baseline(tmp_path)
+    payload=json.loads(path.read_text(encoding='utf-8'))
+    if members is None:
+        payload['state']=[]
+    else:
+        payload['state']['symbols']['src/core.py']=members
+    path.write_text(json.dumps(payload),encoding='utf-8')
+    assert impact.load_baseline(path) is None
+    with pytest.raises(impact.SelectionBlocked):
+        select_test_functions(tmp_path,['tests/test_core.py'])
 
 
 def test_snapshot_detects_edits_additions_deletions_without_git(tmp_path):

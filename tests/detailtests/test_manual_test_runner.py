@@ -49,6 +49,22 @@ def test_mixed_module_partitions_added_cases_without_repeating_legacy_cases(tmp_
     assert set(added+previous)==set(nodes)
 
 
+def test_exact_rest_mapping_omits_fully_new_modules_and_retains_old_neighbors(tmp_path,monkeypatch):
+    from tools import manual_test_runner as runner
+    from tools import test_function_impact as impact
+    (tmp_path/'tests').mkdir()
+    for name in ('test_added.py','test_mixed.py'):
+        (tmp_path/'tests'/name).write_text('')
+    monkeypatch.setattr(runner,'ROOT',tmp_path)
+    selected={'tests/test_added.py':['tests/test_added.py::test_new'],
+              'tests/test_mixed.py':['tests/test_mixed.py::test_added','tests/test_mixed.py::test_existing']}
+    monkeypatch.setattr(impact,'select_test_functions',lambda *a,**kw:(selected,'exact'))
+    plan=dict(new=['tests/test_added.py::test_new','tests/test_mixed.py::test_added'],exclude_files=[],exclude_nodes=[])
+    files,_=runner.stage_files('rest',plan,tmp_path)
+    assert files==['tests/test_mixed.py']
+    assert plan['_affected_nodes']=={'tests/test_mixed.py':['tests/test_mixed.py::test_existing']}
+
+
 @pytest.mark.parametrize('status', ['running','failed','interrupted','passed'])
 def test_rest_requires_a_completed_green_new_stage_with_matching_source(status):
     report = dict(stage='new',status=status,fingerprint='a',fingerprint_after='a')

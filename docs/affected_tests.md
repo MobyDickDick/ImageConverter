@@ -63,9 +63,18 @@ im Ergebnisbericht zeigen die konkrete Auswahl.
 Abhängigkeiten laufen über Testhelfer, Quellfunktionen, Fixtureargumente,
 `usefixtures`, lokale/übergeordnete/importierte Fixtures und autouse-Fixtures.
 Erkennbare pytest-Hooks und Setup-/Teardown-Methoden werden berücksichtigt.
-Eine Änderung an einer Quellcodedatei markiert deren Symbole; Aufrufer werden
-transitiv rückwärts verfolgt. Eine geänderte Testdatei selbst wird weiterhin
-mit ihren eigenen Testfunktionen geprüft, damit geänderte Assertions zählen.
+Der AST-Vergleich markiert die tatsächlich geänderten Funktionen, Methoden und
+Konstanten; Aufrufer werden transitiv rückwärts verfolgt. Auch geänderte
+Test-Assertions werden auf ihre jeweilige Funktion eingegrenzt. Ohne genaue
+Vorher-Definitionen bleibt die Auswahl konservativ. Die erfolgreiche Hashbasis
+speichert zusätzlich die Definitionssignaturen.
+
+Für konkrete API-kompatible Änderungen kann `rest_contracts` einzelne
+Vertrags-/Integrationstests zuordnen. Jede geänderte Definition benötigt einen
+erreichbaren Test und exakt passende Vorher-/Nachher-Signaturen. Weitere Änderungen
+machen den Vertrag ungültig; die Modulgrenze wird dadurch nicht aufgehoben.
+Unabhängig geänderte Fixtures, Helfer und Setup-Abhängigkeiten behalten die
+automatische Zuordnung. Siehe die [begründeten Prüfgruppen](test_assignment_review_2027-01-01.md).
 
 Vollständig berechnete Importnamen, dynamisch erzeugte Tests und implizite
 Laufzeitkopplungen lassen sich statisch nicht allgemein beweisen. Für solche

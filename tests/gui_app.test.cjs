@@ -10,6 +10,23 @@ const ready = {id:'original', name:'image.png', description:'Ein Kreis.', profil
   width:32, height:24, status:'ready', search_seed:'9007199254740993'};
 const running = {...ready, id:'retry', status:'running'};
 
+test('cleanup control is present and reports the real cleanup response', async () => {
+  const html=fs.readFileSync(path.join(__dirname,'../web/index.html'),'utf8');
+  assert.match(html,/id="cleanup-storage"/);
+  assert.match(html,/id="cleanup-status"/);
+  const calls=[];
+  const h=harness((url,options) => {
+    calls.push(url);
+    return {saved_bytes:2500000,result_budget_full:true};
+  });
+  h.load();
+  await h.element('cleanup-storage').listeners.click();
+  assert.ok(calls.includes('/api/storage/cleanup'));
+  assert.match(h.element('cleanup-status').textContent,/2\.50 MB/);
+  assert.match(h.element('cleanup-status').textContent,/weiterhin voll/);
+  assert.equal(h.element('cleanup-storage').disabled,false);
+});
+
 test('replacing a sample in the same job refreshes its image by content revision', () => {
   const h = harness(); h.load();
   h.context.job = {...ready, sample:true, sample_pending:true, sample_name:'same.svg', sample_revision:'first'};

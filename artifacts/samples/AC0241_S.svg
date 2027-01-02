@@ -1,15 +1,70 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="20" height="25" viewBox="0 0 50 65" overflow="hidden">
-  <defs>
-    <linearGradient id="metal" x1="0.01425%" y1="0.06999%" x2="0.36966%" y2="100.45127%" gradientUnits="objectBoundingBox">
-      <stop offset="0" stop-color="#d2d2d2" />
-      <stop offset="0.5" stop-color="#d6d6d6" />
-      <stop offset="1" stop-color="#bebebe" />
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="20"
+   height="25"
+   viewBox="0 0 50 65"
+   overflow="hidden"
+   version="1.1"
+   id="svg7"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs3">
+    <linearGradient
+       id="metal"
+       x1="0.69074629"
+       y1="53.686693"
+       x2="0.81160686"
+       y2="87.822306"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(1.4036929,0,0,0.7027368,0.27466387,0.3404924)">
+      <stop
+         offset="0"
+         stop-color="#d2d2d2"
+         id="stop1" />
+      <stop
+         offset="0.5"
+         stop-color="#d6d6d6"
+         id="stop2" />
+      <stop
+         offset="1"
+         stop-color="#bebebe"
+         id="stop3" />
     </linearGradient>
   </defs>
-  <g transform="matrix(1.0375000000 0.0000000000 0.0000000000 1.0300000000 -0.9375000000 0.3250000000)"><g stroke="#757575" stroke-linejoin="round">
-    <path d="M25.01717 35.28813 V48.61535" fill="none" stroke-width="3.07596" />
-    <path d="M2 39 L25 50 L2 61 Z M48 39 L25 50 L48 61 Z" fill="url(#metal)" stroke-width="2.06121" transform="matrix(0.9931901519119961 0.0 0.0 0.9931901519119958 0.27466387288283806 0.3404924044002161)" />
-    <g data-native-refinement="1" transform="matrix(0.999 0 0 1 0.024729915 0)"><rect x="19.81412" y="8.5" width="9.83159" height="26.02076" fill="#ededed" stroke-width="1.5" transform="matrix(1.03649053856647 0.0 0.0 1.03649053856647 -0.9089633782180724 -0.7846734092218512)" />
-    <path d="M20.0059 13.96747 L30 29.33222" fill="none" stroke-width="2.18798" transform="matrix(1.0242718446601942 0.0 0.0 1.0242718446601942 -0.6067961165048541 -0.5218446601941744)" />
-  </g></g>
-</g></svg>
+  <g
+     transform="matrix(1.0375000000 0.0000000000 0.0000000000 1.0300000000 -0.9375000000 0.3250000000)"
+     id="g7">
+    <path
+       d="M 25.01717,35.28813 V 48.61535"
+       fill="none"
+       stroke-width="3.07596"
+       id="path3"
+       style="stroke:#757575;stroke-linejoin:round" />
+    <path
+       d="M 2.2610442,39.074908 25.104418,50 2.2610442,60.925092 Z m 45.6867468,0 L 25.104418,50 47.947791,60.925092 Z"
+       fill="url(#metal)"
+       stroke-width="2.04717"
+       id="path4"
+       style="fill:url(#metal);stroke:#757575;stroke-linejoin:round" />
+    <g
+       data-native-refinement="1"
+       transform="matrix(0.999,0,0,1,0.02472992,0)"
+       id="g5"
+       style="stroke:#757575;stroke-linejoin:round">
+      <rect
+         x="19.814119"
+         y="8.5"
+         width="9.8315897"
+         height="26.02076"
+         fill="#ededed"
+         stroke-width="1.5"
+         transform="matrix(1.0364905,0,0,1.0364905,-0.90896338,-0.78467341)"
+         id="rect4" />
+      <path
+         style="baseline-shift:baseline;display:inline;overflow:visible;opacity:1;vector-effect:none;fill:#757575;stroke:none;stroke-linejoin:miter;enable-background:accumulate;stop-color:#000000;stop-opacity:1"
+         d="m 20.357422,13.119141 -1.500196,1.01275 c 0,0 -0.0022,0.462952 -0.0036,0.765785 l 10.253784,15.211699 1.503048,-1.012031 c 0,0 0.0095,-0.451758 0.01572,-0.745197 z"
+         id="path5" />
+    </g>
+  </g>
+</svg>

@@ -40,24 +40,38 @@ def environment_signature():
 
 
 def capture_state(root):
+    from tools.test_changed_symbols import source_signatures
     root = Path(root)
     files = {}
+    symbols = {}
     for path in source_files(root):
         content = path.read_bytes()
         relative = path.relative_to(root).as_posix()
         if relative == 'tools/manual_test_plan.json':
             # New test selectors change every task; exclusions change coverage.
             plan = json.loads(content)
-            content = json.dumps({key: plan[key] for key in ('exclude_files', 'exclude_nodes')},
+            content = json.dumps({key: plan.get(key,[]) for key in ('exclude_files', 'exclude_nodes','rest_contracts')},
                                  sort_keys=True).encode('utf-8')
         files[relative] = hashlib.sha256(content).hexdigest()
-    return dict(version=STATE_VERSION, files=files, environment=environment_signature())
+        if path.suffix == '.py':
+            try:
+                symbols[relative] = source_signatures(content.decode('utf-8-sig'))
+            except (SyntaxError, UnicodeError):
+                pass  # An unavailable old AST cannot justify a narrow selection.
+    return dict(version=STATE_VERSION, files=files, symbols=symbols, environment=environment_signature())
 
 
 def load_baseline(path):
     try:
         baseline = json.loads(Path(path).read_text(encoding='utf-8'))
         state = baseline['state']
+        if not isinstance(state,dict):
+            return None
+        symbols = state.get('symbols', {})
+        if (not isinstance(symbols, dict) or any(not isinstance(name,str) or not isinstance(members,dict)
+                or any(not isinstance(key,str) or not isinstance(value,str) or len(value)!=64
+                       for key,value in members.items()) for name,members in symbols.items())):
+            return None
         if (baseline['status'] != 'passed' or state['version'] != STATE_VERSION
                 or not isinstance(state['files'], dict) or not isinstance(state['environment'], dict)
                 or not state['files'] or not state['environment']
@@ -106,7 +120,17 @@ def git_changes(root, ref='HEAD'):
         added = subprocess.check_output(['git', 'ls-files', '--others', '--exclude-standard', '-z'], cwd=root)
     except (OSError, subprocess.CalledProcessError) as exc:
         raise SelectionBlocked('Keine Vergleichsbasis verfügbar; Git-Referenz oder gespeicherte Basis erforderlich.') from exc
-    return {p.decode('utf-8') for p in (changed+added).split(b'\0') if p}, commit
+    paths = {p.decode('utf-8') for p in (changed+added).split(b'\0') if p}
+    plan_path = 'tools/manual_test_plan.json'
+    if plan_path in paths:
+        try:
+            old = json.loads(subprocess.check_output(['git', 'show', commit+':'+plan_path], cwd=root))
+            new = json.loads((Path(root)/plan_path).read_text(encoding='utf-8'))
+            if all(old.get(key,[]) == new.get(key,[]) for key in ('exclude_files', 'exclude_nodes','rest_contracts')):
+                paths.remove(plan_path)
+        except (OSError, ValueError, subprocess.CalledProcessError):
+            pass  # An unreadable/new policy remains a relevant change.
+    return paths, commit
 
 
 def selection_changes(root, base_ref=None):

@@ -53,6 +53,12 @@ def load_plan(path=PLAN):
             raise ValueError(f'Ungültiger neuer Test: {selector}')
         if excluded_node(selector, plan):
             raise ValueError(f'Neuer Test widerspricht den Ausschlüssen: {selector}')
+    contracts=plan.get('rest_contracts',[])
+    if not isinstance(contracts,list) or any(not isinstance(rule,dict) or not isinstance(rule.get('path'),str)
+            or not isinstance(rule.get('signatures'),dict) or not isinstance(rule.get('reason'),str)
+            or not isinstance(rule.get('include'),list) or any(not isinstance(s,str) for s in rule['include'])
+            for rule in contracts):
+        raise ValueError('rest_contracts benötigt genaue Änderungsnachweise, Gründe und Testfunktionslisten.')
     return plan
 
 
@@ -68,7 +74,13 @@ def stage_files(stage, plan, root=ROOT):
         if plan.get('_full'):
             reason = 'Vollauswahl ausdrücklich mit --full gewählt'
         else:
-            selected, reason = select_test_functions(root, files, base_ref=plan.get('_base_ref'))
+            selected, reason = select_test_functions(root, files, base_ref=plan.get('_base_ref'),
+                                                    contracts=plan.get('rest_contracts'))
+            selected = {path:[node for node in nodes if not excluded_node(node,plan)
+                              and not any(matches_selector(node,s) for s in new.get(path,[]))]
+                        for path,nodes in selected.items()}
+            selected = {path:nodes for path,nodes in selected.items() if nodes}
+            reason += '; rest nach new/Ausschlüssen: '+str(sum(map(len,selected.values())))+' Funktionen'
             plan['_affected_nodes'] = selected
             files = list(selected)
         plan['_selection_reason'] = reason
@@ -535,6 +547,12 @@ def main(argv=None):
             selected = {s:stage_files(s, plan)[0] for s in ('new','rest')}
         except ValueError as exc:
             print('Testauswahl gesperrt: '+str(exc)+' Kein Gesamtlauf gestartet.')
+            if hasattr(exc, 'selected_test_functions'):
+                review_path = OUTPUT/'selection-review.json'
+                write_json(review_path, dict(status='selection_blocked',
+                                             changed_definitions=getattr(exc, 'changed_definitions', {}),
+                                             selected_test_functions=exc.selected_test_functions))
+                print('Zuordnung zur Prüfung: '+str(review_path))
             return 2
         print(json.dumps(selected, ensure_ascii=False, indent=2))
         if '_affected_nodes' in plan:

@@ -734,4 +734,21 @@ async function reviewVector(kind) {
 $("review-template").addEventListener("click", () => reviewVector("sample"));
 $("review-result").addEventListener("click", () => reviewVector("result"));
 
+
+$("cleanup-storage").addEventListener("click", async () => {
+  const button = $("cleanup-storage");
+  button.disabled = true;
+  $("cleanup-status").textContent = "Hilfsdaten werden bereinigt …";
+  try {
+    const result = await post('/api/storage/cleanup', {});
+    $("cleanup-status").textContent = `Bereinigt: ${(result.saved_bytes / 1000000).toFixed(2)} MB freigegeben. Eingaben und SVG-Ergebnisse bleiben erhalten.` +
+      (result.result_budget_full ? ' Das Resultatbudget ist weiterhin voll. Bitte Ergebnisse extern sichern; die Bereinigung löscht keine Resultate.' : '') +
+      (result.active_tests || result.busy ? ' Aktive oder gesperrte Hilfsdaten wurden ausgelassen.' : '');
+  } catch (error) {
+    $("cleanup-status").textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+
 init();

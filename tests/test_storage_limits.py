@@ -486,3 +486,17 @@ def test_transparent_compression_preserves_result_bytes(tmp_path):
     if size == len(original):
         pytest.skip('Transparent compression unavailable on this volume')
     assert 0 < size < len(original)
+
+
+def test_working_storage_defaults_allow_ten_gb_results_and_one_gb_temporary():
+    assert storage.PROJECT_BYTES == 10_000_000_000
+    assert storage.OUTPUT_BYTES == 10_000_000_000
+    assert storage.TEMPORARY_BYTES == 1_000_000_000
+
+
+def test_external_budget_error_reports_effective_limit(tmp_path, monkeypatch):
+    monkeypatch.setattr(storage, 'ROOT', tmp_path / 'project')
+    monkeypatch.setattr(storage, 'OUTPUT_BYTES', 2_000_000)
+    monkeypatch.setattr(storage, 'FREE_BYTES', 0)
+    with pytest.raises(storage.StorageLimitError, match=r'Ausgabebudget \(2 MB\)'):
+        storage.ensure_capacity(tmp_path, additional=2_000_001)

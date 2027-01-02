@@ -1,8 +1,8 @@
-"""Small, explicit storage limits for generated converter data.
+"""Explicit storage limits for generated converter data.
 
 User inputs and exports are never eviction candidates. At a full result budget a new
 conversion is rejected; observers stop recording, while the current best SVG
-can still be delivered. Limits are decimal bytes, as in KONS-08.
+can still be delivered. Limits are decimal bytes; the working budgets supersede the original KONS-08 cap.
 """
 from __future__ import annotations
 
@@ -15,9 +15,9 @@ import shutil
 import threading
 import time
 
-PROJECT_BYTES = 100_000_000  # Aggregate generated results; retained compatibility name.
-OUTPUT_BYTES = 100_000_000
-TEMPORARY_BYTES = 100_000_000
+PROJECT_BYTES = 10_000_000_000  # Aggregate generated results; retained compatibility name.
+OUTPUT_BYTES = 10_000_000_000
+TEMPORARY_BYTES = 1_000_000_000
 JOURNAL_BYTES = 256_000
 ATTEMPT_BYTES = 1_000_000
 FREE_BYTES = 64_000_000
@@ -190,7 +190,7 @@ def ensure_capacity(directory, additional=0, *, input_bytes=0):
     temporary = inside and directory.is_relative_to(ROOT / '.tmp')
     output_size = tree_bytes(directory, project=temporary, generated=inside and not temporary)
     if not inside and output_size + additional > OUTPUT_BYTES:
-        raise StorageLimitError('Ausgabebudget (100 MB) erreicht. Ergebnisse sichern und Hilfsdaten bereinigen.')
+        raise StorageLimitError(f'Ausgabebudget ({OUTPUT_BYTES / 1_000_000:g} MB) erreicht. Ergebnisse extern sichern.')
     if not directory.is_relative_to(ROOT):
         return
     cache = getattr(_runtime, 'capacity_cache', None)
@@ -204,7 +204,7 @@ def ensure_capacity(directory, additional=0, *, input_bytes=0):
                 from src.imageConverterTemporary import clean_temporary
                 clean_temporary(ROOT, force=True)
                 if tree_bytes(ROOT / '.tmp', project=True) > TEMPORARY_BYTES:
-                    raise StorageLimitError('Temporärbudget (100 MB) erreicht. Aktive oder geschützte Temporärdaten bleiben erhalten.')
+                    raise StorageLimitError(f'Temporärbudget ({TEMPORARY_BYTES / 1_000_000:g} MB) erreicht. Aktive oder geschützte Temporärdaten bleiben erhalten.')
         _runtime.capacity_cache = cache
     limit = TEMPORARY_BYTES if temporary else PROJECT_BYTES
     if cache['other'] + output_size + additional > limit:
@@ -221,7 +221,7 @@ def ensure_capacity(directory, additional=0, *, input_bytes=0):
             cache['other'] = max(0, tree_bytes(ROOT, generated=True) - output_size)
         if cache['other'] + output_size + additional > limit:
             kind = 'Temporärbudget' if temporary else 'Resultatbudget'
-            raise StorageLimitError(f'{kind} (100 MB) erreicht. Ergebnisse sichern und Hilfsdaten bereinigen.')
+            raise StorageLimitError(f'{kind} ({limit / 1_000_000:g} MB) erreicht. ' + ('Hilfsdaten bereinigen.' if temporary else 'Ergebnisse extern sichern; Hilfsdatenbereinigung löscht keine Resultate.'))
 
 
 def append_bounded(path, text, *, limit=JOURNAL_BYTES, priority=False):

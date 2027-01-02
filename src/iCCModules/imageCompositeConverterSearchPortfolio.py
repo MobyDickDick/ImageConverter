@@ -271,7 +271,7 @@ def progress(source, **values):
         text = json.dumps(record, ensure_ascii=False, allow_nan=False)+'\n'
         if values.get('event') in {'image_search_finished', 'image_search_context_finished'}:
             config['journal'].write_final(text)
-        elif (values.get('event') in {'registration_finished', 'candidate_satisfactory', 'form_model_comparison_finished'} or
+        elif (values.get('event') in {'registration_finished', 'native_model_registration', 'candidate_satisfactory', 'form_model_comparison_finished'} or
               values.get('event') == 'model_outcome' and values.get('state') in {'passed', 'draft'}):
             config['journal'].write_important(text)
         else:
