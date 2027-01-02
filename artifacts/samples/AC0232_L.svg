@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="71.440582"
+   height="48.921967"
+   viewBox="0 0 71.440582 48.921967"
+   data-primitive-scene="1"
+   overflow="hidden"
+   version="1.1"
+   id="svg6"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs6">
+    <linearGradient
+       id="triangle_0_paint"
+       x1="38.213711"
+       y1="3.9081042"
+       x2="10.040845"
+       y2="25.423771"
+       gradientTransform="scale(1.038555,0.96287633)"
+       gradientUnits="userSpaceOnUse">
+      <stop
+         offset="0"
+         stop-color="#a8a8a8"
+         id="stop1" />
+      <stop
+         offset="1"
+         stop-color="#b8b8b8"
+         id="stop2" />
+    </linearGradient>
+    <linearGradient
+       id="triangle_1_paint"
+       x1="51.822983"
+       y1="25.431391"
+       x2="24.237844"
+       y2="23.572975"
+       gradientTransform="scale(0.97256878,1.0282049)"
+       gradientUnits="userSpaceOnUse">
+      <stop
+         offset="0"
+         stop-color="#a8a8a8"
+         id="stop3" />
+      <stop
+         offset="1"
+         stop-color="#dadada"
+         id="stop4" />
+    </linearGradient>
+    <linearGradient
+       id="triangle_2_paint"
+       x1="13.343525"
+       y1="13.288423"
+       x2="12.919323"
+       y2="38.622356"
+       gradientTransform="scale(1.0302509,0.97063736)"
+       gradientUnits="userSpaceOnUse">
+      <stop
+         offset="0"
+         stop-color="#aaaaaa"
+         id="stop5" />
+      <stop
+         offset="1"
+         stop-color="#ffffff"
+         id="stop6" />
+    </linearGradient>
+  </defs>
+  <circle
+     cx="-24.554272"
+     cy="54.14809"
+     r="15.97207"
+     id="circle_0"
+     fill="#ececec"
+     stroke="#838383"
+     stroke-width="2.64084"
+     stroke-linejoin="round"
+     transform="rotate(-90)" />
+  <polygon
+     points="37.08621,3.04982 25.0575,25.19327 13.0288,3.04982 "
+     id="triangle_0"
+     fill="url(#triangle_0_paint)"
+     stroke="#909090"
+     stroke-width="2.20804"
+     stroke-linejoin="round"
+     style="fill:url(#triangle_0_paint)"
+     transform="rotate(-90,23.832988,25.778788)" />
+  <polygon
+     points="48.91681,37.84512 25.0575,25.19327 48.91681,12.54141 "
+     id="triangle_1"
+     fill="url(#triangle_1_paint)"
+     stroke="#a1a1a1"
+     stroke-width="1.38993"
+     stroke-linejoin="round"
+     style="fill:url(#triangle_1_paint)"
+     transform="rotate(-90,23.832988,25.778788)" />
+  <polygon
+     points="2,14.40743 25.0575,25.19327 2,35.97911 "
+     id="triangle_2"
+     fill="url(#triangle_2_paint)"
+     stroke="#999999"
+     stroke-width="2.62038"
+     stroke-linejoin="round"
+     style="fill:url(#triangle_2_paint)"
+     transform="rotate(-90,23.832988,25.778788)" />
+  <line
+     x1="38.176018"
+     y1="24.554272"
+     x2="23.247467"
+     y2="24.554272"
+     id="line_0"
+     fill="#808080"
+     stroke="#888888"
+     stroke-width="3.99762"
+     stroke-linejoin="round" />
+  <text
+     id="label_0"
+     x="51.391888"
+     y="33.924046"
+     text-anchor="middle"
+     font-family="Arial"
+     font-weight="700"
+     font-size="22.7283px"
+     fill="#5e5e5e"
+     transform="scale(1.0503001,0.95210884)"
+     style="stroke-width:1.0503">M</text>
+</svg>

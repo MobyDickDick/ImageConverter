@@ -1,9 +1,9 @@
 {
   "new": [
-    "tests/test_sample_local_refinement.py::test_native_local_fit_changes_size_and_paint_with_connected_geometry",
-    "tests/test_sample_local_refinement.py::test_visible_fill_regression_recovers_native_gradient_in_transformed_coordinates",
-    "tests/test_sample_local_refinement.py::test_ac0221_reaches_strict_goal_and_preserves_export_contract",
-    "tests/test_sample_local_refinement.py::test_strict_goal_survives_a_lower_weighted_score_without_that_goal"
+    "tests/test_catalog_background_conversion.py::test_mixed_selection_draws_three_equal_groups_then_uniform_image",
+    "tests/test_catalog_background_conversion.py::test_mixed_pools_include_manual_pass_and_unmeasured_without_reserved_sources",
+    "tests/test_catalog_background_conversion.py::test_mixed_preview_reserves_draw_and_passing_attempt_is_judged_independently",
+    "tests/test_catalog_background_conversion.py::test_experiment_summary_is_bounded_and_separates_unchecked_results"
   ],
   "exclude_files": [
     "*plan_b*",
@@ -21,6 +21,12 @@
   "rest_contracts": [
     {
       "path": "src/imageConverterSample.py",
+      "signatures": {
+        "_refine": {
+          "before": "c44dc0245a1f373ff14278fc7cecd3c816fbb94d27ffea293dddcd788fcbf9be",
+          "after": "3707e11fdbbe3f87d7a1b676f454a065d74ca3a6f9a972d69c77d9f7434a70ec"
+        }
+      },
       "include": [
         "tests/test_image_converter_sample.py::test_sample_refinement_measurably_improves_pixels_and_preserves_input",
         "tests/test_image_converter_sample.py::test_pixel_passing_deformed_sample_is_rejected_by_its_head_contract",
@@ -47,99 +53,27 @@
         "tests/test_sample_preview_incumbent.py::test_reported_original_keeps_the_template_in_worker_and_export",
         "tests/test_sample_orientation.py::test_refine_fits_rotated_and_mirrored_samples",
         "tests/test_sample_orientation.py::test_white_canvas_backing_stays_on_canvas_during_rotation",
-        "tests/test_sample_local_refinement.py::test_ac0221_reaches_strict_goal_and_preserves_export_contract",
-        "tests/test_sample_local_refinement.py::test_ac0221_reaches_strict_goal_and_preserves_export_contract",
-        "tests/test_sample_local_refinement.py::test_strict_goal_survives_a_lower_weighted_score_without_that_goal"
+        "tests/test_sample_translation.py::test_ac0221_passing_alignment_still_receives_local_placement_correction"
       ],
-      "reason": "Begrenzte lokale Nachkorrektur fuer akzeptierte Vorlagen und Vorrang fuer ein unveraendert erreichtes strenges Suchziel. Direkte Vorlagen-, GUI-, Ausrichtungs-, Rahmen-, Phasen-, Kontakt-, Linien-, Inventar- und Exportpruefungen decken die Schnittstelle ab. Analytische Ersatzmodelle und Katalogverwaltung werden nicht veraendert.",
-      "signatures": {
-        "_refine": {
-          "before": "3707e11fdbbe3f87d7a1b676f454a065d74ca3a6f9a972d69c77d9f7434a70ec",
-          "after": "8ba1a155cd84a8f0dd7b53286bc6a429842612f0af7a1182de2955a4fcb0887a"
-        },
-        "_sample_result_rank": {
-          "before": null,
-          "after": "631b9054c2a8b49141596fd01002f0a83f53c831f98ad3a8cbea25403d5e785e"
-        }
-      }
+      "reason": "Nur lokale Vorlagenverfeinerung: Mindestqualitaet beendet die Korrektur nicht mehr vorzeitig, formtreue Verschiebungen und ein zum Checkpoint passender Qualitaetsrang. Direkte Worker-/GUI-Tests pruefen Ausrichtung, Rotation, Groessenanpassung, lokale Phasen, akzeptierte Konturen sowie Inventar-, Kontakt- und Linienerhalt. Analytische Bildmodelle und allgemeine GUI-Verwaltung bleiben unveraendert."
     },
     {
       "path": "src/imageConverterSampleTranslation.py",
-      "include": [
-        "tests/test_sample_translation.py::test_local_translation_moves_crossed_panel_together_in_display_pixels",
-        "tests/test_sample_translation.py::test_ac0221_passing_alignment_still_receives_local_placement_correction",
-        "tests/test_sample_local_refinement.py::test_native_local_fit_changes_size_and_paint_with_connected_geometry",
-        "tests/test_sample_local_refinement.py::test_visible_fill_regression_recovers_native_gradient_in_transformed_coordinates",
-        "tests/test_sample_local_refinement.py::test_ac0221_reaches_strict_goal_and_preserves_export_contract"
-      ],
-      "reason": "Gemeinsame Extraktion der bisherigen geometrischen Teile und Verbindungen; bisherige Translation bleibt unveraendert. Alte Translationsfaelle und neue skalierte/gedrehte Konstruktionen, Verlaeufe und echter Export pruefen die gemeinsam verwendeten Koordinaten und Kontakte.",
-      "signatures": {
-        "_placement_scene": {
-          "before": null,
-          "after": "937b3f6ff63e52aad6044d98779ea62cd3e693430694ebe25424f1e283af6963"
-        },
-        "fit_translations": {
-          "before": "75d263af17b8995653917035b86a4f6a44251d370dcae70b8ed9e643ea9fc24e",
-          "after": "9674398cb1004410d59ee253c42f061d246da185866edc1197ca5448a44f1870"
-        }
-      }
-    },
-    {
-      "path": "src/imageConverterSampleLocal.py",
-      "include": [
-        "tests/test_sample_local_refinement.py::test_native_local_fit_changes_size_and_paint_with_connected_geometry",
-        "tests/test_sample_local_refinement.py::test_visible_fill_regression_recovers_native_gradient_in_transformed_coordinates",
-        "tests/test_sample_local_refinement.py::test_ac0221_reaches_strict_goal_and_preserves_export_contract"
-      ],
-      "reason": "Neue allgemeine native Geometrie-/Farb-/Gradientenanpassung: unabhaengig konstruierte skalierte und gedrehte Vorlagen sowie lineare Verlaeufe und eine vollstaendige reale Konvertierung bis zum unveraenderten strengen Suchziel inklusive Beschreibung, Kontakten und separatem Exportrenderer.",
       "signatures": {
         "<init>": {
           "before": null,
-          "after": "61bc49d4aa6deabe3c4d0bd1fdb53ec00e88be260a47ba5cc232ee0bc2b7f400"
+          "after": "06929a0b99687ae5f0dcd9be9b13391faff824a0314d0959f86cb3b8fdeefd86"
         },
-        "_matrix": {
+        "fit_translations": {
           "before": null,
-          "after": "0abadf7131f6b331ce87b64fb801cb435f88d0e833e51fa5f92ac3f6be2162d8"
-        },
-        "_pose": {
-          "before": null,
-          "after": "6bf4d6ae48ca78016db8b84fee84aa254880f84fdb04b16dfa1b2786b73d60d9"
-        },
-        "fit_fill_gradients": {
-          "before": null,
-          "after": "1967a6e392a35d5f9aef771a35283519bf7da41f5332122ceba01b1eb4aed1c4"
-        },
-        "fit_local_template": {
-          "before": null,
-          "after": "746f3b7bc56838ecbeb76b725a6a9ae1e63d1d734bcadaa65f97597a2a66e780"
-        }
-      }
-    },
-    {
-      "path": "tests/fixtures/sample_local/AC0221_M_sia.svg",
-      "signatures": {
-        "<resource>": {
-          "before": null,
-          "after": "14ace8e2f72194cd35d4aadd1cf34de4a422b1beadf267e8c95d2046ea1aaac4"
+          "after": "75d263af17b8995653917035b86a4f6a44251d370dcae70b8ed9e643ea9fc24e"
         }
       },
       "include": [
-        "tests/test_sample_local_refinement.py::test_ac0221_reaches_strict_goal_and_preserves_export_contract"
+        "tests/test_sample_translation.py::test_local_translation_moves_crossed_panel_together_in_display_pixels",
+        "tests/test_sample_translation.py::test_ac0221_passing_alignment_still_receives_local_placement_correction"
       ],
-      "reason": "Neue eingefrorene Eingaben ausschliesslich fuer die neue strenge Export-Regression. Die bestehende Sammlung von Motiv-, Katalog- und Plan-B-Eingaben wird nicht geaendert; Geometrie, Beschreibung und Pixel dieser konkreten Dateien werden im genannten vollstaendigen Konvertierungstest geprueft."
-    },
-    {
-      "path": "tests/fixtures/sample_local/description.txt",
-      "signatures": {
-        "<resource>": {
-          "before": null,
-          "after": "47d65bced6226c262a48285fff524b3341b5d5037b3d1a50487f5c1e8a790f0e"
-        }
-      },
-      "include": [
-        "tests/test_sample_local_refinement.py::test_ac0221_reaches_strict_goal_and_preserves_export_contract"
-      ],
-      "reason": "Neue eingefrorene Eingaben ausschliesslich fuer die neue strenge Export-Regression. Die bestehende Sammlung von Motiv-, Katalog- und Plan-B-Eingaben wird nicht geaendert; Geometrie, Beschreibung und Pixel dieser konkreten Dateien werden im genannten vollstaendigen Konvertierungstest geprueft."
+      "reason": "Neue formtreue lokale Verschiebungen: echte AC0221-Worker-Integration und synthetische gekreuzte Tafeln mit verschachtelten Transformationen pruefen Displaykoordinaten, unveraenderte Formparameter, enthaltene Diagonalen und Kontaktgates."
     }
   ]
 }

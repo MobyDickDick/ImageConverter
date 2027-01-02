@@ -56,6 +56,11 @@ def wait_for_service(manager, *, on_progress=None):
 
 @pytest.fixture
 def service(tmp_path, monkeypatch):
+    # Existing sequencing tests deliberately exercise the closest branch.
+    # The mixed policy has separate tests below, including passing images.
+    from src import imageConverterCatalogConversion as conversion
+    monkeypatch.setattr(conversion, 'choose_candidate', lambda pools:
+        ('closest', pools['closest'][0]) if pools['closest'] else None)
     # This service test supplies its measured catalogue results in _refresh.
     # Snapshot rendering is a separate integration boundary, not part of retry timing.
     import src.imageConverterQualityStatus as export_status
@@ -602,6 +607,9 @@ def test_real_reports_publish_fresh_background_candidate_and_new_pass(catalog, t
             jobs.save(job)
     monkeypatch.setattr(jobs, 'run', run)
     manager = CatalogConversion(catalog, jobs, SimpleNamespace(busy=lambda:False))
+    from src import imageConverterCatalogConversion as conversion
+    monkeypatch.setattr(conversion, 'choose_candidate', lambda pools:
+        ('closest', pools['closest'][0]) if pools['closest'] else None)
     try:
         # Prepare a failing saved list. Starting the service must reuse it.
         (catalog.root/'artifacts/satisfactory_conversions/svgs/AA0010.svg').write_text(old.read_text())
@@ -679,3 +687,84 @@ def test_completion_wait_returns_persisted_final_state_and_released_catalog(serv
     assert result['completed'] == persisted['completed'] == 9
     assert result['history'] == persisted['history']
     assert completed == sorted(set(completed)) and completed[-1] == 9
+
+
+def test_mixed_selection_draws_three_equal_groups_then_uniform_image(monkeypatch):
+    from src import imageConverterCatalogConversion as conversion
+    pools = dict(closest=[row('near'), row('far')],
+                 passed=[row('measured', status='pixel_pass'), row('manual', status='manual_pass')],
+                 random_open=[row('open'), row('missing', status='no_svg')])
+    observed = []
+    for group in conversion.STRATEGIES:
+        def choose(values):
+            observed.append(values)
+            return group if isinstance(values[0], str) else values[-1]
+        monkeypatch.setattr(conversion.random, 'choice', choose)
+        selected, item = conversion.choose_candidate(pools)
+        assert selected == group
+        assert item is pools[group][0 if group == 'closest' else -1]
+        assert observed[-1 if group == 'closest' else -2] == list(conversion.STRATEGIES)
+    pools['passed'] = []
+    monkeypatch.setattr(conversion.random, 'choice', lambda values: values[-1])
+    assert conversion.choose_candidate(pools)[0] == 'random_open'
+    assert conversion.choose_candidate(dict.fromkeys(conversion.STRATEGIES, [])) is None
+
+
+def test_mixed_pools_include_manual_pass_and_unmeasured_without_reserved_sources(service):
+    manager, rows, _ = service
+    rows.extend([dict(row('manual.jpg', status='manual_pass'), image='manual.jpg'),
+                 dict(row('missing.jpg', status='no_svg'), image='missing.jpg'),
+                 dict(row('error.jpg', status='measurement_error'), image='error.jpg'),
+                 dict(row('conflict.jpg', status='source_conflict'), image='conflict.jpg'),
+                 dict(row('aux.jpg', role='auxiliary'), image='aux.jpg')])
+    pools, opened = manager._pools({'aa0011.jpg':3})
+    assert [r['filename'] for r in pools['closest']] == ['AA0012.jpg','AA0010.jpg']
+    assert {r['filename'] for r in pools['passed']} == {'AA0013.jpg','manual.jpg'}
+    assert {r['filename'] for r in pools['random_open']} == {'AA0010.jpg','AA0012.jpg','missing.jpg','error.jpg'}
+    assert len(opened) == 5
+
+
+def test_mixed_preview_reserves_draw_and_passing_attempt_is_judged_independently(service, monkeypatch):
+    from src import imageConverterCatalogConversion as conversion
+    manager, rows, _ = service
+    calls = []
+    def select(pools):
+        calls.append(1)
+        return 'passed', pools['passed'][0]
+    monkeypatch.setattr(conversion, 'choose_candidate', select)
+    item = rows[3]
+    item['status'] = 'manual_pass'
+    item['candidates'] = [dict(svg_sha256=hashlib.sha256(SVG.encode()).hexdigest(),measurement=quality(False))]
+    assert manager.snapshot()['next']['filename'] == item['filename']
+    assert manager.snapshot()['next']['strategy'] == 'passed'
+    assert len(calls) == 1
+    record = manager._record_attempt
+    def stop_after(last):
+        record(last)
+        manager.stop.set()
+    monkeypatch.setattr(manager, '_record_attempt', stop_after)
+    manager.start('quick')
+    result = wait_for_service(manager)
+    assert result['completed'] == 1
+    assert result['last_attempt']['passed'] is False
+    assert item['status'] == 'manual_pass'
+    summary = result['experiment_summary']
+    assert summary['totals']['passed/quick'] == dict(attempts=1,passed=0,failed=1,unchecked=0)
+    assert summary['recent'][0]['before_status'] == 'manual_pass'
+    restored = CatalogConversion(manager.catalog, manager.jobs, manager.workbench)
+    assert restored.state['experiment_summary'] == summary
+    restored.close()
+
+
+def test_experiment_summary_is_bounded_and_separates_unchecked_results(service):
+    manager, _, _ = service
+    last = dict(filename='image.jpg',job_id='a'*32,finished=1,strategy='random_open',profile='normal',
+                status='done',before_status='no_svg',passed=None,measurement={})
+    for i in range(1000):
+        last['finished'] = i
+        manager.state['experiment_summary'] = manager._summarize(last)
+    summary = manager.state['experiment_summary']
+    assert len(summary['recent']) == 100
+    assert summary['recent'][0]['finished'] == 900
+    assert summary['totals']['random_open/normal'] == dict(attempts=1000,passed=0,failed=0,unchecked=1000)
+    assert len(json.dumps(summary).encode('utf-8')) < 100_000

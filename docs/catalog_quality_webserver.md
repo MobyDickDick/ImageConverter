@@ -32,7 +32,7 @@ unabhängig vom aktuellen Ansichtsfilter.
 Bei einem visuell passenden SVG mit verfehlten Rastergates steht in der
 Qualitätsspalte **Als bestanden markieren**. Die Sichtfreigabe erscheint grün
 als **Manuell bestanden**, hat einen eigenen Filter und Zähler und nimmt das
-Bild aus der weiteren Hintergrundkonvertierung. **Freigabe zurücknehmen**
+Bild aus den Gruppen für noch nicht bestandene Bilder; für Vergleichsversuche bleibt es verfügbar. **Freigabe zurücknehmen**
 stellt den aktuellen gemessenen Qualitätsstand wieder her. Messwerte,
 Rendererbefunde und historische Archivabnahme bleiben erhalten.
 Die Freigabe wird im Katalog-Datenverzeichnis unter `manual_acceptances.json`
@@ -151,27 +151,40 @@ alter Paarmessungen. Dafür ist keine erneute Konvertierung erforderlich.
 
 ## Hintergrundkonvertierung
 
-In der Katalogansicht startet **Hintergrunddienst starten** einen Durchlauf.
-Der Dienst lädt die gespeicherte, durchsuchbare Qualitätsliste und baut daraus
-einen nach Qualität sortierten Index im Speicher. Eine vollständige
-Bestandsaufnahme läuft nur, wenn noch keine Liste vorhanden ist. Unter den
-Katalogbildern mit **Rastergates verfehlt** jeweils der kleinste MSE des
-schlechteren Renderers gewählt; bei Gleichstand entscheidet der Dateiname.
-Bestandene und reservierte Bilder, Quellkonflikte, fehlende oder ungültige
-Messwerte und Bilder ohne Beschreibung werden ausgeschlossen.
+In der Katalogansicht startet **Hintergrunddienst starten** die fortlaufende
+Konvertierung aus der gespeicherten Liste. Pro Auswahl wird eine von drei
+Gruppen mit Wahrscheinlichkeit 1/3 gewählt:
 
-Der Dienst verwendet den gewöhnlichen Konvertierungsweg mit dem ausgewählten
-Suchprofil und einem frischen Suchseed. Laufende manuelle Konvertierungen oder
-Workbench-Läufe werden abgewartet. Nach jedem Versuch wird die Rangliste neu
-ausgewertet. Nach drei erfolglosen Versuchen innerhalb einer Runde wird ein
-Bild zurückgestellt. Sobald alle verbleibenden bewertbaren offenen Bilder
-ebenfalls drei Fehlversuche haben, werden sämtliche Markierungen und
-Fehlversuchszähler aufgehoben; die nächste Runde beginnt automatisch.
-Bestandene Bilder scheiden sofort aus der Auswahl aus. Der Dienst wiederholt
-die Runden bis zum Stopp oder bis keine bewertbaren offenen Bilder übrig sind.
-Rundennummer und Fehlversuchszähler bleiben bei Stopp und Serverneustart
-erhalten; ein manueller Start setzt die aktuelle Runde fort. Ein abgebrochener
-Versuch zählt nicht als Fehlversuch.
+- **Knapp verfehlt:** kleinstes MSE des schlechteren Renderers unter den
+  Bildern mit verfehlten Rastergates und vollständigen Messwerten.
+- **Bereits bestanden:** zufälliges Bild mit erfüllten Rastergates oder manueller Freigabe.
+- **Zufällig noch offen:** zufälliges noch nicht bestandenes Bild, auch ohne SVG
+  oder mit fehlgeschlagener Messung.
+
+Innerhalb der beiden Zufallsgruppen sind alle verfügbaren Bilder gleich wahrscheinlich.
+Leere Gruppen entfallen; die verfügbaren Gruppen teilen die Wahrscheinlichkeit gleich.
+Reservierte Prüfbilder, Quellkonflikte, Hilfsbilder und Bilder ohne Beschreibung
+werden nicht gewählt. Ungültige Referenzen werden bis zum nächsten Start ausgelassen.
+Nach drei erfolglosen Versuchen wird ein offenes Bild bis zur nächsten Runde
+zurückgestellt. Haben alle offenen Bilder drei Fehlversuche, beginnt eine neue Runde.
+Rundennummer und Fehlversuchszähler bleiben bei Stopp und Neustart erhalten.
+Abgebrochene Versuche zählen nicht als Fehlversuche. Bestandene Bilder bleiben
+in der Zufallsgruppe verfügbar; der Dienst läuft daher auch ohne offene Bilder
+bis zum Stopp weiter. Neue Versuche löschen keine älteren Erfolge oder Freigaben.
+
+Die **Kurzzusammenfassung** in der Dienstkarte zeigt Gesamtzähler je Auswahlgruppe
+und Suchprofil (Versuche, bestanden, nicht bestanden, ungeprüft). Ein JSON-Download
+enthält zusätzlich die letzten 100 Versuche mit Dateiname, Zeitpunkt, Job-ID,
+Ausgangsstatus, altem/neuem MSE, Laufzeit, Suchseed und Abbruchgrund der Suche,
+soweit vorhanden. Sie liegt im Feld `experiment_summary` der Datei
+`conversion-service/state.json` im Katalogdatenverzeichnis, wird atomar mit dem
+Versuchsergebnis gespeichert und überlebt Dienst- und Serverneustarts.
+Die Zusammenfassung enthält keine Bilder, SVGs oder ausführlichen Protokolle;
+auch nach vielen Versuchen bleibt sie klein. Die bestehende Speicherung der
+Aufträge und SVG-Kandidaten ist davon unabhängig.
+Ein Erfolg zählt nur, wenn das neue SVG beide Rasterprüfungen erfüllt.
+Ungeprüfte Ergebnisse werden getrennt gezählt. Die unterschiedlich schwierigen
+Auswahlgruppen erlauben keinen direkten Erfolgsvergleich der Konvertierungsalgorithmen.
 
 Jeder neue SVG-Kandidat bleibt unter
 `artifacts/converted_images/catalog_background_svgs/<job-id>/<bildname>.svg`
@@ -180,7 +193,7 @@ bleiben erhalten. Nach jedem Versuch wird ausschließlich der neue SVG-Kandidat
 gegen sein Original mit beiden Renderern gemessen. Andere Bilder und SVGs
 werden dabei weder eingelesen noch neu gemessen. Der gespeicherte Listeneintrag,
 die Gesamtzähler und der Qualitätsindex werden aktualisiert; bestandene Bilder
-sind damit abgehakt. Ohne erzeugtes SVG entfällt die Messung ganz. Die Oberfläche
+bleiben damit als bestandene Vergleichsbilder verfügbar. Ohne erzeugtes SVG entfällt die Messung ganz. Die Oberfläche
 bleibt über Dateiname, Beschreibung, Qualitätsfilter und MSE-Sortierung durchsuchbar.
 Nur die bestehende Prüfung mit beiden
 Renderern entscheidet über **Rastergates erfüllt**.
