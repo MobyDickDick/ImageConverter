@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import re
 import math
+from copy import deepcopy
+from functools import lru_cache
 from xml.etree import ElementTree as ET
 
 
@@ -95,6 +97,9 @@ def normalize_description(description: str, *, orientations: bool = False) -> st
         part = re.sub(r'\brunde[nrms]?\s+((?:(?:(?:hell|dunkel)?(?:grau|blau|rot|grün|gelb|weiß|weiss|orange|violett)|einfarbig|gefüllt)[enrms]?\s+)+)scheibe\b',
                       r'\1Kreisscheibe', part, flags=re.IGNORECASE)
         replacements = (
+            # Resolve the possessive subject before canonical head directions.
+            (r'\b(?:die\s+)?spitze\s+des\s+(link|recht)en\s+dreiecks\s+(?:geht|zeigt)\s+nach\s+(oben|unten)\b',
+             r'das \1e Dreieck mit Spitze nach \2'),
             # Common triangle spellings and a head-direction synonym. Keep
             # quoted labels untouched, just like the rest of this vocabulary.
             (r'\b(?:dreick|dreiek)(e)?\b', r'Dreieck\1'),
@@ -177,6 +182,20 @@ def arrow_side_colors(description: str, side: str) -> set[str]:
 
 
 def description_assertions(description: str) -> dict:
+    """Compile text once; every caller owns an independently mutable contract."""
+    text = str(description or '')
+    if len(text) > 65536:
+        return _compile_description_assertions(text)
+    return deepcopy(_cached_description_assertions(text))
+
+
+@lru_cache(maxsize=64)
+def _cached_description_assertions(description):
+    # Text only, process-local: no pixels, fitted geometry or catalog state.
+    return _compile_description_assertions(description)
+
+
+def _compile_description_assertions(description):
     from src.iCCModules.imageCompositeConverterSvgComponents import parse_components
     if parse_components(description):
         # An explicit SVG list names the complete inventory directly. Geometry
@@ -526,6 +545,35 @@ def _validate_explicit_counts(root, claims):
             actual = sum(e.tag.rsplit('}',1)[-1]==assertion['kind'] for e in nodes)
         if actual!=assertion['count']:
             raise DescriptionRejected(f"object_count:{assertion['kind']}:{assertion['count']}:{actual}")
+
+
+def validate_supported_svg_assertions(svg, assertions):
+    """Validate every translated condition; return explicit gaps for a draft.
+
+    This does not grant description approval. Inventory errors and broken known
+    geometry still raise, exactly as in the strict public validator.
+    """
+    from copy import deepcopy
+    claims, gaps = assertions, []
+    for _ in range(3):
+        try:
+            validate_svg_assertions(svg, claims)
+            return gaps
+        except DescriptionRejected as exc:
+            reason = str(exc)
+            prefix = 'primitive_relation:description_scene:'
+            if not reason.startswith(prefix):
+                raise
+            gap = reason[len(prefix):]
+            if not gap.startswith(('uncompiled_relations:', 'unsupported_overlap_')) or reason in gaps:
+                raise
+            claims = deepcopy(claims)
+            scene = claims['description_scene']
+            scene['uncompiled_relations'] = []
+            if gap.startswith('unsupported_overlap_'):
+                scene['relations'] = [r for r in scene['relations'] if r['kind'] != 'partial_overlap_group']
+            gaps.append(reason)
+    raise DescriptionRejected('unsupported_description_checks')
 
 
 def validate_svg_assertions(svg: str, assertions: dict | None) -> None:

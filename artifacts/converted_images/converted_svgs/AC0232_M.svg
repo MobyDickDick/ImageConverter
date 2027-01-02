@@ -1,1 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="45" height="30" viewBox="0 0 45 30"><defs><linearGradient id="wings" gradientUnits="userSpaceOnUse" x1="1.5" y1="29.5" x2="23.758421221807897" y2="0.5"><stop offset="0%" stop-color="#bebcbc"/><stop offset="100%" stop-color="#c4c3c3"/></linearGradient></defs><rect width="45" height="30" fill="#ffffff"/><line x1="15.08704" y1="14.93415" x2="24.15842" y2="14.93415" stroke="#808080" stroke-width="2.25000"/><path d="M 15.08704 14.93415 L 1.79119 8.00000 L 1.79119 22.12500 Z" fill="url(#wings)" stroke="#959696" stroke-width="1.37500" stroke-linejoin="round"/><path d="M 15.08704 14.93415 L 7.54167 -0.62500 L 22.50530 -0.62500 Z" fill="url(#wings)" stroke="#959696" stroke-width="1.37500" stroke-linejoin="round"/><path d="M 15.08704 14.93415 L 8.25535 28.99984 L 21.67641 28.99984 Z" fill="url(#wings)" stroke="#959696" stroke-width="1.37500" stroke-linejoin="round"/><circle cx="33.65806" cy="14.93415" r="9.49964" fill="#eeefef" stroke="#818281" stroke-width="1.58129"/><text x="34.04391" y="21.00000" text-anchor="middle" font-family="Arial" font-weight="700" font-size="14.85000" fill="#676464">M</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="45" height="30" viewBox="0 0 71.440582 48.921967" data-primitive-scene="1" overflow="hidden" version="1.1" id="svg6">
+  <defs id="defs6">
+    <linearGradient id="triangle_0_paint" x1="37.50114" y1="3.70115" x2="11.50064" y2="25.41132" gradientTransform="scale(1.038555,0.96287633)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#a8a8a8" id="stop1" />
+      <stop offset="1" stop-color="#bcbcbc" id="stop2" />
+    </linearGradient>
+    <linearGradient id="triangle_1_paint" x1="51.82424" y1="25.89797" x2="24.237844" y2="23.572975" gradientTransform="scale(0.97256878,1.0282049)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#a8a8a8" id="stop3" />
+      <stop offset="1" stop-color="#dadada" id="stop4" />
+    </linearGradient>
+    <linearGradient id="triangle_2_paint" x1="13.343525" y1="13.288423" x2="12.919323" y2="38.622356" gradientTransform="scale(1.0302509,0.97063736)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#a8a8a8" id="stop5" />
+      <stop offset="1" stop-color="#ffffff" id="stop6" />
+    </linearGradient>
+  </defs>
+  <g transform="matrix(0.9844101820 0.0000000000 0.0000000000 0.9844101820 0.7718680443 0.1945074322)"><circle cx="-24.554272" cy="54.14809" r="15.97207" id="circle_0" fill="#e6e6e6" stroke="#838383" stroke-width="2.64084" stroke-linejoin="round" transform="matrix(6.083541699217616e-17 -0.9935177560506776 0.9935177560506776 6.083541699217616e-17 0.35100112876986467 0.15916678110201637)" />
+  <polygon points="36.845636,3.05477 25.0575,25.19327 13.17405,3.0498173" id="triangle_0" fill="url(#triangle_0_paint)" stroke="#949494" stroke-width="2.20804" stroke-linejoin="round" transform="rotate(-90,23.832988,25.778788)" />
+  <polygon points="47.933809,36.848154 25.0575,25.19327 47.933804,13.538376" id="triangle_1" fill="url(#triangle_1_paint)" stroke="#a5a5a5" stroke-width="1.92303" stroke-linejoin="round" transform="rotate(-90,23.832988,25.778788)" />
+  <polygon points="2,14.40743 25.0575,25.19327 2,35.94674" id="triangle_2" fill="url(#triangle_2_paint)" stroke="#959595" stroke-width="2.62038" stroke-linejoin="round" transform="rotate(-90,23.832988,25.778788)" />
+  <line x1="39.52469" y1="24.554271999999997" x2="23.247466999999997" y2="24.554271999999997" id="line_0" fill="#808080" stroke="#848484" stroke-width="3.99762" stroke-linejoin="round" />
+  <text id="label_0" x="51.391888" y="33.924046" text-anchor="middle" font-family="Arial" font-weight="700" font-size="22.7283px" fill="#565656" transform="matrix(1.0720673015603552 0.0 0.0 0.9718410527529798 -1.1175479224171894 -0.5088810866188217)" stroke-width="1.0503">M</text>
+</g></svg>

@@ -10,6 +10,23 @@ const ready = {id:'original', name:'image.png', description:'Ein Kreis.', profil
   width:32, height:24, status:'ready', search_seed:'9007199254740993'};
 const running = {...ready, id:'retry', status:'running'};
 
+test('cleanup control is present and reports the real cleanup response', async () => {
+  const html=fs.readFileSync(path.join(__dirname,'../web/index.html'),'utf8');
+  assert.match(html,/id="cleanup-storage"/);
+  assert.match(html,/id="cleanup-status"/);
+  const calls=[];
+  const h=harness((url,options) => {
+    calls.push(url);
+    return {saved_bytes:2500000,result_budget_full:true};
+  });
+  h.load();
+  await h.element('cleanup-storage').listeners.click();
+  assert.ok(calls.includes('/api/storage/cleanup'));
+  assert.match(h.element('cleanup-status').textContent,/2\.50 MB/);
+  assert.match(h.element('cleanup-status').textContent,/weiterhin voll/);
+  assert.equal(h.element('cleanup-storage').disabled,false);
+});
+
 test('replacing a sample in the same job refreshes its image by content revision', () => {
   const h = harness(); h.load();
   h.context.job = {...ready, sample:true, sample_pending:true, sample_name:'same.svg', sample_revision:'first'};
@@ -115,6 +132,22 @@ function harness(respond = () => []) {
       vm.runInContext('currentSvgReuse = true', context);
     }, context};
 }
+
+test('KONS-03 statement register is visible without a raster report and becomes stale after edits', () => {
+  const h = harness(); h.load();
+  h.element('description').value = ready.description;
+  h.context.job = {...ready, description_contract: {original_text:ready.description,
+    overall_approval:false, statements:[{text:'Ein Kreis.',understood:'yes',implemented:'unchecked',checked:'open',unknown_terms:[]}]}};
+  h.run('renderDescriptionCheck(job)');
+  const box = h.element('description-check');
+  assert.equal(box.hidden, false);
+  assert.match(box.children[0].textContent, /Verstanden → umgesetzt → geprüft/);
+  assert.match(box.children[1].textContent, /ja → ungeprüft → offen/);
+  h.element('description').value = 'Zwei Kreise.';
+  h.run('renderDescriptionCheck(job)');
+  assert.equal(box.children.length, 0);
+  assert.match(box.textContent, /keine aktuelle Prüfung/);
+});
 
 test('live drafts can be saved during a search without stopping it', async () => {
   const h = harness(() => ({saved:true, path:'chosen.svg'})); h.load();

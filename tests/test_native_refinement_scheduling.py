@@ -22,6 +22,7 @@ def test_native_dispatch_preserves_legacy_phases_and_reaches_matching_constructi
     from src import imageConverterNativeRefinement as native
     from src import imageConverterDraftSearch as draft
     from src import imageConverterSampleTriangles as triangles
+    from src import imageConverterSampleTranslation as translation
     from src import imageConverterSampleCircleTriangle as circle_triangle
     from src.iCCModules import imageCompositeConverterAdaptiveSearch as adaptive
     from src.iCCModules import imageCompositeConverterSearchPortfolio as portfolio
@@ -88,6 +89,9 @@ def test_native_dispatch_preserves_legacy_phases_and_reaches_matching_constructi
             clock.now += 5
         return complete
     monkeypatch.setattr(lines,'fit_native_lines',stage('lines'))
+    placements = []
+    monkeypatch.setattr(translation,'fit_translations',
+                        lambda *args,deadline,**kwargs: placements.append((clock.now,deadline)))
     monkeypatch.setattr(triangles,'fit_triangles',stage('triangles'))
     monkeypatch.setattr(circle_triangle,'fit_template',stage('circle_triangle'))
     def search(*args,deadline,**kwargs):
@@ -124,6 +128,7 @@ def test_native_dispatch_preserves_legacy_phases_and_reaches_matching_constructi
     legacy = [e for e in events if e[0] in expected]
     assert [e[0] for e in legacy]==expected
     assert legacy[0]==('alignment',0.,75.)
+    assert placements == [(30., pytest.approx(50.825))]
     assert legacy[2]==('lines',30.,44.875)
     assert legacy[3]==('triangles',35.,62.25)
     assert legacy[4]==('circle_triangle',40.,89.5)

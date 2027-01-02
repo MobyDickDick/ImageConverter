@@ -42,7 +42,8 @@ def digest(data):
 
 
 def read_json(path, default=None):
-    return json.loads(path.read_text(encoding='utf-8-sig')) if path.is_file() else default
+    from src.iCCModules.imageCompositeConverterStorage import read_json_document
+    return read_json_document(path, default)
 
 
 def inside(root, path):
@@ -383,7 +384,7 @@ def update_candidate(root, payload, filename, svg, *, measure):
     return payload['rows'], summary
 
 
-def write_report(root, output, rows, summary, metadata):
+def write_report(root, output, rows, summary, metadata, *, standalone_html=True):
     from tools.catalog_inventory_html import render_catalog_html
     output.mkdir(parents=True, exist_ok=True)
     linked = []
@@ -396,11 +397,24 @@ def write_report(root, output, rows, summary, metadata):
             row['evidence_url'] = quote(os.path.relpath(root/row['archive']['evidence'], output).replace('\\', '/'), safe='/')
         linked.append(row)
     payload = dict(summary=summary, labels=LABELS, rows=linked)
-    (output/'manifest.json').write_text(json.dumps(payload, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
+    manifest = json.dumps(payload, ensure_ascii=False, separators=(',', ':'))+'\n'
+    html = render_catalog_html((Path(__file__).parent/'templates/catalog_inventory.html').read_text(encoding='utf-8'), payload) if standalone_html else ''
+    from src.iCCModules.imageCompositeConverterStorage import ensure_capacity
+    data = manifest.encode('utf-8')
+    compressed = not standalone_html and len(data) > 1_000_000
+    if compressed:
+        import gzip
+        data = gzip.compress(data, mtime=0)
+    ensure_capacity(output, additional=len(data) + len(html.encode('utf-8')) + 256_000)
+    target = output / ('manifest.json.gz' if compressed else 'manifest.json')
+    temporary = target.with_suffix(target.suffix + '.tmp')
+    temporary.write_bytes(data)
+    temporary.replace(target)
+    (output / ('manifest.json' if compressed else 'manifest.json.gz')).unlink(missing_ok=True)
     (output/'summary.json').write_text(json.dumps(summary, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
     (output/'sources.json').write_text(json.dumps(metadata, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
-    template = (Path(__file__).parent/'templates/catalog_inventory.html').read_text(encoding='utf-8')
-    (output/'index.html').write_text(render_catalog_html(template, payload), encoding='utf-8')
+    if standalone_html:
+        (output/'index.html').write_text(html, encoding='utf-8')
 
 
 def main():
@@ -411,6 +425,7 @@ def main():
     parser.add_argument('--force', action='store_true', help='Remeasure instead of reusing hash-identical checks')
     parser.add_argument('--cache', type=Path, help='Read a previous measurement cache; writes stay in --output')
     parser.add_argument('--progress-file', type=Path, help='Atomically publish current measurement counts')
+    parser.add_argument('--no-html', action='store_true', help='GUI: store one JSON report without a duplicated standalone HTML table')
     parser.add_argument('--render-only', action='store_true', help='Rebuild the HTML from the saved manifest without new measurements')
     parser.add_argument('--update-manifest', type=Path, help='Update only one candidate in this saved catalog')
     parser.add_argument('--filename', help='Catalog filename for --update-manifest')
@@ -448,7 +463,7 @@ def main():
         metadata = read_json(args.update_manifest.parent/'sources.json', {})
         metadata.setdefault('measurement_cache', str((args.update_manifest.parent/'measurements.json').resolve()))
         summary['elapsed_seconds'] = round(time.monotonic()-started, 3)
-        write_report(root, output, rows, summary, metadata)
+        write_report(root, output, rows, summary, metadata, standalone_html=not args.no_html)
         if args.progress_file:
             publish_progress(args.progress_file, dict(completed=1, total=1, measured=1, cached=0,
                 elapsed_seconds=round(time.monotonic()-started, 3)))
@@ -483,8 +498,10 @@ def main():
     summary['elapsed_seconds'] = round(time.monotonic()-started, 3)
     metadata.update(description_source_sha256=digest((root/'artifacts/images_to_convert/Finale_Wurzelformen_V3.xml').read_bytes()),
         archive_index_sha256=digest((root/'artifacts/satisfactory_conversions/index.json').read_bytes()))
-    write_report(root, output, rows, summary, metadata)
-    (output/'measurements.json').write_text(json.dumps(cache, ensure_ascii=False)+'\n', encoding='utf-8')
+    write_report(root, output, rows, summary, metadata, standalone_html=not args.no_html)
+    cache_text = json.dumps(cache, ensure_ascii=False, separators=(',', ':'))+'\n'
+    # This is an optional acceleration cache, never the quality evidence.
+    (output/'measurements.json').write_text(cache_text if len(cache_text.encode('utf-8')) <= 2_000_000 else '{}\n', encoding='utf-8')
     print(json.dumps(summary, ensure_ascii=False, indent=2))
     return 0
 

@@ -112,7 +112,8 @@ def test_gui_sample_conversion_uses_the_whole_assembly(tmp_path, monkeypatch):
         started = manager.start(uploaded['id'], (FIXTURES/'description.txt').read_text(encoding='utf-8'), 'quick')
         manager.threads[-1].join(timeout=60)
         result = manager.snapshot(started['id'])
-        assert result['status'] == 'done' and result['quality'] == 'passed', result
+        from tests.export_assertions import assert_measured_export
+        assert_measured_export(result)
         assert result['sample_report']['stop_reason'] in {'sample_alignment_accepted', 'native_search_accepted'}
         assert result['project_save']['status'] == 'saved'
         assert result['sample_report']['alignment'] is not None

@@ -1,5 +1,14 @@
 # Roadmap für nachvollziehbare und zuverlässige Konvertierungen
 
+## Konsolidierung vom 30.12.2026
+
+Für die nächste Umsetzung gilt die [Aufgabenführung KONS-00 bis KONS-07](konvertierung_aufgaben_2026-12-30.md)
+mit [gemeinsamem Konzept](konvertierung_neukonzept_2026-12-30.md) und
+[Bestandsaufnahme der bisherigen Versuche](konvertierung_versuche_2026-12-30.md).
+Sie führt die untenstehenden KATALOG-Pakete weiter, ergänzt deren fehlende
+Abnahmen und hat bei der Reihenfolge Vorrang. Historische Ergebnisse werden
+nicht als aktuelle Freigabe übernommen; Stabilisierung bleibt Voraussetzung.
+
 ## Konkretisierung vom 13.12.2026
 
 Für die nächsten Umsetzungen gilt die

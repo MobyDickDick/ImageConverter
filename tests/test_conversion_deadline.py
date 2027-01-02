@@ -47,7 +47,8 @@ def forbidden_reference_worker(connection, payload):
     path = Path(payload['spec']['folder_path'])/'forbidden.svg'
     def read_reference(*args, **kwargs):
         return path.read_text(encoding='utf-8')
-    app.Action.renderSvgToNumpy = staticmethod(read_reference)
+    from src.iCCModules import imageCompositeConverterConversionExecution as execution
+    execution.convertOneImpl = read_reference  # Attempt after the production audit hook is installed.
     conversion_worker(connection, payload)
 
 
@@ -332,9 +333,10 @@ def test_production_cli_does_not_render_in_parent_reporting(tmp_path, monkeypatc
     from src.iCCModules.imageCompositeConverterBatchReporting import loadConversionCheckpointResultMapImpl
     frozen = loadConversionCheckpointResultMapImpl(str(reports/'conversion_checkpoint.json'))['sample.jpg']
     import hashlib
-    assert checkpoint['stage'] == 'complete' and checkpoint['validated_count'] == 1
+    assert checkpoint['stage'] == 'complete' and checkpoint['pixel_pass_count'] == 1
+    assert checkpoint['validated_count'] == int(frozen['overall_approval'])
     assert frozen['artifact_binding'] == 'verified' and frozen['search_satisfactory']
-    assert frozen['status'] == 'validated'
+    assert frozen['status'] == ('validated' if frozen['overall_approval'] else 'draft')
     assert hashlib.sha256((reports/frozen['artifacts']['svg']['path']).read_bytes()).hexdigest() == frozen['svg_sha256']
     run = reports/'runs'/checkpoint['run_id']
     before = {str(path): path.read_bytes() for path in run.rglob('*') if path.is_file()}

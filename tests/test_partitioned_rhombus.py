@@ -129,7 +129,8 @@ def test_real_gui_worker_converts_anonymous_upload_without_template(tmp_path,mon
         started=jobs.start(job['id'],DESCRIPTION,'normal',seed=2026,use_current_svg=False)
         jobs.threads[-1].join(timeout=135)
         result=jobs.snapshot(started['id'])
-        assert result['status']=='done' and result['quality']=='passed',result
+        from tests.export_assertions import assert_measured_export
+        assert_measured_export(result)
         assert result['description']==DESCRIPTION
         validate_svg_assertions((jobs.folder(result['id'])/'result.svg').read_text(encoding='utf-8'),description_assertions(DESCRIPTION))
         assert result['project_save']['status']=='saved'

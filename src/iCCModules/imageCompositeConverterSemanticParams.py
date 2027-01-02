@@ -21,6 +21,9 @@ def makeBadgeParamsImpl(
     monolith can delegate with a thin compatibility wrapper.
     """
 
+    from .imageCompositeConverterSearchPortfolio import settings
+    if (settings() or {}).get('two_input_only'):
+        return None  # Catalog names are metadata, never geometry defaults.
     name = str(get_base_name_fn(base_name)).upper()
 
     def _annotate(params):

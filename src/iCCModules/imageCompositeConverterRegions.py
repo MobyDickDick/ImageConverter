@@ -139,7 +139,9 @@ def analyzeRangeImpl(
     cv2_module,
     np_module,
 ) -> str:
+    from src.iCCModules.imageCompositeConverterStorage import ensure_capacity
     out_root = output_root or os.path.join(default_output_root_fn(), "annotated")
+    ensure_capacity(out_root)
     annotated_dir = os.path.join(out_root, "annotated_pngs")
     reports_dir = os.path.join(out_root, "reports")
     os.makedirs(annotated_dir, exist_ok=True)
@@ -162,6 +164,7 @@ def analyzeRangeImpl(
             continue
         regions = detect_regions_fn(img)
         annotated = annotate_regions_fn(img, regions)
+        ensure_capacity(out_root, additional=int(getattr(annotated, "nbytes", 0)))
         cv2_module.imwrite(os.path.join(annotated_dir, f"{stem}_annotated.png"), annotated)
         report_rows.append({"filename": filename, "status": "ok", "regions": regions})
 

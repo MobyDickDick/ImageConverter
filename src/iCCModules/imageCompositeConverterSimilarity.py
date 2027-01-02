@@ -43,6 +43,34 @@ class SimilarityDescription:
     references: tuple[dict[str, str], ...] = ()
 
 
+def referenced_descriptions(text, descriptions, *, base_name=None):
+    """Keep the transitive text dependencies, without copying the full catalog.
+
+    Use exactly the resolver's lookup rules. Missing/cyclic references are
+    still passed to the resolver for its normal error, never silently expanded.
+    """
+    lookup = {key.casefold(): (key, value) for key, value in descriptions.items()}
+    selected, pending = {}, [text]
+    while pending:
+        value = pending.pop()
+        unquoted = _outside_quotes(value)
+        matches = list(_REFERENCE.finditer(unquoted))
+        alias = _ALIAS.match(unquoted)
+        if alias:
+            matches.append(alias)
+        for match in matches:
+            requested = match['name']
+            stem = re.sub(r'\.(?:svg|jpe?g|png|bmp|webp|tiff?)$', '', requested, flags=re.I)
+            found = lookup.get(requested.casefold()) or lookup.get(stem.casefold())
+            if found is None and base_name:
+                found = lookup.get(base_name(stem).casefold())
+            if found and found[0] not in selected:
+                key, donor = found
+                selected[key] = donor
+                pending.append(donor)
+    return selected
+
+
 def _outside_quotes(text: str) -> str:
     return _QUOTED.sub(lambda m: ' '*len(m[0]), text)
 

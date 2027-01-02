@@ -1,0 +1,41 @@
+{
+  "case_id": "fused_05",
+  "width": 200,
+  "height": 200,
+  "description": "ein Kreis und zwei Rechtecke. Alle Formen sind einfarbig gefüllt. Die Formen überdecken sich teilweise. Ohne Text oder Zeichen. Vor einem weißen Hintergrund. Eine Form liegt getrennt.",
+  "expected_objects": [
+    {
+      "kind": "rectangle",
+      "bbox": [
+        79.1794107312516,
+        42.82915924255065,
+        65.6411785374968,
+        74.3416815148987
+      ],
+      "parent": null
+    },
+    {
+      "kind": "rectangle",
+      "bbox": [
+        48.12204633981524,
+        85.20391770604292,
+        68.28256210845055,
+        74.3416815148987
+      ],
+      "parent": 0
+    },
+    {
+      "kind": "circle",
+      "bbox": [
+        26.618497327318234,
+        30.618497327318238,
+        26.763005345363528,
+        26.763005345363528
+      ],
+      "parent": null
+    }
+  ],
+  "reference_svg": "references/fused_05.svg",
+  "input_sha256": "4f5f26d36b06891faec6dea68d4a619e6e5a5a977b6908b57db9d69814cea0b8",
+  "reference_svg_sha256": "15a8d3b363ce21c53c9475073427a17b1da1a93848084fb3bc05de5a479f620f"
+}

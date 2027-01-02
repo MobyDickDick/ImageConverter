@@ -25,6 +25,31 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def persistent_model_evidence(row):
+    """A pixel pass is not approval of the supplied description."""
+    approved = (row.get('search_satisfactory') is True and row.get('overall_approval') is True
+                and row.get('status') == 'validated')
+    draft = (row.get('search_satisfactory') is True and row.get('overall_approval') is False
+             and row.get('status') == 'draft')
+    return dict(model_confirmed=approved, native_pixel_draft=draft,
+        native_certificate=dict(status=row.get('status'), overall_approval=row.get('overall_approval'),
+            svg_sha256=row.get('svg_sha256'), source_file_sha256=row.get('source_file_sha256'),
+            full_scene_validations=(row.get('search_control') or {}).get('full_scene_validations', 0)))
+
+
+def validate_native_certificate(row, svg, source):
+    proof = row.get('native_certificate') or {}
+    approved = row.get('model_confirmed') is True
+    draft = row.get('native_pixel_draft') is True
+    validations = proof.get('full_scene_validations')
+    if (approved == draft or proof.get('status') != ('validated' if approved else 'draft')
+            or proof.get('overall_approval') is not approved
+            or type(validations) is not int or validations <= 0
+            or proof.get('svg_sha256') != digest(svg)
+            or proof.get('source_file_sha256') != digest(source)):
+        raise AssertionError('Missing native model certificate: '+row.get('case_id', 'unknown'))
+
+
 def local_regions(image, raster, regions):
     checks = []
     for region in regions:
@@ -251,14 +276,11 @@ def evaluate_cli(inputs, output, seconds=8., max_seconds=10., modes=('off', 'com
                 if result_map.exists():
                     rows = json.loads(result_map.read_text(encoding='utf-8'))
                     row = next(iter(rows.values()), {})
-                    result['model_confirmed'] = row.get('search_satisfactory', False)
+                    result.update(persistent_model_evidence(row))
                     result['continuation'] = (row.get('params') or {}).get('vector_continuation')
                     result['compatibility_draft'] = (row.get('params') or {}).get('native_compatibility_draft')
                     selection = (row.get('params') or {}).get('model_selection') or {}
                     result['model_selection'] = {k: selection.get(k) for k in ('state', 'selected_model')}
-                    result['native_certificate'] = dict(status=row.get('status'),
-                        svg_sha256=row.get('svg_sha256'), source_file_sha256=row.get('source_file_sha256'),
-                        full_scene_validations=(row.get('search_control') or {}).get('full_scene_validations', 0))
                 if result.get('output_svg') and not result.get('model_confirmed'):
                     # Unknown frozen prose cannot certify a model. This legacy
                     # ablation independently measures its explicitly unconfirmed
@@ -332,15 +354,11 @@ def validate_cli_results(inputs, output, manifest, results):
         svg=path.read_text(encoding='utf-8')
         raster=render_librsvg(svg,case['width'],case['height'])
         relations=check_relations(svg)
-        if row.get('model_confirmed'):
-            # A fully certified native model can supersede a historical draft.
-            # Its certificate and original source claims must both remain valid.
-            proof = row.get('native_certificate') or {}
+        if row.get('model_confirmed') or row.get('native_pixel_draft'):
+            # Both states require bound, checked native geometry. A pixel-only
+            # draft remains explicitly unapproved; it cannot confirm a model.
             source = output/'combined'/case['case_id']/'input'/(case['case_id']+'.png')
-            if (proof.get('status') != 'validated' or not proof.get('full_scene_validations')
-                    or proof.get('svg_sha256') != digest(path)
-                    or proof.get('source_file_sha256') != digest(source)):
-                raise AssertionError('Missing native model certificate: '+case['case_id'])
+            validate_native_certificate(row, path, source)
             description = (inputs/case['case_id']/'description.txt').read_text(encoding='utf-8')
             resolved = resolve_catalog_similarity_description(description, Path(__file__).resolve().parents[1])
             validate_svg_assertions(svg, description_assertions(resolved.text))

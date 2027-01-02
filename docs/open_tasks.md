@@ -1,5 +1,14 @@
 # Open Tasks
 
+## Aktuelle Aufgabenführung vom 30.12.2026
+
+Die [konsolidierte Aufgabenliste KONS-00 bis KONS-07](konvertierung_aufgaben_2026-12-30.md)
+führt die nächste Umsetzung. Sie ordnet die bisherigen KATALOG-Pakete zu und
+ergänzt Eingabegrenze, Strategieauswertung, verbindliche Vorlagenpflege und
+selbstständige Anpassbarkeit. Die vorhandene Stabilisierung bleibt Voraussetzung.
+Die folgenden älteren Reihenfolgen sind historische Konkretisierungen; ihre
+offenen Anforderungen bleiben über die Zuordnung erhalten.
+
 This checklist only tracks work that is actionable for the ImageConverter in the
 current repository snapshot. Older unrelated language/compiler/runtime tasks were removed so the list stays
 focused on the actual project scope.

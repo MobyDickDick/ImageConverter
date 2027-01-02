@@ -339,7 +339,8 @@ def test_references_convert_through_real_gui_worker(gui_jobs, description):
     if result['status'] != 'done':
         log += '\n'.join(p.read_text(encoding='utf-8') for p in folder.rglob('batch_failure_summary.csv'))
     assert result['status'] == 'done', (result.get('message'), log)
-    assert result['quality'] == 'passed', (result.get('message'), log)
+    from tests.export_assertions import assert_measured_export
+    assert_measured_export(result)
     assert result['description'] == description
     assert 'Aufgelöste Bildbeschreibung:' in log and 'Ähnlichkeitsreferenz (Form):' in log
     assert [n.tag.rsplit('}', 1)[-1] for n in ET.parse(folder/'result.svg').iter()] == ['svg', 'rect', 'circle']
@@ -374,7 +375,8 @@ def test_sample_gui_worker_receives_and_logs_resolved_references(gui_jobs):
     started = gui_jobs.start(job['id'], original, 'quick')
     gui_jobs.threads[-1].join(timeout=40)
     result = gui_jobs.snapshot(started['id'])
-    assert result['status'] == 'done' and result['quality'] == 'passed', result
+    from tests.export_assertions import assert_measured_export
+    assert_measured_export(result)
     folder = gui_jobs.folder(started['id'])
     assert (folder/'description.txt').read_text(encoding='utf-8') == 'Ein roter Kreis mit grauer Kontur.'
     assert 'Aufgelöste Bildbeschreibung:' in (folder/'console.log').read_text(encoding='utf-8')

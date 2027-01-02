@@ -1,0 +1,841 @@
+{
+  "schema": "conversion_success_inventory_v1",
+  "audit_created_at": "2026-12-30T14:05:18.767593+00:00",
+  "source_report_id": "391d4f99caef4572814a9cf2f28a7d3a",
+  "source_generated_at": "2026-12-30T13:53:33.639458+00:00",
+  "source_commit_at_audit": "43ebea2d70b7a759f886c74d247d209b68a048e7",
+  "source_report_sha256": {
+    "manifest.json": "bdc177764209821050c44ca52714377de9f61cfea27a71eb26225d50807d13e9",
+    "summary.json": "566223cb08516a71934822508348eb1e1bc1032c380530c643d45e2c86457708",
+    "sources.json": "ac18a8c5786a55c07ae3ec3696405951e33cfefa00b4a04f94bbba011bda1484"
+  },
+  "source_report_metadata": {
+    "versions": {
+      "python": "3.10.11",
+      "pymupdf": "1.26.7",
+      "opencv": "4.14.0",
+      "librsvg": "rsvg-convert version 2.62.3\n\nlibraries used:\n  cairo 1.18.4\n  pango 1.57.1\n  harfbuzz 14.2.1"
+    },
+    "source_sha256": {
+      "src/exploratory/__init__.py": "e83d40a42a2ba1b8882cf47e39bef72de0db7e841d19164c44d5b7f2746f4cc8",
+      "src/exploratory/adapters.py": "9b4537304e9045ee3ad6e768a1b413e3acf0ddd5af9b1de45ae9e5b10a9bcfb8",
+      "src/exploratory/engine.py": "1cf8f5263d7de34cfb0e170c57a4ea63419ba252930d545d1b461b06978fed31",
+      "src/exploratory/relations.py": "60563570f0ab560106556b1e3a26247be30a8c893822255e27f2aeb464688621",
+      "src/exploratory/scene.py": "38cb4297428eb6de65a7485d2541d38be79f561013a490992cdb1221b4370a84",
+      "src/function_tracer.py": "671f96c2360df66f31faa2071ad9e6ac7132996134c771e633d5ae235aa4ad9a",
+      "src/iCCModules/__init__.py": "252b6d8fc8ec83dcb514f335d03e5e19f98e7b76fc59a28a25b102b4b943b4da",
+      "src/iCCModules/imageCompositeConverterAc08Gate.py": "09819b8427bbe332b9ca6d716d7794fee4a7eb0df32a1a7f49ad2b6402f1e133",
+      "src/iCCModules/imageCompositeConverterAc08Reporting.py": "fd7e81484237072e97650d525e57a5f3a4157a0861150be875c375352867fb29",
+      "src/iCCModules/imageCompositeConverterAdaptiveSearch.py": "b502c536bc88f593b9b497ca402348a873924852496d071dd6956ae24c12dcf1",
+      "src/iCCModules/imageCompositeConverterAlarmBell.py": "c6a1650a4b4447e7680d018cfc9d72c0f3c5e85593c4df7586e1150bf9173dd3",
+      "src/iCCModules/imageCompositeConverterAlarmBellSearch.py": "d29227ace498410f02d8809deb2ea3e01255661b5888400ebab242f332a58c51",
+      "src/iCCModules/imageCompositeConverterArcShaft.py": "ca0946f75f2a3e329cd43a0fc33fc8b8dcd0eae7be8bd1b16d58e2981f20adcb",
+      "src/iCCModules/imageCompositeConverterArrowAssertions.py": "f5a5f0265925ba25f8856af53bf74cb79a35024b4a17edae2bc821f909bda544",
+      "src/iCCModules/imageCompositeConverterArrowPair.py": "0fb076e39fcfbb1658ae5d60d40e02a0adfc5f22c3e3da90e144759c1f45ccec",
+      "src/iCCModules/imageCompositeConverterAudit.py": "4bbc1c2f6ab82961b4064092049b3984bff3ff195363a864a3ca75c813a5deca",
+      "src/iCCModules/imageCompositeConverterAxialPanel.py": "9a1bdcc15fa4ca9d85666f97e461414b2450bac7fbd90acf9515a5b71c87d755",
+      "src/iCCModules/imageCompositeConverterAxialPanelSearch.py": "42bc104f7faeaa33f3bf4b5b2c540940248e3068e7209abba1fa071ec78f6011",
+      "src/iCCModules/imageCompositeConverterBatchReporting.py": "49d1aa542409e5af085a56f04942c97a8cdf8b1ea89c111ac941296f8b14bb04",
+      "src/iCCModules/imageCompositeConverterBatchRunState.py": "d06613bfa68ced9887d3a1f573bce600cc6b4d60734cebba38bedc8608bb16bc",
+      "src/iCCModules/imageCompositeConverterBestlist.py": "0f9116503d8f8f8e86ff5c3e77477ccb57cea348fcf30008b97576b12eed72a1",
+      "src/iCCModules/imageCompositeConverterCanvas.py": "4b086fa1e72098a9c7c65f95763b1eea5474da93d891bfca087d7866ae83c2ac",
+      "src/iCCModules/imageCompositeConverterChainTelemetry.py": "ef923d375a5817118b47e3bc281615e6a09dc536cbee27b4a51cda9f8f11c12d",
+      "src/iCCModules/imageCompositeConverterCheckboxCheckmark.py": "992b41fe845c1ccf92bb79e71d8924fa0815eced4e4207da252841079e811556",
+      "src/iCCModules/imageCompositeConverterCheckmark.py": "b7c676341537d347d0e88bbe18fdd39e4dd21583901de48c7746ea2d5a1a3762",
+      "src/iCCModules/imageCompositeConverterChevronPanel.py": "5c14029e12c52e16ed2a9391060a4074d7ff192c3828d26dacfa9853e7df2e71",
+      "src/iCCModules/imageCompositeConverterCircleLinework.py": "0cbb02f6bf8201874c3e9584028e1a80e4562ee46dc9507668711fa218fab833",
+      "src/iCCModules/imageCompositeConverterCli.py": "df6a827a1e471b5061c2104ececa429ec1f73e10018be097c84a44f64f6a3617",
+      "src/iCCModules/imageCompositeConverterColorUtils.py": "ff69f8250d04c07f97cfa8c95666f305ec891d5e5c32f70a3d10f5df42a001fd",
+      "src/iCCModules/imageCompositeConverterComponents.py": "11d16e3fff270b24e8af24b125e28dc39d2490800428448e4623ecc650489f7a",
+      "src/iCCModules/imageCompositeConverterCompositeSvg.py": "3c705b86489245b999db94f6bad3b5de2c13883af1573590e95335193a31e166",
+      "src/iCCModules/imageCompositeConverterConstructionVariants.py": "b982c8c9d165a755eba3349acaf1354b82ed62bc9efa28ade49726b69aa01283",
+      "src/iCCModules/imageCompositeConverterConversionComposite.py": "6861b4ac328de528856eb24710c49881674557c8ac2543aa0a3192303c4036b1",
+      "src/iCCModules/imageCompositeConverterConversionExecution.py": "0f87fd0cc68bcf0f6a0ab4fb48137f446e3bf6ac65136c82ae9d874a1ef9c39b",
+      "src/iCCModules/imageCompositeConverterConversionFinalization.py": "afad0ebf8c769fd8e7dfcb033dbe1d7ba2ae7ef4da3e30f9346c571db0281483",
+      "src/iCCModules/imageCompositeConverterConversionInitialPass.py": "aeed8ff2b2fb8746f3e1d3f7aa25dc11d02779ce50b50f12e0063a8c28c3dff4",
+      "src/iCCModules/imageCompositeConverterConversionInputs.py": "27cd79f365648328f4db4adf1b2db8ae9fc6a3c23a9c291fb214e1e364886630",
+      "src/iCCModules/imageCompositeConverterConversionQualityPass.py": "712cc6803467259b39ca6c270de4c24bd73b330eb6393802fc32a3441cda0fa3",
+      "src/iCCModules/imageCompositeConverterConversionReporting.py": "cf8e645153705626a442136f42c66be5f5c6030c00fca1612be6b89066d7f801",
+      "src/iCCModules/imageCompositeConverterConversionRows.py": "c42a57030e966584a9870bf85b63424c61fb38a7dd8fb20e212d3ba62415aeec",
+      "src/iCCModules/imageCompositeConverterCoreClasses.py": "1ecee60b8950bc04ce3d05daad678a76b8cc5bf541bc8b815e055aa961f558ef",
+      "src/iCCModules/imageCompositeConverterCrossedGradientPanel.py": "ca74a048f7673b7a6c192b147f848ef3e53ca65e75dfe724e5aea33300ccc261",
+      "src/iCCModules/imageCompositeConverterCrossPanelDisk.py": "ba7a04627f1c49adb392263b14619b7f197ce0026e07fc93b2b45f3f7a1d1cc1",
+      "src/iCCModules/imageCompositeConverterDashedRectangles.py": "da914b37f0d3b1182acd4a0b5cd27741ce149e4f65445298d81c78e4de6d1dff",
+      "src/iCCModules/imageCompositeConverterDeadline.py": "cea037e2ffd3e9167a7b4121dd391cec1b787c783cd4d7297ca61ec8ad8db92c",
+      "src/iCCModules/imageCompositeConverterDebugTrace.py": "e51a0ca100fb9709faeff49d365f01f66a215e368dc3ff577533a0af9e0ee244",
+      "src/iCCModules/imageCompositeConverterDependencies.py": "bbf94234230fc19b19d0c17879980021595fd58cc82edab94bb38864ed376163",
+      "src/iCCModules/imageCompositeConverterDependencyBootstrapRuntime.py": "f7b4f1384641ea9e68b25c931d096525acecd9306767e915e7ba2f0d10cef949",
+      "src/iCCModules/imageCompositeConverterDescriptionClauses.py": "fc71a8a1e0e8edf941f8bd1a379bfa2b60525ee12ccefa9c49cf708c2928e6fc",
+      "src/iCCModules/imageCompositeConverterDescriptionLanguage.py": "7369766a141d6237d2e68d3efc95c79d8d2855aeb82d2f9bccb72756ba78d6de",
+      "src/iCCModules/imageCompositeConverterDescriptionRegistration.py": "b2cea84e73f14893dcee6cf52d09737ec66f229d357666528ef3e78e548fc04f",
+      "src/iCCModules/imageCompositeConverterDescriptions.py": "4da5bcb3c7bf1e2681f2f423f2958dd2986b1c060a696906550f0deef4519de7",
+      "src/iCCModules/imageCompositeConverterDescriptionScene.py": "c37735003b92e4ca6d9fed99eac3f679e5d052bcf813e67b3c055cb1ff14a59c",
+      "src/iCCModules/imageCompositeConverterDiagonalCrossDisk.py": "a308ce1bd023d4a7c9ce3b97293730445bcf0a4ef8fe7fde6a555f12e182a649",
+      "src/iCCModules/imageCompositeConverterDiagonalCrossPanel.py": "807af69ed9ac65dd9b0c240a7900510bde7a05e77775bb736f90f8806c8403ec",
+      "src/iCCModules/imageCompositeConverterDiffing.py": "249a0cb8747470dbd522fd134457bd8f741a95753d56f38e0d57f4ef7ee1fb01",
+      "src/iCCModules/imageCompositeConverterDiskArrow.py": "df4cd3052cedad9740fc4832abaa8dbbdb17b391bdf4402a0bdd80c75a0a8858",
+      "src/iCCModules/imageCompositeConverterDotPanel.py": "e084296f60e70f92e51ed110a301f95a4f190574a4ade36823bb16407144bf3b",
+      "src/iCCModules/imageCompositeConverterDualArrowBadge.py": "edb842e192f0a26179d87c2a1440b3d8b87e0fac6f268aed1f529bae9c8fe064",
+      "src/iCCModules/imageCompositeConverterDualArrowRuntime.py": "7f69c8dc1ae23ae80c68e4c507e807d9aedeaf9e481d4a970dd6785c01958d79",
+      "src/iCCModules/imageCompositeConverterEarlyQualityGate.py": "23a096cec7ecce698d85d6253f221288c2e5f3ee6b7b994c937e5801fc17889d",
+      "src/iCCModules/imageCompositeConverterElementDecomposition.py": "758f56d645fcc60fd1436db308ac713997337537d4df7bd1e73636fe3e726102",
+      "src/iCCModules/imageCompositeConverterElementErrorMetrics.py": "d679cbcd7ecaa9b4f9bdb38b1c8f215fe291e7cfa0570477dbd323c243498fc3",
+      "src/iCCModules/imageCompositeConverterElementMasks.py": "51f298380224a3931043eb76744f84f79da453a9f5e9ed572492d553b8c65262",
+      "src/iCCModules/imageCompositeConverterElementValidation.py": "0e2a999f4ea4ed75609a2a09034c785efefe42e3bf070b84a4a6a205edb72659",
+      "src/iCCModules/imageCompositeConverterFallback.py": "c9741d2b4062ce1b2c2e0385aeeedadff00fdc21848963669d20ea5a39c23df9",
+      "src/iCCModules/imageCompositeConverterFallbackComposition.py": "7e7f695c4a47006b279351f345713d98b501e340e2424197e49682c8e906829f",
+      "src/iCCModules/imageCompositeConverterFallbackCurves.py": "d1a7c126c1496021e42f6908285482f674c9e04c06fed3c760d5b9a5a828186a",
+      "src/iCCModules/imageCompositeConverterFallbackGroups.py": "4d27b6c94cf6ce087c68a72541a93ecf5885924ee9229f099b761546c74547cd",
+      "src/iCCModules/imageCompositeConverterFallbackStructure.py": "bf1367d91b1965b012c031e8d3790396e5e7e208c0989844b4b9eaf199b3ae19",
+      "src/iCCModules/imageCompositeConverterFilledSymbols.py": "20eff60e0c5e75d536c030d4c9be27dc4e8768fc54ce258590d189e0a13ab5aa",
+      "src/iCCModules/imageCompositeConverterFlameDisk.py": "31f1fd052f4048f288a5c049cdc342fa2eb1495be27a7bcba65b78b626fffa2c",
+      "src/iCCModules/imageCompositeConverterFormMemory.py": "855ca84e00215f4da55a007b7cd7fe63521f5c74e70b3c2bec86eaf9e82d1c9b",
+      "src/iCCModules/imageCompositeConverterFormModels.py": "ac77f5df1ac675e1c3532d89fb7829eb4c29928f3a87730ad232a7a15eb2c029",
+      "src/iCCModules/imageCompositeConverterForms.py": "ff9309dd4120aafa8bee74a661417928eaaa6c54c0527da7254a4bacd1dc135d",
+      "src/iCCModules/imageCompositeConverterFormsSymmetricChords.py": "9a05843e4a02ac95fe981ee56390dca455dfa8199e168653377293fee79f6596",
+      "src/iCCModules/imageCompositeConverterFramedPanel.py": "1a8720d84908d9aea059dfd5c4397fc93fadb0c9a14e110ce55f9c62ff6dc28e",
+      "src/iCCModules/imageCompositeConverterGeometryBrackets.py": "e7cde23b860a75aa711b0e16361eabee97632e51d56d542fbafba6805f8e6f61",
+      "src/iCCModules/imageCompositeConverterGeometryIr/__init__.py": "adf4ac0439e11cacf3732647d6781ec1fc45b33c833628c46a038c0371ffdfce",
+      "src/iCCModules/imageCompositeConverterGeometryIr/runtime.py": "b2785a62319ddbe0ba3bd01ccaf73a49fb3ef0f3a2b9dd5c79921c38371cb47d",
+      "src/iCCModules/imageCompositeConverterGeometryIrOptimizer.py": "022b1733fa959ce88bb0fcc78244dc382ecce61e3b8eb89b4d02e1322364a1ad",
+      "src/iCCModules/imageCompositeConverterGradientArrow.py": "df85981b38dba695ad427645d720c0099e390ed8860de3907573b35a03684e7f",
+      "src/iCCModules/imageCompositeConverterGradientJunction.py": "32916b58f4b4bbb27c1b259f9f8724b7ab76be2eeae4b0b4dcf293aab95649b9",
+      "src/iCCModules/imageCompositeConverterGradientScene.py": "9fce6414dc2453ba47f3660e963a83822f0b42ab4c8057aa612f5a5615edbfbb",
+      "src/iCCModules/imageCompositeConverterGradientStripeStrategy.py": "92994da258bad41155f4e273b8132216357c838e154c7e38c4a516507930c034",
+      "src/iCCModules/imageCompositeConverterGradientTube.py": "cc4240f1a96c0bd794adb22d2149cbb504b0cd1b753a7acee427ff2aa4ee1ead",
+      "src/iCCModules/imageCompositeConverterHeatPanel.py": "0355a3be8fd95ef09bbbe3d7a0e584c746001aa05152352f8942f5551bec853f",
+      "src/iCCModules/imageCompositeConverterHollowCrossPanel.py": "e4fdabab86335ec2a3e9e4da1be1f4f37f863ef9c65e3e77ecd03333f4fd59f9",
+      "src/iCCModules/imageCompositeConverterHouseDisk.py": "2ff6f4793ffe8abfd1600e140f2cfc118e7cc3540bf40d6b8be0863a075805d5",
+      "src/iCCModules/imageCompositeConverterImageBackend.py": "ceb4b3b0301015b01e72f454e3dbecd5de5f3fd45805e61f9df3d1f55e80d7f3",
+      "src/iCCModules/imageCompositeConverterImageLoading.py": "3c889b22848e478ad0d470c3a9489932f5e161d120b59f1dd614cf0b016b28af",
+      "src/iCCModules/imageCompositeConverterIncremental.py": "06ec9f2a2dfadb6a437118680be9ab643082cc92f566bbbaee45bb11c2a42bce",
+      "src/iCCModules/imageCompositeConverterInsetPanel.py": "bc9d926b27744e55b3780f0b6cb4ac3b26a11396c890b231083d2e9b5b1a9781",
+      "src/iCCModules/imageCompositeConverterInteriorMark.py": "543e416effb37464da07f524eb117afd1c069d642e887731dd036f6010f23251",
+      "src/iCCModules/imageCompositeConverterIterationArtifacts.py": "23f0f2878c3febd6a4e4216f803a4e3c562cd5a0e4f2af8dc6341ff11fef6c0f",
+      "src/iCCModules/imageCompositeConverterIterationBindings.py": "dcb70facf3ec02be6bb594592345c08cada595b4a46b47ce3e9ce5a9e74c22ff",
+      "src/iCCModules/imageCompositeConverterIterationContext.py": "0b4c0ef6eb166a7f2ae0a0d2a1b4a7af0fb17205316541e6d6bf7b816f5494e3",
+      "src/iCCModules/imageCompositeConverterIterationDispatch.py": "78559cbd7dc23d0ff33a4cfe05794c8a538fc6e7b992b76b146990d54d908ab8",
+      "src/iCCModules/imageCompositeConverterIterationExecution.py": "d6df655686a6a027f6144eeda5917641e7fe1957e5a2f0649e02de8a8b678176",
+      "src/iCCModules/imageCompositeConverterIterationExecutionContext.py": "129ae73d516480386869d3d3526976f727178bc7eab4f8d31fd4f93b5437a577",
+      "src/iCCModules/imageCompositeConverterIterationFinalization.py": "a4c290022ea4f26a00fe641f646f4bd80973446f57f849d72548c597b4406a5c",
+      "src/iCCModules/imageCompositeConverterIterationInitialization.py": "3597dbb5214c5b921090a80ff854953a87f962eab2a3464dcc8025393529c400",
+      "src/iCCModules/imageCompositeConverterIterationLog.py": "5889e5f650131da898c6c896bcceadefa43dbf132ca7362c473280061cf1e269",
+      "src/iCCModules/imageCompositeConverterIterationModeDependencies.py": "ddddafdb46ae03cc041d9724b853307e8f29a5b955af72c0f9115e3a94bea0d4",
+      "src/iCCModules/imageCompositeConverterIterationModeDependencySetup.py": "30ae0f45ed72b4cdaa94bda5334cfd2826853d0f29433c6def8e4e3edfeb521c",
+      "src/iCCModules/imageCompositeConverterIterationModePreparation.py": "2851e4df0258b0676a3d13e408aaec6cc5ed197cf6884e395b1961fa9fb63c12",
+      "src/iCCModules/imageCompositeConverterIterationModeRuntime.py": "778397958504ff370ef083f89aed7a075d515c156a378102f36fe129f69b22ba",
+      "src/iCCModules/imageCompositeConverterIterationModeRuntimePreparation.py": "da519c915906dfc62a44be8a14384302864b8d7660bbc453e9658570b2b962eb",
+      "src/iCCModules/imageCompositeConverterIterationModeSetup.py": "3be8ae0ce9db4af604dd7e0596f0309240492a3986a8964d1be7672f94445517",
+      "src/iCCModules/imageCompositeConverterIterationOrchestration.py": "293b07b633e470d2a5165b72d7791f1742f57ac47de70ac9d6cb6bdc4917954d",
+      "src/iCCModules/imageCompositeConverterIterationPipeline.py": "3aa693f761b538209b9a8909eed1c9f6bdc224d350d97c8a05164242393fe0ea",
+      "src/iCCModules/imageCompositeConverterIterationPreparation.py": "cbaecab53a2f7d3d320a29465587ce3cdf55ec58bf72efaffb59df68bdb9aba0",
+      "src/iCCModules/imageCompositeConverterIterationRunPreparation.py": "91f333f3b6fb5de0173aa47f568fc13b1e51dcf75ddb2ed5774abd58beaa8047",
+      "src/iCCModules/imageCompositeConverterIterationRuntime.py": "c53a37cec386a6fde18ecfa13830b67e6c77490adf5f582e1cb27842ff785a2d",
+      "src/iCCModules/imageCompositeConverterIterationSetup.py": "5ea0dce624227835ed5b67ef206fccaa17c9eac0239197a14a46fe6a6e66e154",
+      "src/iCCModules/imageCompositeConverterLabeledDisk.py": "999c52d38bfade494da19d0e82f61671728a89535255ea0a47d555974cb10429",
+      "src/iCCModules/imageCompositeConverterLabeledSquare.py": "5f25a2ccc5761bc7dd9423ee44bae30da987031d988f102e4ae7439cffe32645",
+      "src/iCCModules/imageCompositeConverterLayeredScene.py": "64ce717bc25d12aeab2f21aea461e5b7e6a609df129124c926ef1804ac1ba5c8",
+      "src/iCCModules/imageCompositeConverterLegacyApi.py": "4defc4a5c0d07f70bdecf8f45693b0642571b936692fdf085ab156c08d12d7d0",
+      "src/iCCModules/imageCompositeConverterLineEvidence.py": "a710df303d64a4b6b47bdb485a77eef181a99c61bd691f85478b5efa5ed9e00e",
+      "src/iCCModules/imageCompositeConverterMaskGeometry.py": "81355bf804e8a50da17898679b79fbcaea9a0a88cdde808dab1df6267c100fda",
+      "src/iCCModules/imageCompositeConverterMaskMetrics.py": "cd80b7f5d4f22a4a0dd0e79acb4159f5d592f8b4372f6138c52cdcef9199fea3",
+      "src/iCCModules/imageCompositeConverterMixedGradientScene.py": "aa7f117cb224f3d0be308a42e3798a59e6df30604cb89efa98cf59dc868c7df1",
+      "src/iCCModules/imageCompositeConverterModelSelection.py": "8b0ef8acda035b963e493fd060d2dba7277c172725acf7a00ed2477178643cad",
+      "src/iCCModules/imageCompositeConverterMotorValve.py": "039a8c91c86d09a06144328b8b7d17daff8bb75dd51e55d89058f101cd0f249b",
+      "src/iCCModules/imageCompositeConverterNaming.py": "c9909706d2523e9e040421c174562eed744484086dfdd43bcb3de64280b7968c",
+      "src/iCCModules/imageCompositeConverterNativeEdits.py": "261b70bec5206b7a9cf91745f0727f8ba639ff367ed86b21bd402f3ccb3bccf9",
+      "src/iCCModules/imageCompositeConverterNativeRegistration.py": "d364db98ef46d9f613bc232ad31274c0fa6dcf8b5107e858506e2fe74b281453",
+      "src/iCCModules/imageCompositeConverterNativeSearch.py": "0c02928ea865e48c8268777546352135c69a71a19422ecd53ee053b96046c606",
+      "src/iCCModules/imageCompositeConverterNestedPanel.py": "d404987c7b4c937dbcda733cc80414757b0d657a2b314f03516ba4fc50ecbdcb",
+      "src/iCCModules/imageCompositeConverterNeuralElements.py": "a5a80d5d91122bad928b5b207664ca09dfc70d619c7b0f7996ec97ac5e9405be",
+      "src/iCCModules/imageCompositeConverterNonCompositeRuntime.py": "15dda2a9f4018b1d4511afc3f6afb8565c99926486d8c060325ff6b08b5756f5",
+      "src/iCCModules/imageCompositeConverterOptimizationCircleGeometry.py": "8aa0605201b063401e007f0821d95b7dcd2d4516f0e41c1ea081525476a46c05",
+      "src/iCCModules/imageCompositeConverterOptimizationCirclePose.py": "152017dcf431570f93887aa7484df14d74e37c74c389e0909083ff3e20e104d6",
+      "src/iCCModules/imageCompositeConverterOptimizationCircleRadius.py": "6ce88633f9412c2919fda78f278693dd1f8d1aea5c549a1b7822634e2417763d",
+      "src/iCCModules/imageCompositeConverterOptimizationCircleSearch.py": "0f7258278e5a6d7e7c0623266a1e1e4314385e73c5026434b1dd25ec0929efb5",
+      "src/iCCModules/imageCompositeConverterOptimizationColor.py": "440a857b0c0d88a9e339fabaaa114819f00d9b26fce0e3508115aa958c86e495",
+      "src/iCCModules/imageCompositeConverterOptimizationElementAlignment.py": "16913e862b790ec899d34855b4724940653ce3a00d330911bbb391ee3a17477d",
+      "src/iCCModules/imageCompositeConverterOptimizationElementSearch.py": "7a102230439b05738ba4d4924518d4ef43497452ce4ea8e33cd052551c36285e",
+      "src/iCCModules/imageCompositeConverterOptimizationFacade.py": "39fb7d9c8eb6047c9ae3d339bf390dd1c347c31eb2408be54c2e745d4193818d",
+      "src/iCCModules/imageCompositeConverterOptimizationGeometry.py": "a3fb88d6f1e74d58a446009415f32ffa07d4a2c4c8cc85a5c4bd4f7dbf880238",
+      "src/iCCModules/imageCompositeConverterOptimizationGlobalSearch.py": "7f9e8743e8b703f2858ec75fd5968f1f0deb06010c008b29aeea69dcd06ed4e2",
+      "src/iCCModules/imageCompositeConverterOptimizationGlobalVector.py": "30281a93b128cd7c076f02efcb06316723886f44bd3926ac23b17216525d0e68",
+      "src/iCCModules/imageCompositeConverterOptimizationPasses.py": "4bf8a10c5e2215801f08c150db05e9e5efb50f7c3d9ab0899e371aac097d5d65",
+      "src/iCCModules/imageCompositeConverterOptimizationPassReporting.py": "3612f7ddbe46cc0c245c35981f189f19139ed545b920ff68733f585edea26c4f",
+      "src/iCCModules/imageCompositeConverterOptimizationQuantization.py": "f1c9b34f03182258b76fc2f61b104690e6cfc93af128d9043141025df575fe04",
+      "src/iCCModules/imageCompositeConverterOptimizationScalars.py": "2f717c625f4704fb8d0201c9360ca91608cee9bec2bfacd4fc76cf463b5928ce",
+      "src/iCCModules/imageCompositeConverterOptimizationTool.py": "05527d3d45ad4ccda99a421e83a42745a7ebffd2d3a4c1ec36cc507d434f33be",
+      "src/iCCModules/imageCompositeConverterOptimizationWidth.py": "861da80e9e93c9e2233bb95295c28ed0603da85f944540ba4fa9ce83fce8189f",
+      "src/iCCModules/imageCompositeConverterOutputPaths.py": "b8cc76001b425456d4448c67c88649f1340f3681049ba4d695a3c1945d62a92c",
+      "src/iCCModules/imageCompositeConverterPairedLinePanel.py": "63bb1c872b331b15cf5023f178e53248d0177d844fd2e7f96ff10aa6a6b234bc",
+      "src/iCCModules/imageCompositeConverterPartitionedRhombus.py": "9d5115e150bac836b55ab2a0964b66b8b2c0ccb80d93b26334b690d0a750933c",
+      "src/iCCModules/imageCompositeConverterPerceptionGeometry.py": "6546d9d61b78f4334795bdf7862f1096cde688d1a488ed0f3769bfcec3959144",
+      "src/iCCModules/imageCompositeConverterPerceptionReflection.py": "f8e15f4bd7b3ed37159b0a2e1aef5bbbfab0eb2f3ab8f5d62110455361df41bb",
+      "src/iCCModules/imageCompositeConverterPiecewiseContours.py": "4710f07775831908bc12b5ca38e421ad5feef3aaa7f8bde5d5f3f66251a3e549",
+      "src/iCCModules/imageCompositeConverterPiecewiseScene.py": "d81f0f8adb3fe6ee7b10d5bfa76185d41d68b3df06e22b4988e53c0b0dad367a",
+      "src/iCCModules/imageCompositeConverterPlainDisk.py": "4de223ab430475bf5b5b9c9daa12da3e31a830694563d0ffdc70fafd30fef4e9",
+      "src/iCCModules/imageCompositeConverterPolicyPhase.py": "4f0b48e12b6cf4d0e1760baf6d92a07b283b755b3f24b76bafefb45f46b494b9",
+      "src/iCCModules/imageCompositeConverterPower.py": "36201c3c1ef848b9c4efa58cd1a3f841596bcb1a74d3b5776b02533a30d7ea07",
+      "src/iCCModules/imageCompositeConverterPrimitiveAssembly.py": "e4fae5ad07900942963f4c9db759a07a33d4a8f18529f8f1b76bd1b449ecbd92",
+      "src/iCCModules/imageCompositeConverterPrimitiveEvolution.py": "5d364333d59a67932d9bf55fa85362ecbed7a224c914e4835f301f3681e6f792",
+      "src/iCCModules/imageCompositeConverterPrimitivePaint.py": "e154f46e122cdedbfae296f4fda13294311651ea532e60b1ee97f15e02fd5dfe",
+      "src/iCCModules/imageCompositeConverterPrimitiveScene.py": "4ab03d3ec91a992b73dce6ed50bf52f71ff449b1943caafec8a1850d523874b9",
+      "src/iCCModules/imageCompositeConverterPump.py": "a03717c3bd1cca244e2de8b0e9132818f03a6aecc36dedc72bfb84069b812d81",
+      "src/iCCModules/imageCompositeConverterQuality.py": "055d4ec5acb8c9b4e8f2ab5b044fafd3924397bc07200e9502b5875886771af0",
+      "src/iCCModules/imageCompositeConverterQualityConfig.py": "7311b8f6b8afe4261d75b6fd2b271e8090ac5a9c3ac776c79b81cc0f6280ddf3",
+      "src/iCCModules/imageCompositeConverterQualityPassPolicy.py": "a6f2ba827e46ca0f4634f4d2ccf49f22fea09e97a8cbc2afeec849c97f0cb47e",
+      "src/iCCModules/imageCompositeConverterQualityThreshold.py": "a35d4374991c6de4bf039a3b758658993de0217d1a5db3d309f0b3984d7f7ddf",
+      "src/iCCModules/imageCompositeConverterRadialDisk.py": "f100a786f1569f65ead20bd2c367d9a0e05f4bd19764581b01fc7f2a2aa36c8a",
+      "src/iCCModules/imageCompositeConverterRandom.py": "6a283e46c04466f7001c1e543262f2e52efa992ee06a77b221ae37a486033288",
+      "src/iCCModules/imageCompositeConverterRange.py": "8e3c98f08a198d54292d799ca7471388e68158164905588728f986ff4c3b4cee",
+      "src/iCCModules/imageCompositeConverterRanking.py": "e0da81c2986a2a6ac0d2abe579cec8941c18db73854ef5495669a7400f70b9d7",
+      "src/iCCModules/imageCompositeConverterRasterQuality.py": "2643f878fee9443253531883beb14e3b8b1399bc9ea0b196ded8d23ce87a13db",
+      "src/iCCModules/imageCompositeConverterReachability.py": "9fe4972148c187f8c0d6a6a48de059fd0a7eae1f5aeac316051cddd4988bd492",
+      "src/iCCModules/imageCompositeConverterRegionalFit.py": "f36e0dd02be60c8fb87cbaa2679f710913082d7eacc7a61ae6ac4b302cf3b72f",
+      "src/iCCModules/imageCompositeConverterRegions.py": "1001f6425fa08db02d9694068b6ca97d5201bf63a3029337da808cd99815bee6",
+      "src/iCCModules/imageCompositeConverterRelations.py": "db7aedb0aaa9945df8a95a17de85803de0cc40b69382359368aca77e4db525de",
+      "src/iCCModules/imageCompositeConverterRemaining.py": "11bdf5b3a951bb477fb8cc946c9a5e0b72bb4fbf71830b1f0e9e2c338d0eab6d",
+      "src/iCCModules/imageCompositeConverterRenderDispatch.py": "5fae2cc362567500533109eb333a0657090ac1e2aca6de7bb5fb9abc47074d61",
+      "src/iCCModules/imageCompositeConverterRendering.py": "1a377afc4a9dcd96b19ea24619b8a5468eb9ad6b0ee6cea7cb7a59d130dac92c",
+      "src/iCCModules/imageCompositeConverterRenderRuntime.py": "977a5eaae553b39f2dfc7b2af953e910a187160ded9fb0c323bf1a3ac32eafb0",
+      "src/iCCModules/imageCompositeConverterRenderWorker.py": "5d2b7901fc7bc995a5795892d1e62c5e58dd8587f8d0090e684dc3cf7976f33c",
+      "src/iCCModules/imageCompositeConverterRepresentation.py": "abbd6559cb25b71056e4c25914b5432f21f9fca752b78784d3a4ca915516e63f",
+      "src/iCCModules/imageCompositeConverterRuledPanel.py": "fa07bda85ae0b0208cccd086986287a62304f16fe0e1f21e4bdad125d74b5d18",
+      "src/iCCModules/imageCompositeConverterSampleAlignment.py": "1fa84369f982692cedf7578ce44e5d90f5a2bd8229a6320d9e0be0fb759804a6",
+      "src/iCCModules/imageCompositeConverterSceneConstraints.py": "35d2d43286404ae633cc1507a19c9aa49d3f7d0ca2ca14bc0df9a6cfcddbafff",
+      "src/iCCModules/imageCompositeConverterSceneFusion.py": "567c18a77f906df3dcdcdf1300dc3a892b24843c844e3aa50737432db70e6af6",
+      "src/iCCModules/imageCompositeConverterSceneInitialization.py": "e53cd6e640a95a4d6d428e3b3b6a30c0384cab99471214eef05a467288181527",
+      "src/iCCModules/imageCompositeConverterSceneProgram.py": "420155548f8068d80df8c7d09cf7b52fdd501b1edbacdc75f2e25f28ed28964c",
+      "src/iCCModules/imageCompositeConverterSceneReferences.py": "fe13944808688eee191989a6f002817c2308d891d4c32171c3c2d779f6e221e5",
+      "src/iCCModules/imageCompositeConverterSceneVisibility.py": "241d2f645911559c1d33a9c5031992579d5479a7beb00c1fcba37af44902a4e6",
+      "src/iCCModules/imageCompositeConverterScopedFrames.py": "ec8a6c7a8de78dd91a5d88d1ca839c03ec8bba18b6cc445134c4625ba62e4bc8",
+      "src/iCCModules/imageCompositeConverterScopedPaint.py": "743f27200a989b8f4f21a3287073e231603d76a72136b450499a104bfda3a858",
+      "src/iCCModules/imageCompositeConverterSearchBots.py": "a84b258b7c1cb13bd352a645d86b1f70f33b1ac40a825c0a9ae4cb86a8dd26d9",
+      "src/iCCModules/imageCompositeConverterSearchCycle.py": "03d310e497f972ebedc93e9b681dfd763e75df37f566c1eadf5c9961f10e0a2a",
+      "src/iCCModules/imageCompositeConverterSearchPortfolio.py": "4c43a74574a32ffa75b189222e59cc68d825819be08f9187108d34c9fb2bc92e",
+      "src/iCCModules/imageCompositeConverterSearchScheduler.py": "0f4722301f7887f0f3fcb6810dd0042397ecbf1d3f3a90ce264a14099b022540",
+      "src/iCCModules/imageCompositeConverterSemantic.py": "c389bf051f81dbbf628e6eea65c44b078f79028b614ee6a118badf54bf724454",
+      "src/iCCModules/imageCompositeConverterSemanticAc0050.py": "b5baf684440ccdf703e893912a158b4c6c3fbf59bab4478f44292e10d37e8d28",
+      "src/iCCModules/imageCompositeConverterSemanticAc0223.py": "f44241bed8964e42751540fe9ba036219d1092cfd4291173ef95548e8944eabf",
+      "src/iCCModules/imageCompositeConverterSemanticAc0223Runtime.py": "488b9eb74c60639f39289b20450b1dff519da6e7a5490d7df048613de1410d65",
+      "src/iCCModules/imageCompositeConverterSemanticAc0811.py": "d80d2d6d059f3de4ae761590a03eb3652c8fd5c1e55ae5a74159a566e3e59819",
+      "src/iCCModules/imageCompositeConverterSemanticAc0812.py": "90b7f91f704901c5d193fd8e17d4821e13f3148e8f87993a6cf426a7b2268b61",
+      "src/iCCModules/imageCompositeConverterSemanticAc0813.py": "0cb6d300c132aa4c3b33e683adc9fe5286f420511f1dfa0af04a048ccc1580b5",
+      "src/iCCModules/imageCompositeConverterSemanticAc08Families.py": "8e4e331a52aa5be409e5d8b68ec1e9814d604e97de9cc05ceb92ffe5bc9b663e",
+      "src/iCCModules/imageCompositeConverterSemanticAc08Finalization.py": "d211c10901306ae6c87f041b2e01739c1cf828287bdff1f7305b3fb765034fe7",
+      "src/iCCModules/imageCompositeConverterSemanticAc08Params.py": "ae40b053b29bc7c351cacb637a37f726f12fec15fff9fea600cdc809d1b6041a",
+      "src/iCCModules/imageCompositeConverterSemanticAc08SmallVariants.py": "1ea878d31315c5706fa3bfa02bd9825de045440a4d005dcb39f58eaaf8ea21ec",
+      "src/iCCModules/imageCompositeConverterSemanticAdaptiveLocks.py": "4c0ff5385afe53265eb2d144a76dab89ee12bf6efe402d95648365f9eeb8a5df",
+      "src/iCCModules/imageCompositeConverterSemanticAr0100.py": "484022b8fae6dad39c05c7fec3fe71dfeaed4721e1b8efa31e7fc6d26bfe6a7c",
+      "src/iCCModules/imageCompositeConverterSemanticAuditBootstrap.py": "ece1ae8a92b88c5196875d5720afd8e161f90564ded71b8954426c0f9a17d7c3",
+      "src/iCCModules/imageCompositeConverterSemanticAuditLogging.py": "f982d89ab84211560781cf91e292b9a9ed85d724f6b75f168ed28e9465a5e941",
+      "src/iCCModules/imageCompositeConverterSemanticAuditRuntime.py": "262add2a8917e2e3d92a76e8e192a655434a1d9063ae248eb68a7703800bbce3",
+      "src/iCCModules/imageCompositeConverterSemanticBadgeGeometry.py": "561931b1201b4225f4a9d699f82b0e714a42c6b678671f825117439b362a611d",
+      "src/iCCModules/imageCompositeConverterSemanticBadgeRuntime.py": "fd094d0b44b684ac974c311bcb000a7cdc2c92e27e39c46f6e0894d4e088bdd6",
+      "src/iCCModules/imageCompositeConverterSemanticBadgeSvg.py": "65be766f194b4e39e0456de8e679fe553cd26a05283be9eb764e3ea937035176",
+      "src/iCCModules/imageCompositeConverterSemanticChecks.py": "e5ee5ed7a884b1dc54e8a43516cc4957cc61ed346d247aea97b1b5d537699ba7",
+      "src/iCCModules/imageCompositeConverterSemanticCircleStyle.py": "d34f36ae5bb002f52d3637103948fb4657dd58070d7859a8d05badb1b45ac1a6",
+      "src/iCCModules/imageCompositeConverterSemanticConnectors.py": "3680c36dca2d3b6f25d853451d1f6940d927ea6524e292bee506d386e1b51bd7",
+      "src/iCCModules/imageCompositeConverterSemanticDefaults.py": "ffe832c6638f4b5aca92a28108caf6b7c25726545c989e8ddea9defb048e0942",
+      "src/iCCModules/imageCompositeConverterSemanticFitting.py": "0eb7ae12b1d37d6a9478a97291e8daa0a59189cd2b2a54103f3a6f1829bb30ce",
+      "src/iCCModules/imageCompositeConverterSemanticGeometry.py": "21bbff4c2772ddf26196a9494c245f05d0492a103cbfa3d562974ec1f61a298b",
+      "src/iCCModules/imageCompositeConverterSemanticHarmonization.py": "8da26e6f9f4985753cc879ddf2ab83c69a1cb32a96ad6d5309c83e0f4095ae33",
+      "src/iCCModules/imageCompositeConverterSemanticIterationFinalization.py": "6e0a5d52422279a25a759ce629f257fd007dd47a33134dc08616502128b959f5",
+      "src/iCCModules/imageCompositeConverterSemanticLabels.py": "ff3f0cff3edbbd3c5012428ea06cdbd2fb544f09406d01c57914ee6204abac66",
+      "src/iCCModules/imageCompositeConverterSemanticMismatchReporting.py": "51364d1bab5561de03c15f30ad9bfb01d1dca17ce2eb12af7f660b12681b3244",
+      "src/iCCModules/imageCompositeConverterSemanticMismatchRuntime.py": "e8e8cb2c6284a84c842ef08116eed5b0093186829f30e2415e9bf4211f4743a5",
+      "src/iCCModules/imageCompositeConverterSemanticParams.py": "925d651596aa1fbb25895891c3c915fdeab082b95f45de546cd3c19ca7ba7f7a",
+      "src/iCCModules/imageCompositeConverterSemanticPostValidation.py": "036676d932b87118b5925b869f8348a08ed878e335af7e93537bf4c0f5a744f9",
+      "src/iCCModules/imageCompositeConverterSemanticRedrawVariation.py": "759833c9a89da556667c2a6cdc39977bde1ec0a9eab55f187b23d1a7dcde0b14",
+      "src/iCCModules/imageCompositeConverterSemanticValidation.py": "5032101f2001fc1fb13e3fc2c3ad8449f3295df8940463878841259ad5c39919",
+      "src/iCCModules/imageCompositeConverterSemanticValidationContext.py": "0150ad8444737f6f2ff0d8b851e315ee9897c0681737be680d44ae42a616c6f8",
+      "src/iCCModules/imageCompositeConverterSemanticValidationFinalization.py": "ea6fb9ceb2b9804a64fcd03ae0ab21671d6c8599351082b9564e53bd04750ae2",
+      "src/iCCModules/imageCompositeConverterSemanticValidationLogging.py": "3cbf9b46e6b6e83ffc7f7ffadd567a2244ff8fe691336b3c39a797ffce725de0",
+      "src/iCCModules/imageCompositeConverterSemanticValidationRuntime.py": "769bdbed652e81e7444225edb811f34fcd72780659641078c135a1d69bba55cc",
+      "src/iCCModules/imageCompositeConverterSemanticVisualOverride.py": "2a2f796b8b5aa38b83f940067ac5e243c22e61cade43e84a8be1185faf2a6f42",
+      "src/iCCModules/imageCompositeConverterShortLabelDisk.py": "3de94d2fbee5fe5c0ec5bcf18340f17e06eb0c5e3be505e03c379499aa002ad5",
+      "src/iCCModules/imageCompositeConverterSimilarity.py": "76d3e1c96daceff6ccd86265a544a20de4746310e587ec01fa3af0ec91b9fd55",
+      "src/iCCModules/imageCompositeConverterSineDiagram.py": "e075ea864cd2f02ccddff2b1033bc0dd5e6fd0665c017bb6e04694e596150b11",
+      "src/iCCModules/imageCompositeConverterSpiralDisk.py": "bd677d4db05dda2b082914529e3d396c90d4aa249384d4e9213d8e6bd23cffbf",
+      "src/iCCModules/imageCompositeConverterSprayPanel.py": "5a189e380c3cb595c02406d29a85d4fdf0963f4e17a2b1c999995f708b6421ae",
+      "src/iCCModules/imageCompositeConverterSquareStem.py": "7d801fd26efcf040e2f5b6f1bb1b6c720af57ec32716b611a3d4d4dc966ae10b",
+      "src/iCCModules/imageCompositeConverterStemDisk.py": "fb23992a6203a37d3ec85e4c3d44c037e75d427bddd4eb127753da3ff3c3d57c",
+      "src/iCCModules/imageCompositeConverterStepDiagram.py": "e38988c5c5a5b0fa693812ecca363084ae397d074658b555f208d52c973a5bd2",
+      "src/iCCModules/imageCompositeConverterStripedPanelDisk.py": "3aa4bc6fdc151744e9089d2d096d11893bd1373c291863edbda5908ef7cf344e",
+      "src/iCCModules/imageCompositeConverterStrokeConstraints.py": "047ef0a85740d2e77331349b2ee3a481fb52883cfc55fffec17ce8cd9d0497cd",
+      "src/iCCModules/imageCompositeConverterStructureSearch.py": "19502ef270e8ff9df07dd6dd53c5ddda7fb834a0adb8f622a0851af3a2d80a40",
+      "src/iCCModules/imageCompositeConverterSuccessfulConversionQuality.py": "c5df36c6ec117a7297d312a7e07401a4b23b2f1d1e8710a2758e596e86968903",
+      "src/iCCModules/imageCompositeConverterSuccessfulConversionReport.py": "727052a4a04970e77ee31fc9fe2abd25f6444d3fd1806363013d3560a40c7626",
+      "src/iCCModules/imageCompositeConverterSuccessfulConversions.py": "ea459327043f2a685e391765a840786731a1559357088baffa9c74767665e7a7",
+      "src/iCCModules/imageCompositeConverterSvgComponents.py": "f7945f01494027a536b66058f52c7b9f02ba1664f404d903e1990fbfb86fd874",
+      "src/iCCModules/imageCompositeConverterSvgStyles.py": "370b4ad0530f8c9e0ed1196872ddf3c5b148fae4e532dc0b220750740d43bfad",
+      "src/iCCModules/imageCompositeConverterSymmetricCircleLines.py": "b4423b452bbaada551301f085d642b44dbd6acf57b6a39690f92b12ce6b3e9c4",
+      "src/iCCModules/imageCompositeConverterSystemFonts.py": "54a0711e65200e566c14b7d4c2c683becc2a76f763f5c322e8de8970047c9c79",
+      "src/iCCModules/imageCompositeConverterTemplateTransfer.py": "59153c81302b36471766c605d76668358d450c3ceadfe5c5067259ee531cb219",
+      "src/iCCModules/imageCompositeConverterTextGeometry.py": "8837b96ec4fadbe8e81910f8dadee0e52eceb01281b76e541c6eab0ac4dea015",
+      "src/iCCModules/imageCompositeConverterThreeWayValve.py": "c11d81cfe22fa4eb540fd8693600fa3f2578ecdf1672f20b26289bc61439d0d0",
+      "src/iCCModules/imageCompositeConverterThreeWingValve.py": "35e3bb2a2702be2e5415a49ac858d28c0d8fca77d2149a9a655f9cba25dbc688",
+      "src/iCCModules/imageCompositeConverterThresholding.py": "6244a62d00e4b17e629c36231138ac8ff5d79fd346dc5720aaf03f4097b7ac7d",
+      "src/iCCModules/imageCompositeConverterTiming.py": "cd8f07c2f4220f48f25d144511e8272129856743a09f6c783ec1db1d690b6ddb",
+      "src/iCCModules/imageCompositeConverterTransfer.py": "3ac5982905d6867a361ee5a9e9d6175d8e08563c1b7f81f712320e5b9bb9ace3",
+      "src/iCCModules/imageCompositeConverterTriangleStem.py": "21f0185277248dc2c22f647c222e2367bfce12fabb4ba03f57455f376a6f7db7",
+      "src/iCCModules/imageCompositeConverterTwoWayValve.py": "b08dc774b30cead8c1091fc747c551e5765e100ffd9a2be9002b3759318c529c",
+      "src/iCCModules/imageCompositeConverterValidationRounds.py": "c813b8df9bb24d8b49b3bebeab7d9bbbc52624afbf77604d05e4de106e150712",
+      "src/iCCModules/imageCompositeConverterVectorPolicy.py": "f0cb4da75fad5040cf78b1c8d726b31342185cd72853305ab1c9d9505997a05d",
+      "src/iCCModules/imageCompositeConverterVectorPolish.py": "2f922d27a1e794fc358dd98fb66b5fc106c536ff9e13646e763680a757fbc8e0",
+      "src/iCCModules/imageCompositeConverterVendorInstall.py": "9cac63330c8e9a98300230b1103d96fa1e72bdc353a03572e1d8d04f88d94082",
+      "src/iCCModules/imageCompositeConverterWarningDisk.py": "7446fbf7d198f555f37f6e3816fea1eb741f0369ab94b7da039a7c8a59f70dc8",
+      "src/iCCModules/imageCompositeConverterZigzagPanel.py": "036f678a3e16a29d9e38baf5b5cf49d4ae0a033bdceaa17276671f41a8ebd53e",
+      "src/imageCompositeConverter.py": "d186f31e8c2e8a6051c676c01d6da0b48395e607f0b64f65a9da3c7794dc9208",
+      "src/imageCompositeConverterThresholding.py": "7fe1c180adbd61369639a18f70e202ecfbd5cbbd656658f371254e40b401f4ae",
+      "src/imageConverterCatalog.py": "865d0ca791a8054303776a096c9e189f77932fe7a49f2ddcef90e6700c9d5908",
+      "src/imageConverterCatalogConversion.py": "08770f004db01925abdf89c317c4a9f37d41a7f8d4420d4609130f4c9e294720",
+      "src/imageConverterCatalogUpdates.py": "856f1693530f31121424c649b606a25204fd6e5e8d6634ba55886c3c05013703",
+      "src/imageConverterClasses.py": "0f2343d728a37b20cc1cffcdab75781c0be1e002e53ba587d489685f2e12e763",
+      "src/imageConverterCollection.py": "f8858ff943b94cb64741077d0798250f3c976257e5a41c141bd0eb0ff2e57bc5",
+      "src/imageConverterComponents.py": "a98adebc360b5a89b168b7549cf9f0d7cee642fbe7f092bddbcbf247311c62fa",
+      "src/imageConverterDescriptionCheck.py": "79dca080241aec405c21f8e48754c2bd1b69d260c7621dac0e59412d0ce8946d",
+      "src/imageConverterDescriptionStore.py": "2d3fa1b3883060c0ba650a8a4602099a7c532497cae39c953e08aef16db2854c",
+      "src/imageConverterDiversity.py": "a651eb5425d690fe1ed00fe06fc5bf6e1026a9993109ddbe8fc2d5542e260d2c",
+      "src/imageConverterDraft.py": "7d79ae88fdd236f13b99ba983d647da0e275891b1057d6d96d68dc8421359992",
+      "src/imageConverterDraftSearch.py": "dbc4694ddd7dbdd1ef62358395058213fdbf132b8852d3b5f4a7e3fbdea1d8e2",
+      "src/imageConverterGui.py": "95cc142b86bd7119207c64737b6da309a93e152255cdc78e5f12f84a557172e4",
+      "src/imageConverterHistoryIndex.py": "1011f14840d1d2f1cd0d34f7a80c80ff7c3fc6c5d137f79a40962d654e1c0851",
+      "src/imageConverterParameterSpace.py": "be604abb80c21f0175b0b547d063ab5347b74afbcad56bce8aca8eb111e5ef44",
+      "src/imageConverterPreview.py": "36a310a087281647ade67ddd199771cd3e54bf42caaf74cfdabf6c9aa66320be",
+      "src/imageConverterQualityStatus.py": "781dff883773d410fbbfd38bcce04c78ac4f4137c09b52574452bfe2a1eacd96",
+      "src/imageConverterRecognition.py": "1b2c444cc56bcd5aa62e23cf9301f77d7c1f982f65091ff0850b1fb4c7b33bd1",
+      "src/imageConverterRecovery.py": "57ca4341e3edf0ff8bca0e768a9ebbe8ccfcbccfa37ab9277518d31bcbc1c2ee",
+      "src/imageConverterResidualResize.py": "75cf9bfb40b4552632623dee3b5ae91952b66318a0c3a7e5ca2271e87f09e393",
+      "src/imageConverterSample.py": "b9064c88e76e3d8e0c0b0201c2a2ad98f3a75d4cd03ebdca8addc2f72119bac5",
+      "src/imageConverterSampleCircleTriangle.py": "2ed160378c77d75f81c2d1650141460be5ca0f2632346c4098ccb510d09b967b",
+      "src/imageConverterSampleTriangles.py": "8e225c3e1b24aea4093b5d7c92c0e3eabf9bfcd6f78fba2f93000819fc1a550c",
+      "src/imageConverterSearchHistory.py": "fd75444ecb652ab2f7ab04f415d223d8f449afb6b67f470b88852b0daea05b77",
+      "src/imageConverterSeedRetry.py": "2a1af58286a1221cc62c9f488d55b680c91a46f2d82cb20a0f21f29c607fc8ec",
+      "src/imageConverterTemplateGuard.py": "fbca6495772e94aff06113e753467448ec707fe6cbd0e20aead416aa3887ffd2",
+      "src/imageConverterTemplateReview.py": "9c3d7b820033a31eee1ae7fa7d6c77640f1ee02084ddecbade5404540ef4f8ab",
+      "src/imageConverterTemplateTopology.py": "c655c57b6a50130176dab13e4495488c1aea8f253b4b88d3cd2b0f539b36084b",
+      "src/overviewTiles.py": "ec2d53a3f9d29126c17ed4af34c0753da57dfc09314f1776216075de0b0353ad",
+      "src/successfulConversions.py": "f241c6ff9d98b6fd04d6a38a3a5a275ed005ddd327b6f5a1e9ff81c275be6052",
+      "src/weak_family_pipeline.py": "61085fc1736a844bf267c3456641c4b00b4e85f8f2d73d48768923c6eae5c6d2",
+      "tools/build_catalog_inventory.py": "942b3b1be8a09f0499a0376b4ea208052bf2c81356fe58d69d87b5aa4010db05",
+      "tools/run_plan_b_variations.py": "091015130f23deac3e0233401582d2f4f0cc0700e54e435afbb006ca9eb04600",
+      "tools/evaluate_svg_text_baseline.py": "4e3321add7e191d905ab4e884fc4edb4c34e90c398d408ec538ef3c095ec82cc",
+      "tools/evaluate_quality_complexity_gate.py": "5754e4dad4f2c7155be86d0ab355f2e02bedb88f1d4890b5c0d34de04a3bcc05"
+    },
+    "limits": {
+      "max_normalized_mse": 0.01,
+      "max_foreground_mse": 0.04,
+      "min_edge_alignment": 0.72,
+      "min_foreground_iou": 0.85,
+      "max_svg_elements": 80,
+      "max_path_commands": 160
+    },
+    "description_source_sha256": "f6115a5df1046bc5cd05c825acac46fe6898e5da6dbc8b1d86d62f70058da306",
+    "archive_index_sha256": "cfe4d3387f10d73ab31e20332d8760025cb30ab9a6dbb5d985fc2d80494ff691",
+    "measurement_cache": "C:\\Users\\marku\\myCloud\\imageConverter\\artifacts\\gui\\catalog-quality\\6aeee14ecef040048fdca61331b3d1fc\\report\\measurements.json"
+  },
+  "operations": {
+    "new_conversions": 0,
+    "new_svg_renders": 0,
+    "new_test_runs": 0,
+    "raster_decoding_for_identity_only": true
+  },
+  "catalog_counts": {
+    "pixel_pass": 786,
+    "pixel_fail": 919,
+    "no_svg": 52,
+    "reserved": 27,
+    "measurement_error": 2
+  },
+  "success_rows": 786,
+  "semantic_evidence": {
+    "independent_confirmed": 0,
+    "unverified": 786,
+    "note": "Catalog worker does not pass descriptions to measure_quality."
+  },
+  "manual_approval_pointers": 171,
+  "valid_manual_pointers": 171,
+  "pixel_pass_manual_status_counts": {
+    "no_verified_approval_found": 737,
+    "other_svg_approved_for_same_pixels": 33,
+    "approved_exact_pair_and_description": 14,
+    "approved_pair_description_differs": 2
+  },
+  "manual_pointer_saved_statuses": {
+    "pixel_fail": 139,
+    "pixel_pass": 27,
+    "not_matched_to_catalog_source": 3,
+    "no_saved_measurement": 2
+  },
+  "manual_positive_pixel_failures": {
+    "total": 139,
+    "same_description": 121,
+    "failure_reasons": {
+      "foreground_iou_outside_limit": 120,
+      "normalized_mse_outside_limit": 48,
+      "edge_alignment_outside_limit": 67,
+      "foreground_mse_outside_limit": 26
+    },
+    "interpretation": "Disagreement with positive human labels, not a calibrated false-negative rate."
+  },
+  "archive_pair_matches": 212,
+  "archived_pixel_passes": 346,
+  "source_bytes_match_counts": {
+    "True": 786
+  },
+  "svg_binding_counts": {
+    "selected_path_matches": 734,
+    "no_current_matching_copy": 51,
+    "alternate_path_matches": 1
+  },
+  "description_issue_counts": {
+    "none_recorded": 769,
+    "reference_or_vague": 10,
+    "placeholder": 7
+  },
+  "preferred_target_count": 194,
+  "graded_overlap_needed_count": 56,
+  "measurement_date_range": [
+    "2026-11-24T18:27:27.302658+00:00",
+    "2026-12-30T13:52:43.248298+00:00"
+  ],
+  "observed_limits": [
+    {
+      "limits": {
+        "max_foreground_mse": 0.04,
+        "max_normalized_mse": 0.01,
+        "max_path_commands": 160,
+        "max_svg_elements": 80,
+        "min_edge_alignment": 0.72,
+        "min_foreground_iou": 0.85
+      },
+      "renderer_observations": 1572
+    }
+  ],
+  "class_counts": {
+    "arrows_lines": {
+      "pixel_pass": 199,
+      "pixel_fail": 45,
+      "no_svg": 1
+    },
+    "complex_photo": {
+      "pixel_fail": 22,
+      "no_svg": 3
+    },
+    "diagram": {
+      "pixel_fail": 11,
+      "measurement_error": 2,
+      "no_svg": 3,
+      "pixel_pass": 4
+    },
+    "disk_label": {
+      "pixel_fail": 139,
+      "pixel_pass": 40,
+      "no_svg": 5
+    },
+    "disk_marks": {
+      "pixel_pass": 103,
+      "pixel_fail": 35,
+      "no_svg": 1
+    },
+    "disk_plain": {
+      "pixel_pass": 4,
+      "pixel_fail": 5
+    },
+    "disk_radial": {
+      "pixel_pass": 9,
+      "pixel_fail": 14,
+      "no_svg": 1
+    },
+    "disk_spiral": {
+      "pixel_pass": 33,
+      "pixel_fail": 3
+    },
+    "disk_triangle": {
+      "pixel_pass": 100,
+      "pixel_fail": 21,
+      "no_svg": 1
+    },
+    "geometric_scene": {
+      "pixel_pass": 12,
+      "pixel_fail": 28,
+      "no_svg": 2
+    },
+    "icon_curved": {
+      "pixel_pass": 8,
+      "pixel_fail": 110,
+      "no_svg": 2
+    },
+    "icon_geometric": {
+      "pixel_fail": 68,
+      "pixel_pass": 15,
+      "no_svg": 6
+    },
+    "panel_curves": {
+      "pixel_pass": 3,
+      "pixel_fail": 78,
+      "no_svg": 3
+    },
+    "panel_marks": {
+      "pixel_pass": 166,
+      "pixel_fail": 226,
+      "no_svg": 12
+    },
+    "panel_plain": {
+      "pixel_pass": 40,
+      "pixel_fail": 65,
+      "no_svg": 11
+    },
+    "reserved": {
+      "reserved": 27
+    },
+    "valve": {
+      "pixel_pass": 50,
+      "pixel_fail": 49,
+      "no_svg": 1
+    }
+  },
+  "metric_distributions": {
+    "librsvg/edge_alignment": {
+      "min": 0.724850058555603,
+      "median": 0.9270408153533936,
+      "max": 1.0
+    },
+    "librsvg/foreground_iou": {
+      "min": 0.8501960784313726,
+      "median": 0.977699678851397,
+      "max": 1.0
+    },
+    "librsvg/foreground_iou_binary": {
+      "min": 0.449034575662326,
+      "median": 0.9630348795397339,
+      "max": 1.0
+    },
+    "librsvg/foreground_mse": {
+      "min": 0.0,
+      "median": 0.0014490287867374718,
+      "max": 0.035894546657800674
+    },
+    "librsvg/normalized_mse": {
+      "min": 0.0,
+      "median": 0.0008653893892187625,
+      "max": 0.009917253628373146
+    },
+    "mupdf/edge_alignment": {
+      "min": 0.7238402366638184,
+      "median": 0.9281001091003418,
+      "max": 1.0
+    },
+    "mupdf/foreground_iou": {
+      "min": 0.8502824858757062,
+      "median": 0.9806328613590483,
+      "max": 1.0
+    },
+    "mupdf/foreground_iou_binary": {
+      "min": 0.449034575662326,
+      "median": 0.9666892451486482,
+      "max": 1.0
+    },
+    "mupdf/foreground_mse": {
+      "min": 0.0,
+      "median": 0.001327567093539983,
+      "max": 0.035631731152534485
+    },
+    "mupdf/normalized_mse": {
+      "min": 0.0,
+      "median": 0.0008075740188360214,
+      "max": 0.009887189604341984
+    }
+  },
+  "metric_gate_inconsistencies": [],
+  "report_source_signature_differences": [
+    {
+      "path": "src/iCCModules/imageCompositeConverterAdaptiveSearch.py",
+      "recorded_sha256": "b502c536bc88f593b9b497ca402348a873924852496d071dd6956ae24c12dcf1",
+      "current_sha256": "925fd67b9a7db80c7b98b8ccc1117fdacaaf6cf10f1da61635ca095458e38e94"
+    },
+    {
+      "path": "src/iCCModules/imageCompositeConverterBestlist.py",
+      "recorded_sha256": "0f9116503d8f8f8e86ff5c3e77477ccb57cea348fcf30008b97576b12eed72a1",
+      "current_sha256": "070053c7c1280db3cedeb65d8da1e5c06eb3911f14f6aa5125297aea0c853fc3"
+    },
+    {
+      "path": "src/iCCModules/imageCompositeConverterCheckmark.py",
+      "recorded_sha256": "b7c676341537d347d0e88bbe18fdd39e4dd21583901de48c7746ea2d5a1a3762",
+      "current_sha256": "224c60e08b12d3a5aca74dfdc23984abad08050f18f71aa95d3034d3ac9a7fc3"
+    },
+    {
+      "path": "src/iCCModules/imageCompositeConverterConversionExecution.py",
+      "recorded_sha256": "0f87fd0cc68bcf0f6a0ab4fb48137f446e3bf6ac65136c82ae9d874a1ef9c39b",
+      "current_sha256": "ebd5195e19e78ccad8e035290951478eb04f4cba17b81955cb87640d2af582b3"
+    },
+    {
+      "path": "src/iCCModules/imageCompositeConverterConversionFinalization.py",
+      "recorded_sha256": "afad0ebf8c769fd8e7dfcb033dbe1d7ba2ae7ef4da3e30f9346c571db0281483",
+      "current_sha256": "be4999fc64daba03f8501e05db3ed280f1120a453446b31d5e5f66f2b18c4ac5"
+    },
+    {
+      "path": "src/iCCModules/imageCompositeConverterDeadline.py",
+      "recorded_sha256": "cea037e2ffd3e9167a7b4121dd391cec1b787c783cd4d7297ca61ec8ad8db92c",
+      "current_sha256": "41c5ec21919672bb4b9757b4fd95be2a60db71103109dee3b5d803d6ea5f6d8d"
+    },
+    {
+      "path": "src/iCCModules/imageCompositeConverterDescriptionClauses.py",
+      "recorded_sha256": "fc71a8a1e0e8edf941f8bd1a379bfa2b60525ee12ccefa9c49cf708c2928e6fc",
+      "current_sha256": "fb10c1630d4ff4c87a88dae2445d05807cb0a5bd402f3286a5f3ee814de856c2"
+    },
+    {
+      "path": "src/iCCModules/imageCompositeConverterDescriptionLanguage.py",
+      "recorded_sha256": "7369766a141d6237d2e68d3efc95c79d8d2855aeb82d2f9bccb72756ba78d6de",
+      "current_sha256": "7648274c4a01a9b7a74f1581750688a9819395d052376ff56a0f546f7204755e"
+    },
+    {
+      "path": "src/iCCModules/imageCompositeConverterDescriptionScene.py",
+      "recorded_sha256": "c37735003b92e4ca6d9fed99eac3f679e5d052bcf813e67b3c055cb1ff14a59c",
+      "current_sha256": "9f7bb38df898f68a4430a6d60bcb87d87f5a2ea5a7e64c75e3a3684f477073fd"
+    },
+    {
+      "path": "src/iCCModules/imageCompositeConverterDotPanel.py",
+      "recorded_sha256": "e084296f60e70f92e51ed110a301f95a4f190574a4ade36823bb16407144bf3b",
+      "current_sha256": "c1eeae9bdb783d1793474ca7d8a5338c5bff284c32147b70e7c568f549017665"
+    },
+    {
+      "path": "src/iCCModules/imageCompositeConverterFilledSymbols.py",
+      "recorded_sha256": "20eff60e0c5e75d536c030d4c9be27dc4e8768fc54ce258590d189e0a13ab5aa",
+      "current_sha256": "e1263482fec9fbec7aeafe446646c3e57aa3cad8a11ef1a972a77d7b445778d4"
+    },
+    {
+      "path": "src/iCCModules/imageCompositeConverterFlameDisk.py",
+      "recorded_sha256": "31f1fd052f4048f288a5c049cdc342fa2eb1495be27a7bcba65b78b626fffa2c",
+      "current_sha256": "2c9754961df5821e4dc3a5402a3cfebe9ff027e0a3b00c47263f9e29813a2c8d"
+    },
+    {
+      "path": "src/iCCModules/imageCompositeConverterFormModels.py",
+      "recorded_sha256": "ac77f5df1ac675e1c3532d89fb7829eb4c29928f3a87730ad232a7a15eb2c029",
+      "current_sha256": "6e3e27330415bc37e8c8d03f30a1782ab934b18cd19741369f62d196d2e5d33e"
+    },
+    {
+      "path": "src/iCCModules/imageCompositeConverterGeometryIr/runtime.py",
+      "recorded_sha256": "b2785a62319ddbe0ba3bd01ccaf73a49fb3ef0f3a2b9dd5c79921c38371cb47d",
+      "current_sha256": "61b594260e9c2a57e44248f4fb3d9b4a7083bd47aa456e7542b68fb116ad19e6"
+    },
+    {
+      "path": "src/iCCModules/imageCompositeConverterHeatPanel.py",
+      "recorded_sha256": "0355a3be8fd95ef09bbbe3d7a0e584c746001aa05152352f8942f5551bec853f",
+      "current_sha256": "d5ace57bf6aa441cba21ca1fd28352829470493a127d31c711d048da1204ed7b"
+    },
+    {
+      "path": "src/iCCModules/imageCompositeConverterHouseDisk.py",
+      "recorded_sha256": "2ff6f4793ffe8abfd1600e140f2cfc118e7cc3540bf40d6b8be0863a075805d5",
+      "current_sha256": "197fec8313e6f347f5e621531941fa10085222c6b51a60731469c72831532151"
+    },
+    {
+      "path": "src/iCCModules/imageCompositeConverterIterationArtifacts.py",
+      "recorded_sha256": "23f0f2878c3febd6a4e4216f803a4e3c562cd5a0e4f2af8dc6341ff11fef6c0f",
+      "current_sha256": "851f8645c02edf8f18f4ad995fc0ef1f44f0befd5a08f27e48b070504209df63"
+    },
+    {
+      "path": "src/iCCModules/imageCompositeConverterIterationDispatch.py",
+      "recorded_sha256": "78559cbd7dc23d0ff33a4cfe05794c8a538fc6e7b992b76b146990d54d908ab8",
+      "current_sha256": "136b94d825c9a8f2c940a455a9746cdfacce49156c700947a6dd22b8b9e69e0d"
+    },
+    {
+      "path": "src/iCCModules/imageCompositeConverterIterationPreparation.py",
+      "recorded_sha256": "cbaecab53a2f7d3d320a29465587ce3cdf55ec58bf72efaffb59df68bdb9aba0",
+      "current_sha256": "353b3ff8804a41ac38c0b9eb19caa89ec7ca5944414f18342d866e741fc851f7"
+    },
+    {
+      "path": "src/iCCModules/imageCompositeConverterLabeledDisk.py",
+      "recorded_sha256": "999c52d38bfade494da19d0e82f61671728a89535255ea0a47d555974cb10429",
+      "current_sha256": "f610ca1c60682e54b193d0f57b6e4aefbd780e8ed7d02fcafa50ce7842b9fc13"
+    },
+    {
+      "path": "src/iCCModules/imageCompositeConverterLabeledSquare.py",
+      "recorded_sha256": "5f25a2ccc5761bc7dd9423ee44bae30da987031d988f102e4ae7439cffe32645",
+      "current_sha256": "b3f46a35cc80ca378de7fe1ef57c1f51b964bc93ac594e0a06ecb03218d88500"
+    },
+    {
+      "path": "src/iCCModules/imageCompositeConverterLineEvidence.py",
+      "recorded_sha256": "a710df303d64a4b6b47bdb485a77eef181a99c61bd691f85478b5efa5ed9e00e",
+      "current_sha256": "c85cb94a6ac8773e379bc5a78609d4503a54e8fe2c312b255a748c03fc96b099"
+    },
+    {
+      "path": "src/iCCModules/imageCompositeConverterMotorValve.py",
+      "recorded_sha256": "039a8c91c86d09a06144328b8b7d17daff8bb75dd51e55d89058f101cd0f249b",
+      "current_sha256": "2855374b34f5c27b10af0f1f608f8088321055963cc9a714bb9045373e867ac7"
+    },
+    {
+      "path": "src/iCCModules/imageCompositeConverterNonCompositeRuntime.py",
+      "recorded_sha256": "15dda2a9f4018b1d4511afc3f6afb8565c99926486d8c060325ff6b08b5756f5",
+      "current_sha256": "f55e22da06c4c7c1d94b52931d6b7d33928c019756317f939e58d73ddf9ea442"
+    },
+    {
+      "path": "src/iCCModules/imageCompositeConverterPrimitiveAssembly.py",
+      "recorded_sha256": "e4fae5ad07900942963f4c9db759a07a33d4a8f18529f8f1b76bd1b449ecbd92",
+      "current_sha256": "a72678674a64f563650a38931afae3c029ae1acf0ddc6a6a5c859284c82865e8"
+    },
+    {
+      "path": "src/iCCModules/imageCompositeConverterPrimitiveEvolution.py",
+      "recorded_sha256": "5d364333d59a67932d9bf55fa85362ecbed7a224c914e4835f301f3681e6f792",
+      "current_sha256": "60d401efc3e096f6d8087e555bf40aa0f93e034fb7d1c8edc462f414a07ed560"
+    },
+    {
+      "path": "src/iCCModules/imageCompositeConverterPump.py",
+      "recorded_sha256": "a03717c3bd1cca244e2de8b0e9132818f03a6aecc36dedc72bfb84069b812d81",
+      "current_sha256": "c03f10bd5bca2d96d088e7d9b1e3e88f00f8ff94724ebcfc50513ea8a5af76b3"
+    },
+    {
+      "path": "src/iCCModules/imageCompositeConverterRadialDisk.py",
+      "recorded_sha256": "f100a786f1569f65ead20bd2c367d9a0e05f4bd19764581b01fc7f2a2aa36c8a",
+      "current_sha256": "bb97f9cb275d1acf873894973004de9f86c3e18ab33006d5bfd4c28b847ead5c"
+    },
+    {
+      "path": "src/iCCModules/imageCompositeConverterRemaining.py",
+      "recorded_sha256": "11bdf5b3a951bb477fb8cc946c9a5e0b72bb4fbf71830b1f0e9e2c338d0eab6d",
+      "current_sha256": "8c46d993fe2b7b3e8bb5ea691536278dbb447f7a20d4eb36e96f27a246edd933"
+    },
+    {
+      "path": "src/iCCModules/imageCompositeConverterRenderDispatch.py",
+      "recorded_sha256": "5fae2cc362567500533109eb333a0657090ac1e2aca6de7bb5fb9abc47074d61",
+      "current_sha256": "46a1fa45a98fb3106ebc8cfe936743ef59187537f943de446e8e75d24fd79e58"
+    },
+    {
+      "path": "src/iCCModules/imageCompositeConverterRepresentation.py",
+      "recorded_sha256": "abbd6559cb25b71056e4c25914b5432f21f9fca752b78784d3a4ca915516e63f",
+      "current_sha256": "65ee1dcff55c55886d31803fede4a5c1b108a26316a2683ecc319d655a916c81"
+    },
+    {
+      "path": "src/iCCModules/imageCompositeConverterSampleAlignment.py",
+      "recorded_sha256": "1fa84369f982692cedf7578ce44e5d90f5a2bd8229a6320d9e0be0fb759804a6",
+      "current_sha256": "a410cced12491e5e18647c75d0e10b1034201f99c45889b64a38d101e82c0df2"
+    },
+    {
+      "path": "src/iCCModules/imageCompositeConverterSceneConstraints.py",
+      "recorded_sha256": "35d2d43286404ae633cc1507a19c9aa49d3f7d0ca2ca14bc0df9a6cfcddbafff",
+      "current_sha256": "11c3293ba3cf34203b513697afa395cb56840dcb19b89f9045963f068da76bb2"
+    },
+    {
+      "path": "src/iCCModules/imageCompositeConverterSceneProgram.py",
+      "recorded_sha256": "420155548f8068d80df8c7d09cf7b52fdd501b1edbacdc75f2e25f28ed28964c",
+      "current_sha256": "8bf8d605e3ffe94bea826b35e91a16f4426bc7be5b9f2e86f5f52a959e408410"
+    },
+    {
+      "path": "src/iCCModules/imageCompositeConverterScopedPaint.py",
+      "recorded_sha256": "743f27200a989b8f4f21a3287073e231603d76a72136b450499a104bfda3a858",
+      "current_sha256": "903e53bf633c8892f46ed961d17672c5680dcda9bb9ec5fa3e523cc33a0c2166"
+    },
+    {
+      "path": "src/iCCModules/imageCompositeConverterSemantic.py",
+      "recorded_sha256": "c389bf051f81dbbf628e6eea65c44b078f79028b614ee6a118badf54bf724454",
+      "current_sha256": "dc4a32c2eb8947e2a8b21a47f892bf7b337363e0f18b0d90037f9b4a36cd7f0b"
+    },
+    {
+      "path": "src/iCCModules/imageCompositeConverterShortLabelDisk.py",
+      "recorded_sha256": "3de94d2fbee5fe5c0ec5bcf18340f17e06eb0c5e3be505e03c379499aa002ad5",
+      "current_sha256": "00d56fcd9e3693049538e6a2b73a5cc794e39ccdf26329dc5c39b99220378bb8"
+    },
+    {
+      "path": "src/iCCModules/imageCompositeConverterSpiralDisk.py",
+      "recorded_sha256": "bd677d4db05dda2b082914529e3d396c90d4aa249384d4e9213d8e6bd23cffbf",
+      "current_sha256": "9c6be70039c4799b1e778ba2c7dbd2fea48c0d3692ee79339535717837e15db9"
+    },
+    {
+      "path": "src/iCCModules/imageCompositeConverterSystemFonts.py",
+      "recorded_sha256": "54a0711e65200e566c14b7d4c2c683becc2a76f763f5c322e8de8970047c9c79",
+      "current_sha256": "0958a2492dd78ee1c778d99530d5b4f2a94c8bf25008778ccc033655f3a4fa62"
+    },
+    {
+      "path": "src/iCCModules/imageCompositeConverterTemplateTransfer.py",
+      "recorded_sha256": "59153c81302b36471766c605d76668358d450c3ceadfe5c5067259ee531cb219",
+      "current_sha256": "1352210339a5eaf30afcf9e5844c050fb7acfebc8f24818f53c6af0388cd837e"
+    },
+    {
+      "path": "src/iCCModules/imageCompositeConverterTextGeometry.py",
+      "recorded_sha256": "8837b96ec4fadbe8e81910f8dadee0e52eceb01281b76e541c6eab0ac4dea015",
+      "current_sha256": "51988d886216bb883c29f96ef6af701465b895fb57d259db3a1c04a02820dda4"
+    },
+    {
+      "path": "src/iCCModules/imageCompositeConverterThreeWayValve.py",
+      "recorded_sha256": "c11d81cfe22fa4eb540fd8693600fa3f2578ecdf1672f20b26289bc61439d0d0",
+      "current_sha256": "12826744f9d7e23825e36c3bd224ba950143c1d24d09e8ac5a71263622dfca6c"
+    },
+    {
+      "path": "src/iCCModules/imageCompositeConverterThreeWingValve.py",
+      "recorded_sha256": "35e3bb2a2702be2e5415a49ac858d28c0d8fca77d2149a9a655f9cba25dbc688",
+      "current_sha256": "15077ec9ba78f60a52bf2c91c9df5c07189f0272bcda1ac8406d3f625e58af19"
+    },
+    {
+      "path": "src/iCCModules/imageCompositeConverterWarningDisk.py",
+      "recorded_sha256": "7446fbf7d198f555f37f6e3816fea1eb741f0369ab94b7da039a7c8a59f70dc8",
+      "current_sha256": "66870ebd10925d2b4567f0a01ca9600627cd84d754e10c91f76e3239f77ba811"
+    },
+    {
+      "path": "src/iCCModules/imageCompositeConverterZigzagPanel.py",
+      "recorded_sha256": "036f678a3e16a29d9e38baf5b5cf49d4ae0a033bdceaa17276671f41a8ebd53e",
+      "current_sha256": "57b71d86a116cad9badccaeaa6e8a046df4094ac74ed8711c8a55c397628c7da"
+    },
+    {
+      "path": "src/imageConverterComponents.py",
+      "recorded_sha256": "a98adebc360b5a89b168b7549cf9f0d7cee642fbe7f092bddbcbf247311c62fa",
+      "current_sha256": "104006df33873ba2a0ab86cde7e6e531f471899525ea9c5ac04828b31e4a95dd"
+    },
+    {
+      "path": "src/imageConverterDraft.py",
+      "recorded_sha256": "7d79ae88fdd236f13b99ba983d647da0e275891b1057d6d96d68dc8421359992",
+      "current_sha256": "56dc95bb7e2b8be2ac624e32111ccf3467719ab86f100791d1c76f92ffa98773"
+    },
+    {
+      "path": "src/imageConverterDraftSearch.py",
+      "recorded_sha256": "dbc4694ddd7dbdd1ef62358395058213fdbf132b8852d3b5f4a7e3fbdea1d8e2",
+      "current_sha256": "6c413cc03a9d889d00158e0694897bbafc718e2d53d970aad17b903091a1dc70"
+    },
+    {
+      "path": "src/imageConverterGui.py",
+      "recorded_sha256": "95cc142b86bd7119207c64737b6da309a93e152255cdc78e5f12f84a557172e4",
+      "current_sha256": "206250aa247aeccf2ae9fb2ea88425bcfb1bd4f6e772a530ecf78e867c15f027"
+    },
+    {
+      "path": "src/imageConverterParameterSpace.py",
+      "recorded_sha256": "be604abb80c21f0175b0b547d063ab5347b74afbcad56bce8aca8eb111e5ef44",
+      "current_sha256": "8a9be501ae9e521c57df0d4c1740fef461448af64054bdfa847369071c762bf2"
+    },
+    {
+      "path": "src/imageConverterPreview.py",
+      "recorded_sha256": "36a310a087281647ade67ddd199771cd3e54bf42caaf74cfdabf6c9aa66320be",
+      "current_sha256": "d2ee28efee3899a4786bd1f50890749dc35d207f3993b04ff15a62bcc578472c"
+    },
+    {
+      "path": "src/imageConverterRecovery.py",
+      "recorded_sha256": "57ca4341e3edf0ff8bca0e768a9ebbe8ccfcbccfa37ab9277518d31bcbc1c2ee",
+      "current_sha256": "2a2197d50cd5d099bb8abb3b5fe3dfa62d0d028c0278459d24132279d6255a60"
+    },
+    {
+      "path": "src/imageConverterSample.py",
+      "recorded_sha256": "b9064c88e76e3d8e0c0b0201c2a2ad98f3a75d4cd03ebdca8addc2f72119bac5",
+      "current_sha256": "dafbd4941f907ea94f528e484a5b59c8f3f6bcad821310bbc9728d3c3afffa18"
+    },
+    {
+      "path": "src/imageConverterSampleCircleTriangle.py",
+      "recorded_sha256": "2ed160378c77d75f81c2d1650141460be5ca0f2632346c4098ccb510d09b967b",
+      "current_sha256": "4dc788f511e278630b656dce385846362ab2e0140f17c287de441907da2f0923"
+    },
+    {
+      "path": "src/imageConverterSeedRetry.py",
+      "recorded_sha256": "2a1af58286a1221cc62c9f488d55b680c91a46f2d82cb20a0f21f29c607fc8ec",
+      "current_sha256": "a768129670a8cc2b137db5779b17fb3ee7934f63f8317480db9b6d1f68bd19d0"
+    },
+    {
+      "path": "src/imageConverterTemplateGuard.py",
+      "recorded_sha256": "fbca6495772e94aff06113e753467448ec707fe6cbd0e20aead416aa3887ffd2",
+      "current_sha256": null
+    }
+  ],
+  "calibration": {
+    "status": "incomplete",
+    "negative_human_labels": 0,
+    "false_positive_rate": null,
+    "false_negative_rate": null,
+    "reason": "Positive approvals are available, but no systematic rejected pairs; no representative held-out human labels."
+  }
+}

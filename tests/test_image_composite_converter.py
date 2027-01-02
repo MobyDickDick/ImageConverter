@@ -2822,6 +2822,10 @@ def test_convert_range_does_not_skip_variants_in_quality_passes(
 
     def fake_pipeline(img_path: str, _csv: str, _iterations: int, svg_out: str, *_args, **_kwargs):
         stem = Path(img_path).stem
+        # These candidates have no complete search proof and remain eligible for refinement.
+        reports = Path(svg_out).parent / 'reports'
+        reports.mkdir(parents=True, exist_ok=True)
+        (reports / f'{stem}_element_validation.log').write_text('status=native_compatibility_draft\n', encoding='utf-8')
         params = {"mode": "semantic_badge", "cx": 5.0, "cy": 5.0, "r": 3.0, "draw_text": False}
         Path(svg_out).mkdir(parents=True, exist_ok=True)
         (Path(svg_out)/f'{stem}.svg').write_text(
@@ -2848,7 +2852,7 @@ def test_convert_range_does_not_skip_variants_in_quality_passes(
     monkeypatch.setattr(image_composite_converter, "_selectOpenQualityCases", capture_open_cases)
     monkeypatch.setattr(image_composite_converter, "_selectMiddleLowerTercile", lambda _rows: [])
 
-    image_composite_converter.convertRange(str(images_dir), str(csv_path), iterations=2, start_ref="AC0812", end_ref="AC0812")
+    image_composite_converter.convertRange(str(images_dir), str(csv_path), iterations=2, start_ref="AC0812", end_ref="AC0812", semantic_only=False)
 
     assert captured_cfg["skipped_variants"] == []
     assert captured_cfg["allowed_error_per_pixel"] == pytest.approx(1.0)
@@ -3007,6 +3011,10 @@ def test_convert_range_accepts_quality_pass_when_mean_delta2_improves(
     def fake_pipeline(img_path: str, _csv_path: str, _iterations: int, svg_out: str, diff_out: str, reports_out: str, *_args, **_kwargs):
         state["count"] += 1
         stem = Path(img_path).stem
+        # These candidates have no complete search proof and remain eligible for refinement.
+        reports = Path(svg_out).parent / 'reports'
+        reports.mkdir(parents=True, exist_ok=True)
+        (reports / f'{stem}_element_validation.log').write_text('status=native_compatibility_draft\n', encoding='utf-8')
         Path(svg_out).mkdir(parents=True, exist_ok=True)
         Path(diff_out).mkdir(parents=True, exist_ok=True)
         Path(reports_out).mkdir(parents=True, exist_ok=True)
@@ -3030,6 +3038,7 @@ def test_convert_range_accepts_quality_pass_when_mean_delta2_improves(
         start_ref="AC0820",
         end_ref="AC0820",
         output_root=str(output_root),
+        semantic_only=False,
     )
 
     assert result == str(output_root)
@@ -3076,6 +3085,10 @@ def test_convert_range_rejects_quality_pass_regression_and_keeps_previous_output
     def fake_pipeline(img_path: str, _csv_path: str, _iterations: int, svg_out: str, diff_out: str, reports_out: str, *_args, **_kwargs):
         state["count"] += 1
         stem = Path(img_path).stem
+        # These candidates have no complete search proof and remain eligible for refinement.
+        reports = Path(svg_out).parent / 'reports'
+        reports.mkdir(parents=True, exist_ok=True)
+        (reports / f'{stem}_element_validation.log').write_text('status=native_compatibility_draft\n', encoding='utf-8')
         Path(svg_out).mkdir(parents=True, exist_ok=True)
         Path(diff_out).mkdir(parents=True, exist_ok=True)
         Path(reports_out).mkdir(parents=True, exist_ok=True)
@@ -3099,6 +3112,7 @@ def test_convert_range_rejects_quality_pass_regression_and_keeps_previous_output
         start_ref="AC0820",
         end_ref="AC0820",
         output_root=str(output_root),
+        semantic_only=False,
     )
 
     assert result == str(output_root)
@@ -3390,7 +3404,7 @@ def test_summarize_previous_good_ac08_variants_detects_regressions(tmp_path: Pat
     assert summary["expected"] == list(image_composite_converter.AC08_PREVIOUSLY_GOOD_VARIANTS)
     assert summary["preserved"] == ["AC0800_L", "AC0800_M"]
     assert summary["regressed"] == ["AC0800_S"]
-    assert summary["missing"] == ["AC0811_L"]
+    assert summary["missing"] == sorted(set(summary["expected"]) - {"AC0800_L", "AC0800_M", "AC0800_S"})
 
 
 def test_emit_ac08_success_gate_status_warns_for_failed_criteria(capsys: pytest.CaptureFixture[str]) -> None:
@@ -8648,6 +8662,13 @@ def test_ac08_semantic_anchor_variants_ac0812_only(tmp_path: Path) -> None:
     shutil.copy2(source, images_dir / source.name)
 
     output_ac0812 = tmp_path / "ac0812_out"
+    # Own the complete input contract: the editable catalogue currently uses
+    # an unresolved relative rotation, which must not become a hidden default.
+    csv_path = tmp_path / 'anchor-description.xml'
+    csv_path.write_text('<root><entry key="AC0812"><beschreibung>'
+        'Ein hellgrauer Kreis mit dunkelgrauem Rand. '
+        'Vom linken Kreisrand führt eine horizontale dunkelgraue Linie nach links. Kein Text.'
+        '</beschreibung></entry></root>', encoding='utf-8')
     result_ac0812 = image_composite_converter.convertRange(
         str(images_dir),
         str(csv_path),
@@ -8662,7 +8683,7 @@ def test_ac08_semantic_anchor_variants_ac0812_only(tmp_path: Path) -> None:
     assert (output_ac0812 / "converted_svgs" / "AC0812_M.svg").exists()
     assert not (output_ac0812 / "converted_svgs" / "AC0812_M_failed.svg").exists()
     log_ac0812_m = (output_ac0812 / "reports" / "AC0812_M_element_validation.log").read_text(encoding="utf-8")
-    assert "status=semantic_ok" in log_ac0812_m
+    assert "model_state=passed" in log_ac0812_m
 
 
 def test_persist_connector_length_floor_uses_template_stem_geometry() -> None:

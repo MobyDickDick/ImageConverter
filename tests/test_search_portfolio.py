@@ -9,6 +9,27 @@ from src.iCCModules.imageCompositeConverterSearchPortfolio import (
 )
 
 
+def test_full_journal_keeps_native_registration_evidence(tmp_path, monkeypatch):
+    from src.iCCModules import imageCompositeConverterSearchPortfolio as portfolio
+    from src.iCCModules import imageCompositeConverterStorage as storage
+    monkeypatch.setattr(storage, 'check_runtime_capacity', lambda *a, **kw: None)
+    monkeypatch.setattr(portfolio.time, 'monotonic', lambda: 10.)
+    with search_configuration(mode='portfolio', directory=tmp_path):
+        for index in range(100):
+            portfolio.progress('anonymous', event='model_slice', steps=index, details=['verbose']*200)
+        portfolio.progress('anonymous', event='native_model_registration', model='anonymous_square',
+                           stop_reason='analytic_satisfactory')
+        portfolio.progress('anonymous', event='image_search_context_finished', renderings=100,
+                           satisfactory=True)
+        portfolio.settings()['journal'].close()
+    path = tmp_path/'progress.jsonl'
+    records = [json.loads(line) for line in path.read_text(encoding='utf-8').splitlines()]
+    assert path.stat().st_size <= storage.JOURNAL_BYTES
+    registrations = [r for r in records if r['event'] == 'native_model_registration']
+    assert len(registrations) == 1 and registrations[0]['model'] == 'anonymous_square'
+    assert records[-1]['event'] == 'image_search_context_finished'
+
+
 def run_search(seed, directory=None, error_penalty=False):
     visited = []
     def measure(p):

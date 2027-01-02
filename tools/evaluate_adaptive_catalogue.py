@@ -106,6 +106,8 @@ def validate_manifest(manifest):
     for case in cases:
         if sha(ROOT/case['image']) != case['image_sha256']:
             raise ValueError('Frozen pixels changed: '+case['name'])
+    from tools.evaluation_metadata import ensure_file
+    ensure_file(manifest['descriptions'], root=ROOT)
     if sha(ROOT/manifest['descriptions']) != manifest['descriptions_sha256']:
         raise ValueError('Frozen catalogue text changed')
 

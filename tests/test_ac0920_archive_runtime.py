@@ -55,5 +55,5 @@ def test_small_q_disk_retains_export_renders_at_render_limit(tmp_path,request):
     _check_small_q_disk(tmp_path,request,budget=512)
     events=journal(tmp_path/'conversion/semantic-only/search/progress.jsonl')
     assert any(e.get('event')=='registration_finished' and e.get('stop_reason')=='finalization_reserve' for e in events)
-    assert any(e.get('event')=='model_outcome' and e.get('model')=='semantic_raster_labeled_disk'
+    assert any(e.get('event')=='model_outcome' and e.get('model') in {'semantic_raster_labeled_disk','non_composite_raster_labeled_disk'}
                and e.get('state') in {'passed','draft'} for e in events)

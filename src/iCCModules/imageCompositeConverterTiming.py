@@ -45,8 +45,8 @@ class TimingTrace:
                 cause='undetermined', budget_action='elapsed_time_remains_charged')
             self.interruptions.append(interruption)
             record['observation_interruption'] = interruption
-        with self.path.open('a', encoding='utf-8') as handle:
-            handle.write(json.dumps(record, allow_nan=False)+'\n')
+        from src.iCCModules.imageCompositeConverterStorage import append_bounded
+        append_bounded(self.path, json.dumps(record, allow_nan=False)+'\n')
         self.previous = current
         self.previous_observation = record
         return record

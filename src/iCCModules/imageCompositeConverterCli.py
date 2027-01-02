@@ -4,6 +4,7 @@ import argparse
 import builtins
 import contextlib
 import io
+from src.iCCModules.imageCompositeConverterStorage import StorageLimitError
 import json
 import os
 import sys
@@ -86,9 +87,9 @@ def parseArgsImpl(
     parser.add_argument('--primitive-exploration', action='store_true',
                         help='Freie Population aus beschriebenen Grundformen statt vorbereiteten Motivmodellen suchen')
     parser.add_argument('--primitive-memory', type=Path,
-                        help='Suchpopulation und Lösungen hier speichern; gleicher Seed setzt dieselbe Bild-/Beschreibungssuche fort')
+                        help='Nur standard: Suchpopulation speichern und bei gleichem Seed fortsetzen; semantic-only startet kalt')
     parser.add_argument('--form-memory', type=Path,
-                        help='Dauerhaftes Formmodellgedächtnis (Default: Ausgabeverzeichnis/search/form-history.sqlite3)')
+                        help='Nur standard: dauerhaftes Formmodellgedächtnis; semantic-only liest keine frühere Bildhistorie')
     parser.add_argument('--form-history', choices=('learned', 'fixed'), default='learned',
                         help='learned: Strategiereihenfolge lernen und erfolglose Bereiche merken; fixed: feste Modellreihenfolge ohne Historie')
     from src.iCCModules.imageCompositeConverterComponents import BOT_NAMES
@@ -114,8 +115,8 @@ def parseArgsImpl(
         default="semantic-only",
         help=(
             "semantic-only (Default)=erzeugt jede Ausgabe ausschließlich aus dem jeweiligen Bild "
-            "und seiner sprachlichen Beschreibung (keine automatischen SVG-Donoren; "
-            "die explizite freie Grundformensuche darf ihre Population speichern); standard=Kompatibilitätsmodus mit "
+            "und seiner sprachlichen Beschreibung (keine SVG-Donoren, Katalogrezepte oder "
+            "gespeicherten Suchpopulationen); standard=Kompatibilitätsmodus mit "
             "vorhandenen Ergebnisartefakten und ausdrücklich ungeprüften geometrischen Entwürfen."
         ),
     )
@@ -444,7 +445,13 @@ class TeeTextIO(io.TextIOBase):
         for stream in self._streams:
             if getattr(stream, "closed", False):
                 continue
-            stream.write(s)
+            try:
+                stream.write(s)
+            except UnicodeEncodeError as exc:
+                # Windows consoles in spawned/-I workers can retain CP1252.
+                # Escape only that destination; keep the UTF-8 journal exact.
+                encoding = getattr(stream, 'encoding', None) or exc.encoding
+                stream.write(s.encode(encoding, errors='backslashreplace').decode(encoding))
         return len(s)
 
     def flush(self) -> None:
@@ -468,12 +475,17 @@ def optionalLogCaptureImpl(log_path: str):
 
     path = Path(log_path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", encoding="utf-8") as logfile:
+    from src.iCCModules.imageCompositeConverterStorage import bounded_journal
+    path.write_text("", encoding="utf-8")
+    logfile = bounded_journal(path)
+    try:
         tee_stdout = TeeTextIO(sys.stdout, logfile)
         tee_stderr = TeeTextIO(sys.stderr, logfile)
         with contextlib.redirect_stdout(tee_stdout), contextlib.redirect_stderr(tee_stderr):
             print(f"[INFO] Schreibe Konsolen-Output nach: {path}")
             yield
+    finally:
+        logfile.close()
 
 
 def _hasBatchFailures(reports_out_dir: str) -> bool:
@@ -607,6 +619,7 @@ def runMainImpl(
         form_memory=getattr(args, 'form_memory', None) or
             Path(getattr(args, 'output_dir', None) or 'artifacts/converted_images')/'search/form-history.sqlite3',
         form_history=getattr(args, 'form_history', 'learned'),
+        two_input_only=getattr(args, 'execution_mode', 'semantic-only') == 'semantic-only',
     ):
         try:
             if args.ac08_regression_set:
@@ -752,6 +765,9 @@ def runMainImpl(
                 )
                 return 1
             return 0
+        except StorageLimitError as exc:
+            print(f"[ERROR] {exc}")
+            return 2
         except description_mapping_error_type as exc:
             print(f"[ERROR] {format_user_diagnostic_fn(exc)}")
             return 2

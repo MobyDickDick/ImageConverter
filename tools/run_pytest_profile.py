@@ -50,11 +50,9 @@ def main() -> int:
     cmd = [sys.executable, "-m", "pytest", "-q", *PROFILES[args.profile], *files, *args.pytest_args]
     print("+", " ".join(cmd))
     env = dict(os.environ)
-    if args.profile == 'extended':
-        env['RECHECK_SATISFACTORY_ARCHIVE'] = '1'
-        refreshed = subprocess.call([sys.executable, '-m', 'tools.refresh_satisfactory_archive'], env=env)
-        if refreshed:
-            return refreshed
+    # Tests consume the committed archive. Refreshing it here silently changes
+    # the inventory under the test suite and invalidates its reference evidence.
+    # Archive reconversion remains an explicit opt-in through the environment.
     return subprocess.call(cmd, env=env)
 
 

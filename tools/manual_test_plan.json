@@ -1,6 +1,9 @@
 {
   "new": [
-    "tests/test_heat_panel_runtime.py::test_small_observed_plus_survives_heat_panel_registration"
+    "tests/test_catalog_background_conversion.py::test_mixed_selection_draws_three_equal_groups_then_uniform_image",
+    "tests/test_catalog_background_conversion.py::test_mixed_pools_include_manual_pass_and_unmeasured_without_reserved_sources",
+    "tests/test_catalog_background_conversion.py::test_mixed_preview_reserves_draw_and_passing_attempt_is_judged_independently",
+    "tests/test_catalog_background_conversion.py::test_experiment_summary_is_bounded_and_separates_unchecked_results"
   ],
   "exclude_files": [
     "*plan_b*",
@@ -9,8 +12,68 @@
     "*flame_disk*"
   ],
   "exclude_nodes": [
+    "tests/test_native_evaluation_protocol.py::test_late_completed_reply_is_discarded_and_its_process_tree_closed",
+    "tests/test_native_evaluation_protocol.py::test_bounded_evaluations_continue_with_other_regions_and_retain_normalized_frontier",
     "*::test_*plan_b*",
     "*::test_*workbench*",
     "*GE0204_S-fit_flame_disk*"
+  ],
+  "rest_contracts": [
+    {
+      "path": "src/imageConverterSample.py",
+      "signatures": {
+        "_refine": {
+          "before": "c44dc0245a1f373ff14278fc7cecd3c816fbb94d27ffea293dddcd788fcbf9be",
+          "after": "3707e11fdbbe3f87d7a1b676f454a065d74ca3a6f9a972d69c77d9f7434a70ec"
+        }
+      },
+      "include": [
+        "tests/test_image_converter_sample.py::test_sample_refinement_measurably_improves_pixels_and_preserves_input",
+        "tests/test_image_converter_sample.py::test_pixel_passing_deformed_sample_is_rejected_by_its_head_contract",
+        "tests/test_image_converter_sample.py::test_matching_sample_never_gets_worse_and_reports_description_conflict",
+        "tests/test_image_converter_sample.py::test_accepted_redraw_keeps_its_square_and_connected_geometry",
+        "tests/test_image_converter_sample.py::test_gui_attaches_sample_and_carries_it_into_retry",
+        "tests/test_sample_alignment.py::test_uploaded_crossed_panel_is_shrunk_without_losing_its_minus",
+        "tests/test_sample_alignment.py::test_whole_assembly_fit_handles_scale_position_and_jpeg",
+        "tests/test_sample_alignment.py::test_gui_sample_conversion_uses_the_whole_assembly",
+        "tests/test_sample_frame_inset.py::test_frame_edges_can_fit_without_moving_marks_or_changing_the_sample",
+        "tests/test_sample_frame_inset.py::test_a_real_backing_strip_in_the_original_is_retained",
+        "tests/test_sample_frame_inset.py::test_reported_jpeg_fits_frame_and_retains_passing_contours",
+        "tests/test_sample_frame_inset.py::test_gui_worker_corrects_a_frame_in_an_uploaded_sample",
+        "tests/test_native_refinement_scheduling.py::test_native_dispatch_preserves_legacy_phases_and_reaches_matching_constructions",
+        "tests/test_template_contacts.py::test_preview_rejects_detachment_before_pixel_scores",
+        "tests/test_template_contacts.py::test_old_worker_report_cannot_deliver_a_detached_template",
+        "tests/test_template_contacts.py::test_template_selection_does_not_confuse_upload_with_automatic_reuse",
+        "tests/test_template_connector.py::test_real_saved_candidate_cannot_replace_boundary_connected_template",
+        "tests/test_line_evidence_review.py::test_empty_description_cannot_disable_template_geometry_protection",
+        "tests/test_line_evidence_review.py::test_delivery_boundary_checks_uncertain_line_visibility",
+        "tests/test_template_size_adaptation.py::test_existing_improvement_survives_gui_selection_for_small_target",
+        "tests/test_incomplete_template_floor.py::test_final_selection_keeps_explicit_template_despite_incomplete_inventory",
+        "tests/test_incomplete_template_floor.py::test_preview_and_download_keep_explicit_template_despite_incomplete_inventory",
+        "tests/test_sample_preview_incumbent.py::test_reported_original_keeps_the_template_in_worker_and_export",
+        "tests/test_sample_orientation.py::test_refine_fits_rotated_and_mirrored_samples",
+        "tests/test_sample_orientation.py::test_white_canvas_backing_stays_on_canvas_during_rotation",
+        "tests/test_sample_translation.py::test_ac0221_passing_alignment_still_receives_local_placement_correction"
+      ],
+      "reason": "Nur lokale Vorlagenverfeinerung: Mindestqualitaet beendet die Korrektur nicht mehr vorzeitig, formtreue Verschiebungen und ein zum Checkpoint passender Qualitaetsrang. Direkte Worker-/GUI-Tests pruefen Ausrichtung, Rotation, Groessenanpassung, lokale Phasen, akzeptierte Konturen sowie Inventar-, Kontakt- und Linienerhalt. Analytische Bildmodelle und allgemeine GUI-Verwaltung bleiben unveraendert."
+    },
+    {
+      "path": "src/imageConverterSampleTranslation.py",
+      "signatures": {
+        "<init>": {
+          "before": null,
+          "after": "06929a0b99687ae5f0dcd9be9b13391faff824a0314d0959f86cb3b8fdeefd86"
+        },
+        "fit_translations": {
+          "before": null,
+          "after": "75d263af17b8995653917035b86a4f6a44251d370dcae70b8ed9e643ea9fc24e"
+        }
+      },
+      "include": [
+        "tests/test_sample_translation.py::test_local_translation_moves_crossed_panel_together_in_display_pixels",
+        "tests/test_sample_translation.py::test_ac0221_passing_alignment_still_receives_local_placement_correction"
+      ],
+      "reason": "Neue formtreue lokale Verschiebungen: echte AC0221-Worker-Integration und synthetische gekreuzte Tafeln mit verschachtelten Transformationen pruefen Displaykoordinaten, unveraenderte Formparameter, enthaltene Diagonalen und Kontaktgates."
+    }
   ]
 }

@@ -42,7 +42,7 @@
         <button id="conversion-stop" class="secondary" disabled>Hintergrunddienst stoppen</button>
         <label>Suchprofil<select id="conversion-profile"><option value="quick">Schnell</option><option value="normal" selected>Normal</option><option value="thorough">Gründlich</option></select></label>
       </div>
-      <p class="hint">Arbeitet die gespeicherte, durchsuchbare Qualitätsliste ab: Unter „Rastergates verfehlt“ wird jeweils das Bild mit dem kleinsten MSE des schlechteren Renderers gewählt. Nach jedem Versuch wird nur das neue SVG geprüft und dessen Listeneintrag aktualisiert. Bestandene Bilder werden abgehakt. Nach drei erfolglosen Versuchen wird ein Bild bis zur nächsten Runde zurückgestellt. Eine vollständige Bestandsaufnahme ist nur nötig, wenn noch keine Liste vorliegt; für externe Änderungen die Qualitätsprüfung manuell starten. Läuft auch bei geschlossenem Browser bis zum Stopp, Serverende oder bis keine bewertbaren offenen Bilder mehr vorhanden sind.</p>
+      <p class="hint">Wählt mit je 1/3 Wahrscheinlichkeit: das knapp verfehlte Bild mit dem kleinsten MSE des schlechteren Renderers, ein zufälliges bereits bestandenes oder manuell freigegebenes Bild, oder ein zufälliges noch nicht bestandenes Bild (auch ohne gespeichertes SVG). Bei leeren Gruppen werden die Chancen gleichmäßig auf die verfügbaren Gruppen verteilt. Nach jedem Versuch wird nur das neue SVG mit beiden Renderern geprüft; ältere Erfolge und manuelle Freigaben bleiben erhalten. Nach drei erfolglosen Versuchen wird ein offenes Bild bis zur nächsten Runde zurückgestellt. Läuft bis zum Stopp oder bis kein konvertierbares Bild vorhanden ist. Die Kurzzusammenfassung speichert Gesamtzähler und die letzten 100 Versuche über Neustarts hinweg.</p>
       <p id="conversion-status" role="status" aria-live="polite">Dienststatus wird geladen …</p>
       <p id="conversion-current"></p>
       <p id="conversion-inspection-status" role="status" hidden></p>
@@ -66,11 +66,12 @@
       <details><summary id="conversion-deferred-title">Zurückgestellte Bilder</summary><ul id="conversion-deferred"></ul></details>
       <div id="conversion-links" class="catalog-actions"></div>
       <details><summary>Live-Konvertierungsprotokoll</summary><pre id="conversion-log"></pre></details>
+      <details><summary>Kurzzusammenfassung nach Auswahlstrategie und Suchprofil</summary><pre id="conversion-summary"></pre><a id="conversion-summary-download" download="konvertierungs-kurzzusammenfassung.json">Kurzzusammenfassung herunterladen</a><p class="hint">Ergebnisse beziehen sich auf das jeweils neu erzeugte SVG. Bestehende Freigaben sind kein Erfolgsnachweis für den neuen Versuch. Auswahlgruppen sind unterschiedlich schwierig; Erfolgsquoten sind deshalb kein direkter Vergleich der Konvertierungsalgorithmen.</p></details>
       <details><summary>Letzte 200 Versuchsergebnisse seit dem Start</summary><ul id="conversion-history"></ul></details>
     </section>
     <section class="stats" id="stats" aria-label="Katalogbilanz"></section>
     <p class="hint" id="updated"></p>
-    <p class="hint">„Rastergates erfüllt“ bestätigt den Bildvergleich, keine vollständige fachliche Prüfung. Mit „Als bestanden markieren“ bestätigst du nach Sichtprüfung das angezeigte SVG: Es wird grün als „Manuell bestanden“ geführt und vom Hintergrunddienst übersprungen. Die Freigabe bleibt gespeichert und lässt sich zurücknehmen. Messwerte bleiben sichtbar. Historische Archivabnahme wird separat ausgewiesen; die Zahlen überlappen.</p>
+    <p class="hint">„Rastergates erfüllt“ bestätigt den Bildvergleich, keine vollständige fachliche Prüfung. Mit „Als bestanden markieren“ bestätigst du nach Sichtprüfung das angezeigte SVG: Es wird grün als „Manuell bestanden“ geführt und kann vom Hintergrunddienst als bereits bestandenes Vergleichsbild erneut gewählt werden. Die Freigabe bleibt gespeichert und lässt sich zurücknehmen. Messwerte bleiben sichtbar. Historische Archivabnahme wird separat ausgewiesen; die Zahlen überlappen.</p>
     <section class="card">
       <div class="filters">
         <label>Suchen<input id="search" type="search" placeholder="Dateiname, Klasse oder Beschreibung"></label>
@@ -86,6 +87,7 @@
       <p id="delete-status" role="status" aria-live="polite"></p>
       <div class="table-scroll"><table><thead><tr><th scope="col">Bitmap / SVG</th><th scope="col">Qualitätsstand</th><th scope="col">MSE / Kanten / IoU</th><th scope="col">Archiv</th><th scope="col">Beschreibung und Prüfbefunde</th></tr></thead><tbody id="rows"></tbody></table></div>
       <p id="empty" hidden>Keine Bilder für diese Auswahl.</p>
+      <div class="pagination" aria-label="Seitennavigation unten"><span id="count-bottom"></span><button class="secondary" id="previous-bottom">← Zurück</button><span id="page-bottom"></span><button class="secondary" id="next-bottom">Weiter →</button></div>
     </section>
   </main>
 </body>

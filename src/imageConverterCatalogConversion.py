@@ -1,8 +1,9 @@
-"""Sequential, stoppable retries of the best measured failing catalog images."""
+"""Stoppable mixed catalog sampling with bounded experiment summaries."""
 from __future__ import annotations
 
 import hashlib
 import math
+import random
 from pathlib import Path
 import threading
 import time
@@ -12,6 +13,22 @@ from src.imageConverterCatalog import CatalogError, atomic_json, read_json
 from src.iCCModules.imageCompositeConverterSimilarity import SimilarityReferenceError
 
 MAX_FAILURES = 3
+STRATEGIES = ("closest", "passed", "random_open")
+
+
+def eligible(row):
+    return (row.get("role") == "catalog" and row.get("status") not in
+            {"reserved", "source_conflict"} and bool(row.get("image"))
+            and bool(row.get("description", "").strip()))
+
+
+def choose_candidate(pools):
+    """Equal probability per nonempty group, uniform images in random groups."""
+    available = [key for key in STRATEGIES if pools[key]]
+    if not available:
+        return None
+    strategy = random.choice(available)
+    return strategy, (pools[strategy][0] if strategy == "closest" else random.choice(pools[strategy]))
 
 
 def checked_attempt(attempt, row):
@@ -50,6 +67,8 @@ class CatalogConversion:
         self.closed = False
         self._index_rows = None
         self._quality_index = []
+        self._selection = None
+        self._selection_key = None
         self.state = read_json(self.directory/'state.json', dict(status='idle', message='Hintergrunddienst ist gestoppt.'))
         if self.state['status'] in {'running', 'stopping'}:
             self.state.update(status='interrupted', phase='idle',
@@ -91,6 +110,29 @@ class CatalogConversion:
         return [(order, row) for order, row in self._quality_index
                 if row['filename'] not in errors]
 
+    def _pools(self, counts):
+        errors = self.state.get('description_errors', {})
+        rows = [r for r in self.catalog.payload()['rows'] if eligible(r)
+                and r['filename'] not in errors]
+        opened = [r for r in rows if r['status'] not in {'pixel_pass', 'manual_pass'}]
+        active = [r for r in opened if counts.get(r['filename'].casefold(), 0) < MAX_FAILURES]
+        allowed = {r['filename'] for r in active}
+        return dict(closest=[r for _, r in self._ranked() if r['filename'] in allowed],
+                    passed=[r for r in rows if r['status'] in {'pixel_pass', 'manual_pass'}],
+                    random_open=active), opened
+
+    def _choose(self, pools):
+        # Polling reserves the same draw until eligibility changes. It never
+        # repeatedly redraws a displayed selection just because a browser polls.
+        key = tuple((group, tuple((r['filename'], r['status'], r.get('image_sha256'),
+                    r.get('description'), (r.get('selected') or {}).get('svg_sha256')) for r in pools[group]))
+                    for group in STRATEGIES)
+        with self.lock:
+            if key != self._selection_key:
+                self._selection_key = key
+                self._selection = choose_candidate(pools)
+            return self._selection
+
     def snapshot(self):
         with self.lock:
             result = dict(self.state)
@@ -102,16 +144,19 @@ class CatalogConversion:
         conditional = result.get('status') == 'running' and (result.get('phase') == 'convert' or pending.get('checking'))
         if conditional and result.get('filename'):
             counts[result['filename'].casefold()] = result.get('attempt', 1)
-        ranked = self._ranked()
-        candidates = [(order, row) for order, row in ranked if counts.get(row['filename'].casefold(), 0) < MAX_FAILURES]
+        pools, opened = self._pools(counts)
         round_number = result.get('round', 1)
-        if ranked and not candidates:
-            candidates, counts, round_number = ranked, {}, round_number+1
+        if opened and not pools['random_open']:
+            pools, opened = self._pools({})
+            counts, round_number = {}, round_number+1
+        result['selection_pools'] = {key:len(value) for key,value in pools.items()}
+        selection = self._choose(pools)
         result['next'] = None
-        if candidates:
-            order, row = candidates[0]
-            result['next'] = dict(filename=row['filename'], image=row['image'], mse=order[0],
-                round=round_number, attempt=counts.get(row['filename'].casefold(), 0)+1,
+        if selection:
+            strategy, row = selection
+            mse = self._mse((row.get('selected') or {}).get('measurement', {}))
+            result['next'] = dict(filename=row['filename'], image=row['image'], mse=mse,
+                strategy=strategy, round=round_number, attempt=counts.get(row['filename'].casefold(), 0)+1,
                 provisional=result.get('phase') == 'refresh', conditional=conditional)
         result['inspection'] = None
         result['log'] = (result.get('job') or {}).get('log', '')
@@ -142,11 +187,12 @@ class CatalogConversion:
             round_number = self.state.get('round', 1)
             failure_counts = dict(self.state.get('failure_counts', {}))
             last_attempt = self.state.get('last_attempt')
+            summary = self.state.get('experiment_summary', dict(totals={}, recent=[]))
             self.state = dict(id=uuid.uuid4().hex, status='running', phase='refresh', profile=profile,
                               started=time.time(), completed=0, passed=0, failed=0, history=[],
                               round=round_number, failure_counts=failure_counts, deferred=[],
                               description_errors={},
-                              last_attempt=last_attempt,
+                              last_attempt=last_attempt, experiment_summary=summary,
                               message='Gespeicherte Qualitätsrangliste wird geladen …')
             self._save()
             self.thread = threading.Thread(target=self._run, daemon=True)
@@ -250,38 +296,34 @@ class CatalogConversion:
                 else:
                     self._update(last_attempt=last)
             while not self.stop.is_set():
-                ranked = self._ranked()
-                if not ranked:
-                    errors = self.state.get('description_errors', {})
-                    self._update(status='done', phase='idle',
-                                 failure_counts={}, deferred=[],
-                                 message=(f'Bilder wegen ungültiger Bildreferenzen ausgelassen: {len(errors)}. '
-                                          'Beschreibungen korrigieren und den Hintergrunddienst erneut starten.'
-                                          if errors else
-                                          'Keine bewertbaren Bilder mit verfehlten Rastergates mehr vorhanden.'))
-                    return
-                names = {r['filename'].casefold() for _, r in ranked}
-                counts = {name: count for name, count in self.state['failure_counts'].items() if name in names}
-                candidates = [(order, r) for order, r in ranked
-                              if counts.get(r['filename'].casefold(), 0) < MAX_FAILURES]
-                if not candidates:
-                    # Every remaining failing image has exhausted this round.
-                    # Release all deferrals together, then rank afresh.
+                counts = dict(self.state['failure_counts'])
+                pools, opened = self._pools(counts)
+                names = {r['filename'].casefold() for r in opened}
+                counts = {name:count for name,count in counts.items() if name in names}
+                if opened and not pools['random_open']:
                     counts = {}
                     self._update(round=self.state['round']+1, failure_counts={}, deferred=[],
                                  message='Alle offenen Bilder dreimal versucht. Neue Runde beginnt …')
-                    candidates = ranked
-                deferred = [r['filename'] for _, r in ranked
+                    pools, opened = self._pools(counts)
+                selection = self._choose(pools)
+                if not selection:
+                    errors = self.state.get('description_errors', {})
+                    self._update(status='done', phase='idle', failure_counts={}, deferred=[],
+                        message=(f'Keine konvertierbaren Bilder mehr. Bilder wegen ungültiger Bildreferenzen ausgelassen: {len(errors)}.'))
+                    return
+                strategy, row = selection
+                before_mse = self._mse((row.get('selected') or {}).get('measurement', {}))
+                before_status = row['status']
+                deferred = [r['filename'] for r in opened
                             if counts.get(r['filename'].casefold(), 0) >= MAX_FAILURES]
-                order, row = candidates[0]
                 name = row['filename'].casefold()
                 attempt = counts.get(name, 0)+1
                 with self.lock:
                     if self.stop.is_set():
                         return
-                    self._update(phase='waiting', filename=row['filename'], mse=order[0],
+                    self._update(phase='waiting', filename=row['filename'], mse=before_mse, strategy=strategy,
                                  attempt=attempt, failure_counts=counts, deferred=deferred,
-                                 job_id=None, remaining=len(candidates), message='Warte auf einen freien Konvertierungsplatz …')
+                                 job_id=None, remaining=sum(map(len,pools.values())), message='Warte auf einen freien Konvertierungsplatz …')
                     job = self._launch(row)
                     if job:
                         self._update(phase='convert', job_id=job['id'], message=f"Konvertiere {row['filename']} …")
@@ -307,6 +349,10 @@ class CatalogConversion:
                 last = dict(filename=row['filename'], job_id=job['id'], status=job['status'],
                     result=bool(job.get('result')), message=job['message'],
                     round=self.state['round'], attempt=attempt, finished=time.time(),
+                    strategy=strategy, profile=self.state['profile'], before_status=before_status,
+                    before_mse=before_mse,
+                    elapsed=job.get('elapsed'), seed=str(job.get('search_seed', ''))[:32],
+                    stop_reason=str(job.get('search_stop_reason', ''))[:80],
                     passed=None, checking=True, accounted=False)
                 if job.get('attempt_comparison'):
                     last['attempt_comparison'] = job['attempt_comparison']
@@ -318,6 +364,7 @@ class CatalogConversion:
                 current = next((r for r in self.catalog.payload()['rows'] if r['filename'] == row['filename']), {})
                 last = checked_attempt(last, current)
                 self._record_attempt(last)
+                self._selection_key = None
         except Exception as exc:
             if not self.stop.is_set():
                 self._update(status='error', phase='idle', message=f'Hintergrunddienst fehlgeschlagen: {exc}')
@@ -337,22 +384,47 @@ class CatalogConversion:
     def _record_attempt(self, last):
         """Commit the checklist once, also after interrupted validation resumes."""
         with self.lock:
+            if last.get('accounted'):
+                return
             counts = dict(self.state['failure_counts'])
             name = last['filename'].casefold()
             if last['catalog_passed']:
                 counts.pop(name, None)
             else:
                 counts[name] = last['attempt']
-            deferred = [r['filename'] for _, r in self._ranked()
+            deferred = [r['filename'] for r in self._pools(counts)[1]
                         if counts.get(r['filename'].casefold(), 0) >= MAX_FAILURES]
             passed = last['passed']
             history = [*self.state['history'], dict(filename=last['filename'], job_id=last['job_id'],
                 passed=passed, status=last['status'], message=last['message'], finished=last['finished'],
-                round=last['round'], attempt=last['attempt'],
+                round=last['round'], attempt=last['attempt'], strategy=last.get('strategy'),
                 deferred=not last['catalog_passed'] and last['attempt'] >= MAX_FAILURES)]
             self._update(completed=self.state['completed']+1, passed=self.state['passed']+int(bool(passed)),
                 failed=self.state['failed']+int(not passed), history=history[-200:],
-                failure_counts=counts, deferred=deferred, last_attempt=dict(last, accounted=True))
+                failure_counts=counts, deferred=deferred, last_attempt=dict(last, accounted=True),
+                experiment_summary=self._summarize(last))
+
+    @staticmethod
+    def _mse(measurement):
+        values = [measurement.get('renderers', {}).get(name, {}).get('metrics', {}).get('normalized_mse')
+                  for name in ('mupdf', 'librsvg')]
+        return max(values) if all(type(v) in (int,float) and math.isfinite(v) for v in values) else None
+
+    def _summarize(self, last):
+        """Bounded experiment evidence, saved atomically with attempt accounting."""
+        summary = self.state.get('experiment_summary', dict(totals={}, recent=[]))
+        totals = {key:dict(value) for key,value in summary['totals'].items()}
+        strategy = last.get('strategy', 'legacy')
+        profile = last.get('profile', self.state.get('profile', 'normal'))
+        key = strategy + '/' + profile
+        total = totals.setdefault(key, dict(attempts=0, passed=0, failed=0, unchecked=0))
+        total['attempts'] += 1
+        total['unchecked' if last['passed'] is None else 'passed' if last['passed'] else 'failed'] += 1
+        entry = {key:last.get(key) for key in ('job_id','finished','strategy','profile','before_status',
+                 'before_mse','passed','elapsed','seed','stop_reason')}
+        entry.update(filename=last['filename'][:200], status=last['status'][:40],
+                     after_mse=self._mse(last.get('measurement', {})))
+        return dict(totals=totals, recent=[*summary['recent'],entry][-100:])
 
     def cancel(self):
         with self.lock:

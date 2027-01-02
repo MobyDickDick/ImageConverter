@@ -21,7 +21,13 @@ ROOT = Path(__file__).resolve().parents[1]
 def build_classes(root, quality_path=None):
     root = root.resolve()
     desc_path, descriptions, names, copies, _, archive, _, reserved = discover(root)
-    quality_path = quality_path or root/'artifacts/catalog_inventory/manifest.json'
+    if quality_path is None:
+        pointer = read_json(root/'artifacts/gui/catalog-quality/current.json', {})
+        report_id = pointer.get('id', '')
+        from src.iCCModules.imageCompositeConverterStorage import json_document_path
+        live = json_document_path(root/'artifacts/gui/catalog-quality'/report_id/'report/manifest.json')
+        valid_id = len(report_id) == 32 and all(c in '0123456789abcdef' for c in report_id)
+        quality_path = live if valid_id and live.is_file() else root/'artifacts/catalog_inventory/manifest.json'
     quality = read_json(quality_path, {})
     old_rows = {r['filename'].casefold(): r for r in quality.get('rows', [])}
     rows = []

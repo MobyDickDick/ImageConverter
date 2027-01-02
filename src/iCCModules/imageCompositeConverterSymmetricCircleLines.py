@@ -87,7 +87,8 @@ def symmetric_circle_lines_spec(description):
         r'linie durch die mitte des kreises[.;]?', text)
     if match:
         return dict(axis='horizontal' if match['axis'] in {'horizontale', 'waagerechte'} else 'vertical',
-                    light_lines=match['ink'] in {'weisse', 'weiße'}, touches_rim=True)
+                    light_lines=match['ink'] in {'weisse', 'weiße'}, touches_rim=True,
+                    paint_contract=dict(fill=match['fill'][:-1]+'n', ink=match['ink'], rim='gray'))
     match = re.fullmatch(
         r'grauer kreis und hellgraue kreisfläche[.;] weiter: zwei graue linien, '
         r'(?:welche|die) den rand berühren[.;] die grauen linien sind symmetrisch zur '

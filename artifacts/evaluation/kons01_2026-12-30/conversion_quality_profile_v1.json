@@ -1,0 +1,78 @@
+{
+  "schema": "conversion_quality_profile_v1",
+  "profile_id": "saved_dual_renderer_pixel_gate_v1",
+  "status": "frozen_existing_policy_human_calibration_pending",
+  "runtime_enforced_by_this_file": false,
+  "purpose": "Document the existing saved pixel gate; do not silently change converter acceptance.",
+  "source_report_id": "391d4f99caef4572814a9cf2f28a7d3a",
+  "required_renderers": ["mupdf", "librsvg"],
+  "pixel_pass_limits": {
+    "max_normalized_mse": 0.01,
+    "max_foreground_mse": 0.04,
+    "min_edge_alignment": 0.72,
+    "min_foreground_iou": 0.85,
+    "max_svg_elements": 80,
+    "max_path_commands": 160
+  },
+  "pixel_pass_additional_requirements": [
+    "Both renderers have complete, finite measurements and no recorded failures.",
+    "Intrinsic SVG viewport width and height equal source width and height.",
+    "SVG parses, has an SVG root and at least one vector element.",
+    "No embedded raster image element."
+  ],
+  "definitions": {
+    "normalized_mse": "mean_over_pixels_and_3_channels((reference-output)^2) / 65025; encoded 8-bit channel space, not linear light or DeltaE",
+    "mean_delta2": "mean_over_pixels(dR^2+dG^2+dB^2); equals normalized_mse * 195075 for the same compared arrays",
+    "foreground_mse": "normalized pixel error averaged over union of reference/output foreground masks; whole-image error if union empty",
+    "background": "per-channel median of source top/bottom rows and left/right columns, corners repeated",
+    "binary_foreground": "maximum absolute channel difference from source background > 25",
+    "foreground_iou_binary": "intersection / union of binary foreground masks, or 1 for empty union",
+    "edge_alignment": "Canny(50,140); mean of both directed mean exp(-distance_to_other_edge), L2 distanceTransform mask size 3; both empty=1, only one empty=0",
+    "foreground_iou": "binary IoU unless graded-overlap guard below permits max(binary,graded)",
+    "graded_membership": "clip((maximum_channel_contrast-15)/20,0,1)",
+    "graded_iou": "sum(a*b)/(sum(a*a+b*b)-sum(a*b)), or 1 for zero denominator",
+    "pixel_identity": "SHA256(UTF8(width+'x'+height+':') + RGB bytes after EXIF transpose and white alpha composition); distinct from original-file SHA256 and normalized-PNG-file SHA256",
+    "description_identity": "SHA256 of exact UTF-8 text; approval correspondence additionally permits whitespace-only normalization, never case folding",
+    "catalog_input": "cv2.imdecode(IMREAD_COLOR); GUI upload separately uses EXIF transpose and white alpha composition"
+  },
+  "graded_overlap_guard": {
+    "max_normalized_mse": 0.0005,
+    "max_foreground_mse": 0.005,
+    "min_edge_alignment": 0.9,
+    "spatial_dilation_or_post_alignment": false
+  },
+  "preferred_search_target": {
+    "purpose": "Early exit target, not a second success definition",
+    "max_normalized_mse": 0.0005,
+    "max_foreground_mse": 0.005,
+    "min_foreground_iou": 0.97,
+    "min_edge_alignment": 0.9
+  },
+  "proposed_complete_success_contract": {
+    "status": "specified_not_fully_implemented_or_calibrated",
+    "required": [
+      "Bind stored measurements to exact source, description, SVG bytes, profile and renderer versions.",
+      "Require pixel pass for both renderers on the actual delivered SVG.",
+      "Check supported assertions and independently verify all relevant description statements, object types/counts, text, contacts, symmetry and occlusion.",
+      "Require explicit checks of critical small details and regions; their tolerances remain to be calibrated.",
+      "Reject forbidden external resources and hidden per-image knowledge channels.",
+      "A missing mandatory check is unverified, never automatically passed."
+    ],
+    "aggregate_semantic_score_is_sufficient": false,
+    "manual_approval_changes_automatic_measurements": false,
+    "human_calibration": {
+      "status": "pending",
+      "available_labels": "171 verified positive approval pointers; no systematic negative labels",
+      "false_positive_rate": null,
+      "false_negative_rate": null,
+      "threshold_relaxation_performed": false
+    }
+  },
+  "provenance": {
+    "measurement": "tools/run_plan_b_variations.py::measure_quality",
+    "catalog": "tools/build_catalog_inventory.py::_quality_worker",
+    "runtime_pixels": "src/iCCModules/imageCompositeConverterAdaptiveSearch.py::prepare_pixel_quality",
+    "graded_overlap": "src/iCCModules/imageCompositeConverterRasterQuality.py::foreground_overlap",
+    "export": "src/imageConverterQualityStatus.py::export_evidence"
+  }
+}

@@ -267,10 +267,13 @@ RUN_HEAVY_CONVERSION_TESTS=1 python -m pytest -q -rs tests/test_image_composite_
 
 `python -m tools.refresh_satisfactory_archive` aktualisiert die separate
 Sammlung unter `artifacts/satisfactory_conversions/` aus nachgewiesenen
-Abnahmen. Das Profil `python -m tools.run_pytest_profile extended` setzt
-`RECHECK_SATISFACTORY_ARCHIVE=1`, aktualisiert die Sammlung einschließlich
-späterer erfolgreicher Batches und konvertiert alle archivierten Bilder auf
-Wegwerfkopien erneut, einschließlich ihrer gespeicherten Beschreibungen.
+Abnahmen. Diese Aktualisierung ist ein eigener, ausdrücklich gestarteter Vorgang.
+Das Profil `python -m tools.run_pytest_profile extended` verwendet den eingecheckten
+Archivstand unverändert. Es setzt `RECHECK_SATISFACTORY_ARCHIVE` nicht mehr selbst.
+Nur mit ausdrücklich gesetztem `RECHECK_SATISFACTORY_ARCHIVE=1` werden alle
+archivierten Bilder auf Wegwerfkopien erneut konvertiert, einschließlich ihrer
+gespeicherten Beschreibungen. Dieser zusätzliche Lauf gehört nicht zur
+gezielten Änderungsprüfung.
 Die vollständige Archivprüfung hat ein eigenes Testlimit von 35 Minuten:
 Beide Konvertierungsmodi haben jeweils bis zu 15 Minuten, gefolgt von den
 Qualitätsmessungen. Ein überschrittenes Archivlimit führt zu einem echten

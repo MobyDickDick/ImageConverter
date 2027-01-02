@@ -70,9 +70,17 @@ def mask_handle_line_appositions(text):
                r'(?:(?:eine|als)\s+)?(?:(?:(?:dunkel|hell)?(?:grau|rot|blau|grün|gelb)|'
                r'schwarz|weiss|weiß|gerad|dünn|breit|senkrecht|waagerecht|horizontal|vertikal)[enrms]*\s+){0,4}'
                r'(?P<line>linie)\s+'
-               r'(?:hinter|vor)\s+(?:dem|den)\s+kreis\s*\)')
+               r'(?:(?:hinter|vor)\s+(?:dem|den)\s+kreis|nach\s+(?:oben|unten|links|rechts))\s*\)')
     for match in re.finditer(pattern, text, re.I):
         start, end = match.span('line')
+        chars[start:end] = ' '*(end-start)
+    # An explicit component definition names the already introduced handle,
+    # rather than declaring a second stroke of the same composite.
+    definition = (r'\bkelle\b[^.;!?()]{0,80}\bmit\s+(?P<handle>griff)\b'
+                  r'[^.;!?()]{0,80}\.\s*(?:die|diese)\s+kelle\s+besteht\s+aus\s+'
+                  r'(?:einem|einen|ein)\s+kreis\s+und\s+(?:einer|eine)\s+linie\b')
+    for match in re.finditer(definition, text, re.I):
+        start, end = match.span('handle')
         chars[start:end] = ' '*(end-start)
     return ''.join(chars)
 
@@ -102,6 +110,15 @@ def mask_symbol_construction_lines(text):
     return ''.join(chars)
 
 
+def shared_line_nouns(text):
+    """Keep both quantities in 'two vertical and two horizontal strokes'."""
+    count = r'(?:'+ '|'.join(NUMBERS)+r'|[0-9]+)'
+    direction = r'(?:horizontal|vertikal|waagerecht|senkrecht)[enrms]*'
+    pattern = (r'\b(?P<first>(?P<number>'+count+r')\s+(?P<attributes>'+direction+r'))'
+               r'\s+und\s+'+count+r'\s+'+direction+r'\s+(?P<noun>linien|striche)\b')
+    return list(re.finditer(pattern, text, re.I))
+
+
 def mentions(description):
     """Offsets always refer to the supplied text, never a normalized copy."""
     text = str(description or '')
@@ -120,12 +137,24 @@ def mentions(description):
         number = (int(match['number']) if match['number'] and match['number'].isdigit()
                   else NUMBERS.get((match['number'] or '').casefold()))
         reference = bool(match['determiner'] or (match['number'] or '').casefold() in {'beide', 'beiden'})
+        if noun == 'griff' and number is None and not reference and re.search(r'\bmit\s*$', before, re.I):
+            number = 1
         from src.iCCModules.imageCompositeConverterDescriptionLanguage import normalize_description
         result.append(dict(kind=_kind(noun), noun=noun, count=number,
                            reference=reference, universal=(match['determiner'] or '').casefold() in {'alle','sämtliche'},
                            attributes=normalize_description(match['attributes'].strip().casefold()),
                            evidence=dict(start=match.start(), end=match.end(), text=text[match.start():match.end()])))
-    return result
+    for match in shared_line_nouns(words):
+        start, end = match.span('first')
+        if re.search(r'\b'+NEGATION+r'\s*$', words[:start], re.I):
+            continue
+        number = match['number'].casefold()
+        result.append(dict(kind='line', noun=match['noun'].casefold(),
+            count=int(number) if number.isdigit() else NUMBERS[number], reference=False, universal=False,
+            attributes=match['attributes'].casefold(),
+            evidence=dict(start=start, end=end, text=text[start:end],
+                          shared_noun=dict(start=match.start('noun'),end=match.end('noun'),text=match['noun']))))
+    return sorted(result, key=lambda claim: claim['evidence']['start'])
 
 
 def inventory_analysis(description, legacy_inventory):
@@ -421,10 +450,18 @@ def description_scene(description, assertions, program=None):
                     relations.append(dict(relation,evidence=[dict(start=match.start(),end=match.end(),text=match[0])]))
     from src.iCCModules.imageCompositeConverterScopedFrames import parallel_frame_claims,unresolved_parallel
     frame_claims=parallel_frame_claims(description,objects)
+    from src.iCCModules.imageCompositeConverterSceneConstraints import _axis_scope_text
+    paint_scope_words = _axis_scope_text(description)
+    from src.iCCModules.imageCompositeConverterSurfaceRelations import overlap_claims
+    overlap, pending_overlap = overlap_claims(description, objects)
+    relations.extend(overlap)
     uncompiled = []
     for name, pattern in (('symmetry', r'\bsymmetr\w*|\bformsymmetrie\b|\bspiegelachse\w*'), ('parallel', r'\bparallel\w*'),
-                          ('contact', r'\bberühr\w*|\bgemeinsam\w*\s+spitze')):
-        pending=(unresolved_symmetry(description,axes,relations) if name=='symmetry' else
+                          ('contact', r'\bberühr\w*|\bgemeinsam\w*\s+spitze'),
+                          ('occlusion', r'\büberdeck\w*|\büberlapp\w*'),
+                          ('paint_symmetry', r'\b(?:farbe|farbgebung)\b[^.;]*\bsymmetr\w*|\bfarbsymmetrie\b')):
+        pending=(pending_overlap if name=='occlusion' else bool(re.search(pattern, paint_scope_words)) if name=='paint_symmetry' else
+                 unresolved_symmetry(description,axes,relations) if name=='symmetry' else
                  unresolved_parallel(description,frame_claims) if name=='parallel' else unresolved_contact(description,relations))
         if pending and not (
                 name == 'symmetry' and assertions.get('symmetric_circle_lines') or
@@ -902,8 +939,27 @@ def validate_scene_relations(svg, scene, tolerance=.01, *, compiled_only=False):
         return
     # Keep declared rectangles in relation matching. Only scenes without a
     # rectangular object may discard a colored canvas-sized backing.
+    if any(rel['kind'] == 'partial_overlap_group' for rel in relations):
+        from xml.etree import ElementTree as ET
+        from src.iCCModules.imageCompositeConverterSvgStyles import inline_simple_svg_styles
+        from src.iCCModules.imageCompositeConverterCanvas import without_redundant_viewport_crop
+        # Publication may spell out the intrinsic viewport crop. It changes
+        # no native silhouette; arbitrary clips, masks and filters still fail.
+        surface_svg = inline_simple_svg_styles(svg)
+        surface_root = ET.fromstring(surface_svg)
+        if not any(node.tag.rsplit('}', 1)[-1] == 'style' for node in surface_root.iter()):
+            surface_root = ET.fromstring(without_redundant_viewport_crop(surface_svg))
+        surface_nodes = list(surface_root.iter())
+        if any(any(node.get(key) for key in ('clip-path', 'mask', 'filter')) or
+               re.search(r'(?:clip-path|mask|filter)\s*:', node.get('style', '')) for node in surface_nodes):
+            raise ValueError('unsupported_overlap_effect')
+        for node in surface_nodes:
+            if node.tag.rsplit('}', 1)[-1] == 'stop':
+                opacity = node.get('stop-opacity', '1')
+                if float(opacity.removesuffix('%')) / (100 if opacity.endswith('%') else 1) < .99:
+                    raise ValueError('unsupported_overlap_paint')
     shapes = native_scene_geometry(svg, ignore_canvas_background=not any(
-        obj['kind'] in {'rect', 'square'} for obj in scene['objects']))
+        obj['kind'] in {'rect', 'square'} for obj in scene['objects']), include_nodes=True)
     if scene.get('symmetry_axes'):
         from src.iCCModules.imageCompositeConverterSceneConstraints import validate_symmetry
         validate_symmetry(shapes,scene['symmetry_axes'],tolerance)
@@ -953,7 +1009,16 @@ def validate_scene_relations(svg, scene, tolerance=.01, *, compiled_only=False):
         from src.iCCModules.imageCompositeConverterSceneConstraints import anchor as geometric_anchor
         return [geometric_anchor(shape,role)]
 
+    overlap_cache = {}
     def satisfied(rel, assigned):
+        if rel['kind'] == 'partial_overlap_group':
+            from src.iCCModules.imageCompositeConverterSurfaceRelations import validate_overlap_group
+            members = [shapes[assigned[key]] for key in rel['objects']]
+            identity = (tuple(sorted(s['physical'] for s in members)), rel['inner'], rel['groups'], rel.get('isolated', 0),
+                        tuple(tuple(r) for r in rel.get('visibility', {}).get('relations', ())))
+            if identity not in overlap_cache:
+                overlap_cache[identity] = validate_overlap_group(members, rel)
+            return overlap_cache[identity]
         first, second = (shapes[assigned[key]] for key in rel['objects'])
         kind = rel['kind']
         if kind == 'axial':

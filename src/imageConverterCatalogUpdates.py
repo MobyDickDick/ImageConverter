@@ -16,20 +16,24 @@ class CatalogUpdates:
         jobs.on_result = self.submit
         jobs.on_approval = self.submit_approval
         self.thread.start()
-        # Catch up successful attempts saved before this feature, or a restart.
+        # Catch up only missing reconciliations. A GUI job's queue status alone
+        # is not proof: validate the durable catalogue record and current bytes.
         seen = set()
         for job_id in list(jobs.jobs):
+            job = jobs.jobs[job_id]
+            if job.get('manual_approval'):
+                path = jobs.approved_svg(job)
+                if path is not None:
+                    from src.imageConverterCatalog import read_json
+                    approval = read_json(path.parent/'current.json', {})
+                    key = (job['name'].casefold(), approval['source_sha256'],
+                           approval['svg_sha256'], approval.get('approved_at'))
+                    if key not in seen:
+                        seen.add(key)
+                        if not catalog.single_approval_recorded(job['name'], approval):
+                            self.submit_approval(job_id, approval, True)
+                    continue
             self.submit(job_id)
-            if not jobs.jobs[job_id].get('manual_approval'):
-                continue
-            path=jobs.approved_svg(jobs.jobs[job_id])
-            if path is not None:
-                from src.imageConverterCatalog import read_json
-                approval=read_json(path.parent/'current.json',{})
-                key=(jobs.jobs[job_id]['name'].casefold(),approval['source_sha256'],approval['svg_sha256'])
-                if key not in seen:
-                    seen.add(key)
-                    self.submit_approval(job_id,approval,True)
 
     def submit(self, job_id):
         with self.jobs.lock:

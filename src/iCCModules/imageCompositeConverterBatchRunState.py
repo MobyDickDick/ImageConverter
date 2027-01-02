@@ -23,6 +23,8 @@ def newRunIdImpl() -> str:
 
 def atomicWriteTextImpl(path: str | Path, content: str) -> None:
     """Replace *path* atomically after flushing the sibling temporary file."""
+    from src.iCCModules.imageCompositeConverterStorage import ensure_write_capacity
+    ensure_write_capacity(len(content.encode("utf-8")))
     with atomicTextFileImpl(path, newline="") as stream:
         stream.write(content)
 
@@ -89,6 +91,8 @@ class RunArchive:
         digest = hashlib.sha256(data).hexdigest()
         target = self.root / "objects" / digest
         if not target.exists():
+            from src.iCCModules.imageCompositeConverterStorage import ensure_write_capacity
+            ensure_write_capacity(len(data))
             target.parent.mkdir(parents=True, exist_ok=True)
             temporary = target.with_name(f".{uuid.uuid4().hex}.tmp")
             try:
@@ -193,9 +197,12 @@ class RunArchive:
                 if source.is_file():
                     attempt_reports[source.name] = self._object(source)
         atomicWriteJsonImpl(revision / "attempt_reports.json", attempt_reports)
-        validated_count = sum(row.get("search_satisfactory") is True for row in frozen_rows.values())
+        pixel_pass_count = sum(row.get("search_satisfactory") is True for row in frozen_rows.values())
+        validated_count = sum(row.get("search_satisfactory") is True and row.get("overall_approval") is not False
+                              for row in frozen_rows.values())
         if completion is not None:
-            completion = dict(completion, successful_count=validated_count, validated_count=validated_count,
+            completion = dict(completion, pixel_pass_count=pixel_pass_count,
+                              successful_count=validated_count, validated_count=validated_count,
                               draft_count=len(frozen_rows) - validated_count)
             atomicWriteJsonImpl(revision / "conversion_run_manifest.json", completion)
         committed = dict(payload, updated_at=utcNowImpl(),
@@ -205,12 +212,17 @@ class RunArchive:
         committed["reports_path"] = (revision / "reports.json").relative_to(self.reports).as_posix()
         committed["attempt_reports_path"] = (revision / "attempt_reports.json").relative_to(self.reports).as_posix()
         committed["validated_count"] = validated_count
+        committed["pixel_pass_count"] = pixel_pass_count
         committed["draft_count"] = len(frozen_rows) - committed["validated_count"]
         if completion is not None:
             committed["completion_manifest_path"] = (revision / "conversion_run_manifest.json").relative_to(self.reports).as_posix()
         atomicWriteJsonImpl(revision / "checkpoint.json", committed)
         atomicWriteJsonImpl(self.root / "latest_checkpoint.json", committed)
         atomicWriteJsonImpl(self.reports / "conversion_checkpoint.json", committed)
+        from src.iCCModules.imageCompositeConverterStorage import prune_run_archive, retain_completed_runs, check_runtime_capacity
+        prune_run_archive(self)
+        retain_completed_runs(self)
+        check_runtime_capacity(force=True)
         return committed
 
 
@@ -369,9 +381,10 @@ def buildCompletionManifestImpl(
         "input_count": int(input_count),
         "processed_result_count": len(result_map),
         "resumed_result_count": int(resumed_result_count),
-        "successful_count": sum(row.get("search_satisfactory") is True for row in result_map.values()),
-        "validated_count": sum(row.get("search_satisfactory") is True for row in result_map.values()),
-        "draft_count": sum(row.get("search_satisfactory") is not True for row in result_map.values()),
+        "pixel_pass_count": sum(row.get("search_satisfactory") is True for row in result_map.values()),
+        "successful_count": sum(row.get("search_satisfactory") is True and row.get("overall_approval") is not False for row in result_map.values()),
+        "validated_count": sum(row.get("search_satisfactory") is True and row.get("overall_approval") is not False for row in result_map.values()),
+        "draft_count": sum(row.get("search_satisfactory") is not True or row.get("overall_approval") is False for row in result_map.values()),
         "domain_failure_count": len(failures) - technical_count,
         "technical_failure_count": technical_count,
         "timeout_count": timeout_count,

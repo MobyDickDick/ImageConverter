@@ -246,7 +246,7 @@ def _align_sample(root, target, render_fn, *, deadline, initial, assertions=None
     from src.iCCModules.imageCompositeConverterStrokeConstraints import constrain_stroke_width, width_bindings
     from src.iCCModules.imageCompositeConverterSearchPortfolio import proposal_rng
     from src.iCCModules.imageCompositeConverterAdaptiveSearch import current_search, pixel_quality, prepare_pixel_quality, preferred_quality, vector_quality_score
-    from src.iCCModules.imageCompositeConverterDescriptionLanguage import validate_svg_assertions
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import validate_supported_svg_assertions as validate_svg_assertions
 
     height, width = target.shape[:2]
     from src.iCCModules.imageCompositeConverterLineEvidence import line_evidence, UnresolvedTemplateLines

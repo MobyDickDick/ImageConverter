@@ -104,9 +104,9 @@ def start(*, enabled=False):
     active_frames.clear()
 
     LOG_FILE.parent.mkdir(parents=True, exist_ok=True)
-    _log = open(
-        LOG_FILE, "w", encoding="utf-8"
-    )
+    from src.iCCModules.imageCompositeConverterStorage import bounded_journal
+    LOG_FILE.write_text("", encoding="utf-8")
+    _log = bounded_journal(LOG_FILE)
 
     threading.setprofile(trace_function)
     sys.setprofile(trace_function)

@@ -202,6 +202,13 @@ class Reflection:
             params["elements"].append("GEOMETRIE: Beschriebener Motor, Griff und zwei verbundene Ventildreiecke mit gemeinsamem Verlauf")
             return desc, params
 
+        from src.iCCModules.imageCompositeConverterSearchPortfolio import settings
+        if (settings() or {}).get('two_input_only'):
+            # Only text-derived contracts and observed raster models may choose geometry.
+            params.update(mode='non_composite', label='', effective_description=worker_description,
+                          semantic_priority_order=['explicit_description'])
+            return desc, params
+
         compact_reference_badge = "AR" + "0100"
         semantic_symbol = not similarity.references and (symbol_upper.startswith("AC08") or symbol_upper == compact_reference_badge)
         if semantic_symbol:

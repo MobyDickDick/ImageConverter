@@ -57,6 +57,7 @@ def writeAttemptArtifactsImpl(
     failed: bool = False,
     commented_diff_out_dir: str | None = None,
     create_commented_diff: bool = True,
+    create_diagnostics: bool = True,
 ) -> None:
     from src.iCCModules.imageCompositeConverterCanvas import contain_reconstruction,contain_svg
     bounded = (contain_reconstruction(svg_content,target_img,render_svg_to_numpy_fn) if hasattr(target_img,'shape')
@@ -66,12 +67,14 @@ def writeAttemptArtifactsImpl(
         rendered_img = diff_img = None  # quality artifacts must describe the delivered vector
     suffix = "_failed" if failed else ""
     svg_path = os.path.join(svg_out_dir, f"{base_name}{suffix}.svg")
+    from src.iCCModules.imageCompositeConverterStorage import ensure_write_capacity
+    ensure_write_capacity(len(svg_content.encode("utf-8")))
     with open(svg_path, "w", encoding="utf-8") as handle:
         handle.write(svg_content)
 
     # Failed attempts are tracked in logs/leaderboard but should not emit
     # additional diff artifacts.
-    if failed:
+    if failed or not create_diagnostics:
         return
 
     render = (

@@ -14,6 +14,25 @@ from tools.review_conversion_quality import normalized_mse
 ROOT = Path(__file__).resolve().parents[1]
 
 
+@pytest.mark.parametrize('verb', ['geht', 'zeigt'])
+def test_possessive_tip_wording_fits_both_colored_arrows_without_template(verb):
+    from src.iCCModules.imageCompositeConverterPerceptionReflection import Reflection
+    from src.iCCModules.imageCompositeConverterDescriptionLanguage import validate_svg_assertions
+    description = ('zwei vertikale Striche links rot  rechts blau, Unten zwei Dreiecke: '
+                   f'Die Spitze des linken Dreiecks {verb} nach unten. '
+                   f'Die Spitze des rechten Dreiecks {verb} nach oben.')
+    _, params = Reflection({'neutral': description}).parse_description('neutral', 'neutral.png')
+    assert params['mode'] == 'dual_arrow_badge'
+    image = cv2.imread(str(ROOT/'artifacts/images_to_convert/AC0050_S.jpg'))
+    h, w = image.shape[:2]
+    result = fit_arrow_pair(w, h, description=description, image=image, render_fn=render,
+                            error_fn=lambda a, b: normalized_mse(a, b)[0])
+    assert result is not None
+    validate_svg_assertions(result['svg'], params['language_assertions'])
+    assert measure_quality(image, result['svg'])['satisfactory']
+    assert len(list(ET.fromstring(result['svg']))) == 4
+
+
 @pytest.mark.parametrize('different_reference', [False, True])
 def test_dual_arrow_runtime_binds_only_its_own_full_source(different_reference):
     from src.iCCModules.imageCompositeConverterAdaptiveSearch import ImageSearch, SearchPolicy, image_search

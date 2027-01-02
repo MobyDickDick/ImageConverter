@@ -1,5 +1,13 @@
 # Dokumentationsindex
 
+- [KONS-02: kalte automatische Konvertierung aus Bild und Beschreibung; gezielte Prüfung (30.12.2026)](kons02_zwei_eingaben_2026-12-30.md)
+
+- [KONS-01: 786 gespeicherte Pixelpässe, manuelle Freigaben und feste Qualitätskriterien (30.12.2026)](kons01_erfolgsbestand_und_qualitaet_2026-12-30.md)
+
+- [Konvertierung: konsolidierte Bestandsaufnahme der bisherigen Versuche (30.12.2026)](konvertierung_versuche_2026-12-30.md)
+- [Konvertierung: gemeinsames Konzept, Qualitätsmasse und Vorlagenpflege (30.12.2026)](konvertierung_neukonzept_2026-12-30.md)
+- [Konvertierung: aktuelle Aufgabenführung KONS-00 bis KONS-07 (30.12.2026)](konvertierung_aufgaben_2026-12-30.md)
+
 - [Misslungenen Musterlauf verstehen: gesicherte Belege, erfolgreiche Ausrichtung und vorbereitete manuelle Prüfung (2026-12-12)](failed_sample_walkthrough_2026-12-12.md)
 
 - [CONVERSION-BASELINE-01: reale GUI-/CLI-Ausgangsmessung und getrennte Reserven (2026-12-05)](conversion_baseline_2026-12-05.md)
@@ -784,3 +792,7 @@ Alle Markdown-Dokumente unter `docs/`, damit sie von `README.md` aus erreichbar 
 - [Arbeitspaket – AC0704_1_L Quadrat mit rechtem Griff (2026-10-08)](next_arbeitspaket_2026-10-08_ac0704_1_l.md)
 
 - [GE0204: Flammenfamilie und Restumfang (2026-10-18)](next_arbeitspaket_2026-10-18_ge0204_m.md)
+
+- [KONS-03: Aussagenregister und Freigabesicherung](kons03_aussagenregister_2026-12-31.md)
+
+- [Gemeldete Fehlergruppen und gezielte Nachprüfung vom 31.12.2026](fehlergruppen_2026-12-31.md)

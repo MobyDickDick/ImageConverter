@@ -30,6 +30,7 @@ import warnings
 import webbrowser
 import zipfile
 
+from src.iCCModules.imageCompositeConverterStorage import StorageLimitError, ensure_capacity, wait_with_storage_budget
 from src.imageConverterCatalog import CatalogError, CatalogQuality, atomic_json
 from src.imageConverterCatalogConversion import CatalogConversion
 from src.imageConverterCatalogUpdates import CatalogUpdates
@@ -202,11 +203,15 @@ def stop_process_tree(process: subprocess.Popen) -> None:
 
 
 def write_description_table(path: Path, description: str, catalog: dict[str, str]) -> None:
-    # Keep referenced catalog descriptions available to the existing parser.
+    # Keep transitive reference text, rather than a multi-megabyte catalog
+    # copy for every attempt. The parser still resolves the original prose.
+    from src.iCCModules.imageCompositeConverterSimilarity import referenced_descriptions
+    from src.iCCModules.imageCompositeConverterNaming import getBaseNameFromFileImpl
+    referenced = referenced_descriptions(description, catalog, base_name=getBaseNameFromFileImpl)
     with path.open("w", encoding="utf-8", newline="") as stream:
         writer = csv.writer(stream)
         writer.writerow(["Wurzelform", "Beschreibung"])
-        writer.writerows(catalog.items())
+        writer.writerows(referenced.items())
         writer.writerow(["UPLOAD", description])
 
 
@@ -258,6 +263,10 @@ def open_file_dialog(kind: str, initial_directory: str) -> dict:
 
 class Jobs:
     def __init__(self, directory: Path):
+        from src.imageConverterTemporary import clean_temporary
+        clean_temporary(ROOT)
+        from src.imageConverterPreview import compact_completed_journals
+        compact_completed_journals(ROOT)
         self.directory = directory.resolve()
         self.directory.mkdir(parents=True, exist_ok=True)
         self.lock = threading.RLock()
@@ -332,7 +341,10 @@ class Jobs:
 
     def save(self, job: dict) -> None:
         folder = self.folder(job["id"])
-        atomic_json(folder/'job.json',job)
+        from src.iCCModules.imageCompositeConverterStorage import compact_report
+        payload = compact_report(job)
+        ensure_capacity(self.directory, additional=len(json.dumps(payload, ensure_ascii=False, separators=(',', ':')).encode('utf-8')))
+        atomic_json(folder/'job.json',payload)
 
     def snapshot(self, job_id: str) -> dict:
         with self.lock:
@@ -387,23 +399,29 @@ class Jobs:
                 content = export.read_bytes()
                 digest = hashlib.sha256(content).hexdigest()
                 validation_description = job.get('description', '')
+                description_references = ()
                 try:
-                    validation_description = resolve_similarity_description(
-                        validation_description, catalog_descriptions()).text
+                    resolved_description = resolve_similarity_description(
+                        validation_description, catalog_descriptions())
+                    validation_description = resolved_description.text
+                    description_references = resolved_description.references
                 except SimilarityReferenceError:
                     pass  # Keep unresolved references subject to the ordinary failure gate.
                 key = (digest, hashlib.sha256((folder/'source.png').read_bytes()).hexdigest(),
-                       job.get('description', ''), validation_description)
+                       job.get('description', ''), validation_description,
+                       json.dumps(description_references, ensure_ascii=False, sort_keys=True))
                 if job['status'] == 'running':
                     evidence = dict(status='unverified', svg_sha256=digest,
                                     independent_semantic_status='unverified')
                 elif stored.get('_export_evidence_key') != key:
                     stored['_export_evidence'] = export_evidence(
-                        folder/'source.png', export, validation_description)
+                        folder/'source.png', export, validation_description,
+                        original_text=job.get('description', ''), references=description_references)
                     stored['_export_evidence_key'] = key
                     evidence = stored['_export_evidence']
                 else:
                     evidence = stored['_export_evidence']
+                job['description_contract'] = evidence.get('description_contract')
                 job['export_quality'] = evidence
                 job['export_sha256'] = digest
                 job['preview_sha256'] = (hashlib.sha256(preview.read_bytes()).hexdigest()
@@ -426,6 +444,10 @@ class Jobs:
                 if job.get('quality') == 'passed':
                     job['quality'] = 'warning'
                     job['message'] = 'Keine SVG-Ausgabe verfügbar. Exportprüfung: no_export.'
+            if job.get('description_conflict'):
+                job['message'] = job['description_check']['message']+' Bitte die Beschreibung korrigieren. '
+                if job.get('retained_start'):
+                    job['message'] += 'Die Vorlage bleibt als ungeprüfter Entwurf erhalten.'
             job.pop('_export_evidence_key', None)
             job.pop('_export_evidence', None)
             from src.imageConverterPreview import AttemptJournal
@@ -461,8 +483,7 @@ class Jobs:
                 valid_reference = True
             except (OSError,ValueError,SyntaxError):
                 pass
-        protected = bool(valid_reference and sample_reference_active(job) and reference.is_file()
-                         and (explicit_sample_selected(job) or not result_inventory_error(reference,job.get('description',''))))
+        protected = bool(valid_reference and sample_reference_active(job) and reference.is_file())
         for candidate in (folder/'live-preview.svg', folder/'recovery.svg'):
             try:
                 prepare_sample(candidate.read_bytes(),job['width'],job['height'])
@@ -518,8 +539,7 @@ class Jobs:
         reference=folder/'sample.svg'
         reference_quality=None
         valid_reference=False
-        if (sample_reference_active(job) and reference.is_file()
-            and not result_known_geometry_error(reference,job.get('description',''))):
+        if sample_reference_active(job) and reference.is_file():
             try:
                 prepare_sample(reference.read_bytes(),job['width'],job['height'])
                 valid_reference=True
@@ -632,7 +652,12 @@ class Jobs:
                 Image.DecompressionBombWarning) as exc:
             raise RequestError("Das Bild ist beschädigt, zu gross oder wird nicht unterstützt.") from exc
         description = self.catalog_description(name)
+        normalized = io.BytesIO()
+        background.save(normalized, format="PNG")
+        normalized_data = normalized.getvalue()
         with self.lock:
+            ensure_capacity(self.directory, additional=len(normalized_data) + 256_000,
+                            input_bytes=len(normalized_data))
             source_sha256 = hashlib.sha256(
                 f'{background.width}x{background.height}:'.encode()+background.tobytes()).hexdigest()
             previous = next((job for job in sorted(self.jobs.values(), key=lambda j:j.get('description_saved_at', j.get('started', j['created'])), reverse=True)
@@ -644,7 +669,7 @@ class Jobs:
             job_id = uuid.uuid4().hex
             folder = self.directory / job_id
             folder.mkdir()
-            background.save(folder / "source.png")
+            (folder / "source.png").write_bytes(normalized_data)
             job = dict(id=job_id, name=name, width=background.width, height=background.height,
                        description=description, status="ready", created=time.time(),
                        message="Bild geladen. Beschreibung prüfen und Konvertierung starten.",
@@ -700,6 +725,24 @@ class Jobs:
             self._persist_description(job)
             return self.snapshot(job['id'])
 
+    def clean_auxiliary_data(self):
+        """Run the safe retention policy without racing local conversions."""
+        from src.imageConverterTemporary import clean_temporary
+        from src.imageConverterPreview import compact_completed_journals
+        from src.iCCModules import imageCompositeConverterStorage as storage
+        with self.lock:
+            if self.busy():
+                raise RequestError('Bitte zuerst laufende Konvertierungen stoppen.', 409)
+            before = storage.tree_bytes(ROOT, generated=True)
+            result = clean_temporary(ROOT, force=True)
+            compact_completed_journals(ROOT)
+            storage.compress_results(ROOT)
+            after = storage.tree_bytes(ROOT, generated=True)
+            result.update(result_bytes=after,
+                          result_budget_full=after >= storage.PROJECT_BYTES,
+                          saved_bytes=result['removed_bytes'] + max(0, before - after))
+            return result
+
     def busy(self, *, background: bool = False, retry_root=None) -> bool:
         """Reserve one slot per lane, including workers still cleaning up."""
         with self.lock:
@@ -726,7 +769,7 @@ class Jobs:
             return self.snapshot(job_id)
 
     def start(self, job_id: str, description: str, profile: str, *, background: bool = False,
-              seed: str | int | None = None, use_current_svg: bool = True, _retry_root=None) -> dict:
+              seed: str | int | None = None, use_current_svg: bool = False, _retry_root=None) -> dict:
         if not isinstance(description, str) or not description.strip() or len(description) > 12000:
             raise RequestError("Bitte eine Bildbeschreibung mit 1 bis 12'000 Zeichen eingeben.")
         if profile in DISABLED_SEARCH_PROFILES:
@@ -758,6 +801,7 @@ class Jobs:
         with self.lock:
             if self.closed or self.busy(background=background, retry_root=_retry_root):
                 raise RequestError("Es läuft bereits eine Konvertierung. Bitte warten oder abbrechen.", 409)
+            ensure_capacity(self.directory, additional=1_000_000)
             self.folder(job_id)
             previous = self.jobs[job_id]
             if previous['status'] == 'running' or job_id in self.processes:
@@ -773,6 +817,11 @@ class Jobs:
                        description_origin=origin,
                        search_seed=secrets.randbits(64) if seed is None else seed,
                        started=time.time(), message="Sample wird am Original verbessert …" if job.get("sample") else "Bild wird konvertiert …")
+            job['conversion_inputs'] = ('svg_components' if components else
+                'explicit_template' if explicit_sample_selected(job) else
+                'saved_svg_reuse' if job['use_current_svg'] else 'image_description')
+            if job['conversion_inputs'] == 'image_description':
+                job.update(sample=False, sample_pending=False, sample_origin='')
             if _retry_root:
                 job['seed_retry_root'] = _retry_root
                 session = self.jobs[_retry_root]['seed_retry']
@@ -828,10 +877,12 @@ class Jobs:
                 candidates.extend((previous_folder/name,'Bisheriges Ergebnis')
                                   for name in ('seed-best.svg','result.svg','sample.svg','live-preview.svg','geometric-draft.svg'))
                 journal = previous_folder/'attempts.jsonl'
-                if journal.is_file():
+                from src.imageConverterPreview import journal_path
+                if journal_path(journal).is_file():
                     histories.append((previous['id'],journal))
         best, seen, starts, options = None, set(), [], []
         measured = {}
+        stored_starts = set()
         starts_folder = folder/'search-starts'
         starts_folder.mkdir(exist_ok=True)
         # One durable source index replaces full journal copies per new job.
@@ -862,9 +913,12 @@ class Jobs:
                 continue
             rank = (bool(error),not quality['passed'],vector_comparison_score(quality))
             snapshot = starts_folder/(identity+'.svg')
-            snapshot.write_bytes(data)
-            starts.append(dict(file=snapshot.name, origin=origin, name=path.name,
-                               sha256=identity, rank=rank, description_error=error))
+            if identity not in stored_starts:
+                ensure_capacity(folder, additional=len(data) + 512)
+                snapshot.write_bytes(data)
+                stored_starts.add(identity)
+                starts.append(dict(file=snapshot.name, origin=origin, name=path.name,
+                                   sha256=identity, rank=rank, description_error=error))
             if best is None or rank < best[0]:
                 best = rank,path,origin,quality
             options.append((rank,path,origin,quality))
@@ -942,12 +996,32 @@ class Jobs:
         process = None
         deadline = time.monotonic() + PROFILES[job['profile']][1]
         try:
+            self._check_description(job)
+            conflict = job['description_check']
+            if (conflict['status'] == 'mismatch'
+                    and any(c['field'] in {'Farbe links', 'Farbe rechts'} for c in conflict['checks'])):
+                from src.imageConverterSample import prepare_sample
+                reference = folder/'sample.svg'
+                kept = False
+                if sample_reference_active(job) and reference.is_file():
+                    prepare_sample(reference.read_bytes(), job['width'], job['height'])
+                    shutil.copyfile(reference, folder/'result.svg')
+                    kept = True
+                job.update(status='done' if kept else 'error', result=kept, quality='warning',
+                           retained_start=kept, description_conflict=True,
+                           description_error=result_description_error(reference,job['description']) if kept else '',
+                           message=conflict['message']+' Bitte die Beschreibung korrigieren. '
+                                   + ('Die Vorlage bleibt als ungeprüfter Entwurf erhalten.' if kept else
+                                      'Die Konvertierung wurde vor der Suche angehalten.'))
+                return
             input_dir = folder / "input"
             relaxed = not job.get('catalog_background')
             job['conversion_policy'] = 'description_guided_v1' if relaxed else 'description_only_v1'
             # Reserve time for a useful visual draft if a strict model fails.
             reserve = min(10., PROFILES[job['profile']][1] / 4) if relaxed else 0.
             model_deadline = deadline - reserve
+            source_bytes = (folder / "source.png").stat().st_size
+            ensure_capacity(folder, additional=source_bytes, input_bytes=source_bytes)
             input_dir.mkdir()
             shutil.copyfile(folder / "source.png", input_dir / "UPLOAD.png")
             descriptions = folder / "description.csv"
@@ -957,7 +1031,10 @@ class Jobs:
             seconds, maximum = PROFILES[job["profile"]]
             from src.iCCModules.imageCompositeConverterSvgComponents import parse_components
             component_mode = bool(parse_components(job['description']))
-            if not component_mode:
+            job['conversion_inputs'] = ('svg_components' if component_mode else
+                'explicit_template' if explicit_sample_selected(job) else
+                'saved_svg_reuse' if job.get('use_current_svg', False) else 'image_description')
+            if not component_mode and (explicit_sample_selected(job) or job.get('use_current_svg', False)):
                 # History preparation can involve large journals and render
                 # comparisons. Keep it in the worker, outside the HTTP/global
                 # jobs lock, so status and cancellation remain responsive.
@@ -1050,8 +1127,10 @@ class Jobs:
                 command = geometric_search_command(folder,job,deadline)
             environment = os.environ.copy()
             environment.update(PYTHONUNBUFFERED="1", PYTHONIOENCODING="utf-8",
+                               ICC_STORAGE_OUTPUT_ROOT=str(folder),
                                ICC_MAX_QUALITY_PASSES="0", ICC_CONVERSION_TIMEOUT_SEC=str(maximum),
-                               ICC_GUI_USE_STARTS=str(int(job.get('use_current_svg',True) and not job.get('sample_disabled'))))
+                               ICC_GUI_USE_STARTS=str(int(job.get('use_current_svg',False) and not job.get('sample_disabled'))),
+                               ICC_TWO_INPUT_ONLY=str(int(job.get('conversion_inputs') == 'image_description')))
             # This whole CLI already runs in a killable, deadline-supervised
             # process tree. Per-candidate renderer IPC consumes the model's
             # budget before multi-part scenes finish. Keep explicit overrides.
@@ -1069,7 +1148,8 @@ class Jobs:
                     resolution_error=job.get('description_resolution_error', '')),
                     ensure_ascii=False, indent=2), encoding='utf-8')
                 environment.update(ICC_GUI_PREVIEW_SOURCE=str(folder / 'source.png'),
-                                   ICC_GUI_HISTORY_DATABASE=str(self.directory/'search-history.sqlite'),
+                                   ICC_GUI_HISTORY_DATABASE=str(folder/'history.sqlite' if job.get('conversion_inputs') == 'image_description'
+                                                                else self.directory/'search-history.sqlite'),
                                    ICC_GUI_SOURCE_SHA256=job.get('source_sha256', ''),
                                    ICC_GUI_PREVIEW_OUTPUT=str(folder / 'live-preview.svg'),
                                    ICC_GUI_PREVIEW_DESCRIPTION_FILE=str(preview_description),
@@ -1092,7 +1172,7 @@ class Jobs:
                     self.processes[job_id] = process
                 try:
                     # Cancellation terminates the process tree and releases this wait.
-                    process.wait(timeout=max(.01, (deadline if image_draft_only else model_deadline)-time.monotonic()))
+                    wait_with_storage_budget(process, timeout=max(.01, (deadline if image_draft_only else model_deadline)-time.monotonic()), directory=folder)
                 except subprocess.TimeoutExpired:
                     with self.lock:
                         stop_process_tree(process)
@@ -1121,7 +1201,7 @@ class Jobs:
                                                    stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, **options)
                     self.processes[job_id] = process
                 try:
-                    process.wait(timeout=max(.01, deadline-time.monotonic()))
+                    wait_with_storage_budget(process, timeout=max(.01, deadline-time.monotonic()), directory=folder)
                 except subprocess.TimeoutExpired:
                     stop_process_tree(process)
             if relaxed:
@@ -1174,6 +1254,8 @@ class Jobs:
 
                 self.seed_retry.finished(job_id)
 
+            from src.imageConverterPreview import compact_completed_journals
+            compact_completed_journals(ROOT)
             if self.on_result is not None:
                 self.on_result(job_id)
 
@@ -1208,6 +1290,7 @@ class Jobs:
                 raise RequestError("Bitte zuerst die laufende Konvertierung beenden.", 409)
             prepared = None
             if data is not None:
+                ensure_capacity(self.directory, additional=len(data) + 256_000, input_bytes=len(data))
                 try:
                     prepared = prepare_sample(data, job["width"], job["height"])
                 except (ValueError, SyntaxError) as exc:
@@ -1495,9 +1578,7 @@ def retain_best_preview(folder: Path, job: dict) -> None:
     # contract finds an unresolved relation. Keep that failure visible; it is
     # not permission to replace the start with a visibly worse construction.
     reference_eligible = bool(reference_quality
-                              and not result_known_geometry_error(reference,job.get('description',''))
-                              and (relaxed or not reference_error)
-                              and (explicit_sample_selected(job) or not result_inventory_error(reference,job.get('description',''))))
+                              and (relaxed or not reference_error))
     from src.iCCModules.imageCompositeConverterAdaptiveSearch import vector_quality_improves
     reference_independent, reference_target = None, None
     if reference_eligible:
@@ -1665,8 +1746,7 @@ def collect_sample_result(folder: Path, job: dict, returncode: int) -> None:
                    message=report.get('message') or 'Kein passendes SVG aus der Beschreibung erzeugt. Details stehen im Protokoll.')
         return
     reference = folder/'sample.svg'
-    if (sample_reference_active(job) and reference.is_file()
-            and not result_known_geometry_error(reference,job.get('description',''))):
+    if sample_reference_active(job) and reference.is_file():
         from src.imageConverterTemplateTopology import TemplateTopology
         error = template_structure_error(folder/'source.png',reference,result,job['width'],job['height'])
         if error:
@@ -1877,8 +1957,7 @@ def collect_geometric_draft(folder: Path, job: dict) -> None:
                        message='Entwurf mit zusätzlichen, nicht beschriebenen Formen verworfen. Bitte die Beschreibung mit dem Original vergleichen.')
         return
     reference = folder/'sample.svg'
-    if (sample_reference_active(job) and reference.is_file()
-            and not result_known_geometry_error(reference,job.get('description',''))):
+    if sample_reference_active(job) and reference.is_file():
         from src.imageConverterTemplateTopology import TemplateTopology
         topology_error = template_structure_error(folder/'source.png',reference,candidate,job['width'],job['height'])
         if topology_error:
@@ -2511,6 +2590,10 @@ class Handler(BaseHTTPRequestHandler):
                     finally:
                         self.server.shutdown_response_sent.set()
                     return
+                if path == '/api/storage/cleanup':
+                    if self.server.workbench.busy() or self.server.catalog_conversion.snapshot()['status'] in {'running', 'stopping'}:
+                        raise RequestError('Bitte zuerst laufende Hintergrundaufgaben stoppen.', 409)
+                    return self.json(jobs.clean_auxiliary_data())
                 if path == "/api/upload":
                     return self.json(jobs.upload(name, data), 201)
                 if path == '/api/pick':
@@ -2582,14 +2665,14 @@ class Handler(BaseHTTPRequestHandler):
                                 raise RequestError('In der Workbench läuft eine Konvertierung.', 409)
                             return self.json(jobs.start(job_id, payload.get("description", ""),
                                                         payload.get("profile", "normal"), seed=payload.get('seed'),
-                                                        use_current_svg=payload.get('use_current_svg',True)))
+                                                        use_current_svg=payload.get('use_current_svg',False)))
                     if not remove and action == 'repeat':
                         with jobs.lock:
                             if self.server.workbench.busy():
                                 raise RequestError('In der Workbench läuft eine Konvertierung.', 409)
                             return self.json(jobs.seed_retry.toggle(job_id, payload.get('description', ''),
                                 payload.get('profile', 'normal'), seed=payload.get('seed'),
-                                use_current_svg=payload.get('use_current_svg', True)))
+                                use_current_svg=payload.get('use_current_svg', False)))
                     if not remove and action == 'recognize':
                         return self.json(jobs.recognize(job_id))
                     if not remove and action == 'description':
@@ -2604,6 +2687,8 @@ class Handler(BaseHTTPRequestHandler):
             raise RequestError("Nicht gefunden.", 404)
         except (RequestError, CatalogError) as exc:
             self.json({"error": str(exc)}, exc.status)
+        except StorageLimitError as exc:
+            self.json({"error": str(exc)}, 507)
         except (ValueError, TypeError):
             self.json({"error": "Ungültige Anfrage."}, 400)
         except (BrokenPipeError, ConnectionResetError):

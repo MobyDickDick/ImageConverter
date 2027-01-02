@@ -16,6 +16,26 @@ from tools.evaluate_satisfaction_gate import evaluate_satisfaction, seal_baselin
 def checkmark_disk_semantics(svg: str) -> float:
     """Check observed two-leg topology, disk relation, paint and stacking."""
     root = ET.fromstring(svg)
+    # The exact intrinsic viewport crop is export metadata, not another
+    # painted rectangle. Keep nontrivial clips in the strict inventory.
+    reference = root.get('clip-path', '')
+    if (reference.startswith('url(#') and reference.endswith(')')
+            and not root.get('transform') and not root.get('style')
+            and sum(e.get('id') == reference[5:-1] for e in root.iter()) == 1):
+        for definitions in root:
+            if definitions.tag.rsplit('}', 1)[-1] != 'defs':
+                continue
+            for clip in list(definitions):
+                if (clip.tag.rsplit('}', 1)[-1] != 'clipPath'
+                        or clip.attrib != {'id': reference[5:-1]} or len(clip) != 1):
+                    continue
+                rect = clip[0]
+                if (rect.tag.rsplit('}', 1)[-1] == 'rect' and not list(rect)
+                        and rect.attrib == {'x': '0', 'y': '0', 'width': root.get('width'),
+                                           'height': root.get('height')}
+                        and root.get('viewBox') in {None, f'0 0 {root.get("width")} {root.get("height")}'}):
+                    root.attrib.pop('clip-path')
+                    definitions.remove(clip)
     shapes = [e for e in root.iter() if e.tag.rsplit('}', 1)[-1] in
               {'ellipse', 'circle', 'polygon', 'rect', 'path', 'line', 'text', 'image', 'polyline'}]
     if [e.tag.rsplit('}', 1)[-1] for e in shapes] != ['rect', 'ellipse', 'path', 'path']:

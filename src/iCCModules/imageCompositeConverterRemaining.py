@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import importlib
 import json
+from src.iCCModules.imageCompositeConverterStorage import conversion_storage
 import os
 from pathlib import Path
 from src.iCCModules.imageCompositeConverterPower import conversion_awake
@@ -10,58 +11,58 @@ _DEFAULT_RANGE_START_REF = "AR" + "0102"
 _DEFAULT_RANGE_END_REF = "AR" + "0104"
 
 from src.iCCModules import imageCompositeConverterDependencies as dependency_helpers
-from src.iCCModules import imageCompositeConverterDependencyBootstrapRuntime as dependency_bootstrap_runtime_helpers
-from src.iCCModules import imageCompositeConverterBatchReporting as batch_reporting_helpers
-from src.iCCModules import imageCompositeConverterBatchRunState as batch_run_state_helpers
-from src.iCCModules import imageCompositeConverterBestlist as conversion_bestlist_helpers
-from src.iCCModules import imageCompositeConverterChainTelemetry as chain_telemetry_helpers
-from src.iCCModules import imageCompositeConverterDualArrowBadge as dual_arrow_badge_helpers
-from src.iCCModules import imageCompositeConverterElementDecomposition as element_decomposition_helpers
-from src.iCCModules import imageCompositeConverterGradientStripeStrategy as gradient_stripe_strategy_helpers
-from src.iCCModules import imageCompositeConverterImageLoading as image_loading_helpers
-from src.iCCModules import imageCompositeConverterIncremental as incremental_helpers
-from src.iCCModules import imageCompositeConverterIterationInitialization as iteration_initialization_helpers
-from src.iCCModules import imageCompositeConverterIterationBindings as iteration_bindings_helpers
-from src.iCCModules import imageCompositeConverterIterationContext as iteration_context_helpers
-from src.iCCModules import imageCompositeConverterIterationDispatch as iteration_dispatch_helpers
-from src.iCCModules import imageCompositeConverterIterationExecution as iteration_execution_helpers
-from src.iCCModules import imageCompositeConverterIterationExecutionContext as iteration_execution_context_helpers
-from src.iCCModules import imageCompositeConverterIterationFinalization as iteration_finalization_helpers
-from src.iCCModules import imageCompositeConverterIterationModeRuntime as iteration_mode_runtime_helpers
-from src.iCCModules import imageCompositeConverterIterationModeDependencies as iteration_mode_dependency_helpers
-from src.iCCModules import imageCompositeConverterIterationModeDependencySetup as iteration_mode_dependency_setup_helpers
-from src.iCCModules import imageCompositeConverterIterationModePreparation as iteration_mode_preparation_helpers
-from src.iCCModules import imageCompositeConverterIterationModeRuntimePreparation as iteration_mode_runtime_preparation_helpers
-from src.iCCModules import imageCompositeConverterIterationModeSetup as iteration_mode_setup_helpers
-from src.iCCModules import imageCompositeConverterIterationOrchestration as iteration_orchestration_helpers
-from src.iCCModules import imageCompositeConverterIterationPipeline as iteration_pipeline_helpers
-from src.iCCModules import imageCompositeConverterIterationPreparation as iteration_preparation_helpers
-from src.iCCModules import imageCompositeConverterIterationRunPreparation as iteration_run_preparation_helpers
-from src.iCCModules import imageCompositeConverterIterationRuntime as iteration_runtime_helpers
-from src.iCCModules import imageCompositeConverterIterationSetup as iteration_setup_helpers
-from src.iCCModules import imageCompositeConverterNaming as naming_helpers
-from src.iCCModules import imageCompositeConverterMaskMetrics as mask_metrics_helpers
-from src.iCCModules import imageCompositeConverterPerceptionGeometry as perception_geometry_helpers
-from src.iCCModules import imageCompositeConverterSemanticAuditLogging as semantic_audit_logging_helpers
-from src.iCCModules import imageCompositeConverterSemanticAc0223Runtime as semantic_ac0223_runtime_helpers
-from src.iCCModules import imageCompositeConverterSemanticValidationContext as semantic_validation_context_helpers
-from src.iCCModules import imageCompositeConverterSemanticValidationLogging as semantic_validation_logging_helpers
-from src.iCCModules import imageCompositeConverterDebugTrace as debug_trace_helpers
-from src.iCCModules import imageCompositeConverterSemanticValidationRuntime as semantic_validation_runtime_helpers
-from src.iCCModules import imageCompositeConverterSemanticValidationFinalization as semantic_validation_finalization_helpers
-from src.iCCModules import imageCompositeConverterSemanticMismatchReporting as semantic_mismatch_reporting_helpers
-from src.iCCModules import imageCompositeConverterSemanticMismatchRuntime as semantic_mismatch_runtime_helpers
-from src.iCCModules import imageCompositeConverterSemanticAuditRuntime as semantic_audit_runtime_helpers
-from src.iCCModules import imageCompositeConverterSemanticAuditBootstrap as semantic_audit_bootstrap_helpers
-from src.iCCModules import imageCompositeConverterSemanticIterationFinalization as semantic_iteration_finalization_helpers
-from src.iCCModules import imageCompositeConverterSemanticPostValidation as semantic_post_validation_helpers
-from src.iCCModules import imageCompositeConverterSemanticVisualOverride as semantic_visual_override_helpers
-from src.iCCModules import imageCompositeConverterSemanticBadgeRuntime as semantic_badge_runtime_helpers
-from src.iCCModules import imageCompositeConverterDualArrowRuntime as dual_arrow_runtime_helpers
-from src.iCCModules import imageCompositeConverterNonCompositeRuntime as non_composite_runtime_helpers
-from src.iCCModules import imageCompositeConverterQualityPassPolicy as quality_pass_policy_helpers
-from src.iCCModules import imageCompositeConverterRange as range_helpers
-from src.iCCModules import imageCompositeConverterEarlyQualityGate as early_quality_gate_helpers
+dependency_bootstrap_runtime_helpers = dependency_helpers.deferred_module('src.iCCModules.imageCompositeConverterDependencyBootstrapRuntime')
+batch_reporting_helpers = dependency_helpers.deferred_module('src.iCCModules.imageCompositeConverterBatchReporting')
+batch_run_state_helpers = dependency_helpers.deferred_module('src.iCCModules.imageCompositeConverterBatchRunState')
+conversion_bestlist_helpers = dependency_helpers.deferred_module('src.iCCModules.imageCompositeConverterBestlist')
+chain_telemetry_helpers = dependency_helpers.deferred_module('src.iCCModules.imageCompositeConverterChainTelemetry')
+dual_arrow_badge_helpers = dependency_helpers.deferred_module('src.iCCModules.imageCompositeConverterDualArrowBadge')
+element_decomposition_helpers = dependency_helpers.deferred_module('src.iCCModules.imageCompositeConverterElementDecomposition')
+gradient_stripe_strategy_helpers = dependency_helpers.deferred_module('src.iCCModules.imageCompositeConverterGradientStripeStrategy')
+image_loading_helpers = dependency_helpers.deferred_module('src.iCCModules.imageCompositeConverterImageLoading')
+incremental_helpers = dependency_helpers.deferred_module('src.iCCModules.imageCompositeConverterIncremental')
+iteration_initialization_helpers = dependency_helpers.deferred_module('src.iCCModules.imageCompositeConverterIterationInitialization')
+iteration_bindings_helpers = dependency_helpers.deferred_module('src.iCCModules.imageCompositeConverterIterationBindings')
+iteration_context_helpers = dependency_helpers.deferred_module('src.iCCModules.imageCompositeConverterIterationContext')
+iteration_dispatch_helpers = dependency_helpers.deferred_module('src.iCCModules.imageCompositeConverterIterationDispatch')
+iteration_execution_helpers = dependency_helpers.deferred_module('src.iCCModules.imageCompositeConverterIterationExecution')
+iteration_execution_context_helpers = dependency_helpers.deferred_module('src.iCCModules.imageCompositeConverterIterationExecutionContext')
+iteration_finalization_helpers = dependency_helpers.deferred_module('src.iCCModules.imageCompositeConverterIterationFinalization')
+iteration_mode_runtime_helpers = dependency_helpers.deferred_module('src.iCCModules.imageCompositeConverterIterationModeRuntime')
+iteration_mode_dependency_helpers = dependency_helpers.deferred_module('src.iCCModules.imageCompositeConverterIterationModeDependencies')
+iteration_mode_dependency_setup_helpers = dependency_helpers.deferred_module('src.iCCModules.imageCompositeConverterIterationModeDependencySetup')
+iteration_mode_preparation_helpers = dependency_helpers.deferred_module('src.iCCModules.imageCompositeConverterIterationModePreparation')
+iteration_mode_runtime_preparation_helpers = dependency_helpers.deferred_module('src.iCCModules.imageCompositeConverterIterationModeRuntimePreparation')
+iteration_mode_setup_helpers = dependency_helpers.deferred_module('src.iCCModules.imageCompositeConverterIterationModeSetup')
+iteration_orchestration_helpers = dependency_helpers.deferred_module('src.iCCModules.imageCompositeConverterIterationOrchestration')
+iteration_pipeline_helpers = dependency_helpers.deferred_module('src.iCCModules.imageCompositeConverterIterationPipeline')
+iteration_preparation_helpers = dependency_helpers.deferred_module('src.iCCModules.imageCompositeConverterIterationPreparation')
+iteration_run_preparation_helpers = dependency_helpers.deferred_module('src.iCCModules.imageCompositeConverterIterationRunPreparation')
+iteration_runtime_helpers = dependency_helpers.deferred_module('src.iCCModules.imageCompositeConverterIterationRuntime')
+iteration_setup_helpers = dependency_helpers.deferred_module('src.iCCModules.imageCompositeConverterIterationSetup')
+naming_helpers = dependency_helpers.deferred_module('src.iCCModules.imageCompositeConverterNaming')
+mask_metrics_helpers = dependency_helpers.deferred_module('src.iCCModules.imageCompositeConverterMaskMetrics')
+perception_geometry_helpers = dependency_helpers.deferred_module('src.iCCModules.imageCompositeConverterPerceptionGeometry')
+semantic_audit_logging_helpers = dependency_helpers.deferred_module('src.iCCModules.imageCompositeConverterSemanticAuditLogging')
+semantic_ac0223_runtime_helpers = dependency_helpers.deferred_module('src.iCCModules.imageCompositeConverterSemanticAc0223Runtime')
+semantic_validation_context_helpers = dependency_helpers.deferred_module('src.iCCModules.imageCompositeConverterSemanticValidationContext')
+semantic_validation_logging_helpers = dependency_helpers.deferred_module('src.iCCModules.imageCompositeConverterSemanticValidationLogging')
+debug_trace_helpers = dependency_helpers.deferred_module('src.iCCModules.imageCompositeConverterDebugTrace')
+semantic_validation_runtime_helpers = dependency_helpers.deferred_module('src.iCCModules.imageCompositeConverterSemanticValidationRuntime')
+semantic_validation_finalization_helpers = dependency_helpers.deferred_module('src.iCCModules.imageCompositeConverterSemanticValidationFinalization')
+semantic_mismatch_reporting_helpers = dependency_helpers.deferred_module('src.iCCModules.imageCompositeConverterSemanticMismatchReporting')
+semantic_mismatch_runtime_helpers = dependency_helpers.deferred_module('src.iCCModules.imageCompositeConverterSemanticMismatchRuntime')
+semantic_audit_runtime_helpers = dependency_helpers.deferred_module('src.iCCModules.imageCompositeConverterSemanticAuditRuntime')
+semantic_audit_bootstrap_helpers = dependency_helpers.deferred_module('src.iCCModules.imageCompositeConverterSemanticAuditBootstrap')
+semantic_iteration_finalization_helpers = dependency_helpers.deferred_module('src.iCCModules.imageCompositeConverterSemanticIterationFinalization')
+semantic_post_validation_helpers = dependency_helpers.deferred_module('src.iCCModules.imageCompositeConverterSemanticPostValidation')
+semantic_visual_override_helpers = dependency_helpers.deferred_module('src.iCCModules.imageCompositeConverterSemanticVisualOverride')
+semantic_badge_runtime_helpers = dependency_helpers.deferred_module('src.iCCModules.imageCompositeConverterSemanticBadgeRuntime')
+dual_arrow_runtime_helpers = dependency_helpers.deferred_module('src.iCCModules.imageCompositeConverterDualArrowRuntime')
+non_composite_runtime_helpers = dependency_helpers.deferred_module('src.iCCModules.imageCompositeConverterNonCompositeRuntime')
+quality_pass_policy_helpers = dependency_helpers.deferred_module('src.iCCModules.imageCompositeConverterQualityPassPolicy')
+range_helpers = dependency_helpers.deferred_module('src.iCCModules.imageCompositeConverterRange')
+early_quality_gate_helpers = dependency_helpers.deferred_module('src.iCCModules.imageCompositeConverterEarlyQualityGate')
 from src.iCCModules.imageCompositeConverterPerceptionReflection import Perception, Reflection
 
 def detectRelevantRegions(img) -> list[dict[str, object]]:
@@ -70,6 +71,7 @@ def detectRelevantRegions(img) -> list[dict[str, object]]:
 def annotateImageRegions(img, regions: list[dict[str, object]]):
     return annotateImageRegionsImpl(img, regions, cv2_module=cv2)
 
+@conversion_storage
 def analyzeRange(folder_path: str, output_root: str | None = None, start_ref: str = "", end_ref: str = "ZZZZZZ") -> str:
     return analyzeRangeImpl(
         folder_path=folder_path,
@@ -771,6 +773,9 @@ def _computeSuccessfulConversionsErrorThreshold(
     ``SUCCESSFUL_CONVERSIONS``) unless explicitly provided. Returns ``inf`` when
     no finite samples are available.
     """
+    from src.iCCModules.imageCompositeConverterSearchPortfolio import settings as search_settings
+    if (search_settings() or {}).get('two_input_only'):
+        return float('inf')
     return optimization_pass_helpers.computeSuccessfulConversionsErrorThresholdImpl(
         rows,
         successful_variants=successful_variants or SUCCESSFUL_CONVERSIONS,
@@ -1132,6 +1137,7 @@ def _restoreBestlistSnapshotsForSelectedRegressions(
 
 
 @conversion_awake()
+@conversion_storage
 def convertRange(
     folder_path: str,
     csv_path: str,
@@ -1147,6 +1153,12 @@ def convertRange(
     debug_trace_path: str | None = None,
     semantic_only: bool = False,
 ) -> str:
+    from src.iCCModules.imageCompositeConverterSearchPortfolio import settings as search_settings, two_input_configuration
+    if semantic_only and not (search_settings() or {}).get('two_input_only'):
+        with two_input_configuration():
+            return convertRange(folder_path, csv_path, iterations, start_ref, end_ref,
+                debug_ac0811_dir, debug_element_diff_dir, output_root, selected_variants,
+                deterministic_order, debug_jpeg_load, debug_trace_path, semantic_only)
     out_root = output_root or _defaultConvertedSymbolsRoot()
     svg_out_dir = _convertedSvgOutputDir(out_root)
     diff_out_dir = _diffOutputDir(out_root)
@@ -1257,7 +1269,7 @@ def convertRange(
         )
     except Exception:
         base_names = set()
-    initial_pass_only_base_names = {
+    initial_pass_only_base_names = set() if semantic_only else {
         base.strip().upper()
         for base in os.environ.get("ICC_INITIAL_PASS_ONLY_BASE_NAMES", "").split(",")
         if base.strip()
@@ -1268,6 +1280,8 @@ def convertRange(
         override_quality_passes=os.environ.get("ICC_MAX_QUALITY_PASSES", ""),
         initial_pass_only_base_names=initial_pass_only_base_names,
     )
+    if semantic_only:
+        max_quality_passes, quality_pass_policy_reason = 0, 'two-input-native-search'
     quality_logs: list[dict[str, object]] = []
     result_map: dict[str, dict[str, object]] = {}
     conversion_bestlist_path = _conversionBestlistManifestPath(reports_out_dir)
@@ -1351,7 +1365,7 @@ def convertRange(
             f"{len(process_files)} Dateien werden neu berechnet. "
             "Mit ICC_FORCE_RECONVERT=1 kann eine vollständige Neuberechnung erzwungen werden."
         )
-    cfg = _loadQualityConfig(reports_out_dir)
+    cfg = {} if semantic_only else _loadQualityConfig(reports_out_dir)
     from src.iCCModules.imageCompositeConverterSearchPortfolio import settings as search_settings
     max_mean_delta2, max_std_delta2 = quality_threshold_helpers.resolvePixelErrorAcceptanceImpl(cfg)
     early_quality_gate = early_quality_gate_helpers.resolveEarlyQualityGateImpl(
@@ -1385,6 +1399,9 @@ def convertRange(
         "resumed_from_run_id": previous_run_id if checkpoint_resume_rows else None,
         "execution_mode": "semantic-only" if semantic_only else "standard",
         "run_seed": run_seed, "iterations": base_iterations,
+        "input_contract": {"mode": "image_description" if semantic_only else "legacy_compatibility",
+                           "prior_solutions_allowed": not semantic_only,
+                           "legacy_quality_passes": max_quality_passes},
         "search_policy": vars((search_settings() or {}).get("policy")) if (search_settings() or {}).get("policy") else None,
         "external_timeout_seconds": conversion_timeout_sec,
     })
@@ -1413,8 +1430,8 @@ def convertRange(
             "state": str(meta.get("state", "")),
             "active_filename": str(meta.get("filename", "")) if meta.get("state") == "started" else "",
             "input_count": len(files),
-            "validated_count": sum(row.get("search_satisfactory") is True for row in result_map.values()),
-            "draft_count": sum(row.get("search_satisfactory") is not True for row in result_map.values()),
+            "validated_count": sum(row.get("search_satisfactory") is True and row.get("overall_approval") is not False for row in result_map.values()),
+            "draft_count": sum(row.get("search_satisfactory") is not True or row.get("overall_approval") is False for row in result_map.values()),
         }
         _writeConversionBestlistMetrics(conversion_bestlist_path, conversion_bestlist_rows)
         _writeBatchFailureSummary(reports_out_dir, batch_failures)

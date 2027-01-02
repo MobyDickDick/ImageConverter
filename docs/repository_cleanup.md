@@ -102,3 +102,27 @@ Die vollständige lang laufende Rekonvertierung aller Katalog- und Archivbilder
 war nicht Teil dieser Ablagebereinigung. Der erste Teststart im umgeleiteten
 Windows-Systemtemp scheiterte an Dateiumbenennungsrechten; mit einem
 Testtemp-Verzeichnis im Projekt bestanden die Tests.
+
+
+## Speicherbudgets ab 31. Dezember 2026
+
+Ab 1. Januar 2027 verwendet die Konvertierung getrennte Grenzen von
+10.000.000.000 Bytes (10 GB) für Resultate und externe Ausgabeordner sowie
+1.000.000.000 Bytes (1 GB) für `.tmp`. Dies ersetzt die bisherige Grenze von
+zusammen 200 MB und das ursprüngliche KONS-08-Ziel. Temporäre Daten vermindern das Resultatbudget nicht.
+Eingaben unter `in`, `artifacts/images_to_convert`, `artifacts/samples` und
+`artifacts/descriptions`, Referenzdaten, Quellcode, Dokumentation, Git und
+installierte Programme sind ausgenommen. Bei GUI-Aufträgen zählen `source.png`,
+`sample.svg`, `UPLOAD.png` und Beschreibungstabellen ebenfalls nicht als Resultate.
+Das archivierte GUI-Auftragsregister mit Beschreibungen und das Eingabearchiv
+`evaluation-inputs.zip` sind ebenfalls ausgenommen. Gemischte Archive mit
+Resultaten zählen vorsichtshalber vollständig zum Resultatbudget.
+
+Unter Windows werden Ergebnisordner bei Platzmangel verlustfrei mit der
+transparenten NTFS-Komprimierung verdichtet. Dateinamen und gelesene Inhalte
+bleiben gleich; neue Dateien erben die Komprimierung. Die Budgetprüfung zählt
+bei komprimierten Dateien den gespeicherten Umfang. Auf anderen Dateisystemen
+bleibt die unkomprimierte Grösse massgeblich. Eingaben und Resultate werden
+nicht automatisch gelöscht. Falls Verdichtung und sichere Bereinigung alter
+Temporärdaten nicht ausreichen, nennt die Meldung das ausgeschöpfte Budget.
+Freier Festplattenplatz wird weiterhin auch für ausgenommene Eingaben geprüft.

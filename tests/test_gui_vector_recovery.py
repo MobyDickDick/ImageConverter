@@ -34,6 +34,10 @@ def case(tmp_path, monkeypatch):
 @pytest.mark.parametrize('output_kind', ['passed', 'failed', 'missing'])
 def test_gui_stops_after_description_fit_even_with_remaining_time(case, monkeypatch, output_kind):
     jobs, job, folder = case
+    # Exercise the native CLI completion path, independently of scene routing.
+    import src.iCCModules.imageCompositeConverterSceneConstraints as constraints
+    monkeypatch.setattr(gui, 'continuous_scene_program', lambda description: None)
+    monkeypatch.setattr(constraints, 'has_native_model_contract', lambda description: True)
     job.update(status='running', started=gui.time.time(), profile='thorough', catalog_background=True)
     commands = []
     class Process:
@@ -41,13 +45,17 @@ def test_gui_stops_after_description_fit_even_with_remaining_time(case, monkeypa
         def __init__(self, command, **kwargs):
             commands.append(command)
             assert 'src.imageConverterRecovery' not in command
+            assert float(command[command.index('--search-max-seconds')+1]) > 230
             if output_kind != 'missing':
                 name = 'converted_svgs/UPLOAD.svg' if output_kind == 'passed' else 'converted_svg_failed/Failed_UPLOAD.svg'
                 path = folder/'output'/name
                 path.parent.mkdir(parents=True)
                 path.write_text(SVG, encoding='utf-8')
+        def poll(self):
+            return self.returncode
         def wait(self, timeout):
-            assert timeout > 230  # first stage returned early with time available
+            assert 0 < timeout <= .5  # storage supervision polls within the full image budget
+            return self.returncode
     def forbidden(*args, **kwargs):
         pytest.fail('second reconstruction was invoked')
     monkeypatch.setattr(gui.subprocess, 'Popen', Process)

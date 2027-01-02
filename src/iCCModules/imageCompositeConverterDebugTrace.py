@@ -51,8 +51,8 @@ def createDebugTraceEmitterImpl(path: Path | None) -> Callable[..., None]:
             "event": str(event),
             **fields,
         }
-        with path.open("a", encoding="utf-8") as handle:
-            handle.write(json.dumps(_jsonSafe(record), ensure_ascii=False, sort_keys=True) + "\n")
+        from src.iCCModules.imageCompositeConverterStorage import append_bounded
+        append_bounded(path, json.dumps(_jsonSafe(record), ensure_ascii=False, sort_keys=True) + "\n")
 
     return emit
 

@@ -2,6 +2,7 @@
 import json
 import os
 from pathlib import Path
+import shutil
 import time
 
 import pytest
@@ -43,11 +44,29 @@ def pytest_collectreport(report):
 
 
 _reports = {}
+_temporary_paths = {}
+
+
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_makereport(item, call):
+    yield
+    if call.when == 'setup' and item.funcargs and item.funcargs.get('tmp_path') is not None:
+        _temporary_paths[item.nodeid] = Path(item.funcargs['tmp_path'])
 
 
 def report_details(reports):
-    return '\n\n'.join(f'{r.when}: {r.longrepr or getattr(r,"wasxfail","")}'
-                       for r in reports if r.failed or r.skipped or hasattr(r,'wasxfail'))
+    details = []
+    for report in reports:
+        if not (report.failed or report.skipped or hasattr(report, 'wasxfail')):
+            continue
+        text = f'{report.when}: {report.longrepr or getattr(report,"wasxfail","")}'
+        if report.failed:
+            for label, field in (('stdout', 'capstdout'), ('stderr', 'capstderr')):
+                value = getattr(report, field, '')
+                if value:
+                    text += f'\nCaptured {label} (tail):\n' + value[-8192:]
+        details.append(text)
+    return '\n\n'.join(details)
 
 
 def pytest_runtest_logreport(report):
@@ -75,6 +94,15 @@ def pytest_runtest_protocol(item, nextitem):
             status = 'passed'
         else:
             status = 'error'
+        temporary = _temporary_paths.pop(item.nodeid, None)
+        workspace = os.environ.get('ICC_TEST_WORKSPACE')
+        if status == 'passed' and temporary is not None and workspace:
+            root = Path(workspace).resolve()
+            if temporary.resolve().is_relative_to(root) and temporary.resolve() != root and not temporary.is_symlink():
+                try:
+                    shutil.rmtree(temporary)
+                except OSError as exc:
+                    emit('retention_deferred', nodeid=item.nodeid, detail=str(exc))
         emit('finish', nodeid=item.nodeid, status=status,
              seconds=round(time.monotonic()-started, 3),
              detail=report_details(reports))

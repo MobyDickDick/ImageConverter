@@ -22,15 +22,23 @@ class CatalogError(ValueError):
 
 
 def read_json(path, default=None):
-    return json.loads(path.read_text(encoding='utf-8')) if path.is_file() else default
+    from src.iCCModules.imageCompositeConverterStorage import read_json_document
+    return read_json_document(path, default)
 
 
 def atomic_json(path, value):
     temporary = path.with_suffix('.tmp')
-    temporary.write_text(json.dumps(value, ensure_ascii=False, indent=2), encoding='utf-8')
+    from src.iCCModules.imageCompositeConverterStorage import compact_report, ensure_write_capacity
+    value = compact_report(value)
+    text = json.dumps(value, ensure_ascii=False, separators=(',', ':'))
+    ensure_write_capacity(len(text.encode('utf-8')))
+    temporary.write_text(text, encoding='utf-8')
     for attempt in range(6):
         try:
             temporary.replace(path)
+            if path.name == 'current.json' and isinstance(value, dict) and value.get('id'):
+                from src.iCCModules.imageCompositeConverterStorage import retain_catalog_report
+                retain_catalog_report(path.parent, value['id'])
             return
         except PermissionError:
             if attempt == 5:
@@ -135,6 +143,37 @@ class CatalogQuality:
         if current.get('svg_sha256')==record.get('svg_sha256') and current.get('approved_at')==approval.get('approved_at'):
             path.unlink(missing_ok=True)
 
+    def single_approval_recorded(self, filename, approval):
+        """Recognize a durable reconciliation without rendering or rebuilding rows."""
+        with self.lock:
+            record = self.manual_acceptances.get(filename)
+            if not record:
+                return False
+            single = record.get('single_approval') or {}
+            if any(single.get(key) != approval.get(key) for key in
+                   ('source_sha256', 'svg_sha256', 'approved_at')):
+                return False
+            try:
+                cached = self.manual_candidates.get(record['svg_sha256']+':'+filename)
+                if (not cached or cached.get('image_sha256') != record['image_sha256']
+                        or cached.get('svg_sha256') != record['svg_sha256']
+                        or cached.get('candidate') != record['svg']
+                        or not isinstance(cached.get('measurement'), dict)):
+                    return False
+                pointer = (self.root/single['pointer']).resolve()
+                digest = approval['svg_sha256']
+                if (not pointer.is_relative_to(self.root) or not isinstance(digest, str)
+                        or len(digest) != 64 or any(c not in '0123456789abcdef' for c in digest)):
+                    return False
+                approved_svg = pointer.parent/(digest+'.svg')
+                # Check the archived single-view SVG as well as the catalogue
+                # copy. No persisted queue flag can replace these byte checks.
+                return (hashlib.sha256(approved_svg.read_bytes()).hexdigest() == digest
+                        and self._acceptance_matches(dict(image_sha256=record['image_sha256']),
+                            dict(svg_sha256=record['svg_sha256']), record))
+            except (OSError, ValueError, KeyError, TypeError):
+                return False
+
     def clear_single_approval(self, filename, svg_sha256):
         with self.lock:
             key=next((name for name in self.manual_acceptances if name.casefold()==filename.casefold()),None)
@@ -212,7 +251,7 @@ class CatalogQuality:
             if (previous/'measurements.json').is_file():
                 metadata.setdefault('measurement_cache', str(previous/'measurements.json'))
             write_report(self.root, self.directory/run_id/'report', rows, summary,
-                         metadata)
+                         metadata, standalone_html=False)
             atomic_json(self.directory/'current.json', dict(id=run_id))
             if approval is not None:
                 from tools.build_catalog_inventory import classify
@@ -237,7 +276,8 @@ class CatalogQuality:
         run_id = pointer.get('id', '')
         if len(run_id) == 32 and all(c in '0123456789abcdef' for c in run_id):
             folder = self.directory/run_id/'report'
-            if (folder/'manifest.json').is_file():
+            from src.iCCModules.imageCompositeConverterStorage import json_document_path
+            if json_document_path(folder/'manifest.json').is_file():
                 return folder
         return self.root/'artifacts/catalog_inventory'
 
@@ -309,7 +349,7 @@ class CatalogQuality:
                 if (previous/'measurements.json').is_file():
                     metadata.setdefault('measurement_cache', str(previous/'measurements.json'))
                 write_report(self.root, self.directory/run_id/'report', remaining, summary,
-                             metadata)
+                             metadata, standalone_html=False)
                 atomic_json(self.directory/'current.json', dict(id=run_id))
             except Exception as exc:
                 for path, target in reversed(moved):
@@ -321,7 +361,8 @@ class CatalogQuality:
 
     def payload(self):
         with self.lock:
-            path = self.report_folder()/'manifest.json'
+            from src.iCCModules.imageCompositeConverterStorage import json_document_path
+            path = json_document_path(self.report_folder()/'manifest.json')
             if not path.is_file():
                 return dict(rows=[], summary={}, labels={})
             reservations = sorted((self.root/'config').glob('real_composition_holdout*.json'))
@@ -399,9 +440,10 @@ class CatalogQuality:
 
     def command(self, folder, force, cache):
         command = [sys.executable, '-m', 'tools.build_catalog_inventory', '--root', str(self.root),
-                   '--output', str(folder/'report'), '--progress-file', str(folder/'progress.json')]
+                   '--output', str(folder/'report'), '--progress-file', str(folder/'progress.json'), '--no-html']
         if self.job.get('candidate'):
-            command += ['--update-manifest', str(self.report_folder()/'manifest.json'),
+            from src.iCCModules.imageCompositeConverterStorage import json_document_path
+            command += ['--update-manifest', str(json_document_path(self.report_folder()/'manifest.json')),
                         '--filename', self.job['filename'], '--candidate', self.job['candidate']]
         elif cache.is_file():
             command += ['--cache', str(cache)]
@@ -467,7 +509,7 @@ class CatalogQuality:
                     if changed:
                         from tools.build_catalog_inventory import write_report
                         write_report(self.root, folder/'report', payload['rows'], payload['summary'],
-                                     read_json(folder/'report/sources.json', {}))
+                                     read_json(folder/'report/sources.json', {}), standalone_html=False)
                     atomic_json(self.directory/'current.json', dict(id=folder.name))
                     self.job.update(status='done', message='Vollständige Qualitätsliste aktualisiert.')
         except Exception as exc:

@@ -51,10 +51,9 @@ def prepare_cases(output):
         case['split'] = 'development' if i in (0,1,4) else 'holdout'
         case['family'] = {'case_02':'hz_text', 'case_03':'hz_text'}.get(case['case_id'],case['family'])
     # Real small Lux source forces the additional bots beyond early successes.
-    prior = ROOT/'artifacts/evaluation/bot_search_v1'
-    old = json.loads((prior/'report.json').read_text(encoding='utf-8'))['cases'][5]
+    old, source = anytime.frozen_source('bot_search_v1', 5)
     path = output/'sources/case_08.jpg'
-    shutil.copyfile(prior/old['image'],path)
+    shutil.copyfile(source,path)
     cases.append(dict(case_id='case_08',image=path.relative_to(output).as_posix(),
         input_sha256=anytime.digest(path),kind='label',label='Lux',family='lux_text',
         split='development',description=old['description'],provenance='bot_search_v1/anonymous_05'))

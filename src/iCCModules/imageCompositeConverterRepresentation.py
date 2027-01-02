@@ -84,6 +84,10 @@ def description_object_limits(text):
     words = re.sub(r'"[^"\n]*"|„[^“\n]*“', '', mask_symbol_construction_lines(text)).casefold()
     from src.iCCModules.imageCompositeConverterDescriptionScene import mask_symmetry_line_references, mask_handle_line_appositions
     words = mask_handle_line_appositions(mask_symmetry_line_references(words))
+    from src.iCCModules.imageCompositeConverterDescriptionScene import shared_line_nouns
+    for match in reversed(shared_line_nouns(words)):
+        end = match.end('first')
+        words = words[:end]+' '+match['noun']+words[end:]
     # Keep the fitter's original wording intact; this is an inventory synonym.
     words = re.sub(r'\brechteckig[enrms]*\s+feld\b', 'rechteck', words)
     words = re.sub(r'\brechteckfl(?:ä|ae)che\b', 'ein rechteck', words)
@@ -172,7 +176,11 @@ def description_object_limits(text):
                 continue
             if form == 'gerade' and re.match(r'\s+(?:rand|kanten?|seiten?|linien?)\b', words[match.end():]):
                 continue
-            limits.setdefault(kind, 1)
+            if form == 'griff' and re.search(r'\bmit\s*$', words[:match.start()]):
+                limits[kind] = limits.get(kind, 0)+1
+                covered.append(match.span())
+            else:
+                limits.setdefault(kind, 1)
     if not limits and words.strip(' .\n') in {'gerade', 'linie', 'kreis', 'rechteck', 'ellipse', 'dreieck'}:
         limits[dict(gerade='line', linie='line', kreis='circle', rechteck='rect', ellipse='ellipse', dreieck='triangle')[words.strip(' .\n')]] = 1
     if not square_head and re.search(r'\b(?:rand|symmetrieachse|mitte|mittelpunkt)\s+des\s+kreises\b', words):

@@ -30,6 +30,7 @@ build/
 /artifacts/evaluation/**/archive_previous_cli_svgs/
 /artifacts/evaluation/**/archive_reconverted_svgs/
 /artifacts/evaluation/**/archive_outputs/
+/artifacts/test-evidence/
 /tests.txt
 
 # Profiling artifacts
@@ -162,3 +163,9 @@ htmlcov/
 !/artifacts/evaluation/failed_sample_walkthrough_2026-12-12/ac0204/preview-description.txt
 !/artifacts/evaluation/failed_sample_walkthrough_2026-12-12/ac0204/source.png
 /artifacts/primitive_assembly_review
+
+# Preserved local user uploads/templates and uncommitted legacy checkout work.
+# Protected user data; NEVER an automatic cleanup target.
+/artifacts/preserved_gui/
+/artifacts/preserved_checkouts/
+/artifacts/test-evidence

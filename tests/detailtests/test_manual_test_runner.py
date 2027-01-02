@@ -49,6 +49,22 @@ def test_mixed_module_partitions_added_cases_without_repeating_legacy_cases(tmp_
     assert set(added+previous)==set(nodes)
 
 
+def test_exact_rest_mapping_omits_fully_new_modules_and_retains_old_neighbors(tmp_path,monkeypatch):
+    from tools import manual_test_runner as runner
+    from tools import test_function_impact as impact
+    (tmp_path/'tests').mkdir()
+    for name in ('test_added.py','test_mixed.py'):
+        (tmp_path/'tests'/name).write_text('')
+    monkeypatch.setattr(runner,'ROOT',tmp_path)
+    selected={'tests/test_added.py':['tests/test_added.py::test_new'],
+              'tests/test_mixed.py':['tests/test_mixed.py::test_added','tests/test_mixed.py::test_existing']}
+    monkeypatch.setattr(impact,'select_test_functions',lambda *a,**kw:(selected,'exact'))
+    plan=dict(new=['tests/test_added.py::test_new','tests/test_mixed.py::test_added'],exclude_files=[],exclude_nodes=[])
+    files,_=runner.stage_files('rest',plan,tmp_path)
+    assert files==['tests/test_mixed.py']
+    assert plan['_affected_nodes']=={'tests/test_mixed.py':['tests/test_mixed.py::test_existing']}
+
+
 @pytest.mark.parametrize('status', ['running','failed','interrupted','passed'])
 def test_rest_requires_a_completed_green_new_stage_with_matching_source(status):
     report = dict(stage='new',status=status,fingerprint='a',fingerprint_after='a')
@@ -62,12 +78,12 @@ def test_journal_reads_each_complete_record_once_and_preserves_utf8(tmp_path):
     path = tmp_path/'events.jsonl'
     tail = EventTail(path)
     assert tail.read() == []
-    record = json.dumps(dict(nodeid='test_ä',status='passed'),ensure_ascii=False).encode('utf-8')
+    record = json.dumps(dict(nodeid='test_ÃƒÂ¤',status='passed'),ensure_ascii=False).encode('utf-8')
     path.write_bytes(record[:-2])
     assert tail.read() == []
     with path.open('ab') as stream:
         stream.write(record[-2:]+b'\n')
-    assert tail.read() == [dict(nodeid='test_ä',status='passed')]
+    assert tail.read() == [dict(nodeid='test_ÃƒÂ¤',status='passed')]
     assert tail.read() == []
 
 
@@ -111,7 +127,7 @@ def test_final_report_shows_failures_skips_and_the_current_run_folder():
     report = dict(stage='new',status='failed',folder='current-run/new',
                   counts=dict(passed=4,failed=1,skipped=1),results=[
                       dict(status='failed',nodeid='test_bad',detail='Fehlerursache',log='current/pytest.log',artifacts='current/artifacts'),
-                      dict(status='skipped',nodeid='test_optional',detail='optionale Abhängigkeit fehlt')])
+                      dict(status='skipped',nodeid='test_optional',detail='optionale AbhÃƒÂ¤ngigkeit fehlt')])
     text = format_test_report(report)
     assert 'new / failed' in text and 'passed: 4' in text
     assert 'skipped: 1' in text and 'test_optional' in text
@@ -126,7 +142,8 @@ def test_report_flag_keeps_stage_gate_and_exit_status(monkeypatch):
     calls=[]
     monkeypatch.setattr(runner,'load_plan',lambda:{})
     monkeypatch.setattr(start_web_server, 'acquire_lock', lambda _: SimpleNamespace(close=lambda: None))
-    def stage(name,plan,*,show_report=False):
+    def stage(name,plan,*,show_report=False,failed_only=False):
+        assert not failed_only
         calls.append((name,show_report))
         return 1
     monkeypatch.setattr(runner,'run_stage',stage)
@@ -151,6 +168,7 @@ def test_failed_worker_keeps_generated_evidence_next_to_its_log(tmp_path,monkeyp
         artifact_root.mkdir(parents=True)
         saved=artifact_root/'observed-result.svg'
         saved.write_text('<svg/>',encoding='utf-8')
+        (artifact_root/'worker.log').write_text('quality gate evidence',encoding='utf-8')
         evidence.append(saved)
         node='tests/test_example.py::test_conversion'
         events=[dict(event='collected',nodes=[node]),dict(event='start',nodeid=node),
@@ -165,8 +183,10 @@ def test_failed_worker_keeps_generated_evidence_next_to_its_log(tmp_path,monkeyp
     results=[]
     runner.run_file('tests/test_example.py',[],[],{},tmp_path,results.append)
     assert len(results)==1 and results[0]['status']=='failed'
-    assert evidence[0].read_text(encoding='utf-8')=='<svg/>'
-    assert evidence[0].parent==Path(results[0]['log']).parent/'artifacts'
+    assert not evidence[0].exists()  # Generated images are disposable, including failures.
+    attempt = Path(results[0]['log']).parent
+    assert 'quality gate evidence' in (attempt/'conversion-diagnostics.txt').read_text()
+    assert not json.loads((attempt/'test-data-retention.json').read_text())['artifacts_retained']
 
 
 @pytest.mark.parametrize('statuses,expected', [
@@ -200,8 +220,8 @@ def test_atomic_json_retries_sharing_violation_with_a_private_temporary_file(tmp
         return replace(source, destination)
     monkeypatch.setattr(Path, 'replace', transient)
     monkeypatch.setattr(runner.time, 'sleep', lambda _: None)
-    runner.write_json(target, {'new': 'ä'})
-    assert json.loads(target.read_text(encoding='utf-8')) == {'new': 'ä'}
+    runner.write_json(target, {'new': 'ÃƒÂ¤'})
+    assert json.loads(target.read_text(encoding='utf-8')) == {'new': 'ÃƒÂ¤'}
     assert len(attempts) == 3 and len(set(attempts)) == 1
     assert attempts[0] != stale and not attempts[0].exists()
     assert stale.read_text(encoding='utf-8') == 'other writer'
@@ -352,3 +372,41 @@ def test_empty_new_stage_report_write_failure_cannot_release_rest(destination,tm
     assert not runner.green_gate(latest,'unchanged')
     assert runner.run_stage('rest',plan)==2
     assert not (tmp_path/'latest-rest.json').exists()
+
+
+@pytest.mark.parametrize('permanent', [False, True])
+def test_workspace_cleanup_denial_does_not_replace_test_results(tmp_path, monkeypatch, permanent):
+    from tools import test_workspace as workspace
+    original = workspace.shutil.rmtree
+    calls = []
+    owned = []
+    def denied(path, **kwargs):
+        calls.append(path)
+        if permanent or len(calls) < 2:
+            raise PermissionError('Windows handle still open')
+        return original(path, **kwargs)
+    monkeypatch.setattr(workspace.shutil, 'rmtree', denied)
+    monkeypatch.setattr(workspace.time, 'sleep', lambda _: None)
+    try:
+        with workspace.worker_workspace(tmp_path/'attempt', {}) as artifacts:
+            owned.append(artifacts.parent)
+            artifacts.mkdir()
+        report = json.loads((tmp_path/'attempt/test-data-retention.json').read_text())
+        assert report['artifacts_retained'] is permanent
+        assert bool(report['cleanup_error']) is permanent
+        assert len(calls) == (5 if permanent else 2)
+    finally:
+        for root in owned:
+            if root.exists():
+                original(root)
+
+
+def test_workspace_cleanup_removes_readonly_owned_file(tmp_path):
+    import stat
+    from tools.test_workspace import worker_workspace
+    with worker_workspace(tmp_path/'attempt', {}) as artifacts:
+        artifacts.mkdir()
+        file = artifacts/'readonly.svg'
+        file.write_text('<svg/>')
+        file.chmod(stat.S_IREAD)
+    assert not artifacts.parent.exists()

@@ -96,7 +96,8 @@ def test_gui_worker_corrects_a_frame_in_an_uploaded_sample(tmp_path, monkeypatch
         started = jobs.start(upload['id'], DESCRIPTION, 'quick', seed='17')
         jobs.threads[-1].join(timeout=60)
         result = jobs.snapshot(started['id'])
-        assert result['status'] == 'done' and result['quality'] == 'passed', result
+        from tests.export_assertions import assert_measured_export
+        assert_measured_export(result)
         assert result['sample_report']['alignment_search']['frame_adjustments'] > 0
         assert result['project_save']['status'] == 'saved'
     finally:

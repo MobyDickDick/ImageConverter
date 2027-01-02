@@ -43,6 +43,8 @@ def atomic_preview(path: Path, svg: str) -> None:
 
 def atomic_text(path: Path, text: str) -> None:
     """Publish worker artifacts despite short-lived Windows reader locks."""
+    from src.iCCModules.imageCompositeConverterStorage import ensure_write_capacity
+    ensure_write_capacity(len(text.encode("utf-8")))
     temporary = path.with_suffix(path.suffix+'.tmp')
     temporary.write_text(text, encoding='utf-8')
     for attempt in range(6):
@@ -53,6 +55,59 @@ def atomic_text(path: Path, text: str) -> None:
             if attempt == 5:
                 raise
             time.sleep(.02 * 2**attempt)
+
+
+def journal_path(path):
+    compressed = path.with_suffix(path.suffix + '.gz')
+    return path if path.exists() or not compressed.exists() else compressed
+
+
+def journal_stream(path):
+    import gzip
+    stored = journal_path(path)
+    try:
+        return gzip.open(stored, 'rb') if stored.suffix == '.gz' else stored.open('rb')
+    except FileNotFoundError:
+        # A completed journal may have been atomically compacted meanwhile.
+        return gzip.open(path.with_suffix(path.suffix + '.gz'), 'rb')
+
+
+def compact_completed_journals(root):
+    """Losslessly compress closed attempt logs; preserve preview/history access."""
+    import gzip
+    root = Path(root).resolve()
+    base = root / 'artifacts/gui'
+    if not base.is_dir() or base.is_symlink():
+        return 0
+    saved = 0
+    for folder in base.iterdir():
+        if (not folder.is_dir() or folder.is_symlink() or len(folder.name) != 32
+                or any(c not in '0123456789abcdef' for c in folder.name)):
+            continue
+        source = folder / 'attempts.jsonl'
+        metadata = folder / 'job.json'
+        try:
+            if source.is_symlink() or metadata.is_symlink() or not source.is_file() or source.stat().st_size < 64_000:
+                continue
+            status = json.loads(metadata.read_text(encoding='utf-8')).get('status')
+            if status not in {'done', 'error', 'cancelled', 'interrupted'}:
+                continue
+            data = source.read_bytes()
+            packed = gzip.compress(data, mtime=0)
+            if len(packed) >= len(data):
+                continue
+            target = source.with_suffix(source.suffix + '.gz')
+            temporary = target.with_suffix('.gz.tmp')
+            temporary.write_bytes(packed)
+            if gzip.decompress(temporary.read_bytes()) != data or source.read_bytes() != data:
+                temporary.unlink(missing_ok=True)
+                continue
+            temporary.replace(target)
+            source.unlink()
+            saved += len(data) - len(packed)
+        except (OSError, ValueError):
+            continue
+    return saved
 
 
 class AttemptJournal:
@@ -81,15 +136,31 @@ class AttemptJournal:
         return self.index.stat().st_size // 8 if self.index.exists() else 0
 
     def append(self, svg, error, *, selection_rank=None, identity=None):
+        from src.iCCModules.imageCompositeConverterStorage import ATTEMPT_BYTES
         record = dict(svg=svg, mse=error / 255**2,
                       phase=os.environ.get('ICC_GUI_PREVIEW_PHASE', 'Suche'))
         if selection_rank is not None:
             record['selection_rank'] = selection_rank
         if identity:
             record.update(identity)
+        data = (json.dumps(record, ensure_ascii=False) + '\n').encode('utf-8')
+        current = self.records.stat().st_size if self.records.exists() else 0
+        if current + len(data) + (self.count + 1) * 8 > ATTEMPT_BYTES:
+            return None
+        if not self.records.exists() and journal_path(self.records) != self.records:
+            with journal_stream(self.records) as stream:
+                previous = stream.read()
+            if len(previous) + len(data) + (self.count + 1) * 8 > ATTEMPT_BYTES:
+                return None
+            from src.iCCModules.imageCompositeConverterStorage import ensure_capacity
+            ensure_capacity(self.records.parent, len(previous))
+            temporary = self.records.with_suffix('.jsonl.tmp')
+            temporary.write_bytes(previous)
+            temporary.replace(self.records)
+            self.records.with_suffix('.jsonl.gz').unlink()
         def commit(stream,index):
             offset = stream.tell()
-            stream.write((json.dumps(record, ensure_ascii=False) + '\n').encode('utf-8'))
+            stream.write(data)
             stream.flush()
             index.write(offset.to_bytes(8, 'little'))
             index.flush()
@@ -116,7 +187,7 @@ class AttemptJournal:
     def read(self, number):
         if not 1 <= number <= self.count:
             raise IndexError(number)
-        with self.index.open('rb') as index, self.records.open('rb') as stream:
+        with self.index.open('rb') as index, journal_stream(self.records) as stream:
             index.seek((number - 1) * 8)
             stream.seek(int.from_bytes(index.read(8), 'little'))
             return dict(json.loads(stream.readline()), number=number)
@@ -139,7 +210,7 @@ class AttemptJournal:
         best_rank = (True, float('inf'))
         if not self.count:
             return None
-        with self.index.open('rb') as index, self.records.open('rb') as stream:
+        with self.index.open('rb') as index, journal_stream(self.records) as stream:
             for _ in range(self.count):
                 offset = index.read(8)
                 if len(offset) != 8:
@@ -181,10 +252,15 @@ class PreviewPublisher:
         import hashlib
         from src.imageConverterHistoryIndex import HistoryIndex
         self.history_source = os.environ.get('ICC_GUI_SOURCE_SHA256') or hashlib.sha256(source.read_bytes()).hexdigest()
-        self.history = HistoryIndex(Path(os.environ.get('ICC_GUI_HISTORY_DATABASE') or output.parent/'history.sqlite'))
-        self.history.import_journal(self.history_source, self.attempts.records, output.parent.name)
+        from src.iCCModules.imageCompositeConverterSearchPortfolio import settings
+        two_input_only = (settings() or {}).get('two_input_only') or os.environ.get('ICC_TWO_INPUT_ONLY') == '1'
+        self.history = HistoryIndex(Path(':memory:') if two_input_only else
+                                   Path(os.environ.get('ICC_GUI_HISTORY_DATABASE') or output.parent/'history.sqlite'))
+        if not two_input_only:
+            self.history.import_journal(self.history_source, self.attempts.records, output.parent.name)
         # Compatibility migration for searches prepared before the shared index.
-        self.history.import_journal(self.history_source, output.parent/'search-starts/history.jsonl', 'history')
+        if not two_input_only:
+            self.history.import_journal(self.history_source, output.parent/'search-starts/history.jsonl', 'history')
         count = self.attempts.count
         self.unique_attempts = self.attempts.read(count).get('attempt_number', count) if count else 0
         self.best_error = float('inf')
@@ -201,7 +277,7 @@ class PreviewPublisher:
             self.assertions, self.assertion_error = {}, True
         # Recovery is a new process. Recheck the previous phase's preview so
         # its first (usually poor) seed cannot reset the displayed incumbent.
-        if output.is_file():
+        if not two_input_only and output.is_file():
             try:
                 import cv2
                 import fitz
@@ -248,7 +324,7 @@ class PreviewPublisher:
         # Each worker rechecks the actual uploaded SVG, including after a phase
         # restart. A weighted edge score cannot discard better reference pixels.
         reference = output.parent/'sample.svg'
-        if os.environ.get('ICC_GUI_USE_STARTS', '1') != '0' and reference.is_file() and not self.assertion_error:
+        if not two_input_only and os.environ.get('ICC_GUI_USE_STARTS', '1') != '0' and reference.is_file() and not self.assertion_error:
             try:
                 import cv2
                 import fitz
@@ -329,6 +405,8 @@ class PreviewPublisher:
 
     def consider(self, svg, rendered, *, bgr=True):
         import numpy as np
+        from src.iCCModules.imageCompositeConverterStorage import check_runtime_capacity
+        check_runtime_capacity()
 
         if rendered is None or rendered.shape != self.target.shape:
             return
@@ -375,8 +453,9 @@ class PreviewPublisher:
         if previous is not None:
             identity['duplicate_of'] = previous
         record = self.attempts.append(svg, error, selection_rank=rank, identity=identity)
-        self.history.add(self.history_source, self.output.parent.name, self.attempts.count,
-                         record, journal=self.attempts.records)
+        if record is not None:
+            self.history.add(self.history_source, self.output.parent.name, self.attempts.count,
+                             record, journal=self.attempts.records)
         # All trials still inform history, even when they cannot replace the
         # supplied solution in the preview or the manual export.
         try:

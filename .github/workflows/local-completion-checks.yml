@@ -993,7 +993,7 @@ jobs:
           python tools/run_pytest_profile.py
           --shard-index ${{ matrix.shard_index }} --shard-count ${{ matrix.shard_count }}
           ${{ matrix.profile }}
-          --basetemp ci-profile/${{ matrix.profile }}-${{ matrix.shard_index }}/temporary
+          --basetemp ${{ runner.temp }}/imageconverter-tests/${{ matrix.profile }}-${{ matrix.shard_index }}
           --junitxml ci-profile/${{ matrix.profile }}-${{ matrix.shard_index }}/results.xml
       - uses: actions/upload-artifact@v4
         if: always()

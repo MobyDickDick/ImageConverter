@@ -14,6 +14,35 @@ OPTIONAL_DEPENDENCY_ERRORS: dict[str, str] = {}
 PREFER_VENDORED_FIRST: set[str] = set()
 
 
+class DeferredModule:
+    """Import an optional route only on use, retaining ordinary module hooks."""
+    __slots__ = ('_module_name',)
+
+    def __init__(self, name):
+        object.__setattr__(self, '_module_name', name)
+
+    def _module(self):
+        # import_module owns Python's per-module lock, including concurrent use.
+        return importlib.import_module(self._module_name)
+
+    def __getattr__(self, name):
+        return getattr(self._module(), name)
+
+    def __setattr__(self, name, value):
+        setattr(self._module(), name, value)
+
+    def __delattr__(self, name):
+        delattr(self._module(), name)
+
+    @property
+    def __dict__(self):
+        return vars(self._module())
+
+
+def deferred_module(name):
+    return DeferredModule(name)
+
+
 def _snapshot_module_entries(module_name: str) -> dict[str, object]:
     """Capture currently loaded module entries for a package prefix."""
     return {

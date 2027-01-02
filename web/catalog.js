@@ -90,9 +90,12 @@ function render() {
   });
   const size = el('page-size').value === 'all' ? Math.max(1, rows.length) : Number(el('page-size').value);
   const pages = Math.max(1, Math.ceil(rows.length/size)); page = Math.min(page, pages-1);
-  el('count').textContent = `${rows.length.toLocaleString('de-CH')} von ${data.rows.length.toLocaleString('de-CH')} Bildern`;
-  el('page').textContent = `Seite ${page+1} / ${pages}`;
-  el('previous').disabled = page === 0; el('next').disabled = page >= pages-1;
+  for (const suffix of ['', '-bottom']) {
+    el('count' + suffix).textContent = `${rows.length.toLocaleString('de-CH')} von ${data.rows.length.toLocaleString('de-CH')} Bildern`;
+    el('page' + suffix).textContent = `Seite ${page+1} / ${pages}`;
+    el('previous' + suffix).disabled = page === 0;
+    el('next' + suffix).disabled = page >= pages-1;
+  }
   const body = document.createDocumentFragment();
   for (const row of rows.slice(page*size, (page+1)*size)) {
     const tr = node('tr'), image = node('td');
@@ -216,11 +219,12 @@ function showPreview(id, items) {
     return figure;
   }));
 }
+const selectionLabel = strategy => ({closest:'Knapp verfehlt',passed:'Bereits bestanden',random_open:'Zufällig noch offen'}[strategy] || 'Bisherige Auswahl');
 function showConversionOverview(service) {
   const next = service.next, last = service.last_attempt;
-  el('conversion-next-name').textContent = next ? `${next.filename} · Runde ${next.round}, Versuch ${next.attempt}/3` : 'Kein bewertbares offenes Bild in der aktuellen Liste.';
+  el('conversion-next-name').textContent = next ? `${next.filename} · ${selectionLabel(next.strategy)} · Runde ${next.round}, Versuch ${next.attempt}/3` : 'Kein konvertierbares Bild in der aktuellen Liste.';
   el('conversion-next-note').textContent = next
-    ? `Bisheriger MSE: ${next.mse.toFixed(6)}. ${next.conditional ? 'Voraussichtliche Auswahl, falls das aktuelle Bild weiterhin offen bleibt. ' : ''}${next.provisional ? 'Vorläufig bis zum Abschluss der Qualitätsprüfung.' : 'Auswahl wird nach jedem Prüfergebnis neu berechnet.'}` : '';
+    ? `Bisheriger MSE: ${Number.isFinite(next.mse) ? next.mse.toFixed(6) : 'noch nicht gemessen'}. ${next.conditional ? 'Voraussichtliche Auswahl, falls das aktuelle Bild weiterhin offen bleibt. ' : ''}${next.provisional ? 'Vorläufig bis zum Abschluss der Qualitätsprüfung.' : 'Auswahl wird nach jedem Prüfergebnis neu berechnet.'}` : '';
   showPreview('conversion-next-preview',next ? [['Original '+next.filename,asset(next.image)]] : []);
   el('conversion-last-name').textContent = last ? `${last.filename} · Runde ${last.round}, Versuch ${last.attempt}/3` : 'Noch kein Hintergrundversuch abgeschlossen.';
   const badge = el('conversion-last-status');
@@ -246,8 +250,14 @@ function showConversion(service) {
   el('conversion-stop').disabled = !conversionActive || service.status === 'stopping';
   el('conversion-profile').disabled = conversionActive;
   el('conversion-status').textContent = `${service.message || 'Hintergrunddienst ist gestoppt.'} Runde ${service.round || 1} · ${service.completed || 0} Versuche abgeschlossen · ${service.passed || 0} Rastergates erfüllt · ${service.failed || 0} erfolglose Versuche · ${(service.deferred || []).length} Bilder zurückgestellt.`;
+  const summary = service.experiment_summary || {totals:{},recent:[]};
+  el('conversion-summary').textContent = Object.entries(summary.totals).map(([key,t]) => {
+    const [strategy,profile] = key.split('/');
+    return `${selectionLabel(strategy)} / ${profile}: ${t.attempts} Versuche · ${t.passed} bestanden · ${t.failed} nicht bestanden · ${t.unchecked} ungeprüft`;
+  }).join('\n') || 'Noch keine abgeschlossenen Versuche mit der neuen Auswahl.';
+  el('conversion-summary-download').href = 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(summary,null,2));
   const job = service.job;
-  el('conversion-current').textContent = service.filename ? `${service.filename} · Versuch ${service.attempt || 1}/3 in dieser Runde · bisheriger MSE: ${Number(service.mse).toFixed(6)}${job?.elapsed ? ` · Konvertierungszeit: ${job.elapsed} s` : ''}${service.phase === 'convert' && job?.message ? ' · ' + job.message : ''}` : '';
+  el('conversion-current').textContent = service.filename ? `${service.filename} · Versuch ${service.attempt || 1}/3 in dieser Runde · bisheriger MSE: ${Number.isFinite(service.mse) ? service.mse.toFixed(6) : 'noch nicht gemessen'}${job?.elapsed ? ` · Konvertierungszeit: ${job.elapsed} s` : ''}${service.phase === 'convert' && job?.message ? ' · ' + job.message : ''}` : '';
   el('conversion-deferred-title').textContent = `Zurückgestellte Bilder (${(service.deferred || []).length})`;
   el('conversion-deferred').replaceChildren(...(service.deferred || []).map(name => node('li', `${name} · 3 erfolglose Versuche`)));
   el('conversion-log').textContent = service.log || job?.log || (service.phase === 'refresh' ? 'Die Qualitätsprüfung wird vorbereitet …' : 'Noch keine Konvertierung gestartet.');
@@ -258,7 +268,7 @@ function showConversion(service) {
   }
   el('conversion-links').replaceChildren(...links);
   el('conversion-history').replaceChildren(...[...(service.history || [])].reverse().map(item => {
-    const li = node('li', `${item.filename}: ${item.passed ? 'Rastergates erfüllt' : item.deferred ? 'zurückgestellt' : 'weiterhin offen'} · Runde ${item.round || 1}, Versuch ${item.attempt || 1}/3 · `);
+    const li = node('li', `${item.filename} · ${selectionLabel(item.strategy)}: ${item.passed === null ? 'Prüfung offen' : item.passed ? 'Rastergates erfüllt' : item.deferred ? 'zurückgestellt' : 'neuer Versuch nicht bestanden'} · Runde ${item.round || 1}, Versuch ${item.attempt || 1}/3 · `);
     const a = node('a','Protokoll'); a.href = `/api/jobs/${item.job_id}/log`; a.target = '_blank'; a.rel = 'noopener'; li.append(a); return li;
   }));
 }
@@ -340,7 +350,10 @@ async function poll() {
   } catch (error) {notice(error);} finally {polling = false;}
 }
 for (const id of ['search','geometry-class','status','archive','sort','page-size']) el(id).addEventListener(id === 'search' ? 'input' : 'change', () => {page=0;render();});
-el('previous').onclick = () => {page--;render();}; el('next').onclick = () => {page++;render();};
+for (const suffix of ['', '-bottom']) {
+  el('previous' + suffix).onclick = () => {page = Math.max(0, page-1);render();};
+  el('next' + suffix).onclick = () => {page++;render();};
+}
 el('delete-selected').onclick = async () => {
   if (deleting || catalogBusy || conversionActive || !deleteSelection.size) return;
   deleting = true; render(); el('delete-status').textContent = '';

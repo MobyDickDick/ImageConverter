@@ -88,8 +88,11 @@ class ProcessTree:
 
 def _atomic_pickle(path, value):
     temporary = path.with_suffix('.writing')
+    data = pickle.dumps(value, protocol=pickle.HIGHEST_PROTOCOL)
+    from src.iCCModules.imageCompositeConverterStorage import ensure_write_capacity
+    ensure_write_capacity(len(data))
     with temporary.open('wb') as handle:
-        pickle.dump(value, handle, protocol=pickle.HIGHEST_PROTOCOL)
+        handle.write(data)
     os.replace(temporary, path)
 
 
@@ -97,6 +100,8 @@ def _entry(connection, payload, worker):
     from src import function_tracer
 
     function_tracer.start()
+    if payload.get('storage_output_root'):
+        os.environ['ICC_STORAGE_OUTPUT_ROOT'] = payload['storage_output_root']
 
     try:
         if os.name != 'nt':
@@ -145,6 +150,10 @@ def _checkpoint_row(app, spec, result, image):
                rgb_rmse_per_channel=math.sqrt(float(mean)/3.),
                params={'mode': result.get('source', 'validated_model')}, search_satisfactory=True,
                convergence='validated_checkpoint', diff_error_distribution_status='none')
+    from src.imageConverterDescriptionContract import cli_description_contract
+    cli_description_contract(row, filename=spec['filename'], descriptions_path=spec['csv_path'],
+        svg_path=None, svg_text=result['svg'], image=image[:, :, ::-1],
+        base_name_fn=app.getBaseNameFromFile)
     return row
 
 
@@ -220,7 +229,8 @@ def conversion_worker(connection, payload):
                     neural_model=config.get('neural_model'),
                     primitive_exploration=config.get('primitive_exploration', False),
                     primitive_memory=config.get('primitive_memory'),
-                    form_memory=config.get('form_memory'), form_history=config.get('form_history', 'learned'))
+                    form_memory=config.get('form_memory'), form_history=config.get('form_history', 'learned'),
+                    two_input_only=config.get('two_input_only', False))
     failures = []
     log_path = Path(spec['reports_out_dir'])/(Path(spec['filename']).stem+'_worker.log')
     with app._optionalLogCapture(str(log_path)), portfolio.search_configuration(**settings):
@@ -331,7 +341,7 @@ class ImageDeadline:
                 payload = dict(spec=staged, stage=str(stage), config=worker_config, action=action,
                                session=pickle.dumps(child_session), started=started,
                                render_isolated=render_isolated, render_timeout=render_timeout,
-                               source_file_hash=current_hash)
+                               source_file_hash=current_hash, storage_output_root=str(root.parent))
                 if self.source_file_hash is None:
                     self.source_file_hash = payload['source_file_hash']
                 try:
@@ -510,7 +520,8 @@ class ImageDeadline:
             source_file_sha256=checked['source_file_hash'], source_pixels_sha256=checked.get('source'),
             strict_pixel_gate=checked['quality'], local_semantics_passed=True)
         self.best_row.update(svg_sha256=hashlib.sha256(target.read_bytes()).hexdigest(),
-                             source_file_sha256=checked['source_file_hash'], status='validated')
+                             source_file_sha256=checked['source_file_hash'],
+                             status='validated' if self.best_row.get('overall_approval') is True else 'draft')
 
     @staticmethod
     def _score(row):

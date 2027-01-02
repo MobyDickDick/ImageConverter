@@ -32,6 +32,11 @@ class HistoryIndex:
         # The committed JSONL is the recovery log. WAL NORMAL avoids a disk
         # sync for every rendered attempt; a lost suffix is reimported on start.
         self.connection.execute('PRAGMA synchronous=NORMAL')
+        self.connection.execute('PRAGMA wal_autocheckpoint=32')
+        self.connection.execute('PRAGMA journal_size_limit=0')
+        page_size = self.connection.execute('PRAGMA page_size').fetchone()[0]
+        self.connection.execute(f'PRAGMA max_page_count={max(32, 2_000_000 // page_size)}')
+        self.saturated = False
         self.connection.executescript('''
             CREATE TABLE IF NOT EXISTS observations (
                 id INTEGER PRIMARY KEY, source TEXT NOT NULL,
@@ -66,14 +71,23 @@ class HistoryIndex:
             return
         record = dict(record, job_id=job_id, number=number)
         candidate = record.get('candidate_sha256') or candidate_identity(record['svg'])
-        self.connection.execute('''INSERT OR IGNORE INTO observations
-            (source, job_id, number, candidate, raster, record) VALUES (?, ?, ?, ?, ?, ?)''',
-            (source, job_id, number, candidate, record.get('raster_sha256'),
-             json.dumps(record, ensure_ascii=False)))
+        if self.saturated:
+            return
+        try:
+            self.connection.execute('''INSERT OR IGNORE INTO observations
+                (source, job_id, number, candidate, raster, record) VALUES (?, ?, ?, ?, ?, ?)''',
+                (source, job_id, number, candidate, record.get('raster_sha256'),
+                 json.dumps(record, ensure_ascii=False)))
+        except sqlite3.OperationalError as exc:
+            if getattr(exc, 'sqlite_errorcode', None) != getattr(sqlite3, 'SQLITE_FULL', 13) and 'database or disk is full' not in str(exc):
+                raise
+            self.saturated = True
 
     def add(self, source, job_id, number, record, *, journal=None):
         with self.connection:
             self._insert(source, job_id, number, record)
+            if self.saturated:
+                return
             if journal is not None:
                 stat = journal.stat()
                 self.connection.execute('INSERT OR REPLACE INTO imports VALUES (?, ?, ?, ?)',
@@ -93,22 +107,29 @@ class HistoryIndex:
 
     def import_journal(self, source, path: Path, job_id):
         """Import only newly committed bytes; never expose an uncommitted tail."""
-        if not path.is_file():
+        from src.imageConverterPreview import journal_path, journal_stream
+        stored = journal_path(path)
+        if self.saturated or not stored.is_file():
             return 0
-        stat = path.stat()
+        stat = stored.stat()
+        size = stat.st_size
+        if stored.suffix == '.gz':
+            with stored.open('rb') as compressed:
+                compressed.seek(-4, 2)
+                size = int.from_bytes(compressed.read(4), 'little')
         inode = str(stat.st_ino)
         key = str(path.resolve())
         old = self.connection.execute(
             'SELECT offset, number, inode FROM imports WHERE path=?', (key,)).fetchone()
-        offset, number = old[:2] if old and old[2] == inode and old[0] <= stat.st_size else (0, 0)
+        offset, number = old[:2] if old and old[2] == inode and old[0] <= size else (0, 0)
         index = path.with_suffix('.idx')
         committed = index.stat().st_size // 8 if index.is_file() else None
-        if (committed is not None and number == committed) or (committed is None and offset == stat.st_size):
+        if (committed is not None and number == committed) or (committed is None and offset == size):
             return 0
         if committed is not None and number > committed:
             offset, number = 0, 0
         imported = 0
-        with self.connection, path.open('rb') as stream, (index.open('rb') if committed is not None else nullcontext()) as offsets:
+        with self.connection, journal_stream(path) as stream, (index.open('rb') if committed is not None else nullcontext()) as offsets:
             stream.seek(offset)
             if offsets is not None:
                 offsets.seek(number*8)
@@ -129,6 +150,8 @@ class HistoryIndex:
                     if not isinstance(row, dict):
                         raise ValueError('Observation must be an object')
                     self._insert(source, row.get('job_id', job_id), row.get('number', number), row)
+                    if self.saturated:
+                        break
                     imported += 1
                 except (ValueError, KeyError, TypeError, SyntaxError):
                     pass
